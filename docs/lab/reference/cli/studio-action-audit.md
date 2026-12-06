@@ -8,10 +8,10 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 133 | none 83, planned 35, studio 15 |
-| legacy | 52 | legacy 27, planned 17, studio 8 |
-| mcp | 78 | mcp 63, planned 9, studio 6 |
-| experiments | 18 | planned 8, studio 10 |
+| ia | 133 | none 93, planned 15, studio 25 |
+| legacy | 52 | legacy 27, planned 13, studio 12 |
+| mcp | 80 | mcp 64, planned 6, studio 10 |
+| experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
 
@@ -28,14 +28,14 @@ None.
 | action:actionBackupNamed | action | Create named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionBackupNow | action | Back up now | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionBackupStatus | action | Backup status | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| action:actionCandidateDecisions | action | Candidate decisions | planned | R6-065 |
+| action:actionCandidateDecisions | action | Candidate decisions | studio | proposals accept |
 | action:actionCommandPalette | action | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
-| action:actionCompose | action | Compose (all options) | planned | R6-064 |
-| action:actionComposeWithAi | action | Compose with AI | planned | R6-064 |
+| action:actionCompose | action | Compose (all options) | studio | song create |
+| action:actionComposeWithAi | action | Compose with AI | studio | song create |
 | action:actionConnectAi | action | Connect AI | planned | R6-063 |
 | action:actionExportArchive | action | Export portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionExportAssistant | action | Guided export | planned | R6-069 |
-| action:actionExportBundle | action | Export bundle | planned | R6-069 |
+| action:actionExportBundle | action | Export bundle | studio | export |
 | action:actionExportProductionMidi | action | Export production MIDI | planned | R6-069 |
 | action:actionExtensions | action | Extensions | none | extensions run inside the studio host only |
 | action:actionFocusEditor | action | Focus on editor | none | visual, layout, theme or navigation action of the window; no musical state to script |
@@ -48,12 +48,12 @@ None.
 | action:actionImportArchive | action | Import portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionKeyboardReference | action | Keyboard reference | none | help or about content; the same text is in docs/ |
 | action:actionKeyboardShortcuts | action | Keyboard shortcuts | none | studio setting; headless commands take their options per call |
-| action:actionMakeVariations | action | Make variations | planned | R6-065 |
+| action:actionMakeVariations | action | Make variations | studio | role run |
 | action:actionMergeFromBranch | action | Merge from branch | studio | branch merge |
 | action:actionMidiDevices | action | MIDI devices | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionMidiPanic | action | MIDI panic | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| action:actionNew | action | New | planned | R6-064 |
-| action:actionNewSong | action | New song wizard | planned | R6-064 |
+| action:actionNew | action | New | none | studio commands open a song with --project DIR or --input FILE |
+| action:actionNewSong | action | New song wizard | none | studio commands open a song with --project DIR or --input FILE |
 | action:actionNextBar | action | Next bar | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionNextPanel | action | Next panel | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionOpen | action | Open | none | studio commands open a song with --project DIR or --input FILE |
@@ -69,7 +69,7 @@ None.
 | action:actionRecordArm | action | Record arm | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionRedo | action | Redo | studio | revision restore |
 | action:actionReducedMotion | action | Reduce motion | none | studio setting; headless commands take their options per call |
-| action:actionRegenerate | action | Regenerate selection | planned | R6-065 |
+| action:actionRegenerate | action | Regenerate selection | studio | role run |
 | action:actionRegisterPlanner | action | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | action:actionResetLayout | action | Reset layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionRestoreBackup | action | Restore backup as new workspace | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
@@ -94,7 +94,7 @@ None.
 | action:actionTransportToStart | action | Return to start (Studio 2.0 duplicate) | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionUndo | action | Undo | studio | revision restore |
 | dialog:CommandPalette | dialog | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
-| dialog:CompositionWizard | dialog | New composition | planned | R6-064 |
+| dialog:CompositionWizard | dialog | New composition | studio | song create |
 | dialog:ConsentDialog | dialog | Consent | planned | R6-063 |
 | dialog:ExportAssistantDialog | dialog | Guided export | planned | R6-069 |
 | dialog:ExtensionsDialog | dialog | Extensions | none | extensions run inside the studio host only |
@@ -113,13 +113,13 @@ None.
 | dialog:QFileDialog:Export portable archive | dialog | Export portable archive (file) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Export preview as MIDI | dialog | Export preview as MIDI | planned | R6-069 |
 | dialog:QFileDialog:Export production MIDI into | dialog | Export production MIDI into | planned | R6-069 |
-| dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | planned | R6-069 |
+| dialog:QFileDialog:Export production bundle into | dialog | Export production bundle into | studio | export |
 | dialog:QFileDialog:Export song | dialog | Export song | planned | R6-069 |
 | dialog:QFileDialog:FluidSynth library | dialog | FluidSynth library | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
-| dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | planned | R6-064 |
+| dialog:QFileDialog:Folder for the new song | dialog | Folder for the new song | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Folder for the recovery copy | dialog | Folder for the recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:Load key file | dialog | Load key file | planned | R6-063 |
-| dialog:QFileDialog:New song workspace folder | dialog | New song workspace folder | planned | R6-064 |
+| dialog:QFileDialog:New song workspace folder | dialog | New song workspace folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Open project | dialog | Open project | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Save alternative as new song | dialog | Save alternative as new song | none | saves a copy as a new song folder; headless: export the version and import it into a new directory |
 | dialog:QFileDialog:Save project | dialog | Save project | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
@@ -132,29 +132,29 @@ None.
 | dialog:QMessageBox | dialog | Confirmations (general) | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| dialog:QMessageBox:Cancel run | dialog | Cancel run | planned | R6-064 |
+| dialog:QMessageBox:Cancel run | dialog | Cancel run | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Consent needed | dialog | Consent needed | planned | R6-063 |
 | dialog:QMessageBox:Delete composition | dialog | Delete composition | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
-| dialog:QMessageBox:Delete this request? | dialog | Delete this request? | planned | R6-064 |
+| dialog:QMessageBox:Delete this request? | dialog | Delete this request? | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Delete transcripts | dialog | Delete transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 | dialog:QMessageBox:Export portable archive | dialog | Export portable archive (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Import portable archive | dialog | Import portable archive (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Promote candidate | dialog | Promote candidate (confirm) | studio | branch promote |
 | dialog:QMessageBox:Promote draft | dialog | Promote draft | studio | branch promote |
 | dialog:QMessageBox:Recover | dialog | Recover | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
-| dialog:QMessageBox:Remove candidates | dialog | Remove candidates | planned | R6-065 |
-| dialog:QMessageBox:Replace the brief? | dialog | Replace the brief? | planned | R6-064 |
-| dialog:QMessageBox:Reset choices | dialog | Reset choices | planned | R6-065 |
+| dialog:QMessageBox:Remove candidates | dialog | Remove candidates | studio | proposals reject |
+| dialog:QMessageBox:Replace the brief? | dialog | Replace the brief? | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
+| dialog:QMessageBox:Reset choices | dialog | Reset choices | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Restore backup | dialog | Restore backup (result) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Restore version | dialog | Restore version (confirm) | studio | revision restore |
 | dialog:QMessageBox:Send again | dialog | Send again | planned | R6-063 |
-| dialog:QMessageBox:Start a new composer session | dialog | Start a new composer session | planned | R6-064 |
+| dialog:QMessageBox:Start a new composer session | dialog | Start a new composer session | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:Unsaved changes | dialog | Unsaved changes | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
-| dialog:QuickStartWizard | dialog | New song wizard | planned | R6-064 |
+| dialog:QuickStartWizard | dialog | New song wizard | studio | song create |
 | dialog:RegisterPlannerDialog | dialog | Register planner | none | proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply |
 | dialog:SettingsWindow | dialog | Settings window | none | studio setting; headless commands take their options per call |
 | dialog:StorageDialog | dialog | Storage and clean-up | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
-| dialog:TakeReviewDialog | dialog | Take review | planned | R6-065 |
+| dialog:TakeReviewDialog | dialog | Take review | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | dialog:TranscriptControlsDialog | dialog | Transcripts | none | transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in |
 
 ## Legacy commands
@@ -165,11 +165,11 @@ None.
 | midigenesis | aliases | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | analyze | planned | R6-069 |
 | midigenesis | av | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
-| midigenesis | batch | planned | R6-070 |
+| midigenesis | batch | studio | run |
 | midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | export | planned | R6-069 |
-| midigenesis | generate | planned | R6-064 |
+| midigenesis | generate | studio | song create |
 | midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
 | midigenesis | listen package | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
 | midigenesis | listen rank | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
@@ -182,7 +182,7 @@ None.
 | midigenesis | mgl revision | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl validate | studio | plan lint |
 | midigenesis | midi-export | planned | R6-069 |
-| midigenesis | pipeline | planned | R6-070 |
+| midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
 | midigenesis | render | planned | R6-069 |
@@ -198,7 +198,7 @@ None.
 | midigenesis_ws | album set | planned | R6-069 |
 | midigenesis_ws | album show | planned | R6-069 |
 | midigenesis_ws | command | studio | do |
-| midigenesis_ws | compose | planned | R6-064 |
+| midigenesis_ws | compose | studio | song create |
 | midigenesis_ws | create | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | export | planned | R6-069 |
 | midigenesis_ws | health | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
@@ -225,9 +225,9 @@ None.
 | arrangement.sections | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | arrangement.templates | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | arrangement.transition | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
-| candidate.create | planned | R6-065 |
-| candidate.discard | planned | R6-065 |
-| candidate.list | planned | R6-065 |
+| candidate.create | studio | proposals list |
+| candidate.discard | studio | proposals list |
+| candidate.list | studio | proposals list |
 | edit.apply | studio | edit apply |
 | edit.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | edit.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
@@ -235,6 +235,7 @@ None.
 | engines.search | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.adherence | studio | adherence |
 | evaluate.compare | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| evaluate.critique_support | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.diagnose | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.gate | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | evaluate.metrics | planned | R6-069 |
@@ -274,6 +275,7 @@ None.
 | metrics.styles | planned | R6-069 |
 | mgl.compile_candidate | studio | plan diff |
 | mgl.format | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
+| mgl.grammar | studio | mgl grammar |
 | mgl.lint | studio | plan lint |
 | mgl.registers | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
 | mgl.validate | studio | plan lint |
@@ -305,17 +307,17 @@ None.
 | E02 | `studio adherence` | adherence | studio | adherence |
 | E02 | `studio analyze` | analyze | studio | analyze |
 | E07 | `studio reproduce` | reproduce | studio | reproduce |
-| E42 | `studio song create --until plan` | song create | planned | R6-064 |
+| E42 | `studio song create --until plan` | song create | studio | song create |
 | E46 | `studio bench run` | bench run | studio | bench run |
-| E49 | `studio mgl fuzz --mode bytes` | mgl fuzz | planned | R6-174 |
+| E49 | `studio mgl fuzz --mode bytes` | mgl fuzz | studio | mgl fuzz |
 | E49 | `midigenesis_ws studio mgl` | mgl | planned | R6-174 |
-| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | planned | R6-175 |
-| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | planned | R6-175 |
-| E51 | `midigenesis_ws studio theory check` | theory check | planned | R6-218 |
-| E52 | `midigenesis_ws studio theory key` | theory key | planned | R6-218 |
+| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | studio | mgl repair |
+| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | studio | mgl validate |
+| E51 | `midigenesis_ws studio theory check` | theory check | studio | theory check |
+| E52 | `midigenesis_ws studio theory key` | theory key | studio | theory key |
 | E59 | `studio analyze` | analyze | studio | analyze |
 | E60 | `studio do` | do | studio | do |
-| E63 | `studio lab arm` | lab arm | planned | R6-011 |
+| E63 | `studio lab arm` | lab arm | studio | lab arm |
 | E63 | `studio adherence` | adherence | studio | adherence |
 | E64 | `studio analyze` | analyze | studio | analyze |
 | E65 | `studio adherence` | adherence | studio | adherence |

@@ -1,0 +1,49 @@
+{
+  "errors": 0,
+  "findings": [],
+  "ok": true,
+  "rulesRun": [
+    "lint.names.duplicate",
+    "lint.channels.budget",
+    "lint.range.role_gate",
+    "lint.register.engine_minimum",
+    "lint.register.missing",
+    "lint.theme.bar_sum",
+    "lint.theme.barline_crossing"
+  ],
+  "rulesSkipped": [
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.band.sustained_overlap"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.loop_length"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.section_length"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.theme.strong_beat_chord"
+    },
+    {
+      "reason": "the plan has validation errors (fix them first)",
+      "rule": "lint.directive.no_effect"
+    }
+  ],
+  "validation": [
+    {
+      "code": "mgl.sem.unknown_chord",
+      "column": 16,
+      "hint": "use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim",
+      "line": 3,
+      "message": "chord 'Dzz' is not a known chord quality",
+      "path": "/harmonies/0/bars/1/0",
+      "severity": "error"
+    }
+  ],
+  "validationOk": false,
+  "warnings": 0
+}

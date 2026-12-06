@@ -1,0 +1,3 @@
+exit 1
+STALE MG-650 specs/650-mg-650-planted/spec.md (changed after gated revision @REV@)
+premerge_check check: FAIL (1 features in scope, x.x s)

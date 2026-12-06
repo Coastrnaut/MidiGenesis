@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
@@ -257,7 +258,10 @@ int cmdValidate(const Args& a) {
     midi::ImportReport rep;
     auto comp = midi::smfToComposition(smf.value(), rep);
     if (!comp) return fail(4, comp.error().message);
-    for (const auto& w : rep.warnings) std::cout << "warning [" << w.code << "] " << w.message << "\n";
+    for (const auto& w : rep.warnings) {
+        if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else std::cout << "warning [" << w.code << "] " << w.message << "\n";
+    }
     auto diags = validateComposition(comp.value());
     std::cout << formatDiagnostics(diags) << "tracks=" << comp.value().tracks.size() << " ppq=" << comp.value().timeMap.ppq() << "\n";
     return hasErrors(diags) ? 5 : 0;
@@ -284,6 +288,7 @@ int cmdAnalyze(const Args& a) {
         const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
         for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
         out["metricCount"] = static_cast<std::int64_t>(values.size());
+        out["seams"] = analysis::seamReportToJson(analysis::seamReport(c.value()));  // MG-756 per-boundary seam values
     } else {
         for (const auto& r : metrics) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
     }
@@ -612,7 +617,8 @@ int cmdMidiExport(const Args& a) {
     for (const char* k : {"name", "articulations", "lanes"})
         if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);
-    if (!c) return fail(4, c.error().message);
+    // MG-878: a file that cannot be read is I/O (3), as in analyze; a file that is read but is no song stays 4.
+    if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     exporter::ProductionOptions o;
     const int ppq = c.value().timeMap.ppq();
     const std::string art = a.get("articulations", "none");

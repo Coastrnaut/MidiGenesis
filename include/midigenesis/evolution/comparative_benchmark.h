@@ -22,6 +22,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/paired_stats.h"
 #include "midigenesis/core/json.h"
@@ -60,6 +61,10 @@ struct Outcome { std::string id; std::string metric; bool primary = false; };
 const std::vector<Outcome>& outcomes();               // O1..O5 of preregistration v1
 const std::vector<std::string>& offlineArms();        // A0, A1, A2, A3
 std::vector<std::string> fitnessMetrics();            // conformance metrics of the default offline critic set
+// MG-720 (R6-011): the constraint set an offline arm compiles from a prompt (Round 1 key and tempo grammars, round-2
+// genre, hints applied as in the MG-286 cells) and the refinement fitness (mean of the known fitnessMetrics()).
+ai::ConstraintSet constraintsForPrompt(const Prompt& p);
+double offlineFitness(const Composition& c);
 
 struct BlockedArm { std::string id; std::string description; std::string status; std::string reason; };
 const std::vector<BlockedArm>& blockedArms();         // local LLM, Claude direct MGL, Claude tools, A4

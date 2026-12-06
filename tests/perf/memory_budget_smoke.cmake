@@ -1,4 +1,5 @@
 # MG-548 smoke driver: memory_budget_bench on song160 with small counts into OUT, then the checker (--smoke).
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --out "${OUT}" --cases song160 --versions 12 --edits 5 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")

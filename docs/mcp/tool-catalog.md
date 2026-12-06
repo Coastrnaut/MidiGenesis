@@ -10,13 +10,13 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 78 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 73 | `tools/list` |
+| Tool contracts | 80 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 75 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
-| Metrics (measurements, not operations; not counted toward the target) | 118 | `metrics.catalog` |
+| Metrics (measurements, not operations; not counted toward the target) | 124 | `metrics.catalog` |
 
 - Aliases: 0 (two tools with equal input schema, output schema, capabilities and class; must be 0).
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
@@ -55,6 +55,7 @@ Counts are reported per kind and never summed.
 | `engines.search` | Search generator engines | read_only | catalog.read | - | category, limit, offset, query, role |
 | `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | brief, candidate_id, mgl, plan |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
+| `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id |
 | `evaluate.diagnose` | Localize a metric | read_only | score.read | metric, project_id, session_id | candidate_id, kinds, max_flagged, threshold |
 | `evaluate.gate` | Run the hard validation gate | read_only | score.read | project_id, session_id | candidate_id, enforce_ranges, exact_bars, required_roles |
 | `evaluate.metrics` | Measure the metric vector | read_only | score.read | project_id, session_id | candidate_id, compact, family, from_bar, ids, limit, offset, section, style, to_bar, track |
@@ -94,6 +95,7 @@ Counts are reported per kind and never summed.
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
 | `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, project_id, reason, seed, session_id |
 | `mgl.format` | Format an MGL plan canonically | read_only | mgl.read | source | form |
+| `mgl.grammar` | MGL grammar and diagnostic codes | read_only | mgl.read | - | code |
 | `mgl.lint` | Lint an MGL plan before compiling | read_only | mgl.read | source | - |
 | `mgl.registers` | Plan whole-mix registers for an MGL plan | read_only | mgl.read | source | seeds |
 | `mgl.validate` | Validate an MGL plan | read_only | mgl.read | source | - |

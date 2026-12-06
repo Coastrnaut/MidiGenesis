@@ -1,0 +1,51 @@
+{
+ "cases": [
+  {
+   "args": {
+    "p": [
+     0.01,
+     0.04,
+     0.03,
+     0.005
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.03,
+     0.06,
+     0.06,
+     0.02
+    ],
+    "rejected": 2
+   },
+   "name": "family_0"
+  },
+  {
+   "args": {
+    "p": [
+     0.2,
+     0.001,
+     0.049,
+     0.5,
+     0.012
+    ]
+   },
+   "expect": {
+    "adjusted_p": [
+     0.4,
+     0.005,
+     0.14700000000000002,
+     0.5,
+     0.048
+    ],
+    "rejected": 2
+   },
+   "name": "family_1"
+  }
+ ],
+ "function": "holm",
+ "id": "holm",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

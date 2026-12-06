@@ -552,6 +552,7 @@ them to be non-empty.
 | S1257 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 | full text | 2026-12-03 | MG-635 |
 | S1258 | A corpus analysis of rock harmony | abstract | 2026-12-03 | MG-635 |
 | S1259 | What Is a Paraphrase? | full text | 2026-12-05 | MG-713 |
+| S1260 | Pitch Distributions in Melodies and Harmonies of Major and Minor Keys (key-finding profiles) | bibliographic record | 2026-12-06 | MG-876 |
 
 ## URL equivalences
 

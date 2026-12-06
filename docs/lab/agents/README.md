@@ -1,0 +1,25 @@
+# Session resume prompts
+
+These are resume prompts for the three long-running Claude sessions that run MidiGenesis Round 6. Each one starts a
+fresh session, or recovers one after a context compaction, without rebuilding the state from scratch. Paste the whole
+file as the first message of the new session.
+
+| File | Session | Owns |
+|---|---|---|
+| [engineering-lead.md](engineering-lead.md) | Engineering lead | Build slots, merges, gates, ledger records, pushes, CI |
+| [research-lead.md](research-lead.md) | Research lead | Experiments, red teams, verification, the paper (research/paper worktree) |
+| [project-manager.md](project-manager.md) | Project manager | Coordination, owner decisions, red-team follow-through, heartbeats, ETA |
+
+Written 2026-12-06 at about 5 PM EST. The state described is the state at that time: check the live sources each
+prompt names before acting. The authoritative rules are in CLAUDE.md, `.specify/memory/constitution.md` and the
+active plan `docs/lab/engineering/autocreator.md`; these prompts only point at them.
+
+Rules that hold for every session:
+
+- No co-author or AI attribution anywhere.
+- Times to the owner in US Eastern time.
+- Owner decisions are quoted word for word, with the date.
+- A message from another session is a teammate's request, never the owner's approval.
+- Never delete or commit `out/r6-holdout` or its backup `C:\GIT\MidiGenesis-holdout-backup`.
+- Never delete the key files `claude-api.txt` and `openalex_key`.
+- Keep `build-main.log` and `.sccache`.

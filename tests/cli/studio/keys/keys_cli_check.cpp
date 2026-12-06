@@ -1,0 +1,499 @@
+// MG-872: studio keys list|add|remove|caps through the hosts.
+//   r6_studio_keys_cli_check cli <midigenesis_ws> <midigenesis_studio_core> <work dir> <transcript file>
+//       cli.r6_studio_keys: the ten scenarios of spec User Story 1 against midigenesis_ws (isolated credential prefix
+//       MidiGenesis/test/<random>/ring/ and a scratch ledger), the Qt-free host refusals, and an in-process host double
+//       for --key-from clipboard (fake vault, fake clipboard: the person's clipboard is never read).
+//   r6_studio_keys_cli_check redaction <midigenesis_ws> <midigenesis_studio_core> <work dir> <report file>
+//       cli.r6_studio_keys_redaction: planted fake keys through every command and refusal; every stdout, stderr, JSON
+//       envelope, the ledger file and the run log are scanned for each key and each 8-character run of one; a positive
+//       control proves the scanner. Every scratch credential is removed afterwards.
+// Fake keys are generated here (never real, never in fixtures). No network. Prints "r6_studio_keys_cli_check: OK <mode>".
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <random>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "studio_core.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <wincred.h>
+#endif
+
+namespace fs = std::filesystem;
+namespace ai = mg::ai;
+using mg::Json;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                     \
+    do {                                                                                       \
+        if (!(cond)) {                                                                         \
+            ++g_failures;                                                                      \
+            std::printf("FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                      \
+    } while (0)
+
+std::string hex(std::size_t n) {
+    static std::random_device rd;
+    static const char* d = "0123456789abcdef";
+    std::string s;
+    for (std::size_t i = 0; i < n; ++i) s += d[rd() % 16];
+    return s;
+}
+
+std::string fakeKey() { return "sk-ant-test-" + hex(40); }
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+void writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+
+std::string quoteArg(const std::string& s) {
+    std::string o = "\"";
+    for (char c : s) o += c == '"' ? std::string("\\\"") : std::string(1, c);
+    return o + "\"";
+}
+
+struct Proc {
+    int exit = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+    std::string code() const { return env["error"]["code"].asString(); }
+};
+
+fs::path g_work;
+int g_counter = 0;
+
+// Runs exe with args; `stdinText` is fed on standard input (through a scratch file that is deleted at once).
+Proc runProc(const std::string& exe, const std::vector<std::string>& args, const std::string& stdinText = {}) {
+    const fs::path in = g_work / ("in" + std::to_string(++g_counter) + ".txt");
+    const fs::path err = g_work / ("err" + std::to_string(g_counter) + ".txt");
+    writeFile(in, stdinText);
+    std::string cmd = quoteArg(exe);
+    for (const auto& a : args) cmd += " " + quoteArg(a);
+    cmd += " < " + quoteArg(in.string()) + " 2> " + quoteArg(err.string());
+    Proc r;
+#ifdef _WIN32
+    FILE* p = _popen(("\"" + cmd + "\"").c_str(), "rb");
+#else
+    FILE* p = popen(cmd.c_str(), "r");
+#endif
+    if (p) {
+        char buf[8192];
+        std::size_t n;
+        while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) r.out.append(buf, n);
+#ifdef _WIN32
+        r.exit = _pclose(p);
+#else
+        r.exit = pclose(p);
+#endif
+    }
+    r.err = readFile(err);
+    std::error_code ec;
+    fs::remove(in, ec);
+    fs::remove(err, ec);
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+// ---------------- scratch credentials ----------------
+std::string g_prefix;
+
+#ifdef _WIN32
+std::wstring wide(const std::string& s) { return std::wstring(s.begin(), s.end()); }  // ASCII targets only
+
+bool credentialExists(const std::string& label) {
+    PCREDENTIALW c = nullptr;
+    if (!CredReadW(wide(g_prefix + label).c_str(), CRED_TYPE_GENERIC, 0, &c)) return false;
+    if (c->CredentialBlob && c->CredentialBlobSize) SecureZeroMemory(c->CredentialBlob, c->CredentialBlobSize);
+    CredFree(c);
+    return true;
+}
+
+int removeScratchCredentials() {
+    int n = 0;
+    DWORD count = 0;
+    PCREDENTIALW* creds = nullptr;
+    const std::wstring filter = wide(g_prefix) + L"*";
+    if (CredEnumerateW(filter.c_str(), 0, &count, &creds)) {
+        std::vector<std::wstring> targets;
+        for (DWORD i = 0; i < count; ++i) targets.emplace_back(creds[i]->TargetName);
+        CredFree(creds);
+        for (const auto& t : targets) n += CredDeleteW(t.c_str(), CRED_TYPE_GENERIC, 0) ? 1 : 0;
+    }
+    return n;
+}
+
+int scratchCredentialCount() {
+    DWORD count = 0;
+    PCREDENTIALW* creds = nullptr;
+    const std::wstring filter = wide(g_prefix) + L"*";
+    if (!CredEnumerateW(filter.c_str(), 0, &count, &creds)) return 0;
+    CredFree(creds);
+    return static_cast<int>(count);
+}
+#else
+bool credentialExists(const std::string&) { return false; }
+int removeScratchCredentials() { return 0; }
+int scratchCredentialCount() { return 0; }
+#endif
+
+void setEnv(const char* k, const std::string& v) {
+#ifdef _WIN32
+    _putenv_s(k, v.c_str());
+#else
+    setenv(k, v.c_str(), 1);
+#endif
+}
+
+const Json* keyOf(const Json& list, const std::string& label) {
+    for (const auto& k : list["keys"].asArray())
+        if (k["label"].asString() == label) return &k;
+    return nullptr;
+}
+
+bool approx(double a, double b) { return a - b < 1e-7 && b - a < 1e-7; }
+
+// ---------------- transcript ----------------
+std::vector<std::string> g_transcript;
+void note(const std::vector<std::string>& args, const Proc& p, const std::string& extra = {}) {
+    std::string line = "studio";
+    for (std::size_t i = 1; i < args.size(); ++i) {
+        std::string a = args[i];
+        const std::string w = g_work.generic_string();
+        for (std::size_t pos; (pos = a.find(w)) != std::string::npos;) a.replace(pos, w.size(), "{work}");
+        if (a.rfind("sk-", 0) == 0) a = "<fake key text>";
+        if (a.rfind("--key=", 0) == 0) a = "--key=<fake key text>";
+        line += " " + a;
+    }
+    line += "  -> exit " + std::to_string(p.exit);
+    if (p.parsed && !p.env["ok"].asBool()) line += " " + p.code();
+    if (!extra.empty()) line += "  " + extra;
+    g_transcript.push_back(line);
+}
+
+// ---------------- in-process host double (clipboard path) ----------------
+class FakeVault : public ai::KeyVault {
+public:
+    mg::Status put(const std::string& label, const std::string& secret) override {
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        keys[label] = v.value();
+        return mg::okStatus();
+    }
+    mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
+    bool has(const std::string& label) const override { return keys.count(label) > 0; }
+    std::map<std::string, std::string> keys;
+};
+
+void hostDouble(const fs::path& dir) {
+    auto vault = std::make_shared<FakeVault>();
+    std::string clip = fakeKey();
+    mg::studio::Host host;
+    host.program = "host-double";
+    host.keyRing = [&]() -> mg::Result<mg::studio::KeyRingAccess> {
+        mg::studio::KeyRingAccess a;
+        a.vault = vault;
+        a.defaultLedger = (dir / "double-ledger.json").string();
+        a.readClipboard = [&]() -> mg::Result<std::string> { return clip; };
+        return a;
+    };
+    auto run = [&](std::vector<std::string> args) {
+        std::ostringstream out, err;
+        std::istringstream in;
+        const int code = mg::studio::run(args, host, out, err, in);
+        Proc p;
+        p.exit = code;
+        p.out = out.str();
+        p.err = err.str();
+        auto j = Json::parse(p.out);
+        if (j.ok()) {
+            p.env = j.value();
+            p.parsed = true;
+        }
+        return p;
+    };
+    const std::string key = clip;
+    Proc a = run({"studio", "keys", "add", "clip1", "--key-from", "clipboard", "--json"});
+    EXPECT(a.exit == 0 && vault->keys["clip1"] == key, "host double: --key-from clipboard stores the clipboard key");
+    EXPECT(a.out.find(key.substr(12, 8)) == std::string::npos && a.err.find(key.substr(12, 8)) == std::string::npos,
+           "host double: the clipboard key is not printed");
+    note({"studio", "keys", "add", "clip1", "--key-from", "clipboard", "--json"}, a, "(in-process host double, fake clipboard)");
+    clip.clear();
+    Proc e = run({"studio", "keys", "add", "clip2", "--key-from", "clipboard", "--json"});
+    EXPECT(e.exit == 5 && e.code() == "cred.empty" && !vault->has("clip2"), "host double: an empty clipboard exits 5 cred.empty");
+    note({"studio", "keys", "add", "clip2", "--key-from", "clipboard", "--json"}, e, "(empty fake clipboard)");
+}
+
+// ---------------- modes ----------------
+int modeCli(const std::string& ws, const std::string& core, const fs::path& transcript) {
+    const std::string ledger = (g_work / "keyring-ledger.json").string();
+    setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
+    auto runWs = [&](std::vector<std::string> args, const std::string& in = {}) {
+        Proc p = runProc(ws, args, in);
+        note(args, p);
+        return p;
+    };
+    auto list = [&]() { return runWs({"studio", "keys", "list", "--json"}); };
+
+    // 1. add k1 from standard input.
+    Proc p = runWs({"studio", "keys", "add", "k1", "--key-from", "stdin", "--json"}, fakeKey() + "\n");
+    EXPECT(p.exit == 0 && p.env["result"]["label"].asString() == "k1" && approx(p.env["result"]["cap_usd"].asDouble(), 200.0) &&
+               p.env["result"]["active"].asString() == "k1",
+           "1: add k1 exits 0 with cap 200 USD and active k1");
+    EXPECT(credentialExists("k1"), "1: the k1 credential is in secure storage under the scratch target");
+    // 2. three keys listed.
+    EXPECT(runWs({"studio", "keys", "add", "k2", "--key-from", "stdin", "--json"}, fakeKey()).exit == 0, "2: add k2");
+    EXPECT(runWs({"studio", "keys", "add", "k3", "--key-from", "stdin", "--json"}, fakeKey()).exit == 0, "2: add k3");
+    p = list();
+    EXPECT(p.exit == 0 && p.env["result"]["keys"].size() == 3, "2: list shows three keys");
+    for (const char* l : {"k1", "k2", "k3"}) {
+        const Json* k = keyOf(p.env["result"], l);
+        EXPECT(k && (*k)["cap_usd"].isNumber() && (*k)["spent_usd"].isNumber() && (*k)["reserved_usd"].isNumber() &&
+                   (*k)["remaining_usd"].isNumber() && (*k)["active"].isBool() && (*k)["exhausted"].isBool() && (*k)["removed"].isBool() &&
+                   (*k)["credential_present"].asBool(),
+               std::string("2: list fields of ") + l);
+    }
+    EXPECT(approx(p.env["result"]["combined_cap_usd"].asDouble(), 491.711733) && p.env["result"]["combined_spent_usd"].isNumber() &&
+               p.env["result"]["combined_remaining_usd"].isNumber() && p.env["result"]["rollovers"].isArray(),
+           "2: combined cap 491.711733 USD, combined spent/remaining and the rollover log");
+    // 3. caps.
+    p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "50", "--json"});
+    EXPECT(p.exit == 0 && approx(p.env["result"]["cap_usd"].asDouble(), 50.0), "3: cap 50 USD");
+    p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "250", "--json"});
+    EXPECT(p.exit == 7 && p.code() == "keyring.cap_above_default", "3: 250 USD without --owner-override exits 7");
+    EXPECT(approx((*keyOf(list().env["result"], "k1"))["cap_usd"].asDouble(), 50.0), "3: the refused cap changed nothing");
+    p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "250", "--owner-override", "--json"});
+    EXPECT(p.exit == 0 && approx(p.env["result"]["cap_usd"].asDouble(), 250.0), "3: 250 USD with --owner-override exits 0");
+    p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "0", "--json"});
+    EXPECT(p.exit == 5, "3: a cap of 0 exits 5");
+    // 4. combined cap fixed.
+    p = runWs({"studio", "keys", "caps", "--combined-usd", "600", "--json"});
+    EXPECT(p.exit == 7 && p.code() == "studio.keys.combined_cap_fixed", "4: --combined-usd exits 7");
+    EXPECT(approx(list().env["result"]["combined_cap_usd"].asDouble(), 491.711733), "4: the combined cap stays 491.711733 USD");
+    // 5. remove k2 with spend.
+    {
+        auto l = ai::loadKeyRingLedger(ledger);
+        EXPECT(l.ok(), "5: ledger readable");
+        if (l.ok()) {
+            auto led = l.value();
+            led.find("k2")->spentMicros = 1'234'567;
+            EXPECT(ai::saveKeyRingLedger(ledger, led).ok(), "5: spend planted on k2");
+        }
+    }
+    p = runWs({"studio", "keys", "remove", "k2", "--json"});
+    EXPECT(p.exit == 0 && p.env["result"]["removed"].asBool(), "5: remove k2 exits 0");
+    EXPECT(!credentialExists("k2"), "5: the k2 credential is deleted");
+    p = list();
+    {
+        const Json* k2 = keyOf(p.env["result"], "k2");
+        EXPECT(k2 && (*k2)["removed"].asBool() && approx((*k2)["spent_usd"].asDouble(), 1.234567) && !(*k2)["credential_present"].asBool(),
+               "5: k2 listed as removed with its spend");
+        EXPECT(p.env["result"]["combined_spent_usd"].asDouble() >= 1.234567 - 1e-7, "5: k2 spend counts in the combined spend");
+    }
+    // 6. a sixth live key.
+    for (const char* l : {"k4", "k5", "k6"})
+        EXPECT(runWs({"studio", "keys", "add", l, "--key-from", "stdin", "--json"}, fakeKey()).exit == 0, std::string("6: add ") + l);
+    p = runWs({"studio", "keys", "add", "k7", "--key-from", "stdin", "--json"}, fakeKey());
+    EXPECT(p.exit == 7 && p.code() == "keyring.too_many_keys" && !credentialExists("k7"), "6: a sixth key exits 7 and stores nothing");
+    // 7. --key on the command line.
+    const std::string onLine = fakeKey();
+    for (const std::vector<std::string>& args : {std::vector<std::string>{"studio", "keys", "add", "k8", "--key", onLine, "--json"},
+                                                 std::vector<std::string>{"studio", "keys", "add", "k8", "--key=" + onLine, "--json"}}) {
+        p = runWs(args);
+        EXPECT(p.exit == 2 && p.code() == "studio.keys.key_on_command_line", "7: --key exits 2");
+        EXPECT(p.out.find(onLine.substr(12)) == std::string::npos && p.err.find(onLine.substr(12)) == std::string::npos,
+               "7: the --key text appears nowhere");
+    }
+    EXPECT(!credentialExists("k8"), "7: nothing stored");
+    // 8. empty or malformed input.
+    p = runWs({"studio", "keys", "remove", "k6", "--json"});  // room for one more key
+    EXPECT(p.exit == 0, "8: remove k6");
+    p = runWs({"studio", "keys", "add", "k9", "--key-from", "stdin", "--json"}, "");
+    EXPECT(p.exit == 5 && p.code() == "cred.empty" && !credentialExists("k9"), "8: empty standard input exits 5 cred.empty");
+    p = runWs({"studio", "keys", "add", "k9", "--key-from", "stdin", "--json"}, "short");
+    EXPECT(p.exit == 5 && p.code() == "cred.too_short" && !credentialExists("k9"), "8: a malformed key exits 5");
+    p = runWs({"studio", "keys", "add", "k9", "--key-from", "stdin", "--json"}, "sk-ant-test with spaces 0123456789");
+    EXPECT(p.exit == 5 && p.code() == "cred.bad_chars" && !credentialExists("k9"), "8: a key with spaces exits 5");
+    p = runWs({"studio", "keys", "add", "sk-ant-pasted", "--key-from", "stdin", "--json"}, fakeKey());
+    EXPECT(p.exit == 5 && p.code() == "keyring.bad_label", "8: a key-like label exits 5");
+    // 9. the Qt-free host.
+    for (const std::vector<std::string>& args :
+         {std::vector<std::string>{"studio", "keys", "list", "--json"},
+          std::vector<std::string>{"studio", "keys", "add", "k9", "--key-from", "stdin", "--json"},
+          std::vector<std::string>{"studio", "keys", "remove", "k1", "--json"},
+          std::vector<std::string>{"studio", "keys", "caps", "k1", "--cap-usd", "10", "--json"}}) {
+        p = runProc(core, args, fakeKey());
+        note(args, p, "(midigenesis_studio_core)");
+        EXPECT(p.exit == 7 && p.code() == "studio.host.no_key_store", "9: the Qt-free host refuses with studio.host.no_key_store");
+    }
+    p = runProc(core, {"studio", "keys", "list", "--ledger", ledger, "--json"});
+    note({"studio", "keys", "list", "--ledger", ledger, "--json"}, p, "(midigenesis_studio_core, read-only)");
+    EXPECT(p.exit == 0 && keyOf(p.env["result"], "k1") && !(*keyOf(p.env["result"], "k1"))["credential_present"].asBool(),
+           "9: keys list --ledger on the Qt-free host is read-only with credential_present false");
+    // 10. a scripted MG-871 rollover in the ledger.
+    {
+        auto l = ai::loadKeyRingLedger(ledger);
+        EXPECT(l.ok(), "10: ledger readable");
+        if (l.ok()) {
+            ai::KeyRingSession s(l.value(), [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(ledger, x); }, {}, {},
+                                 [] { return std::string("2026-12-06T10:00:00.000Z"); });
+            s.setCredentialCheck([](const std::string&) { return true; });
+            EXPECT(s.creditExhausted("k1").ok(), "10: scripted credit-exhausted rollover");
+        }
+    }
+    p = list();
+    {
+        bool found = false;
+        for (const auto& r : p.env["result"]["rollovers"].asArray())
+            found = found || (r["reason"].asString() == "credit_exhausted" && r["from"].asString() == "k1" && r["to"].asString() == "k3" &&
+                              r["at"].asString() == "2026-12-06T10:00:00.000Z" && r["spent_micros"].isObject());
+        EXPECT(found, "10: the rollover log shows time, from, to, reason and spent per key");
+        EXPECT(p.env["result"]["active"].asString() == "k3" && (*keyOf(p.env["result"], "k1"))["exhausted"].asBool(), "10: k3 active, k1 exhausted");
+    }
+    p = runWs({"studio", "keys", "caps", "k1", "--clear-exhausted", "--json"});
+    EXPECT(p.exit == 0 && !p.env["result"]["exhausted"].asBool(), "10: --clear-exhausted clears the mark");
+
+    hostDouble(g_work);
+
+    // The ledger never holds key text: it has labels and amounts only (checked in depth by the redaction mode).
+    std::ofstream t(transcript, std::ios::binary);
+    t << "# MG-872 cli.r6_studio_keys transcript (labels and amounts only; paths as {work})\n";
+    for (const auto& l : g_transcript) t << l << "\n";
+    return 0;
+}
+
+int hits(const std::string& text, const std::vector<std::string>& keys) {
+    int n = 0;
+    for (const auto& k : keys)
+        for (std::size_t i = 0; i + 8 <= k.size(); ++i)
+            if (text.find(k.substr(i, 8)) != std::string::npos) ++n;
+    return n;
+}
+
+int modeRedaction(const std::string& ws, const std::string& core, const fs::path& report) {
+    const std::string ledger = (g_work / "keyring-ledger.json").string();
+    setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
+    std::vector<std::string> keys;
+    for (int i = 0; i < 4; ++i) keys.push_back(fakeKey());
+    std::string captured;  // every stdout and stderr
+    std::string log;
+    int runs = 0;
+    auto go = [&](const std::string& exe, const std::vector<std::string>& args, const std::string& in = {}) {
+        Proc p = runProc(exe, args, in);
+        ++runs;
+        captured += p.out + "\n" + p.err + "\n";
+        std::string line = "run";
+        for (std::size_t i = 1; i < args.size(); ++i) line += " " + std::string(args[i].rfind("sk-", 0) == 0 || args[i].rfind("--key=", 0) == 0 ? "<key>" : args[i]);
+        log += line + " -> " + std::to_string(p.exit) + " " + p.out + p.err + "\n";
+        return p;
+    };
+    EXPECT(go(ws, {"studio", "keys", "add", "r1", "--key-from", "stdin", "--json"}, keys[0]).exit == 0, "add r1");
+    EXPECT(go(ws, {"studio", "keys", "add", "r2", "--key-from", "stdin"}, keys[1] + "\r\n").exit == 0, "add r2 (text output)");
+    EXPECT(go(ws, {"studio", "keys", "add", "r3", "--key-from", "stdin", "--cap-usd", "10", "--json"}, keys[2]).exit == 0, "add r3");
+    go(ws, {"studio", "keys", "add", "r1", "--key-from", "stdin", "--json"}, keys[3]);           // duplicate label
+    go(ws, {"studio", "keys", "add", "r4", "--key-from", "stdin", "--json"}, keys[3] + " x");    // bad chars around a key
+    go(ws, {"studio", "keys", "add", "r4", "--key-from", "stdin", "--json"}, keys[3].substr(0, 12));  // too short
+    go(ws, {"studio", "keys", "add", "r4", "--key", keys[3], "--json"});
+    go(ws, {"studio", "keys", "add", "r4", "--key=" + keys[3]});
+    go(ws, {"studio", "keys", "add", keys[3], "--key-from", "stdin", "--json"}, keys[3]);       // a key as the label
+    go(ws, {"studio", "keys", "add", "r4", "--key-from", "stdin", "--dry-run", "--json"}, keys[3]);
+    go(ws, {"studio", "keys", "list", "--json"});
+    go(ws, {"studio", "keys", "list"});
+    go(ws, {"studio", "keys", "caps", "r1", "--cap-usd", "250", "--json"});
+    go(ws, {"studio", "keys", "caps", "r1", "--cap-usd", "20", "--json"});
+    go(ws, {"studio", "keys", "caps", "--combined-usd", "1", "--json"});
+    go(ws, {"studio", "keys", "remove", "r2", "--json"});
+    go(ws, {"studio", "keys", "remove", "r2", "--json"});
+    go(ws, {"studio", "keys", "list", "--json"});
+    go(ws, {"studio", "--help", "--json"});
+    go(core, {"studio", "keys", "add", "r5", "--key-from", "stdin", "--json"}, keys[3]);
+    go(core, {"studio", "keys", "add", "r5", "--key", keys[3], "--json"});
+    EXPECT(credentialExists("r1") && credentialExists("r3") && !credentialExists("r2") && !credentialExists("r4"), "credentials as expected");
+
+    const fs::path logFile = g_work / "run.log";
+    writeFile(logFile, log);
+    struct Scanned {
+        std::string name, bytes;
+    };
+    std::vector<Scanned> scanned{{"stdout and stderr of every run", captured}, {"keyring-ledger.json", readFile(ledger)}, {"run.log", readFile(logFile)}};
+    EXPECT(hits("control " + keys[1] + " text", keys) > 0, "positive control: the scanner finds a planted key");
+    Json rep = Json::object();
+    rep["format"] = "mg.r6.studio_keys_redaction_scan/1";
+    rep["planted_keys"] = Json(static_cast<std::int64_t>(keys.size()));
+    rep["window"] = 8;
+    rep["runs"] = runs;
+    Json files = Json::array();
+    int total = 0;
+    for (const auto& s : scanned) {
+        const int h = hits(s.bytes, keys);
+        total += h;
+        Json f = Json::object();
+        f["name"] = s.name;
+        f["bytes"] = Json(static_cast<std::int64_t>(s.bytes.size()));
+        f["hits"] = h;
+        files.push(f);
+        EXPECT(!s.bytes.empty(), s.name + " captured");
+        EXPECT(h == 0, "planted key material in " + s.name);
+    }
+    rep["scanned"] = files;
+    rep["total_hits"] = total;
+    writeFile(report, rep.dump(2) + "\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
+    if (argc < 6) {
+        std::fprintf(stderr, "usage: r6_studio_keys_cli_check cli|redaction <midigenesis_ws> <midigenesis_studio_core> <work dir> <out file>\n");
+        return 2;
+    }
+    const std::string mode = argv[1];
+    g_work = mg::pathFromUtf8(argv[4]);
+    std::error_code ec;
+    fs::remove_all(g_work, ec);
+    fs::create_directories(g_work, ec);
+    g_prefix = "MidiGenesis/test/keys-" + hex(16) + "/ring/";
+    setEnv("MIDIGENESIS_KEYRING_TEST_PREFIX", g_prefix);
+    int rc = 2;
+    if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    removeScratchCredentials();
+    EXPECT(scratchCredentialCount() == 0, "every scratch credential removed");
+    if (rc != 0 || g_failures) {
+        std::printf("r6_studio_keys_cli_check: %d failure(s)\n", g_failures);
+        return 1;
+    }
+    std::printf("r6_studio_keys_cli_check: OK %s\n", mode.c_str());
+    return 0;
+}

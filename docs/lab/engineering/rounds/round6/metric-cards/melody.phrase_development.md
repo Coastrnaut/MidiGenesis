@@ -1,0 +1,48 @@
+# Metric card: `melody.phrase_development`
+
+Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <folder>` from the metric registry and the cited result files. Interpretation: diagnostic, not quality (the value describes the music, it does not rate it). A result reads `untested` until a cited result file supports it.
+
+## Definition
+
+| field | value |
+|---|---|
+| family | baseline.melody |
+| kind | conformance |
+| formula | melody intervals grouped by two-bar segment of the later note; consecutive non-empty segments: sim = positional equal intervals / max length; related if 0.25 <= sim < 0.95; related / comparisons |
+| units | ratio 0..1 (normalized; raw = value) |
+| scope | phrase (two bars) |
+| direction | more consecutive two-bar phrases related but not identical |
+| unknown when | melody line shorter than five notes, or fewer than two segments |
+| source | round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
+
+## Validity record
+
+| field | value |
+|---|---|
+| construct | estimates: more consecutive two-bar phrases related but not identical |
+| evidence status | checked |
+| reference | docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 19/24, 5 unchanged) |
+| known failure modes | narrowly failed the earlier MG-287 known-groups test (69% lower), as X6 reports; cause of the disagreement unknown; construct check only: 24 prose-arm pieces at seed 1, 19 of them progressive_trance |
+| interpretation | diagnostic, not quality |
+
+## Relations (declared before testing; verdict from a cited result)
+
+| relation | declared | map | tolerance | reason | verdict | citation |
+|---|---|---|---|---|---|---|
+| transpose | invariant | - | 1e-09 | reads only differences between pitches (intervals, spans, distinct-pitch counts); transposition adds k to every pitched note | untested | - |
+| tempo_scale | invariant | - | 1e-09 | reads ticks only, not seconds; MG-287 tested invariance under tempo x1.3 with tolerance 1e-9 (tempo_scale changes only the tempo map) | untested | - |
+| time_shift:bars | invariant | - | 1e-09 | reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together | untested | - |
+| time_shift:ticks | undeclared | - | 0.0 | doubt: groups intervals by two-bar segment of the later note; notes near a segment line change segment | untested | - |
+| track_reorder | invariant | - | 1e-09 | melody line from track roles and mean pitch, top note per onset; track order enters only as a tie-break between tracks of equal mean pitch | untested | - |
+| channel_remap | invariant | - | 1e-09 | reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it | untested | - |
+| enharmonic_respell | invariant | - | 1e-09 | enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case) | untested | - |
+| section_reorder | undeclared | - | 0.0 | doubt: reads note, chord or bar sequences across section boundaries; boundaries meet different material after reordering | untested | - |
+| velocity_scale | invariant | - | 1e-09 | reads no note velocity; MG-287 tested invariance under velocity x0.82 with tolerance 1e-9 | untested | - |
+
+## Results
+
+| field | result | citation |
+|---|---|---|
+| known-groups sensitivity | untested | - |
+| monotonicity | untested | - |
+| redundancy | untested | - |

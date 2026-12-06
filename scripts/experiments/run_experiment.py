@@ -19,6 +19,8 @@ declaration file scripts/experiments/eNN/declared.json compared with what the ru
 major); it never changes the outcome or the exit code. `run_experiment.py deviations <run_dir> [--write]` regenerates
 it (text outside the markers is kept) and `run_experiment.py deviation-summary <run_dir>... [--out FILE]` writes the
 round summary.
+`run_experiment.py --entry docs/lab/experiments/<name>/prereg.md [--bin DIR]` (MG-752) runs a research experiment
+frozen by `studio.py op freeze` after checking its lock (freeze_mismatch, fixture_mismatch, exit 7).
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
@@ -242,6 +244,40 @@ def endpoint_rows():
     return out
 
 
+BOUND_TIMEOUT_S = 120  # per PowerShell start; a full parallel test run delayed starts past 30 s
+BOUND_INTERVAL_MS = 1000  # research review of MG-779 (lead option i): the slower Bound sweep
+BOUND_METHOD = ("Get-NetTCPConnection -State Bound -OwningProcess <pid>, once a second while the process runs and once "
+                "at its end: bound-only TCP sockets, which the owner-pid tables above do not list")
+BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorAction SilentlyContinue | "
+            "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
+
+
+def bound_rows(pid):
+    """[endpoint] for every bound-only TCP socket of `pid` (Get-NetTCPConnection -State Bound; no administrator
+    rights). Raises OSError when the cmdlet cannot run twice in a row (one retry: PowerShell can start slowly when the
+    machine is loaded; each try may take BOUND_TIMEOUT_S)."""
+    for attempt in (1, 2):
+        try:
+            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            if attempt == 2:
+                raise OSError(f"bound sweep: {e}") from e
+            continue
+        if r.returncode == 0:
+            break
+        if attempt == 2:
+            raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
+    out = []
+    for line in r.stdout.splitlines():
+        addr, _, port = line.strip().rpartition("|")
+        if addr:
+            local = f"[{addr}]:{port}" if ":" in addr else f"{addr}:{port}"
+            out.append({"local": local, "remote": "", "proto": "tcp", "family": 6 if ":" in addr else 4,
+                        "state": "bound"})
+    return out
+
+
 def poll_process(cmd, data, timeout, env, on_start=None):
     """Run `cmd` and sample the endpoint tables for its process id at start and every POLL_INTERVAL_MS until it ends
     (out of process). Returns (exit code or None on timeout, stdout bytes, poll block with every endpoint seen).
@@ -268,8 +304,25 @@ def poll_process(cmd, data, timeout, env, on_start=None):
                     seen[json.dumps(ep, sort_keys=True)] = ep
             if stop.wait(POLL_INTERVAL_MS / 1000):
                 return
+    sweeps = []
+
+    def sweep():  # the Bound sweep, once a second while the process runs (and once at its end, below)
+        try:
+            for ep in bound_rows(proc.pid):
+                seen[json.dumps(ep, sort_keys=True)] = ep
+            sweeps.append(1)
+        except OSError as e:
+            error.append(str(e))
+
+    def bound_loop():
+        while proc.poll() is None and not error:
+            sweep()
+            if stop.wait(BOUND_INTERVAL_MS / 1000):
+                return
     thread = threading.Thread(target=loop, daemon=True)
     thread.start()
+    bound = threading.Thread(target=bound_loop, daemon=True)
+    bound.start()
     if on_start:
         on_start(proc.pid)
     try:
@@ -281,9 +334,14 @@ def poll_process(cmd, data, timeout, env, on_start=None):
         code, stdout = None, b""
     stop.set()
     thread.join()
+    bound.join()
+    if not error:
+        sweep()  # unit end
     gaps = [round((b - a) * 1000) for a, b in zip(stamps, stamps[1:])]
     poll = {"method": POLL_METHOD, "interval_ms": POLL_INTERVAL_MS, "samples": len(stamps),
-            "achieved_interval_ms": max(gaps) if gaps else None, "endpoints": [seen[k] for k in sorted(seen)]}
+            "achieved_interval_ms": max(gaps) if gaps else None, "bound_method": BOUND_METHOD,
+            "bound_interval_ms": BOUND_INTERVAL_MS, "bound_sweeps": len(sweeps),
+            "endpoints": [seen[k] for k in sorted(seen)]}
     if error:
         poll["error"] = error[0]
     return code, stdout, poll
@@ -397,10 +455,12 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+    def studio(self, config, program, args, request=None, timeout=300, poll=False, env=None, cwd=None, label=None):
         """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
         poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
-        `endpoints` and `poll`, and ctx.last_poll the whole poll block."""
+        `endpoints` and `poll`, and ctx.last_poll the whole poll block. env (extra variables over the Qt path
+        environment) and cwd (working directory) perturb one call (E01 RT-C20-1); the attempt line records only the
+        perturbation `label` and the variable names, never values or paths."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -416,12 +476,16 @@ class Context:
             data = json.dumps(request, sort_keys=True).encode("utf-8")
         self.calls += 1
         polled = None
+        run_env = qt_path_env(folder)
+        if env:
+            run_env = dict(run_env, **{str(k): str(v) for k, v in env.items()})
         if poll:
-            code, stdout, polled = poll_process(cmd, data, timeout, qt_path_env(folder))
+            code, stdout, polled = poll_process(cmd, data, timeout, run_env)
             self.last_poll = polled
         else:
             try:
-                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=run_env,
+                                      cwd=str(cwd) if cwd else None)
                 code, stdout = proc.returncode, proc.stdout
             except subprocess.TimeoutExpired:
                 code, stdout = None, b""
@@ -433,12 +497,108 @@ class Context:
                "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
                "error_code": ((envelope or {}).get("error") or {}).get("code"),
                "envelope_sha256": sha256(stdout) if stdout else None}
+        if env or cwd or label:
+            rec["perturbation"] = {"label": label, "env": sorted(str(k) for k in (env or {})), "cwd": bool(cwd)}
         if polled is not None:
             rec["endpoints"] = polled["endpoints"]
-            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method")}
+            rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
         self._append(rec)
         self._keep_outputs(config, program, args, request)
         return code, envelope
+
+    def workspace_import(self, config, source, into, seed):
+        """Create a workspace from an MGL song: `midigenesis_ws import SOURCE --into DIR --format mgl --seed S --json`,
+        the studio catalog's documented setup for a {project} (E60). Recorded as an attempt of kind `setup` (not a
+        studio call, so the manifest's studio_calls stays the count of `call` lines)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis_ws")), "import", str(source), "--into", str(into), "--format", "mgl",
+               "--seed", str(int(seed)), "--json"]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=300, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        try:
+            envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
+        except (ValueError, UnicodeDecodeError):
+            envelope = None
+        self._append({"kind": "setup", "program": "midigenesis_ws", "config": config,
+                      "args": ["import", self.short(str(source)), "--into", self.short(str(into)), "--format", "mgl",
+                               "--seed", str(int(seed))],
+                      "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
+                      "error_code": ((envelope or {}).get("error") or {}).get("code"),
+                      "envelope_sha256": sha256(stdout) if stdout else None})
+        return code, envelope
+
+    def mcp(self, config, workspace, calls, grants=("--grant-propose", "--grant-merge", "main"), timeout=300):
+        """Call tools of the local stdio MCP host bound to one workspace (E06's MCP principal): ONE
+        `midigenesis_ws_mcp --workspace W <grants> --quiet` process per batch, fed initialize, initialized and one
+        tools/call per (tool, arguments) in `calls`. The grants are the person's launch decision and are recorded.
+        Returns (exit code or None on timeout, [{ok, data, error_code, text} per call; None when unanswered]); one
+        attempt line of kind `mcp` per call (tool, grants, exit, ok, error_code, sha256 of the answer)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                            "clientInfo": {"name": "r6-runner", "version": RUNNER_VERSION}}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"}]
+        msgs += [{"jsonrpc": "2.0", "id": i + 2, "method": "tools/call", "params": {"name": t, "arguments": a}}
+                 for i, (t, a) in enumerate(calls)]
+        data = ("\n".join(json.dumps(m, sort_keys=True) for m in msgs) + "\n").encode("utf-8")
+        cmd = [str(exe(folder, "midigenesis_ws_mcp")), "--workspace", str(workspace), *grants, "--quiet"]
+        try:  # not counted in studio_calls (the count of `call` lines, deviation check D7)
+            proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        answers = {}
+        for line in stdout.decode("utf-8", errors="replace").splitlines():
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(msg, dict) and isinstance(msg.get("id"), int) and msg["id"] >= 2:
+                answers[msg["id"] - 2] = (msg, line.encode("utf-8"))
+        out = []
+        for i, (tool, _) in enumerate(calls):
+            msg, raw = answers.get(i, (None, b""))
+            res = None
+            if msg is not None:
+                r = msg.get("result") or {}
+                text = " ".join(c.get("text", "") for c in r.get("content") or [] if isinstance(c, dict))
+                if "error" in msg:  # a protocol error (unknown tool, bad arguments)
+                    text = str((msg["error"] or {}).get("message", ""))
+                ok = "error" not in msg and not r.get("isError")
+                code_word = None if ok else (text.split(":", 1)[0].strip() if ":" in text else "mcp.protocol")
+                res = {"ok": ok, "data": r.get("structuredContent") if ok else None, "error_code": code_word,
+                       "text": text}
+            self._append({"kind": "mcp", "program": "midigenesis_ws_mcp", "config": config, "tool": tool,
+                          "grants": list(grants), "exit": code if code is not None else "timeout",
+                          "ok": res["ok"] if res else None, "error_code": res["error_code"] if res else None,
+                          "answer_sha256": sha256(raw) if raw else None})
+            out.append(res)
+        return code, out
+
+    def legacy(self, config, args, timeout=900):
+        """Run the legacy `midigenesis <args>` (E10: `campaign FILE --dir DIR --guard on|off`, the only command with
+        the MG-671 guard switch) from the configuration's folder; returns (exit code or None on timeout, stdout text).
+        One attempt line of kind `legacy`; not a studio call, so studio_calls stays the count of `call` lines (D7)."""
+        folder = self.bin_dirs.get(config)
+        if folder is None:
+            raise RuntimeError(f"no binaries for configuration {config}")
+        cmd = [str(exe(folder, "midigenesis")), *[str(a) for a in args]]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        self._append({"kind": "legacy", "program": "midigenesis", "config": config,
+                      "args": [self.short(str(a)) for a in args], "exit": code if code is not None else "timeout",
+                      "stdout_sha256": sha256(stdout) if stdout else None})
+        return code, stdout.decode("utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------------------------------------- result
@@ -446,29 +606,16 @@ def is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def all_keys(obj, prefix=""):
-    """(dotted path, key) of every key in a nested dict/list."""
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            yield prefix + str(k), k
-            yield from all_keys(v, prefix + str(k) + ".")
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            yield from all_keys(v, f"{prefix}{i}.")
-
-
-def validate(res, entry) -> list:
-    """Problems of an analysis result (empty means valid). An adjusted (Holm) p in the primary block is refused."""
+def validate(res, entry, reg=None) -> list:
+    """Problems of an analysis result (empty means valid). An adjusted p anywhere, and a p-value without a key in the
+    multiplicity registry, are refused (MG-709; raw p only, adjustment runs once in R6-090)."""
     if not isinstance(res, dict):
         return ["result is not an object"]
     outcome = res.get("outcome")
     if outcome not in OUTCOMES:
         return [f"outcome {outcome!r} not in {', '.join(OUTCOMES)}"]
-    out = []
+    out = freeze.result_p_problems(res, entry, reg)
     primary = res.get("primary")
-    if isinstance(primary, dict):
-        out += [f"primary.{path}: adjusted p is not recorded by the runner (raw p only; Holm runs in R6-090)"
-                for path, k in all_keys(primary) if re.search(r"holm|adjust", str(k), re.I)]
     if outcome in ("not_estimable", "not_run"):
         if not isinstance(res.get("reason"), str) or not res["reason"].strip():
             out.append(f"{outcome} needs a reason")
@@ -495,6 +642,50 @@ def validate(res, entry) -> list:
 
 def fmt(x):
     return f"{x:.6g}" if isinstance(x, float) else str(x)
+
+
+# ------------------------------------------------------------------------------------------- wording guard (MG-708)
+OVERCLAIM = re.compile(r"\b(?:no effect(?! size)|no difference|did not change|same as)\b", re.I)
+SIGNIFICANT = re.compile(r"\b(?:non-?\s?)?significant(?:ly)?\b", re.I)
+CLAIM_REASON = re.compile(r"\bC\d\d-R\d+\b")
+NULL_OUTCOME = re.compile(r"^- Outcome: null\b", re.M)
+NUMERIC_MARGIN = re.compile(r"\bmargin\b[^0-9\n]{0,12}?\d", re.I)
+QUOTED = 'Back to the paper: "'  # the preregistered consequence, quoted from the frozen entry: exempt
+
+
+def wording_problems(text: str) -> list:
+    """Wording guard over one result.md: [{line, rule, text}]. `no effect`, `no difference`, `did not change` and
+    `same as` need `equivalent within` in the same paragraph; `significant` needs `adjusted p` and a claim-reason id
+    (Cxx-Rn) there; a null result names a numeric margin (or `margin: not declared`) and the MDE."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, para = [], []
+
+    def close():
+        body = "\n".join(t for _, t in para)
+        for no, t in para:
+            for m in OVERCLAIM.finditer(t):
+                if "equivalent within" not in body.lower():
+                    out.append({"line": no, "rule": "overclaim", "text": m.group(0)})
+            for m in SIGNIFICANT.finditer(t):
+                if not ("adjusted p" in body.lower() and CLAIM_REASON.search(body)):
+                    out.append({"line": no, "rule": "unadjusted_significant", "text": m.group(0)})
+        para.clear()
+
+    for no, t in enumerate(lines, 1):
+        if not t.strip():
+            close()
+        elif not t.startswith(QUOTED):
+            para.append((no, t))
+    close()
+    own = "\n".join(t for t in lines if not t.startswith(QUOTED))
+    m = NULL_OUTCOME.search(own)
+    if m:
+        at = own[:m.start()].count("\n") + 1
+        if not (NUMERIC_MARGIN.search(own) or "margin: not declared" in own.lower()):
+            out.append({"line": at, "rule": "null_without_margin", "text": "null result names no margin"})
+        if "MDE" not in own:
+            out.append({"line": at, "rule": "null_without_mde", "text": "null result names no MDE"})
+    return sorted(out, key=lambda v: v["line"])
 
 
 def render_md(result: dict) -> str:
@@ -535,6 +726,17 @@ def render_md(result: dict) -> str:
         lines += [f"- Outcome: {outcome} (support predicate evaluated on the raw p; Holm is applied once in R6-090)",
                   f"- Primary metric: {p.get('metric', '-')}", f"- Estimate: {fmt(p.get('estimate'))}",
                   f"- Interval: {interval}", f"- Raw p: {raw_p}", f"- MDE at the achieved n: {mde}"]
+        if iv or result.get("margin") is not None:  # MG-708: every contrast names its equivalence margin
+            margin = result.get("margin")
+            lines.append(f"- Equivalence margin: +/-{fmt(margin)}" if margin is not None
+                         else "- Equivalence margin: not declared (the result is never labelled equivalent)")
+        eq = result.get("equivalence")
+        if isinstance(eq, dict) and eq.get("outcome"):
+            iv90 = eq.get("interval90") or []
+            detail = f"90% interval [{fmt(iv90[0])}, {fmt(iv90[1])}]" if len(iv90) == 2 else "no 90% interval"
+            if eq.get("p_tost") is not None:
+                detail += f", TOST p {fmt(eq['p_tost'])}"
+            lines.append(f"- Equivalence: {eq['outcome']} ({detail}; {eq.get('method', '-')})")
         if result.get("paper_consequence"):
             lines += ["", f"Back to the paper: \"{result['paper_consequence']}\""]
     lines += ["", f"Exclusions: {result.get('exclusions', 0)} (attempts.jsonl). Deviations: deviations.md.", ""]
@@ -867,6 +1069,10 @@ class Run:
                       "freeze_mismatch", f"{e.id} computed {e.sha256} registered {e.index_sha256} "
                                          f"frozen {self.frozen_entry}")
         self.passed("entry_hash", e.sha256)
+        problems = freeze.registry_problems(self.root)  # MG-709: the registry is frozen beside the entry hashes
+        if problems:
+            self.fail("multiplicity_registry", "; ".join(problems), "freeze_mismatch", "; ".join(problems))
+        self.passed("multiplicity_registry", freeze.read_frozen(self.root)["multiplicity_registry"]["sha256"])
 
     def check_analysis(self):
         if not self.analysis.is_file():
@@ -945,13 +1151,39 @@ class Run:
             return
         self.fail("method_gate", f"not validated: {', '.join(refused)}", "method_not_validated", ", ".join(refused))
 
+    def check_cluster_counts(self):
+        """MG-721: after the analysis of a confirmatory entry, every two-stage cluster bootstrap it computed must have
+        at least the validated number of clusters (validated_methods.json, from the coverage simulation)."""
+        counts = list(getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []))
+        if self.method_gate != "checked" or not counts:
+            return None
+        row = ((read_json(self.root / VALIDATED_METHODS) or {}).get("methods") or {}).get("cluster_bootstrap_ci") or {}
+        k = row.get("min_clusters") if row.get("status") == "validated" else None
+        if k is None:
+            reason = "method_not_validated: cluster_bootstrap_ci"
+        elif min(counts) < k:
+            reason = f"method_not_validated: cluster_bootstrap_ci below {k} clusters"
+        else:
+            self.passed("cluster_count", f"{len(counts)} cluster bootstrap(s), smallest {min(counts)} >= {k}")
+            return None
+        self.step("cluster_count", "fail", f"cluster counts {sorted(set(counts))}, validated minimum {k}")
+        self.deviations.append(f"result withheld: {reason} (the analysis drew {min(counts)} clusters)")
+        return reason
+
     def analyze(self):
         spec = importlib.util.spec_from_file_location(f"r6_analysis_e{self.entry.number}", self.analysis)
         mod = importlib.util.module_from_spec(spec)
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
+        getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []).clear()  # MG-721 cluster-count gate
         try:
             spec.loader.exec_module(mod)
+            # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
+            self.deviations += [d for d in getattr(mod, "DEVIATIONS", ()) if d not in self.deviations]
+            if self.deviations:
+                dev = [f"# Deviations {self.entry.id}", ""] + [f"- {d}" for d in self.deviations]
+                self.out_dir.mkdir(parents=True, exist_ok=True)
+                (self.out_dir / "deviations.md").write_bytes(("\n".join(dev) + "\n").encode("utf-8"))
             return mod.analyze(self.ctx)
         finally:
             sys.path.remove(str(self.analysis.parent))
@@ -1002,11 +1234,14 @@ class Run:
         res = dict(res, schema="midigenesis.r6.result.v1", entry=e.id, entry_sha256=e.sha256, mode=self.mode,
                    of_record=self.registered, weight=e.weight, family=e.family, moves=e.moves,
                    support_rule=e.support_rule, exclusions=self.ctx.exclusions,
-                   paper_consequence=e.paper.get(paper_key) if paper_key else None)
+                   paper_consequence=e.paper.get(paper_key) if paper_key else None, margin=e.margin)
         if self.fallback_used:
             res["fallback_used"] = self.fallback_used
         write_json(out / "result.json", res)
-        (out / "result.md").write_bytes(render_md(res).encode("utf-8"))
+        md = render_md(res)
+        (out / "result.md").write_bytes(md.encode("utf-8"))
+        for v in wording_problems(md):  # MG-708: never silently
+            self.deviations.append(f"wording guard: result.md line {v['line']} {v['rule']} ({v['text']})")
         dev = [f"# Deviations {e.id}", ""] + ([f"- {d}" for d in self.deviations] or ["none"])
         if self.ctx.notes:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
@@ -1054,7 +1289,10 @@ class Run:
             self.deviations.append("analysis raised " + type(ex).__name__ + ": " +
                                    traceback.format_exception_only(type(ex), ex)[-1].strip())
             return self.finish({"outcome": "not_run", "reason": f"analysis_error: {type(ex).__name__}"}, EXIT_REFUSED)
-        problems = validate(res, self.entry)
+        refused = self.check_cluster_counts()
+        if refused:
+            return self.finish({"outcome": "not_run", "reason": refused}, EXIT_REFUSED)
+        problems = validate(res, self.entry, freeze.read_registry(self.root))
         if problems:
             for p in problems:
                 print(f"error: invalid analysis result: {p}", file=sys.stderr)
@@ -1075,9 +1313,55 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+ENTRY_RUN_SCHEMA = "mg.r6.experiment.run/1"
+LOCKED = (("prereg_sha256", "prereg.md"), ("run_sha256", "run.py"), ("fixtures_sha256", "fixtures.json"))
+
+
+def entry_main(argv) -> int:
+    """MG-752: `--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR]` runs a frozen research
+    experiment: the three sha256 in prereg.lock.json (written by `studio.py op freeze`) must still match, as an E-NN
+    entry hash must (refusal freeze_mismatch, exit 7, nothing run); then `python -I run.py [--bin DIR]` runs once in
+    the experiment folder and results/run.json records the lock, the exit and the outcome."""
+    ap = argparse.ArgumentParser(prog="run_experiment.py --entry")
+    for opt in ("--entry", "--bin", "--root"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    prereg = (root / a.entry).resolve()
+    folder = prereg.parent
+    if prereg.name != "prereg.md" or folder.parent != (root / "docs/lab/experiments").resolve() or not prereg.is_file():
+        print("error: --entry names docs/lab/experiments/<name>/prereg.md", file=sys.stderr)
+        return EXIT_USAGE
+    lock = read_json(folder / "prereg.lock.json")
+    if not isinstance(lock, dict):
+        print(f"error: not_frozen: {folder.name} has no prereg.lock.json (run studio.py op freeze first)", file=sys.stderr)
+        return EXIT_REFUSED
+    changed = [name for key, name in LOCKED if not (folder / name).is_file() or sha256_path(folder / name) != lock.get(key)]
+    if changed:
+        print(f"error: freeze_mismatch: {', '.join(changed)} changed after freeze; a frozen entry never changes",
+              file=sys.stderr)
+        return EXIT_REFUSED
+    for fx in (read_json(folder / "fixtures.json") or {}).get("fixtures", []):
+        if not (root / fx["path"]).is_file() or sha256_path(root / fx["path"]) != fx.get("sha256"):
+            print(f"error: fixture_mismatch: {fx['path']} differs from its frozen sha256", file=sys.stderr)
+            return EXIT_REFUSED
+    cmd = [sys.executable, "-I", str(folder / "run.py")] + (["--bin", str(Path(a.bin).resolve())] if a.bin else [])
+    proc = subprocess.run(cmd, cwd=str(folder), timeout=3600)
+    (folder / "results").mkdir(exist_ok=True)
+    write_json(folder / "results" / "run.json", {"schema": ENTRY_RUN_SCHEMA, "name": folder.name, "lock": lock,
+                                                 "exit": proc.returncode,
+                                                 "outcome": "completed" if proc.returncode == 0 else "failed"})
+    return EXIT_OK if proc.returncode == 0 else EXIT_VALIDATION
+
+
 def main(argv) -> int:
     if argv and argv[0] in ("deviations", "deviation-summary"):
         return deviation_main(argv[0], argv[1:])
+    if "--entry" in argv:
+        return entry_main(argv)
     ap = argparse.ArgumentParser(prog="run_experiment.py")
     ap.add_argument("entry")
     for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",

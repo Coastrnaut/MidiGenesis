@@ -28,7 +28,7 @@
    "piano"
   ]
  },
- "metricCount": 118,
+ "metricCount": 124,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.16666666666666666,
@@ -582,6 +582,42 @@
    "unknown": false,
    "value": 0.10714285714285714
   },
+  "seam.cadence_at_boundary": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.closing_long_note": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.closing_tonic": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.density_step": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.harmonic_continuity": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.pitch_jump": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_boundary",
+   "unknown": true,
+   "value": 0.0
+  },
   "song.energy_curve_fit": {
    "confidence": 0.0,
    "explanation": "unknown: fewer than three sections",
@@ -741,6 +777,74 @@
  },
  "note": "Metrics are explained estimates, not aesthetic judgements.",
  "profileNote": "no preset recorded in the file; scored with the default profile progressive_trance",
+ "seams": {
+  "boundaries": [],
+  "cadence_quantisation_guard": "v2_onset_pre1",
+  "cadence_scope": "",
+  "cadence_scope_flags": [],
+  "cadence_theory": "v1",
+  "consumer_rule": "boundaries whose cadence scope is diagnostic_polyphonic or diagnostic_unquantised are excluded from primaries or reported separately with their counts, never pooled (MG-753 FR-023)",
+  "key": null,
+  "schema": "mg.seam_report/2",
+  "scored_notes": {
+   "identity_rule": "per track, notes in onset order (stable); identity = sha256 of the pitch sequence, notes = sha256 of start:duration:pitch:velocity lines",
+   "identity_sha256": "843c9460b12d0d5d93a54700e42d937cc949c4acad5b4bca54105e3770fe2bb5",
+   "notes_sha256": "1ea7dc57df505971a686270b2e47cc16eccb9f9482fdcda7a8daf5e6e440e95b",
+   "tracks": [
+    {
+     "identity_sha256": "cc32255eb63234bd08fb1c6f0e0fd17b7edf132e007d5b02d598ead96b65ada0",
+     "index": 0,
+     "name": "piano",
+     "notes": 7,
+     "notes_sha256": "f02502b2dbcf0a59253cb012b812d5ca456f265501a8ddfa39a752083952c111"
+    }
+   ]
+  },
+  "song": {
+   "seam.cadence_at_boundary": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.closing_long_note": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.closing_tonic": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.density_step": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.harmonic_continuity": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.pitch_jump": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_boundary",
+    "unknown": true,
+    "value": null
+   }
+  }
+ },
  "songMetrics": {
   "song.energy_curve_fit": {
    "confidence": 0.0,

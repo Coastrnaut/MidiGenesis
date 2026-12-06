@@ -1,0 +1,74 @@
+{
+ "cases": [
+  {
+   "args": {
+    "k": 7,
+    "n": 20,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 0.9423408508300781,
+    "p_less": 0.13158798217773438,
+    "p_two_sided": 0.26317596435546875
+   },
+   "name": "k7_n20_p0.5"
+  },
+  {
+   "args": {
+    "k": 3,
+    "n": 25,
+    "p0": 0.05
+   },
+   "expect": {
+    "p_greater": 0.12710649566093213,
+    "p_less": 0.9659093985190094,
+    "p_two_sided": 0.12710649566093213
+   },
+   "name": "k3_n25_p0.05"
+  },
+  {
+   "args": {
+    "k": 18,
+    "n": 20,
+    "p0": 0.7
+   },
+   "expect": {
+    "p_greater": 0.03548313229846868,
+    "p_less": 0.9923627402258,
+    "p_two_sided": 0.05262794872972712
+   },
+   "name": "k18_n20_p0.7"
+  },
+  {
+   "args": {
+    "k": 0,
+    "n": 10,
+    "p0": 0.2
+   },
+   "expect": {
+    "p_greater": 1.0,
+    "p_less": 0.1073741824,
+    "p_two_sided": 0.228248064
+   },
+   "name": "k0_n10_p0.2"
+  },
+  {
+   "args": {
+    "k": 10,
+    "n": 10,
+    "p0": 0.5
+   },
+   "expect": {
+    "p_greater": 0.0009765625,
+    "p_less": 1.0,
+    "p_two_sided": 0.001953125
+   },
+   "name": "k10_n10_p0.5"
+  }
+ ],
+ "function": "binomial_exact",
+ "id": "exact_binomial",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

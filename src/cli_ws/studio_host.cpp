@@ -6,14 +6,29 @@
 //   --dry-run       a byte copy of the committed database (and its write-ahead journal) in a scratch folder under the
 //                   system temp directory, opened there and deleted afterwards; SQLite never opens the project itself,
 //                   so every project file keeps its bytes (refused with ws.cli.in_use while a writer holds the lock)
+// MG-872: the key ring of `studio keys ...`: a Win32 Credential Manager vault (same targets, blob and persistence as the
+// studio's MG-871 CredentialKeyVault; this target may not link the Qt support library, MG-332), the studio's
+// machine-wide key-ring ledger and a clipboard reader that opens no window.
 // No network, no GUI.
 #include "studio_host.h"
 
 #include <filesystem>
 #include <optional>
 #include <random>
+#include <cstdlib>
+#include <cwchar>
 #include <sstream>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <wincred.h>
+#endif
+
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -143,6 +158,134 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     return access;
 }
 
+// ---------------- MG-872 key ring ----------------
+constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
+constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
+
+std::string envText(const char* name) {
+#ifdef _WIN32
+    char* v = nullptr;
+    std::size_t n = 0;
+    if (_dupenv_s(&v, &n, name) != 0 || !v) return {};
+    std::string s(v);
+    std::free(v);
+    return s;
+#else
+    const char* v = std::getenv(name);
+    return v ? v : "";
+#endif
+}
+
+// The isolated test prefix, only when it starts with MidiGenesis/test/ and ends with '/' (it can never point at the
+// production ring prefix or another program's credentials).
+std::string testPrefix() {
+    const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
+    if (p.size() > std::string_view(kTestPrefixStart).size() && p.rfind(kTestPrefixStart, 0) == 0 && p.back() == '/') return p;
+    return {};
+}
+
+#ifdef _WIN32
+std::wstring wide(const std::string& s) {
+    if (s.empty()) return {};
+    const int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
+    std::wstring w(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), w.data(), n);
+    return w;
+}
+
+class Win32KeyVault : public ai::KeyVault {
+public:
+    explicit Win32KeyVault(std::string prefix) : prefix_(std::move(prefix)) {}
+    Status put(const std::string& label, const std::string& secret) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s;
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        std::string blob = std::move(v).take();
+        ai::registerSessionSecret(blob);
+        const std::wstring target = wide(prefix_ + label);
+        std::wstring user = L"MidiGenesis";
+        CREDENTIALW c{};
+        c.Type = CRED_TYPE_GENERIC;
+        c.TargetName = const_cast<LPWSTR>(target.c_str());
+        c.CredentialBlobSize = static_cast<DWORD>(blob.size());
+        c.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
+        c.Persist = CRED_PERSIST_LOCAL_MACHINE;
+        c.UserName = user.data();
+        const BOOL ok = CredWriteW(&c, 0);
+        const DWORD err = ok ? 0 : GetLastError();
+        SecureZeroMemory(blob.data(), blob.size());
+        if (!ok) return Status::fail("cred.write_failed", "the Windows Credential Manager refused to store the key (error " + std::to_string(err) + ")");
+        return okStatus();
+    }
+    Result<bool> remove(const std::string& label) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        const std::wstring target = wide(prefix_ + label);
+        if (CredDeleteW(target.c_str(), CRED_TYPE_GENERIC, 0)) return true;
+        const DWORD err = GetLastError();
+        if (err == ERROR_NOT_FOUND) return false;
+        return Result<bool>::fail("cred.delete_failed", "the Windows Credential Manager could not delete the key (error " + std::to_string(err) + ")");
+    }
+    bool has(const std::string& label) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (!CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) return false;
+        bool ok = false;
+        if (cred->CredentialBlob && cred->CredentialBlobSize > 0) {
+            std::string k(reinterpret_cast<const char*>(cred->CredentialBlob), cred->CredentialBlobSize);
+            ok = ai::validateKeySecret(k).ok();
+            SecureZeroMemory(k.data(), k.size());
+            SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        }
+        CredFree(cred);
+        return ok;
+    }
+
+private:
+    std::string prefix_;
+};
+
+// CF_UNICODETEXT of the clipboard as UTF-8, read without a window; the local copy is wiped by the caller.
+Result<std::string> readClipboardText() {
+    if (!OpenClipboard(nullptr)) return Result<std::string>::fail("studio.io.key_input", "the clipboard is in use");
+    std::string out;
+    if (HANDLE h = GetClipboardData(CF_UNICODETEXT)) {
+        if (const auto* w = static_cast<const wchar_t*>(GlobalLock(h))) {
+            const int len = static_cast<int>(wcsnlen(w, 8192));
+            const int n = WideCharToMultiByte(CP_UTF8, 0, w, len, nullptr, 0, nullptr, nullptr);
+            out.assign(static_cast<std::size_t>(n), '\0');
+            WideCharToMultiByte(CP_UTF8, 0, w, len, out.data(), n, nullptr, nullptr);
+            GlobalUnlock(h);
+        }
+    }
+    CloseClipboard();
+    return out;
+}
+#endif
+
+Result<studio::KeyRingAccess> openKeyRing() {
+#ifdef _WIN32
+    studio::KeyRingAccess a;
+    const std::string test = testPrefix();
+    a.vault = std::make_shared<Win32KeyVault>(test.empty() ? std::string(kRingPrefix) : test);
+    // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis
+    // Studio). With a valid test prefix, MIDIGENESIS_KEYRING_TEST_LEDGER replaces it so tests never read the person's.
+    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    if (!testLedger.empty()) {
+        a.defaultLedger = testLedger;
+    } else if (!test.empty()) {
+        a.defaultLedger.clear();  // a test run without a test ledger must pass --ledger
+    } else {
+        const std::string base = envText("LOCALAPPDATA");
+        if (!base.empty()) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+    }
+    a.readClipboard = readClipboardText;
+    return a;
+#else
+    return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store", "no secure key store on this platform");
+#endif
+}
+
 }  // namespace
 
 const studio::Host& studioHost() {
@@ -151,6 +294,7 @@ const studio::Host& studioHost() {
         h.program = "midigenesis_ws";
         h.openProject = openStudioProject;
         h.storeOpener = sqliteStoreOpener();  // MG-691: portable archive of the project
+        h.keyRing = openKeyRing;  // MG-872
         return h;
     }();
     return host;

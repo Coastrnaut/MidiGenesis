@@ -1,0 +1,5 @@
+# Research: MG-732
+- Decision: the parity check is a mode of a C++ test program linking the studio command library, not a mg_repo_check subcommand. Rationale: it reads the live command table (no stale capture), and golden cases need the library anyway. Alternative: mg_repo_check reading a captured catalog (rejected: needs a process run and a second copy of the command list).
+- Decision: the GUI route at the seam is called directly as the document layer calls it. Rationale: lead decision D4 (no GUI automation); the static scan shows the controller calls the same function. Alternative: offscreen GUI drivers (cut by D4).
+- Decision: record divergent pairs instead of forcing a seam. Rationale: a 2026-12-06 survey found real divergences (role run vs local variations, CLI proposal events vs candidate rejection, CLI consent in the song vs the GUI consent store); claiming parity would be false.
+- Decision: repeat identity through `studio run` scripts on `--input` songs. Rationale: branch fixtures need several commands; a script runs them in one fresh process with a fixed clock and seed.

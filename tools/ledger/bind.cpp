@@ -7,6 +7,12 @@
 // Differences kept on purpose (parity.md): the ledger path honours MG_LEDGER_PATH as ledger.py does (the Python script
 // always reads ROOT/.autonomy/ledger.json; equal when the variable is unset); the interpreter is MG_PYTHON or `python`
 // (the Python script uses its own sys.executable); MG_LEDGER_NOW fixes the started.json time (tests only).
+//
+// Start failures (2026-12-06 chore): under a loaded machine a child process can fail to initialise
+// (STATUS_DLL_INIT_FAILED, 0xC0000142, before any script code runs). bind used to return that raw status as its own
+// exit code, which Git Bash reports as 127 ("command not found") although Python is installed. A Spec Kit step whose
+// status is a start failure is now started again (3 attempts, 1 s and 2 s apart), and a status that is still not an
+// ordinary exit code (0..255) ends bind with exit 3 and a message naming the step, the interpreter and the status.
 #include "part4_cli.h"
 
 #include "clock.h"
@@ -19,8 +25,10 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <chrono>
 #include <string_view>
 #include <system_error>
+#include <thread>
 
 namespace mgledger {
 
@@ -225,6 +233,35 @@ Value writeStarted(const fs::path& specDir, const std::string& fid, const Value*
     return value;
 }
 
+// A status that means the child never ran its script: popen failed (-1) or Windows could not initialise the process
+// (STATUS_DLL_INIT_FAILED). Such a step is safe to start again: it has written nothing.
+bool startFailure(int rc) {
+    return rc == -1 || static_cast<unsigned int>(rc) == 0xC0000142u;
+}
+
+// runProgram with start failures retried; `attempts` reports how many starts were made.
+ProgramResult runSpecKitStep(const std::string& py, const std::vector<std::string>& args, const fs::path& root,
+                             int& attempts) {
+    ProgramResult r;
+    for (attempts = 1;; ++attempts) {
+        r = runProgram(py, args, root);
+        if (!startFailure(r.rc) || attempts == 3) return r;
+        std::this_thread::sleep_for(std::chrono::seconds(attempts));
+    }
+}
+
+// Exit 3 with a message when a step's status is not an ordinary exit code; nullopt when it is (0..255).
+std::optional<int> abnormalStatus(int rc, const std::string& script, const std::string& py, int attempts) {
+    if (rc >= 0 && rc <= 255) return std::nullopt;
+    char hex[16];
+    std::snprintf(hex, sizeof hex, "0x%08X", static_cast<unsigned int>(rc));
+    std::fprintf(stderr,
+                 "mg_ledger: the Spec Kit step %s did not run (status %s after %d start%s; interpreter %s); "
+                 "nothing was bound, run bind again\n",
+                 script.c_str(), hex, attempts, attempts == 1 ? "" : "s", py.c_str());
+    return 3;
+}
+
 std::string interpreter() {
     const char* v = std::getenv("MG_PYTHON");  // NOLINT(concurrency-mt-unsafe): read once
     return (v && *v) ? std::string(v) : std::string("python");
@@ -234,8 +271,8 @@ std::string interpreter() {
 
 int runBind(const std::vector<std::string>& args, const std::optional<std::filesystem::path>& rootOpt) {
     if (args.empty()) {
-        // sys.argv[1] raises IndexError in the Python script
-        std::fprintf(stderr, "mg_ledger: bind needs a feature id (IndexError in speckit_feature.py)\n");
+        // exit 1 as the retired Python binder (MG-873), which failed with IndexError here
+        std::fprintf(stderr, "mg_ledger: bind needs a feature id\n");
         return 1;
     }
     const std::string fid = args[0];
@@ -278,9 +315,11 @@ int runBind(const std::vector<std::string>& args, const std::optional<std::files
     if (!fs::exists(specDir / "spec.md", ec)) {
         const std::string& slug = pyRequireStr(pyItem(*f, "slug"), "slug");
         const std::string desc = fid + " " + pyStr(pyItem(*f, "name"));
-        ProgramResult r = runProgram(py, {"-I", ".specify/scripts/python/create_new_feature.py", "--json", "--number",
-                                          num, "--short-name", slug, desc},
-                                     root);
+        int attempts = 0;
+        ProgramResult r = runSpecKitStep(py, {"-I", ".specify/scripts/python/create_new_feature.py", "--json",
+                                              "--number", num, "--short-name", slug, desc},
+                                         root, attempts);
+        if (auto bad = abnormalStatus(r.rc, "create_new_feature.py", py, attempts)) return *bad;
         const std::string out = childText(r.out), err = childText(r.err);
         printLine(out.empty() ? err : out);
         if (r.rc) return r.rc;
@@ -296,7 +335,10 @@ int runBind(const std::vector<std::string>& args, const std::optional<std::files
             if (!text) throw PythonError("OSError: cannot read " + pathToUtf8(plan));
             if (text->find(U"[FEATURE]") == std::u32string::npos) continue;
         }
-        ProgramResult r = runProgram(py, {"-I", std::string(".specify/scripts/python/") + script, "--json"}, root);
+        int attempts = 0;
+        ProgramResult r =
+            runSpecKitStep(py, {"-I", std::string(".specify/scripts/python/") + script, "--json"}, root, attempts);
+        if (auto bad = abnormalStatus(r.rc, script, py, attempts)) return *bad;
         childText(r.out);  // text=True decodes both streams even when unused
         childText(r.err);
         printArgs({script, "exit", std::to_string(r.rc)});

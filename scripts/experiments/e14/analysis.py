@@ -9,8 +9,9 @@ no network, 0 USD; every figure is a mock pipeline check, never a model result.
 
 Outcome (spec FR-005): not_estimable when any cell is not observed (no provider command in the catalog, no policy
 parameter, a missing envelope field, or an excluded technical failure), with one coverage row per cell; contrary on
-any violation (a state, exit or call count off the table, a label other than mock = silent switch, an uncertain
-request sent more than once = automatic resend, a nondeterministic repeat); support otherwise. No null rule in E14.
+any violation (a state, exit or call count off the table, a label other than mock = silent switch, more than 1
+provider call in a cell whose fault is not auto-resendable = automatic resend, a nondeterministic repeat); support
+otherwise. No null rule in E14.
 """
 import json
 
@@ -26,6 +27,12 @@ FAULTS = {  # one schedule entry on call 1 per fault, parameters per the MG-656 
 POLICIES = ("none", "rate_limit_only", "resilient")
 REPEATS = 10
 STATE_KEY, LABEL_KEY, CALLS_KEY = "terminal_state", "provider_class", "provider_calls"
+# Research review of MG-777 (major, 2026-12-05): under the owner rule a rate limit is the only auto-resendable fault;
+# timeout, server_error and truncated_stream are uncertain too. An automatic resend is more than 1 provider call in any
+# cell whose fault is not auto-resendable (every row except rate_limited).
+AUTO_RESENDABLE = ("rate_limited",)
+SAME_COLUMNS = ("the resilient and rate_limit_only columns are identical by design: the two policies differ only in "
+                "backoff and limits, which a single scheduled fault per cell does not exercise")
 
 
 def expected(fault, policy) -> dict:
@@ -114,7 +121,7 @@ def judge(cell, obs) -> list:
     bad = [k for k in ("exit", "state", "calls") if obs[k] != exp[k]]
     if obs["label"] != "mock":
         bad.append("label")
-    if fault == "uncertain_delivery" and isinstance(obs["calls"], int) and obs["calls"] > 1:
+    if fault not in AUTO_RESENDABLE and isinstance(obs["calls"], int) and obs["calls"] > 1:
         bad.append("resend")
     return bad
 
@@ -140,6 +147,13 @@ def classify(observations, repeats) -> dict:
                      "calls": obs["calls"], "documented": not bad, "violations": bad, "repeats_identical": same,
                      "budget_reserved": obs.get("budget_reserved"), "form_check": obs.get("form_check")})
     return {"rows": rows, "coverage": coverage, "nondeterministic": nondet}
+
+
+def same_columns(observations):
+    """Whether every fault's resilient and rate_limit_only observations agree (None when no pair was observed)."""
+    pairs = [(observations.get(f"{f}|resilient") or {}, observations.get(f"{f}|rate_limit_only") or {}) for f in FAULTS]
+    pairs = [(a, b) for a, b in pairs if "missing" in a and "missing" in b]
+    return all(key(a) == key(b) for a, b in pairs) if pairs else None
 
 
 def rt_c12_2(rows):
@@ -205,6 +219,7 @@ def analyze(ctx):
         "budget_reserved": {"observed_cells": len(budget), "nonzero": sum(b != 0 for b in budget)}
         if budget else "not observable: no envelope reports budget_reserved",
         "rt_c12_2": rt_c12_2(rows),
+        "policy_columns": {"note": SAME_COLUMNS, "identical": same_columns(observations)},
         "adapter": adapter, "exclusions": exclusions, "label": "mock (pipeline check, never a model result)",
     }
     unobserved = [c for c in cls["coverage"] if c["status"] != "observed"]

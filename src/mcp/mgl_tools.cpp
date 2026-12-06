@@ -1,15 +1,19 @@
 // MG-183 read-only MGL tools: mgl.validate (MG-831: the same validation as `midigenesis mgl validate`) and mgl.format (canonical text or JSON); MG-619 adds
 // mgl.lint (plan lint before compile, findings with fix hints); MG-638 adds mgl.registers (whole-mix register layout
 // proposal with measured collisions; propose only); MG-670 adds plan.replay (re-realise a recorded plan with its seed and
-// hash the SMF per track). They take
-// MGL source text as an argument and never read or write files.
+// hash the SMF per track); MG-751 adds mgl.grammar (the committed grammar bundle and diagnostic registry entries). They take
+// MGL source text (or a diagnostic code) as an argument and never read or write files.
+#include <algorithm>
 #include <string>
 #include <vector>
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/register_plan.h"
@@ -37,7 +41,13 @@ const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"typ
     "required":["severity","code","message","path","line","column"],"properties":{
     "severity":{"type":"string","enum":["error","warning","note"]},"code":{"type":"string"},"message":{"type":"string"},
     "path":{"type":"string"},"line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0},
-    "hint":{"type":"string","description":"fix suggestion, present when the checker has one"}}}})";
+    "hint":{"type":"string","description":"fix suggestion, present when the checker has one"},
+    "fixes":{"type":"array","maxItems":1,"description":"MG-750 machine-applicable fixes, offered only (never applied); present when one exists",
+      "items":{"type":"object","additionalProperties":false,"required":["rationale","edits"],"properties":{
+        "rationale":{"type":"string"},
+        "edits":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{
+          "start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},"replacement":{"type":"string"},
+          "pointer":{"type":"string"},"value":{"type":"string"}}}}}}}}}})";
 
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
@@ -65,6 +75,7 @@ Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
         e["line"] = Json(d.location.line);
         e["column"] = Json(d.location.column);
         if (!d.hint.empty()) e["hint"] = Json(d.hint);  // MG-831 (RP-178 F4-06): the CLI's fix hint
+        if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
         a.push_back(std::move(e));
     }
     return Json(std::move(a));
@@ -274,6 +285,33 @@ ToolOutcome runReplay(const Json& args, ToolContext&) {
     return o;
 }
 
+// MG-751: mgl.grammar, the MG-724 grammar bundle (no code) or the MG-735 registry entry of one code with `fixable`
+// (contract specs/751-mg-751-agent-facing-mgl-studio-commands-and-grammar-bun/contracts/mgl-studio-cli.md).
+ToolOutcome runGrammar(const Json& args, ToolContext&) {
+    ToolOutcome o;
+    o.structured = Json::object();
+    if (!args.contains("code")) {
+        o.structured["grammar"] = Json::parse(mgl::mglGrammarJsonText()).value();
+        return o;
+    }
+    const std::string code = args["code"].asString();
+    const Json reg = mgl::diagnosticRegistryJson();
+    std::vector<std::string> names;
+    for (const auto& e : reg["codes"].asArray()) {
+        names.push_back(e["code"].asString());
+        if (names.back() != code) continue;
+        Json entry = e;
+        const auto& fixed = mgl::fixedCodes();
+        entry["fixable"] = Json(std::find(fixed.begin(), fixed.end(), code) != fixed.end());
+        o.structured["entry"] = entry;
+        return o;
+    }
+    const auto near = mgl::nearestName(code, names);
+    return errorOutcome("mgl.grammar.unknown_code: '" + code + "' is not a registered diagnostic code" +
+                            (near ? "; did you mean " + *near + "?" : std::string()),
+                        "/code");
+}
+
 }  // namespace
 
 void registerMglTools(ToolRegistry& r) {
@@ -347,6 +385,23 @@ void registerMglTools(ToolRegistry& r) {
     p.sideEffect = SideEffect::ReadOnly;
     p.handler = runReplay;
     addBuiltin(r, std::move(p));
+
+    ToolSpec gr;  // MG-751
+    gr.name = "mgl.grammar";
+    gr.title = "MGL grammar and diagnostic codes";
+    gr.description = "Without code returns the MGL 1 grammar as JSON (the committed docs/mgl/grammar/mgl-1.grammar.json). With a "
+                     "diagnostic code returns that code's registry entry (stage, severity, template, hint, rule, example) and "
+                     "whether a machine-applicable fix is offered for it. An unknown code is an error naming the nearest code. "
+                     "Reads no files and changes nothing.";
+    gr.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "code":{"type":"string","minLength":1,"maxLength":128,"description":"a diagnostic code such as mgl.sem.unknown_engine"}}})js").value();
+    gr.outputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
+        "grammar":{"type":"object","description":"the grammar JSON (mg.mgl.grammar schema)"},
+        "entry":{"type":"object","description":"the registry entry of the code, with fixable"}}})js").value();
+    gr.capabilities = {"mgl.read"};
+    gr.sideEffect = SideEffect::ReadOnly;
+    gr.handler = runGrammar;
+    addBuiltin(r, std::move(gr));
 }
 
 }  // namespace mg::mcp

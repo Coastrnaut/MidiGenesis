@@ -12,22 +12,96 @@ entry_hash_mismatch and runs each `run` entry through run_experiment.py, which c
 result is reused only when its manifest matches the reuse key. Exit codes (R6-061): 0 the command did its job (verdict
 in `outcome`: complete, run_failed, entry_hash_mismatch, selfcheck_failed), 2 usage, 3 io, 5 validation (malformed
 registry). Offline: no provider, no network, 0 USD. Contract: specs/786-*/contracts/evidence-cli.md.
+
+  python -I scripts/experiments/evidence.py run-all --resume RUN-DIR (--bin-root DIR | --dev-bin DIR)     (MG-789)
+  python -I scripts/experiments/evidence.py bundle RUN-DIR [--out FILE]                                    (MG-791)
+  python -I scripts/experiments/evidence.py verify BUNDLE.zip                                              (MG-791)
+  python -I scripts/experiments/evidence.py selfcheck RUN-DIR [--phase pre|post|all] (--bin-root | --dev-bin) (MG-790)
+  python -I scripts/experiments/evidence.py cli-reference write|check|deterministic --program <midigenesis_ws|none> (MG-754)
+
+run-all journals every stage (journal.jsonl: plan, each run entry, summary, bundle; checksummed records with input and
+output sha256) and writes its own files atomically; --resume reuses the verified prefix and re-runs the rest (outcome
+stale_journal when a record before the last is damaged). It runs the self-check's preflight before any entry and its
+postflight before the summary (selfcheck.json; outcome selfcheck_failed on a failed check) and ends with a
+deterministic bundle (bundle.zip, bundle-manifest.json: content root over the canonical, non-volatile part;
+environment root over timings, hosts, paths and raw files). Contracts: specs/789-*, 790-*, 791-*/contracts/.
+
+  python -I scripts/experiments/evidence.py cleanroom --reference BUNDLE (--candidate BUNDLE | --commit SHA [--dev-bin DIR])
+                                                      [--report-dir DIR]                                   (MG-795)
+
+cleanroom compares the content part of two bundles byte for byte (outcome identical, content_differs naming each file
+with its first differing offset, invalid_bundle; environment differences are listed by field and never change the
+verdict). With --commit it first checks the commit out into a fresh detached worktree under out/cleanroom/, builds the
+Release targets with the committed presets (skipped with --dev-bin: development, never of record), runs the pipeline
+there and bundles it; the worktree is always removed and the main checkout is left unchanged (cleanroom_failed names a
+failed step). Report: cleanroom-report.json and .md. Contract: specs/795-*/contracts/cleanroom.md.
+
+  python -I scripts/experiments/evidence.py lineage write BUNDLE --tables LIST [--out DIR]                   (MG-796)
+  python -I scripts/experiments/evidence.py lineage query ID [--lineage DIR]
+  python -I scripts/experiments/evidence.py lineage check BUNDLE [--lineage DIR]
+
+lineage writes one W3C PROV-JSON record per table and inline number of the table list (default folder lineage/ beside
+the bundle): table <- render <- result files <- runner activity <- frozen entry, fixture set, executables (binary hash
+and --version --json fields), seeds and studio CLI command lines, every value read from the bundle. check validates the
+PROV-JSON structure, walks every chain and compares every hash with the bundle (outcome lineage_ok or lineage_broken
+naming each table). Contract: specs/796-*/contracts/lineage.md.
+
+  python -I scripts/experiments/evidence.py claims holm [--root DIR] [--out DIR]                            (MG-820)
+  python -I scripts/experiments/evidence.py claims table [--root DIR] [--out DIR]
+
+claims holm adjusts each claim family once (stats.holm over every preregistered contrast member; not_run, not_estimable
+and missing members count with p = 1 and are named) and once across all registered primaries, writing
+family-table.json; claims table writes claim-table.md and .json: every inventory reason with its before status
+(inventory column (e)), the entries that target it and its after status by the frozen claim-table rules, plus the
+round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
+docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
+
+  python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]          (MG-821)
+
+tables renders the Results v2 tables from the result files, the experiments file and family-table.json, one marked
+Markdown fragment per table spec of evidence-release/table-specs/ plus numbers.md (inline numbers), into
+evidence-release/tables/ (never docs/lab/paper/). Rounding half to even at each column's places; p below 0.001 as
+`< 0.001`; missing values as `-`. Contract: specs/821-*/contracts/tables-cli.md.
+
+  python -I scripts/experiments/evidence.py reproduce --build-dir DIR [--root DIR] [--out DIR]             (MG-823)
+
+reproduce checks DIR against the evidence-build record (wrong_build, exit 5, before any run), re-runs every registered
+entry with run-all --rerun-all, re-renders the claim table and the tables from the re-run results in a shadow root and
+compares every value with the committed one: exact (differs, exit 5, first difference named), volatile (ignored and
+counted) and timing (listed, never failing); reproduced exits 0. Contract: specs/823-*/contracts/reproduce-cli.md.
+
+  python -I scripts/experiments/evidence.py drift-check [--manuscript FILE] [--tables DIR]                 (MG-824)
+
+drift-check compares every marked table region and inline number of the manuscript (default
+docs/lab/paper/manuscript.md, read only) with the fragments rendered by `tables` (default evidence-release/tables/),
+after LF and trailing-space normalisation, and reports numerals typed by hand inside marked results sections plus the
+marker coverage. Outcome clean or drift (both exit 0); a missing manuscript, folder or fragment exits 3. Contract:
+specs/824-*/contracts/drift-cli.md.
 """
 import argparse
 import concurrent.futures
 import datetime
+import decimal
 import hashlib
+import io
 import json
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freeze  # noqa: E402
-from run_experiment import RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf  # noqa: E402
+import stats  # noqa: E402
+import run_experiment as RX  # noqa: E402
+from run_experiment import (RESULTS, git, read_json, scripts_sha256, sha256, sha256_lf,  # noqa: E402
+                            wording_problems)
 
 EXIT_OK, EXIT_USAGE, EXIT_IO, EXIT_VALIDATION = 0, 2, 3, 5
 REGISTRY = "scripts/experiments/evidence_registry.json"
@@ -300,27 +374,489 @@ def summarize_status(row, code, res, man, folder, root):
     return out
 
 
+# ------------------------------------------------------------------------------------------------------ atomic writes
+# MG-789: the pipeline's own files are written whole or not at all; `point()` is the test-only kill point hook
+# (--test-pause-file / --test-pause-at), inert unless those options are given.
+HOOK = {"file": None, "at": 0, "n": 0}
+
+
+def point(label):
+    if HOOK["file"] is None:
+        return
+    HOOK["n"] += 1
+    paused = HOOK["n"] == HOOK["at"]
+    with open(HOOK["file"], "a", encoding="utf-8") as f:
+        f.write(f"{HOOK['n']} {label}\n" + (f"PAUSED {HOOK['n']} {label}\n" if paused else ""))
+    if paused:
+        time.sleep(900)  # the test kills the process tree here
+
+
+def atomic_write(path: Path, data: bytes):
+    tmp = path.with_name(f".{path.name}.tmp")
+    with open(tmp, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    point(f"atomic:{path.name}")
+    os.replace(tmp, path)
+
+
+def canon_json(doc) -> bytes:
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+# ------------------------------------------------------------------------------------------------------ bundle (MG-791)
+BUNDLE_SCHEMA = "midigenesis.r6.bundle_manifest.v1"
+VERIFY_SCHEMA = "midigenesis.r6.bundle_verify.v1"
+ENV_FILES = ("run.log", "journal.jsonl", "resume.json", "selfcheck-probe.json")   # environment part as a whole
+NOT_INPUT = ("bundle.zip", "bundle-manifest.json")
+BINARY = (".mid", ".midi", ".zip", ".wav", ".png", ".gz")
+VOLATILE_KEYS = frozenset((
+    "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
+    "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
+    "achieved_interval_ms", "bound_sweeps"))
+ISO = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)")
+ABS = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s])[^\s\"'<>|*?]*")
+ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+
+
+def volatile_str(x) -> bool:
+    return isinstance(x, str) and bool(ISO.search(x) or ABS.search(x) or re.match(r"/[A-Za-z]", x))
+
+
+def strip_volatile(v):
+    """A JSON value without volatile keys and strings, floats rounded to 12 significant digits."""
+    if isinstance(v, dict):
+        return {k: strip_volatile(x) for k, x in v.items() if k not in VOLATILE_KEYS and not volatile_str(x)}
+    if isinstance(v, list):
+        return [strip_volatile(x) for x in v if not volatile_str(x)]
+    if isinstance(v, float):
+        return float(f"{v:.12g}")
+    return v
+
+
+def canonical(rel: str, raw: bytes) -> bytes:
+    """The content form of one run-folder file (contracts/bundle.md)."""
+    if rel.lower().endswith(BINARY):
+        return raw
+    try:
+        text = raw.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        return raw
+    try:
+        if rel.endswith(".json"):
+            return (json.dumps(strip_volatile(json.loads(text)), sort_keys=True, indent=2, ensure_ascii=False)
+                    + "\n").encode("utf-8")
+        if rel.endswith(".jsonl"):
+            lines = [json.dumps(strip_volatile(json.loads(ln)), sort_keys=True, separators=(",", ":"),
+                                ensure_ascii=False) for ln in text.split("\n") if ln.strip()]
+            return "".join(ln + "\n" for ln in lines).encode("utf-8")
+    except ValueError:
+        pass  # not JSON after all: canonical text
+    return ABS.sub("<path>", ISO.sub("<utc>", text)).encode("utf-8")
+
+
+def utf8_sorted(names):
+    return sorted(names, key=lambda s: s.encode("utf-8"))
+
+
+def bundle_rows(entries: dict) -> list:
+    return [{"path": n, "part": n.split("/")[0], "size": len(entries[n]), "sha256": sha256(entries[n])}
+            for n in utf8_sorted(entries)]
+
+
+def part_root(rows, part) -> str:
+    return sha256(canon_json([{k: r[k] for k in ("path", "size", "sha256")} for r in rows if r["part"] == part]))
+
+
+def bundle(run: Path, out: Path = None) -> dict:
+    """Write the deterministic bundle of a run folder (zip and bundle-manifest.json beside it)."""
+    if not run.is_dir():
+        raise Fail(EXIT_IO, f"run folder {run.name} missing or not a folder")
+    files = utf8_sorted(p.relative_to(run).as_posix() for p in run.rglob("*")
+                        if p.is_file() and p.relative_to(run).as_posix() not in NOT_INPUT and not p.name.endswith(".tmp"))
+    if not files:
+        raise Fail(EXIT_IO, f"run folder {run.name} is empty")
+    entries, whole, kept = {}, [], []
+    for rel in files:
+        raw = (run / rel).read_bytes()
+        if rel.rsplit("/", 1)[-1] in ENV_FILES:
+            entries["environment/raw/" + rel] = raw
+            whole.append(rel)
+            continue
+        entries["content/" + rel] = canonical(rel, raw)
+        if entries["content/" + rel] != raw:
+            entries["environment/raw/" + rel] = raw
+            kept.append(rel)
+    entries["environment/environment.json"] = dumps({"host": platform.node(), "python": platform.python_version(),
+                                                     "whole": whole, "raw_kept": kept}).encode("utf-8")
+    rows = bundle_rows(entries)
+    manifest = {"schema": BUNDLE_SCHEMA, "run_id": run.name, "files": rows,
+                "content_root": part_root(rows, "content"), "environment_root": part_root(rows, "environment")}
+    entries["bundle-manifest.json"] = dumps(manifest).encode("utf-8")
+    buf, names = io.BytesIO(), utf8_sorted(entries)
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for i, name in enumerate(names):
+            zi = zipfile.ZipInfo(name, date_time=ZIP_DATE)
+            zi.compress_type, zi.create_system, zi.external_attr = zipfile.ZIP_STORED, 3, 0o100644 << 16
+            z.writestr(zi, entries[name])
+            if i == len(names) // 2:
+                point("bundle:mid")
+    out = out or run / "bundle.zip"
+    atomic_write(out, buf.getvalue())
+    atomic_write(out.with_name("bundle-manifest.json"), entries["bundle-manifest.json"])
+    return {"schema": BUNDLE_SCHEMA, "outcome": "bundled", "run_id": run.name, "files": len(rows),
+            "content_root": manifest["content_root"], "environment_root": manifest["environment_root"]}
+
+
+def verify(path: Path) -> dict:
+    """Recompute every hash of a bundle and both roots; names each mismatching, missing or unlisted entry."""
+    try:
+        z = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as e:
+        raise Fail(EXIT_IO, f"cannot read bundle {path.name}: {e}")
+    with z:
+        names = z.namelist()
+        try:
+            man = json.loads(z.read("bundle-manifest.json"))
+            listed = {r["path"]: r for r in man["files"]}
+            if man.get("schema") != BUNDLE_SCHEMA:
+                raise ValueError("schema")
+        except (KeyError, ValueError, TypeError) as e:
+            raise Fail(EXIT_VALIDATION, f"bundle {path.name} has no valid bundle-manifest.json ({e})")
+        bad = [{"path": n, "reason": "unlisted"} for n in names if n != "bundle-manifest.json" and n not in listed]
+        for name, r in listed.items():
+            if name not in names:
+                bad.append({"path": name, "reason": "missing"})
+                continue
+            data = z.read(name)
+            if len(data) != r.get("size"):
+                bad.append({"path": name, "reason": "size"})
+            elif sha256(data) != r.get("sha256"):
+                bad.append({"path": name, "reason": "sha256"})
+        rows = list(listed.values())
+        for part in ("content", "environment"):
+            if part_root(rows, part) != man.get(f"{part}_root"):
+                bad.append({"path": f"{part}_root", "reason": "root"})
+    return {"schema": VERIFY_SCHEMA, "outcome": "bundle_mismatch" if bad else "verified", "files": len(listed),
+            "content_root": man.get("content_root"), "mismatches": bad}
+
+
+# ------------------------------------------------------------------------------------------------------ self-check (MG-790)
+SELFCHECK_SCHEMA = "midigenesis.r6.selfcheck.v1"
+PIPELINE_FILES = ("plan.json", "summary.json", "run.log", "journal.jsonl", "resume.json", "selfcheck.json",
+                  "selfcheck-probe.json", "bundle.zip", "bundle-manifest.json")
+
+
+def line(phase, check_name, ok, detail, observed=None):
+    out = {"phase": phase, "check": check_name, "status": "pass" if ok else "fail", "detail": detail}
+    if observed is not None:
+        out["observed"] = observed
+    return out
+
+
+def host_of(endpoint: str) -> str:
+    return endpoint.rsplit(":", 1)[0].strip("[]")
+
+
+def violates(ep) -> bool:
+    """R6-047: a non-loopback remote peer, or a listening/bound/UDP socket on a non-loopback local address."""
+    loop = lambda h: h.startswith("127.") or h == "::1"  # noqa: E731
+    remote = host_of(ep.get("remote") or "")
+    if remote and remote not in ("0.0.0.0", "::") and not loop(remote):
+        return True
+    listening = ep.get("proto") == "udp" or ep.get("state") in ("listen", "bound")
+    return listening and not loop(host_of(ep.get("local") or ""))
+
+
+def previous(run: Path, check_name: str):
+    old = read_json(run / "selfcheck.json") or {}
+    return next((c.get("observed") for c in old.get("checks", []) if c.get("check") == check_name), None)
+
+
+def preflight(root: Path, reg: dict, a, run: Path) -> list:
+    """entry_hashes, fixture_manifest, evidence_build, outbound_probe (spec Definitions)."""
+    lines = []
+    res = check(root, reg)
+    bad = res["problems"] + [f"{e}: entry sha256 differs from the preregistered text" for e in res["entry_hash_mismatch"]]
+    lines.append(line("pre", "entry_hashes", not bad, "; ".join(bad) or f"{res['entries']} entries match",
+                      {"problems": len(res["problems"]), "stale": res["entry_hash_mismatch"]}))
+    fm_path = root / FIXTURE_MANIFEST
+    fm = read_json(fm_path)
+    obs = {"sha256": sha256_lf(fm_path) if fm_path.is_file() else None, "set_sha256": (fm or {}).get("set_sha256")}
+    record = read_json(root / EVIDENCE_BUILD) if a.bin_root else None
+    old = previous(run, "fixture_manifest")
+    why = ("manifest missing or not JSON" if not isinstance(fm, dict) else
+           f"set {obs['set_sha256']} != evidence build {record.get('fixture_set_sha256')}"
+           if isinstance(record, dict) and record.get("fixture_set_sha256") != obs["set_sha256"] else
+           f"manifest sha256 differs from the one this run recorded ({old.get('sha256')})"
+           if isinstance(old, dict) and old.get("sha256") != obs["sha256"] else "")
+    lines.append(line("pre", "fixture_manifest", not why, why or "manifest present and unchanged", obs))
+    folder = Path(a.bin_root).resolve() / "release" if a.bin_root else Path(a.dev_bin).resolve()
+    if a.bin_root:
+        ok, why, prov = RX.check_evidence_build(record, Path(a.bin_root).resolve(), ["release"])
+        fields = {n: c.get("version_json") for n, c in ((prov.get("release") or {}).get("clis") or {}).items()}
+    else:
+        fields, why = {}, ""
+        for name in RX.STUDIO_CLIS:
+            if RX.exe(folder, name).is_file():
+                doc, detail = RX.version_json(RX.exe(folder, name), RX.qt_path_env(folder))
+                missing = [k for k, _ in RX.VERSION_FIELDS if k not in (doc or {})]
+                fields[name] = doc
+                if doc is None or missing:
+                    why = why or f"wrong_build: {name} --version --json {detail if doc is None else 'lacks ' + ', '.join(missing)}"
+        old = previous(run, "evidence_build") if (read_json(run / "selfcheck.json") or {}).get("mode") == "dev" else None
+        if not why and isinstance(old, dict) and old != fields:  # compared with an earlier development check only
+            why = "wrong_build: --version --json fields differ from the ones this run recorded"
+        ok = not why and bool(fields)
+        why = why or ("" if fields else "wrong_build: no studio CLI in the binary folder")
+    lines.append(line("pre", "evidence_build", ok, why if not ok else "version fields match (binary sha256 informational)",
+                      fields))
+    cmd = json.loads(a.test_probe_cmd) if a.test_probe_cmd else \
+        [str(RX.exe(folder, "midigenesis_studio_core")), "--version", "--json"]
+    try:
+        code, _, poll = RX.poll_process(cmd, None, 120, RX.qt_path_env(folder))
+    except OSError as e:
+        code, poll = None, {"error": str(e), "endpoints": []}
+    atomic_write(run / "selfcheck-probe.json", dumps(dict(poll, command=[Path(cmd[0]).name, *cmd[1:]][:1])).encode())
+    hits = [e for e in poll.get("endpoints", []) if violates(e)]
+    why = (f"poller error: {poll['error']}" if poll.get("error") else
+           "non-loopback endpoint(s): " + ", ".join(f"{e.get('local')}->{e.get('remote', '')}" for e in hits) if hits
+           else "")
+    lines.append(line("pre", "outbound_probe", not why, why or "no non-loopback endpoint during the probe run",
+                      {"violations": len(hits)}))
+    return lines
+
+
+def postflight(root: Path, run: Path, entries=None) -> list:
+    """results_complete, attempt_logs, deviations_listed, outputs_declared (spec Definitions)."""
+    if entries is None:
+        entries = (read_json(run / "summary.json") or {}).get("entries")
+    incomplete, logs, devs, folders = [], [], [], set()
+    if not isinstance(entries, list):
+        incomplete.append("no summary.json")
+        entries = []  # a killed run: the planned entries' folders stay declared outputs
+        folders = {f"E-{e['id'][1:].zfill(2)}" for e in (read_json(run / "plan.json") or {}).get("entries", [])
+                   if isinstance(e, dict) and str(e.get("id", "")).startswith("E")}
+    for s in entries:
+        eid, st = s.get("id"), s.get("status")
+        if st in ("ran", "failed"):
+            folders.add(s.get("folder") or f"E-{eid[1:].zfill(2)}")
+            res = read_json(run / (s.get("folder") or f"E-{eid[1:].zfill(2)}") / "result.json")
+        elif st == "reused":
+            res = read_json(root / RESULTS / f"E-{eid[1:].zfill(2)}" / "result.json")
+        else:
+            if not s.get("reason"):
+                incomplete.append(f"{eid}: status {st} without a reason")
+            continue
+        prim = (res or {}).get("primary") if isinstance(res, dict) else None
+        if not isinstance(res, dict):
+            incomplete.append(f"{eid}: no result.json")
+        elif not res.get("outcome"):
+            incomplete.append(f"{eid}: result without outcome")
+        elif res["outcome"] in ("not_run", "not_estimable"):
+            if not res.get("reason"):
+                incomplete.append(f"{eid}: {res['outcome']} without a reason")
+        elif not isinstance(prim, dict) or "interval" not in prim:
+            incomplete.append(f"{eid}: result without interval")
+        elif prim.get("mde") is None:
+            incomplete.append(f"{eid}: result without MDE")
+        if st not in ("ran", "failed"):
+            continue
+        folder = run / (s.get("folder") or f"E-{eid[1:].zfill(2)}")
+        try:
+            recs = [json.loads(ln) for ln in (folder / "attempts.jsonl").read_text(encoding="utf-8").splitlines()
+                    if ln.strip()]
+            if [r.get("seq") for r in recs] != list(range(1, len(recs) + 1)):
+                logs.append(f"{eid}: attempt log sequence is not 1..{len(recs)}")
+            n = sum(1 for r in recs if r.get("kind") == "exclusion")
+            if isinstance(res, dict) and n != res.get("exclusions", 0):
+                logs.append(f"{eid}: {n} exclusion record(s), result counts {res.get('exclusions', 0)}")
+        except (OSError, ValueError):
+            logs.append(f"{eid}: attempt log missing or not JSON lines")
+        if not (folder / "deviations.md").is_file():
+            devs.append(f"{eid}: deviations.md missing")
+    resume = read_json(run / "resume.json")
+    if isinstance(resume, dict) and resume.get("torn") and not resume.get("deviations"):
+        devs.append("resume.json: torn journal record not listed as a deviation")
+    stray = utf8_sorted(p.name + ("/" if p.is_dir() else "") for p in run.iterdir()
+                        if not ((p.is_file() and p.name in PIPELINE_FILES) or (p.is_dir() and p.name in folders)))
+    return [line("post", "results_complete", not incomplete, "; ".join(incomplete) or f"{len(entries)} entries complete"),
+            line("post", "attempt_logs", not logs, "; ".join(logs) or "attempt logs complete, exclusions counted"),
+            line("post", "deviations_listed", not devs, "; ".join(devs) or "deviations listed"),
+            line("post", "outputs_declared", not stray, ("not declared: " + ", ".join(stray)) if stray
+                 else "no file outside the declared outputs")]
+
+
+def selfcheck_doc(lines, phase, mode) -> dict:
+    return {"schema": SELFCHECK_SCHEMA, "phase": phase, "mode": mode, "checks": lines,
+            "outcome": "selfcheck_failed" if any(c["status"] == "fail" for c in lines) else "pass"}
+
+
+# ------------------------------------------------------------------------------------------------------ journal (MG-789)
+RESUME_SCHEMA = "midigenesis.r6.resume.v1"
+
+
+def checksum(rec) -> str:
+    return sha256(canon_json({k: v for k, v in rec.items() if k != "checksum"}))
+
+
+class Journal:
+    """journal.jsonl: one checksummed record per stage start and completion; on resume, the verified reuse prefix."""
+
+    def __init__(self, out: Path, resume: bool, verify_outputs=True):
+        self.out, self.path, self.seq = out, out / "journal.jsonl", 0
+        self.done, self.prefix, self.stale = {}, resume, None
+        self.rec = {"schema": RESUME_SCHEMA, "records": 0, "torn": None, "reused": [], "rerun": [], "first_rerun": None,
+                    "removed": [], "verify": verify_outputs, "deviations": []}
+        if resume:
+            self.read()
+
+    def read(self):
+        try:
+            data = self.path.read_bytes()
+        except OSError:
+            raise Fail(EXIT_IO, f"{self.out.name} has no journal.jsonl")
+        lines = data.split(b"\n")
+        body, tail = lines[:-1], lines[-1]
+        good = []
+        for i, raw in enumerate(body):
+            try:
+                rec = json.loads(raw)
+                ok = isinstance(rec, dict) and rec.get("checksum") == checksum(rec)
+            except ValueError:
+                ok = False
+            if ok:
+                good.append(raw)
+                self.take(rec)
+            elif i == len(body) - 1 and not tail:
+                self.rec["torn"] = {"line": i + 1, "reason": "checksum or JSON"}
+            else:
+                self.stale = f"journal record {i + 1} is damaged (not the last record)"
+                return
+        if tail:
+            self.rec["torn"] = {"line": len(body) + 1, "reason": "no line end"}
+        if self.rec["torn"]:
+            self.rec["deviations"].append(f"torn last journal record ignored (line {self.rec['torn']['line']}, "
+                                          f"{self.rec['torn']['reason']}); its stage re-runs")
+            atomic_write(self.path, b"".join(r + b"\n" for r in good))
+        self.rec["records"] = len(good)
+
+    def take(self, rec):
+        self.seq = max(self.seq, rec.get("seq", 0))
+        self.done[rec["stage"]] = rec if rec.get("event") == "done" else None
+
+    def append(self, event, stage, inputs, outputs=None, status=None):
+        point(f"{event}:{stage}")
+        self.seq += 1
+        rec = {"seq": self.seq, "event": event, "stage": stage, "inputs_sha256": inputs}
+        if event == "done":
+            rec.update(outputs=dict(sorted((outputs or {}).items())), status=status or {})
+        rec["checksum"] = checksum(rec)
+        with open(self.path, "ab") as f:
+            f.write(canon_json(rec) + b"\n")
+            f.flush()
+            os.fsync(f.fileno())
+        self.take(rec)
+
+    def reuse(self, stage, inputs, folder=None):
+        """The verified completion record of a stage in the reuse prefix, or None (the prefix ends here)."""
+        if not self.prefix:
+            return None
+        r, why = self.done.get(stage), None
+        if r is None:
+            why = "no completion record"
+        elif r["inputs_sha256"] != inputs:
+            why = "inputs differ"
+        elif self.rec["verify"]:
+            for rel, h in r["outputs"].items():
+                f = self.out / rel
+                if not f.is_file():
+                    why = f"output missing: {rel}"
+                    break
+                if sha256(f.read_bytes()) != h:
+                    why = f"output sha256 differs: {rel}"
+                    break
+            if why is None and folder is not None and folder.is_dir():
+                extra = [p.relative_to(self.out).as_posix() for p in folder.rglob("*") if p.is_file()
+                         and p.relative_to(self.out).as_posix() not in r["outputs"]]
+                why = f"unlisted file: {utf8_sorted(extra)[0]}" if extra else None
+        if why:
+            self.prefix = False
+            self.rec["first_rerun"] = {"stage": stage, "reason": why}
+            return None
+        self.rec["reused"].append(stage)
+        return r
+
+    def rerun(self, stage):
+        if self.rec["first_rerun"] is not None:
+            self.rec["rerun"].append(stage)
+
+
+def stage_inputs(stage, base, upstream) -> str:
+    return sha256(canon_json({"stage": stage, "base": base, "upstream": upstream}))
+
+
+def outputs_of(out: Path, paths) -> dict:
+    return {p.relative_to(out).as_posix(): sha256(p.read_bytes()) for p in paths if p.is_file()}
+
+
+# ------------------------------------------------------------------------------------------------------ run-all
 def run_all(root: Path, reg: dict, a) -> dict:
     p = plan(root, reg, a.only, a.rerun_all)
-    head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
-    if a.out:
-        out = Path(a.out).resolve()
+    if a.resume:
+        out = Path(a.resume).resolve()
+        if not (out / "journal.jsonl").is_file():  # plan.json may be missing: the plan stage then re-runs
+            raise Fail(EXIT_IO, f"{out.name} has no journal.jsonl")
     else:
-        base, n = root / PIPELINE_OUT, 1
-        while (base / f"{head}-{n}").exists():
-            n += 1
-        out = base / f"{head}-{n}"
-    if out.exists() and any(out.iterdir()):
-        raise Fail(EXIT_IO, f"output folder {out.name} exists and is not empty")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "plan.json").write_bytes(dumps(p).encode("utf-8"))
+        head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
+        if a.out:
+            out = Path(a.out).resolve()
+        else:
+            base, n = root / PIPELINE_OUT, 1
+            while (base / f"{head}-{n}").exists():
+                n += 1
+            out = base / f"{head}-{n}"
+        if out.exists() and any(out.iterdir()):
+            raise Fail(EXIT_IO, f"output folder {out.name} exists and is not empty")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "journal.jsonl").touch()  # an empty journal: a run killed before its first record still resumes
+    journal = Journal(out, bool(a.resume), not a.test_no_verify)
+    if journal.stale:
+        return {"schema": SUMMARY_SCHEMA, "run_id": out.name, "outcome": "stale_journal", "reason": journal.stale}
     log = open(out / "run.log", "a", encoding="utf-8")
 
     def note(msg):
         log.write(f"{datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {msg}\n")
         log.flush()
 
+    if a.resume:
+        for t in sorted(out.rglob("*.tmp")):
+            t.unlink()
+            journal.rec["removed"].append(t.relative_to(out).as_posix())
+        note(f"resume: {journal.rec['records']} journal records" +
+             "".join(f"; {d}" for d in journal.rec["deviations"]))
+    registry_sha = sha256_lf(Path(a.registry_path))  # LF-normalised: the same in every checkout (MG-795)
+    plan_bytes = dumps(p).encode("utf-8")
+    fm = root / FIXTURE_MANIFEST
+    base = {"registry_sha256": registry_sha, "experiments_sha256": sha256_lf(root / freeze.EXPERIMENTS),
+            "fixture_manifest_sha256": sha256_lf(fm) if fm.is_file() else None}
+    inp = stage_inputs("plan", base, [])
+    if journal.reuse("plan", inp) is None:
+        journal.rerun("plan")
+        journal.append("start", "plan", inp)
+        atomic_write(out / "plan.json", plan_bytes)
+        journal.append("done", "plan", inp, {"plan.json": sha256(plan_bytes)})
+    base = {"registry_sha256": registry_sha, "plan_sha256": sha256(plan_bytes)}
+    produced = {"plan": {"plan.json": sha256(plan_bytes)}}
     bins = ["--bin-root", str(Path(a.bin_root).resolve())] if a.bin_root else ["--dev-bin", str(Path(a.dev_bin).resolve())]
+    pre = preflight(root, reg, a, out)
+    # A changed entry text alone keeps MG-786's verdict (that entry entry_hash_mismatch, the others run); every other
+    # failed preflight check stops the run before any entry.
+    blocking = [c for c in pre if c["status"] == "fail" and
+                not (c["check"] == "entry_hashes" and c["observed"]["problems"] == 0)]
+    pre_ok = not blocking
+    note("preflight " + ("pass" if pre_ok else "failed: " + ", ".join(c["check"] for c in pre if c["status"] == "fail")))
     status = {}
     rows = {r["id"]: r for r in p["entries"]}
     pending = [r["id"] for r in p["entries"]]
@@ -333,7 +869,9 @@ def run_all(root: Path, reg: dict, a) -> dict:
         for eid in wave:
             r = rows[eid]
             failed_deps = [d for d in r["depends_on"] if status[d]["status"] not in ("ran", "reused")]
-            if r["decision"] in ("entry_hash_mismatch", "not_run"):
+            if not pre_ok:
+                status[eid] = {"id": eid, "status": "not_run", "reason": "preflight failed (selfcheck.json)"}
+            elif r["decision"] in ("entry_hash_mismatch", "not_run"):
                 status[eid] = {"id": eid, "status": r["decision"], "reason": r["reason"]}
             elif failed_deps:
                 status[eid] = {"id": eid, "status": "blocked_by", "blocked_by": failed_deps,
@@ -342,15 +880,31 @@ def run_all(root: Path, reg: dict, a) -> dict:
                 status[eid] = {"id": eid, "status": "reused", "reason": r["reason"], "reuse": r["reuse"]}
             else:
                 todo.append(eid)
+        launch = []
         for eid in todo:
+            folder = out / f"E-{eid[1:].zfill(2)}"
+            inp = stage_inputs(eid, base, [produced["plan"]] + [produced.get(d, {}) for d in rows[eid]["depends_on"]])
+            rec = journal.reuse(eid, inp, folder)
+            if rec is not None:
+                status[eid], produced[eid] = rec["status"], rec["outputs"]
+                note(f"{eid} reused from the journal")
+                continue
+            journal.rerun(eid)
+            if folder.exists():
+                shutil.rmtree(folder)
+                journal.rec["removed"].append(folder.name + "/")
+            journal.append("start", eid, inp)
             note(f"start {eid}")
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(todo))) as ex:
-            futs = {eid: ex.submit(run_entry, root, eid, out, bins, a.clock) for eid in todo}
-            for eid in todo:
+            launch.append((eid, inp))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(launch))) as ex:
+            futs = {eid: ex.submit(run_entry, root, eid, out, bins, a.clock) for eid, _ in launch}
+            for eid, inp in launch:
                 code, res, man, folder = futs[eid].result()
                 status[eid] = summarize_status(rows[eid], code, res, man, folder, root)
                 if rows[eid].get("reuse", {}).get("field"):
                     status[eid]["rerun_because"] = rows[eid]["reuse"]["reason"]
+                produced[eid] = outputs_of(out, folder.rglob("*"))
+                journal.append("done", eid, inp, produced[eid], status[eid])
                 note(f"end {eid} exit {code} status {status[eid]['status']}")
         for eid in wave:
             if eid not in todo:
@@ -361,20 +915,66 @@ def run_all(root: Path, reg: dict, a) -> dict:
         s = status[eid]
         return s["status"] == "failed" or (s["status"] == "blocked_by" and any(failure(d) for d in s["blocked_by"]))
 
-    outcome = ("entry_hash_mismatch" if any(s["status"] == "entry_hash_mismatch" for s in entries) else
-               "run_failed" if any(failure(s["id"]) for s in entries) else "complete")
-    rel = out.relative_to(root.resolve()).as_posix() if out.is_relative_to(root.resolve()) else out.name
-    summary = {"schema": SUMMARY_SCHEMA, "run_id": out.name, "out": rel, "outcome": outcome,
-               "mode": "registered" if a.bin_root else "dev", "only": a.only, "rerun_all": a.rerun_all,
-               "registry_sha256": sha256(Path(a.registry_path).read_bytes()),
-               "plan_sha256": sha256((out / "plan.json").read_bytes()),
-               "counts": {k: sum(1 for s in entries if s["status"] == k) for k in
-                          ("ran", "reused", "not_run", "failed", "blocked_by", "entry_hash_mismatch")},
-               "entries": entries}
-    (out / "summary.json").write_bytes(dumps(summary).encode("utf-8"))
-    note(f"outcome {outcome}")
+    upstream = [produced[k] for k in ["plan"] + p["order"] if k in produced]
+    inp = stage_inputs("summary", base, upstream)
+    rec = journal.reuse("summary", inp)
+    if rec is not None:
+        summary = read_json(out / "summary.json")
+    else:
+        journal.rerun("summary")
+        journal.append("start", "summary", inp)
+        post = postflight(root, out, entries)
+        checks = selfcheck_doc(pre + post, "all", "registered" if a.bin_root else "dev")
+        failed = blocking + [c for c in post if c["status"] == "fail"]
+        outcome = ("selfcheck_failed" if failed else
+                   "entry_hash_mismatch" if any(s["status"] == "entry_hash_mismatch" for s in entries) else
+                   "run_failed" if any(failure(s["id"]) for s in entries) else "complete")
+        rel = out.relative_to(root.resolve()).as_posix() if out.is_relative_to(root.resolve()) else out.name
+        summary = {"schema": SUMMARY_SCHEMA, "run_id": out.name, "out": rel, "outcome": outcome,
+                   "mode": "registered" if a.bin_root else "dev", "only": a.only, "rerun_all": a.rerun_all,
+                   "registry_sha256": registry_sha, "plan_sha256": sha256(plan_bytes),
+                   "selfcheck": checks["outcome"],
+                   "counts": {k: sum(1 for s in entries if s["status"] == k) for k in
+                              ("ran", "reused", "not_run", "failed", "blocked_by", "entry_hash_mismatch")},
+                   "entries": entries}
+        atomic_write(out / "selfcheck.json", dumps(checks).encode("utf-8"))
+        atomic_write(out / "summary.json", dumps(summary).encode("utf-8"))
+        journal.append("done", "summary", inp, outputs_of(out, [out / "summary.json", out / "selfcheck.json"]))
+    produced["summary"] = outputs_of(out, [out / "summary.json", out / "selfcheck.json"])
+    note(f"outcome {summary['outcome']}")
     log.close()
+    if a.resume:
+        atomic_write(out / "resume.json", dumps(journal.rec).encode("utf-8"))
+    inp = stage_inputs("bundle", base, upstream + [produced["summary"]])
+    if journal.reuse("bundle", inp) is None:
+        journal.rerun("bundle")
+        journal.append("start", "bundle", inp)
+        bundle(out)
+        journal.append("done", "bundle", inp, outputs_of(out, [out / "bundle.zip", out / "bundle-manifest.json"]))
+    if a.resume:  # the final resume record (a re-built bundle holds the one written before it)
+        atomic_write(out / "resume.json", dumps(journal.rec).encode("utf-8"))
     return summary
+
+
+def wording(root: Path, paths) -> int:
+    """MG-708: the wording guard over the named result.md files (default: every result.md under the results folder).
+    Exit 0 clean, 5 on any violation, 3 when a named file cannot be read."""
+    files = [Path(x) for x in paths] or sorted((root / RESULTS).rglob("result.md"))
+    found, unreadable = [], []
+    for f in files:
+        try:
+            text = f.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            unreadable.append(f"{f}: {getattr(e, 'strerror', None) or e}")
+            continue
+        found += [dict(v, file=str(f)) for v in wording_problems(text)]
+    for v in found:
+        print(f"{v['file']}:{v['line']}: {v['rule']} ({v['text']})")
+    for u in unreadable:
+        print(f"error: cannot read {u}", file=sys.stderr)
+    print(json.dumps({"schema": "midigenesis.r6.wording_guard.v1", "files": len(files), "violations": len(found),
+                      "unreadable": len(unreadable)}))
+    return EXIT_IO if unreadable else (EXIT_VALIDATION if found else EXIT_OK)
 
 
 # ------------------------------------------------------------------------------------------------------ main
@@ -629,25 +1229,1454 @@ def results_main(args) -> int:
     return 2
 
 
+# ------------------------------------------------------------------------------------------------------ clean room (MG-795)
+CLEANROOM_SCHEMA = "midigenesis.r6.cleanroom_report.v1"
+CLEANROOM_DIR = "out/cleanroom"
+DEFAULT_CLIS = ("midigenesis", "midigenesis_studio_core")
+
+
+def bundle_entries(path: Path):
+    """MG-791 verify of one bundle, then its entries (name -> bytes) and manifest."""
+    v = verify(path)
+    with zipfile.ZipFile(path) as z:
+        entries = {n: z.read(n) for n in z.namelist() if n != "bundle-manifest.json"}
+        man = json.loads(z.read("bundle-manifest.json"))
+    return v, entries, man
+
+
+def field_diff(a, b, at=""):
+    """Dotted names of the leaves that differ between two JSON values (lists indexed [i])."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            name = f"{at}.{k}" if at else str(k)
+            out += [name] if (k in a) != (k in b) else field_diff(a[k], b[k], name)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in field_diff(x, y, f"{at}[{i}]")]
+    return [] if a == b else [at or "."]
+
+
+def env_fields(name: str, a: bytes, b: bytes) -> list:
+    """The differing fields of one environment file: JSON leaves, JSON-lines `[line].leaf`, else `bytes`."""
+    try:
+        if name.endswith(".json"):
+            return field_diff(json.loads(a), json.loads(b)) or ["bytes"]
+        if name.endswith(".jsonl"):
+            la, lb = [json.loads(x) for x in a.splitlines() if x.strip()], [json.loads(x) for x in b.splitlines() if x.strip()]
+            return field_diff(la, lb) or ["bytes"]
+    except ValueError:
+        pass
+    return ["bytes"]
+
+
+def first_offset(a: bytes, b: bytes) -> int:
+    n = min(len(a), len(b))
+    return next((i for i in range(n) if a[i] != b[i]), n)
+
+
+def compare_bundles(ref: Path, cand: Path) -> dict:
+    """The comparison part of the clean-room report: verdict, roots, content and environment differences."""
+    (rv, re_, rm), (cv, ce, cm) = bundle_entries(ref), bundle_entries(cand)
+    doc = {"reference": {"bundle": ref.name, "content_root": rm.get("content_root")},
+           "candidate": {"bundle": cand.name, "content_root": cm.get("content_root")},
+           "content_differences": [], "environment_differences": [], "invalid": []}
+    for side, v in (("reference", rv), ("candidate", cv)):
+        if v["outcome"] != "verified":
+            doc["invalid"].append({"bundle": side, "mismatches": v["mismatches"]})
+    if doc["invalid"]:
+        doc["outcome"] = "invalid_bundle"
+        return doc
+    for name in utf8_sorted(set(re_) | set(ce)):
+        a, b = re_.get(name), ce.get(name)
+        if a == b:
+            continue
+        rel = name.split("/", 1)[1]
+        if name.startswith("content/"):
+            if a is None or b is None:
+                kind = "missing_in_reference" if a is None else "missing_in_candidate"
+                doc["content_differences"].append({"path": rel, "kind": kind})
+            else:
+                doc["content_differences"].append({"path": rel, "kind": "bytes", "offset": first_offset(a, b)})
+        else:
+            fields = ["missing"] if a is None or b is None else env_fields(name, a, b)
+            doc["environment_differences"].append({"path": rel, "fields": fields})
+    same = rm.get("content_root") == cm.get("content_root") and not doc["content_differences"]
+    doc["outcome"] = "identical" if same else "content_differs"
+    return doc
+
+
+def rel_to(root: Path, p: str) -> str:
+    try:
+        return Path(p).resolve().relative_to(root).as_posix()
+    except ValueError:
+        return "<external>/" + Path(p).name
+
+
+def checkout_state(root: Path) -> dict:
+    """HEAD, branches, worktrees (relative to the root) and porcelain status of the main checkout."""
+    wt = git(root, "worktree", "list", "--porcelain") or ""
+    return {"head": (git(root, "rev-parse", "HEAD") or "").strip(),
+            "branches": sorted((git(root, "branch", "--list", "--format=%(refname)") or "").split()),
+            "worktrees": sorted(rel_to(root, ln[9:]) for ln in wt.splitlines() if ln.startswith("worktree ")),
+            "status": (git(root, "status", "--porcelain") or "").splitlines()}
+
+
+def step(steps, name, cmd, cwd=None, timeout=7200) -> bool:
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        code = p.returncode
+    except (OSError, subprocess.TimeoutExpired):
+        code, p = -1, None
+    steps.append({"name": name, "exit_code": code})
+    return code == 0
+
+
+def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
+    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
+    record = read_json(root / EVIDENCE_BUILD) or {}
+    rel = (record.get("configurations") or {}).get("release") or {}
+    build_preset = rel.get("preset") or "windows-msvc-release"
+    clis = rel.get("clis") or list(DEFAULT_CLIS)
+    presets = read_json(src / "CMakePresets.json") or {}
+    configure = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == build_preset),
+                     None)
+    if not configure or not step(steps, "configure", ["cmake", "--preset", configure], cwd=src):
+        if not configure:
+            steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
+        return None
+    build = f"start /belownormal /wait /b cmake --build --preset {build_preset} -j 8 --target {' '.join(clis)} " \
+            "& call exit %^errorlevel%"
+    if not step(steps, "build", ["cmd", "/c", build], cwd=src):
+        return None
+    exe = next((p for p in sorted((src / "build").rglob(f"{clis[0]}.exe")) if p.parent.name == "Release"), None)
+    if exe is None:
+        steps.append({"name": "build_output", "exit_code": EXIT_IO})
+        return None
+    shutil.copytree(exe.parent, work / "bin" / "release")
+    return work / "bin"
+
+
+def cleanroom(root: Path, a) -> dict:
+    """Check the commit out into a fresh detached worktree, (build,) run the pipeline, bundle, compare, clean up."""
+    ref = Path(a.reference).resolve()
+    if not ref.is_file():
+        raise Fail(EXIT_IO, f"reference bundle {ref.name} missing")
+    sha = (git(root, "rev-parse", "--verify", "--quiet", f"{a.commit}^{{commit}}") or "").strip()
+    rid = f"cleanroom-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{(sha or 'nocommit')[:10]}"
+    base = root / CLEANROOM_DIR
+    n, work = 1, base / rid
+    while work.exists() or (base / f"{work.name}-report").exists():
+        n += 1
+        work = base / f"{rid}-{n}"
+    src, steps = work / "src", []
+    doc = {"mode": "dev" if a.dev_bin else "registered", "commit": sha or None,
+           "worktree": work.relative_to(root).as_posix() + "/src", "steps": steps}
+    before = checkout_state(root)
+    try:
+        work.mkdir(parents=True)
+        ok = bool(sha) and step(steps, "worktree_add", ["git", "-C", str(root), "worktree", "add", "--detach",
+                                                       str(src), sha], timeout=600)
+        if not sha:
+            steps.append({"name": "worktree_add", "exit_code": EXIT_USAGE})
+        if ok:
+            bins = (["--dev-bin", str(Path(a.dev_bin).resolve())] if a.dev_bin else None)
+            if bins is None:
+                bin_root = cleanroom_build(src, root, work, steps)
+                bins = ["--bin-root", str(bin_root)] if bin_root else None
+            run = work / "run"
+            ok = bins is not None and step(steps, "run_all", [sys.executable, "-I", str(src / "scripts/experiments/evidence.py"),
+                                                              "run-all", "--root", str(src), "--out", str(run), *bins],
+                                           cwd=str(work))
+            cand = run / "bundle.zip"
+            if ok and not cand.is_file():
+                steps.append({"name": "bundle", "exit_code": EXIT_IO})
+                ok = False
+            if ok:
+                doc.update(compare_bundles(ref, cand))
+                steps.append({"name": "compare", "exit_code": 0})
+    finally:
+        removed = step(steps, "worktree_remove", ["git", "-C", str(root), "worktree", "remove", "--force", str(src)],
+                       timeout=600) if src.exists() else True
+        git(root, "worktree", "prune")
+        if src.exists():
+            shutil.rmtree(src, ignore_errors=True)
+            git(root, "worktree", "prune")
+        doc["worktree_removed"] = removed and not src.exists()
+        if work.is_dir() and not any(work.iterdir()):
+            work.rmdir()  # nothing ran: leave only the report
+        after = checkout_state(root)
+        doc["main_checkout"] = {"before": before, "after": after, "unchanged": before == after}
+    failed = next((s["name"] for s in steps if s["exit_code"] != 0), None)
+    if "outcome" not in doc or failed:
+        doc.setdefault("reference", {"bundle": ref.name, "content_root": None})
+        doc["outcome"], doc["failed_step"] = "cleanroom_failed", failed
+    doc["report_dir"] = (Path(a.report_dir).resolve() if a.report_dir else base / f"{work.name}-report")
+    return doc
+
+
+def cleanroom_md(doc) -> str:
+    lines = [f"# Clean-room report ({doc['mode']})", "", f"- Outcome: **{doc['outcome']}**",
+             f"- Commit: {doc.get('commit') or 'n/a'}",
+             f"- Reference content root: {(doc.get('reference') or {}).get('content_root')}",
+             f"- Candidate content root: {(doc.get('candidate') or {}).get('content_root')}"]
+    if doc.get("failed_step"):
+        lines.append(f"- Failed step: {doc['failed_step']}")
+    if doc.get("main_checkout"):
+        lines.append(f"- Main checkout unchanged: {doc['main_checkout']['unchanged']}; worktree removed: "
+                     f"{doc.get('worktree_removed')}")
+    lines += ["", "## Content differences", ""]
+    lines += [f"- {d['path']}: {d['kind']}" + (f" at offset {d['offset']}" if "offset" in d else "")
+              for d in doc.get("content_differences", [])] or ["- none"]
+    lines += ["", "## Environment differences", ""]
+    lines += [f"- {d['path']}: {', '.join(d['fields'])}" for d in doc.get("environment_differences", [])] or ["- none"]
+    for inv in doc.get("invalid", []):
+        lines.append(f"- invalid {inv['bundle']} bundle: " + ", ".join(f"{m['path']} ({m['reason']})"
+                                                                         for m in inv["mismatches"]))
+    return "\n".join(lines) + "\n"
+
+
+def cleanroom_main(args) -> int:
+    """`evidence.py cleanroom` (MG-795): compare two bundles, or rebuild a commit in a clean room and compare."""
+    ap = argparse.ArgumentParser(prog="evidence.py cleanroom")
+    for opt in ("--reference", "--candidate", "--commit", "--dev-bin", "--report-dir", "--root"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if not a.reference or bool(a.candidate) == bool(a.commit) or (a.dev_bin and not a.commit):
+            raise Fail(EXIT_USAGE, "cleanroom needs --reference and exactly one of --candidate and --commit "
+                                   "(--dev-bin only with --commit)")
+        if a.candidate:
+            for p in (a.reference, a.candidate):
+                if not Path(p).is_file():
+                    raise Fail(EXIT_IO, f"bundle {Path(p).name} missing")
+            doc = dict(compare_bundles(Path(a.reference).resolve(), Path(a.candidate).resolve()), mode="compare",
+                       commit=None, steps=[], worktree=None, worktree_removed=None, main_checkout=None)
+            report = Path(a.report_dir).resolve() if a.report_dir else root / CLEANROOM_DIR / "compare-report"
+        else:
+            doc = cleanroom(root, a)
+            report = doc.pop("report_dir")
+        doc = dict({"schema": CLEANROOM_SCHEMA, "failed_step": None, "invalid": [], "candidate": None,
+                    "content_differences": [], "environment_differences": []}, **doc)
+        report.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(doc, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+        atomic_write(report / "cleanroom-report.json", text.encode("utf-8"))
+        atomic_write(report / "cleanroom-report.md", cleanroom_md(doc).encode("utf-8"))
+        print(text, end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
+# ------------------------------------------------------------------------------------------------------ lineage (MG-796)
+TABLE_LIST_SCHEMA = "midigenesis.r6.table_list.v1"
+LINEAGE_SCHEMA = "midigenesis.r6.lineage.v1"
+LINEAGE_CHECK_SCHEMA = "midigenesis.r6.lineage_check.v1"
+PROV_PREFIX = {"r6": "urn:midigenesis:r6:", "prov": "http://www.w3.org/ns/prov#"}
+PROV_SECTIONS = ("prefix", "entity", "activity", "agent", "used", "wasGeneratedBy", "wasDerivedFrom",
+                 "wasAssociatedWith", "wasAttributedTo", "wasInformedBy", "bundle")
+PROV_ENDPOINTS = {"used": ("prov:activity", "prov:entity"), "wasGeneratedBy": ("prov:entity", "prov:activity"),
+                  "wasDerivedFrom": ("prov:generatedEntity", "prov:usedEntity")}
+
+
+def open_bundle(path: Path) -> dict:
+    """Every entry of a bundle zip (name -> bytes); exit 3 when it is missing or not a zip."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return {n: z.read(n) for n in z.namelist()}
+    except (OSError, zipfile.BadZipFile) as e:
+        raise Fail(EXIT_IO, f"cannot read bundle {path.name}: {e}")
+
+
+def bundle_json(entries: dict, rel: str, raw=False):
+    """A JSON file of the bundle's content part (or its raw environment copy, falling back to content)."""
+    data = entries.get("environment/raw/" + rel) if raw else None
+    data = data if data is not None else entries.get("content/" + rel)
+    return None if data is None else json.loads(data)
+
+
+def run_facts(entries: dict, folder: str):
+    """The chain facts of one entry folder of a bundle, or the missing bundle path."""
+    for rel in (f"{folder}/result.json", f"{folder}/manifest.json"):
+        if "content/" + rel not in entries:
+            return None, rel
+    man, raw = bundle_json(entries, f"{folder}/manifest.json"), bundle_json(entries, f"{folder}/manifest.json", raw=True)
+    exes = {}
+    for cfg, c in sorted(((raw or man).get("configurations") or {}).items()):
+        for prog, info in sorted((c.get("clis") or {}).items()):
+            exes[f"{cfg}/{prog}"] = {"binary_sha256_informational": info.get("binary_sha256_informational"),
+                                     "r6:version_json": info.get("version_json") or {}}
+    att = entries.get(f"environment/raw/{folder}/attempts.jsonl") or entries.get(f"content/{folder}/attempts.jsonl") or b""
+    cmds = [[a.get("program"), *a.get("args", [])] for a in
+            (json.loads(ln) for ln in att.decode("utf-8").splitlines() if ln.strip()) if a.get("kind") == "call"]
+    return {"result_sha256": sha256(entries[f"content/{folder}/result.json"]),
+            "manifest_sha256": sha256(entries[f"content/{folder}/manifest.json"]),
+            "entry": man.get("entry") or folder.replace("E-", "E"), "entry_sha256": man.get("entry_sha256"),
+            "fixture_manifest_sha256": man.get("fixture_manifest_sha256"),
+            "fixture_set_sha256": man.get("fixture_set_sha256"), "seeds": man.get("seeds"), "exes": exes,
+            "commands": cmds}, None
+
+
+def lineage_record(item: dict, facts: dict) -> dict:
+    """The PROV-JSON record of one table or number; `facts` maps each entry folder to run_facts()."""
+    kind = item["kind"]
+    tid, rid = f"r6:{kind}/{item['id']}", f"r6:render/{item['id']}"
+    doc = {"prefix": dict(PROV_PREFIX), "entity": {}, "activity": {}, "used": {}, "wasGeneratedBy": {},
+           "wasDerivedFrom": {}, "bundle": {"r6:record": {"id": item["id"], "kind": kind, "schema": LINEAGE_SCHEMA}}}
+    n = {"g": 0, "u": 0, "d": 0}
+
+    def rel(section, key, a, b):
+        n[key] += 1
+        names = {"g": ("prov:entity", "prov:activity"), "u": ("prov:activity", "prov:entity"),
+                 "d": ("prov:generatedEntity", "prov:usedEntity")}[key]
+        doc[section][f"_:{key}{n[key]}"] = {names[0]: a, names[1]: b}
+
+    doc["entity"][tid] = {"prov:type": "r6:Table" if kind == "table" else "r6:Number"}
+    if item.get("field"):
+        doc["entity"][tid]["r6:field"] = item["field"]
+    doc["activity"][rid] = {"prov:type": "r6:Render"}
+    rel("wasGeneratedBy", "g", tid, rid)
+    for path in item["results"]:
+        folder = path.split("/")[0]
+        x = facts[folder]
+        res, man, run = f"r6:result/{folder}", f"r6:manifest/{folder}", f"r6:run/{folder}"
+        ent, fix, seeds = f"r6:entry/{x['entry']}", f"r6:fixture/{folder}", f"r6:seeds/{folder}"
+        doc["entity"][res] = {"prov:type": "r6:Result", "r6:path": path, "r6:sha256": x["result_sha256"]}
+        doc["entity"][man] = {"prov:type": "r6:RunManifest", "r6:path": f"{folder}/manifest.json",
+                              "r6:sha256": x["manifest_sha256"]}
+        doc["entity"][ent] = {"prov:type": "r6:Entry", "r6:entry_sha256": x["entry_sha256"]}
+        doc["entity"][fix] = {"prov:type": "r6:FixtureSet", "r6:manifest_sha256": x["fixture_manifest_sha256"],
+                              "r6:set_sha256": x["fixture_set_sha256"]}
+        doc["entity"][seeds] = {"prov:type": "r6:Seeds", "r6:values": x["seeds"]}
+        doc["activity"][run] = {"prov:type": "r6:Run", "r6:commands": x["commands"]}
+        rel("used", "u", rid, res)
+        rel("wasDerivedFrom", "d", tid, res)
+        rel("wasGeneratedBy", "g", res, run)
+        rel("wasGeneratedBy", "g", man, run)
+        rel("wasDerivedFrom", "d", res, ent)
+        for e in (ent, fix, seeds):
+            rel("used", "u", run, e)
+        for key, attrs in x["exes"].items():
+            exe = f"r6:exe/{key}"
+            doc["entity"][exe] = dict(attrs, **{"prov:type": "r6:Executable"})
+            rel("used", "u", run, exe)
+    return doc
+
+
+def record_name(rid: str) -> str:
+    return rid.replace("/", "__") + ".prov.json"
+
+
+def table_items(path: Path, entries: dict) -> list:
+    """The tables and numbers of a table list, validated against the bundle (exit 5 on any defect)."""
+    try:
+        lst = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Fail(EXIT_IO if isinstance(e, OSError) else EXIT_VALIDATION, f"table list {path.name}: {e}")
+    if not isinstance(lst, dict) or lst.get("schema") != TABLE_LIST_SCHEMA:
+        raise Fail(EXIT_VALIDATION, f"table list {path.name}: schema is not {TABLE_LIST_SCHEMA}")
+    items = [{"kind": "table", "id": t.get("id"), "results": t.get("results") or []} for t in lst.get("tables", [])]
+    items += [{"kind": "number", "id": x.get("id"), "results": [x.get("result")], "field": x.get("field")}
+              for x in lst.get("numbers", [])]
+    ids = [i["id"] for i in items]
+    for i in items:
+        if not isinstance(i["id"], str) or not i["id"] or ids.count(i["id"]) > 1 or not i["results"]:
+            raise Fail(EXIT_VALIDATION, f"table list: id {i['id']!r} missing, repeated or without result files")
+        for r in i["results"]:
+            if not isinstance(r, str) or "content/" + r not in entries:
+                raise Fail(EXIT_VALIDATION, f"{i['id']}: result file {r} not in the bundle")
+        if i["kind"] == "number" and i["field"] not in (json.loads(entries["content/" + i["results"][0]]) or {}):
+            raise Fail(EXIT_VALIDATION, f"{i['id']}: field {i['field']} not in {i['results'][0]}")
+    return items
+
+
+def lineage_write(bundle_zip: Path, tables: Path, out: Path) -> dict:
+    entries = open_bundle(bundle_zip)
+    items = table_items(tables, entries)
+    facts = {}
+    for i in items:
+        for r in i["results"]:
+            folder = r.split("/")[0]
+            if folder not in facts:
+                facts[folder], missing = run_facts(entries, folder)
+                if missing:
+                    raise Fail(EXIT_VALIDATION, f"{i['id']}: {missing} not in the bundle")
+    docs = {record_name(i["id"]): lineage_record(i, facts) for i in items}
+    out.mkdir(parents=True, exist_ok=True)
+    for name, doc in sorted(docs.items()):
+        atomic_write(out / name, (json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
+    return {"schema": "midigenesis.r6.lineage_write.v1", "outcome": "written", "records": len(docs)}
+
+
+def prov_structure(doc) -> list:
+    bad = [f"unknown section {k}" for k in doc if k not in PROV_SECTIONS]
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    for rel, keys in PROV_ENDPOINTS.items():
+        for rid, r in sorted((doc.get(rel) or {}).items()):
+            for key in keys:
+                ref = r.get(key) if isinstance(r, dict) else None
+                if ref not in (acts if key == "prov:activity" else ents):
+                    bad.append(f"{rel} {rid}: {key} {ref} not defined")
+    return bad
+
+
+def lineage_chain(doc):
+    """Walk a record from its table: (ordered chain of ids, the first missing link or None)."""
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    gen = {g.get("prov:entity"): g.get("prov:activity") for g in (doc.get("wasGeneratedBy") or {}).values()}
+    used = {}
+    for u in (doc.get("used") or {}).values():
+        used.setdefault(u.get("prov:activity"), []).append(u.get("prov:entity"))
+    tables = [i for i, a in ents.items() if a.get("prov:type") in ("r6:Table", "r6:Number")]
+    if len(tables) != 1:
+        return [], "no single table or number entity"
+    chain, tid = [tables[0]], tables[0]
+    render = gen.get(tid)
+    if render not in acts:
+        return chain, "table not generated by a render activity"
+    chain.append(render)
+    results = sorted(e for e in used.get(render, []) if ents.get(e, {}).get("prov:type") == "r6:Result")
+    if not results:
+        return chain, "render used no result file"
+    for res in results:
+        chain.append(res)
+        run = gen.get(res)
+        if acts.get(run, {}).get("prov:type") != "r6:Run":
+            return chain, f"{res} not generated by a run"
+        chain.append(run)
+        inputs = sorted(used.get(run, []))
+        types = [ents.get(e, {}).get("prov:type") for e in inputs]
+        for need in ("r6:Entry", "r6:FixtureSet", "r6:Executable", "r6:Seeds"):
+            if need not in types:
+                return chain, f"{run} used no {need[3:]}"
+        if not acts[run].get("r6:commands"):
+            return chain, f"{run} has no command lines"
+        chain += inputs
+        man = next((e for e, a in gen.items() if a == run and ents.get(e, {}).get("prov:type") == "r6:RunManifest"),
+                   None)
+        if man is None:
+            return chain, f"{run} generated no run manifest"
+        chain.append(man)
+    return chain, None
+
+
+def lineage_hashes(doc, entries: dict):
+    """The first recorded value that differs from the bundle, or the first missing bundle path, or None."""
+    ents, acts = doc.get("entity") or {}, doc.get("activity") or {}
+    cache = {}
+    for eid in sorted(ents):
+        a = ents[eid]
+        t, folder = a.get("prov:type"), eid.rsplit("/", 1)[-1]
+        if t in ("r6:Result", "r6:RunManifest"):
+            data = entries.get("content/" + str(a.get("r6:path")))
+            if data is None:
+                return f"missing {a.get('r6:path')}"
+            if sha256(data) != a.get("r6:sha256"):
+                return f"hash: {eid} r6:sha256"
+    for run in sorted(i for i, a in acts.items() if a.get("prov:type") == "r6:Run"):
+        folder = run.rsplit("/", 1)[-1]
+        if folder not in cache:
+            cache[folder], missing = run_facts(entries, folder)
+            if missing:
+                return f"missing {missing}"
+        x = cache[folder]
+        want = {f"r6:entry/{x['entry']}": {"r6:entry_sha256": x["entry_sha256"]},
+                f"r6:fixture/{folder}": {"r6:manifest_sha256": x["fixture_manifest_sha256"],
+                                         "r6:set_sha256": x["fixture_set_sha256"]},
+                f"r6:seeds/{folder}": {"r6:values": x["seeds"]}}
+        want.update({f"r6:exe/{k}": v for k, v in x["exes"].items()})
+        used = {u.get("prov:entity") for u in (doc.get("used") or {}).values() if u.get("prov:activity") == run}
+        for eid in sorted(used):
+            a = ents.get(eid, {})
+            if a.get("prov:type") in ("r6:Entry", "r6:FixtureSet", "r6:Seeds", "r6:Executable"):
+                if eid not in want:
+                    return f"missing {eid} in the bundle"
+                for k, v in want[eid].items():
+                    if a.get(k) != v:
+                        return f"hash: {eid} {k}"
+        if acts[run].get("r6:commands") != x["commands"]:
+            return f"hash: {run} r6:commands"
+    return None
+
+
+def lineage_check(bundle_zip: Path, folder: Path) -> dict:
+    entries = open_bundle(bundle_zip)
+    if not folder.is_dir():
+        raise Fail(EXIT_IO, f"lineage folder {folder.name} missing")
+    broken, n = [], 0
+    for p in sorted(folder.glob("*.prov.json")):
+        n += 1
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            rid = ((doc.get("bundle") or {}).get("r6:record") or {}).get("id") or p.name
+        except ValueError as e:
+            broken.append({"id": p.name, "reason": f"structure: not JSON ({e})"})
+            continue
+        bad = prov_structure(doc)
+        if bad:
+            broken.append({"id": rid, "reason": "structure: " + bad[0]})
+            continue
+        _, missing = lineage_chain(doc)
+        if missing:
+            broken.append({"id": rid, "reason": "incomplete: " + missing})
+            continue
+        diff = lineage_hashes(doc, entries)
+        if diff:
+            broken.append({"id": rid, "reason": diff})
+    return {"schema": LINEAGE_CHECK_SCHEMA, "outcome": "lineage_broken" if broken or not n else "lineage_ok",
+            "records": n, "broken": sorted(broken, key=lambda b: b["id"])}
+
+
+def lineage_query(folder: Path, rid: str) -> dict:
+    p = folder / record_name(rid)
+    if not p.is_file():
+        raise Fail(EXIT_IO, f"no lineage record for {rid}")
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    chain, missing = lineage_chain(doc)
+    pool = dict(doc.get("entity") or {}, **(doc.get("activity") or {}))
+    return {"id": rid, "complete": missing is None, "missing": missing,
+            "chain": [dict(pool.get(i, {}), id=i) for i in chain]}
+
+
+def lineage_main(args) -> int:
+    """`evidence.py lineage write|query|check` (MG-796): per-table PROV-JSON lineage records."""
+    ap = argparse.ArgumentParser(prog="evidence.py lineage")
+    ap.add_argument("action", choices=("write", "query", "check"))
+    ap.add_argument("target", help="bundle zip (write, check) or record id (query)")
+    for opt in ("--tables", "--out", "--lineage"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    try:
+        if a.action == "query":
+            doc = lineage_query(Path(a.lineage or "lineage").resolve(), a.target)
+        else:
+            z = Path(a.target).resolve()
+            default = z.parent / "lineage"
+            if a.action == "write":
+                if not a.tables:
+                    raise Fail(EXIT_USAGE, "lineage write needs --tables")
+                doc = lineage_write(z, Path(a.tables).resolve(), Path(a.out).resolve() if a.out else default)
+            else:
+                if not z.is_file():
+                    raise Fail(EXIT_IO, f"bundle {z.name} missing")
+                doc = lineage_check(z, Path(a.lineage).resolve() if a.lineage else default)
+        print(json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
+# ------------------------------------------------------------------------------------------------------ claims
+# MG-820 (R6-242): the Paper v2 claim table. `claims holm` adjusts each claim family once over its preregistered
+# members (stats.holm, m = members, unrun counted with p = 1 and named) and once across all registered primaries;
+# `claims table` gives every inventory reason its before status (inventory column (e)) and its after status by the
+# frozen rules R2 (docs/lab/engineering/rounds/round6/claim-table-rules.md). Result files are only read.
+
+FAMILY_SCHEMA = "midigenesis.r6.family_table.v1"
+CLAIM_SCHEMA = "midigenesis.r6.claim_table.v1"
+INVENTORY = "docs/lab/round6/inventory.md"
+EVIDENCE_RELEASE = "docs/lab/engineering/rounds/round6/evidence-release"
+ROUND_THRESHOLD = 6  # R4: at least six reasons newly backed
+RUN_OUTCOMES = ("support", "null", "contrary")
+HOLM_BOUND = re.compile(r"holm_p\s*<=?\s*([0-9]*\.?[0-9]+)")
+
+
+def rule_threshold(rule) -> float:
+    """The `holm_p < X` bound of a support predicate; 0.05 when it states none."""
+    m = HOLM_BOUND.search(rule or "")
+    return float(m.group(1)) if m else 0.05
+
+
+def claims_inputs(root: Path):
+    """(entries, registry rows by id, rules sha256); refuses (exit 3/5) like the contract says."""
+    if not (root / freeze.EXPERIMENTS).is_file():
+        raise Fail(EXIT_IO, f"{freeze.EXPERIMENTS} missing")
+    got, frozen = freeze.rules_sha256(root), freeze.read_frozen(root)
+    if got is None or frozen is None:
+        raise Fail(EXIT_VALIDATION, f"{freeze.RULES if got is None else freeze.FROZEN} missing")
+    want = (frozen.get("claim_table_rules") or {}).get("sha256")
+    if got != want:
+        raise Fail(EXIT_VALIDATION, f"claim-table-rules.md sha256 {got} differs from the frozen {want}")
+    reg = results_build(root)
+    if reg["problems"]:
+        raise Fail(EXIT_VALIDATION, "results registry problem: " + "; ".join(reg["problems"]))
+    entries, _ = freeze.load(root)
+    return entries, {r["id"]: r for r in reg["entries"]}, got
+
+
+def member(e, row) -> dict:
+    run = row["outcome"] in RUN_OUTCOMES and isinstance(row["p_raw"], (int, float)) and not isinstance(row["p_raw"], bool)
+    return {"id": e.id, "weight": e.weight, "family": e.family, "moves": e.moves, "support_rule": e.support_rule,
+            "threshold": rule_threshold(e.support_rule), "outcome": row["outcome"], "status": row["status"],
+            "reason": row["reason"], "p_raw": row["p_raw"], "p_used": float(row["p_raw"]) if run else 1.0, "run": run}
+
+
+def adjust(members: list) -> list:
+    """One stats.holm call over the whole member list; adds adjusted_p and rule_holds."""
+    for m, h in zip(members, stats.holm([(m["id"], m["p_raw"] if m["run"] else None) for m in members])):
+        m["adjusted_p"] = h["adjusted_p"]
+        m["rule_holds"] = m["outcome"] == "support" and m["run"] and h["adjusted_p"] < m["threshold"]
+    return members
+
+
+def family_table(root: Path) -> dict:
+    entries, rows, rules = claims_inputs(root)
+    primaries = [e for e in entries.values() if e.weight == "contrast" and e.family]
+    families = []
+    for fam in sorted({e.family for e in primaries}):
+        ms = adjust([member(e, rows[e.id]) for e in primaries if e.family == fam])
+        families.append({"family": fam, "m": len(ms), "members": ms,
+                         "p1_named": [{"id": m["id"], "outcome": m["outcome"], "reason": m["reason"]}
+                                      for m in ms if not m["run"]]})
+    level = adjust([member(e, rows[e.id]) for e in primaries])
+    return {"schema": FAMILY_SCHEMA, "rules_sha256": rules, "alpha": 0.05, "families": families,
+            "round_level": {"m": len(level), "members": level, "threshold": ROUND_THRESHOLD}}
+
+
+def inventory_reasons(root: Path) -> list:
+    """[(id CNN-RN, claim title, before status)] in inventory order: `### CNN - title` sections, `| RN |` rows, column (e)."""
+    p = root / INVENTORY
+    if not p.is_file():
+        raise Fail(EXIT_IO, f"{INVENTORY} missing")
+    out, claim, title = [], None, ""
+    for line in freeze.read_text_lf(p).split("\n"):
+        m = re.match(r"^(#+)\s+(C\d\d)\s+-\s+(.*)$", line)
+        if m and m.group(1) == "###":
+            claim, title = m.group(2), m.group(3).strip()
+            continue
+        if line.startswith("#"):
+            claim = None
+            continue
+        r = re.match(r"^\|\s*(R\d+)\s*\|", line)
+        if claim and r:
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+            out.append((f"{claim}-{r.group(1)}", title, cells[5] if len(cells) > 5 else ""))
+    return out
+
+
+def status_after(members: list) -> str:
+    """R2: contrary > newly backed > null (some ran, all ran null) > not backed after Holm > untested."""
+    ran = [m for m in members if m["outcome"] in RUN_OUTCOMES]
+    if any(m["outcome"] == "contrary" for m in members):
+        return "measured: contrary"
+    if any(m["rule_holds"] for m in members):
+        return "newly backed"
+    if ran and all(m["outcome"] == "null" for m in ran):
+        return "measured: null"
+    if ran:
+        return "measured: not backed after Holm"
+    return "untested"
+
+
+def claim_table(root: Path, ft: dict) -> dict:
+    entries, rows, rules = claims_inputs(root)
+    if ft.get("rules_sha256") != rules:
+        raise Fail(EXIT_VALIDATION, "family-table.json was made under other claim-table rules; run claims holm again")
+    fams = {f["family"]: f for f in ft.get("families", [])}
+    level = {m["id"]: m for m in ft.get("round_level", {}).get("members", [])}
+
+    def listed(reason):
+        out = []
+        for e in entries.values():
+            if reason in e.moves or e.family == reason:
+                fam = fams.get(e.family) if e.family == reason and e.weight == "contrast" else None
+                m = next((x for x in fam["members"] if x["id"] == e.id), None) if fam else None
+                row = m or dict(member(e, rows[e.id]), adjusted_p=None, rule_holds=False)
+                out.append(dict(row, role="family member" if m else "description or check"))
+        return out
+
+    reasons, known = [], set()
+    for rid, claim, before in inventory_reasons(root):
+        known.add(rid)
+        fam = fams.get(rid)
+        members = fam["members"] if fam else []
+        reasons.append({"id": rid, "claim": claim, "before": before, "after": status_after(members),
+                        "entries": listed(rid), "p1_named": fam["p1_named"] if fam else []})
+    counted = sorted(f for f, x in fams.items()
+                     if not any(m["outcome"] == "contrary" for m in x["members"])
+                     and any(level.get(m["id"], {}).get("rule_holds") for m in x["members"]))
+    named = sorted({r for e in entries.values() for r in e.moves + ([e.family] if e.family else [])} - known)
+    unknown = [{"id": r, "entries": [e.id for e in entries.values() if r in e.moves or e.family == r]} for r in named]
+    return {"schema": CLAIM_SCHEMA, "rules_sha256": rules, "reasons": reasons, "unknown_reasons": unknown,
+            "round_level": {"count": len(counted), "threshold": ft["round_level"]["threshold"],
+                            "met": len(counted) >= ft["round_level"]["threshold"], "reasons": counted}}
+
+
+def claim_table_md(t: dict) -> str:
+    def c(v):
+        return _cell(f"{v:.6g}" if isinstance(v, float) else v)
+    rl = t["round_level"]
+    lines = ["# Round 6 claim table", "",
+             "Rendered by `python -I scripts/experiments/evidence.py claims table` from family-table.json, the frozen "
+             f"claim-table rules (sha256 `{t['rules_sha256']}`) and the inventory. Do not edit.", "",
+             f"Round level: {rl['count']} reasons newly backed on the round-level Holm (threshold {rl['threshold']}, "
+             f"{'met' if rl['met'] else 'not met'}).", "",
+             "| reason | claim | before | after | entries | counted with p = 1 |", "|---|---|---|---|---|---|"]
+    for r in t["reasons"]:
+        lines.append(f"| {r['id']} | {c(r['claim'])} | {c(r['before'])} | {r['after']} | "
+                     f"{c([e['id'] for e in r['entries']])} | {c([p['id'] for p in r['p1_named']])} |")
+    cols = ["id", "role", "weight", "family", "moves", "outcome", "p_raw", "adjusted_p", "support_rule", "reason"]
+    lines += ["", "## Entries", "", "| reason | " + " | ".join(cols) + " |", "|" + "---|" * (len(cols) + 1)]
+    for r in t["reasons"]:
+        lines += [f"| {r['id']} | " + " | ".join(c(e[k]) for k in cols) + " |" for e in r["entries"]]
+    if t["unknown_reasons"]:
+        lines += ["", "## Unknown reasons", ""] + [f"- {u['id']}: {', '.join(u['entries'])}" for u in t["unknown_reasons"]]
+    return "\n".join(lines) + "\n"
+
+
+def claims_main(args) -> int:
+    """`evidence.py claims holm|table [--root DIR] [--out DIR]` (MG-820)."""
+    ap = argparse.ArgumentParser(prog="evidence.py claims")
+    ap.add_argument("action", choices=("holm", "table"))
+    ap.add_argument("--root")
+    ap.add_argument("--out")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE
+    try:
+        if a.action == "holm":
+            ft = family_table(root)
+            out.mkdir(parents=True, exist_ok=True)
+            atomic_write(out / "family-table.json", dumps(ft).encode("utf-8"))
+            doc = {"outcome": "family_table_written", "families": len(ft["families"]),
+                   "round_level_m": ft["round_level"]["m"]}
+        else:
+            ft = read_json(out / "family-table.json")
+            if ft is None:
+                raise Fail(EXIT_IO, "family-table.json missing; run claims holm first")
+            t = claim_table(root, ft)
+            md = claim_table_md(t)
+            atomic_write(out / "claim-table.json", dumps(t).encode("utf-8"))
+            atomic_write(out / "claim-table.md", md.encode("utf-8"))
+            doc = {"outcome": "claim_table_written", "reasons": len(t["reasons"]),
+                   "round_level": {k: t["round_level"][k] for k in ("count", "threshold", "met")}}
+        print(json.dumps(doc, sort_keys=True))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
+# ------------------------------------------------------------------------------------------------------ tables (MG-821)
+# `tables [--root DIR] [--out DIR] [--family-table FILE]`: the Results v2 tables of the Paper v2 evidence pack (R6-082),
+# rendered only from the result files (through results_build), the experiments file and the claims family table.
+TABLE_SPECS = EVIDENCE_RELEASE + "/table-specs"
+TABLE_SPEC_SCHEMA = "midigenesis.r6.table_spec.v1"
+TABLE_FIELDS = ("id", "title", "weight", "family", "outcome", "n", "estimate", "interval", "mde", "p_raw", "adjusted_p",
+                "reason", "label")
+NUMERIC_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p")
+NUMBER_FIELDS = ("estimate", "interval", "mde", "p_raw", "adjusted_p", "n", "outcome")
+SAMPLING_WEIGHTS = ("contrast", "reanalysis")  # only entries that sample print an interval
+REANALYSIS_LABEL = "re-analysis of units X8 already examined"
+
+
+def table_specs(root: Path, entries: dict) -> list:
+    """Every table spec of table-specs/ in file-name order, validated (exit 3 no folder, exit 5 any defect)."""
+    folder = root / TABLE_SPECS
+    if not folder.is_dir():
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} missing")
+    specs = []
+    for p in sorted(folder.glob("*.json")):
+        s = read_json(p)
+        where = f"table spec {p.name}"
+        if not isinstance(s, dict) or s.get("schema") != TABLE_SPEC_SCHEMA:
+            raise Fail(EXIT_VALIDATION, f"{where}: not JSON with schema {TABLE_SPEC_SCHEMA}")
+        if s.get("id", p.stem) != p.stem:
+            raise Fail(EXIT_VALIDATION, f"{where}: id {s.get('id')} is not the file name")
+        ids = s.get("entries")
+        if ids != "all" and (not isinstance(ids, list) or not ids or any(i not in entries for i in ids)):
+            raise Fail(EXIT_VALIDATION, f"{where}: entries must be \"all\" or ids of the experiments file ({ids})")
+        cols = s.get("columns")
+        if not isinstance(cols, list) or not cols:
+            raise Fail(EXIT_VALIDATION, f"{where}: no columns")
+        places = {}
+        for c in cols:
+            f = c.get("field") if isinstance(c, dict) else None
+            if f not in TABLE_FIELDS or not isinstance(c.get("heading"), str):
+                raise Fail(EXIT_VALIDATION, f"{where}: column {c} has an unknown field or no heading")
+            if f in NUMERIC_FIELDS and not (isinstance(c.get("places"), int) and 0 <= c["places"] <= 6):
+                raise Fail(EXIT_VALIDATION, f"{where}: numeric column {f} needs places 0..6")
+            places[f] = c.get("places")
+        nums = s.get("numbers") or []
+        for f in nums:
+            if f not in NUMBER_FIELDS or f not in places:
+                raise Fail(EXIT_VALIDATION, f"{where}: published number {f} is not a number field and column")
+        specs.append({"id": p.stem, "title": str(s.get("title") or p.stem), "entries": ids, "columns": cols,
+                      "numbers": list(nums), "places": places})
+    if not specs:
+        raise Fail(EXIT_IO, f"{TABLE_SPECS} holds no table spec")
+    return specs
+
+
+def table_rows(root: Path, entries: dict, family: dict) -> dict:
+    """Registry rows by id plus n, adjusted_p (from the family table), label; intervals only for sampling entries."""
+    reg = results_build(root)
+    if reg["problems"]:
+        raise Fail(EXIT_VALIDATION, "results registry problem: " + "; ".join(reg["problems"]))
+    if not isinstance(family, dict) or family.get("schema") != FAMILY_SCHEMA:
+        raise Fail(EXIT_VALIDATION, f"family table is not {FAMILY_SCHEMA}")
+    adjusted = {m["id"]: m for fam in family.get("families", []) for m in fam.get("members", [])}
+    rows = {}
+    for r in reg["entries"]:
+        e = entries[r["id"]]
+        res = read_json(root / RESULTS / f"E-{e.number}" / "result.json") or {}
+        m = adjusted.get(r["id"])
+        if m is not None and m.get("p_raw") != r["p_raw"]:
+            raise Fail(EXIT_VALIDATION, f"{r['id']}: family table p_raw {m.get('p_raw')} is not the result's "
+                                        f"{r['p_raw']}; run claims holm again")
+        rows[r["id"]] = dict(r, folder=f"E-{e.number}", outcome=r["outcome"] or "not_run",
+                             reason=r["reason"] if r["outcome"] else "not_run",
+                             n=(res.get("primary") or {}).get("n_units"),
+                             adjusted_p=m.get("adjusted_p") if m else None,
+                             interval=r["interval"] if e.weight in SAMPLING_WEIGHTS else None,
+                             label=REANALYSIS_LABEL if e.weight == "reanalysis" else None)
+    return rows
+
+
+def render_value(v, field: str, places) -> str:
+    """Half-even rounding at the declared places; p below 0.001 as `< 0.001`; missing as `-`; text escaped."""
+    if v is None or v == []:
+        return "-"
+    if field == "interval":
+        if not isinstance(v, (list, tuple)) or len(v) != 2:
+            return "-"
+        return "[" + ", ".join(render_value(x, "estimate", places) for x in v) + "]"
+    if field in NUMERIC_FIELDS and isinstance(v, (int, float)) and not isinstance(v, bool):
+        if field in ("p_raw", "adjusted_p") and v < 0.001:
+            return "< 0.001"
+        q = decimal.Decimal(repr(v)).quantize(decimal.Decimal(1).scaleb(-places), rounding=decimal.ROUND_HALF_EVEN)
+        return format(q, "f")
+    return " ".join(str(v).split()).replace("|", "\\|")
+
+
+def table_fragment(spec: dict, rows: dict) -> str:
+    ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+    cols = spec["columns"]
+    lines = [f"**{spec['title']}**", "", "| " + " | ".join(c["heading"] for c in cols) + " |", "|" + "---|" * len(cols)]
+    lines += ["| " + " | ".join(render_value(rows[i][c["field"]], c["field"], c.get("places")) for c in cols) + " |"
+              for i in ids]
+    content = "\n".join(lines) + "\n"
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    return (f"<!-- r6:table {spec['id']} sha256={digest} lineage=r6:table/{spec['id']} -->\n{content}"
+            f"<!-- /r6:table {spec['id']} -->\n")
+
+
+def table_numbers(specs: list, rows: dict) -> list:
+    """[(folder, field, value)] for every published field of every support/null/contrary entry of a spec, sorted, once."""
+    found = {}
+    for spec in specs:
+        ids = list(rows) if spec["entries"] == "all" else spec["entries"]
+        for i in ids:
+            if rows[i]["outcome"] not in RUN_OUTCOMES:
+                continue
+            for f in spec["numbers"]:
+                value = render_value(rows[i][f], f, spec["places"][f])
+                key = (rows[i]["folder"], f)
+                if found.setdefault(key, value) != value:
+                    raise Fail(EXIT_VALIDATION, f"{key[0]}/{f}: two table specs publish it with different places")
+    return sorted((k[0], k[1], v) for k, v in found.items())
+
+
+def tables_render(root: Path, family: dict):
+    """({file name: text}, specs, numbers) for every table spec plus numbers.md; nothing is written."""
+    entries, _ = freeze.load(root)
+    specs = table_specs(root, entries)
+    rows = table_rows(root, entries, family)
+    files = {f"{s['id']}.md": table_fragment(s, rows) for s in specs}
+    nums = table_numbers(specs, rows)
+    files["numbers.md"] = "\n".join(
+        ["# Round 6 inline numbers", "",
+         "Rendered by `python -I scripts/experiments/evidence.py tables` from the result files. Do not edit.", ""]
+        + [f"- {d}/{f}: <!-- r6:num {d}/{f} -->{v}" for d, f, v in nums]) + "\n"
+    return files, specs, nums
+
+
+def tables_main(args) -> int:
+    """`evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]` (MG-821)."""
+    ap = argparse.ArgumentParser(prog="evidence.py tables")
+    for opt in ("--root", "--out", "--family-table"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE / "tables"
+    ft_path = Path(a.family_table).resolve() if a.family_table else root / EVIDENCE_RELEASE / "family-table.json"
+    try:
+        if out == root / "docs/lab/paper" or (root / "docs/lab/paper") in out.parents:
+            raise Fail(EXIT_USAGE, "tables never writes under docs/lab/paper/ (the research lead pastes the fragments)")
+        if not (root / freeze.EXPERIMENTS).is_file():
+            raise Fail(EXIT_IO, f"{freeze.EXPERIMENTS} missing")
+        if not ft_path.is_file():
+            raise Fail(EXIT_IO, f"{ft_path.name} missing; run `evidence.py claims holm` first")
+        files, specs, nums = tables_render(root, read_json(ft_path))
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+            for name, text in sorted(files.items()):
+                atomic_write(out / name, text.encode("utf-8"))
+        except OSError as e:
+            raise Fail(EXIT_IO, f"cannot write {out.name}: {e}")
+        print(json.dumps({"numbers": len(nums), "outcome": "tables_written", "tables": len(specs)}, sort_keys=True))
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+# ------------------------------------------------------------------------------------------------------ reproduce (MG-823)
+# `reproduce --build-dir DIR [--root DIR] [--out DIR]`: rebuild every reported number on the evidence build (R6-243).
+# The build is checked against the evidence-build record first; then run-all re-runs every registered entry with reuse
+# off, the claim table and the Results v2 tables are re-rendered from the re-run results in a shadow root, and every
+# value is compared with the committed one under the three frozen classes below.
+REPRODUCE_SCHEMA = "midigenesis.r6.reproduce.v1"
+REPRODUCE_OUT = "out/reproduce"
+# timing: listed with both values, never failing (clarification Q1; the runner spells start/end started_utc/ended_utc)
+TIMING_KEYS = ("start_utc", "end_utc", "started_utc", "ended_utc", "wall_ms", "duration_s", "duration_ms")
+TIMING_ENTRIES = ("E46",)  # every value of E46 (its primary is a wall-time slope)
+# volatile: ignored and counted; the bundle's volatile keys (MG-791) minus the timing ones, ISO-time and absolute-path
+# strings, and the commit of the checkout that drove the run (the evidence commit itself is held by the build check)
+REPRODUCE_VOLATILE = tuple(sorted((set(VOLATILE_KEYS) | {"driving_commit"}) - set(TIMING_KEYS)))
+COMMITTED_RUN_FILES = ("result.json", "manifest.json")
+
+
+class Compare:
+    def __init__(self):
+        self.diffs, self.timing, self.volatile, self.values = [], [], 0, 0
+
+    def note(self, where, path, old, new, timing):
+        (self.timing if timing else self.diffs).append(
+            {"where": where, "path": path, "committed": old, "rebuilt": new, "class": "timing" if timing else "exact"})
+
+    def json(self, where, old, new, path="", timing=False, parent=None):
+        """Walk two JSON values; dict keys sorted; lists by length then element."""
+        if isinstance(old, dict) and isinstance(new, dict):
+            for k in sorted(set(old) | set(new)):
+                sub = f"{path}.{k}" if path else k
+                if k in TIMING_KEYS or (path.split(".")[-1:] == ["stages"] and re.search(r"_(s|ms)$", k)):
+                    self.values += 1
+                    if old.get(k) != new.get(k):
+                        self.note(where, sub, old.get(k), new.get(k), True)
+                elif k in REPRODUCE_VOLATILE or (k == "detail" and old.get("step") == "clean_tree"):
+                    self.volatile += 1
+                elif k not in old or k not in new:
+                    self.note(where, sub, old.get(k, "<absent>"), new.get(k, "<absent>"), timing)
+                else:
+                    self.json(where, old[k], new[k], sub, timing, old)
+            return
+        if isinstance(old, list) and isinstance(new, list):
+            if len(old) != len(new):
+                self.note(where, f"{path}.length", len(old), len(new), timing)
+                return
+            for i, (a, b) in enumerate(zip(old, new)):
+                tag = a.get("step") if isinstance(a, dict) and a.get("step") else i
+                self.json(where, a, b, f"{path}[{tag}]", timing)
+            return
+        if volatile_str(old) and volatile_str(new):
+            self.volatile += 1
+            return
+        self.values += 1
+        if old != new or type(old) is not type(new):
+            self.note(where, path, old, new, timing)
+
+    def text(self, where, old: str, new: str):
+        a, b = old.replace("\r\n", "\n").split("\n"), new.replace("\r\n", "\n").split("\n")
+        for i in range(max(len(a), len(b))):
+            x, y = (a[i] if i < len(a) else "<absent>"), (b[i] if i < len(b) else "<absent>")
+            self.values += 1
+            if x != y:
+                e46 = all(re.search(r"^\| E46 \||r6:num E-46/", s) for s in (x, y) if s != "<absent>")
+                self.note(where, f"line {i + 1}", x, y, e46)
+
+
+def shadow_root(root: Path, run: Path, shadow: Path, entries: dict):
+    """The committed inputs of the renderers plus the re-run results (never the committed results)."""
+    for rel in (freeze.EXPERIMENTS, freeze.FROZEN, freeze.RULES, freeze.REGISTRY, INVENTORY):
+        if (root / rel).is_file():
+            (shadow / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / rel, shadow / rel)
+    if (root / TABLE_SPECS).is_dir():
+        shutil.copytree(root / TABLE_SPECS, shadow / TABLE_SPECS)
+    for e in entries.values():
+        src = run / f"E-{e.number}"
+        if src.is_dir():
+            for name in COMMITTED_RUN_FILES:
+                if (src / name).is_file():
+                    (shadow / RESULTS / src.name).mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src / name, shadow / RESULTS / src.name / name)
+
+
+def reproduce(root: Path, build: Path, out: Path) -> dict:
+    record = read_json(root / EVIDENCE_BUILD)
+    if not isinstance(record, dict) or not record.get("source_commit"):
+        raise Fail(EXIT_IO, f"{EVIDENCE_BUILD} missing: no evidence build to reproduce (MG-769 pending)")
+    if not build.is_dir():
+        raise Fail(EXIT_IO, f"build folder {build.name} missing")
+    classes = {"timing_keys": list(TIMING_KEYS), "timing_stages": "keys under stages ending in _s or _ms",
+               "timing_entries": list(TIMING_ENTRIES), "volatile_keys": list(REPRODUCE_VOLATILE),
+               "volatile_strings": "ISO times and absolute paths", "exact": "every other value and rendered line"}
+    ok, why, _ = RX.check_evidence_build(record, build, sorted(record.get("configurations") or {}))
+    doc = {"schema": REPRODUCE_SCHEMA, "build_check": {"ok": ok, "reason": why}, "classes": classes}
+    if not ok:
+        return dict(doc, outcome="wrong_build", first_difference=None)
+    if out.exists() and any(out.iterdir()):
+        raise Fail(EXIT_IO, f"run folder {out.name} exists and is not empty")
+    out.mkdir(parents=True, exist_ok=True)
+    child = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "run-all", "--rerun-all",
+                            "--bin-root", str(build), "--out", str(out / "pipeline"), "--root", str(root)],
+                           capture_output=True, text=True)
+    summary = json.loads(child.stdout) if child.returncode == 0 and child.stdout.strip().startswith("{") else None
+    if summary is None:
+        raise Fail(EXIT_IO, f"run-all could not re-run the entries (exit {child.returncode}): {child.stderr[-400:]}")
+    entries, _ = freeze.load(root)
+    cmp, compared, not_committed = Compare(), {"entries": 0, "files": 0}, []
+    for e in entries.values():
+        old_dir, new_dir = root / RESULTS / f"E-{e.number}", out / "pipeline" / f"E-{e.number}"
+        for name in COMMITTED_RUN_FILES:
+            old, new = read_json(old_dir / name), read_json(new_dir / name)
+            if old is None and new is None:
+                continue
+            where = f"E-{e.number}/{name}"
+            compared["files"] += 1
+            if old is None or new is None:
+                cmp.note(where, "", "<absent>" if old is None else "present", "<absent>" if new is None else "present",
+                         False)
+            else:
+                cmp.json(where, old, new, timing=e.id in TIMING_ENTRIES)
+        compared["entries"] += (old_dir / "result.json").is_file() or (new_dir / "result.json").is_file()
+    shadow = out / "shadow"
+    shadow_root(root, out / "pipeline", shadow, entries)
+    rendered = {}
+    if (root / INVENTORY).is_file() or (root / TABLE_SPECS).is_dir():
+        ft = family_table(shadow)
+        if (root / INVENTORY).is_file():
+            rendered["claim-table.md"] = claim_table_md(claim_table(shadow, ft))
+        if (root / TABLE_SPECS).is_dir():
+            files, _, _ = tables_render(shadow, ft)
+            rendered.update({f"tables/{k}": v for k, v in files.items()})
+    for rel in sorted(rendered, key=lambda r: (r != "claim-table.md", r)):
+        committed = root / EVIDENCE_RELEASE / rel
+        if not committed.is_file():
+            not_committed.append(rel)
+            continue
+        compared["files"] += 1
+        cmp.text(rel, committed.read_bytes().decode("utf-8"), rendered[rel])
+    outcome = "differs" if cmp.diffs else "reproduced"
+    return dict(doc, outcome=outcome, run=out.name, pipeline=summary.get("outcome"), compared=dict(compared,
+                values=cmp.values), first_difference=cmp.diffs[0] if cmp.diffs else None, differences=cmp.diffs,
+                timing=cmp.timing, volatile_ignored=cmp.volatile, not_committed=not_committed)
+
+
+def reproduce_main(args) -> int:
+    """`evidence.py reproduce --build-dir DIR [--root DIR] [--out DIR]` (MG-823)."""
+    ap = argparse.ArgumentParser(prog="evidence.py reproduce")
+    ap.add_argument("--build-dir", required=True)
+    ap.add_argument("--root")
+    ap.add_argument("--out")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if a.out:
+            out = Path(a.out).resolve()
+        else:
+            head = (git(root, "rev-parse", "--short=10", "HEAD") or "nogit").strip()
+            n = 1
+            while (root / REPRODUCE_OUT / f"{head}-{n}").exists():
+                n += 1
+            out = root / REPRODUCE_OUT / f"{head}-{n}"
+        doc = reproduce(root, Path(a.build_dir).resolve(), out)
+        if out.is_dir():
+            atomic_write(out / "reproduce-report.json", dumps(doc).encode("utf-8"))
+        print(dumps(doc), end="")
+        return EXIT_OK if doc["outcome"] == "reproduced" else EXIT_VALIDATION
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+# ---------------------------------------------------------------------------------------------------- drift-check (MG-824)
+DRIFT_SCHEMA = "midigenesis.r6.drift_check.v1"
+MANUSCRIPT = "docs/lab/paper/manuscript.md"
+DRIFT_OPEN = re.compile(r"^<!-- r6:table (\S+)(?: [^>]*)? -->$")
+DRIFT_NUM = re.compile(r"<!-- r6:num (E-\d\d/\w+) -->")
+DRIFT_TOKEN = re.compile(r"\[[^\]]*\]|<\s*\d+(?:\.\d+)?|-?\d+(?:\.\d+)?|[A-Za-z_]+|-")
+DRIFT_NUMERAL = re.compile(r"(?<![\w.\-])-?\d+(?:\.\d+)?")
+DRIFT_COMMENT = re.compile(r"<!--.*?-->")
+DRIFT_HEADING = re.compile(r"^#{1,6}\s")
+
+
+def drift_fragments(tables: Path):
+    """({table id: [LF lines]}, {E-NN/field: value}) from a folder rendered by `evidence.py tables`."""
+    frags, nums = {}, {}
+    for f in sorted(tables.glob("*.md")):
+        lines = [ln.rstrip() for ln in f.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")]
+        if f.name == "numbers.md":
+            for ln in lines:
+                m = re.match(r"^- (E-\d\d/\w+): <!-- r6:num \1 -->(.*)$", ln)
+                if m:
+                    nums[m.group(1)] = m.group(2)
+        else:
+            frags[f.stem] = lines[:-1] if lines and lines[-1] == "" else lines
+    return frags, nums
+
+
+def drift_numerals(text: str) -> int:
+    return len(DRIFT_NUMERAL.findall(text))
+
+
+def drift_check(text: str, frags: dict, nums: dict) -> dict:
+    """The drift report of one manuscript text against rendered fragments and inline numbers (nothing is written)."""
+    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    items, marked, total, seen = [], 0, 0, False
+    n_tables = n_numbers = 0
+    in_results, i = False, 0
+    while i < len(lines):
+        ln, no = lines[i], i + 1
+        m = DRIFT_OPEN.match(ln)
+        if m:
+            seen, n_tables, tid = True, n_tables + 1, m.group(1)
+            if tid not in frags:
+                raise Fail(EXIT_IO, f"line {no}: table {tid} has no rendered fragment")
+            close = f"<!-- /r6:table {tid} -->"
+            end = next((j for j in range(i + 1, len(lines)) if lines[j] == close), None)
+            if end is None:
+                items.append({"kind": "unclosed", "line": no, "marker": tid, "manuscript": ln, "rendered": close})
+                end = len(lines) - 1
+            region, frag = lines[i:end + 1], frags[tid]
+            diff = next((k for k in range(max(len(region), len(frag)))
+                         if k >= len(region) or k >= len(frag) or region[k] != frag[k]), None)
+            if diff is not None and not (items and items[-1]["kind"] == "unclosed" and items[-1]["line"] == no):
+                items.append({"kind": "table", "line": no + min(diff, len(region) - 1), "marker": tid,
+                              "manuscript": region[diff] if diff < len(region) else None,
+                              "rendered": frag[diff] if diff < len(frag) else None})
+            if in_results:
+                n = sum(drift_numerals(DRIFT_COMMENT.sub(" ", r)) for r in region)
+                marked, total = marked + n, total + n
+            i = end + 1
+            continue
+        if ln == "<!-- r6:results-section -->":
+            seen, in_results, i = True, True, i + 1
+            continue
+        if ln == "<!-- /r6:results-section -->" or DRIFT_HEADING.match(ln):
+            seen = seen or not DRIFT_HEADING.match(ln)
+            in_results, i = False, i + 1
+            continue
+        rest, pos = [], 0
+        for nm in DRIFT_NUM.finditer(ln):
+            seen, n_numbers, nid = True, n_numbers + 1, nm.group(1)
+            if nid not in nums:
+                raise Fail(EXIT_IO, f"line {no}: number {nid} has no rendered value")
+            tm = DRIFT_TOKEN.match(ln, nm.end())
+            value = tm.group(0) if tm else ""
+            if value != nums[nid]:
+                items.append({"kind": "number", "line": no, "marker": nid, "manuscript": value, "rendered": nums[nid]})
+            if in_results:
+                n = drift_numerals(value)
+                marked, total = marked + n, total + n
+            rest.append(ln[pos:nm.start()])
+            pos = nm.end() + len(value)
+        rest.append(ln[pos:])
+        if in_results:
+            for um in DRIFT_NUMERAL.finditer(DRIFT_COMMENT.sub(" ", " ".join(rest))):
+                total += 1
+                items.append({"kind": "unmarked", "line": no, "marker": None, "manuscript": um.group(0), "rendered": None})
+        i += 1
+    cov = {"marked": marked, "total": total, "ratio": round(marked / total, 4) if total else 0}
+    return {"schema": DRIFT_SCHEMA, "outcome": "drift" if items else "clean", "items": items, "coverage": cov,
+            "regions": {"numbers": n_numbers, "tables": n_tables},
+            "warnings": [] if seen else ["no r6 marker in the manuscript"]}
+
+
+def drift_main(args) -> int:
+    """`evidence.py drift-check [--manuscript FILE] [--tables DIR]` (MG-824); reads only."""
+    ap = argparse.ArgumentParser(prog="evidence.py drift-check")
+    ap.add_argument("--manuscript")
+    ap.add_argument("--tables")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(__file__).resolve().parents[2]
+    ms = Path(a.manuscript).resolve() if a.manuscript else root / MANUSCRIPT
+    tables = Path(a.tables).resolve() if a.tables else root / EVIDENCE_RELEASE / "tables"
+    try:
+        if not ms.is_file():
+            raise Fail(EXIT_IO, f"manuscript {ms.name} missing")
+        if not tables.is_dir():
+            raise Fail(EXIT_IO, f"tables folder {tables.name} missing; run `evidence.py tables` first")
+        frags, nums = drift_fragments(tables)
+        print(dumps(drift_check(ms.read_bytes().decode("utf-8"), frags, nums)), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
+# ------------------------------------------------------------------------------------------------------ main
+# ---------------- MG-754 (R6-244): the evidence pack's generated studio CLI reference ----------------
+# `cli-reference write|check|deterministic --program <midigenesis_ws|none>`. The reference is rendered only from the
+# program's own `studio --help --json` table; the check ties it to every studio command an evidence entry or an
+# experiment script calls. Offline: one child process, no shell, no provider, 0 USD.
+CLI_REFERENCE = "docs/lab/engineering/rounds/round6/evidence-release/cli.md"
+CLI_REFERENCE_SCHEMA = "midigenesis.r6.cli_reference.v1"
+CLI_PLANT = ("E99", "studio planted-undocumented-command")
+
+
+def studio_catalog(program: str) -> dict:
+    """The `result` of `<program> studio --help --json` (schema mg.studio.catalog/1)."""
+    if not Path(program).is_file():
+        raise Fail(EXIT_IO, f"studio program {Path(program).name} not found")
+    program = str(Path(program).resolve())  # the child runs in a temporary folder
+    with tempfile.TemporaryDirectory() as cwd:
+        try:
+            proc = subprocess.run([program, "studio", "--help", "--json"], capture_output=True, cwd=cwd, timeout=120,
+                                  shell=False)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Fail(EXIT_IO, f"cannot run {Path(program).name} studio --help --json: {e}")
+    try:
+        env = json.loads(proc.stdout.decode("utf-8"))
+        cat = env["result"]
+        ok = proc.returncode == 0 and cat.get("schema") == "mg.studio.catalog/1" and isinstance(cat.get("commands"), list)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        ok = False
+    if not ok:
+        raise Fail(EXIT_VALIDATION, "studio --help --json did not answer with a mg.studio.catalog/1 catalog")
+    cat["envelope_fields"] = sorted(env.keys())
+    return cat
+
+
+def render_cli_reference(cat: dict) -> str:
+    """The reference as text (LF only; no dates, paths, timings or hosts beyond the catalog's own program name)."""
+    out = ["# Studio CLI reference (Paper v2 evidence pack, part d)", "",
+           "Generated by `python -I scripts/experiments/evidence.py cli-reference write --program <midigenesis_ws>` from",
+           f"`{cat['host']['program']} studio --help --json` (catalog `{cat['schema']}` version "
+           f"{cat['version']['major']}.{cat['version']['minor']}, {len(cat['commands'])} commands). Do not edit by hand.", "",
+           "How to use the commands: the [studio CLI guide](../../../../../cli/README.md#start-here) and the",
+           "[experiment cookbook](../../../../reference/cli/cookbook-experiments.md). Full per-command contracts (parameters,",
+           "examples): the [command catalog](../../../../reference/cli/command-catalog.md).", "",
+           "## Envelope", "",
+           "Every command prints one JSON object (schema `mg.studio.cli/1`) when run with `--json`. Its fields: " +
+           ", ".join(f"`{k}`" for k in cat["envelope_fields"]) + "; a failed call adds `error` (`code`, `message`). The",
+           "fields listed per command below are those of `result`.", "",
+           "## Exit classes", "", "| Code | Key | Meaning |", "|---|---|---|"]
+    out += [f"| {e['code']} | {e['key']} | {e['meaning']} |" for e in cat["exit_codes"]]
+    out += ["", "## Commands", ""]
+    for c in cat["commands"]:
+        needs = c.get("needs", {})
+        need = [n for n, on in (("song folder", needs.get("persistent_store")), ("consent", needs.get("consent")),
+                                ("budget", needs.get("budget"))) if on]
+        need.append(f"base revision {needs.get('base_revision', 'none')}")
+        fields = sorted((c.get("output_schema") or {}).get("properties") or {})
+        out += [f"### studio {c['id']}", "", c["summary"], "",
+                f"- Side effect: {c['side_effect']}", f"- Needs: {', '.join(need)}",
+                "- Answer fields: " + (", ".join(f"`{f}`" for f in fields) if fields else
+                                       "any object (" + (c.get("output_schema") or {}).get("description", "see the catalog") + ")"),
+                "- Exit classes: " + ", ".join(f"{e['code']} {e['key']}" for e in c["exit_codes"]), ""]
+    return "\n".join(out)
+
+
+def reference_commands(text: str) -> list:
+    return [line[len("### studio "):].strip() for line in text.splitlines() if line.startswith("### studio ")]
+
+
+def used_studio_commands(root: Path, reg: dict) -> dict:
+    """Every studio command named by a registry entry's studio steps or a literal `ctx.studio(...)` call."""
+    import ast
+    used, catalog_driven, help_only = [], [], []
+    for e in reg.get("entries", []):
+        for step in e.get("studio_steps") or []:
+            words = step.split()
+            used.append({"words": words[1:] if words[:1] == ["studio"] else words, "source": f"registry:{e['id']}"})
+    for py in sorted((root / "scripts/experiments").rglob("*.py")):
+        rel = py.relative_to(root).as_posix()
+        for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"), filename=rel)):
+            f = node.func if isinstance(node, ast.Call) else None
+            if not (isinstance(f, ast.Attribute) and f.attr == "studio" and isinstance(f.value, ast.Name)
+                    and f.value.id == "ctx"):
+                continue
+            where = f"{rel}:{node.lineno}"
+            arg = node.args[2] if len(node.args) > 2 else None
+            if not isinstance(arg, ast.List):
+                catalog_driven.append(where)
+                continue
+            words = []
+            for el in arg.elts:
+                if not (isinstance(el, ast.Constant) and isinstance(el.value, str)) or el.value.startswith("-"):
+                    break
+                words.append(el.value)
+            if words:
+                used.append({"words": words, "source": where})
+            else:
+                help_only.append(where)
+    return {"used": used, "catalog_driven": catalog_driven, "help_only": help_only}
+
+
+def match_command(words: list, ids) -> str:
+    """The longest command id the words start with, or ''."""
+    best = ""
+    for cid in ids:
+        parts = cid.split()
+        if words[:len(parts)] == parts and len(cid) > len(best):
+            best = cid
+    return best
+
+
+def cli_reference_defects(ref_ids: list, table_ids, used: list) -> list:
+    known = set(table_ids) if table_ids is not None else set(ref_ids)
+    defects = []
+    for u in used:
+        cid = match_command(u["words"], known)
+        if not cid and table_ids is None:  # without the program the reference is the only list: not documented
+            defects.append({"kind": "undocumented", "detail": f"`studio {' '.join(u['words'])}` ({u['source']}) is not in the reference"})
+        elif not cid:
+            defects.append({"kind": "unknown", "detail": f"`studio {' '.join(u['words'])}` ({u['source']}) is not a studio command"})
+        elif cid not in ref_ids:
+            defects.append({"kind": "undocumented", "detail": f"`studio {cid}` ({u['source']}) is missing from the reference"})
+    if table_ids is not None:
+        defects += [{"kind": "not_in_table", "detail": f"the reference lists `studio {c}`, which is not a studio command"}
+                    for c in ref_ids if c not in table_ids]
+        defects += [{"kind": "missing", "detail": f"`studio {c}` of the command table is missing from the reference"}
+                    for c in table_ids if c not in ref_ids]
+    return defects
+
+
+def cli_reference_main(argv) -> int:
+    ap = argparse.ArgumentParser(prog="evidence.py cli-reference")
+    ap.add_argument("mode", choices=("write", "check", "deterministic"))
+    ap.add_argument("--program", required=True)
+    ap.add_argument("--root")
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    ref_path = root / CLI_REFERENCE
+    have = a.program != "none" and Path(a.program).is_file()
+    tag = "r6_cli_reference_" + ("complete" if a.mode == "check" else a.mode)
+    try:
+        if a.mode == "write":
+            if not have:
+                raise Fail(EXIT_IO, "write needs the studio program (--program <midigenesis_ws>)")
+            atomic_write(ref_path, render_cli_reference(studio_catalog(a.program)).encode("utf-8"))
+            print(json.dumps({"schema": CLI_REFERENCE_SCHEMA, "outcome": "complete", "written": CLI_REFERENCE}))
+            return EXIT_OK
+        committed = ref_path.read_bytes().replace(b"\r\n", b"\n") if ref_path.is_file() else None
+        if committed is None:
+            raise Fail(EXIT_IO, f"{CLI_REFERENCE} is missing; generate it with cli-reference write")
+        if a.mode == "deterministic":
+            if not have:
+                print("skip: midigenesis_ws is not built in this configuration (Qt-free core build)")
+                print(f"{tag}: OK")
+                return EXIT_OK
+            one = render_cli_reference(studio_catalog(a.program)).encode("utf-8")
+            two = render_cli_reference(studio_catalog(a.program)).encode("utf-8")
+            defects = [] if one == two else [{"kind": "nondeterministic", "detail": "two generations differ"}]
+            if one != committed:
+                defects.append({"kind": "stale", "detail": f"{CLI_REFERENCE} differs from a fresh generation; "
+                                                           "regenerate it with cli-reference write"})
+            doc = {"schema": CLI_REFERENCE_SCHEMA, "outcome": "defects" if defects else "complete", "bytes": len(one),
+                   "sha256": sha256(one), "defects": defects}
+            print(dumps(doc), end="")
+            for d in defects:
+                print(f"FAIL {d['kind']} {d['detail']}")
+            print(f"{tag}: OK bytes={len(one)} sha256={sha256(one)}" if not defects else f"{tag}: FAILED")
+            return EXIT_OK
+        # check
+        table = [c["id"] for c in studio_catalog(a.program)["commands"]] if have else None
+        ref_ids = reference_commands(committed.decode("utf-8"))
+        found = used_studio_commands(root, load_registry(root / REGISTRY))
+        defects = cli_reference_defects(ref_ids, table, found["used"])
+        planted = found["used"] + [{"words": CLI_PLANT[1].split()[1:], "source": f"registry:{CLI_PLANT[0]}"}]
+        caught = [d for d in cli_reference_defects(ref_ids, table, planted) if f"registry:{CLI_PLANT[0]}" in d["detail"]]
+        if not caught:
+            defects.append({"kind": "plant_missed", "detail": f"the planted entry {CLI_PLANT[0]} ({CLI_PLANT[1]}) was not caught"})
+        doc = {"schema": CLI_REFERENCE_SCHEMA, "outcome": "defects" if defects else "complete", "commands": len(ref_ids),
+               "command_table": "compared" if have else "skipped (no studio program)", "used": len(found["used"]),
+               "used_commands": sorted({match_command(u["words"], set(table or ref_ids)) or " ".join(u["words"])
+                                        for u in found["used"]}),
+               "catalog_driven": found["catalog_driven"], "help_only": len(found["help_only"]),
+               "plant": {"entry": CLI_PLANT[0], "caught": bool(caught)}, "defects": defects}
+        print(dumps(doc), end="")
+        if not have:
+            print("skip: midigenesis_ws is not built; the command-table comparison was skipped")
+        for d in defects:
+            print(f"FAIL {d['kind']} {d['detail']}")
+        print(f"{tag}: OK commands={len(ref_ids)} used={len(found['used'])} catalog_driven={len(found['catalog_driven'])}"
+              if not defects else f"{tag}: FAILED")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
         return results_main(argv[1:])
+    if argv and argv[0] == "cli-reference":  # MG-754
+        return cli_reference_main(argv[1:])
+    if argv and argv[0] == "cleanroom":  # MG-795
+        return cleanroom_main(argv[1:])
+    if argv and argv[0] == "lineage":  # MG-796
+        return lineage_main(argv[1:])
+    if argv and argv[0] == "claims":  # MG-820
+        return claims_main(argv[1:])
+    if argv and argv[0] == "tables":  # MG-821
+        return tables_main(argv[1:])
+    if argv and argv[0] == "reproduce":  # MG-823
+        return reproduce_main(argv[1:])
+    if argv and argv[0] == "drift-check":  # MG-824
+        return drift_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
-    ap.add_argument("command", choices=("check", "registry", "run-all"))
+    ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
+    ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
+    ap.add_argument("paths", nargs="*", help="wording: further result.md files to scan")
     ap.add_argument("--write", action="store_true")
-    for opt in ("--root", "--registry", "--out", "--only", "--bin-root", "--dev-bin", "--clock"):
+    for opt in ("--root", "--registry", "--out", "--only", "--bin-root", "--dev-bin", "--clock", "--resume"):
         ap.add_argument(opt)
+    ap.add_argument("--phase", default="all")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rerun-all", action="store_true")
+    # test-only (MG-789, MG-790), inert unless given
+    ap.add_argument("--test-no-verify", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--test-pause-file", help=argparse.SUPPRESS)
+    ap.add_argument("--test-pause-at", type=int, default=0, help=argparse.SUPPRESS)
+    ap.add_argument("--test-probe-cmd", help=argparse.SUPPRESS)
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
         return EXIT_OK if e.code == 0 else EXIT_USAGE
     root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
     a.registry_path = Path(a.registry).resolve() if a.registry else root / REGISTRY
+    HOOK.update(file=a.test_pause_file, at=a.test_pause_at, n=0)
+    if a.command == "wording":
+        return wording(root, ([a.target] if a.target else []) + a.paths)
+    if a.paths:
+        print(f"error: {a.command} takes at most one path", file=sys.stderr)
+        return EXIT_USAGE
     try:
+        if a.command in ("bundle", "verify", "selfcheck") and not a.target:
+            raise Fail(EXIT_USAGE, f"{a.command} needs a {'bundle' if a.command == 'verify' else 'run folder'}")
+        if a.command == "bundle":
+            print(dumps(bundle(Path(a.target).resolve(), Path(a.out).resolve() if a.out else None)), end="")
+            return EXIT_OK
+        if a.command == "verify":
+            print(dumps(verify(Path(a.target).resolve())), end="")
+            return EXIT_OK
         if a.command == "registry":
             if not a.write:
                 raise Fail(EXIT_USAGE, "registry needs --write")
@@ -658,7 +2687,24 @@ def main(argv=None) -> int:
             raise Fail(EXIT_USAGE, f"--jobs must be 1..{MAX_JOBS}")
         if a.bin_root and a.dev_bin:
             raise Fail(EXIT_USAGE, "--bin-root and --dev-bin exclude each other")
+        if a.resume and (a.out or a.dry_run or a.rerun_all):
+            raise Fail(EXIT_USAGE, "--resume excludes --out, --dry-run and --rerun-all")
+        if a.command == "selfcheck":
+            if a.phase not in ("pre", "post", "all"):
+                raise Fail(EXIT_USAGE, "--phase must be pre, post or all")
+            if a.phase != "post" and not a.bin_root and not a.dev_bin:
+                raise Fail(EXIT_USAGE, "selfcheck --phase pre|all needs --dev-bin or --bin-root")
+            run = Path(a.target).resolve()
+            if not run.is_dir():
+                raise Fail(EXIT_IO, f"run folder {run.name} missing or not a folder")
         reg = load_registry(a.registry_path)
+        if a.command == "selfcheck":
+            lines = ((preflight(root, reg, a, run) if a.phase != "post" else []) +
+                     (postflight(root, run) if a.phase != "pre" else []))
+            doc = selfcheck_doc(lines, a.phase, "registered" if a.bin_root else "dev" if a.dev_bin else "none")
+            atomic_write(run / "selfcheck.json", dumps(doc).encode("utf-8"))
+            print(dumps(doc), end="")
+            return EXIT_OK
         result = check(root, reg)
         if a.command == "check":
             print(dumps(result), end="")
@@ -679,7 +2725,6 @@ def main(argv=None) -> int:
     except Fail as f:
         print(f"error: {f}", file=sys.stderr)
         return f.code
-
 
 if __name__ == "__main__":
     sys.exit(main())

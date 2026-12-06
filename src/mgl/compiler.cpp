@@ -18,6 +18,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/transition_generation.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
@@ -136,14 +137,15 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const TrackStmt& t = doc.tracks[i];
         const std::string p = idx("tracks", i);
+        const SourceLocation at = tokenSpan(doc, p, t.loc);  // MG-881: a track-level note names the track (its name token)
         if (t.follow && !followsHarmony(t))  // MG-620: FOLLOW HARMONY on a theme track is realized
-            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
-        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
+            note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", at);
+        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", at);
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const auto& o = t.overrides[k];
             const std::string op = p + "/overrides/" + std::to_string(k);
             if (o.theme && o.engine)  // MG-617: same rule as a track THEME with an ENGINE
-                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", t.loc);
+                note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", at);
         }
     }
     // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized; VOICING (and the cases where a
@@ -259,6 +261,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options);
 // MG-166: every compile result carries bounded, sanitized diagnostics.
 CompileResult compile(const Document& doc, const CompileOptions& options) {
     CompileResult r = compileImpl(doc, options);
+    locateAtTokens(doc, r.diagnostics);  // MG-881
     boundDiagnostics(r.diagnostics);
     return r;
 }
@@ -452,6 +455,18 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 applyCadence(out1.notes, local, at.role, in.low, in.high);
                 if (pitchedRole) cadenceChecks[ci].push_back({at.name, cadenceMet(out1.notes, local, at.role, s1)});  // MG-673
             }
+            // MG-760 (R6-200): the boundary-aware melody mode closes the lead's cell after the cadence step (whose
+            // check above is unchanged); it reads only the position-in-form cue and the key, and draws no random numbers.
+            // MG-766 (R6-201): in the same mode, a cell whose engine (the one that ran, so a fallback counts as itself) is in
+            // the registry's `transition` category gets the boundary transition step instead of the melody close.
+            const bool transitionCell = options.engineMode == gen::EngineMode::BoundaryAware && [&] {
+                auto info = reg.info(out1.origin);
+                return info.ok() && info.value().category == "transition";
+            }();
+            if (transitionCell)
+                gen::tr::applyBoundaryTransition(out1.notes, in.form, ctx, s0, s1, at.role, in.low, in.high);
+            else if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
+                gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.

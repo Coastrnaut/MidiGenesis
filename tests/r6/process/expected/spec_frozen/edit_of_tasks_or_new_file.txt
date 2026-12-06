@@ -1,0 +1,4 @@
+exit 1
+FROZEN-DRIFT MG-700 specs/700-mg-700-planted/notes.md (added after gated revision @REV@)
+FROZEN-DRIFT MG-700 specs/700-mg-700-planted/tasks.md (changed after gated revision @REV@)
+premerge_check frozen: FAIL (MG-1+ pass features, x.x s)

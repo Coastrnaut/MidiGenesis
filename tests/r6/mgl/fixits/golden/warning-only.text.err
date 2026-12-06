@@ -1,0 +1,1 @@
+warning-only.mgl: 3:33: warning mgl.arr.instrument_role: instrument 'electric_bass' is a bass instrument but the track role is lead (hint: the plan still compiles; pick an instrument for this role for idiomatic results)

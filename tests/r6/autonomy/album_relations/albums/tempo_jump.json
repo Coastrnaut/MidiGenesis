@@ -1,0 +1,10 @@
+{
+  "songs": ["main-01", "main-03", "main-02"],
+  "relations": {
+    "schema": "mg.album.relations/1",
+    "pairs": [
+      {"tempo": {"relation": "band", "min": 0.95, "max": 1.05}},
+      {}
+    ]
+  }
+}

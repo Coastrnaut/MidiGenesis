@@ -29,6 +29,7 @@
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
@@ -55,6 +56,7 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl validate PLAN\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
+                 "      [--engine-mode default|boundary-aware]\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
@@ -105,6 +107,7 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
         if (!d.path.empty()) e["path"] = d.path;
         if (d.location.known()) { e["line"] = d.location.line; e["column"] = d.location.column; }
         if (!d.hint.empty()) e["hint"] = d.hint;
+        if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
         a.push(e);
     }
     return a;
@@ -223,6 +226,19 @@ int cmdValidate(const Args& a) {
     // plus the generator-free compile stages, bounded once.
     auto check = mgl::checkPlan(*text);
     printDiagnostics(a.positional[0], check.diagnostics);
+    if (a.has("json") && !a.has("lint")) {
+        // MG-750: plain `validate --json` prints {ok, diagnostics} (the MCP mgl_validate shape, with offered fixes) on
+        // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
+        Json out = Json::object();
+        out["ok"] = Json(check.ok());
+        out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        std::cout << out.dump(2) << "\n";
+        if (!check.document) {
+            CliExit e = mgl::cliExitCode(check.diagnostics);
+            return code(e == CliExit::Ok ? CliExit::Parse : e);
+        }
+        return check.preview->ok ? 0 : code(mgl::cliExitCode(check.preview->diagnostics));
+    }
     if (!check.document) {
         CliExit e = mgl::cliExitCode(check.diagnostics);
         if (e == CliExit::Ok) e = CliExit::Parse;
@@ -312,6 +328,11 @@ int cmdCompile(const Args& a) {
         auto s = parseSeed(a.get("seed"));
         if (!s) return usage("--seed must be a decimal integer 0..18446744073709551615");
         o.seed = *s;
+    }
+    if (a.has("engine-mode")) {  // MG-760 (R6-200)
+        auto m = gen::engineModeFromName(a.get("engine-mode"));
+        if (!m) return usage(std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
+        o.engineMode = *m;
     }
     int ec = 0;
     std::optional<Composition> base;
@@ -643,7 +664,7 @@ int runMglCommand(int argc, char** argv) {
         if (!g.error.empty()) return usage(g.error);
         return cmdGrammar(g);
     }
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds"};
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);

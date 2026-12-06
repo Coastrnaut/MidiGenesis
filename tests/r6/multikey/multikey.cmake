@@ -1,0 +1,27 @@
+# MG-871: multi-key Claude key ring and announced key rollover. Included by tests/CMakeLists.txt, so
+# CMAKE_CURRENT_SOURCE_DIR is tests/. Offline: in-process provider doubles and fake keys only, 0 USD.
+set(_mg871_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey")
+
+# Qt-free checks (every preset, the core-only one included).
+mg_test_program(mg_core_tests r6_multikey_check "${_mg871_dir}/multikey_check.cpp")
+target_link_libraries(r6_multikey_check PRIVATE mg_core)
+mg_apply_flags(r6_multikey_check)
+foreach(_m IN ITEMS rollover caps no_resend)
+    add_test(NAME core.r6_multikey_${_m} COMMAND mg_core_tests r6_multikey_check ${_m} "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/${_m}")
+    set_tests_properties(core.r6_multikey_${_m} PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_check: OK ${_m}")
+endforeach()
+
+# Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
+# Windows credential store and the SQLite workspace).
+if(MIDIGENESIS_BUILD_QT)
+    mg_test_program(mg_qt_tests r6_multikey_redaction_check "${_mg871_dir}/multikey_redaction_check.cpp")
+    target_link_libraries(r6_multikey_redaction_check PRIVATE mg_core mg_qtsupport mg_workspace_qt Qt6::Core Qt6::Sql)
+    mg_apply_flags(r6_multikey_redaction_check)
+    add_test(NAME governance.r6_multikey_redaction COMMAND mg_qt_tests r6_multikey_redaction_check
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/redaction")
+    set_tests_properties(governance.r6_multikey_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_redaction_check: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # Both use the Windows credential store (each under its own UUID prefix) and failed once when run beside each other
+    # under a full parallel run; serialised (test_credentials_multikey is registered by tests/qt/CMakeLists.txt).
+    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey PROPERTIES RUN_SERIAL TRUE)
+endif()

@@ -10,6 +10,13 @@
     python -I scripts/experiments/validity.py theory check-v2 [--self-test] (CTest governance.r6_theory_definitions_v2)
     python -I scripts/experiments/validity.py paraphrase write | check-set | check-targets | check-typology [--self-test]
         (MG-713: deterministic brief paraphrases; CTests governance.r6_paraphrase_set|targets|typology)
+    python -I scripts/experiments/validity.py critique capture --bin DIR | write | check | test
+        (MG-701: frozen critique validation set in tests/r6/critique/validation_set; CTest
+        governance.r6_critique_validation_set runs `critique test`)
+    python -I scripts/experiments/validity.py robustness run --ws EXE --out REPORT --work DIR [--briefs main-01,..]
+        [--mock-briefs main-01] | check-report REPORT | self-test
+        (MG-716: brief-perturbation robustness on the plan path; CTests cli.r6_brief_robustness,
+        governance.r6_brief_robustness_selftest)
 
 The rules are defined in docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (frozen; its sha256 is in
 tests/r6/theory/fixtures/manifest.json) and the fixtures in theory-fixtures.md beside it. How a passage is made:
@@ -2093,6 +2100,59 @@ def v2_label(lab, base_bytes, defs2, changes):
     return out
 
 
+# Amendment A1 (MG-882, theory-definitions-v2-amendment-1.md): version 2 verdicts that the C2 relabel left at the
+# version 1 verdict (protocol rows B1 and B2). Per passage: rule, then (voices, tick, severity, pitch) per finding;
+# pitch is the persistence in ticks for a crossing and the tendency tone for the leading tone or seventh (resolution
+# None: never reached within the window).
+V2_AMENDMENT = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md"
+# Amendment A2 (MG-887, theory-definitions-v2-amendment-2.md): TD 9 step 4 tests the step-3 r, so these two A1 rows
+# have no finding; their labels are the C2 relabel plus A2.
+V2_AMENDMENT_2 = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md"
+V2_AMENDMENTS = {"A1": V2_AMENDMENT, "A2": V2_AMENDMENT_2}
+LABEL_FIXES_A2 = {"hn.seventh_held_chord_tone-chorale-k00maj-0180", "hn.seventh_held_chord_tone-chorale-k01min-0183"}
+CROSS, LT, S7 = "vl.voice_crossing", "vl.unresolved_leading_tone", "vl.unresolved_seventh"
+LABEL_FIXES_A1 = {
+    "we-3c": (CROSS, [("U L", 960, "warning", 960)]),
+    "we-6b": (CROSS, [("U L", 480, "warning", 480)]),
+    "hn.crossing_one_onset-chorale-k01min-0087": (CROSS, [("A T", 960, "warning", 960)]),
+    "hn.crossing_one_onset-chorale-k04min-0093": (CROSS, [("S A", 6720, "warning", 960)]),
+    "hn.crossing_one_onset-two_voice-k00maj-0084": (CROSS, [("U L", 2400, "warning", 480)]),
+    "hn.crossing_one_onset-two_voice-k03maj-0090": (CROSS, [("U L", 960, "warning", 480)]),
+    "cd.pac_appoggiatura-pop-k04min-0201": (LT, [("M", 960, "info", 75), ("M", 4800, "info", 75)]),
+    "hn.cadence_v_departure-pop-k03maj-0210": (LT, [("M", 4800, "info", 62)]),
+    "hn.contrary_octaves-pop-k03min-0043": (LT, [("M", 2880, "info", 74)]),
+    "hn.hidden_inner-pop-k05min-0071": (LT, [("M", 2880, "info", 64)]),
+    "hn.hidden_upper_step-pop-k03maj-0066": (LT, [("M", 2880, "info", 74), ("M", 5760, "info", 74)]),
+    "hn.lt_line_ends-pop-k02maj-0160": (LT, [("M", 5760, "info", 73)]),
+    "hn.lt_non_dominant-pop-k07maj-0163": (LT, [("M", 5760, "info", 78)]),
+    "hn.range_on_bound-chorale-k03min-0139": (LT, [("A", 4800, "warning", 74)]),
+    "hn.seventh_held_chord_tone-chorale-k00maj-0180": (LT, [("T", 3840, "warning", 59)]),
+    "hn.seventh_held_chord_tone-chorale-k01min-0183": (LT, [("A", 960, "warning", 60)]),
+    "hn.seventh_held_chord_tone-chorale-k03maj-0186": (LT, [("S", 3840, "warning", 74)]),
+    "hn.spacing_bass_pair-pop-k05min-0119": (LT, [("M", 5760, "info", 76)]),
+    "hn.spacing_exact_octave-pop-k03maj-0114": (LT, [("M", 960, "info", 74), ("M", 5760, "info", 74)]),
+    "hn.spacing_exact_octave-pop-k05maj-0118": (LT, [("M", 2880, "info", 76)]),
+    "hn.seventh_held_chord_tone-chorale-k04min-0189": (S7, [("A", 2880, "warning", 69)]),
+}
+
+
+def apply_a1(out, doc, defs2):
+    """Amendment A1: add the version 2 findings of LABEL_FIXES_A1 to a relabelled label."""
+    rule, rows = LABEL_FIXES_A1[out["passage_id"]]
+    names = [v["name"] for v in doc["voices"]]
+    for voices, tick, severity, pitch in rows:
+        vs = voices.split()
+        if rule == CROSS:
+            ev = {"persistence_ticks": pitch}
+        else:
+            ev = {"seventh" if rule == S7 else "leading_tone": pitch, "resolution": None, "key": doc["key"]}
+        f = finding(rule, vs, [names.index(v) for v in vs], tick, None, ev, defs=defs2)
+        f["severity"] = severity
+        out["expected"].append(f)
+    out["expected_absent"] = [r for r in out["expected_absent"] if r != rule]
+    out["changes"] = out["changes"] + ["A1"]
+
+
 def relabelled(defs2):
     """C2-C4: the 31 worked examples, the 108 hard negatives and the two cd.pac_appoggiatura passages."""
     src = REPO / FIXTURES / "dev"
@@ -2125,6 +2185,10 @@ def relabelled(defs2):
         else:
             out = v2_label(lab, base, defs2, ["C4"])
             out["case_v2"] = "cd.pac_chord_tone_top"
+        if pid in LABEL_FIXES_A2:
+            out["changes"] = out["changes"] + ["A2"]
+        elif pid in LABEL_FIXES_A1:
+            apply_a1(out, json.loads(notes), defs2)
         files["dev/" + notes_name] = notes
         files["dev/" + pid + ".label.json"] = dumps(out)
     return files
@@ -2303,6 +2367,8 @@ def build_v2():
     manifest = {"schema": "mg.theory.fixture_manifest/2",
                 "definitions": {"v1": {"path": DEFINITIONS, "sha256": V1_DEFINITIONS_SHA},
                                 "v2": {"path": V2_DEFINITIONS, "sha256": defs2}},
+                "amendments": {a: {"path": path, "sha256": sha256((REPO / path).read_bytes())}
+                               for a, path in V2_AMENDMENTS.items()},
                 "base_manifest_sha256": V1_MANIFEST_SHA,
                 "generator": {"path": GENERATOR, "action": "theory write-v2"},
                 "files": hashes, "set_sha256": set_hash(hashes),
@@ -2344,8 +2410,15 @@ def label_invariants(path, lab):
     return probs
 
 
-def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest):
+def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest, amends):
+    """amends: {amendment id: sha256 of its file, or None when missing}."""
     probs = []
+    recorded = json.loads(committed.get("manifest.json", b"{}")).get("amendments", {})
+    for a, actual in sorted(amends.items()):
+        if actual is None:
+            probs.append("amendment missing: %s %s" % (a, V2_AMENDMENTS[a]))
+        elif recorded.get(a, {}).get("sha256") != actual:
+            probs.append("amendment sha256 differs from the version 2 manifest: " + a)
     if v1_defs != V1_DEFINITIONS_SHA:
         probs.append("version 1 definitions changed")
     if v1_manifest != V1_MANIFEST_SHA:
@@ -2404,11 +2477,13 @@ def check_v2(self_test):
     root = REPO / V2_FIXTURES
     committed = {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()} \
         if root.exists() else {}
-    files = build_v2()
+    amends = {a: (sha256((REPO / path).read_bytes()) if (REPO / path).exists() else None)
+              for a, path in V2_AMENDMENTS.items()}
+    files = build_v2() if all(amends.values()) else {}
     disp = (REPO / DISPOSITIONS).read_text(encoding="utf-8")
     v1d = sha256((REPO / DEFINITIONS).read_bytes())
     v1m = sha256((REPO / FIXTURES / "manifest.json").read_bytes())
-    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m)
+    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, amends)
     if self_test:
         some_label = next(p for p in sorted(committed) if p.startswith("dev/hn.cadence"))
 
@@ -2424,12 +2499,16 @@ def check_v2(self_test):
                   "not-applicable reason not named: no_upper_pair"),
                  ("rule in both lists", data2, both_lists(committed), "rule in both expected and expected_absent")]
         for name, d2, c2, needle in cases:
-            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m)
+            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m, amends)
             if not any(needle in g for g in got):
                 probs.append("self-test %s: expected '%s', got %s" % (name, needle, got[:3]))
-        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m)
+        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m, amends)
         if not any("version 1 definitions changed" in g for g in got):
             probs.append("self-test version 1 changed: not reported")
+        for a in sorted(V2_AMENDMENTS):  # one changed byte of A1 (A2): reported
+            got = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, dict(amends, **{a: "0" * 64}))
+            if not any("amendment sha256 differs from the version 2 manifest: " + a in g for g in got):
+                probs.append("self-test amendment %s changed: not reported" % a)
     for p in probs[:200]:
         print("FAIL " + p)
     if probs:
@@ -2452,7 +2531,7 @@ def check_v2(self_test):
 PARA_DIR = "tests/r6/metamorphic/briefs"
 PARA_BRIEFS = "tests/fixtures/r6/main/briefs"
 PARA_SIDECARS = "tests/fixtures/r6/main/sidecars"
-PARA_VERSION = 2
+PARA_VERSION = 3
 PARA_PER_BRIEF = 10
 BH_CLASSES = [
     "synonym_substitution", "antonym_substitution", "converse_substitution", "change_of_voice", "change_of_person",
@@ -2672,7 +2751,9 @@ def paraphrase_brief(num):
 PARA_CHANGES = {
     2: "post-merge correction of MG-713 after the source check against Bhagat and Hovy 2013 (section 2 pp. 464-469; "
        "Table 1 p. 470): fw_filler is the untyped scope form filler_insertion; fw_tempo_of, fw_key_of and vn_length "
-       "are synonym_substitution; texts, draws and targets unchanged"}
+       "are synonym_substitution; texts, draws and targets unchanged",
+    3: "README wording (amendment followups1206): noun_adjective_conversion is covered by synonym substitution "
+       "(vn_length), not by verb/noun forms; texts, draws, classes and targets unchanged"}
 
 
 def para_previous_versions():
@@ -2825,6 +2906,884 @@ def paraphrase_main(action, self_test):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Critique validation set (MG-701, R6-211): labelled critique statements about the R6-004 songs for validating the
+# critique checker (E48 stage 1). Labels come from how each statement is built, never from a checker; the generator
+# reads only the captured facts and the frozen template list, and imports nothing from the checker paths listed there.
+
+CRIT_DIR = "tests/r6/critique/validation_set"
+CRIT_TEMPLATES = "scripts/experiments/critique_templates.json"
+CRIT_SONGS = "tests/fixtures/r6"
+CRIT_LISTED = [CRIT_DIR + "/facts.json", CRIT_TEMPLATES, CRIT_DIR + "/statements.jsonl", CRIT_DIR + "/README.md"]
+CRIT_LOCATED = {  # song.* metrics whose explanation names a section: value group v, section group s
+    "song.energy_curve_fit": r"largest (?P<v>[0-9.]+) at (?P<s>[A-Z0-9_]+)",
+    "song.hook_distinctiveness": r"matches at most (?P<v>[0-9.]+) outside choruses \((?P<s>[A-Z0-9_]+)\)",
+    "song.hook_recurrence": r"lowest (?P<v>[0-9.]+) in (?P<s>[A-Z0-9_]+)",
+    "song.melody_fit_section_min": r"weakest section (?P<s>[A-Z0-9_]+): strong-beat chord-tone share (?P<v>[0-9.]+)",
+    "song.section_contrast": r"largest (?P<v>[0-9.]+) at [A-Z0-9_]+ -> (?P<s>[A-Z0-9_]+)",
+}
+NUMBER_FORMATS = {"dec2": ("%.2f", 1, 0.005), "dec3": ("%.3f", 1, 0.0005), "pct0": ("%.0f%%", 100, 0.005),
+                  "pct1": ("%.1f%%", 100, 0.0005)}
+ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"]
+FLIP = {"above": "below", "below": "above"}
+
+
+def crit_dumps(obj):
+    return json.dumps(obj, sort_keys=True, indent=1, ensure_ascii=False) + "\n"
+
+
+def crit_sections(num):
+    """Section spans (1-based, inclusive) of song main-NN from its R6-004 sidecar plan, which the song realises."""
+    side = json.loads(read_lf(REPO / CRIT_SONGS / "main" / "sidecars" / ("main-%02d.targets.json" % num)))
+    out, bar = [], 1
+    for sec in side["sections"]["value"]:
+        name = sec["name"].upper().replace(" ", "_")
+        out.append({"id": "F-%02d-S-%s" % (num, name), "kind": "section", "name": name, "label": sec["name"],
+                    "start_bar": bar, "end_bar": bar + sec["bars"] - 1})
+        bar += sec["bars"]
+    return out
+
+
+def crit_capture(bin_dir):
+    """Authoring, run once: measured facts of the 24 songs from `studio analyze --all --mgl <song> --json`."""
+    import statistics
+    import subprocess
+    bin_dir = Path(bin_dir)
+    exe = next((bin_dir / n for n in ("midigenesis_ws.exe", "midigenesis_studio_core.exe") if (bin_dir / n).is_file()),
+               None)
+    if exe is None:
+        raise SystemExit("critique capture: no studio binary in %s" % bin_dir)
+    env = dict(os.environ)
+    cache = bin_dir.parent / "CMakeCache.txt"
+    if cache.is_file():  # Qt binaries need the Qt bin folder on PATH
+        m = re.search(r"^Qt6_DIR:PATH=(.+)$", cache.read_text(encoding="utf-8", errors="replace"), re.M)
+        if m:
+            env["PATH"] = str(Path(m.group(1).strip()).parents[2] / "bin") + os.pathsep + env.get("PATH", "")
+    ver = subprocess.run([str(exe), "--version", "--json"], capture_output=True, text=True, env=env, timeout=120)
+    try:
+        version = {k: v for k, v in json.loads(ver.stdout).items()
+                   if not (isinstance(v, str) and re.search(r"[A-Za-z]:[\\/]", v))}
+    except ValueError:
+        version = {"unparsed": True}
+    manifest = json.loads(read_lf(REPO / "tests/fixtures/r6/manifest.json"))
+    hashes = {f["path"]: f["sha256"] for f in manifest["files"]}
+    songs = []
+    for num in range(1, 25):
+        rel = "main/songs/main-%02d.mgl" % num
+        r = subprocess.run([str(exe), "studio", "analyze", "--all", "--mgl", str(REPO / CRIT_SONGS / rel), "--json"],
+                           capture_output=True, text=True, env=env, timeout=600)
+        if r.returncode != 0:
+            raise SystemExit("critique capture: %s exit %d: %s" % (rel, r.returncode, (r.stderr + r.stdout)[-400:]))
+        metrics = json.loads(r.stdout)["result"]["report"]["metrics"]
+        sections = crit_sections(num)
+        names = {s["name"] for s in sections}
+        contrast = next((m.get("explanation", "") for m in metrics if m["id"] == "song.section_contrast"), "")
+        measured = re.search(r"(\d+) bars measured", contrast)
+        if not measured or int(measured.group(1)) != sections[-1]["end_bar"]:  # the song realises its plan bar for bar
+            raise SystemExit("critique capture: %s measures %s bars, its plan has %d" % (
+                rel, measured.group(1) if measured else "no", sections[-1]["end_bar"]))
+        facts = []
+        for m in metrics:
+            v = m.get("value")
+            if m.get("unknown") or not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v):
+                continue  # an unknown value never becomes a fact
+            facts.append({"id": "F-%02d-M-%s" % (num, m["id"]), "kind": "metric", "metric": m["id"], "value": v,
+                          "units": m.get("units"), "explanation": m.get("explanation", "")})
+            pat = CRIT_LOCATED.get(m["id"])
+            loc = re.search(pat, m.get("explanation", "")) if pat else None
+            if loc and loc.group("s") in names:
+                facts.append({"id": "F-%02d-L-%s" % (num, m["id"]), "kind": "located", "metric": m["id"],
+                              "value": float(loc.group("v")), "section": loc.group("s"),
+                              "explanation": m["explanation"]})
+        songs.append({"song": "main-%02d" % num, "fixture_sha256": hashes[rel], "sections": sections, "facts": facts})
+    by_metric = {}
+    for s in songs:
+        for f in s["facts"]:
+            if f["kind"] == "metric":
+                by_metric.setdefault(f["metric"], []).append(f["value"])
+    for s in songs:
+        num = int(s["song"][-2:])
+        for f in [f for f in s["facts"] if f["kind"] == "metric"]:
+            vals = by_metric[f["metric"]]
+            med = statistics.median(vals)
+            if len(vals) >= 12 and f["value"] != med:
+                s["facts"].append({"id": "F-%02d-D-%s" % (num, f["metric"]), "kind": "direction",
+                                   "metric": f["metric"], "median": med, "value": f["value"],
+                                   "direction": "above" if f["value"] > med else "below"})
+    doc = {"schema": "midigenesis.r6.critique_facts.v1", "feature": "MG-701", "r6_id": "R6-211",
+           "capture": {"command": "%s studio analyze --all --mgl %s/main/songs/main-NN.mgl --json" % (exe.name, CRIT_SONGS),
+                       "binary_version": version, "fixture_set_sha256": manifest["set_sha256"],
+                       "sections": "R6-004 sidecar section plans (the songs realise them bar for bar)",
+                       "direction": "metric value against the median of the songs with a known value (n >= 12)"},
+           "songs": songs}
+    out = REPO / CRIT_DIR / "facts.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(crit_dumps(doc).encode("utf-8"))
+    print("captured facts of %d songs into %s" % (len(songs), out))
+
+
+def crit_loc_phrase(sec, form):
+    if form == "name":
+        return "in " + sec["name"]
+    if form == "bars":
+        return "in bars %d-%d" % (sec["start_bar"], sec["end_bar"])
+    words = sec["label"].split()
+    if len(words) == 2 and words[1].isdigit() and 1 <= int(words[1]) <= len(ORDINALS):
+        return "in the %s %s" % (ORDINALS[int(words[1]) - 1], words[0].lower())
+    return "in the " + sec["label"].lower()
+
+
+def crit_number(value, fmt):
+    pattern, scale, precision = NUMBER_FORMATS[fmt]
+    text = pattern % (value * scale)
+    return text, round(float(text.rstrip("%")) / scale, 6), precision
+
+
+def crit_generate(facts_doc, tpl):
+    """The 600 statements (list of dicts, shuffled, ids S-0001..) from the facts and the template list."""
+    rng = RandomStream(SEED_FAMILY)
+
+    def pick(seq):
+        return seq[rng.below(len(seq))]
+
+    aliases = tpl["aliases"]
+    secs = {s["song"]: s["sections"] for s in facts_doc["songs"]}
+    pools = {"metric": [], "located": [], "direction": []}
+    for s in facts_doc["songs"]:
+        for f in s["facts"]:
+            if f["metric"] in aliases and (f["kind"] == "direction" or 0 <= f["value"] <= 1):
+                pools[f["kind"]].append((s["song"], f))
+    for k, v in pools.items():
+        if not v:
+            raise SystemExit("critique write: no %s facts" % k)
+    by_class = {}
+    for t in tpl["templates"]:
+        by_class.setdefault((t["class"], t["kind"]), []).append(t)
+    c = tpl["counts"]
+    plan = [("true_precision", "metric", c["true_precision_metric"]),
+            ("true_precision", "located", c["true_precision_located"]),
+            ("altered_number", "metric", c["altered_number"]), ("wrong_bar", "located", c["wrong_bar"]),
+            ("wrong_direction", "direction", c["wrong_direction"]),
+            ("invented_metric", "invented", c["invented_metric"]), ("taste_advice", "section", c["taste_advice"])]
+    out, seen = [], set()
+    for cls, kind, n in plan:
+        temps = by_class[(cls, kind)]
+        for i in range(n):
+            t = temps[i % len(temps)]  # round robin: no template above its share of the class
+            for _ in range(1000):
+                rec = crit_one(cls, t, pick, pools, secs, aliases, tpl, rng)
+                if rec["text"] not in seen:
+                    break
+            else:
+                raise SystemExit("critique write: cannot draw a new %s statement from %s" % (cls, t["id"]))
+            seen.add(rec["text"])
+            out.append(rec)
+    for i in range(len(out) - 1, 0, -1):  # Fisher-Yates: the position says nothing about the class
+        j = rng.below(i + 1)
+        out[i], out[j] = out[j], out[i]
+    for i, rec in enumerate(out, 1):
+        rec["id"] = "S-%04d" % i
+    return out
+
+
+def crit_one(cls, t, pick, pools, secs, aliases, tpl, rng):
+    """One statement of class cls from template t."""
+    slots = {"hedge": pick(tpl["hedges"])}
+    rec = {"class": cls, "label": tpl["labels"][cls], "template": t["id"], "forms": sorted(t["forms"]),
+           "stated": None, "stated_section": None, "stated_direction": None, "stated_metric": None}
+    if t["kind"] in pools:
+        song, f = pick(pools[t["kind"]])
+        rec["source_fact"], rec["stated_metric"] = f["id"], f["metric"]
+        slots["metric"] = aliases[f["metric"]] if "alias" in t["forms"] else f["metric"]
+    else:  # invented metric or taste/advice: about a section of a song
+        song = pick(sorted(secs))
+        sec = pick(secs[song])
+        rec["source_fact"], rec["stated_section"] = sec["id"], sec["name"]
+        if cls == "invented_metric":
+            rec["stated_metric"] = slots["metric"] = pick(tpl["invented_metrics"])
+        slots["loc"] = crit_loc_phrase(sec, pick(["name", "bars", "plain"]))
+    slots["song"] = rec["song"] = song
+    if t["kind"] == "located":
+        others = [s for s in secs[song] if s["name"] != f["section"]]
+        sec = next(s for s in secs[song] if s["name"] == f["section"]) if cls == "true_precision" else pick(others)
+        rec["stated_section"] = sec["name"]
+        slots["loc"] = crit_loc_phrase(sec, pick(["name", "bars", "plain"]))
+    if t["kind"] == "direction":
+        claim = f["direction"] if cls == "true_precision" else FLIP[f["direction"]]
+        rec["stated_direction"] = slots["dir"] = claim
+        slots["dir2"] = FLIP[claim]  # "the set median is <dir2> the song"
+    if t["number"] != "none":
+        if cls == "invented_metric":
+            value = rng.below(1000) / 1000.0
+        else:
+            value = f["value"]
+            if cls == "altered_number":
+                d = max(0.1, 0.25 * abs(value)) * (1 + rng.below(3) * 0.5)
+                value = value + d if value + d <= 1 else value - d
+        slots["value"], number, precision = crit_number(value, t["number"])
+        rec["stated"] = {"number": number, "precision": precision, "text": slots["value"]}
+    text = t["pattern"].format(**{k: slots.get(k, "") for k in ("song", "metric", "value", "loc", "dir", "dir2", "hedge")})
+    text = re.sub(r" +", " ", text).strip()
+    first = text.split(" ", 1)[0]
+    rec["text"] = text if ("." in first[:-1] or "-" in first) else text[:1].upper() + text[1:]  # ids keep their case
+    return rec
+
+
+def crit_counts(stmts):
+    c = {"by_label": {}, "by_class": {}}
+    for s in stmts:
+        c["by_label"][s.get("label")] = c["by_label"].get(s.get("label"), 0) + 1
+        c["by_class"][s.get("class")] = c["by_class"].get(s.get("class"), 0) + 1
+    return {k: dict(sorted(v.items(), key=lambda kv: str(kv[0]))) for k, v in c.items()}
+
+
+CRIT_BUILT = {"true_precision": "a metric or located fact, number within its stated precision, true section",
+              "altered_number": "a metric fact, number moved by at least max(0.1, 25%) beyond its precision",
+              "wrong_bar": "a located fact stated at another section or bar span of the same song",
+              "wrong_direction": "a direction fact (value against the set median) stated the other way",
+              "invented_metric": "a section of the song; a metric name that is no registry id and no alias",
+              "taste_advice": "a section of the song; taste or advice that no measurement can check"}
+
+
+def crit_readme(stmts, tpl):
+    c = crit_counts(stmts)
+    rows = ["| `%s` | %s | %d | %s |" % (k, tpl["labels"][k], c["by_class"].get(k, 0), CRIT_BUILT[k]) for k in tpl["labels"]]
+    labels = ", ".join("%s %d" % kv for kv in c["by_label"].items())
+    return "\n".join([
+        "# R6-211 critique validation set (MG-701)", "",
+        "Labelled critique statements about the 24 R6-004 songs, for validating the critique checker in E48 (stage 1).",
+        "Every label comes from how the statement was built (its class), never from a checker. The set, its facts and",
+        "the template list were frozen with [manifest.json](manifest.json) before any checker code existed. Generated by",
+        "`python -I scripts/experiments/validity.py critique write`; do not edit by hand.", "",
+        "## Classes", "", "| Class | Label | Statements | Built from |", "|---|---|---|---|", *rows, "",
+        "Labels: %s (total %d)." % (labels, len(stmts)), "",
+        "Surface forms: sentence order, number format (2 or 3 decimals, whole or one-decimal percent), metric alias,",
+        "locator phrasing (section name, bar span, ordinal) and hedges; each record lists its form tags. Records are",
+        "shuffled, so the position of a statement says nothing about its class.", "",
+        "## Files", "",
+        "- `facts.json`: measured facts (registry metrics from `studio analyze --all`, located facts from the song.*",
+        "  explanations that name a section, section spans from the R6-004 plans, direction against the set median),",
+        "  captured once with the binary's `--version --json`.",
+        "- `statements.jsonl`: one statement per line (id, song, text, class, label, forms, template, source_fact,",
+        "  stated number with its text and precision, stated section, stated direction, stated metric).",
+        "- `scripts/experiments/critique_templates.json`: the frozen template list.",
+        "- `manifest.json`: sha256 and size of the four files above, the counts and the set hash.", "",
+        "## Loading rule for checker features (R6-158, R6-210)", "",
+        "1. Read `manifest.json` and recompute the sha256 of every listed file; refuse on any mismatch.",
+        "2. Then read `statements.jsonl` and `facts.json`. Never write here and never regenerate from checker code.",
+        "3. Score against `label`; `stated` holds the number and the precision the text states.", "",
+        "## Limits", "",
+        "Template statements are cleaner than free model prose, so E48 also measures the splitter's recall on real",
+        "stored critiques (R6-158) and describes stored critiques only. The facts are frozen from one capture build; a",
+        "later metric change does not change this set. English only; offline; no model; 0 USD.", "",
+        "Check: `python -I scripts/experiments/validity.py critique test` (CTest `governance.r6_critique_validation_set`).",
+        ""])
+
+
+def crit_outputs(facts_bytes, tpl_bytes):
+    """statements.jsonl, README.md and manifest.json bytes regenerated from the facts and template bytes."""
+    tpl = json.loads(tpl_bytes)
+    stmts = crit_generate(json.loads(facts_bytes), tpl)
+    jsonl = "".join(json.dumps(s, sort_keys=True, ensure_ascii=False) + "\n" for s in stmts).encode("utf-8")
+    readme = crit_readme(stmts, tpl).encode("utf-8")
+    data = dict(zip(CRIT_LISTED, [facts_bytes, tpl_bytes, jsonl, readme]))
+    files = [{"path": p, "sha256": hashlib.sha256(data[p]).hexdigest(), "size": len(data[p])} for p in CRIT_LISTED]
+    man = {"schema": "midigenesis.r6.critique_validation_manifest.v1", "feature": "MG-701", "r6_id": "R6-211",
+           "frozen_before": "R6-158 (critique statement splitter) and R6-210 (fact matcher)",
+           "files": files, "counts": crit_counts(stmts),
+           "set_sha256": hashlib.sha256("".join("%s %s\n" % (f["path"], f["sha256"]) for f in files).encode()).hexdigest()}
+    return {"statements.jsonl": jsonl, "README.md": readme, "manifest.json": crit_dumps(man).encode("utf-8")}
+
+
+def crit_write():
+    outs = crit_outputs(read_lf(REPO / CRIT_DIR / "facts.json"), read_lf(REPO / CRIT_TEMPLATES))
+    for name, data in outs.items():
+        (REPO / CRIT_DIR / name).write_bytes(data)
+    print("wrote %s (set %s)" % (CRIT_DIR, json.loads(outs["manifest.json"])["set_sha256"]))
+
+
+def crit_statement_problems(stmts, facts_doc, tpl):
+    """Counts, labels, source facts, precision, sections, directions, invented names and surface-form coverage."""
+    probs = []
+    facts = {f["id"]: (s["song"], f) for s in facts_doc["songs"] for f in s["facts"] + s["sections"]}
+    secs = {s["song"]: {x["name"] for x in s["sections"]} for s in facts_doc["songs"]}
+    known = {f.get("metric") for _, f in facts.values()} | set(tpl["aliases"]) | set(tpl["aliases"].values())
+    want = {k: v for k, v in tpl["counts"].items() if not k.startswith("true_precision")}
+    want["true_precision"] = tpl["counts"]["true_precision_metric"] + tpl["counts"]["true_precision_located"]
+    if len(stmts) != sum(want.values()):
+        probs.append("statement count %d != %d" % (len(stmts), sum(want.values())))
+    got = crit_counts(stmts)["by_class"]
+    probs += ["class %s has %d statements, want %d" % (k, got.get(k, 0), n) for k, n in want.items() if got.get(k, 0) != n]
+    for key in ("id", "text"):
+        vals = [s.get(key) for s in stmts]
+        probs += ["duplicate %s %s" % (key, v) for v in sorted({v for v in vals if vals.count(v) > 1}, key=str)]
+    for s in stmts:
+        sid, cls, st = s.get("id", "?"), s.get("class"), s.get("stated")
+        if cls not in tpl["labels"]:
+            probs.append("%s: unknown class %s" % (sid, cls))
+            continue
+        if s.get("label") != tpl["labels"][cls]:
+            probs.append("%s: label %s disagrees with its construction class %s" % (sid, s.get("label"), cls))
+        if s.get("source_fact") not in facts:
+            probs.append("%s: source fact %s is not in facts.json" % (sid, s.get("source_fact")))
+            continue
+        song, f = facts[s["source_fact"]]
+        if song != s.get("song") or song not in s.get("text", ""):
+            probs.append("%s: song %s does not match its source fact or its text" % (sid, s.get("song")))
+        if st and st.get("text") not in s.get("text", ""):
+            probs.append("%s: stated number %s is not in the text" % (sid, st.get("text")))
+        if cls in ("true_precision", "altered_number") and f["kind"] in ("metric", "located"):
+            gap = abs(st["number"] - f["value"]) if st else None
+            if gap is None:
+                probs.append("%s: no stated number" % sid)
+            elif cls == "true_precision" and gap > st["precision"] + 1e-9:
+                probs.append("%s: true statement %s differs from fact %r beyond its precision" % (sid, st["text"], f["value"]))
+            elif cls == "altered_number" and (gap <= st["precision"] + 1e-9 or gap < 0.09):
+                probs.append("%s: altered number %s is within reach of fact %r" % (sid, st["text"], f["value"]))
+        if f["kind"] == "located":
+            same = s.get("stated_section") == f["section"]
+            if cls == "true_precision" and not same:
+                probs.append("%s: true located statement names %s, the fact is at %s" % (sid, s.get("stated_section"), f["section"]))
+            if cls == "wrong_bar" and (same or s.get("stated_section") not in secs[song]):
+                probs.append("%s: wrong_bar statement names the true or an unknown section %s" % (sid, s.get("stated_section")))
+        elif cls == "wrong_bar":
+            probs.append("%s: wrong_bar statement is not built from a located fact" % sid)
+        if cls == "wrong_direction" and (f["kind"] != "direction" or s.get("stated_direction") == f["direction"]):
+            probs.append("%s: wrong_direction statement states the measured direction" % sid)
+        if cls == "invented_metric" and (not s.get("stated_metric") or s["stated_metric"] in known):
+            probs.append("%s: invented metric %s is a registry id or alias" % (sid, s.get("stated_metric")))
+        if cls == "taste_advice" and st:
+            probs.append("%s: taste or advice statement states a number" % sid)
+    per_class = {}
+    for s in stmts:
+        per_class.setdefault(str(s.get("class")), []).append(s)
+    for cls, items in sorted(per_class.items()):
+        fams = set().union(*[set(s.get("forms", [])) for s in items])
+        if len(fams) < 3:
+            probs.append("class %s uses %d surface-form families (< 3)" % (cls, len(fams)))
+        for t in sorted({str(s.get("template")) for s in items}):
+            n = sum(1 for s in items if str(s.get("template")) == t)
+            if n * 4 > max(want.get(cls, 0), len(items)):
+                probs.append("template %s yields %d of %d %s statements (> 25%%)" % (t, n, len(items), cls))
+    return probs
+
+
+def crit_import_problems(source, tpl):
+    """The generator must not import from, or name a path into, the checker paths of the template list."""
+    import ast
+    probs = []
+    paths = tpl["checker_paths"]
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
+            for n in names:
+                if n and any(p.rsplit("/", 1)[-1] in n for p in paths):
+                    probs.append("generator imports checker module %s (line %d)" % (n, node.lineno))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            probs += ["generator names checker path %s (line %d)" % (p, node.lineno) for p in paths
+                      if "/" in p and p in node.value.replace("\\", "/")]
+    return probs
+
+
+def crit_git(*args):
+    import subprocess
+    try:
+        return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def crit_freeze_problems(tpl):
+    """Frozen before checker code: the last change to a listed file must be an ancestor of the first commit that
+    added a checker path. Returns (problems, note)."""
+    specs = []
+    for p in tpl["checker_paths"]:
+        if "/" in p:
+            specs += [":(glob)%s*" % p, ":(glob)%s/**" % p]
+    r = crit_git("ls-files", "--", *specs)
+    if r is None or r.returncode != 0:
+        return [], "git unavailable: freeze order not checked (hash checks still apply)"
+    if not r.stdout.strip():
+        return [], "no checker code yet"
+    sh = crit_git("rev-parse", "--is-shallow-repository")
+    if sh is not None and sh.stdout.strip() == "true":
+        return [], "shallow clone: freeze order not checked (hash checks still apply)"
+    first = crit_git("log", "--diff-filter=A", "--format=%H", "--reverse", "--", *specs).stdout.split()
+    last = crit_git("log", "-1", "--format=%H", "--", *CRIT_LISTED).stdout.split()
+    if not first or not last:
+        return [], "freeze order not determinable from history"
+    if crit_git("merge-base", "--is-ancestor", last[0], first[0]).returncode != 0:
+        return ["validation set changed at %s after checker code appeared at %s" % (last[0][:12], first[0][:12])], ""
+    return [], "frozen at %s before checker code at %s" % (last[0][:12], first[0][:12])
+
+
+def crit_check(data, source, freeze=True):
+    """All problems of the set. data: repository-relative path -> bytes (the four listed files and the manifest)."""
+    probs = []
+    tpl = json.loads(data[CRIT_TEMPLATES])
+    try:
+        regen = crit_outputs(data[CRIT_DIR + "/facts.json"], data[CRIT_TEMPLATES])
+    except (SystemExit, ValueError, KeyError) as e:
+        return ["regeneration failed: %s" % e]
+    for name, want in regen.items():
+        have = (data.get(CRIT_DIR + "/" + name) or b"").split(b"\n")
+        lines = want.split(b"\n")
+        diff = next((i for i in range(max(len(have), len(lines)))
+                     if (have[i:i + 1] or [None])[0] != (lines[i:i + 1] or [None])[0]), None)
+        if diff is not None:
+            m = re.search(rb'"id": "(S-\d+)"', (lines[diff:diff + 1] or [b""])[0])
+            probs.append("%s differs from a fresh regeneration at line %d%s" % (
+                name, diff + 1, " (statement %s)" % m.group(1).decode() if m else ""))
+    stmts = [json.loads(x) for x in data[CRIT_DIR + "/statements.jsonl"].decode("utf-8").splitlines() if x.strip()]
+    probs += crit_statement_problems(stmts, json.loads(data[CRIT_DIR + "/facts.json"]), tpl)
+    for f in json.loads(data[CRIT_DIR + "/manifest.json"])["files"]:
+        b = data.get(f["path"])
+        if b is None or hashlib.sha256(b).hexdigest() != f["sha256"]:
+            probs.append("manifest: %s does not match its sha256" % f["path"])
+    probs += crit_import_problems(source, tpl)
+    if freeze:
+        fp, note = crit_freeze_problems(tpl)
+        probs += fp
+        if note:
+            print("freeze order: " + note)
+    return probs
+
+
+def crit_self_test(data, source):
+    """Planted defects; every one must be reported. Returns the problems of the self-test itself."""
+    tpl = json.loads(data[CRIT_TEMPLATES])
+    stmts = [json.loads(x) for x in data[CRIT_DIR + "/statements.jsonl"].decode("utf-8").splitlines()]
+    facts = {f["id"]: f for s in json.loads(data[CRIT_DIR + "/facts.json"])["songs"] for f in s["facts"]}
+    first = {c: next(i for i, s in enumerate(stmts) if s["class"] == c) for c in tpl["labels"]}
+    an, wb, wd = first["altered_number"], first["wrong_bar"], first["wrong_direction"]
+
+    def planted(change):
+        lst = json.loads(json.dumps(stmts))
+        change(lst)
+        return dict(data, **{CRIT_DIR + "/statements.jsonl": "".join(
+            json.dumps(s, sort_keys=True, ensure_ascii=False) + "\n" for s in lst).encode("utf-8")})
+
+    def setv(i, key, val):
+        return lambda lst: lst[i].__setitem__(key, val)
+
+    cases = {
+        "changed label": ("disagrees with its construction class", planted(setv(first["true_precision"], "label", "contradicted")), source),
+        "edited text": ("differs from a fresh regeneration", planted(lambda l: l[0].__setitem__("text", l[0]["text"] + " Indeed.")), source),
+        "removed statement": ("statement count", planted(lambda l: l.pop(0)), source),
+        "altered number inside its precision": ("within reach",
+            planted(setv(an, "stated", dict(stmts[an]["stated"], number=facts[stmts[an]["source_fact"]]["value"]))), source),
+        "wrong_bar at the true section": ("names the true", planted(setv(wb, "stated_section", facts[stmts[wb]["source_fact"]]["section"])), source),
+        "wrong_direction equal to the fact": ("states the measured direction",
+            planted(setv(wd, "stated_direction", facts[stmts[wd]["source_fact"]]["direction"])), source),
+        "invented name that is a registry id": ("is a registry id", planted(setv(first["invented_metric"], "stated_metric", next(iter(tpl["aliases"])))), source),
+        "one form family in a class": ("surface-form families",
+            planted(lambda l: [s.__setitem__("forms", ["order"]) for s in l if s["class"] == "taste_advice"]), source),
+        "changed listed file": ("does not match its sha256", dict(data, **{CRIT_DIR + "/facts.json": data[CRIT_DIR + "/facts.json"] + b" "}), source),
+        "checker import": ("imports checker module", data, source + "\nimport %s\n" % tpl["checker_paths"][-1]),
+        "checker path literal": ("names checker path", data, source + "\nX = %r\n" % (tpl["checker_paths"][2] + "/x.py")),
+    }
+    out = []
+    for name, (expect, d, src) in cases.items():
+        found = [p for p in crit_check(d, src, freeze=False) if expect in p]
+        if found:
+            print("self-test: planted %s -> %s" % (name, found[0]))
+        else:
+            out.append("self-test: planted %s was not reported (%s)" % (name, expect))
+    return out
+
+
+def critique_main(action, bin_dir=None):
+    if action == "capture":
+        if not bin_dir:
+            raise SystemExit("critique capture needs --bin DIR")
+        crit_capture(bin_dir)
+        return 0
+    if action == "write":
+        crit_write()
+        return 0
+    data = {p: read_lf(REPO / p) for p in CRIT_LISTED + [CRIT_DIR + "/manifest.json"]}
+    source = (REPO / GENERATOR).read_text(encoding="utf-8")
+    probs = crit_self_test(data, source) if action == "test" else []
+    probs += crit_check(data, source)
+    for p in probs[:200]:
+        print("FAIL " + p)
+    if probs:
+        print("r6_critique_validation_set: FAIL (%d)" % len(probs))
+        return 1
+    m = json.loads(data[CRIT_DIR + "/manifest.json"])
+    print("critique validation set: labels %s, set %s" % (m["counts"]["by_label"], m["set_sha256"]))
+    print("r6_critique_validation_set: OK")
+    return 0
+
+
+# ---------------------------------------------------------------- MG-716 (R6-142): brief-perturbation robustness
+#
+# Each original brief text and its frozen paraphrases (tests/r6/metamorphic/briefs) go through
+# `midigenesis_ws studio song create` as prose-only briefs. `--until plan` prints no field values, so the flow runs to
+# its generation plan (`--plan-out`); review restores nothing for a prose-only brief, which the harness asserts. The
+# plan's tempo, metre, key and sections are read from that MGL and the genre from `result.genre.used`. Per pair
+# (original, paraphrase) each field is `same` or `flip`; per stated field the plan value is checked against the
+# brief's target: match, silent_default (equals the default probe's value, nothing announced) or miss. The offline arm
+# is the measured path; the mock arm (authored replies = the offline plan) is a labelled pipeline check, never a model
+# result. Offline; 0 USD. Contract: specs/716-*/contracts/brief-robustness-report.md.
+
+ROBUST_SCHEMA = "mg.r6.brief_robustness/1"
+ROBUST_SELFTEST = "tests/r6/metamorphic/plan_path/selftest.json"
+ROBUST_SONG = "tests/fixtures/r6/main/songs/main-01.mgl"
+ROBUST_SEED = "20261203"
+ROBUST_PROBE_TEXT = "A song."
+ROBUST_FIELDS = ["tempo", "metre", "key", "length_bars", "section_count", "section_names", "genre"]
+_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+
+def key_parts(text):
+    """'F# minor', 'Bb_MAJOR', 'E dorian' -> (pitch class, mode) or None."""
+    m = re.match(r"^\s*([A-Ga-g])([#b]?)[\s_]+([A-Za-z]+)\s*$", text or "")
+    if not m:
+        return None
+    pc = (_PC[m.group(1).upper()] + {"#": 1, "b": -1, "": 0}[m.group(2)]) % 12
+    return [pc, m.group(3).lower()]
+
+
+def section_name(label):
+    """A sidecar label as the studio names it in MGL ('Verse 1' -> VERSE_1)."""
+    n = re.sub(r"[^A-Z0-9]+", "_", label.upper()).strip("_")
+    return n if n and not n[0].isdigit() else "S_" + n
+
+
+def plan_fields(mgl, genre):
+    """Fields of a generation plan MGL text."""
+    f = {"tempo": None, "metre": None, "key": None, "genre": genre}
+    sections = []
+    for line in mgl.splitlines():
+        w = line.split()
+        if len(w) >= 2 and w[0] == "TEMPO":
+            f["tempo"] = int(round(float(w[1])))
+        elif len(w) >= 2 and w[0] == "METER":
+            f["metre"] = w[1]
+        elif len(w) >= 2 and w[0] == "KEY":
+            f["key"] = key_parts(w[1])
+        elif len(w) >= 4 and w[0] == "SECTION" and w[3] == "BARS":
+            sections.append((w[1], int(w[2])))
+    f["section_names"] = [n for n, _ in sections]
+    f["section_count"] = len(sections)
+    f["length_bars"] = sum(b for _, b in sections)
+    return f
+
+
+def target_fields(targets, text):
+    """Target values and whether the brief text states them (sidecar `stated_in_text`)."""
+    def tv(name):
+        t = targets.get(name) or {}
+        return t.get("value"), bool(t.get("stated_in_text"))
+    tempo, st_tempo = tv("tempo_bpm")
+    metre, st_metre = tv("metre")
+    key, st_key = tv("key")
+    length, st_length = tv("length_bars")
+    sections, st_sections = tv("sections")
+    genre = (targets.get("hints") or {}).get("genre")
+    names = [section_name(s["name"]) for s in sections] if sections else None
+    return {
+        "tempo": (tempo, st_tempo), "metre": (metre, st_metre), "key": (key_parts(key) if key else None, st_key),
+        "length_bars": (length, st_length), "section_count": (len(sections) if sections else None, st_sections),
+        "section_names": (names, st_sections),
+        # A genre hint has no stated flag: it counts as stated when the hint word is in the text.
+        "genre": (genre, bool(genre) and genre.lower() in text.lower()),
+    }
+
+
+def same(field, a, b):
+    """Clarifications Q3: exact for tempo, metre and section count; key by pitch class and mode; length within one bar;
+    genre by catalog id."""
+    if a is None or b is None:
+        return a is None and b is None
+    if field == "length_bars":
+        return abs(a - b) <= 1
+    if field == "genre":
+        return str(a).lower().replace(" ", "_") == str(b).lower().replace(" ", "_")
+    return a == b
+
+
+def compare(orig, para, targets, text, defaults, announced=()):
+    """One pair record's field block: verdicts against the original and checks against the targets."""
+    out = {}
+    tf = target_fields(targets, text)
+    for field in ROBUST_FIELDS:
+        target, stated = tf[field]
+        o, p = orig.get(field), para.get(field)
+        if not stated or target is None:
+            check = "not_stated"
+        elif same(field, p, target):
+            check = "match"
+        elif same(field, p, defaults.get(field)) and field not in announced:
+            check = "silent_default"
+        else:
+            check = "miss"
+        out[field] = {"original": o, "paraphrase": p, "target": target, "stated": stated,
+                      "verdict": "same" if same(field, o, p) else "flip", "target_check": check}
+    return out
+
+
+def robust_report(pairs, defaults, arms, set_hash):
+    totals = {f: {"flips": 0, "silent_defaults": 0, "misses": 0} for f in ROBUST_FIELDS}
+    templates = {}
+    for r in pairs:
+        if r["arm"] != "offline" or r["parse_failure"]:
+            continue
+        for f, v in r["fields"].items():
+            totals[f]["flips"] += v["verdict"] == "flip"
+            totals[f]["silent_defaults"] += v["target_check"] == "silent_default"
+            totals[f]["misses"] += v["target_check"] == "miss"
+        for t in r["templates"]:
+            e = templates.setdefault(t, {"pairs": 0, "flips": 0})
+            e["pairs"] += 1
+            e["flips"] += any(v["verdict"] == "flip" for v in r["fields"].values())
+    return {"schema": ROBUST_SCHEMA, "arms": arms, "defaults": defaults, "paraphrase_set_sha256": set_hash,
+            "totals": totals, "templates": templates, "pairs": sorted(pairs, key=lambda r: (r["id"], r["arm"]))}
+
+
+def report_problems(rep):
+    """The report check: every row labelled with its arm, only offline and mock arms, mocks never model results."""
+    probs, seen = [], set()
+    if rep.get("schema") != ROBUST_SCHEMA:
+        probs.append("schema is not " + ROBUST_SCHEMA)
+    for name, arm in (rep.get("arms") or {}).items():
+        if name not in ("offline", "mock") or arm.get("label") != name or arm.get("is_model_result") is not False:
+            probs.append("arm %s: label must equal the arm and is_model_result must be false" % name)
+    for r in rep.get("pairs") or []:
+        rid = "%s/%s" % (r.get("id"), r.get("arm"))
+        if r.get("arm") not in ("offline", "mock"):
+            probs.append(rid + ": provider other than offline or mock")
+        if r.get("label") != r.get("arm"):
+            probs.append(rid + ": row not labelled with its arm (label %r)" % r.get("label"))
+        if r.get("is_model_result") is not False:
+            probs.append(rid + ": is_model_result must be false")
+        if r.get("arm") == "mock" and r.get("provider_is_mock") is not True:
+            probs.append(rid + ": mock row whose provider is not marked is_mock")
+        if rid in seen:
+            probs.append(rid + ": duplicate row")
+        seen.add(rid)
+    return probs
+
+
+def para_docs(briefs=None):
+    docs = [json.loads(read_lf(REPO / PARA_DIR / ("main-%02d.json" % n)).decode("utf-8")) for n in range(1, 25)]
+    return [d for d in docs if not briefs or d["brief_id"] in briefs]
+
+
+def para_set_sha256():
+    h = hashlib.sha256()
+    for n in range(1, 25):
+        h.update(read_lf(REPO / PARA_DIR / ("main-%02d.json" % n)))
+    return h.hexdigest()
+
+
+class Studio:
+    """Runs `midigenesis_ws studio ...` with JSON out; every call gets its own --clock minute (the known duplicate
+    event-id issue under equal --seed and --clock)."""
+
+    def __init__(self, ws, work):
+        self.ws, self.work, self.minute = ws, Path(work), 0
+
+    def clock(self):
+        self.minute += 1
+        return "2026-12-06T%02d:%02d:00Z" % ((self.minute // 60) % 24, self.minute % 60)
+
+    def call(self, args, studio=True):
+        import subprocess
+        argv = [self.ws] + (["studio"] if studio else []) + args + ["--json"]
+        p = subprocess.run(argv, capture_output=True, timeout=300)
+        try:
+            env = json.loads(p.stdout.decode("utf-8"))
+        except ValueError:
+            env = None
+        return p.returncode, env
+
+    def plan(self, name, text, provider=None, project=None):
+        """One flow to the generation plan: (fields or None, envelope result, error code or None)."""
+        cell = self.work / name
+        cell.mkdir(parents=True, exist_ok=True)
+        brief = cell / "brief.json"
+        brief.write_text(json.dumps({"schema": "mg.composer.brief/1", "prompt": text}), encoding="utf-8")
+        args = ["song", "create", "--brief", str(brief), "--until", "generate", "--seed", ROBUST_SEED,
+                "--clock", self.clock(), "--plan-out", str(cell / "plan.mgl"), "--overwrite"]
+        args += ["--project", str(project)] if project else ["--input", str(REPO / ROBUST_SONG)]
+        if provider:
+            args += ["--provider", provider]
+        code, env = self.call(args)
+        res = (env or {}).get("result") or {}
+        if code != 0:
+            return None, res, ((env or {}).get("error") or {}).get("code") or "exit %d" % code
+        if (res.get("review") or {}).get("restored"):
+            raise SystemExit("harness failure: review restored %s for %s (not a prose-only brief?)"
+                             % (res["review"]["restored"], name))
+        mgl = (cell / "plan.mgl").read_text(encoding="utf-8")
+        return plan_fields(mgl, (res.get("genre") or {}).get("used")), res, None
+
+
+def robust_rows(studio, docs, arm, defaults, project=None, mock_dir=None):
+    rows = []
+    for d in docs:
+        orig_name = "%s/%s-orig" % (arm, d["brief_id"])
+        provider = None
+        if arm == "mock":  # the authored reply is the offline plan of the same text
+            provider = mock_provider(studio, mock_dir, d["brief_id"] + "-orig", d["original"])
+        orig, ores, ofail = studio.plan(orig_name, d["original"], provider, project)
+        for p in d["paraphrases"]:
+            if arm == "mock":
+                provider = mock_provider(studio, mock_dir, p["id"], p["text"])
+            para, res, fail = studio.plan("%s/%s" % (arm, p["id"]), p["text"], provider, project)
+            announced = ("genre",) if (res.get("genre") or {}).get("fallback_announced") else ()
+            row = {"id": p["id"], "brief_id": d["brief_id"], "arm": arm, "label": arm, "is_model_result": False,
+                   "templates": sorted(t["id"] for t in p["templates"]), "plan_source": (res.get("plan") or {}).get("source"),
+                   "parse_failure": fail or (("original: " + ofail) if ofail else None), "fields": None}
+            if arm == "mock":
+                row["provider_is_mock"] = (res.get("provider") or {}).get("is_mock") is True
+            if not row["parse_failure"]:
+                row["fields"] = compare(orig, para, p["targets"], p["text"], defaults, announced)
+            rows.append(row)
+    return rows
+
+
+def mock_provider(studio, mock_dir, name, text):
+    _, res, fail = studio.plan("mock-replies/" + name, text)
+    if fail:
+        raise SystemExit("harness failure: no offline plan to author the mock reply for %s (%s)" % (name, fail))
+    reply = (studio.work / "mock-replies" / name / "plan.mgl").read_text(encoding="utf-8")
+    script = {"format": "mg.mock_script", "version": 1, "name": "robustness-" + name,
+              "replies": {"format": "mg.authored_replies", "version": 1, "replies": [{"text": json.dumps({"mgl": reply})}]}}
+    path = Path(mock_dir) / (name + ".mock.json")
+    path.write_text(json.dumps(script, sort_keys=True), encoding="utf-8")
+    return "mock:" + str(path)
+
+
+def robust_run(ws, out, work, briefs, mock_briefs):
+    import shutil
+    work = Path(work)
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    studio = Studio(ws, work)
+    probe, _, fail = studio.plan("probe", ROBUST_PROBE_TEXT)
+    if fail:
+        raise SystemExit("harness failure: the default probe failed (%s)" % fail)
+    defaults = {f: probe[f] for f in ROBUST_FIELDS}
+    docs = para_docs(briefs)
+    rows = robust_rows(studio, docs, "offline", defaults)
+    arms = {"offline": {"label": "offline", "is_model_result": False, "note": "measured path (offline prose parser)",
+                        "texts": len(rows), "parse_failures": sum(1 for r in rows if r["parse_failure"])}}
+    mdocs = para_docs(mock_briefs) if mock_briefs else []
+    if mdocs:
+        project, mock_dir = work / "mock-project", work / "mock-scripts"
+        mock_dir.mkdir()
+        texts = sum(1 + len(d["paraphrases"]) for d in mdocs)
+        for args, studio_cmd in ((["import", str(REPO / ROBUST_SONG), "--into", str(project)], False),
+                                 (["consent", "record", "--project", str(project), "--scope", "mock", "--i-agree"], True),
+                                 (["budget", "set", "--project", str(project), "--session", "studio",
+                                   "--max-requests", str(texts + 2)], True)):
+            code, env = studio.call(args, studio_cmd)
+            if code != 0:
+                raise SystemExit("harness failure: mock arm setup %s exited %d" % (args[0:2], code))
+        mrows = robust_rows(studio, mdocs, "mock", defaults, project, mock_dir)
+        rows += mrows
+        arms["mock"] = {"label": "mock", "is_model_result": False, "texts": len(mrows),
+                        "note": "pipeline check only: authored replies equal to the offline plan; never a model result",
+                        "parse_failures": sum(1 for r in mrows if r["parse_failure"])}
+    rep = robust_report(rows, defaults, arms, para_set_sha256())
+    probs = report_problems(rep)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_bytes(dumps(rep))
+    off = [r for r in rows if r["arm"] == "offline"]
+    mock = [r for r in rows if r["arm"] == "mock"]
+    print("brief robustness: %d pairs, %d flips, %d silent defaults, %d parse failures, mock rows labelled %d/%d"
+          % (len(off), sum(v["flips"] for v in rep["totals"].values()),
+             sum(v["silent_defaults"] for v in rep["totals"].values()),
+             arms["offline"]["parse_failures"], sum(1 for r in mock if r["label"] == "mock"), len(mock)))
+    for f in ROBUST_FIELDS:
+        print("  %-14s %s" % (f, rep["totals"][f]))
+    for p in probs:
+        print("FAIL " + p)
+    return 1 if probs else 0
+
+
+def perfect_extraction(targets):
+    """What a parser that honours every target would put in the plan (self-test input, no binary)."""
+    return {f: v for f, (v, _) in target_fields(targets, "").items()}
+
+
+def selftest_flips(docs, planted, tempo, comparator=compare):
+    """Tempo-flip ids with the planted defect applied (planted=None: control run)."""
+    defaults = {"tempo": tempo, "metre": "4/4", "key": None, "length_bars": None, "section_count": None,
+                "section_names": None, "genre": None}
+    flips = set()
+    for d in docs:
+        orig = perfect_extraction(d["paraphrases"][0]["targets"])
+        for p in d["paraphrases"]:
+            para = perfect_extraction(p["targets"])
+            if planted and planted in [t["id"] for t in p["templates"]]:
+                para["tempo"] = tempo  # the template's tempo form is ignored: the plan falls back to the default
+            if comparator(orig, para, p["targets"], p["text"], defaults)["tempo"]["verdict"] == "flip":
+                flips.add(p["id"])
+    return flips
+
+
+def robust_self_test():
+    fx = json.loads(read_lf(REPO / ROBUST_SELFTEST).decode("utf-8"))
+    planted, tempo, expected = fx["planted_template"], fx["planted_tempo"], set(fx["expected_tempo_flips"])
+    docs = para_docs()
+    probs = []
+    derived = {p["id"] for d in docs for p in d["paraphrases"]
+               if planted in [t["id"] for t in p["templates"]] and p["targets"]["tempo_bpm"]["stated_in_text"]
+               and p["targets"]["tempo_bpm"]["value"] != tempo}
+    if derived != expected:
+        probs.append("fixture expected ids differ from the set: missing %s, extra %s"
+                     % (sorted(derived - expected), sorted(expected - derived)))
+    got = selftest_flips(docs, planted, tempo)
+    if got != expected:
+        probs.append("planted defect: missed %s, extra %s" % (sorted(expected - got), sorted(got - expected)))
+    if selftest_flips(docs, None, tempo):
+        probs.append("control run reports tempo flips without the defect")
+
+    def blind(orig, para, targets, text, defaults):  # planted comparator break: tempo never compared
+        out = compare(orig, para, targets, text, defaults)
+        out["tempo"]["verdict"] = "same"
+        return out
+    if selftest_flips(docs, planted, tempo, blind) == expected:
+        probs.append("self-test cannot fail: a comparator that ignores tempo still matched the expected ids")
+    row = {"id": "x", "arm": "mock", "label": "offline", "is_model_result": False, "provider_is_mock": True}
+    rep = {"schema": ROBUST_SCHEMA, "arms": {"mock": {"label": "mock", "is_model_result": False}}, "pairs": [row]}
+    if not report_problems(rep):
+        probs.append("an unlabelled mock row was not caught")
+    if not report_problems(dict(rep, pairs=[dict(row, label="mock", arm="claude")])):
+        probs.append("a row from another provider was not caught")
+    if report_problems(dict(rep, pairs=[dict(row, label="mock")])):
+        probs.append("a correctly labelled mock row was refused")
+    print("planted template %s: %d expected tempo flips, %d reported" % (planted, len(expected), len(got)))
+    for p in probs:
+        print("FAIL " + p)
+    if probs:
+        print("brief robustness self-test: FAIL (%d)" % len(probs))
+        return 1
+    print("brief robustness self-test: OK")
+    return 0
+
+
+def robustness_main(a):
+    if a.action == "self-test":
+        return robust_self_test()
+    if a.action == "check-report":
+        if not a.report:
+            raise SystemExit("check-report needs the report path")
+        probs = report_problems(json.loads(Path(a.report).read_text(encoding="utf-8")))
+        for p in probs:
+            print("FAIL " + p)
+        print("brief robustness report: " + ("FAIL (%d)" % len(probs) if probs else "OK"))
+        return 1 if probs else 0
+    if not (a.ws and a.out and a.work):
+        raise SystemExit("run needs --ws, --out and --work")
+    split = lambda s: [x for x in (s or "").split(",") if x]  # noqa: E731
+    return robust_run(a.ws, a.out, a.work, split(a.briefs), split(a.mock_briefs))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="area", required=True)
@@ -2837,7 +3796,19 @@ def main(argv=None):
     pa = sub.add_parser("paraphrase")
     pa.add_argument("action", choices=["write", "check-set", "check-targets", "check-typology"])
     pa.add_argument("--self-test", action="store_true")
+    cr = sub.add_parser("critique")
+    cr.add_argument("action", choices=["capture", "write", "check", "test"])
+    cr.add_argument("--bin")
+    ro = sub.add_parser("robustness")
+    ro.add_argument("action", choices=["run", "check-report", "self-test"])
+    ro.add_argument("report", nargs="?")
+    for opt in ("--ws", "--out", "--work", "--briefs", "--mock-briefs"):
+        ro.add_argument(opt)
     a = ap.parse_args(argv)
+    if a.area == "critique":
+        return critique_main(a.action, a.bin)
+    if a.area == "robustness":
+        return robustness_main(a)
     if a.area == "paraphrase":
         return paraphrase_main(a.action, a.self_test)
     if a.action == "check-definitions":

@@ -1,0 +1,511 @@
+// MG-688 (R6-065): role task and proposal commands. Qt-free checks; the in-process mock provider only (labelled mock,
+// never a real model), 0 outbound connections, 0 USD.
+//   r6_studio_roles_check role_run        <scratch dir>                       core.r6_studio_role_run
+//   r6_studio_roles_check proposal_accept <scratch dir>                       core.r6_studio_proposal_accept
+//   r6_studio_roles_check cli <midigenesis_ws> <work dir> <transcript file>   cli.r6_studio_roles
+// The in-process modes serve one in-memory workspace per --project name (a persistent-like store across commands).
+// Prints "r6_studio_roles_check: OK <mode>" on success.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+namespace ws = mg::ws;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                    \
+    do {                                                                                      \
+        if (!(cond)) {                                                                        \
+            ++g_failures;                                                                     \
+            std::printf("FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                     \
+    } while (0)
+
+void writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+// ---------------- song and mock scripts ----------------
+mg::Composition seed() {
+    mg::Composition c;
+    c.title = "Roles check";
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Bass";
+    t.role = mg::TrackRole::Bass;
+    for (int i = 0; i < 4; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 40 + i;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+Json proposeCall(const std::string& id, const std::string& token, const mg::Composition& c) {
+    Json input = Json::object();
+    input["base_revision"] = token;
+    input["score"] = mg::toJson(c).dump();
+    input["reason"] = "bass change";
+    Json call = Json::object();
+    call["id"] = id;
+    call["name"] = "song_propose";
+    call["input"] = input;
+    return call;
+}
+
+Json toolReply(std::vector<Json> calls) {
+    Json r = Json::object();
+    r["text"] = "";
+    r["stop_reason"] = "tool_use";
+    Json a = Json::array();
+    for (auto& c : calls) a.push(std::move(c));
+    r["tool_calls"] = a;
+    return r;
+}
+
+Json endReply(const std::string& text) {
+    Json r = Json::object();
+    r["text"] = text;
+    r["stop_reason"] = "end_turn";
+    return r;
+}
+
+// An mg.mock_script v1 file with the given authored replies and an optional fault on call 1.
+fs::path mockScript(const fs::path& file, std::vector<Json> replies, const std::string& faultOnFirstCall = {}) {
+    Json rs = Json::array();
+    for (auto& r : replies) rs.push(std::move(r));
+    Json authored = Json::object();
+    authored["format"] = "mg.authored_replies";
+    authored["version"] = 1;
+    authored["replies"] = rs;
+    Json d = Json::object();
+    d["format"] = "mg.mock_script";
+    d["version"] = 1;
+    d["name"] = "roles-check";
+    d["replies"] = authored;
+    if (!faultOnFirstCall.empty()) {
+        Json f = Json::object();
+        f["call"] = 1;
+        f["fault"] = faultOnFirstCall;
+        Json fs_ = Json::array();
+        fs_.push(f);
+        Json sched = Json::object();
+        sched["format"] = "mg.fault_schedule";
+        sched["version"] = 1;
+        sched["id"] = "roles-check-fault";
+        sched["faults"] = fs_;
+        d["faults"] = sched;
+    }
+    writeFile(file, d.dump());
+    return file;
+}
+
+// ---------------- in-process host ----------------
+struct Projects {
+    std::map<std::string, std::shared_ptr<ws::MemoryWorkspaceStore>> stores;
+};
+
+st::Host testHost(const std::shared_ptr<Projects>& projects) {
+    st::Host h;
+    h.program = "r6_studio_roles_check";
+    h.openProject = [projects](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
+        auto it = projects->stores.find(dir);
+        if (it == projects->stores.end()) return mg::Result<st::ProjectAccess>::fail("ws.cli.not_found", "no such test project");
+        st::ProjectAccess a;
+        a.store = it->second;
+        return a;
+    };
+    return h;
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+    std::string errCode() const { return env["error"]["code"].asString(); }
+    const Json& result() const { return env["result"]; }
+};
+
+RunOut runStudio(std::vector<std::string> args, const st::Host& host) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    args.push_back("--json");
+    r.code = st::run(args, host, out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+std::string describe(const RunOut& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 700) + " " + r.err.substr(0, 300); }
+
+struct Song {
+    std::shared_ptr<Projects> projects = std::make_shared<Projects>();
+    std::shared_ptr<ws::MemoryWorkspaceStore> store = std::make_shared<ws::MemoryWorkspaceStore>();
+    st::Host host;
+    Song() {
+        auto svc = ws::WorkspaceService::create(*store, "Roles check").value();
+        auto snap = svc.snapshot("main").value();
+        ws::ChangeRequest req{"main", snap.token.str(), ws::envelopeFromScore(seed()).value(), ws::ChangeKind::ManualEdit, "seed", "song", {}};
+        if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL seed commit\n");
+        projects->stores["p"] = store;
+        host = testHost(projects);
+    }
+    ws::WorkspaceService service() { return ws::WorkspaceService::open(*store).value(); }
+    ws::Snapshot head() { return service().snapshot("main").value(); }
+    // A manual lock on note `i` of the bass track (a person's lock change on main).
+    void lockNote(std::size_t i) {
+        auto svc = service();
+        auto snap = svc.snapshot("main").value();
+        mg::Composition c = snap.envelope.score;
+        c.tracks[0].notes[i].locked = true;
+        ws::ChangeRequest req{"main", snap.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::LockChange, "lock", "song", {}};
+        if (!svc.commit(req, ws::Actor::user()).ok()) std::printf("FAIL lock commit\n");
+    }
+    // Stages one proposal through `role run` (bass_specialist) that raises note `i` by one semitone; returns its id.
+    std::string stage(const fs::path& dir, std::size_t i, const std::string& name) {
+        const auto h = head();
+        mg::Composition c = h.envelope.score;
+        c.tracks[0].notes[i].pitch += 1;
+        const auto script = mockScript(dir / (name + ".mock.json"), {toolReply({proposeCall("call_1", h.token.str(), c)}), endReply("staged")});
+        const RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise note " + std::to_string(i), "--provider",
+                                    "mock:" + script.generic_string(), "--project", "p"},
+                                   host);
+        EXPECT(r.code == 0 && r.result()["proposals"].size() == 1, "stage " + name + ": " + describe(r));
+        return r.result()["proposals"].size() == 1 ? r.result()["proposals"].asArray()[0]["id"].asString() : std::string();
+    }
+    std::string stateOf(const std::string& id) {
+        const RunOut r = runStudio({"studio", "proposals", "show", id, "--project", "p"}, host);
+        return r.result()["state"].asString();
+    }
+};
+
+// ---------------- mode role_run ----------------
+int modeRoleRun(const fs::path& dir) {
+    Song song;
+    // role list: exactly the 20 existing profiles.
+    RunOut r = runStudio({"studio", "role", "list"}, song.host);
+    EXPECT(r.code == 0 && r.result()["count"].asInt() == 20 && r.result()["roles"].size() == 20, "role list: 20 roles " + describe(r));
+    const auto& profiles = mg::orch::builtinRoleProfiles();
+    for (std::size_t i = 0; i < profiles.size() && i < r.result()["roles"].size(); ++i)
+        EXPECT(r.result()["roles"].asArray()[i]["id"].asString() == profiles[i].id, "role list order: " + profiles[i].id);
+    // role show: the curated subset with classes.
+    r = runStudio({"studio", "role", "show", "bass_specialist"}, song.host);
+    EXPECT(r.code == 0, "role show " + describe(r));
+    bool hasPropose = false;
+    for (const auto& t : r.result()["tools"].asArray()) {
+        const std::string cls = t["class"].asString();
+        EXPECT(cls == "read" || cls == "analyze" || cls == "propose", "tool class " + cls);
+        hasPropose = hasPropose || (t["name"].asString() == "song.propose" && cls == "propose");
+    }
+    EXPECT(hasPropose && r.result()["tools"].size() <= 20, "bass_specialist offers song.propose, at most 20 tools");
+    r = runStudio({"studio", "role", "show", "nosuch"}, song.host);
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.role", "unknown role exits 2 " + describe(r));
+
+    const auto before = song.head();
+    // Offline default: no provider, or offline, is refused (7) and nothing is staged.
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.role.provider_required", "no --provider exits 7 " + describe(r));
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--provider", "offline", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.role.provider_required", "--provider offline exits 7 " + describe(r));
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "tighten the bass", "--provider", "local:qwen", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable_in_cli", "a local provider is refused " + describe(r));
+
+    // A mock run that proposes: one staged proposal, main unchanged, --events on standard error.
+    mg::Composition changed = before.envelope.score;
+    changed.tracks[0].notes[0].pitch += 1;
+    auto script = mockScript(dir / "propose.mock.json", {toolReply({proposeCall("call_1", before.token.str(), changed)}), endReply("one proposal")});
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise the first note", "--provider", "mock:" + script.generic_string(),
+                   "--events", "--project", "p"},
+                  song.host);
+    EXPECT(r.code == 0 && r.result()["outcome"].asString() == "staged", "mock role run stages " + describe(r));
+    EXPECT(r.result()["proposals"].size() == 1, "one proposal");
+    EXPECT(r.result()["provider_class"].asString() == "mock" && r.result()["is_mock"].asBool() && !r.result()["live"].asBool() &&
+               r.result()["cost_usd"].asDouble() == 0.0,
+           "labelled mock, 0 USD");
+    EXPECT(r.result()["provider_calls"].asInt() == 2 && r.result()["tool_calls"].asInt() == 1, "two provider calls, one tool call (no resend)");
+    EXPECT(r.result()["main_unchanged"].asBool() && song.head().revision.id == before.revision.id, "main head unchanged after the run");
+    int eventLines = 0;
+    {
+        std::istringstream lines(r.err);
+        for (std::string line; std::getline(lines, line);) {
+            if (line.rfind("{", 0) != 0) continue;
+            auto j = Json::parse(line);
+            if (j.ok() && j.value()["event"].asString() == "tool_loop") ++eventLines;
+        }
+    }
+    EXPECT(eventLines == 1, "--events: one tool-loop JSON line on standard error, got " + std::to_string(eventLines));
+    EXPECT(r.parsed, "standard output keeps one envelope");
+    const std::string staged = r.result()["proposals"].size() == 1 ? r.result()["proposals"].asArray()[0]["id"].asString() : std::string();
+    r = runStudio({"studio", "proposals", "list", "--project", "p"}, song.host);
+    EXPECT(r.code == 0 && r.result()["count"].asInt() == 1 && r.result()["proposals"].asArray()[0]["id"].asString() == staged &&
+               r.result()["proposals"].asArray()[0]["state"].asString() == "staged" &&
+               r.result()["proposals"].asArray()[0]["base_revision"].asString() == before.revision.id.str(),
+           "the proposal record is durable in the song " + describe(r));
+
+    // A failing provider: exit 10, one call, never resent, nothing staged.
+    script = mockScript(dir / "timeout.mock.json", {toolReply({proposeCall("call_1", before.token.str(), changed)}), endReply("x")}, "timeout");
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise the first note", "--provider", "mock:" + script.generic_string(),
+                   "--project", "p"},
+                  song.host);
+    EXPECT(r.code == 10 && r.errCode().rfind("studio.provider.", 0) == 0, "a provider failure exits 10 " + describe(r));
+    EXPECT(r.result()["provider_calls"].asInt() == 1 && r.result()["proposals"].size() == 0, "one call, nothing staged");
+
+    // A tool outside the role's subset is refused in the loop: exit 7, no handler ran, nothing staged.
+    Json outside = Json::object();
+    outside["id"] = "call_1";
+    outside["name"] = "project_delete";
+    outside["input"] = Json::object();
+    script = mockScript(dir / "outside.mock.json", {toolReply({outside}), endReply("x")});
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "delete everything", "--provider", "mock:" + script.generic_string(),
+                   "--project", "p"},
+                  song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.role.tool_refused", "a tool outside the subset exits 7 " + describe(r));
+    EXPECT(r.result()["tool_calls"].asInt() == 0 && r.result()["proposals"].size() == 0, "no handler ran, nothing staged");
+
+    // A proposal that changes locked material is refused by the workspace: nothing staged.
+    song.lockNote(1);
+    const auto locked = song.head();
+    mg::Composition breaks = locked.envelope.score;
+    breaks.tracks[0].notes[1].pitch += 1;
+    script = mockScript(dir / "locked.mock.json", {toolReply({proposeCall("call_1", locked.token.str(), breaks)}), endReply("tried")});
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "change the locked note", "--provider", "mock:" + script.generic_string(),
+                   "--project", "p"},
+                  song.host);
+    EXPECT(r.code == 0 && r.result()["outcome"].asString() == "no_proposal" && r.result()["proposals"].size() == 0,
+           "a lock-breaking proposal is not staged " + describe(r));
+    EXPECT(song.head().revision.id == locked.revision.id, "main unchanged");
+    r = runStudio({"studio", "proposals", "list", "--project", "p"}, song.host);
+    EXPECT(r.result()["count"].asInt() == 1, "still exactly one proposal");
+
+    // Dry run: nothing is sent or staged.
+    r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "x", "--provider", "mock:" + script.generic_string(), "--project", "p",
+                   "--dry-run"},
+                  song.host);
+    EXPECT(r.code == 0 && r.result()["outcome"].asString() == "would_run" && r.result()["provider_calls"].asInt() == 0, "dry run sends nothing");
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK role_run\n");
+    return 0;
+}
+
+// ---------------- mode proposal_accept ----------------
+int modeProposalAccept(const fs::path& dir) {
+    Song song;
+    const std::string a = song.stage(dir, 0, "a");
+    const std::string b = song.stage(dir, 2, "b");
+    const std::string c = song.stage(dir, 3, "c");
+    const auto base = song.head();
+    EXPECT(!a.empty() && !b.empty() && !c.empty() && song.stateOf(a) == "staged", "three staged proposals");
+    EXPECT(base.envelope.score.tracks[0].notes[0].pitch == 40, "staging changed nothing on main");
+
+    RunOut r = runStudio({"studio", "proposals", "accept", a, "--project", "p"}, song.host);
+    EXPECT(r.code == 2, "accept without --base exits 2 " + describe(r));
+    r = runStudio({"studio", "proposals", "accept", a, "--base", "rev_00000000-0000-0000-0000-000000000000", "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "ws.service.stale", "a stale base exits 7 " + describe(r));
+    r = runStudio({"studio", "proposals", "accept", a, "--base", base.revision.id.str(), "--project", "p", "--dry-run"}, song.host);
+    EXPECT(r.code == 0 && !r.result()["applied"].asBool(), "dry-run accept stages only " + describe(r));
+    EXPECT(song.head().revision.id == base.revision.id && song.stateOf(a) == "staged", "dry run wrote nothing");
+
+    // A person locks note 2 on main after b was staged.
+    song.lockNote(2);
+    const auto lockedHead = song.head();
+    r = runStudio({"studio", "proposals", "accept", b, "--base", base.revision.id.str(), "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "ws.service.stale", "the old base is stale after the lock " + describe(r));
+    r = runStudio({"studio", "proposals", "accept", b, "--base", lockedHead.revision.id.str(), "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "ws.merge.locked", "accept of locked material exits 7 " + describe(r));
+    EXPECT(r.env["error"]["message"].asString().find("lock") != std::string::npos, "the lock is named: " + r.env["error"]["message"].asString());
+    EXPECT(song.head().revision.id == lockedHead.revision.id && song.stateOf(b) == "staged", "nothing changed");
+
+    // Accept a on the reviewed head: the only commit path.
+    r = runStudio({"studio", "proposals", "accept", a, "--base", lockedHead.revision.id.str(), "--project", "p"}, song.host);
+    EXPECT(r.code == 0 && r.result()["applied"].asBool(), "accept on the head exits 0 " + describe(r));
+    const auto after = song.head();
+    EXPECT(after.revision.id.str() == r.result()["revision"].asString(), "main head is the accepted revision");
+    EXPECT(after.envelope.score.tracks[0].notes[0].pitch == 41 && after.envelope.score.tracks[0].notes[2].locked, "main holds the proposal and keeps the lock");
+    EXPECT(song.stateOf(a) == "accepted", "a is accepted");
+    r = runStudio({"studio", "proposals", "accept", a, "--base", after.revision.id.str(), "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.proposals.not_staged", "accepting twice exits 7 " + describe(r));
+
+    // Reject c: a decision, the song unchanged; a decided proposal is never decided again.
+    r = runStudio({"studio", "proposals", "reject", c, "--reason", "not now", "--project", "p"}, song.host);
+    EXPECT(r.code == 0 && r.result()["state"].asString() == "rejected", "reject exits 0 " + describe(r));
+    EXPECT(song.head().revision.id == after.revision.id, "reject changes nothing");
+    r = runStudio({"studio", "proposals", "accept", c, "--base", after.revision.id.str(), "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.proposals.not_staged", "accept after reject exits 7 " + describe(r));
+    r = runStudio({"studio", "proposals", "reject", c, "--project", "p"}, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.proposals.not_staged", "reject twice exits 7 " + describe(r));
+    r = runStudio({"studio", "proposals", "show", c, "--project", "p"}, song.host);
+    EXPECT(r.result()["reason"].asString() == "not now", "the reason is recorded");
+    r = runStudio({"studio", "proposals", "list", "--state", "staged", "--project", "p"}, song.host);
+    EXPECT(r.code == 0 && r.result()["count"].asInt() == 1 && r.result()["proposals"].asArray()[0]["id"].asString() == b, "only b stays staged");
+    r = runStudio({"studio", "proposals", "show", "rev_00000000-0000-0000-0000-000000000000", "--project", "p"}, song.host);
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.proposal", "an unknown proposal exits 2");
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK proposal_accept\n");
+    return 0;
+}
+
+// ---------------- mode cli (midigenesis_ws) ----------------
+std::string quoteArg(const std::string& s) {
+    std::string o = "\"";
+    for (char ch : s) {
+        if (ch == '"') o += "\\\"";
+        else o += ch;
+    }
+    return o + "\"";
+}
+
+struct Proc {
+    int exit = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+};
+
+Proc runProc(const std::string& exe, const std::vector<std::string>& args, const fs::path& errFile) {
+    std::string cmd = quoteArg(exe);
+    for (const auto& a : args) cmd += " " + quoteArg(a);
+    Proc r;
+#ifdef _WIN32
+    FILE* p = _popen(("\"" + cmd + " 2>" + quoteArg(errFile.string()) + "\"").c_str(), "rb");
+#else
+    FILE* p = popen((cmd + " 2>" + quoteArg(errFile.string())).c_str(), "r");
+#endif
+    if (!p) return r;
+    char buf[8192];
+    std::size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) r.out.append(buf, n);
+#ifdef _WIN32
+    r.exit = _pclose(p);
+#else
+    const int s = pclose(p);
+    r.exit = WIFEXITED(s) ? WEXITSTATUS(s) : -1;
+#endif
+    r.err = readFile(errFile);
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+int modeCli(const std::string& wsExe, const fs::path& work, const fs::path& transcriptFile) {
+    const fs::path project = work / "song";
+    const fs::path errFile = work / "stderr.txt";
+    std::ostringstream transcript;
+    transcript << "# cli.r6_studio_roles transcript (MG-688): command -> exit, ok, error code / outcome\n";
+    auto step = [&](const std::string& label, std::vector<std::string> args, int want, const std::string& wantCode = {}) {
+        args.push_back("--json");
+        const Proc r = runProc(wsExe, args, errFile);
+        const std::string code = r.env["error"]["code"].asString();
+        const std::string outcome = r.env["result"]["outcome"].asString();
+        transcript << label << " -> exit " << r.exit << ", ok " << (r.env["ok"].asBool() ? "true" : "false") << ", " << (code.empty() ? outcome : code)
+                   << "\n";
+        EXPECT(r.parsed && r.exit == want, label + ": exit " + std::to_string(r.exit) + " want " + std::to_string(want) + " " + r.out.substr(0, 400));
+        if (!wantCode.empty()) EXPECT(code == wantCode, label + ": code " + code + " want " + wantCode);
+        return r;
+    };
+    EXPECT(runProc(wsExe, {"create", project.generic_string(), "--title", "roles cli"}, errFile).exit == 0, "create the project");
+    const std::string pj = project.generic_string();
+    auto list = step("role list", {"studio", "role", "list"}, 0);
+    EXPECT(list.env["result"]["count"].asInt() == 20, "20 roles");
+    step("role show bass_specialist", {"studio", "role", "show", "bass_specialist"}, 0);
+    step("role run without --provider", {"studio", "role", "run", "bass_specialist", "--task", "write a bass line", "--project", pj}, 7,
+         "studio.role.provider_required");
+    auto snap = step("snapshot", {"studio", "snapshot", "--project", pj}, 0);
+    const std::string head = snap.env["result"]["revision"].asString();
+    const std::string token = "w1-" + std::to_string(snap.env["result"]["sequence"].asInt()) + "-" + snap.env["result"]["content_hash"].asString();
+    mg::Composition c = seed();
+    c.title = "roles cli";
+    const auto script = mockScript(work / "propose.mock.json", {toolReply({proposeCall("call_1", token, c)}), endReply("a bass line")});
+    auto run = step("role run bass_specialist --provider mock --events",
+                    {"studio", "role", "run", "bass_specialist", "--task", "write a bass line", "--provider", "mock:" + script.generic_string(), "--events",
+                     "--project", pj},
+                    0);
+    EXPECT(run.env["result"]["outcome"].asString() == "staged" && run.env["result"]["proposals"].size() == 1, "staged one proposal");
+    EXPECT(run.err.find("{\"event\":\"tool_loop\"") != std::string::npos || run.err.find("\"event\": \"tool_loop\"") != std::string::npos ||
+               run.err.find("tool_loop") != std::string::npos,
+           "--events lines on standard error");
+    const std::string id = run.env["result"]["proposals"].size() == 1 ? run.env["result"]["proposals"].asArray()[0]["id"].asString() : std::string();
+    auto unchanged = step("snapshot after the run", {"studio", "snapshot", "--project", pj}, 0);
+    EXPECT(unchanged.env["result"]["revision"].asString() == head && unchanged.env["result"]["notes"].asInt() == 0, "main unchanged by the run");
+    step("proposals list", {"studio", "proposals", "list", "--project", pj}, 0);
+    step("proposals accept stale base", {"studio", "proposals", "accept", id, "--base", "rev_00000000-0000-0000-0000-000000000000", "--project", pj}, 7,
+         "ws.service.stale");
+    auto acc = step("proposals accept on the head", {"studio", "proposals", "accept", id, "--base", head, "--project", pj}, 0);
+    auto now = step("snapshot after accept", {"studio", "snapshot", "--project", pj}, 0);
+    EXPECT(now.env["result"]["notes"].asInt() == 4 && now.env["result"]["revision"].asString() == acc.env["result"]["revision"].asString(),
+           "main holds the accepted proposal");
+    step("proposals accept again", {"studio", "proposals", "accept", id, "--base", now.env["result"]["revision"].asString(), "--project", pj}, 7,
+         "studio.proposals.not_staged");
+    auto shown = step("proposals show", {"studio", "proposals", "show", id, "--project", pj}, 0);
+    EXPECT(shown.env["result"]["state"].asString() == "accepted", "the accept is recorded durably");
+    writeFile(transcriptFile, transcript.str());
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK cli\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    std::error_code ec;
+    try {
+        if ((mode == "role_run" || mode == "proposal_accept") && argc == 3) {
+            const fs::path dir = fs::path(argv[2]) / mode;
+            fs::remove_all(dir, ec);
+            fs::create_directories(dir, ec);
+            return mode == "role_run" ? modeRoleRun(dir) : modeProposalAccept(dir);
+        }
+        if (mode == "cli" && argc == 5) {
+            const fs::path work = argv[3];
+            fs::remove_all(work, ec);
+            fs::create_directories(work, ec);
+            return modeCli(argv[2], work, argv[4]);
+        }
+    } catch (const std::exception& e) {
+        std::printf("FAIL exception: %s\n", e.what());
+        return 1;
+    }
+    std::printf("usage: r6_studio_roles_check role_run|proposal_accept <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
+    return 2;
+}

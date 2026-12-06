@@ -16,12 +16,17 @@ import entry_plant as EP  # noqa: E402
 import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
 
 DEV_SONGS, DEV_BRIEFS = 4, 4  # fixed dev-run subset (main()); the run of record uses all 24 of each
-RUN_TIMEOUT = 1500  # the runner subprocess; inside ctest's TIMEOUT 1800 with margin
+RUN_TIMEOUT = 2400  # the runner subprocess; inside ctest's TIMEOUT 2700 with margin (747 s seen under load)
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
 CHILD = """import socket, sys, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)
 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.bind(("127.0.0.1", 0))
 print(t.getsockname()[1], u.getsockname()[1], flush=True)
+time.sleep(3.0)
+"""
+BOUND_CHILD = """import socket, time
+t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0))
+print(t.getsockname()[1], flush=True)
 time.sleep(3.0)
 """
 PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')"
@@ -57,6 +62,15 @@ def poller_checks(c):
     tcp, _, udp = cmdlets.get("out", "").partition(";")
     c.expect(str(tcp_port) in tcp.split(",") and str(udp_port) in udp.split(","),
              f"the cmdlets list the same ports: {cmdlets.get('out')!r} vs {tcp_port} {udp_port}")
+    # MG-779 research review (option i): a bound-only TCP socket (bound, never listening or connecting) is not in the
+    # owner-pid tables; the 1 s Get-NetTCPConnection -State Bound sweep must report it like any other endpoint.
+    code, out, poll = RX.poll_process([sys.executable, "-I", "-c", BOUND_CHILD], None, 60, None)
+    port = int(out.decode().split()[0])
+    bound = [e for e in poll["endpoints"] if e.get("state") == "bound"]
+    c.expect(code == 0 and any(e["local"] == f"127.0.0.1:{port}" for e in bound) and poll["bound_sweeps"] >= 2
+             and poll["bound_interval_ms"] == 1000,
+             f"the Bound sweep sees the planted bound-only socket: {bound} sweeps {poll.get('bound_sweeps')} "
+             f"{poll.get('error')}")
     code, _, poll = RX.poll_process([sys.executable, "-I", "-c", "import time; time.sleep(0.5)"], None, 60, None)
     c.expect(code == 0 and poll["endpoints"] == [] and poll["samples"] >= 2, f"a quiet child owns nothing: {poll}")
 
@@ -65,11 +79,11 @@ class Sim:
     """A simulated studio CLI with planted endpoints, canaries and mock categories (no process is started)."""
 
     def __init__(self, tmp, flow=True, mock=True, endpoint_unit=None, leak_unit=None, echo=False, no_categories=False,
-                 poll_error=False):
+                 poll_error=False, bound_unit=None):
         self.root, self.out_dir, self.bin_dirs, self.seeds = tmp, tmp / "out", {"release": tmp}, [20261203]
         self.endpoint_unit, self.leak_unit, self.echo, self.no_categories = endpoint_unit, leak_unit, echo, no_categories
         self.excluded, self.notes, self.calls, self.last_poll = [], [], [], None
-        self.poll_error = poll_error
+        self.poll_error, self.bound_unit = poll_error, bound_unit
         cmds = [{"id": "info", "examples": [{"args": ["studio", "info", "--input", "{song}", "--json"]}]}]
         if flow:
             ex = ["studio", "song", "create", "--brief", "{brief}", "--out", "{outdir}/song.mid", "--json"]
@@ -109,6 +123,8 @@ class Sim:
         unit = ("mock" if "--provider" in args else "flow" if "--brief" in args else "catalog:info")
         eps = [{"proto": "tcp", "family": 4, "local": "127.0.0.1:5000", "remote": "0.0.0.0:0", "state": "listen"}] \
             if self.endpoint_unit and self.endpoint_unit[0] == unit and self.endpoint_unit[1] in text else []
+        if self.bound_unit and self.bound_unit[0] == unit and self.bound_unit[1] in text:
+            eps.append({"proto": "tcp", "family": 4, "local": "127.0.0.1:5001", "remote": "", "state": "bound"})
         self.last_poll = {"method": "sim", "interval_ms": 100, "samples": 3, "achieved_interval_ms": 101,
                           "endpoints": eps}
         if self.poll_error:
@@ -144,10 +160,20 @@ def analysis_checks(c, mod):
     c.expect(sec["payload_categories"]["undeclared_with_canary"] == 0 and sec["payload_categories"]["runs"] == 2,
              "payload category census on mock runs")
     c.expect(any("GetExtendedTcpTable" in n for n in sim.notes), "the polling method note goes to deviations.md")
+    c.expect(any("preregistration deviation" in d for d in mod.DEVIATIONS)
+             and any("-State Bound" in d for d in mod.DEVIATIONS) and any("svchost" in d for d in mod.DEVIATIONS),
+             "the method note (100 ms tables, 1 s Bound sweep, DNS through svchost) is declared for deviations.md")
+    c.expect("svchost" in sec["dns"] and "outside the frozen primary" in sec["dns"], "the result states the DNS limit")
+    c.expect(sec["poll"]["bound_sweep"]["interval_ms"] == 1000 and "note" in sec["diagnostic_imports"]
+             and "primary" not in json.dumps(pr.get("by_arm")), "Bound sweep and import diagnostic reported")
 
     res, _ = run(endpoint_unit=("catalog:info", "Song 2"))  # AC2: an endpoint
     c.expect(res["outcome"] == "contrary" and res["primary"]["endpoints_owned"] == 1
              and res["primary"]["violations"] == ["catalog:info|main-02"], f"AC2 endpoint named: {res.get('primary')}")
+    res, _ = run(bound_unit=("flow", "number 2"))  # a bound-only socket counts like any other endpoint
+    c.expect(res["outcome"] == "contrary" and res["primary"]["endpoints_owned"] == 1
+             and res["primary"]["violations"] == ["flow|main-02"]
+             and res["secondary"]["poll"]["bound_sweep"]["bound_endpoints"] == 1, f"bound-only socket: {res.get('primary')}")
     res, _ = run(leak_unit="number 1")  # US3: a canary in an undeclared category
     c.expect(res["outcome"] == "contrary" and res["primary"]["canary_egress"] == 1
              and res["primary"]["violations"] == ["mock|main-01"], f"US3 egress named: {res.get('primary')}")
@@ -223,17 +249,23 @@ def main(argv=None) -> int:
                  f"AC3 coverage follows the catalog ({len(arms['catalog'])} commands, missing {sorted(want_missing)}): "
                  f"{r.stdout[-300:]} {r.stderr[-300:]}")
         arm = (res or {}).get("primary", {}).get("by_arm", {})
+        cat = [v for k, v in arm.items() if k.startswith("catalog:")]  # the catalogued commands of this build
         c.expect(res and res["primary"]["endpoints_owned"] == 0 and res["primary"]["canary_egress"] == 0
-                 and sum(v["units"] for k, v in arm.items() if k.startswith("catalog:")) == n_a,
+                 and sum(v["units"] for v in cat) == n_a,
                  f"arm A measured on {len(songs)} songs x {len(arms['catalog'])} commands with 0 endpoints: {arm}")
         calls = [x for x in p.attempts() if x.get("kind") == "call" and x["args"] != ["--help"]]
-        c.expect(len(calls) == n_a + measured and all("endpoints" in x and x["poll"]["interval_ms"] == 100 for x in calls),
-                 f"every product call polled: {len(calls)} of {n_a + measured}")
+        c.expect(len(calls) == n_a + measured and all("endpoints" in x and x["poll"]["interval_ms"] == 100
+                                                      and x["poll"]["bound_sweeps"] >= 1 for x in calls),
+                 f"every product call polled (100 ms tables and the Bound sweep): {len(calls)} of {n_a + measured}")
         c.expect(all(x["endpoints"] == [] for x in calls), "no studio CLI process owned an endpoint")
         text = (p.out / "result.json").read_text(encoding="utf-8") if (p.out / "result.json").is_file() else ""
         c.expect(text and "Summer Signal" not in text and "radio-friendly" not in text, "FR-008 on the real run")
         dev = (p.out / "deviations.md").read_text(encoding="utf-8") if (p.out / "deviations.md").is_file() else ""
-        c.expect("GetExtendedTcpTable" in dev, "method note in deviations.md")
+        c.expect("GetExtendedTcpTable" in dev and "preregistration deviation" in dev and "-State Bound" in dev
+                 and "svchost" in dev, "method note in deviations.md")
+        diag = (res or {}).get("secondary", {}).get("diagnostic_imports", {})
+        c.expect(isinstance(diag.get("binaries"), dict) and "midigenesis_ws.exe" in diag["binaries"],
+                 f"import-table diagnostic line for the studio CLI: {diag}")
     return c.done()
 
 

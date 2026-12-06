@@ -9,6 +9,7 @@
 #   5. added and deleted fixture files and merge commits are not events; a test source whose changed line differs only
 #      in a hex literal is an event (rejected without a cause); a bad range is a usage error (2).
 #   cmake -DSRC=<repo> -DREPO_CHECK=<mg_repo_check> -DWORK=<build dir> [-DLOG=<parity log>] -P repin_cause_driver.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/driver_common.cmake")
 set(NAME governance.r6_repin_cause)
 set(FRONT "${SRC}/cmake/repin_cause.cmake")

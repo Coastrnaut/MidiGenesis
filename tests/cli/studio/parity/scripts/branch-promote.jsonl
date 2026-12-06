@@ -1,0 +1,3 @@
+{"command":"snapshot"}
+{"command":"branch create","params":{"name":"idea"}}
+{"command":"branch promote","params":{"branch":"main","promote":true,"candidate":"idea","hash":"none"},"base_revision":{"$ref":"1.revision"}}

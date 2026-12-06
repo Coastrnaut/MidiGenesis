@@ -1,0 +1,25 @@
+{
+  "numbers": [
+    {
+      "field": "primary",
+      "id": "E-82/primary",
+      "result": "E-82/result.json"
+    }
+  ],
+  "schema": "midigenesis.r6.table_list.v1",
+  "tables": [
+    {
+      "id": "T1",
+      "results": [
+        "E-81/result.json"
+      ]
+    },
+    {
+      "id": "T2",
+      "results": [
+        "E-81/result.json",
+        "E-82/result.json"
+      ]
+    }
+  ]
+}

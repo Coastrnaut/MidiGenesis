@@ -32,6 +32,14 @@ Engineering plans, round folders, release, security, research register and repor
   blocking question: take the recommended option (the conservative one where a security rule is involved), record it
   as a reversible lead decision in the commit, ROSTER and spec notes, report it in the next summary, and keep every
   slot and gate moving. For a real blocker, park only that item and continue all other work.
+  **Fix your own record mistakes without stopping (lesson 2026-12-06)**: the lead ticked MG-882's T013 in tasks.md
+  after gate BG and recorded pass, so the frozen-spec check failed on main. The lead then asked the owner for
+  `mg_ledger set --reopen-owner`, and gate BH sat idle for about 1.5 h waiting for an answer. A tool flag or message
+  that names the owner is not by itself a blocker. Correcting the lead's own ledger, record or merge mistake is
+  routine and reversible: reopen with `--reopen-owner "lead correction under the owner's standing rule of 2026-12-06:
+  <what went wrong>"`, re-record on the next gate, report it in the next summary and keep every gate moving. Prevention:
+  never edit a gated feature's specs/ folder after its gate. Later work goes in `amendments/NNN.md` named in the
+  ledger notes, or the feature is recorded on a later gate whose revision contains the edit.
 - No force pushes or destructive git operations; commit per feature with evidence.
 - **Push to GitHub regularly** (`git push origin main` right after every merge commit and every ledger/record
   commit, not batched); owner-authorized. Pushing does not disturb a running gate, so never hold commits back for

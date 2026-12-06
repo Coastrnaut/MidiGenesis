@@ -132,7 +132,8 @@ void TestMglSemantic::locationsAndPaths() {
     auto text = validateSemantics(parseOk("\nTRACK T {\n  THEME NOPE\n}"));
     QCOMPARE(text.diagnostics.size(), std::size_t(1));
     QCOMPARE(text.diagnostics[0].path, std::string("/tracks/0/theme"));
-    QCOMPARE(text.diagnostics[0].location.line, 3);  // TRACK statement line (MGL header is line 1)
+    QCOMPARE(text.diagnostics[0].location.line, 4);  // MG-881: the THEME token line (MGL header is line 1)
+    QCOMPARE(text.diagnostics[0].location.column, 9);  // the theme name NOPE
     auto json = loadJson(R"({"mgl_version":1,"tracks":[{"name":"T","theme":"NOPE"}]})");
     QVERIFY(json.ok());
     auto r = validateSemantics(*json.document);

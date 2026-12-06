@@ -275,26 +275,155 @@ std::size_t skipSpace(std::string_view t, std::size_t i, bool allowSeparator) {
     return i;
 }
 
-}  // namespace
+// MG-886: a case-insensitive whole word at i; returns the index after it.
+std::optional<std::size_t> wordAt(std::string_view t, std::size_t i, std::string_view w) {
+    if (i + w.size() > t.size() || (i > 0 && isAlnum(t[i - 1]))) return std::nullopt;
+    for (std::size_t k = 0; k < w.size(); ++k)
+        if (std::tolower(static_cast<unsigned char>(t[i + k])) != w[k]) return std::nullopt;
+    if (i + w.size() < t.size() && isAlnum(t[i + w.size()])) return std::nullopt;
+    return i + w.size();
+}
 
-std::optional<double> tempoFromText(std::string_view t) {
-    for (std::size_t i = 0; i < t.size(); ++i) {
-        double bpm = 0.0;
-        bool found = false;
-        if (auto n = numberAt(t, i)) {  // "<n> BPM", "<n>bpm", "<n>-bpm"
-            if (bpmAt(t, skipSpace(t, n->second, true))) {
-                bpm = n->first;
-                found = true;
+// MG-886: "beats per minute" or "beats a minute" at i (words separated by spaces); returns the index after it.
+std::optional<std::size_t> beatsPerMinuteAt(std::string_view t, std::size_t i) {
+    auto b = wordAt(t, i, "beats");
+    if (!b) return std::nullopt;
+    std::size_t j = skipSpace(t, *b, false);
+    if (j == *b) return std::nullopt;
+    auto per = wordAt(t, j, "per");
+    if (!per) per = wordAt(t, j, "a");
+    if (!per) return std::nullopt;
+    std::size_t k = skipSpace(t, *per, false);
+    if (k == *per) return std::nullopt;
+    return wordAt(t, k, "minute");
+}
+
+// The unit after a number: "bpm" (after spaces or one of : = -; `bpm` set) or "beats per/a minute" (after spaces).
+std::optional<std::size_t> tempoUnitAt(std::string_view t, std::size_t afterNumber, bool& bpm) {
+    const std::size_t j = skipSpace(t, afterNumber, true);
+    bpm = bpmAt(t, j);
+    if (bpm) return j + 3;
+    return beatsPerMinuteAt(t, skipSpace(t, afterNumber, false));
+}
+
+// MG-886: an English number in words at i, 1..999 ("ninety", "fifty-four", "one hundred fifty-four", "two hundred and
+// ten"); returns the value and the index after it.
+std::optional<std::pair<double, std::size_t>> numberWordsAt(std::string_view t, std::size_t i) {
+    static constexpr std::string_view kOnes[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                                                 "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+                                                 "eighteen", "nineteen"};
+    static constexpr std::string_view kTens[] = {"", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"};
+    auto below100 = [&](std::size_t at) -> std::optional<std::pair<int, std::size_t>> {
+        for (int n = 19; n >= 1; --n)
+            if (auto e = wordAt(t, at, kOnes[n])) return std::make_pair(n, *e);
+        for (int n = 9; n >= 2; --n)
+            if (auto e = wordAt(t, at, kTens[n])) {
+                if (*e < t.size() && (t[*e] == '-' || t[*e] == ' '))
+                    for (int k = 9; k >= 1; --k)
+                        if (auto e2 = wordAt(t, *e + 1, kOnes[k])) return std::make_pair(n * 10 + k, *e2);
+                return std::make_pair(n * 10, *e);
             }
-        } else if ((i == 0 || !isAlnum(t[i - 1])) && bpmAt(t, i)) {  // "BPM: <n>", "bpm 92"
-            if (auto m = numberAt(t, skipSpace(t, i + 3, true))) {
-                bpm = m->first;
-                found = true;
+        return std::nullopt;
+    };
+    for (int h = 9; h >= 1; --h) {
+        auto e = wordAt(t, i, kOnes[h]);
+        if (!e) continue;
+        std::size_t j = skipSpace(t, *e, false);
+        auto hundred = j > *e ? wordAt(t, j, "hundred") : std::nullopt;
+        if (!hundred) break;
+        int value = h * 100;
+        std::size_t end = *hundred;
+        std::size_t k = skipSpace(t, end, false);
+        if (k > end) {
+            if (auto andW = wordAt(t, k, "and")) {
+                const std::size_t k2 = skipSpace(t, *andW, false);
+                if (k2 > *andW) k = k2;
+            }
+            if (auto rest = below100(k)) {
+                value += rest->first;
+                end = rest->second;
             }
         }
-        if (found && std::isfinite(bpm) && bpm >= kMinBriefTempo && bpm <= kMaxBriefTempo) return bpm;
+        return std::make_pair(static_cast<double>(value), end);
     }
+    if (auto r = below100(i)) return std::make_pair(static_cast<double>(r->first), r->second);
     return std::nullopt;
+}
+
+// A phrase and whether the pre-MG-886 reader already read it (it contains a "bpm" unit or prefix).
+struct FoundTempo {
+    TempoPhrase phrase;
+    bool earlierForm = false;
+};
+
+// Every tempo-like phrase of the text in order (MG-886): "<n> <unit>", "bpm <n>" and "tempo [:|=|of] <n> [<unit>]";
+// a phrase is consumed whole, so "tempo 124 BPM" is one phrase.
+std::vector<FoundTempo> tempoPhrases(std::string_view t) {
+    std::vector<FoundTempo> out;
+    for (std::size_t i = 0; i < t.size();) {
+        std::optional<std::pair<double, std::size_t>> num;
+        std::size_t end = 0;
+        bool bpm = false;
+        if (auto n = numberAt(t, i)) {  // "<n> BPM", "<n>bpm", "<n>-bpm", "<n> beats per minute"
+            if (auto u = tempoUnitAt(t, n->second, bpm)) {
+                num = n;
+                end = *u;
+            }
+        } else if (auto w = numberWordsAt(t, i); w && tempoUnitAt(t, w->second, bpm)) {  // "ninety beats per minute"
+            num = w;
+            end = *tempoUnitAt(t, w->second, bpm);
+            bpm = false;  // the earlier reader read no number words
+        }
+        if (num) {
+            // a number with a unit, read above
+        } else if ((i == 0 || !isAlnum(t[i - 1])) && bpmAt(t, i)) {  // "BPM: <n>", "bpm 92"
+            if (auto m = numberAt(t, skipSpace(t, i + 3, true))) {
+                num = m;
+                end = m->second;
+                bpm = true;
+            }
+        } else if (auto kw = wordAt(t, i, "tempo")) {  // "tempo 92", "tempo: 92", "tempo of 92"
+            std::size_t j = skipSpace(t, *kw, true);
+            if (auto of = wordAt(t, j, "of"); of && j > *kw) j = skipSpace(t, *of, false);
+            if (j > *kw) {
+                if (auto m = numberAt(t, j)) {
+                    num = m;
+                    end = m->second;
+                    if (auto u = tempoUnitAt(t, m->second, bpm)) end = *u;
+                }
+            }
+        }
+        if (num && std::isfinite(num->first)) {
+            out.push_back(FoundTempo{TempoPhrase{std::string(t.substr(i, end - i)), num->first}, bpm});
+            i = end;
+        } else {
+            ++i;
+        }
+    }
+    return out;
+}
+
+bool usableTempo(double bpm) { return bpm >= kMinBriefTempo && bpm <= kMaxBriefTempo; }
+
+}  // namespace
+
+// Phrases with a "bpm" unit or prefix (the forms read before MG-886) win over the new forms, so prose the reader
+// already understood keeps its result (MG-886 FR-004, US3).
+std::optional<double> tempoFromText(std::string_view t) {
+    const std::vector<FoundTempo> all = tempoPhrases(t);
+    for (const bool earlier : {true, false})
+        for (const FoundTempo& f : all)
+            if (f.earlierForm == earlier && usableTempo(f.phrase.value)) return f.phrase.value;
+    return std::nullopt;
+}
+
+std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view t) {
+    std::vector<TempoPhrase> out;
+    for (const FoundTempo& f : tempoPhrases(t)) {
+        if (usableTempo(f.phrase.value)) return {};
+        out.push_back(f.phrase);
+    }
+    return out;
 }
 
 std::optional<Meter> meterFromText(std::string_view t) {

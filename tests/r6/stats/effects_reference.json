@@ -1,0 +1,20 @@
+{
+  "schema": "midigenesis.r6.effects_reference.v1",
+  "note": "Published values only, each with its source; every other expected value is computed by hand in test_effects.py.",
+  "newcombe_hybrid_score": {
+    "source": "Newcombe RG (1998) Interval estimation for the difference between independent proportions: comparison of eleven methods. Stat Med 17:873-890, Table II, method 10 (score interval without continuity correction), 95%",
+    "decimals": 4,
+    "cases": [
+      {"k1": 56, "n1": 70, "k2": 48, "n2": 80, "low": 0.0524, "high": 0.3339},
+      {"k1": 9, "n1": 10, "k2": 3, "n2": 10, "low": 0.1705, "high": 0.8090},
+      {"k1": 6, "n1": 7, "k2": 2, "n2": 7, "low": 0.0582, "high": 0.8062},
+      {"k1": 5, "n1": 56, "k2": 0, "n2": 29, "low": -0.0381, "high": 0.1926}
+    ]
+  },
+  "icc1": {
+    "source": "Shrout PE, Fleiss JL (1979) Intraclass correlations: uses in assessing rater reliability. Psychol Bull 86:420-428, doi:10.1037/0033-2909.86.2.420; six targets rated by four judges, ICC(1,1) = .17",
+    "decimals": 2,
+    "targets": [[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]],
+    "icc": 0.17
+  }
+}

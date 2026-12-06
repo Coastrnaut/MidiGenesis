@@ -1,0 +1,52 @@
+{
+  "schema": "midigenesis.r6.seam_contract_frozen.v1",
+  "feature": "MG-756",
+  "contract": "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md",
+  "sha256": "59752071b59c9e3506b074caa4eca0fd3d87565215b4899dfd2149a5cff90679",
+  "recorded_utc": "2026-12-06T04:36:17Z",
+  "engine_features": ["MG-760", "MG-766"],
+  "deviations": [
+    {
+      "date": "2026-12-06",
+      "recorded_utc": "2026-12-06T08:17:00Z",
+      "reason": "MG-756 blind red team (research out/mg756-redteam/findings.md), before any boundary-aware engine started: B3 the cadence counts only PAC, IAC and HC (PC, DC, none = 0; registry version 2); B4 the freeze covers the code of the measure (code map) and the hand-built fixture reports (fixture_reports_sha256); M1 wider held-out guard; M2 closing metrics by_construction for MG-760; M4 scored_notes hashes (E17 scores the unhumanised realisation); M7/M8 start-time and deviation-chain rules; m1 theory v1 stated; m2 cadence_checker_error; m3-m7 stated limits, no target band. Report schema mg.seam_report/2.",
+      "old": "59752071b59c9e3506b074caa4eca0fd3d87565215b4899dfd2149a5cff90679",
+      "new": "0b3d19f94d5ae22ffd071cd36e2c96ae62b0195c7c63bfce84fa225a02354441",
+      "e17_reference": "docs/lab/paper/v2/deviation-log.md (E17 pre-run notes of 2026-12-06 on MG-756 B1-B3, M2, M4, M6 and the E29 guard note on M3; research/paper commits 36c7e6b1 and abb8da63)",
+      "approved_by": "owner, 2026-12-06: approved both seam deviations (owner words in the PM session: 'approve both deviations'; confirmed directly by the owner in the engineering lead session); recorded at 2026-12-06T08:17:00Z, after MG-760 started (started_utc 2026-12-06T06:25:12Z, slot-4 commit fe8005cbc on feat/mg-739-760-diag-boundary); research C4: no deviation-1 change came from MG-760 output",
+      "code": {
+        "src/analysis/metric_seam.cpp": "ec3d6f1af7043fb5fa3b0352f2345bef086e08fed136506c3d7962a6f1df6043",
+        "include/midigenesis/analysis/seam_metrics.h": "0ebaa1a3f981a6d7225345a3688dae4eda82a2d188df56981e7dc5e562efb023",
+        "src/analysis/metric_families.h": "620fc74876dbac9cb7a7df7a78da9f9a710fda28fe55d4994144a6b42e458947",
+        "src/analysis/metric_interval.cpp": "d69dfa2e9fcee7e8a5b56dea7577656abd2cfa431eda77fa63587402c9d1b801",
+        "src/analysis/metric_pitch.cpp": "2e4d2b2392e767ed3b4a9144b76127d6c0cdc2be06e4ebe5846af897f814609a",
+        "src/theory/checkers_harmony.cpp": "513397743a4e6500df1079466bacf298155e2e85b82362c99b7909a09a8be029",
+        "include/midigenesis/theory/checkers_harmony.h": "baa514be3b4b508933ec16c3daaa79c9e73df7843a89734bb27dfc17019856e7",
+        "src/analysis/key_estimate.cpp": "ccb1f3cc55c14a30982b249257d8b9ef4723ad519818c4cd9d14406117ca78a1",
+        "include/midigenesis/analysis/key_estimate.h": "b433259779fbe1cf4d0ba1b893ce8e35d59c72c95d16d64441ef484998764365"
+      },
+      "fixture_reports_sha256": "6a6b54bec2aa371d0b132ddf1fb45f732415df8bcd274ca50767fc36e25244b4"
+    },
+    {
+      "date": "2026-12-06",
+      "recorded_utc": "2026-12-06T13:38:42Z",
+      "reason": "MG-885 (MG-756 red team B2): the MG-753 FR-023 quantisation guard counted a voice note as off-grid when its onset or its end was off the PPQ/4 and PPQ/6 grids, so articulated note lengths (for example 230 ticks at PPQ 480) put all 24 R6-004 songs in diagnostic_unquantised although every onset was on the grid. The checker gains a quantisation guard version 2 (onsets only, after the theory-definitions version 2 pre/1 onset snap: within PPQ/16 ticks, inclusive, of a PPQ/4 or PPQ/6 grid point; note ends never count); version 1 stays the default and byte-identical. The seam metrics select version 2 and record it as cadence_quantisation_guard (v2_onset_pre1); cadence rules stay theory v1. No other change to the measure.",
+      "old": "0b3d19f94d5ae22ffd071cd36e2c96ae62b0195c7c63bfce84fa225a02354441",
+      "new": "e4eceb151c429282057c0383a53d8635f60749a3a90ed7b81d7baa2f256e6333",
+      "e17_reference": "docs/lab/paper/v2/deviation-log.md (E17 primary row of 2026-12-06, item 6: onset-only scope with MG-874 v2 pre/1 snapping; row \"seam contract changed after the boundary-aware engine started\": deviation 2 = MG-885)",
+      "approved_by": "owner, 2026-12-06: approved both seam deviations (owner words in the PM session: 'approve both deviations'; confirmed directly by the owner in the engineering lead session); deviation 2 = MG-885 onset-only guard",
+      "code": {
+        "src/analysis/metric_seam.cpp": "8a8b867723b3c56a88890585e52645f33d88ab444210d574a0c9c1e78241406c",
+        "include/midigenesis/analysis/seam_metrics.h": "0ebaa1a3f981a6d7225345a3688dae4eda82a2d188df56981e7dc5e562efb023",
+        "src/analysis/metric_families.h": "620fc74876dbac9cb7a7df7a78da9f9a710fda28fe55d4994144a6b42e458947",
+        "src/analysis/metric_interval.cpp": "d69dfa2e9fcee7e8a5b56dea7577656abd2cfa431eda77fa63587402c9d1b801",
+        "src/analysis/metric_pitch.cpp": "2e4d2b2392e767ed3b4a9144b76127d6c0cdc2be06e4ebe5846af897f814609a",
+        "src/theory/checkers_harmony.cpp": "dbcb16b70df7f3f9215edc6524791cd907938968429a699a3af42e895d6b8c44",
+        "include/midigenesis/theory/checkers_harmony.h": "81b5ea8d7209e697b502cf5ca88cdf78baa06e146c4558f09f16a490268cb08b",
+        "src/analysis/key_estimate.cpp": "ccb1f3cc55c14a30982b249257d8b9ef4723ad519818c4cd9d14406117ca78a1",
+        "include/midigenesis/analysis/key_estimate.h": "b433259779fbe1cf4d0ba1b893ce8e35d59c72c95d16d64441ef484998764365"
+      },
+      "fixture_reports_sha256": "70699894226af1ae874c16cd6833cfae3abced85ef228c87ae0b3a5b84213a5d"
+    }
+  ]
+}

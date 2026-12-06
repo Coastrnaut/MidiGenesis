@@ -690,6 +690,29 @@ const std::vector<Decl>& AMENDMENTS() {
          "and MG-736 (MG-874..MG-876) and the MG-753 dependency of schedule rule 3; engineering-only, no research id",
          true, {}, "", "", {"MG-871", "MG-872", "MG-873", "MG-874", "MG-875", "MG-876"},
          {{"MG-753", {"MG-742"}, {"MG-725"}}}},
+        {"followups1206", "2026-12-06",
+         "lead amendment window 2026-12-06 (throughput rule 4): checker implementation of theory-definitions "
+         "version 2 V5-V8, V11 and V13 in the located checkers and the reference (MG-877), the open end-user "
+         "findings MG-835 reported (MG-878 CLI paths, MG-879 SMF plausibility warnings), the MGL product findings "
+         "of MG-734 and MG-735 (MG-880 formatter keyword themes, MG-881 diagnostic locators), the version 2 label "
+         "defects MG-875 found (MG-882), repeated pinned-seed studio runs (MG-883), the transposition findings "
+         "of MG-715 (MG-884), the MG-753 quantisation guard that MG-756 red team B2 found (MG-885) and the prose "
+         "tempo units MG-716 found (MG-886); engineering-only, no research id",
+         true, {}, "", "", {"MG-877", "MG-878", "MG-879", "MG-880", "MG-881", "MG-882", "MG-883", "MG-884",
+          "MG-885", "MG-886"}, {}},
+        {"followups1206b", "2026-12-06",
+         "lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two "
+         "version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a dirty tree (MG-888), the lab "
+         "arm declared-key check (MG-889), sep/1 voice separation in the realised-notes cadence checker (MG-890), "
+         "--engine-mode on studio analyze and snapshot with a seams block (MG-891), --clock for op plan and op run "
+         "(MG-892), the MG-732 parity follow-ups (MG-893), the MG-785 dependency on MG-890 and MG-891, and three "
+         "ids added in the same window (lead decision on a PM request): the section ENERGY velocity ramp of the "
+         "grammar (MG-894, MG-653 defect), the MG-086 composite in studio analyze so E59 has a primary (MG-895), "
+         "both before MG-769, and the one consent store split from MG-893 (MG-896, was MG-893b); "
+         "engineering-only, no research id",
+         true, {}, "", "", {"MG-887", "MG-888", "MG-889", "MG-890", "MG-891", "MG-892", "MG-893", "MG-894",
+          "MG-895", "MG-896"},
+         {}},
     };
     return a;
 }
@@ -878,7 +901,7 @@ std::string pendingHint(const Value& r6, const Value& prop, const std::set<std::
         for (const auto& [x, m] : a.map)
             if (pyEq(Value::str(x), r6))
                 return "; it belongs to amendment " + a.name + ", declared in round6_bootstrap.AMENDMENTS but not "
-                       "applied: run `python -I scripts/round6_bootstrap.py amend-apply --amendment " + a.name + "`";
+                       "applied: run `mg_ledger round amend apply --amendment " + a.name + "`";
     }
     return "";
 }

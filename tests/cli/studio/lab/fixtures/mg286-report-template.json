@@ -1,0 +1,4 @@
+{"schema":"midigenesis.comparative-benchmark","version":1,"note":"MG-720 report-shaped fixture: two A0 cells and one A1 cell. The test writes the A0 sha256 that `studio lab arm` realises for P001 seed 2026 in place of @A0_SHA@ (expected match); the P002 cell keeps an all-zero sha256 (expected drift); the A1 cell is ignored by the A0 replay.","cells":[
+{"arm":"A0","prompt":"P001","seed":2026,"status":"ok","midi_sha256":"@A0_SHA@"},
+{"arm":"A0","prompt":"P002","seed":2026,"status":"ok","midi_sha256":"0000000000000000000000000000000000000000000000000000000000000000"},
+{"arm":"A1","prompt":"P001","seed":2026,"status":"ok","midi_sha256":"1111111111111111111111111111111111111111111111111111111111111111"}]}

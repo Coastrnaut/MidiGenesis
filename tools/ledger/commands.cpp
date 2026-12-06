@@ -807,7 +807,10 @@ std::vector<std::string> proposalNotes(const Value& e) {
 // id_map_notes(cfg, ids)
 std::pair<std::map<std::string, std::vector<std::string>>, std::vector<std::string>>
 idMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths& P) {
-    fs::path p = pathFromUtf8(cfg.idMap);
+    // The Round 6 id map is the resolved one (MG_ID_MAP_PATH or the default), so a pinned case reads the proposal notes
+    // from the same id map as the plan entries (followups1206b: the working tree's MG-728 path edit leaked into the
+    // pinned extend cases 13 and 17).
+    fs::path p = cfg.idMap == "docs/lab/engineering/rounds/round6/id-map.json" ? P.idMap : pathFromUtf8(cfg.idMap);
     if (!p.is_absolute()) p = P.root / p;
     std::string err;
     auto m = readJson(p, pathToUtf8(p), err);

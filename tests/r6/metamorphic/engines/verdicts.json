@@ -1,0 +1,4762 @@
+{
+  "inputs": {
+    "engines": 292,
+    "fixture": "catalogFixtureInput, D minor i-VI-III-VII, 8 bars, seed 2026",
+    "transpositions": "+3, -5"
+  },
+  "schema": "midigenesis.r6.metamorphic_verdicts.v1",
+  "suite": "engines",
+  "verdicts": [
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "additive_meter_riff",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "additive_meter_riff",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "additive_process",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "additive_process",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_arch",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_arch",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_ground_bass",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_ground_bass",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_passacaglia",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_passacaglia",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_rondo",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_rondo",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_sonata",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_sonata",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_variation_set",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "af_variation_set",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ambient_texture",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ambient_texture",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "antecedent_consequent",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "antecedent_consequent",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_converge",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_converge",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_diverge",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_diverge",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_down",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_down",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_downup",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_downup",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_evolving",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_evolving",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_random",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_random",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_up",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_up",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_updown",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "arp_updown",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_broken_contrary",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_broken_contrary",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_ostinato_development",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_ostinato_development",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_ragtime_alternating",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_ragtime_alternating",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_sparse_comping_response",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_sparse_comping_response",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_stride",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_stride",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_waltz",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "at_waltz",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_alternating_inversion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_alternating_inversion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_interleaved_sets",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_interleaved_sets",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_pendulum_skip",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_pendulum_skip",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_phase_shift",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_phase_shift",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_register_exchange",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_register_exchange",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_rhythmic_mask",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ax_rhythmic_mask",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_arpeggiated",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_arpeggiated",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_octave",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_octave",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_pedal",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_pedal",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_root_fifth",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_root_fifth",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_syncopated",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_syncopated",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_walking",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bass_walking",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "beam_search_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "beam_search_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_call_response",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_call_response",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_chromatic_walk",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_chromatic_walk",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_contrary_to_lead",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_contrary_to_lead",
+      "counterexample": "k -5: note 23 expected {start 11040, dur 480, pitch 53, vel 84} got {start 11040, dur 480, pitch 41, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "contrary motion is taken against a hidden guide lead in the fixed register 67..84 (bass_interaction.cpp guideLead), so pitch choices depend on absolute register"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_delayed_root",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_delayed_root",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_pedal_to_walking",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_pedal_to_walking",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_syncopated_anticipation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "bi_syncopated_anticipation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "brownian_bridge_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "brownian_bridge_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule110_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule110_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule184_pulse",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule184_pulse",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule30_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule30_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule90_texture",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ca_rule90_texture",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "call_response",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "call_response",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "canon_at_octave",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "canon_at_octave",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cantor_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cantor_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "catalan_contour",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "catalan_contour",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "chord_tone_weighted",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "chord_tone_weighted",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "clave_son",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "clave_son",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_augmentation_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_augmentation_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_delayed_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_delayed_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_diminution_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_diminution_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_fugal_exposition",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_fugal_exposition",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_interval_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_interval_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_stretto",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cnf_stretto",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "collatz_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "collatz_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_alberti",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_alberti",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_block",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_block",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_broken",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_broken",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_comping",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_comping",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_ostinato",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "comp_ostinato",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_arch",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_arch",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_ascending",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_ascending",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_descending",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_descending",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_flat",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_flat",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_inverted_arch",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_inverted_arch",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_wave",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "contour_wave",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_contrary_motion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_contrary_motion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_florid",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_florid",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_fourth_species",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_fourth_species",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_invertible_octave",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_invertible_octave",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_rhythmic_imitation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_rhythmic_imitation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_second_species",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_second_species",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_third_species",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "cpx_third_species",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "crab_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "crab_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "drone_fifths",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "drone_fifths",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_ambient_pulse",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_ambient_pulse",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_breakbeat",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_breakbeat",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_broken_beat",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_broken_beat",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_four_on_floor",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_four_on_floor",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_half_time",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_half_time",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_rock",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "drums_rock",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_circle_map_lock",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_circle_map_lock",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_ikeda_dynamics",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_ikeda_dynamics",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_rossler_spikes",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_rossler_spikes",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_standard_map_two_voice",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_standard_map_two_voice",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_tent_rational_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_tent_rational_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_thomas_rotation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ds_thomas_rotation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "euclid_drum_layers",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "euclid_drum_layers",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "euclidean_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "euclidean_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_accent_shaping",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_accent_shaping",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_articulation_contrast",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_articulation_contrast",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_cadence_ritardando",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_cadence_ritardando",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_ensemble_timing",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_ensemble_timing",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_phrase_crescendo",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_phrase_crescendo",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_rubato_compensation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ex_rubato_compensation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_controlled_surprise",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_controlled_surprise",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_implication_realization",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_implication_realization",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_leap_compensation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_leap_compensation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_phrase_arch",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_phrase_arch",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_repetition_avoidance",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "expect_repetition_avoidance",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fibonacci_degrees",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fibonacci_degrees",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fibonacci_word_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fibonacci_word_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "first_species_counterpoint",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "first_species_counterpoint",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fourier_contour",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fourier_contour",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fractal_self_similar_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fractal_self_similar_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fractal_subdivision_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "fractal_subdivision_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gaussian_brownian_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gaussian_brownian_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_chord_graph",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_chord_graph",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_degree_walk",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_degree_walk",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_eulerian_phrase",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_eulerian_phrase",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_path_motif",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_path_motif",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_spanning_tree_form",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gc_spanning_tree_form",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "golomb_durations",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "golomb_durations",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "groove_swing_riff",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "groove_swing_riff",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_accent_redistribution",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_accent_redistribution",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_correlated_timing",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_correlated_timing",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_ghost_variation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_ghost_variation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_laid_back_bass",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_laid_back_bass",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_push_pull",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_push_pull",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_swing_curve",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "gv_swing_curve",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "harmonic_series_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "harmonic_series_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "henon_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "henon_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hocket",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hocket",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_ascending_fifths",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_ascending_fifths",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_chromatic_approach",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_chromatic_approach",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_circle_of_fifths",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_circle_of_fifths",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_deceptive_cadence",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_deceptive_cadence",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_descending_thirds",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_descending_thirds",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_modal_interchange",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_modal_interchange",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_pedal_point",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_pedal_point",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_secondary_dominant_chain",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "hp_secondary_dominant_chain",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_brass_call_response",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_brass_call_response",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_guitar_voicing",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_guitar_voicing",
+      "counterexample": "k 3: note 3 expected {start 0, dur 480, pitch 77, vel 80} got {start 480, dur 480, pitch 65, vel 80}",
+      "exemption": {
+        "bound": "voicing: same onsets; each note has a base duration and velocity of its onset; pitch a chord tone of the moved chord at its onset and in [40, 76]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "fingerable voicings on standard tuning inside the fixed guitar range [40, 76] (instrument_idioms.cpp instrumentRange, guitarVoicings); the chord shape and its note count change with the key"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_piano_hands",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_piano_hands",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_string_divisi",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_string_divisi",
+      "counterexample": "k 3: note 0 expected {start 0, dur 480, pitch 80, vel 84} got {start 0, dur 480, pitch 67, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in [55, 103]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "divisi lines stay in the fixed string range [55, 103] (instrument_idioms.cpp instrumentRange), not in the requested range"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_breath",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_breath",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_beatty_hocket",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_beatty_hocket",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_golomb_staircase",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_golomb_staircase",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_prime_gap_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_prime_gap_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_rudin_shapiro_walk",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_rudin_shapiro_walk",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_stern_brocot_polyrhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_stern_brocot_polyrhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_vdc_fill",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "is_vdc_fill",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "isorhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "isorhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "kolakoski_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "kolakoski_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "levy_flight_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "levy_flight_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "life_texture",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "life_texture",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lissajous_two_voice",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lissajous_two_voice",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "logistic_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "logistic_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "look_and_say_density",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "look_and_say_density",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lorenz_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lorenz_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lorenz_two_voice",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lorenz_two_voice",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_algae_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_algae_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_dragon_turns",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_dragon_turns",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_koch_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_koch_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_plant_branching",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_plant_branching",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_sierpinski_arrowhead",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lsys_sierpinski_arrowhead",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lucas_degrees",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "lucas_degrees",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mandelbrot_escape_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mandelbrot_escape_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "markov_order1",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "markov_order1",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "markov_order2",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "markov_order2",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mirror_canon",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mirror_canon",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_augmentation_cycle",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_augmentation_cycle",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_fragmentation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_fragmentation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interpolation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interpolation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interval_contraction",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interval_contraction",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interval_expansion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_interval_expansion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_inversion_answer",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_inversion_answer",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_metric_displacement",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_metric_displacement",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_metric_reinterpretation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_metric_reinterpretation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_pitch_rotation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_pitch_rotation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_progressive_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_progressive_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rational_augmentation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rational_augmentation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rational_diminution",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rational_diminution",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_recombination",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_recombination",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_repetition",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_repetition",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_retrograde_answer",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_retrograde_answer",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rhythm_rotation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_rhythm_rotation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_sequence_down",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_sequence_down",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_sequence_up",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "motif_sequence_up",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_additive_process",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_additive_process",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_phase_shift",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_phase_shift",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_register_accumulation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_register_accumulation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_rhythmic_permutation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_rhythmic_permutation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_subtractive_process",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "mp_subtractive_process",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_controlled_release",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_controlled_release",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_delayed_climax",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_delayed_climax",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_density_staging",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_density_staging",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_multiple_climaxes",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_multiple_climaxes",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_piecewise_target",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ne_piecewise_target",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "norgard_infinity_series",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "norgard_infinity_series",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ornamented_phrase",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ornamented_phrase",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_antiphonal",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_antiphonal",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_melody_foreground",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_melody_foreground",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_octave_doubling",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_octave_doubling",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_register_partition",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_register_partition",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_sparse_to_dense",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_sparse_to_dense",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_timbral_handoff",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ot_timbral_handoff",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pad_evolving_sparse",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pad_evolving_sparse",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pad_voice_led",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pad_voice_led",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "padovan_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "padovan_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_breakbeat_variation",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_breakbeat_variation",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_brush_accents",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_brush_accents",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_call_response",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_call_response",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_ostinato_development",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_ostinato_development",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_phrase_boundary_fills",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_phrase_boundary_fills",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_tom_fill",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "pc_tom_fill",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pell_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pell_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phasing_process",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phasing_process",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_antecedent_expansion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_antecedent_expansion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_compound_period",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_compound_period",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_contrasting_period",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_contrasting_period",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_elision",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_elision",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_rounded",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_rounded",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_sentence",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_sentence",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_sequence_to_cadence",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_sequence_to_cadence",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_truncation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "phrase_truncation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pink_noise_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "pink_noise_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "poisson_onsets",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "poisson_onsets",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "polyrhythm_layers",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "polyrhythm_layers",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "prime_degrees",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "prime_degrees",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "question_answer",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "question_answer",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_coupled_cells",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_coupled_cells",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_cyclic_waves",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_cyclic_waves",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_excitable_ring",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_excitable_ring",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_gray_scott_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_gray_scott_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_reversible_palindrome",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ra_reversible_palindrome",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "random_walk_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "random_walk_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "recaman_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "recaman_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_additive_grouping",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_additive_grouping",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_alternating_density",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_alternating_density",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_complementary",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_complementary",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_cross_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_cross_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_hemiola",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_hemiola",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_hocket",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_hocket",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_metric_displacement",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rg_metric_displacement",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "riser_build",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "riser_build",
+      "counterexample": "k -5: note 0 expected {start 5760, dur 240, pitch 57, vel 50} got {start 5760, dur 240, pitch 69, vel 50}",
+      "exemption": {
+        "bound": "pitch_class: onsets, durations, velocities and count exact; pitch = moved base pitch mod 12, within 1 octave(s)",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the riser transition uses its own fixed register and ignores the requested range (catalog.cpp generateTransition riser), so a shift can fold a note by an octave"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rossler_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rossler_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rudin_shapiro_accents",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "rudin_shapiro_accents",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_beat_accents",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_beat_accents",
+      "counterexample": "k 3: note 1 expected {start 240, dur 240, pitch 77, vel 68} got {start 240, dur 240, pitch 77, vel 95}",
+      "exemption": {
+        "bound": "velocity: onsets, durations, count and pitches exactly moved; velocity in [30, 120]",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "velocity is 30 + round(90 |cos(pi phi)|) with phi advanced by the beat frequency of absolute pitch frequencies (spectral_mappings.cpp), so velocities depend on absolute pitch"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_inharmonic_partials",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_inharmonic_partials",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_interference_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_interference_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_modal_contour",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_modal_contour",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_partial_ranking",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sa_partial_ranking",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_bidirectional_phrase",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_bidirectional_phrase",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_cadence_target",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_cadence_target",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_dp_smooth",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_dp_smooth",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_exact_endpoint",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_exact_endpoint",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_forward_check",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_forward_check",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_interval_budget",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_interval_budget",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_rhythm_conditioned",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "search_rhythm_conditioned",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "shepard_ascent",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "shepard_ascent",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_constrained_first_order",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_constrained_first_order",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_correlated_walk",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_correlated_walk",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_duration_conditioned",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_duration_conditioned",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_renewal_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_renewal_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_weighted_grammar",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "sp_weighted_grammar",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "stern_diatomic_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "stern_diatomic_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tent_map_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tent_map_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "thue_morse_rhythm",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "thue_morse_rhythm",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tintinnabuli",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tintinnabuli",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_common_tone_modulation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_common_tone_modulation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_direct_modulation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_direct_modulation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_pivot_modulation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_pivot_modulation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_return_to_tonic",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_return_to_tonic",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_sequential_modulation",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_sequential_modulation",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_tonicization",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tm_tonicization",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_dropout",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_dropout",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "tr_drum_fill",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "register_after_transpose",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 0,
+      "cases": 0,
+      "component": "tr_drum_fill",
+      "inapplicable": {},
+      "reason": "drum engine: fixed kit pitches, transposition not declared",
+      "relation": "transpose_equivariant",
+      "verdict": "not_declared"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_energy_ramp",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_energy_ramp",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_motif_pickup",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_motif_pickup",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_pivot_bridge",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_pivot_bridge",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_register_sweep",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_register_sweep",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_rhythmic_thinning",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tr_rhythmic_thinning",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tresillo_bass",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tresillo_bass",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tribonacci_degrees",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "tribonacci_degrees",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "twelve_tone_retrograde_inversion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "twelve_tone_retrograde_inversion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "twelve_tone_row",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "twelve_tone_row",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "van_der_corput_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "van_der_corput_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_assignment_motion",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_assignment_motion",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_common_tone",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_common_tone",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_contrary_outer",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_contrary_outer",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_register_aware",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_register_aware",
+      "counterexample": "k 3: note 0 expected {start 0, dur 1920, pitch 53, vel 84} got {start 0, dur 1920, pitch 56, vel 84}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the low-interval limit is the absolute MIDI pitch 52 (voice_leading.cpp kLowIntervalPitch), so voicing choices depend on absolute register"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_shortest_path",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_shortest_path",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_spacing_targets",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "vl_spacing_targets",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "xenakis_sieve",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "xenakis_sieve",
+      "counterexample": "k 3: note 0 expected {start 0, dur 240, pitch 81, vel 93} got {start 0, dur 240, pitch 80, vel 93}",
+      "exemption": {
+        "bound": "grid_range: onsets, durations, velocities and count exact; pitch in the moved requested range",
+        "bound_cases": 2,
+        "bound_verdict": "holds",
+        "reason": "the sieve keeps the absolute pitches p % 3 == 1 or p % 4 == 2 or p % 5 == 0 (catalog.cpp), which a transposition does not preserve"
+      },
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "zipf_melody",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "zipf_melody",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    }
+  ]
+}

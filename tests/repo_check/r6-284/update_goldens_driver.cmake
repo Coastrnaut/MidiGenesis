@@ -7,6 +7,7 @@
 #   4. with a reason -> exit 0 and the JSON diff report; a rerun reports 0 changed files; one added tool reports exactly
 #      one changed catalogue line.
 #   cmake -DSRC=<repo> -DREPO_CHECK=<mg_repo_check> -DWORK=<build dir> [-DLOG=<parity log>] -P update_goldens_driver.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/driver_common.cmake")
 set(NAME governance.r6_update_goldens_report)
 string(REPEAT "a" 63 MODEL_REF_A)

@@ -1,6 +1,7 @@
 # MG-295: builds the reference production MIDI export of a generated piece with the CLI only (core-only build), for
 # the independent SMF reader oracle. Also checks the deterministic re-export and the refusal of an existing folder.
 # cmake -DCLI=<midigenesis> -DWORK=<dir> -DLANES=<lanes.json> -DMAP=<artmap.json> -P midi_export_test.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 execute_process(COMMAND "${CLI}" generate --preset synthwave --seed 295 --form "intro:4,verse:8,chorus:8,outro:4"

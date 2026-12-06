@@ -48,6 +48,8 @@ void registerArrangementTools(ToolRegistry& r);
 // {aesthetic_judgement: false}: metric values are estimates of measurable properties, never quality judgements (MG-192).
 // Contract: specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md
 void registerEvaluationTools(ToolRegistry& r);
+// evaluate.critique_support (read only): critique statements checked against measured facts (MG-747).
+void registerCritiqueCheckTools(ToolRegistry& r);
 
 // evolve.operators (read only, catalog), evolve.rank|mutate|recombine|refine (read only; previews on copies) and evolve.search
 // (candidate write): a bounded, seeded search over region regenerations expressed as MGL transactions, with hard caps

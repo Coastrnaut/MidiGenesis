@@ -265,7 +265,36 @@ VoiceSet voicesFor(const Composition& c, const CadenceOptions& o) {
     return v;
 }
 
-void fillVoices(const Composition& c, const VoiceSet& v, CadenceModeReport& r) {
+std::optional<Tick> nearestOnGrid(Tick t, Tick step) {
+    if (step <= 0) return std::nullopt;
+    Tick lo = (t / step) * step;
+    if (lo > t) lo -= step;  // floor for negative ticks
+    const Tick hi = lo + step;
+    return (t - lo) <= (hi - t) ? lo : hi;
+}
+
+}  // namespace
+
+std::optional<Tick> snapOnsetPre1(Tick t, int ppq) {
+    const Tick q4 = ppq / 4, q6 = ppq / 6, window = ppq / 16;
+    const auto a = nearestOnGrid(t, q4), b = nearestOnGrid(t, q6);
+    std::optional<Tick> best;
+    Tick bestDist = 0;
+    for (const auto& g : {a, b}) {  // PPQ/4 first: a later candidate wins only when strictly nearer
+        if (!g) continue;
+        const Tick d = *g > t ? *g - t : t - *g;
+        if (!best || d < bestDist) {
+            best = g;
+            bestDist = d;
+        }
+    }
+    if (!best || bestDist > window) return std::nullopt;
+    return best;
+}
+
+namespace {
+
+void fillVoices(const Composition& c, const VoiceSet& v, CadenceModeReport& r, QuantisationGuard guard) {
     r.voiceOrderSource = v.declared ? "declared" : "mean_pitch";
     for (auto i : v.order) r.voices.push_back(c.tracks[i].name);
     // Scope (FR-018, red-team M6).
@@ -288,11 +317,18 @@ void fillVoices(const Composition& c, const VoiceSet& v, CadenceModeReport& r) {
     const Tick q4 = c.timeMap.ppq() / 4, q6 = c.timeMap.ppq() / 6;
     auto onGrid = [&](Tick t) { return (q4 > 0 && t % q4 == 0) || (q6 > 0 && t % q6 == 0); };
     std::size_t off = 0;
+    const int ppq = c.timeMap.ppq();
     for (const auto& t : c.tracks) {
         if (!isVoiceTrack(t)) continue;
-        for (const auto& n : t.notes)
-            if (!onGrid(n.start) || !onGrid(n.end())) ++off;
+        for (const auto& n : t.notes) {
+            if (guard == QuantisationGuard::V2) {
+                if (!snapOnsetPre1(n.start, ppq)) ++off;  // MG-885: onsets only, after the pre/1 snap
+            } else if (!onGrid(n.start) || !onGrid(n.end())) {
+                ++off;
+            }
+        }
     }
+    r.quantisationGuard = guard;
     r.polyphonicTracks = poly;
     r.offGridNotes = off;
     const std::string base = v.declared ? "declared_voices" : "monophonic_tracks";
@@ -634,7 +670,7 @@ CadenceModeReport checkCadencesChordMap(const Composition& c, const CadenceOptio
     r.keySource = "declared";
     r.keyScope = "phrase_end";
     const VoiceSet v = voicesFor(c, o);
-    fillVoices(c, v, r);
+    fillVoices(c, v, r, o.quantisationGuard);
     if (c.keyDeclared) r.key = c.key;
     if (c.chords.empty()) {
         addNa(r, std::nullopt, "no_chord_map");
@@ -782,7 +818,7 @@ CadenceModeReport realisedWith(const Composition& c, const KeySignature* key, co
     r.coverageFloor = o.label.coverageFloor;
     r.limitations = {"appoggiatura_at_tc"};
     const VoiceSet v = voicesFor(c, o);
-    fillVoices(c, v, r);
+    fillVoices(c, v, r, o.quantisationGuard);
     if (key) r.key = *key;
     const auto mk = key ? modeKeyOf(*key) : std::nullopt;
     if (!mk) {
@@ -945,6 +981,7 @@ Json toJson(const CadenceModeReport& r) {
     o["scope_flags"] = stringArray(r.scopeFlags);
     o["polyphonic_tracks"] = intArray(r.polyphonicTracks);
     o["off_grid_notes"] = Json(static_cast<std::int64_t>(r.offGridNotes));
+    if (r.quantisationGuard == QuantisationGuard::V2) o["quantisation_guard"] = Json(kQuantisationGuardV2);
     if (r.mode == "realised_notes") {
         o["coverage_floor"] = Json(r.coverageFloor);
         o["limitations"] = stringArray(r.limitations);

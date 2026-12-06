@@ -1,11 +1,14 @@
-"""Reference theory checkers (MG-728, R6-178), frozen when MG-728 closed.
+"""Reference theory checkers (MG-728, R6-178); reference version 2 (MG-875) adds definitions version 2; reference
+version 3 (MG-887) applies amendment A2 of the version 2 definitions (TD 9 step 4 with the step-3 r).
 
 A clean-room implementation of the nine rules and the key procedure of the frozen definitions
 docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (sections 2-15). It was written only from that
 document and the fixture contract; the protocol (contracts/theory-reference-protocol.md) lists what was read and what
 was not. Section numbers in the comments point into the definitions. Standard library only; run with `python -I`.
+Version 2 (theory-definitions-v2.md, a delta on version 1) was added by MG-875 from that file alone; "V5" etc. in the
+comments point into it. Version 1 stays the default and its output is unchanged byte for byte.
 
-    python -I theory_reference.py check NOTES.json [--profile kk|temperley|as]
+    python -I theory_reference.py check NOTES.json [--profile kk|temperley|as] [--definitions 1|2] [--performed]
 
 prints one mg.theory.reference_result/1 object. Exit codes (R6-061 table): 0 ok, 1 internal error, 2 usage, 3 io,
 5 validation (the field is named on stderr).
@@ -16,6 +19,7 @@ import math
 import sys
 
 DEFINITIONS_SHA256 = "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8"
+DEFINITIONS_V2_SHA256 = "202eeebd3eed9754cdf9ac4f4ea516669e3fd41d6cd655d8864bad4d50ab4760"
 BAR, BEAT = 1920, 480
 TIE_TOLERANCE = 1e-9
 
@@ -48,9 +52,11 @@ class InputError(Exception):
 # Passage model
 
 class Voice:
-    def __init__(self, index, name, low, high, notes):
+    def __init__(self, index, name, low, high, notes, base=None):
         self.index, self.name, self.low, self.high = index, name, low, high
         self.notes = notes  # sorted list of (onset, duration, pitch)
+        self.pos = index  # place in role order (differs from index only after sep/1)
+        self.base = base  # the source track's name when this is a sep/1 line (V7), else None
 
     def note_at(self, t):
         """The note sounding at t, or None when the voice rests (section 2, Notes)."""
@@ -109,8 +115,9 @@ def refuse(condition, message):
         raise InputError(message)
 
 
-def load_passage(data):
-    """Validate an mg.theory.notes/1 object (scope of definitions section 2) and build voices, chords and key."""
+def load_passage(data, version=1, performed=False):
+    """Validate an mg.theory.notes/1 object (scope of definitions section 2) and build voices, chords and key.
+    Version 2 accepts overlapping notes in one voice and separates them (sep/1, V7); `performed` applies pre/1 (V13)."""
     refuse(not isinstance(data, dict), "notes: not an object")
     refuse(need(data, "schema", str, "notes") != "mg.theory.notes/1", "notes.schema: not mg.theory.notes/1")
     refuse(need(data, "ppq", int, "notes") != 480, "notes.ppq: must be 480")
@@ -133,10 +140,22 @@ def load_passage(data):
             refuse(tick < 0, f"{nwhere}.tick: negative")
             refuse(dur <= 0, f"{nwhere}.dur: must be positive")
             refuse(not 0 <= pitch <= 127, f"{nwhere}.pitch: outside 0..127")
-            refuse(last_end is not None and tick < last_end, f"{nwhere}.tick: notes unsorted or overlapping")
+            if version == 1:
+                refuse(last_end is not None and tick < last_end, f"{nwhere}.tick: notes unsorted or overlapping")
+            else:
+                refuse(notes and tick < notes[-1][0], f"{nwhere}.tick: notes unsorted")
             last_end = tick + dur
             notes.append((tick, dur, pitch))
         voices.append(Voice(i, name, bounds[0], bounds[1], notes))
+    off_grid = []
+    if performed:
+        for v in voices:
+            v.notes, bad = pre1(v.notes)
+            off_grid += [{"tick": t, "voices": [v.name], "reason": "off_grid"} for t in bad]
+    if version == 2:
+        voices = [line for v in voices for line in separate(v)]
+        for pos, v in enumerate(voices):
+            v.pos = pos
     refuse("key" not in data, "notes.key: missing")
     key = data["key"]
     if key is not None:
@@ -159,7 +178,54 @@ def load_passage(data):
     for k, t in enumerate(phrase_ends):
         refuse(not isinstance(t, int) or isinstance(t, bool), f"notes.phrase_ends[{k}]: not an integer tick")
         refuse(chords and t not in onsets, f"notes.phrase_ends[{k}]: not the onset of a chord span")
-    return {"id": data.get("passage_id"), "voices": voices, "chords": chords, "phrase_ends": phrase_ends, "key": key}
+    return {"id": data.get("passage_id"), "voices": voices, "chords": chords, "phrase_ends": phrase_ends, "key": key,
+            "off_grid": off_grid}
+
+
+def snap(t):
+    """pre/1 (V13): move t to the nearest PPQ/4 (120) or PPQ/6 (80) grid point within PPQ/16 (30); 120 wins a tie."""
+    best = None
+    for step in (120, 80):
+        point = round(t / step) * step
+        if abs(point - t) <= 30 and (best is None or abs(point - t) < abs(best - t)):
+            best = point
+    return t if best is None else best
+
+
+def on_grid(t):
+    return t % 120 == 0 or t % 80 == 0
+
+
+def pre1(notes):
+    """pre/1 (V13): snap onsets and ends, then bridge a rest shorter than PPQ/4 inside the line by extending the
+    earlier note (RD-V2-7). Returns (notes, onsets still off the grid)."""
+    out = []
+    for onset, dur, pitch in notes:
+        start, end = snap(onset), snap(onset + dur)
+        out.append([start, max(end, start + (120 if start % 120 == 0 else 80)), pitch])
+    for a, b in zip(out, out[1:]):
+        if (a[1] < b[0] and b[0] - a[1] < 120) or 0 < a[1] - b[0] <= 30:  # short rest, or an overlap made by snapping
+            a[1] = b[0]
+    bad = sorted({s for s, e, _ in out if not on_grid(s) or not on_grid(e)})
+    return [(s, e - s, p) for s, e, p in out], bad
+
+
+def separate(voice):
+    """sep/1 (V7, RD-V2-6): a track with overlapping notes becomes lines; a note's line is its pitch rank (highest
+    first) among the track's notes sounding at its onset; within a line a note ends where the next one begins."""
+    notes = voice.notes
+    if all(a[0] + a[1] <= b[0] for a, b in zip(notes, notes[1:])):
+        return [voice]
+    lines = {}
+    for n in notes:
+        sounding = sorted((m for m in notes if m[0] <= n[0] < m[0] + m[1]), key=lambda m: -m[2])
+        lines.setdefault(sounding.index(n) + 1, []).append(n)
+    out = []
+    for k in sorted(lines):
+        line = sorted(lines[k])
+        line = [(a[0], min(a[1], b[0] - a[0]), a[2]) for a, b in zip(line, line[1:])] + line[-1:]
+        out.append(Voice(voice.index, f"{voice.name}.{k}", voice.low, voice.high, line, base=voice.name))
+    return out
 
 
 def chord_spans(chords, mode):
@@ -274,14 +340,43 @@ def run_evidence(upper, lower, run):
             "pitches_last": [upper.pitch_at(run[-1]), lower.pitch_at(run[-1])]}
 
 
-def check_crossing(voices):
-    """Section 6: adjacent pairs inverted (h < 0) for at least 2 consecutive pair onsets (D1)."""
+def persistence(upper, lower, start):
+    """V6 (RD-V2-5): ticks from start to the first later onset or note end at which the pair is not inverted or
+    either voice is silent."""
+    times = sorted({x for v in (upper, lower) for on, dur, _ in v.notes for x in (on, on + dur) if x > start})
+    for x in times:
+        pu, pl = upper.pitch_at(x), lower.pitch_at(x)
+        if pu is None or pl is None or pu >= pl:
+            return x - start
+    return 0
+
+
+def check_crossing(voices, version=1):
+    """Section 6: adjacent pairs inverted (h < 0) for at least 2 consecutive pair onsets (D1); version 2 (V6) also
+    when the inversion lasts at least one beat."""
     out = []
     for upper, lower in zip(voices, voices[1:]):
         for run in runs(upper, lower, lambda h: h < 0):
-            if len(run) >= 2:
-                out.append(finding("vl.voice_crossing", None, [upper, lower], run[0], "warning",
-                                   run_evidence(upper, lower, run)))
+            lasting = persistence(upper, lower, run[0]) if version == 2 else 0
+            if len(run) >= 2 or lasting >= BEAT:
+                evidence = run_evidence(upper, lower, run)
+                if version == 2:
+                    evidence["persistence_ticks"] = lasting
+                out.append(finding("vl.voice_crossing", None, [upper, lower], run[0], "warning", evidence))
+    return out
+
+
+def check_dim_to_perfect_fifth(voices):
+    """V11: every pair, a transition in similar motion from interval class 6 to class 7; location t2."""
+    out = []
+    for i, upper in enumerate(voices):
+        for lower in voices[i + 1:]:
+            for t1, t2 in transitions(upper, lower):
+                p1, p2, h1, h2, du, dl, kind = transition_facts(upper, lower, t1, t2)
+                if kind == "similar" and h1 % 12 == 6 and h2 % 12 == 7:
+                    out.append(finding("vl.dim_to_perfect_fifth", None, [upper, lower], t2, "warning", {
+                        "from": {"tick": t1, "pitches": list(p1)}, "to": {"tick": t2, "pitches": list(p2)},
+                        "intervals_semitones": [h1, h2], "motion": "similar"}))
     return out
 
 
@@ -324,6 +419,85 @@ def resolution(voice, note, tc):
 
 def boundaries(spans):
     return zip(spans, spans[1:])
+
+
+def tendency_note(voice, ending, tc, pc):
+    """V5 and V8 item 2 (RD-V2-1, RD-V2-3): the note sounding at tc - 1 when it has the tendency pitch class, else the
+    voice's last note of that class with onset in [ta, tc) (another note follows it before tc); none when the voice
+    rests at tc - 1."""
+    held = voice.note_at(tc - 1)
+    if held is None or held[2] % 12 == pc:
+        return held
+    left = [n for n in voice.notes if ending.tick <= n[0] < tc and n[2] % 12 == pc]
+    return left[-1] if left else None
+
+
+def resolution_v2(voice, n, tc, targets, spans):
+    """V8 item 1 (RD-V2-2): (resolved, resolution pitch or None). Resolved when the line ends (TD 9 step 2) or the
+    voice reaches a target pitch by an onset in [tc, tc + 480] through at most one note, a non-chord tone."""
+    ended, r = resolution(voice, n, tc)
+    if ended:
+        return True, None
+    between = []
+    for m in voice.notes:
+        if m[0] <= n[0] or m[2] == n[2]:
+            continue
+        if m[0] > tc + BEAT or len(between) > 1:
+            break
+        if m[0] >= tc and m[2] in targets:
+            return all(not chord_tone(spans, x) for x in between) and len(between) <= 1, m[2]
+        between.append(m)
+    return False, r[2] if r else None
+
+
+def chord_tone(spans, note):
+    """RD-V2-4: a note is a chord tone when its pitch class is in the span sounding at its onset."""
+    return any(s.tick <= note[0] < s.end and note[2] % 12 in s.pcs for s in spans)
+
+
+def check_tendency_tones_v2(passage, spans):
+    """Sections 9 and 10 with V5 (the note sounding at tc - 1) and V8 (ornamented resolutions)."""
+    voices, (tonic, mode) = passage["voices"], passage["key"]
+    lt_pc = (tonic - 1) % 12
+    third = (tonic + (4 if mode == "major" else 3)) % 12
+    out, not_applicable = [], []
+    for ending, starting in boundaries(spans):
+        tc = starting.tick
+        if not ending.known or not starting.known:
+            for rule in ("vl.unresolved_leading_tone", "vl.unresolved_seventh"):
+                not_applicable.append({"rule_id": rule, "tick": tc, "reason": "unknown_chord"})
+            continue
+        chords, key = [ending.roman, starting.roman], {"tonic_pc": tonic, "mode": mode}
+        s = ending.seventh
+        checks = []
+        if ending.roman in DOMINANT and starting.roman not in DOMINANT:
+            checks.append(("vl.unresolved_leading_tone", lt_pc))
+        if s is not None and s not in starting.pcs:
+            checks.append(("vl.unresolved_seventh", s))
+        for v in voices:
+            for rule, pc in checks:
+                n = tendency_note(v, ending, tc, pc)
+                if n is None:
+                    continue
+                if rule == "vl.unresolved_leading_tone":
+                    targets = {n[2] + 1}
+                    if 0 < v.pos < len(voices) - 1 and starting.roman in TONIC:
+                        # Amendment A2 (MG-887): V8 item 3 keeps TD 9 step 4, which tests r of TD 9 step 3 (the first
+                        # onset in [tc, tc + 480] with another pitch than n), so degree 5 struck there is no finding.
+                        _, r3 = resolution(v, n, tc)
+                        if r3 is not None and r3[2] == n[2] - 4:
+                            continue
+                        targets.add(n[2] - 4)
+                else:
+                    targets = {n[2] - 1, n[2] - 2}
+                    if (ending.roman == "V7" and bass_pc(voices, ending) == (tonic + 2) % 12 and
+                            starting.roman in TONIC and bass_pc(voices, starting) == third):
+                        targets |= {p for p in (n[2] + 1, n[2] + 2) if p % 12 == (tonic + 7) % 12}
+                ok, r = resolution_v2(v, n, tc, targets, spans)
+                if not ok:
+                    out.append(finding(rule, None, [v], n[0], "warning",
+                                       {"key": key, "pitch": n[2], "resolution": r, "chords": chords}))
+    return out, not_applicable
 
 
 def check_tendency_tones(passage, spans):
@@ -503,12 +677,15 @@ def estimate_key(voices, profile="kk"):
 # ---------------------------------------------------------------------------------------------------------------------
 # Whole passage
 
-def check(data, profile="kk"):
-    """Every rule and the key estimate on one note list; returns the mg.theory.reference_result/1 object."""
-    passage = load_passage(data)
+def check(data, profile="kk", version=1, performed=False):
+    """Every rule and the key estimate on one note list; returns the mg.theory.reference_result/1 object.
+    version 1: theory-definitions.md (reference version 1, unchanged); version 2: theory-definitions-v2.md."""
+    passage = load_passage(data, version, performed)
     voices = passage["voices"]
-    findings = (check_parallels(voices) + check_hidden_outer(voices) + check_crossing(voices) +
+    findings = (check_parallels(voices) + check_hidden_outer(voices) + check_crossing(voices, version) +
                 check_spacing(voices) + check_range(voices))
+    if version == 2:
+        findings += check_dim_to_perfect_fifth(voices)
     not_applicable = []
     if len(voices) < 3:  # section 7 checks no pair in a two-voice passage (reason name of the fixture contract)
         not_applicable.append({"rule_id": "vl.spacing_upper", "tick": None, "reason": "no_upper_pair"})
@@ -518,7 +695,7 @@ def check(data, profile="kk"):
         not_applicable += [{"rule_id": r, "tick": None, "reason": reason} for r in tonal_rules]
     else:
         spans = chord_spans(passage["chords"], passage["key"][1])
-        more, na = check_tendency_tones(passage, spans)
+        more, na = (check_tendency_tones_v2 if version == 2 else check_tendency_tones)(passage, spans)
         findings += more
         not_applicable += na
         if not passage["phrase_ends"]:
@@ -531,9 +708,37 @@ def check(data, profile="kk"):
     findings.append(key)
     findings.sort(key=lambda f: (f["tick"], f["rule_id"], f["tracks"], f["subtype"] or ""))
     not_applicable.sort(key=lambda n: (n["rule_id"], -1 if n["tick"] is None else n["tick"]))
-    return {"schema": "mg.theory.reference_result/1", "passage_id": passage["id"],
-            "definitions_sha256": DEFINITIONS_SHA256, "profile": profile, "findings": findings,
-            "not_applicable": not_applicable}
+    result = {"schema": "mg.theory.reference_result/1", "passage_id": passage["id"],
+              "definitions_sha256": DEFINITIONS_SHA256, "profile": profile, "findings": findings,
+              "not_applicable": not_applicable}
+    return result if version == 1 else version_2_result(result, data, voices, passage["off_grid"], performed)
+
+
+def version_2_result(result, data, voices, off_grid, performed):
+    """Version 2 bookkeeping: sha256, sep/1 marks and pop severities (V7, RD-V2-6), pre/1 record and diagnostics
+    (V13, RD-V2-7)."""
+    lines = {v.name: v for v in voices}
+    pop = data["voices"][0]["name"] == "M"
+    findings, diagnostics = [], list(off_grid)
+    bad = {(d["tick"], d["voices"][0]) for d in off_grid}
+    for f in result["findings"]:
+        f["definitions_sha256"] = DEFINITIONS_V2_SHA256
+        base = [lines[name].base or name for name in f["voices"]]
+        if f["rule_id"] != "key.estimate" and any(lines[name].base for name in f["voices"]):
+            f["evidence"]["separation"] = "sep/1"
+        if pop and ((f["rule_id"] in ("vl.spacing_upper", "vl.voice_crossing") and base == ["M", "C1"]) or
+                    (f["rule_id"] == "vl.unresolved_leading_tone" and base == ["M"])):
+            f["severity"] = "info"
+        if f["rule_id"] != "key.estimate" and any((f["tick"], b) in bad for b in base):
+            diagnostics.append(f)
+        else:
+            findings.append(f)
+    result.update({"definitions_sha256": DEFINITIONS_V2_SHA256, "definitions_version": 2, "findings": findings})
+    if performed:
+        result["preprocessing"] = "pre/1"
+    if diagnostics:
+        result["diagnostics"] = diagnostics
+    return result
 
 
 def dumps(obj):
@@ -546,10 +751,15 @@ def main(argv):
     run = sub.add_parser("check", help="check one mg.theory.notes/1 file")
     run.add_argument("notes")
     run.add_argument("--profile", choices=sorted(PROFILES), default="kk")
+    run.add_argument("--definitions", type=int, choices=[1, 2], default=1)
+    run.add_argument("--performed", action="store_true", help="apply pre/1 first (version 2 only)")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
         return 0 if exc.code == 0 else 2
+    if args.performed and args.definitions == 1:
+        print("usage error: --performed needs --definitions 2", file=sys.stderr)
+        return 2
     try:
         with open(args.notes, encoding="utf-8") as f:
             data = json.load(f)
@@ -560,7 +770,7 @@ def main(argv):
         print(f"validation error: notes: not JSON ({exc})", file=sys.stderr)
         return 5
     try:
-        result = check(data, args.profile)
+        result = check(data, args.profile, args.definitions, args.performed)
     except InputError as exc:
         print(f"validation error: {exc}", file=sys.stderr)
         return 5

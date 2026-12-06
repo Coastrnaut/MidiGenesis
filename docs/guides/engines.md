@@ -113,7 +113,7 @@ tracks are refused. More detail: [generator pipelines](../lab/reference/guides/g
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony, voice
 leading, tension, rhythm, groove, texture, form, development, expression, originality and prompt adherence. They are
-not judgements of taste or quality. The registry holds <!--count:metrics-->118 metrics. `midigenesis analyze FILE`
+not judgements of taste or quality. The registry holds <!--count:metrics-->124 metrics. `midigenesis analyze FILE`
 reports the baseline metrics with an explanation each, a composite score against a genre weight profile and a
 structural validity check; `--all` reports every metric. Unknown metrics are left out of the composite, never counted
 as zero. In the studio, the Evaluation view shows self-similarity, tension and energy curves. More detail:

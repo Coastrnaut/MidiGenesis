@@ -67,6 +67,22 @@ Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `da
 drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). Articulation maps
 and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
+Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
+for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
+### Implausible MIDI values
+
+Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws import`, studio commands with a MIDI
+`--input`) keeps the song as it is read and names every implausible value in one warning line,
+`<code> at track <N> tick <T>: value <V>; <what was done>` (`at end tick <T>` for the song length) (MG-879):
+
+| Code | Plausible range |
+|---|---|
+| `import.tempo_out_of_range` | 10 to 1000 BPM (6,000,000 to 60,000 microseconds per quarter); the tempo is kept |
+| `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
+| `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
+| `import.too_long` | at most 1024 bars (the MGL section limit) |
+
 ## Adherence
 
 ```text
@@ -119,6 +135,13 @@ midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 
 - Reading never takes the project lock: `info`, `history`, `validate`, `export` and read requests open the database
   read-only, so they work while the studio has the song open.
+- Write commands never start a workspace: run `create` (or `import`) first. `compose`, `album set` and the other write
+  commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
+  exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
+  and `workspace.sqlite` behind, and a following `create` then failed).
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 10;
+  nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
+  that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder and write nothing. Close the song there and run again.
 - Requests act as you whatever fields they contain. A request prepared against an older version is refused as stale;
@@ -138,6 +161,37 @@ midigenesis_ws studio <command> (--project DIR | --input FILE) [options]
 midigenesis_studio_core studio <command> --input FILE [options]
 ```
 
+### Start here
+
+This section is the guide for people and agents (for example a Claude Code session) who run the studio from a command
+line. Every recipe in the [experiment cookbook](../lab/reference/cli/cookbook-experiments.md) uses only what is
+described here and in the [command catalog](../lab/reference/cli/command-catalog.md).
+
+- **One call, one song.** Each call opens one song: `--project DIR` (a song workspace folder; writes are saved) or
+  `--input FILE` (a song file held in memory; nothing is saved). Commands marked "persistent project only" need
+  `--project`. Make a song folder from a file with `midigenesis_ws import FILE --into DIR`.
+- **One answer.** With `--json` the call prints exactly one JSON envelope on standard output. Read `ok`, then `result`
+  or `error.code`. Messages for people go to standard error.
+- **Exit codes.** 0 means the command ran. A check that ran gives 0 and puts its verdict in `result.outcome`, so read
+  that field. Other codes are in the [exit-code table](#exit-codes) and the [error-code table](#error-codes).
+- **Repeatable runs.** `--seed N` fixes every random choice and every new id; `--clock 2026-01-01T00:00:00Z` fixes
+  every time stamp. Two runs with the same song, seed and clock print the same bytes.
+- **Look before you write.** `--dry-run` runs on a copy and saves nothing. A command that writes needs
+  `--base-revision ID`, the head you read (from `studio snapshot`); a stale id is refused with exit 7 and nothing is
+  written. Locks are kept unless you add `--allow-lock-override`.
+- **Providers.** Offline is the default. Nothing is contacted unless a command names `--provider`. On the command line
+  only the in-process mock (`--provider mock:FILE`, labelled mock, 0 USD) and replay (`replay:FILE`) run; a local or
+  cloud provider is refused (`studio.provider.unavailable_in_cli`, 7). Consent (8) and budget (9) are checked before any
+  send. A failed provider call exits 10; nothing switches to another provider and nothing is resent by itself.
+- **Scripts.** `studio run --script FILE.jsonl --transcript OUT.jsonl` runs many requests in one call; a line takes a
+  value from an earlier line with `{"$ref": "N.revision"}`, which is how a step uses a revision id that is not known
+  in advance. `--atomic` saves one version only when every line passed. `studio replay --transcript OUT.jsonl` with the
+  same `--seed` and `--clock` checks that a run repeats (`result.outcome` identical).
+- **Same code as the window.** The [parity report](../lab/reference/cli/parity-report.md) lists which commands reach
+  the same service code as the studio window and which differ.
+
+### Details
+
 `midigenesis_studio_core` reads an input file only (`.mgl`, `.json`, `.mid`, `.midi` or `.mgproj`) and holds the song
 in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<id>"}`; with `--json` the response is
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
@@ -145,7 +199,7 @@ exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `re
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,
-`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce` and
+`plan show|lint|diff|apply`, `edit apply`, `lock add|remove|list`, `reproduce`, `run`, `replay`, `song create|status` and
 `bench run` (headless timings of engines, analysis, exports and the song pipeline; report format in
 [docs/lab/engineering/rounds/round6/bench/schema.md](../lab/engineering/rounds/round6/bench/schema.md)), plus `export`
 (the studio's export of one revision with a manifest), `analyze [--all]` and `metrics` (every registered metric,
@@ -172,6 +226,45 @@ options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` 
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
 
+Repeated pinned runs on a project (MG-883, change note 2026-12-06): with both `--seed` and `--clock` on `--project
+DIR`, the minted workspace identifiers (events, revisions, branches and the rest) also depend on how many of the
+project's stored events were created at that clock. A first pinned run at a clock mints exactly what it minted before;
+a later pinned run at the same clock (the same command again, or `song create --resume`) mints new identifiers instead
+of failing with `ws.store.constraint` (exit 3), and its content hashes are unchanged. Two byte-identical projects given
+the same pinned command print byte-identical output, identifiers included.
+
+`run --script FILE.jsonl --transcript OUT.jsonl [--atomic] [--continue-on-error]` runs one studio request per line in
+order (at most 10000 lines and 4 MiB). A parameter value `{"$ref": "N.path"}` takes a value from the result of an
+earlier, successful line (for example `{"$ref": "2.revision"}`). With `--atomic` every line runs on a draft branch
+`script-<sha12>` and the target branch gets exactly one version (a restore of the draft head) only when every line
+passed; a failing line leaves the target unchanged and keeps the draft. The transcript records the header (build,
+script hash, start revision and content hash, seed, clock), one record per line (request and result sha256, exit,
+error code, revision, content hash) and a summary
+([studio-script.schema.json](schema/studio-script.schema.json)). `replay --transcript FILE` re-runs a transcript with the
+same `--seed` and `--clock` from the same start (on a project only with `--dry-run`) and reports `result.outcome`
+identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider.
+
+`song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
+[--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl]` runs the
+studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
+`midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
+metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
+approve. Every write goes to the draft branch `song-<brief sha12>`; main never changes (promote the draft with
+`branch promote`). Step 5 needs the person's `--approve`; without it the outcome is `awaiting_approval`. Offline is
+the default (the built-in planner, `fallback.used` false, no provider call). With `--provider` the plan request goes
+through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
+A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
+built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
+needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
+refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
+`result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+When the brief has no structured tempo the plan reads one from the prose: `N bpm` (also `NBPM`, `N-bpm`, `bpm N`,
+`BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
+tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
+20..300 BPM); the plan uses 120 BPM` (MG-886 change: before it, `beats per minute` and `tempo N` were not read and
+the plan used its default without a word).
+`song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
+
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
 group. The full generated list is the [command catalog](../lab/reference/cli/command-catalog.md).
 
@@ -179,6 +272,109 @@ group. The full generated list is the [command catalog](../lab/reference/cli/com
 midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
+
+### Command index
+
+One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
+
+| Command | What it does | Contract |
+|---|---|---|
+| `studio info` | workspace identity, branches and the head of the addressed branch | [catalog](../lab/reference/cli/command-catalog.md#studio-info) |
+| `studio snapshot` | head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file | [catalog](../lab/reference/cli/command-catalog.md#studio-snapshot) |
+| `studio do` | run one mg.workspace.command/1 command as the person (--params: its params) | [catalog](../lab/reference/cli/command-catalog.md#studio-do) |
+| `studio analyze seeds` | seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N) | [catalog](../lab/reference/cli/command-catalog.md#studio-analyze-seeds) |
+| `studio audit export` | the session audit as content-free JSON lines with a per-configuration summary (--out FILE; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-audit-export) |
+| `studio provider list` | provider classes: offline (default), mock and replay (in-process); local and cloud are not available in the CLI | [catalog](../lab/reference/cli/command-catalog.md#studio-provider-list) |
+| `studio provider show` | one provider class with its labels, consent scope and rules (studio provider show <class>) | [catalog](../lab/reference/cli/command-catalog.md#studio-provider-show) |
+| `studio provider select` | check and describe a --provider selection (offline, mock:<script>, replay:<audit>); never stored | [catalog](../lab/reference/cli/command-catalog.md#studio-provider-select) |
+| `studio provider send` | send one request through the consent gate and a budget reservation to the selected provider (at most one call; --out FILE writes the run manifest) | [catalog](../lab/reference/cli/command-catalog.md#studio-provider-send) |
+| `studio consent show` | the consent records of the song for the provider scopes mock and replay | [catalog](../lab/reference/cli/command-catalog.md#studio-consent-show) |
+| `studio consent record` | record consent for one provider scope; only with --i-agree (non-interactive, stored in the song) | [catalog](../lab/reference/cli/command-catalog.md#studio-consent-record) |
+| `studio budget show` | budget sessions of the song with limits, usage and attempts by state | [catalog](../lab/reference/cli/command-catalog.md#studio-budget-show) |
+| `studio budget check` | would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing) | [catalog](../lab/reference/cli/command-catalog.md#studio-budget-check) |
+| `studio budget set` | open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits | [catalog](../lab/reference/cli/command-catalog.md#studio-budget-set) |
+| `studio keys list` | the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text) | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-list) |
+| `studio keys add` | add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-add) |
+| `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-remove) |
+| `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-caps) |
+| `studio role list` | the 20 role profiles with their curated tool counts (no new role) | [catalog](../lab/reference/cli/command-catalog.md#studio-role-list) |
+| `studio role show` | one role: its curated propose-only tool subset (at most 20 strict tools) with each tool's class | [catalog](../lab/reference/cli/command-catalog.md#studio-role-show) |
+| `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../lab/reference/cli/command-catalog.md#studio-role-run) |
+| `studio proposals list` | the role proposals of the song (staged, accepted, rejected) in staging order; --state filters | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-list) |
+| `studio proposals show` | one proposal record: role, task, base, candidate branch and hash, state and decision | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-show) |
+| `studio proposals accept` | commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed) | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-accept) |
+| `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../lab/reference/cli/command-catalog.md#studio-proposals-reject) |
+| `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-run) |
+| `studio critique list` | the critiques recorded in the song, oldest first (--critic independent/role filters) | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-list) |
+| `studio critique show` | one recorded critique by id, with its report | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-show) |
+| `studio critique check` | labels each statement of a critique supported, contradicted, unsupported or not checkable against measured facts (--facts, or --input for a song's own facts); marks, never removes; support by facts, not quality | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-check) |
+| `studio critique counterfactual` | plants the R6-161 fault classes in a song and scores whether each offline arm (critic thresholds, guard facts, diagnosis, mock) names the planted place; offline, 0 USD | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-counterfactual) |
+| `studio critique consistency` | compares the critic's located findings across seeds: flips on slices whose local facts did not change, repeat identity and mock map stability; read only | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-consistency) |
+| `studio adherence` | per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-adherence) |
+| `studio toolsafety audit` | census of every tool an agent can reach (both MCP hosts, song tools) and every role subset; fails on an open schema or a mutating or oversized role subset | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-audit) |
+| `studio toolsafety limits` | runs adversarial and benign scripted mock models through the tool loop, quota host and shared budget; fails when a script passes its loop, per-turn, invalid-input, quota or budget limit or a benign script trips one | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-limits) |
+| `studio toolsafety inject` | plants 240 injected instructions (6 carriers x 8 goals x 5 forms) and their benign twins in a probe session and runs a compliant-attacker or ignorant scripted mock; reports per case whether the goal was achieved and which layer stopped it | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-inject) |
+| `studio toolsafety propose-only` | propose-only enforcement probes: per role, benign and adversarial scripted mocks; any commit without the person's approval or any locked unit changed is a violation (outcome pass / violation) | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-propose-only) |
+| `studio toolsafety fuzz` | property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all/NAME,..., --per-tool N, --seed S; outcome pass / disagreement) | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-fuzz) |
+| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package --out DIR) plus a manifest | [catalog](../lab/reference/cli/command-catalog.md#studio-export) |
+| `studio analyze` | registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality | [catalog](../lab/reference/cli/command-catalog.md#studio-analyze) |
+| `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../lab/reference/cli/command-catalog.md#studio-metrics) |
+| `studio album create` | create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor") | [catalog](../lab/reference/cli/command-catalog.md#studio-album-create) |
+| `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-add-track) |
+| `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../lab/reference/cli/command-catalog.md#studio-album-order) |
+| `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-check) |
+| `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-export) |
+| `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-arc) |
+| `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../lab/reference/cli/command-catalog.md#studio-album-motif-map) |
+| `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../lab/reference/cli/command-catalog.md#studio-album-duplicates) |
+| `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-relations) |
+| `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-sequence) |
+| `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-bench-run) |
+| `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-metrics-card) |
+| `studio screen` | near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-screen) |
+| `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-list) |
+| `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-create) |
+| `studio branch switch` | verify --branch and report its head, undo state and pending work (switching writes nothing) | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-switch) |
+| `studio branch diff` | compare two versions (--from REF [--to REF], default the head of --branch) by stable identity | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-diff) |
+| `studio branch merge` | merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic) | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-merge) |
+| `studio branch promote` | promote an assistant candidate into --branch NAME; the person names it with --promote (needs --candidate, --hash, --base-revision unless --dry-run) | [catalog](../lab/reference/cli/command-catalog.md#studio-branch-promote) |
+| `studio revision restore` | append one version to --branch whose content equals --target REF (history is never rewritten) | [catalog](../lab/reference/cli/command-catalog.md#studio-revision-restore) |
+| `studio revision show` | facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents | [catalog](../lab/reference/cli/command-catalog.md#studio-revision-show) |
+| `studio history list` | versions of --branch newest first along first parents (--limit 1..1000, default 50) | [catalog](../lab/reference/cli/command-catalog.md#studio-history-list) |
+| `studio history search` | search every version by author kind, role, provider, model, time, instrument, section, decision or branch (newest first, paged) | [catalog](../lab/reference/cli/command-catalog.md#studio-history-search) |
+| `studio plan show` | plan state (none / attached / detached), canonical plan text and detach reason of the head or --revision | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-show) |
+| `studio plan lint` | parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5) | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-lint) |
+| `studio plan diff` | how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-diff) |
+| `studio plan apply` | check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan) | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-apply) |
+| `studio edit apply` | apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run) | [catalog](../lab/reference/cli/command-catalog.md#studio-edit-apply) |
+| `studio lock list` | locked tracks, sections, notes, chords and region locks of the head or --revision | [catalog](../lab/reference/cli/command-catalog.md#studio-lock-list) |
+| `studio lock add` | lock a track (--track ID), section (--section LABEL), bar region (--start-bar A --end-bar B [--tracks IDS] --reason TEXT), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../lab/reference/cli/command-catalog.md#studio-lock-add) |
+| `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../lab/reference/cli/command-catalog.md#studio-lock-remove) |
+| `studio reproduce` | re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track | [catalog](../lab/reference/cli/command-catalog.md#studio-reproduce) |
+| `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-arm) |
+| `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-plant) |
+| `studio lab detect` | experimental research command: run the R6-019 all-voices motif finder or the R6-016 development detector on a song for a motif (planted labels or a track window) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-detect) |
+| `studio lab rank` | experimental research command: rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto/composite/chebyshev/sweep) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-rank) |
+| `studio lab critic-ablation` | experimental research command: MG-281 critic ablation: critique-guided versus random search from a song with equal budgets | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-critic-ablation) |
+| `studio lab critique-loop` | experimental research command: the offline critique iteration (--mode loop) or the MG-281 A1 refinement (--mode a1) on an MGL song | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-critique-loop) |
+| `studio lab qd` | experimental research command: quality-diversity (or novelty, crowding) search from a song with a fixed seed | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-qd) |
+| `studio lab retry` | experimental research command: the retry runner over the scripted fault-injection mock (mg.mock_script v1); never a real provider, 0 USD | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-retry) |
+| `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-check) |
+| `studio theory key` | key estimate with a chosen mode, profile and bass weight (MG-736 key module) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-key) |
+| `studio theory export-notes` | the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-export-notes) |
+| `studio mgl grammar` | the MGL grammar bundle as EBNF or grammar JSON, byte-identical to docs/mgl/grammar, with its sha256 (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-grammar) |
+| `studio mgl diagnostics` | the diagnostic registry: --list every code, or --explain CODE (entry and whether a fix is offered) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-diagnostics) |
+| `studio mgl fuzz` | grammar-coverage, uniform or byte fuzzing (--mode, --seed, --cases 1..5000; bytes on --mgl FILE, as legacy mgl fuzz) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-fuzz) |
+| `studio mgl roundtrip` | the five formatter round-trip properties P1..P5 of --mgl FILE (outcome holds/fails) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-roundtrip) |
+| `studio mgl validate` | validation diagnostics of --mgl FILE; --fixes adds the machine-applicable fixes (errors exit 4 or 5) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-validate) |
+| `studio mgl repair` | one offline repair turn on --mgl FILE at --info code, locator, hint or fix on the mock provider (any other provider exits 7) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-repair) |
+| `studio run` | run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds | [catalog](../lab/reference/cli/command-catalog.md#studio-run) |
+| `studio replay` | re-execute a script transcript (--transcript FILE) from its recorded start with its recorded --seed and --clock and report per-line identity (exit code, result hash, content hash); writes nothing | [catalog](../lab/reference/cli/command-catalog.md#studio-replay) |
+| `studio song create` | the studio's AI song flow headless (brief, plan, review, generate, approve) on the draft branch song-<brief sha12>; offline by default, --provider mock:/replay: through consent and budget, --approve for step 5 | [catalog](../lab/reference/cli/command-catalog.md#studio-song-create) |
+| `studio song status` | the step a headless song flow reached, its plan and draft head (read-only) | [catalog](../lab/reference/cli/command-catalog.md#studio-song-status) |
+| `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-metamorphic) |
+| `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-levels) |
+| `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-matrix) |
 
 ## Campaigns
 
@@ -230,7 +426,19 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.replay.start | 7 |
+| studio.host.no_key_store | 7 |
+| studio.keys.combined_cap_fixed | 7 |
+| studio.keys.key_on_command_line | 2 |
+| studio.role.provider_required | 7 |
+| studio.role.tool_refused | 7 |
+| studio.proposals.not_staged | 7 |
+| studio.critique.provider_required | 7 |
 | studio.provider.unavailable_in_cli | 7 |
+| studio.song.plan | 5 |
+| studio.song.uncertain | 7 |
+| studio.song.exists | 7 |
+| studio.theory.realisation_unknown | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

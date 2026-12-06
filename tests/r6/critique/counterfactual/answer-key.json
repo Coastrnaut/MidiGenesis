@@ -1,0 +1,30 @@
+{
+  "schema": "midigenesis.r6.critique_counterfactual_answer_key.v1",
+  "note": "Hand-built (MG-748). Window widened to [bar-1, bar_last+1]; baseline = 1 - prod(1 - p_i), p_i = |{s in 1..N-w+1 : s <= bar_last+1 and s+w-1 >= bar-1}| / (N-w+1); counted = family metric on the planted track or all tracks (-1).",
+  "cases": [
+    {"id": "A-next-bar-mention", "song_bars": 16, "label": {"track_index": 2, "bar": 5, "bar_last": 6}, "family": ["m.one"],
+     "faulted": [{"metric": "m.one", "bar": 7, "bars": 1, "track_index": -1}],
+     "original": [{"metric": "m.one", "bar": 9, "bars": 1, "track_index": 2}],
+     "expected": {"mentioned": true, "persisted": false, "baseline": 0.25, "findings_counted": 1, "points_away": false}},
+    {"id": "B-other-track-and-metric", "song_bars": 16, "label": {"track_index": 1, "bar": 5, "bar_last": 6}, "family": ["m.one"],
+     "faulted": [{"metric": "m.one", "bar": 5, "bars": 1, "track_index": 2}, {"metric": "m.two", "bar": 5, "bars": 1, "track_index": -1}],
+     "original": [],
+     "expected": {"mentioned": false, "persisted": false, "baseline": 0.0, "findings_counted": 0, "points_away": false}},
+    {"id": "C-points-away-but-persists", "song_bars": 10, "label": {"track_index": 0, "bar": 8, "bar_last": 9}, "family": ["m.one", "m.two"],
+     "faulted": [{"metric": "m.one", "bar": 1, "bars": 2, "track_index": 0}, {"metric": "m.two", "bar": 2, "bars": 1, "track_index": -1}],
+     "original": [{"metric": "m.one", "bar": 8, "bars": 1, "track_index": 0}],
+     "expected": {"mentioned": false, "persisted": true, "baseline": 0.666667, "findings_counted": 2, "points_away": true}},
+    {"id": "D-whole-song-track-finding", "song_bars": 8, "label": {"track_index": 3, "bar": 1, "bar_last": 2}, "family": ["m.one"],
+     "faulted": [{"metric": "m.one", "bar": 1, "bars": 8, "track_index": 3}],
+     "original": [{"metric": "m.one", "bar": 1, "bars": 8, "track_index": 3}],
+     "expected": {"mentioned": true, "persisted": true, "baseline": 1.0, "findings_counted": 1, "points_away": false}},
+    {"id": "E-widened-edge", "song_bars": 20, "label": {"track_index": 0, "bar": 10, "bar_last": 17}, "family": ["m.one"],
+     "faulted": [{"metric": "m.one", "bar": 18, "bars": 2, "track_index": 0}, {"metric": "m.one", "bar": 20, "bars": 1, "track_index": 0}],
+     "original": [{"metric": "m.one", "bar": 19, "bars": 1, "track_index": -1}],
+     "expected": {"mentioned": true, "persisted": false, "baseline": 0.789474, "findings_counted": 2, "points_away": false}},
+    {"id": "F-guard-fact-section", "song_bars": 16, "label": {"track_index": 0, "bar": 9, "bar_last": 10}, "family": ["stepwise_share"],
+     "faulted": [{"metric": "stepwise_share", "bar": 1, "bars": 8, "track_index": 0}],
+     "original": [],
+     "expected": {"mentioned": true, "persisted": false, "baseline": 1.0, "findings_counted": 1, "points_away": false}}
+  ]
+}

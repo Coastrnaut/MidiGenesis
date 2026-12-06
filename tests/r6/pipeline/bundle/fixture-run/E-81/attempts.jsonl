@@ -1,0 +1,2 @@
+{"kind": "check", "seq": 1, "status": "pass", "step": "entry_hash"}
+{"args": ["info", "--clock", "2026-01-01T00:00:00Z"], "envelope_sha256": "f00d", "kind": "call", "seq": 2}

@@ -1,0 +1,84 @@
+{
+ "cases": [
+  {
+   "args": {
+    "diffs": [
+     1,
+     2,
+     -1,
+     3,
+     0,
+     4,
+     5,
+     -2,
+     1
+    ]
+   },
+   "expect": {
+    "n": 8,
+    "p_greater": 0.14453125,
+    "p_less": 0.96484375,
+    "p_two_sided": 0.2890625
+   },
+   "name": "diffs_9_6pos"
+  },
+  {
+   "args": {
+    "diffs": [
+     -1,
+     -2,
+     -3,
+     1
+    ]
+   },
+   "expect": {
+    "n": 4,
+    "p_greater": 0.9375,
+    "p_less": 0.3125,
+    "p_two_sided": 0.625
+   },
+   "name": "diffs_4_1pos"
+  },
+  {
+   "args": {
+    "diffs": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   },
+   "expect": {
+    "n": 6,
+    "p_greater": 0.015625,
+    "p_less": 1.0,
+    "p_two_sided": 0.03125
+   },
+   "name": "diffs_6_6pos"
+  },
+  {
+   "args": {
+    "diffs": [
+     1,
+     -1,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "n": 2,
+    "p_greater": 0.75,
+    "p_less": 0.75,
+    "p_two_sided": 1.0
+   },
+   "name": "diffs_4_1pos"
+  }
+ ],
+ "function": "sign_test",
+ "id": "sign_test",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}

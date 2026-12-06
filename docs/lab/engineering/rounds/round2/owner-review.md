@@ -9,6 +9,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 |---|---|---|
 | MG-010 | Withdrawn feature | Withdrawn by owner decision. |
 | MG-135 | Release candidate | Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation). |
+| MG-876 | Key-estimate `as` profile with verified values (MG-736 B1 follow-up) | Deferred past Round 6: owner decision via the PM 2026-12-06, "Defer past Round 6"; Albrecht and Shanahan 2013 (the as profile source) is closed access, so its 24 profile values cannot be verified from the primary source. Not a pass; real_validation stays not_applicable; as stays refused with key.unknown_option. |
 
 ## Real-validation sub-gates awaiting the owner
 
@@ -209,5 +210,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-656 (Fault-injection decorator over the scripted mock provider): divergence: Predecessor MG-651 (stable goldens) is built and tested but not yet gated: it is re-merging main after the MG-652 test split. MG-656 touches only src/ai/fault_injection_provider.*, its own test and tests/r6_mock_provider.cmake, disjoint from MG-651's golden and pin files; MG-656 passed the full gate 20261204T143454Z at c8af8993 without MG-651.
 - MG-664 (Recorded-plan corpus loader and source census): divergence: Predecessor MG-651 (stable goldens) is still in progress in slot-3; MG-664 is a Python-only corpus loader under scripts/r6/corpus and tests/r6/corpus with files disjoint from MG-651, and it does not read MCP goldens. Gated green at 45776421 (gate 20261204T162017Z).
 - MG-869 (Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed): divergence: owner 2026-12-05: MG-869 pulled forward ahead of MG-866 (MG-866 still waits on its 12 product predecessors); disjoint files; gate AQ 19af2112
+- MG-882 (Theory definitions version 2 label fixes found by MG-875 (B1 crossing, B2 tendency tones)): note: owner reopen 2026-12-06T15:17:16+00:00 (pass -> in_progress): owner 2026-12-06 (direct, engineering lead session): 'Yes, reopen it'. The lead ticked T013 in tasks.md after gate BG (08c1dddc6) and recorded pass on that gate, so tasks.md drifted from the gated revision (FROZEN-DRIFT); MG-882 is re-recorded on the next batch gate (BH), whose revision contains the tick
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 166 recorded decision(s).
+Totals: 3 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 167 recorded decision(s).

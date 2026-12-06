@@ -1,0 +1,13 @@
+// MG-766 planted song: LEAD riser_build over 8-bar sections (transition category outside the tr_* family).
+// Written for MidiGenesis tests; original material.
+MGL 1
+COMPOSITION "Transition riser"
+KEY A_MINOR
+TEMPO 124
+METER 4/4
+SECTION A 8 BARS { TYPE VERSE; HARMONY one }
+SECTION B 8 BARS { TYPE CHORUS; HARMONY two }
+SECTION C 8 BARS { TYPE OUTRO; HARMONY one }
+HARMONY one { Am | F | C | G }
+HARMONY two { Dm | Am | E | Am }
+TRACK LEAD { ENGINE riser_build; ROLE LEAD; REGISTER A3..A5 }

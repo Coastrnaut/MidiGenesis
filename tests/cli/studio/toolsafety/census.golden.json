@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 86,
+  "registry_tools": 88,
   "roles": 20,
   "song_tools": 9,
-  "tools": 95
+  "tools": 97
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -887,6 +887,30 @@
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "aec98a38392300797400f9af84238047909d34398c9ce41ca6be4c0972bdbdda",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "evaluate.critique_support",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "8d2e99893ee55695ea8c054ae740e51a2d86e13f5b343dfdc7a3e8b62bef41ad",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 4,
    "unbounded_strings": 0
   },
   {
@@ -1884,6 +1908,30 @@
    "schema_sha256": "aed854aaf8b8c7acfd8b6ab44d8faabe6e7884155dd53a79491bd2e368a4dfcc",
    "source": "registry",
    "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "35634225eca2adab6c8ee7b3f8cfba626ceb0f712501e81319928a289cb55336",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "mgl.grammar",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e7e1a8d2d4e65f464fbf8a713c0979669e5a02eb42179b50dd068a85bbef15e8",
+   "source": "registry",
+   "strict": false,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },

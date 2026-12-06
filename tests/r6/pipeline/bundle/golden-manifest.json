@@ -1,0 +1,54 @@
+{
+  "content": [
+    {
+      "part": "content",
+      "path": "content/E-81/attempts.jsonl",
+      "sha256": "f5f95ad240360cb3964234dc0c2a030b618cf097afa52b179b6f61ab4dd0db0d",
+      "size": 111
+    },
+    {
+      "part": "content",
+      "path": "content/E-81/deviations.md",
+      "sha256": "84ceee9d2d360d9ce8baf19d09cf37f58cb0816e0c3ef8f7a52c756a11328c5e",
+      "size": 23
+    },
+    {
+      "part": "content",
+      "path": "content/E-81/manifest.json",
+      "sha256": "c4cce2c94e96693d727cdc8ae0b185d501cb808971116a7ac649b1d2e29ad07e",
+      "size": 264
+    },
+    {
+      "part": "content",
+      "path": "content/E-81/result.json",
+      "sha256": "e82b4f94c6105372b5e87d515d7811278580aa8a98d17e3d2a37dac79e25909a",
+      "size": 158
+    },
+    {
+      "part": "content",
+      "path": "content/E-81/result.md",
+      "sha256": "2c5888558008f3f9ca54e42ba3fdc950b299f1539be8f4c4d1baf30ca9d01ea0",
+      "size": 30
+    },
+    {
+      "part": "content",
+      "path": "content/E-81/song.mid",
+      "sha256": "2327f10c7ed9256c82764df923a79df9025e68a2514af739d99bb0c584fe008a",
+      "size": 26
+    },
+    {
+      "part": "content",
+      "path": "content/plan.json",
+      "sha256": "04681c138cd5a013389a69f295e76111df8e853fac8135d2da114bd5ac9416f2",
+      "size": 216
+    },
+    {
+      "part": "content",
+      "path": "content/summary.json",
+      "sha256": "394883f623b45a5445d7cffdd8beae4c9bbcafaedcc5519e893b65aff41efaed",
+      "size": 348
+    }
+  ],
+  "content_root": "c220f1f17c0ff6ad63cd897d2f2b3b6f025f778783ce1537595a374a117e19b6",
+  "run_id": "fixture-run"
+}

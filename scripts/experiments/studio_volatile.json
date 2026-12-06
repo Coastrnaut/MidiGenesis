@@ -1,0 +1,12 @@
+{
+  "schema": "mg.r6.volatile/1",
+  "version": 1,
+  "description": "MG-740 frozen volatile list: the only things that may differ between an operator session and its agent-free replay. record_fields are transcript record fields never compared; json_keys are removed at any depth of a JSON stdout or output file before a content comparison; presence_only_files are output files (by file name) compared on presence only, because the studio store keeps wall-clock bookkeeping stamps that --clock does not pin (the musical state is compared through envelope_revision and envelope_content_hash); path_anchors name the folders whose absolute paths are replaced by their anchor before that comparison. Anything else that differs is a mismatch. A change is a new version and a new MG id; the evidence bundle reuses this file.",
+  "record_fields": ["seq", "prev_sha256", "sha256", "verb", "cwd", "env_sha256", "stderr_sha256", "stderr_bytes",
+                    "stdout_bytes"],
+  "json_keys": ["started_utc", "ended_utc", "start_utc", "end_utc", "utc", "timestamp", "duration_ms", "duration_s",
+                "elapsed_ms", "elapsed_s", "wall_ms", "host", "hostname", "pid", "process_id", "binary_sha256",
+                "binary_sha256_info", "exe_sha256"],
+  "presence_only_files": ["workspace.sqlite", "workspace.sqlite-wal", "workspace.sqlite-shm", "workspace.lock"],
+  "path_anchors": ["{scratch}", "{sessions}", "{bin}", "{root}", "{repo}", "{home}"]
+}

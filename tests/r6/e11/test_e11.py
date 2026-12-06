@@ -1,0 +1,154 @@
+"""research.r6_e11 (MG-782, R6-052): the E11 selection census. The whole analyze() path runs against a simulated studio
+CLI (planted rankings, no process); the registered entry then runs through the repository's runner on a planted root
+with the slot's binaries (a dry run, never of record). Offline only."""
+import ast
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
+import entry_plant as EP  # noqa: E402
+
+ANALYSIS = EP.REPO / "scripts" / "experiments" / "e11" / "analysis.py"
+RANK_CMD = {"id": "lab rank", "params_schema": {"properties": {"pool": {}, "ranker": {}}}}
+
+
+def load():
+    sys.path.insert(0, str(ANALYSIS.parent.parent))  # stats.py, as the runner provides it
+    spec = importlib.util.spec_from_file_location("e11_analysis", ANALYSIS)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Sim:
+    """A simulated studio CLI: catalog, adherence and `lab rank` with planted gaps."""
+
+    def __init__(self, tmp, rank=True, missing=None, crash=None, top_pass=None, hole=False):
+        self.root, self.out_dir = tmp, tmp / "out"
+        self.bin_dirs = {"release": tmp}
+        self.rank, self.missing, self.crash, self.top_pass, self.hole = rank, missing, crash, top_pass, hole
+        self.calls, self.excluded = [], []
+
+    def check(self, *a):
+        pass
+
+    def exclude(self, unit, reason):
+        self.excluded.append((unit, reason))
+
+    def studio(self, config, program, args, request=None, timeout=300):
+        assert program == "midigenesis_ws" and config == "release"
+        self.calls.append(list(args))
+        if args == ["--help"]:
+            return 0, {"ok": True, "result": {"commands": [RANK_CMD] if self.rank else [{"id": "info"}]}}
+        if args[0] == "adherence":
+            return 0, {"ok": True, "result": {"outcome": "pass"}}
+        pool, ranker = Path(args[args.index("--pool") + 1]).name, args[args.index("--ranker") + 1]
+        cell = f"{pool}|{ranker}"
+        if cell == self.crash:
+            return 3221225477, None
+        if cell == self.missing:
+            return 0, {"ok": True, "result": {"ranking": []}}
+        ranking = []
+        for i in range(32):  # objective a rises with i, b falls: conflicting objectives
+            obj = {"a": i, "b": 32 - i}
+            if self.hole and i == 0:
+                obj["b"] = None
+            ranking.append({"seed": i, "objectives": obj})
+        if ranker == "composite":
+            ranking.reverse()
+        if self.top_pass and cell in self.top_pass:
+            ranking[0]["pass"] = self.top_pass[cell]
+        return 0, {"ok": True, "result": {"ranking": ranking, "missing_objectives": ["b"] if self.hole else []}}
+
+
+def has_rank(dev_bin) -> bool:
+    exe = Path(dev_bin) / "midigenesis_ws.exe"
+    if not exe.is_file():
+        return False
+    r = subprocess.run([str(exe), "studio", "--help", "--json"], capture_output=True, text=True, timeout=120)
+    try:
+        return any(cmd.get("id") == "lab rank" for cmd in json.loads(r.stdout)["result"]["commands"])
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def main(argv=None) -> int:
+    a = EP.args(argv)
+    c = EP.Checks("r6_e11")
+    mod = load()
+    c.expect(len(mod.pools()) == 48 and all(len(p["seeds"]) == 32 for p in mod.pools()), "FR-002 48 pools of 32")
+    seeds = [s for p in mod.pools() if p["song"] == "main-01" for s in p["seeds"]]
+    c.expect(len(set(seeds)) == 64, "blocks a and b of one song use 64 distinct seeds")
+    c.expect(mod.tau([1, 2, 3], [3, 2, 1]) == -1.0 and mod.tau([1, 2, None], [1, 2, 5]) == 1.0,
+             "Kendall tau-b of reversed and equal orders")
+
+    def run(**kw):
+        with tempfile.TemporaryDirectory() as td:
+            sim = Sim(Path(td), **kw)
+            return mod.analyze(sim), sim
+
+    res, sim = run()  # complete census
+    pr = res.get("primary", {})
+    c.expect(res["outcome"] == "support" and pr.get("n_pools") == 48 and len(res["coverage"]) == 192,
+             f"US1-1 complete census: {res.get('outcome')} {res.get('reason')}")
+    c.expect(pr.get("discordant_pools") == 0 and all(v["rate"] == 1.0 for v in pr["by_ranker"].values()),
+             "plan-level pass: 0 discordant pools, every top pick passes")
+    c.expect(pr.get("mde", "").startswith("not_applicable") and "interval" not in pr and "p_raw" not in pr,
+             "census: no interval, no p")
+    c.expect(res["secondary"]["conflict_pools"] == 48, "opposed objectives flagged as conflict in every pool")
+    c.expect(len(sim.calls) == 1 + 48 * 5, f"catalog + per pool 1 adherence + 4 rankings: {len(sim.calls)}")
+
+    res, _ = run(top_pass={"main-03-b|sweep": False})  # a ranker's own pass value differs
+    c.expect(res["secondary"]["by_pool"][5]["discordant"] and res["primary"]["discordant_pools"] == 1,
+             "a top pick with another pass value makes its pool discordant")
+
+    res, _ = run(hole=True)
+    c.expect(res["secondary"]["by_pool"][0]["missingness"] == round(1 / 64, 6), "missingness = missing / (32 x 2)")
+
+    res, _ = run(missing="main-07-a|chebyshev")  # US1-2
+    bad = [x for x in res.get("coverage", []) if x["status"] != "observed"]
+    c.expect(res["outcome"] == "not_estimable" and len(bad) == 1 and bad[0]["pool"] == "main-07-a",
+             f"US1-2 missing ranking named: {bad}")
+    res, sim = run(crash="main-12-b|pareto")
+    bad = [x for x in res.get("coverage", []) if x["status"] != "observed"]
+    c.expect(res["outcome"] == "not_estimable" and sim.excluded and bad[0]["status"].startswith("excluded"),
+             f"crash excluded, counted and listed: {sim.excluded}")
+    res, sim = run(rank=False)  # US1-3
+    c.expect(res["outcome"] == "not_estimable" and len(res["coverage"]) == 192 and len(sim.calls) == 1
+             and {x["status"] for x in res["coverage"]} == {"no_rank_command"}, "US1-3 no lab rank -> 192 rows")
+
+    mod.FIGURES = {"discordant_pools": 3}  # US1-4
+    res, _ = run()
+    c.expect(res["outcome"] == "contrary" and res["secondary"]["paper_comparison"]["differences"],
+             "US1-4 paper figures that differ -> contrary")
+    mod.FIGURES = None
+
+    tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
+    names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.names} | \
+            {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
+             f"no network or process module imported: {sorted(n for n in names if n)}")
+
+    if a.dev_bin and has_rank(a.dev_bin):  # the full census is the run of record's job, not a test's
+        print("note: this build has studio lab rank; the planted-root dry run is left to the MG-720 follow-up check")
+        return c.done()
+    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+        print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
+        return c.done()
+    with EP.EntryRoot("E11") as p:  # the registered entry on this build (dry run, never of record)
+        r, res = p.run(dev_bin=a.dev_bin)
+        cov = (res or {}).get("coverage", [])
+        rank_now = res and res["outcome"] == "not_estimable" and {x["status"] for x in cov} == {"no_rank_command"}
+        c.expect(rank_now and len(cov) == 192, f"dry run without lab rank -> not_estimable, 192 cells: "
+                                               f"{r.stdout[-400:]} {r.stderr[-400:]}")
+        calls = [x for x in p.attempts() if x.get("kind") == "call"]
+        c.expect(len(calls) == 1 and calls[0]["args"] == ["--help"], f"the catalog is the only studio call: {calls}")
+    return c.done()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

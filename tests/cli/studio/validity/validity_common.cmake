@@ -1,0 +1,55 @@
+# MG-722 (R6-139): helpers shared by the cli.r6_validity_* scripts (cmake -P, offline). Every call is appended to
+# ${WORK}/transcript.log (command words, exit code, the JSON envelope): the evidence of the test.
+cmake_minimum_required(VERSION 3.25)
+
+set(_failures 0)
+macro(fail msg)
+    message(STATUS "FAIL: ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+
+# run_ws(<out_var> <rc_var> args...): midigenesis_ws studio <args>; CRLF folded to LF.
+function(run_ws out_var rc_var)
+    execute_process(COMMAND "${WS}" studio ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc WORKING_DIRECTORY "${WORK}")
+    string(REPLACE "\r\n" "\n" _out "${_out}")
+    string(REPLACE ";" " " _args "${ARGN}")
+    file(APPEND "${WORK}/transcript.log" "$ studio ${_args}\nexit ${_rc}\n${_out}${_err}\n")
+    set(${out_var} "${_out}" PARENT_SCOPE)
+    set(${rc_var} "${_rc}" PARENT_SCOPE)
+endfunction()
+
+# expect_rc(<label> <want rc> <error code or ""> args...)
+function(expect_rc label want code)
+    run_ws(_o _rc ${ARGN})
+    if(NOT _rc EQUAL want)
+        fail("${label}: exit ${_rc}, expected ${want}")
+        set(_failures ${_failures} PARENT_SCOPE)
+        return()
+    endif()
+    if(NOT code STREQUAL "")
+        string(JSON _c ERROR_VARIABLE _e GET "${_o}" error code)
+        if(_e OR NOT _c STREQUAL code)
+            fail("${label}: error code '${_c}', expected '${code}'")
+        endif()
+    endif()
+    set(_failures ${_failures} PARENT_SCOPE)
+endfunction()
+
+# result_get(<out_var> <json> path...): result.<path>, empty on error.
+function(result_get out_var json)
+    string(JSON _v ERROR_VARIABLE _e GET "${json}" result ${ARGN})
+    if(_e)
+        set(_v "")
+    endif()
+    set(${out_var} "${_v}" PARENT_SCOPE)
+endfunction()
+
+macro(finish name)
+    if(_failures GREATER 0)
+        message(FATAL_ERROR "${name}: ${_failures} failure(s); transcript ${WORK}/transcript.log")
+    endif()
+    message(STATUS "${name}: OK")
+endmacro()
+
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")

@@ -47,6 +47,11 @@
     "E64": "a357893fba1419b38e7794d5d982624a73a8d5eb8768f68361f22fc0e38ae926",
     "E65": "8ff4caa5e4fb9b31d2ed21990d5d4f897aa9bfdc9c256c40cf9e8b131d5d6351"
   },
+  "multiplicity_registry": {
+    "deviations": [],
+    "path": "scripts/experiments/multiplicity_registry.json",
+    "sha256": "7b3c1117af7c2ca2a4b140b8b0a024125526396baac6ee501a34400e3d0cb522"
+  },
   "runner_version": "r6-runner/1.0.0",
   "schema": "midigenesis.r6.runner_frozen.v1"
 }

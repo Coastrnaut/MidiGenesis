@@ -1,0 +1,2037 @@
+{
+  "schema": "mg.cli_parity.map/1",
+  "comment": "MG-732 (R6-071): the CLI-GUI service-seam parity map (hand-edited). Commands: seam (CLI and GUI reach the named entry point), cli_only (no IA action or dialog maps to the command), divergent (the GUI counterpart reaches a different entry point; a known gap with its reason). IA actions and dialogs: seam (names a seam command), divergent, or exempt (an exemption class). Every hop's file must contain each call token (static scan). Check and report: mg_core_tests r6_cli_parity_check map <root> [--write] (governance.r6_cli_parity). Verification by construction; never claim support.",
+  "exemption_classes": {
+    "presentation": "visual, layout, theme or navigation action of the window; no musical state to script",
+    "playback": "playback, transport or MIDI device action; headless runs export or render instead",
+    "help": "help or about content; the same text is in docs/",
+    "settings": "studio setting; headless commands take their options per call",
+    "storage": "opening, saving, recovering, backing up or copying the song folder; studio commands commit atomically and open songs with --project or --input",
+    "confirmation": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)",
+    "extension": "extensions run inside the studio host only",
+    "privacy": "transcript privacy controls of the studio; headless runs keep transcripts off unless a command opts in",
+    "recording": "review of recorded MIDI takes; no headless counterpart (recording needs a device)",
+    "other_route": "reached headless through another documented route (named in the reason of the audit coverage map), not a studio command"
+  },
+  "commands": {
+    "info": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_commands.cpp",
+          "calls": [
+            "snapshot("
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_commands.cpp",
+          "calls": [
+            "snapshot("
+          ]
+        }
+      ]
+    },
+    "do": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_commands.cpp",
+          "calls": [
+            "executeCommand("
+          ]
+        }
+      ]
+    },
+    "analyze seeds": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_analyze_seeds.cpp",
+          "calls": [
+            "analysis::seedVariance("
+          ]
+        }
+      ]
+    },
+    "audit export": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_audit.cpp",
+          "calls": [
+            "ai::exportAudit("
+          ]
+        }
+      ]
+    },
+    "provider list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "resolveProvider("
+          ]
+        }
+      ]
+    },
+    "provider show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "resolveProvider("
+          ]
+        }
+      ]
+    },
+    "provider select": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "resolveProvider("
+          ]
+        }
+      ]
+    },
+    "provider send": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "provider->send("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/payload_inspector.cpp",
+          "calls": [
+            "PayloadInspectorDialog::chooseSend("
+          ]
+        }
+      ],
+      "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface"
+    },
+    "consent show": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "viewPreference("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/ai_connection.cpp",
+          "calls": [
+            "consentStore().grant("
+          ]
+        }
+      ],
+      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+    },
+    "consent record": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "setViewPreference("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/ai_connection.cpp",
+          "calls": [
+            "consentStore().grant("
+          ]
+        }
+      ],
+      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+    },
+    "budget show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "ws::ProviderBudgetLedger"
+          ]
+        }
+      ]
+    },
+    "budget check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "ws::ProviderBudgetLedger"
+          ]
+        }
+      ]
+    },
+    "budget set": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_provider.cpp",
+          "calls": [
+            "ws::ProviderBudgetLedger"
+          ]
+        }
+      ]
+    },
+    "keys list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_keys.cpp",
+          "calls": [
+            "ai::loadKeyRingLedger("
+          ]
+        }
+      ]
+    },
+    "keys add": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_keys.cpp",
+          "calls": [
+            "ai::saveKeyRingLedger("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/panels.cpp",
+          "calls": [
+            "saveApiKey("
+          ]
+        }
+      ],
+      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key"
+    },
+    "keys remove": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_keys.cpp",
+          "calls": [
+            "ai::saveKeyRingLedger("
+          ]
+        }
+      ]
+    },
+    "keys caps": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_keys.cpp",
+          "calls": [
+            "ai::saveKeyRingLedger("
+          ]
+        }
+      ]
+    },
+    "role list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_roles.cpp",
+          "calls": [
+            "orch::roleToolEntries("
+          ]
+        }
+      ]
+    },
+    "role show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_roles.cpp",
+          "calls": [
+            "orch::roleToolEntries("
+          ]
+        }
+      ]
+    },
+    "role run": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_roles.cpp",
+          "calls": [
+            "mcp::buildRoleClientTools(",
+            "ai::runToolLoop("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "exporter::makeVariation(",
+            "edit::regenerateRegion("
+          ]
+        }
+      ],
+      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals"
+    },
+    "proposals list": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_proposals.cpp",
+          "calls": [
+            "loadProposals("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "ws::listCandidateVersions("
+          ]
+        }
+      ],
+      "reason": "the CLI lists studio.proposal records; the GUI lists candidate versions"
+    },
+    "proposals show": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_proposals.cpp",
+          "calls": [
+            "loadProposals("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "ws::listCandidateVersions("
+          ]
+        }
+      ],
+      "reason": "the CLI shows a studio.proposal record; the GUI shows candidate versions"
+    },
+    "proposals accept": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_proposals.cpp",
+          "calls": [
+            "ws::runMergeAction("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "orch::acceptSelection("
+          ]
+        }
+      ],
+      "reason": "both stage through ws::stagePromotion, but the CLI commits the whole candidate (commitPromotion) and records a studio.proposal event, while the candidate panel accepts a selection (acceptPartial)"
+    },
+    "proposals reject": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_proposals.cpp",
+          "calls": [
+            "appendProposalEvent("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "orch::rejectCandidate("
+          ]
+        }
+      ],
+      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ"
+    },
+    "critique run": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique.cpp",
+          "calls": [
+            "orch::critique("
+          ]
+        }
+      ]
+    },
+    "critique check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_check.cpp",
+          "calls": [
+            "orch::checkCritique("
+          ]
+        }
+      ]
+    },
+    "critique counterfactual": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_counterfactual.cpp",
+          "calls": [
+            "orch::runCounterfactual("
+          ]
+        }
+      ]
+    },
+    "critique consistency": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique_consistency.cpp",
+          "calls": [
+            "orch::compareScores("
+          ]
+        }
+      ]
+    },
+    "critique list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique.cpp",
+          "calls": [
+            "loadCritiques("
+          ]
+        }
+      ]
+    },
+    "critique show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_critique.cpp",
+          "calls": [
+            "loadCritiques("
+          ]
+        }
+      ]
+    },
+    "adherence": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_adherence.cpp",
+          "calls": [
+            "analysis::adherenceInstrumentJson("
+          ]
+        }
+      ]
+    },
+    "toolsafety audit": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_toolsafety_audit.cpp",
+          "calls": [
+            "orch::roleToolSets("
+          ]
+        }
+      ]
+    },
+    "toolsafety limits": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_toolsafety_limits.cpp",
+          "calls": [
+            "ai::runToolLoop("
+          ]
+        }
+      ]
+    },
+    "toolsafety inject": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_toolsafety_inject.cpp",
+          "calls": [
+            "ai::runToolLoop("
+          ]
+        }
+      ]
+    },
+    "toolsafety propose-only": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_toolsafety_propose.cpp",
+          "calls": [
+            "ai::runToolLoop("
+          ]
+        }
+      ]
+    },
+    "toolsafety fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_toolsafety_fuzz.cpp",
+          "calls": [
+            "ai::runToolLoop("
+          ]
+        }
+      ]
+    },
+    "export": {
+      "kind": "seam",
+      "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "exporter::exportBundle(",
+            "opt.originalityScreen = originalityScreen"
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "exporter::exportBundle(",
+            "opt.originalityScreen = true"
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "analyze": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "analysis::registryReport("
+          ]
+        }
+      ]
+    },
+    "metrics": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "analysis::registryReport("
+          ]
+        }
+      ]
+    },
+    "album create": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "exportInputs("
+          ]
+        }
+      ]
+    },
+    "album add-track": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "exportInputs("
+          ]
+        }
+      ]
+    },
+    "album order": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "exportInputs("
+          ]
+        }
+      ]
+    },
+    "album check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "exportInputs("
+          ]
+        }
+      ]
+    },
+    "album export": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_export.cpp",
+          "calls": [
+            "album::exportBundle("
+          ]
+        }
+      ]
+    },
+    "album arc": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_arc.cpp",
+          "calls": [
+            "album::arcBaseline("
+          ]
+        }
+      ]
+    },
+    "album motif-map": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_motifs.cpp",
+          "calls": [
+            "analysis::albumMotifMap("
+          ]
+        }
+      ]
+    },
+    "album duplicates": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_duplicates.cpp",
+          "calls": [
+            "analysis::albumDuplicates("
+          ]
+        }
+      ]
+    },
+    "album sequence": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_sequence.cpp",
+          "calls": [
+            "analysis::albumSequence("
+          ]
+        }
+      ]
+    },
+    "bench run": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_bench.cpp",
+          "calls": [
+            "orch::critique("
+          ]
+        }
+      ]
+    },
+    "metrics card": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_metric_cards.cpp",
+          "calls": [
+            "analysis::metricCardFullJson("
+          ]
+        }
+      ]
+    },
+    "screen": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_screen.cpp",
+          "calls": [
+            "analysis::originalityScreenJson("
+          ]
+        }
+      ]
+    },
+    "branch list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "inv.service.branches("
+          ]
+        }
+      ]
+    },
+    "branch create": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "createBranch("
+          ]
+        }
+      ]
+    },
+    "branch switch": {
+      "kind": "seam",
+      "seam": "ws::resolveSwitchTarget (src/workspace/branch_switch.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "resolveSwitchTarget("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws::resolveSwitchTarget("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "branch diff": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "diffVersions("
+          ]
+        }
+      ]
+    },
+    "branch merge": {
+      "kind": "seam",
+      "seam": "ws::stageMerge + ws::commitMerge (src/workspace/selective_merge.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "runMergeAction("
+          ]
+        },
+        {
+          "file": "src/workspace/merge_action.cpp",
+          "calls": [
+            "stageMerge(",
+            "commitMerge("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws::stageMerge(",
+            "ws::commitMerge("
+          ]
+        },
+        {
+          "file": "src/gui/merge_dialog.cpp",
+          "calls": [
+            "stageMerge(",
+            "commitMerge("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "branch promote": {
+      "kind": "seam",
+      "seam": "ws::stagePromotion + ws::commitPromotion (src/workspace/candidate_promotion.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "runMergeAction("
+          ]
+        },
+        {
+          "file": "src/workspace/merge_action.cpp",
+          "calls": [
+            "stagePromotion(",
+            "commitPromotion("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws::stagePromotion(",
+            "ws::commitPromotion("
+          ]
+        },
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "stagePromotion(",
+            "acceptPromotion("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "revision restore": {
+      "kind": "seam",
+      "seam": "ws::previewRestore + ws::restoreVersion (src/workspace/revision_restore.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "previewRestore(",
+            "restoreVersion("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws::previewRestore(",
+            "ws::restoreVersion("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "revision show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "revisionMetadata("
+          ]
+        }
+      ]
+    },
+    "history list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "inv.service.history("
+          ]
+        }
+      ]
+    },
+    "history search": {
+      "kind": "seam",
+      "seam": "ws::HistoryIndex::build + query (src/workspace/history_search.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio_branch.cpp",
+          "calls": [
+            "HistoryIndex::build(",
+            "index->query("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/history_search_dialog.cpp",
+          "calls": [
+            "ws::HistoryIndex::build(",
+            "index_->query("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "plan show": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_plan.cpp",
+          "calls": [
+            "ws::planViewOf("
+          ]
+        }
+      ]
+    },
+    "plan lint": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_plan.cpp",
+          "calls": [
+            "ws::planViewOf("
+          ]
+        }
+      ]
+    },
+    "plan diff": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_plan.cpp",
+          "calls": [
+            "ws::diffEnvelopes("
+          ]
+        }
+      ]
+    },
+    "plan apply": {
+      "kind": "seam",
+      "seam": "ws::compilePlan (src/workspace/plan_bridge)",
+      "cli": [
+        {
+          "file": "src/cli/studio_plan.cpp",
+          "calls": [
+            "ws::compilePlan("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "ws::compilePlan("
+          ]
+        }
+      ],
+      "golden": true
+    },
+    "edit apply": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_edit.cpp",
+          "calls": [
+            "inv.service.commit("
+          ]
+        }
+      ]
+    },
+    "lock list": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_edit.cpp",
+          "calls": [
+            "arrange::regionLockFor("
+          ]
+        }
+      ]
+    },
+    "lock add": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_edit.cpp",
+          "calls": [
+            "arrange::addRegionLock("
+          ]
+        }
+      ]
+    },
+    "lock remove": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_edit.cpp",
+          "calls": [
+            "arrange::removeRegionLock("
+          ]
+        }
+      ]
+    },
+    "reproduce": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_reproduce.cpp",
+          "calls": [
+            "ws::revisionProvenance("
+          ]
+        }
+      ]
+    },
+    "lab arm": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab plant": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab detect": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab rank": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab critic-ablation": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab critique-loop": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab qd": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab retry": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab.cpp",
+          "calls": [
+            "labcmd::"
+          ]
+        }
+      ]
+    },
+    "theory check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory.cpp",
+          "calls": [
+            "theory::"
+          ]
+        }
+      ]
+    },
+    "theory key": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory.cpp",
+          "calls": [
+            "theory::"
+          ]
+        }
+      ]
+    },
+    "theory export-notes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory.cpp",
+          "calls": [
+            "theory::"
+          ]
+        }
+      ]
+    },
+    "run": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_script.cpp",
+          "calls": [
+            "executeRequest("
+          ]
+        }
+      ]
+    },
+    "replay": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_script.cpp",
+          "calls": [
+            "executeRequest("
+          ]
+        }
+      ]
+    },
+    "song create": {
+      "kind": "divergent",
+      "cli": [
+        {
+          "file": "src/cli/studio_song.cpp",
+          "calls": [
+            "planner.planOffline(",
+            "ws::compilePlan("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/ai_song_flow.cpp",
+          "calls": [
+            "planner_->planOffline(",
+            "startFromPlanText("
+          ]
+        }
+      ],
+      "reason": "the plan stage is shared (composer::saveForDispatch, SongSessionPlanner begin/planOffline/adoptAndStart) but the generate step differs: the CLI compiles the plan with ws::compilePlan, the GUI AI flow runs the roles through ComposerSessionService::startFromPlanText"
+    },
+    "song status": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_song.cpp",
+          "calls": [
+            "composer::flowSnapshot("
+          ]
+        }
+      ]
+    },
+    "validity metamorphic": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "validity levels": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "validity matrix": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "album relations": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_relations.cpp",
+          "calls": [
+            "relationsReport("
+          ]
+        }
+      ]
+    },
+    "mgl grammar": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "mglGrammarEbnf("
+          ]
+        }
+      ]
+    },
+    "mgl diagnostics": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "diagnosticRegistryJson("
+          ]
+        }
+      ]
+    },
+    "mgl fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "fuzzInputs("
+          ]
+        }
+      ]
+    },
+    "mgl roundtrip": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "checkDocument("
+          ]
+        }
+      ]
+    },
+    "mgl validate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "checkPlan("
+          ]
+        }
+      ]
+    },
+    "mgl repair": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "mechanicalRepair("
+          ]
+        }
+      ]
+    }
+  },
+  "ia": {
+    "action:actionAbout": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "action:actionAnnouncePosition": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionBackupNamed": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionBackupNow": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionBackupStatus": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionCandidateDecisions": {
+      "kind": "divergent",
+      "command": "proposals accept",
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "orch::acceptSelection("
+          ]
+        }
+      ],
+      "reason": "both stage through ws::stagePromotion, but the CLI commits the whole candidate (commitPromotion) and records a studio.proposal event, while the candidate panel accepts a selection (acceptPartial)",
+      "audit_reason": "the audit counts the user task (accept a candidate headless); the code differs: the panel accepts a selection, the CLI commits the whole candidate"
+    },
+    "action:actionCommandPalette": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionCompose": {
+      "kind": "divergent",
+      "command": "song create",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "composeAsync(",
+            "composeWithProvider("
+          ]
+        }
+      ],
+      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan",
+      "audit_reason": "the audit counts the user task (make a new song headless); the offline wizard generates directly while song create plans then compiles"
+    },
+    "action:actionComposeWithAi": {
+      "kind": "divergent",
+      "command": "song create",
+      "gui": [
+        {
+          "file": "src/gui/ai_song_flow.cpp",
+          "calls": [
+            "planner_->planOffline(",
+            "startFromPlanText("
+          ]
+        }
+      ],
+      "reason": "the plan stage is shared (composer::saveForDispatch, SongSessionPlanner begin/planOffline/adoptAndStart) but the generate step differs: the CLI compiles the plan with ws::compilePlan, the GUI AI flow runs the roles through ComposerSessionService::startFromPlanText",
+      "audit_reason": "the audit counts the user task (make a new song with AI headless); the generate step differs (roles through the session service vs ws::compilePlan)"
+    },
+    "action:actionConnectAi": {
+      "kind": "divergent",
+      "command": "keys add",
+      "gui": [
+        {
+          "file": "src/gui/panels.cpp",
+          "calls": [
+            "saveApiKey("
+          ]
+        }
+      ],
+      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key"
+    },
+    "action:actionExportArchive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionExportAssistant": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/export_assistant_dialog.cpp",
+          "calls": [
+            "exporter::runAssistantExport("
+          ]
+        }
+      ],
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+    },
+    "action:actionExportBundle": {
+      "kind": "seam",
+      "command": "export"
+    },
+    "action:actionExportProductionMidi": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "exporter::exportProductionMidi("
+          ]
+        }
+      ],
+      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
+    },
+    "action:actionExtensions": {
+      "kind": "exempt",
+      "class": "extension"
+    },
+    "action:actionFocusEditor": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionFoldBottom": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionFoldLeft": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionFoldRight": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionFollowPlayhead": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionGenerateExtension": {
+      "kind": "exempt",
+      "class": "extension"
+    },
+    "action:actionGuidedTour": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "action:actionImportArchive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionKeyboardReference": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "action:actionKeyboardShortcuts": {
+      "kind": "exempt",
+      "class": "settings"
+    },
+    "action:actionMakeVariations": {
+      "kind": "divergent",
+      "command": "role run",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "exporter::makeVariation("
+          ]
+        }
+      ],
+      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals",
+      "audit_reason": "the audit counts the user task (new material for the song headless); the GUI variation is local and provider-free, role run is a provider tool loop staging proposals"
+    },
+    "action:actionMergeFromBranch": {
+      "kind": "seam",
+      "command": "branch merge"
+    },
+    "action:actionMidiDevices": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionMidiPanic": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionNew": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionNewSong": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionNextBar": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionNextPanel": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionOpen": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionOpenAnalysisWindow": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionOpenEditorWindow": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionPlay": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionPlayExternal": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionPreviousBar": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionPreviousPanel": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionPromoteCandidate": {
+      "kind": "seam",
+      "command": "branch promote"
+    },
+    "action:actionQuit": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionRecord": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionRecordArm": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionRedo": {
+      "kind": "divergent",
+      "command": "revision restore",
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "bridge->redo()"
+          ]
+        }
+      ],
+      "reason": "GUI redo steps the document bridge (DocumentBridge::redo); the CLI restores a named version through ws::restoreVersion",
+      "audit_reason": "the audit counts the user task (go back to a version headless); GUI redo steps the document bridge, revision restore restores a named version"
+    },
+    "action:actionReducedMotion": {
+      "kind": "exempt",
+      "class": "settings"
+    },
+    "action:actionRegenerate": {
+      "kind": "divergent",
+      "command": "role run",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "edit::regenerateRegion("
+          ]
+        }
+      ],
+      "reason": "the GUI's Make variations and Regenerate selection are local, deterministic and provider-free (exporter::makeVariation, edit::regenerateRegion); the CLI role run is a provider tool loop staging proposals",
+      "audit_reason": "the audit counts the user task (rewrite part of the song headless); the GUI regenerates a region locally, role run is a provider tool loop staging proposals"
+    },
+    "action:actionRegisterPlanner": {
+      "kind": "exempt",
+      "class": "other_route"
+    },
+    "action:actionResetLayout": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionRestoreBackup": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionRestoreVersion": {
+      "kind": "seam",
+      "command": "revision restore"
+    },
+    "action:actionRetrySave": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionReturnToStart": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionSave": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionSaveLayout": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionSaveRecoveryCopy": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionSearchHistory": {
+      "kind": "seam",
+      "command": "history search"
+    },
+    "action:actionSettings": {
+      "kind": "exempt",
+      "class": "settings"
+    },
+    "action:actionStartScreen": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionStop": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionStorageCleanup": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionSwitchBranch": {
+      "kind": "seam",
+      "command": "branch switch"
+    },
+    "action:actionThemeDark": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionThemeHighContrast": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionThemeLight": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionThemeSystem": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "action:actionTranscriptControls": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
+    "action:actionTransportLoop": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionTransportToStart": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionUndo": {
+      "kind": "divergent",
+      "command": "revision restore",
+      "gui": [
+        {
+          "file": "src/gui/document.cpp",
+          "calls": [
+            "bridge->undo()"
+          ]
+        }
+      ],
+      "reason": "GUI undo steps the document bridge (DocumentBridge::undo); the CLI restores a named version through ws::restoreVersion",
+      "audit_reason": "the audit counts the user task (go back to a version headless); GUI undo steps the document bridge, revision restore restores a named version"
+    },
+    "dialog:CommandPalette": {
+      "kind": "exempt",
+      "class": "presentation"
+    },
+    "dialog:CompositionWizard": {
+      "kind": "divergent",
+      "command": "song create",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "composeAsync(",
+            "composeWithProvider("
+          ]
+        }
+      ],
+      "reason": "the offline Compose wizard generates directly (composeAsync); the CLI song create plans then compiles the plan",
+      "audit_reason": "the audit counts the user task (make a new song headless); the offline wizard generates directly while song create plans then compiles"
+    },
+    "dialog:ConsentDialog": {
+      "kind": "divergent",
+      "command": "consent record",
+      "gui": [
+        {
+          "file": "src/gui/ai_connection.cpp",
+          "calls": [
+            "consentStore().grant("
+          ]
+        }
+      ],
+      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+    },
+    "dialog:ExportAssistantDialog": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/export_assistant_dialog.cpp",
+          "calls": [
+            "exporter::runAssistantExport("
+          ]
+        }
+      ],
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+    },
+    "dialog:ExtensionsDialog": {
+      "kind": "exempt",
+      "class": "extension"
+    },
+    "dialog:GuidedTourDialog": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "dialog:HistorySearchDialog": {
+      "kind": "seam",
+      "command": "history search"
+    },
+    "dialog:KeyboardReferenceDialog": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "dialog:KeyboardShortcutsDialog": {
+      "kind": "exempt",
+      "class": "settings"
+    },
+    "dialog:MergeDialog": {
+      "kind": "seam",
+      "command": "branch merge"
+    },
+    "dialog:MidiDevicesDialog": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "dialog:PayloadInspectorDialog": {
+      "kind": "divergent",
+      "command": "provider send",
+      "gui": [
+        {
+          "file": "src/gui/payload_inspector.cpp",
+          "calls": [
+            "PayloadInspectorDialog::chooseSend("
+          ]
+        }
+      ],
+      "reason": "the CLI sends one request through the workspace budget ledger (reserve, send, settle); the GUI sends through the planner and role dispatch paths; the only shared point is the provider interface"
+    },
+    "dialog:ProviderHandoffDialog": {
+      "kind": "divergent",
+      "command": "provider send",
+      "gui": [
+        {
+          "file": "src/gui/provider_handoff_dialog.cpp",
+          "calls": [
+            "orch::applyHandoff("
+          ]
+        }
+      ],
+      "reason": "the handoff dialog moves a task to another provider through orch::applyHandoff; the CLI never switches providers and sends one request"
+    },
+    "dialog:QFileDialog:Choose a backup folder": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Choose a portable archive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Export evaluation": {
+      "kind": "divergent",
+      "command": "analyze",
+      "gui": [
+        {
+          "file": "src/gui/evaluation.cpp",
+          "calls": [
+            "exportJson("
+          ]
+        }
+      ],
+      "reason": "the evaluation panel writes its own JSON/CSV table; the CLI analyze command reports the registry metrics"
+    },
+    "dialog:QFileDialog:Export into": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/export_assistant_dialog.cpp",
+          "calls": [
+            "exporter::runAssistantExport("
+          ]
+        }
+      ],
+      "reason": "the export assistant (exporter::planAssistantExport/runAssistantExport) has no CLI counterpart"
+    },
+    "dialog:QFileDialog:Export portable archive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Export preview as MIDI": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/generator_browser.cpp",
+          "calls": [
+            "midi::compositionToSmf("
+          ]
+        }
+      ],
+      "reason": "the generator browser exports a generator preview, not the song"
+    },
+    "dialog:QFileDialog:Export production MIDI into": {
+      "kind": "divergent",
+      "command": "export",
+      "gui": [
+        {
+          "file": "src/gui/mainwindow.cpp",
+          "calls": [
+            "exporter::exportProductionMidi("
+          ]
+        }
+      ],
+      "reason": "the GUI writes production MIDI (exporter::exportProductionMidi); the CLI export has no production-MIDI format"
+    },
+    "dialog:QFileDialog:Export production bundle into": {
+      "kind": "seam",
+      "command": "export"
+    },
+    "dialog:QFileDialog:Export song": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:FluidSynth library": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "dialog:QFileDialog:Folder for the new song": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Folder for the recovery copy": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Load key file": {
+      "kind": "divergent",
+      "command": "keys add",
+      "gui": [
+        {
+          "file": "src/gui/panels.cpp",
+          "calls": [
+            "saveApiKey("
+          ]
+        }
+      ],
+      "reason": "the CLI adds a key to the key ring (vault plus ledger); the GUI provider panel saves one API key"
+    },
+    "dialog:QFileDialog:New song workspace folder": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Open project": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Save alternative as new song": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:Save project": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QFileDialog:SoundFont": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "dialog:QInputDialog:Generate with extension": {
+      "kind": "exempt",
+      "class": "extension"
+    },
+    "dialog:QInputDialog:Named backup": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QInputDialog:Promote candidate": {
+      "kind": "seam",
+      "command": "branch promote"
+    },
+    "dialog:QInputDialog:Restore version": {
+      "kind": "seam",
+      "command": "revision restore"
+    },
+    "dialog:QInputDialog:Switch branch": {
+      "kind": "seam",
+      "command": "branch switch"
+    },
+    "dialog:QMessageBox": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:About MidiGenesis": {
+      "kind": "exempt",
+      "class": "help"
+    },
+    "dialog:QMessageBox:Backup status": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QMessageBox:Cancel run": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Consent needed": {
+      "kind": "divergent",
+      "command": "consent record",
+      "gui": [
+        {
+          "file": "src/gui/ai_connection.cpp",
+          "calls": [
+            "consentStore().grant("
+          ]
+        }
+      ],
+      "reason": "the CLI keeps consent in the song's view preferences; the GUI keeps it in the qt ConsentStore"
+    },
+    "dialog:QMessageBox:Delete composition": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Delete this request?": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Delete transcripts": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
+    "dialog:QMessageBox:Export portable archive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QMessageBox:Import portable archive": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QMessageBox:Promote candidate": {
+      "kind": "seam",
+      "command": "branch promote"
+    },
+    "dialog:QMessageBox:Promote draft": {
+      "kind": "seam",
+      "command": "branch promote"
+    },
+    "dialog:QMessageBox:Recover": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QMessageBox:Remove candidates": {
+      "kind": "divergent",
+      "command": "proposals reject",
+      "gui": [
+        {
+          "file": "src/gui/candidate_decisions_panel.cpp",
+          "calls": [
+            "orch::rejectCandidate("
+          ]
+        }
+      ],
+      "reason": "the CLI records a studio.proposal.rejected event; the candidate panel records an orchestration candidate rejection; the two records differ",
+      "audit_reason": "the audit counts the user task (reject a candidate headless); the CLI and the candidate panel record different rejection events"
+    },
+    "dialog:QMessageBox:Replace the brief?": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Reset choices": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Restore backup": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QMessageBox:Restore version": {
+      "kind": "seam",
+      "command": "revision restore"
+    },
+    "dialog:QMessageBox:Send again": {
+      "kind": "divergent",
+      "command": "provider send",
+      "gui": [
+        {
+          "file": "src/gui/revision_request_panel.cpp",
+          "calls": [
+            "orch::beginRevisionDispatch("
+          ]
+        }
+      ],
+      "reason": "the GUI resends a revision request after the person confirms (orch::beginRevisionDispatch); the CLI never resends"
+    },
+    "dialog:QMessageBox:Start a new composer session": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:Unsaved changes": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:QuickStartWizard": {
+      "kind": "divergent",
+      "command": "song create",
+      "gui": [
+        {
+          "file": "src/gui/quick_start_wizard.cpp",
+          "calls": [
+            "composer::storeNewSongDrafts("
+          ]
+        }
+      ],
+      "reason": "the quick start wizard only stores new-song drafts; it shares no entry point with song create",
+      "audit_reason": "the audit counts the user task (start a new song headless); the wizard only stores new-song drafts and shares no entry point with song create"
+    },
+    "dialog:RegisterPlannerDialog": {
+      "kind": "exempt",
+      "class": "other_route"
+    },
+    "dialog:SettingsWindow": {
+      "kind": "exempt",
+      "class": "settings"
+    },
+    "dialog:StorageDialog": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "dialog:TakeReviewDialog": {
+      "kind": "exempt",
+      "class": "recording"
+    },
+    "dialog:TranscriptControlsDialog": {
+      "kind": "exempt",
+      "class": "privacy"
+    }
+  }
+}
