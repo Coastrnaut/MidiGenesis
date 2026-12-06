@@ -1,7 +1,7 @@
 """governance.r6_construct_stats and governance.r6_mtmm_stats (MG-718, R6-146): the construct-validity section of
 scripts/experiments/stats.py against the hand-computed values of tests/r6/metamorphic/stats/expected.json.
 
-  python -I tests/r6/metamorphic/stats/test_construct_stats.py --part construct|mtmm [--evidence FILE]
+  python -I tests/r6/stats/test_construct_stats.py --part construct|mtmm [--evidence FILE]
 
 construct: known-groups AUC and Cliff's delta, monotonicity (rho, violations, dead zones), Jacobi eigenvalues (1e-9),
 the effective number on identical and independent metrics, average linkage, pairwise deletion and exclusions, the
@@ -17,12 +17,12 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[2]
 EXP = ROOT / "scripts" / "experiments"
 sys.path.insert(0, str(EXP))  # python -I leaves the script directory off sys.path
 import stats as S  # noqa: E402
 
-E = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
+E = json.loads((ROOT / "tests" / "r6" / "metamorphic" / "stats" / "expected.json").read_text(encoding="utf-8"))
 TOL = 1e-9
 R = 200  # resamples for the interval checks (the values under test are point values)
 failures, notes = [], {}

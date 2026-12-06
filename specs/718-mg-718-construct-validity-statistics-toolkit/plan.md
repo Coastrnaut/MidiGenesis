@@ -15,7 +15,7 @@ constant metrics excluded and listed), `jacobi_eigenvalues`, `average_linkage` /
 (participation ratio primary, Kaiser count, cluster count at |rho| >= 0.8) with `effective_number_ci` (songs resampled
 through `cluster_bootstrap_ci`), `song_means`, `mtmm` (convergent, heterotrait-monomethod, heterotrait-heteromethod
 means, Campbell-Fiske criteria 1-4), and the readers `levels_rows` / `matrix_table` for the JSON of
-`studio validity levels` and `studio validity matrix`. Tests: `tests/r6/metamorphic/stats/test_construct_stats.py`
+`studio validity levels` and `studio validity matrix`. Tests: `tests/r6/stats/test_construct_stats.py`
 with `--part construct` (governance.r6_construct_stats) and `--part mtmm` (governance.r6_mtmm_stats) against
 `tests/r6/metamorphic/stats/expected.json` (hand-computed values with their derivations), plus a definition scan.
 
@@ -49,7 +49,7 @@ Post-design re-check: PASS.
 scripts/experiments/stats.py                         (+ construct-validity section)
 scripts/experiments/README.md                        (section paragraph)
 tests/r6/metamorphic/stats/expected.json             (new: small tables, hand values, derivations)
-tests/r6/metamorphic/stats/test_construct_stats.py   (new: --part construct|mtmm)
+tests/r6/stats/test_construct_stats.py   (new: --part construct|mtmm)
 tests/governance/CMakeLists.txt                      (governance.r6_construct_stats, governance.r6_mtmm_stats)
 tests/r6/end_user_paths/honesty-reasons.json         (test_construct_stats.py)
 ```

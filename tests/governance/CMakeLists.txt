@@ -169,7 +169,7 @@ if(Python3_FOUND)
     # tests/r6/metamorphic/stats/expected.json; both parts also scan for package functions defined twice.
     foreach(_mg_r6_cv IN ITEMS construct mtmm)
         add_test(NAME governance.r6_${_mg_r6_cv}_stats COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/stats/test_construct_stats.py" --part ${_mg_r6_cv}
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_construct_stats.py" --part ${_mg_r6_cv}
                  --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-718/${_mg_r6_cv}-selftest.json")
         set_tests_properties(governance.r6_${_mg_r6_cv}_stats PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_cv}_stats: OK" TIMEOUT 600)

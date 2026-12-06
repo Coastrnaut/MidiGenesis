@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Register governance.r6_construct_stats (`--part construct`) and governance.r6_mtmm_stats (`--part mtmm`) running `python -I tests/r6/metamorphic/stats/test_construct_stats.py --evidence .autonomy/evidence/MG-718/<part>-selftest.json` in tests/governance/CMakeLists.txt; add test_construct_stats.py to tests/r6/end_user_paths/honesty-reasons.json
+- [X] T001 Register governance.r6_construct_stats (`--part construct`) and governance.r6_mtmm_stats (`--part mtmm`) running `python -I tests/r6/stats/test_construct_stats.py --evidence .autonomy/evidence/MG-718/<part>-selftest.json` in tests/governance/CMakeLists.txt; add test_construct_stats.py to tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational
 
@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 - Known groups and graded levels (P1)
 
-- [X] T003 [US1] Tests first (part construct) in tests/r6/metamorphic/stats/test_construct_stats.py: AUC (ties one half) and Cliff's delta equal to the hand values with intervals of n songs and n values; monotonicity rho, violation count and dead zones equal to the hand values; a constant metric gives AUC 0.5, delta 0, rho not estimable with a reason, every adjacent pair a dead zone; `levels_rows` reads the studio levels excerpt
+- [X] T003 [US1] Tests first (part construct) in tests/r6/stats/test_construct_stats.py: AUC (ties one half) and Cliff's delta equal to the hand values with intervals of n songs and n values; monotonicity rho, violation count and dead zones equal to the hand values; a constant metric gives AUC 0.5, delta 0, rho not estimable with a reason, every adjacent pair a dead zone; `levels_rows` reads the studio levels excerpt
 - [X] T004 [US1] Implement `auc_mann_whitney`, `cliffs_delta`, `known_groups`, `monotonicity`, `levels_rows` in scripts/experiments/stats.py (song-cluster bootstrap through `cluster_bootstrap_ci`, Spearman through `spearman`)
 
 ## Phase 4: User Story 2 - Redundancy and the effective number (P1)
