@@ -81,7 +81,8 @@ itself.
    no `provider` key, and a generated song.
 2. **Given** a mock script with a scheduled timeout (or refusal, malformed reply, uncertain delivery), **When** `song
    create --until plan` runs, **Then** it exits 10 with `studio.provider.<failure>`, `result.fallback` `{used: false,
-   reason: <the failure>}`, exactly one provider call, no resend and no plan from another source.
+   reason: <the failure>}`, exactly one provider call, no resend and no plan from another source. An uncertain delivery
+   leaves the attempt uncertain; a later `--resume` follows US3 scenario 2.
 3. **Given** the same failure and `--fallback offline`, **When** it runs, **Then** the offline plan is used and
    `fallback` is `{used: true, reason: <the failure>}` in the result and in the stored plan provenance, exit 0.
 4. **Given** a selected mock or replay provider without recorded consent or without an open budget session, **When** the
