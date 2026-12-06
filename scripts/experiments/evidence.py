@@ -3210,10 +3210,11 @@ def validity_summary_md(cards, index) -> str:
     p = e44.get("effective_number") or {}
     lines += ["", "## Effective number of metrics (E44)", ""]
     if e44.get("state") == "folded" and p.get("estimate") is not None:
-        lines.append(f"Participation ratio {_cell(p['estimate'])}, interval {_cell(p.get('interval'))} "
+        lines.append(f"Participation ratio {_cell(p['estimate'])}, interval [{_cell(p.get('interval'))}] "
                      f"({e44.get('outcome')}; `{RESULTS}/E-44/result.json`).")
     else:
-        lines.append(f"not run ({e44.get('state', 'not run')}{'; ' + e44['outcome'] if e44.get('outcome') else ''}).")
+        st = e44.get("state", "not run")
+        lines.append("not run." if st == "not run" else f"not available ({st}; {e44.get('outcome') or '-'}).")
     return "\n".join(lines) + "\n"
 
 
