@@ -36,7 +36,7 @@ enum class Kind { Permanent, Temporary };
 struct Entry {
     std::string path;       // a folder ends with '/'; "specs/rp-" is the prefix of the research feature folders
     Kind kind = Kind::Permanent;
-    std::string successor;  // temporary entries: MG-866 or MG-869c (port)
+    std::string successor;  // temporary entries: MG-869c (port) (MG-866 entries removed when it landed)
     std::string reason;
 };
 
@@ -56,9 +56,6 @@ bool matches(const Entry& e, const std::string& rel) {
     return rel == e.path;
 }
 
-const char* const kPending866 =
-    "Round 6 Python test folder that MG-866 ports to mg_repo_check (owner 2026-12-05: MG-869 pulled forward ahead of "
-    "MG-866, which still waits on its product predecessors)";
 const char* const kPending869c =
     "Python test harness: MG-869c ports it to C++/CMake (owner C++-first rule: port, not allowlist)";
 
@@ -92,7 +89,12 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e01/", Kind::Permanent, "", "tests of the E01 analysis in scripts/experiments/"},
             {"tests/r6/e02/", Kind::Permanent, "", "tests of the E02 analysis in scripts/experiments/"},
             {"tests/r6/e07/", Kind::Permanent, "", "tests of the E07 analysis in scripts/experiments/"},
+            {"tests/r6/e36/", Kind::Permanent, "", "tests of the E36 analysis in scripts/experiments/"},
+            {"tests/r6/e41/", Kind::Permanent, "", "tests of the E41 analysis in scripts/experiments/"},
+            {"tests/r6/e44/", Kind::Permanent, "", "tests of the E44 analysis in scripts/experiments/"},
             {"tests/r6/e46/", Kind::Permanent, "", "tests of the E46 analysis in scripts/experiments/"},
+            {"tests/r6/e49/", Kind::Permanent, "", "tests of the E49 analysis in scripts/experiments/"},
+            {"tests/r6/e50/", Kind::Permanent, "", "tests of the E50 analysis in scripts/experiments/"},
             {"tests/r6/e35/", Kind::Permanent, "", "tests of the E35 analysis in scripts/experiments/"},
             {"tests/r6/e42/", Kind::Permanent, "", "tests of the E42 analysis in scripts/experiments/"},
             {"tests/r6/e56/", Kind::Permanent, "", "tests of the E56 analysis in scripts/experiments/"},
@@ -108,7 +110,10 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/pipeline/", Kind::Permanent, "",
              "tests of the evidence pipeline in scripts/experiments/evidence.py (orchestrator, journal, self-check, bundle)"},
             {"tests/r6/e51/", Kind::Permanent, "", "tests of the E51 analysis in scripts/experiments/"},
+            {"tests/r6/e64/", Kind::Permanent, "", "tests of the E64 analysis in scripts/experiments/"},
             {"tests/r6/e65/", Kind::Permanent, "", "tests of the E65 analysis in scripts/experiments/"},
+            {"tests/r6/e03/", Kind::Permanent, "", "tests of the E03 analysis in scripts/experiments/"},
+            {"tests/r6/e59/", Kind::Permanent, "", "tests of the E59 analysis in scripts/experiments/"},
             // MG-770/771/773/780 (2026-12-06): tests of the E04, E05, E08 and E09 analyses.
             {"tests/r6/e04/", Kind::Permanent, "", "tests of the E04 analysis in scripts/experiments/"},
             {"tests/r6/e05/", Kind::Permanent, "", "tests of the E05 analysis in scripts/experiments/"},
@@ -118,13 +123,6 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e34/", Kind::Permanent, "", "tests of the E34 analysis in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
-            {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/r6/hardening/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/r6/holdout_sealed/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/r6/fixture_manifest/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/r6/style_bands/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/r6/critique/stored/", Kind::Temporary, "MG-866", kPending866},
-            {"tests/cli/studio/core/studio_cli_check.py", Kind::Temporary, "MG-866", kPending866},
         };
         for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
                               "tests/scripts/analyze_all_check.py", "tests/scripts/cli_option_check.py",
@@ -148,8 +146,8 @@ const std::vector<Entry>& realAllowlist() {
 // Scripts deleted from scripts/ by MG-869 (successor in parentheses): run-gates.ps1, preflight.ps1, check-repro.ps1
 // (cmake --workflow --preset gate, cmake -P cmake/gate.cmake), agent_slot.ps1 (cmake -P cmake/agent_slot.cmake),
 // workspace_adr_check.py (mg_repo_check workspace-adr), source_register.py (helpers/source_register.h),
-// register_layout_measure.py (none, no caller), repo_files.py (helpers/files.cpp; a private copy stays with its one
-// MG-866 importer). Deleted by MG-870: ledger.py and feature_evidence.py (mg_ledger). Deleted by MG-873:
+// register_layout_measure.py (none, no caller), repo_files.py (helpers/files.cpp; its private copy went with
+// MG-866, which ported the holdout seal check). Deleted by MG-870: ledger.py and feature_evidence.py (mg_ledger). Deleted by MG-873:
 // round6_bootstrap.py (mg_ledger round), speckit_feature.py (mg_ledger bind), premerge_check.py (mg_ledger premerge),
 // baseline_check.py (mg_ledger baseline).
 const std::vector<std::string>& deletedScripts() {
@@ -334,6 +332,8 @@ void selfTest(Cases& c, const Context&) {
         {"tests/scripts/test_ledger.py", "planted-deleted-harness"},
         {"scripts/premerge_check.py", "planted-deleted-premerge"}, {"scripts/round6_bootstrap.py", "planted-deleted-round"},
         {"scripts/speckit_feature.py", "planted-deleted-bind"},    {"scripts/baseline_check.py", "planted-deleted-baseline"},
+        // MG-866 ported the Round 6 Python test folders; a Python file there is no longer allowed.
+        {"tests/r6/hardening/x.py", "planted-ported-866-folder"}, {"tests/cli/studio/core/studio_cli_check.py", "planted-ported-866-file"},
     };
     for (const auto& [rel, name] : bad) {
         const auto o = runTree({{rel, "x = 1\n"}});
@@ -354,19 +354,19 @@ void selfTest(Cases& c, const Context&) {
                                 {"tests/r6/e14/x.py", ""},
                                 {".autonomy/evidence/MG-1/x.py", ""},
                                 {"specs/rp-001-x/contracts/y.py", ""},
-                                {"tests/r6/hardening/x.py", ""},
                                 {"tests/scripts/ws_cli_check.py", ""},
                                 {"tools/x/a.pyc", ""},
                                 {"tests/x/notes.md", "python x.py\n"}});
         c.expect("allowed-places-pass", o.exit == kExitOk &&
-                                            o.contains("no python tooling: OK (14 files, 12 allowed, 2 pending)"),
+                                            o.contains("no python tooling: OK (13 files, 12 allowed, 1 pending)"),
                  "permanent places pass; temporary entries pass as pending; .pyc and .md are ignored");
         c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
-        c.expect("pending-866", o.contains("PENDING MG-866 tests/r6/hardening/ (1 files)"), "PENDING MG-866 line");
+        c.expect("no-866", !o.contains("MG-866"), "MG-866 left no temporary entry (its folders are ported)");
         c.expect("no-873", !o.contains("MG-873"), "MG-873 left no temporary entry (its four scripts are deleted)");
         c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/ws_cli_check.py (1 files)"),
                  "PENDING MG-869c (port) line");
-        c.expect("resolved", o.contains("RESOLVED tests/r6/claims_docs/ (MG-866)"), "an empty temporary entry is RESOLVED");
+        c.expect("resolved", o.contains("RESOLVED tests/scripts/adherence_cli_check.py (MG-869c (port))"),
+                 "an empty temporary entry is RESOLVED");
     }
     // Stale permanent file entry.
     {
@@ -452,7 +452,7 @@ void selfTest(Cases& c, const Context&) {
         for (const auto& e : realAllowlist()) {
             ok = ok && seen.insert(e.path).second && !e.reason.empty();
             if (e.kind == Kind::Temporary)
-                ok = ok && (e.successor == "MG-866" || e.successor == "MG-869c (port)");
+                ok = ok && e.successor == "MG-869c (port)";
         }
         c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors");
     }

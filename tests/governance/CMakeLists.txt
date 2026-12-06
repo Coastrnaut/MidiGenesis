@@ -57,15 +57,6 @@ if(Python3_FOUND)
     # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
     # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
     # governance.round6_amend_sequence: mg_ledger amend-round6 case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
-    # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
-    # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
-    add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
-    set_tests_properties(governance.r6_holdout_sealed PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "holdout sealed: OK" TIMEOUT 300)
-    # MG-659 (R6-004): frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
-    # manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
-    # recorded run; planted-defect self-test first
-    add_test(NAME governance.r6_fixture_manifest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/fixture_manifest/check_fixture_manifest.py" --all)
-    set_tests_properties(governance.r6_fixture_manifest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "fixture manifest: OK" TIMEOUT 300)
     # MG-725 (R6-176): frozen theory definitions (sha256 pinned in tests/r6/theory/fixtures/manifest.json, sources and
     # worked examples per rule, key examples recomputed) and the constructed theory fixtures (dev split hashes and
     # regeneration, test split and key set regenerated and matched against the group hashes, labels re-derived from
@@ -120,8 +111,9 @@ if(Python3_FOUND)
         set_tests_properties(governance.r6_mgl_${_mg739} PROPERTIES LABELS governance TIMEOUT 300)
     endforeach()
     # MG-672 (R6-160): stored Round 5 critique subset (MG-642 S5a/S5b with S4 facts) frozen through the R6-220 loader;
-    # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan
-    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/stored/test_critique_stored_corpus.py")
+    # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan. MG-866:
+    # the code moved to tests/r6/corpus/critique_stored/ (it reads only through the R6-220 reader); manifest.json stays
+    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/test_critique_stored_corpus.py")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "critique stored corpus: SKIPPED \\(local evidence not available")
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
@@ -281,8 +273,8 @@ if(Python3_FOUND)
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
+    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
+    # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
     # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
@@ -362,27 +354,11 @@ endif()
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
 # model reference single source: mg_repo_check goldens|repin-cause|model-ref-single-source, tests/repo_check/batches/r6-284.cmake (MG-859).
 
-# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table
-# (self-test on mutated copies first). Offline.
-if(Python3_FOUND)
-    add_test(NAME governance.r6_style_band_sources COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/style_bands/check_style_band_sources.py")
-    set_tests_properties(governance.r6_style_band_sources PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "style band sources: OK" TIMEOUT 120)
-endif()
+# MG-661 (R6-049): frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
+# mg_repo_check style-band-sources, tests/repo_check/batches/mg-866-claims.cmake (MG-866).
 
-# MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
-# SC-005 (two oracle regenerations byte-identical); regenerates into its own temporary directories (no shared files),
-# the process journey only where midigenesis_ws is built. Offline: scripted mock providers only.
-if(Python3_FOUND)
-    set(_mg658_ws "")
-    if(TARGET midigenesis_ws)
-        set(_mg658_ws "$<TARGET_FILE:midigenesis_ws>")
-    endif()
-    add_test(NAME governance.round5_journey_record_hygiene
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/hardening/check_journey_record_hygiene.py"
-                --core-tests $<TARGET_FILE:mg_core_tests> --ws "${_mg658_ws}" --qt-bin "${MG_QT_BIN_DIR}")
-    set_tests_properties(governance.round5_journey_record_hygiene PROPERTIES
-        PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK" TIMEOUT 600)
-endif()
+# MG-658 (R6-251) governance.round5_journey_record_hygiene: mg_repo_check journey-record-hygiene,
+# tests/repo_check/batches/mg-866-runs.cmake (MG-866).
 
 # MG-841 (R6-265): `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
 # temporary repositories under the tests build directory; probe steps only, no product tree is configured or built.

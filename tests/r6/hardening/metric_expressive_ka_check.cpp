@@ -1,7 +1,7 @@
 // MG-658 (R6-251): core.r6_metric_expressive_known_answers, known-answer test of src/analysis/metric_expressive.cpp, the
 // MG-268 expressive family (six descriptors). Every descriptor of the family is compared, per case of
 // tests/fixtures/r6/hardening/expressive_known_answers.json, with the value derived independently from the documented
-// formulas by tests/r6/hardening/derive_known_answers.py (raw value, tolerance 1e-9) or with its documented unknown
+// formulas by `mg_repo_check known-answers` (raw value, tolerance 1e-9) or with its documented unknown
 // reason. Qt-free, offline. Usage: r6_metric_expressive_ka_check <expressive_known_answers.json>
 #include "mg_test_main.h"
 
