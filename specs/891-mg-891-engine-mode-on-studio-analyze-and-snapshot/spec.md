@@ -46,7 +46,8 @@ engine or compiler) any access to the held-out seam measures.
   not MGL plans? → A: each R6-004 song is realised once in default mode with `midigenesis mgl compile --seed 1` to a
   MIDI file; legacy `analyze --all FILE` and `studio analyze --all --input FILE` then read the same file, and their
   seam values are compared after one shared serialisation (byte-equal JSON text). `studio analyze --all --mgl PLAN`
-  (default mode, seed 1) is also compared with the same legacy report.
+  (default mode, seed 1) is also compared with legacy `analyze --all` of the project file the same compile writes (a MIDI
+  file drops the track roles the lead-based seam measures read; found during implement).
 - Q: What does `--engine-mode` do with `--seeds LIST`? → A: every listed seed is realised in the given mode; the seams
   block is of the analysed song (the `--seed` realisation, 1 when absent).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
@@ -147,7 +148,7 @@ does.
   unhumanised realisation of an MGL plan (an MGL realisation never humanises and applies no groove). Any other value is
   a usage error (`studio.usage.humanize`, `studio.usage.groove`, exit 2), and so is either option with a non-MGL input. When the
   input is an MGL plan, `analyze --all` and snapshot report a `realisation` object (source, seed, engine mode, humanize,
-  groove), and only then; tested by `cli.r6_studio_analyze_engine_mode`. These are the option names the E17 runner (MG-785) uses (lead request 2026-12-06).
+  groove, and notes_sha256 of the realised notes by the seam report's scored-notes rule), and only then; tested by `cli.r6_studio_analyze_engine_mode`. These are the option names the E17 runner (MG-785) uses (lead request 2026-12-06).
 - **FR-008**: default-mode outputs of analyze and snapshot are unchanged apart from the new `seams` block; the studio
   catalog documents the options (`engine_mode`, `humanize`, `groove`) and the output keys (`seams`, `realisation`).
 

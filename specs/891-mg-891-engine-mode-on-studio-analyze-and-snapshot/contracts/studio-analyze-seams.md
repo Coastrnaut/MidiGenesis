@@ -13,7 +13,8 @@
 
 ## Realisation assertions (FR-009)
 - `--humanize off` and `--groove 0` are accepted with an MGL input; the output gains `realisation`
-  {source "mgl_plan", seed, engine_mode, humanize "off", groove 0}.
+  {source "mgl_plan", seed, engine_mode, humanize "off", groove 0, notes_sha256 (scored-notes rule on the realised
+  score; equals analyze's `seams.scored_notes.notes_sha256` for the same plan, seed and mode)}.
 - `--humanize` other than off, or with a non-MGL input: `studio.usage.humanize`, exit 2. `--groove` other than 0, or
   with a non-MGL input: `studio.usage.groove`, exit 2.
 
