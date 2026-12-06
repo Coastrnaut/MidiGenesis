@@ -65,10 +65,10 @@ exist without it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a hand-built two-section song whose melody ends section A on G4 (half note) and starts section B on C5,
-   with known onsets in the last bar of A and the first bar of B, **When** the seam report is computed, **Then** the
-   one boundary reports pitch jump 5 semitones, the density step, the harmonic continuity and the closing-long-note
-   value given by the frozen definitions, and the song values equal those boundary values.
+1. **Given** the seam contract's worked example (a hand-built two-section song in 4/4 whose melody ends section A
+   on a whole-note C5 and starts section B on A5), **When** the seam report is computed, **Then** the one boundary
+   reports pitch jump 9 semitones, density step 1/6, harmonic continuity 0.2, cadence PAC, closing long note 1 and
+   closing tonic 1, and each song value equals the boundary value.
 2. **Given** each of the 24 R6-004 songs, **When** the seam report is computed, **Then** the number of boundaries
    equals the number of section starts after the first, and each boundary has an entry for each of the six seam
    metrics: a value or an unknown entry with a reason from the frozen reason list (a missing entry fails the test).
@@ -77,8 +77,8 @@ exist without it.
 4. **Given** a boundary where nothing sounds in the melody before it, **When** the seam report is computed, **Then**
    that boundary's pitch jump, closing long note and closing tonic are unknown with reason `no_melody_before`, and the
    song values average only the defined boundaries.
-5. **Given** a song whose realised harmony gives a perfect authentic cadence at the end of section A (V then I in the
-   notes_only key, soprano on the tonic), **When** the seam report is computed, **Then** the boundary's cadence entry
+5. **Given** the worked example, whose realised harmony gives a perfect authentic cadence at the end of section A (V
+   then I in the notes_only key, soprano on the tonic), **When** the seam report is computed, **Then** the boundary's cadence entry
    is `PAC` from the realised-notes cadence checker and the song's cadence-at-boundary value is 1.
 6. **Given** the same song with a declared chord map that says something different (IV then ii), **When** the seam
    report is computed, **Then** the cadence entry is unchanged (the realised mode never reads the chord map or the
