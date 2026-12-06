@@ -192,6 +192,7 @@
         "test_e15.py",
         "test_e46.py",
         "test_e49.py",
+        "test_e50.py",
         "test_e51.py",
         "test_e58.py",
         "test_e60.py",

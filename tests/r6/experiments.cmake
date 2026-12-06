@@ -162,3 +162,11 @@ set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e49 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e49/test_e49.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49: OK" TIMEOUT 600)
+
+# MG-806 (R6-175): E50 diagnostic information and fix effectiveness (scripts/experiments/e50/analysis.py) on a simulated
+# studio CLI (planted repair outcomes per arm, dropped items, excluded calls, the method-gate fallback) and a dry run of
+# the real E50 entry bounded to three codes and two songs with the slot binaries. Offline, mock provider only, never of
+# record (pre-build: MG-769).
+add_test(NAME research.r6_e50 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e50/test_e50.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 600)
