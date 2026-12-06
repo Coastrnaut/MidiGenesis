@@ -1,0 +1,20 @@
+{
+  "schema": "midigenesis.r6.parser_inputs/1",
+  "recorded_by": "MG-744 (R6-246)",
+  "recorded_on": "2026-12-05",
+  "prompt_key_parser_fix": {
+    "branch": "fix/r5-prompt-key-parser",
+    "commit_checked": "4effd7d0558b717fa75c34fa086cecc6212fd6b0",
+    "decision": "merged",
+    "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87",
+    "reason": "MG-064 key fix (stated keys of all 30 MG-286 tuning prompts) is an ancestor of main through 1fe09d72 (2026-12-03); no further merge needed."
+  },
+  "prompt_tempo_parser_fix": {
+    "branch": "fix/r5-prompt-tempo-parser",
+    "commit_checked": "68d69280bc5ab5c98e640633435a9972fef590fc",
+    "red_phase_commit": "e0ccb5c0bd22d19635970087c89509702a65f33d",
+    "decision": "merged",
+    "merge_commit": "1fe09d7231a1b648014806457007987df8c10b87",
+    "reason": "The implementation 68d69280 followed the red phase e0ccb5c0 and was merged into main with the key fix by 1fe09d72; recording excluded would be false (reversible lead decision, MG-744 spec Clarifications)."
+  }
+}
