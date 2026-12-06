@@ -21,6 +21,6 @@ Selection in the loop: pool merged into the archive; if all pool candidates are 
 keep current, `not_better`. Fallbacks: archive revisions after the first.
 
 Invalid settings (size outside 1..16; lambda, threshold or ceiling outside 0..1): `validateArchiveSettings` gives the
-reason; a selector with invalid settings never picks (`invalid_settings`).
+reason; the loop refuses a run whose selector reports it, with `orch.auto.loop.options`, before any step.
 
 Offline, Qt-free, deterministic (the same set in any order gives the same report).

@@ -108,8 +108,8 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
   the diversity admission step is new.
 - **FR-002**: The best candidate in that order (after the guard) MUST always be kept, first.
 - **FR-003**: Further candidates MUST be admitted greedily by maximal marginal relevance, score = lambda x relevance -
-  (1 - lambda) x (highest similarity to a kept song), relevance being the candidate's satisfied share of hard checks
-  plus its Chebyshev closeness, and only from the highest feasibility tier not yet exhausted, so diversity never puts a
+  (1 - lambda) x (highest similarity to a kept song), relevance = (satisfied hard checks + 1 - Chebyshev score) /
+  (hard checks + 1) (both parts in 0..1, so relevance is in 0..1), and only from the highest feasibility tier not yet exhausted, so diversity never puts a
   song with fewer satisfied hard checks ahead of one with more.
 - **FR-004**: A candidate MUST NOT be admitted when its similarity to any kept song is unknown or at least the threshold
   (default 0.6). Similarity is the Jaccard similarity of the all-voices transposition-invariant fingerprints (MG-687).
@@ -132,7 +132,7 @@ first bars verbatim, marks it as meeting every hard check, and checks that the a
 - **Archive**: up to N kept candidates, best first; each entry has its revision, satisfied count and the reason it was
   admitted (`best` or `mmr`).
 - **Archive report**: the kept revisions, the rejected candidates with codes (`orch.auto.select.recurrence`,
-  `near_duplicate`, `similarity_unknown`, `archive_full`), and the pairwise similarities of the kept songs.
+  `near_duplicate`, `similarity_unknown`, `archive_full`, `duplicate_revision`), and the pairwise similarities of the kept songs.
 - **Archive settings**: archive size, lambda, threshold, optional recurrence ceiling, greedy flag.
 
 ## Success Criteria *(mandatory)*

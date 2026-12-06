@@ -57,9 +57,9 @@ docs/lab/engineering/rounds/round6/contracts/autonomy-archive-selection.md   (co
 Contract: [contracts/archive-selection.md](contracts/archive-selection.md). Data model: [data-model.md](data-model.md).
 
 1. `ArchiveSettings{size=4, lambda=0.7, threshold=0.6, optional recurrenceCeiling, greedy=false}`;
-   `validateArchiveSettings` gives a reason (size 1..16, lambda/threshold/ceiling 0..1); `ArchiveSelector::invalid()`
-   is not part of the selector interface, so the selector refuses at construction time through `validateArchiveSettings`
-   and the test checks the reasons; a selector built with invalid settings returns -1 with reason `invalid_settings`.
+   `validateArchiveSettings` gives a reason (size 1..16, lambda/threshold/ceiling 0..1). `CandidateSelector` gains
+   `virtual std::optional<std::string> invalid() const` (default none, like MG-761's `StopPolicy::invalid`);
+   `validateLoopOptions` refuses a selector's reason with `orch.auto.loop.options` ("selector: ...") before any step.
 2. Guard: reject when `evaluation.guardFlagged`, or a ceiling is set and recurrence is unknown or above it -> code
    `orch.auto.select.recurrence`.
 3. Order: `loopObjective` (satisfied desc, guard violations asc, chebyshev asc), then revision asc. Duplicate
