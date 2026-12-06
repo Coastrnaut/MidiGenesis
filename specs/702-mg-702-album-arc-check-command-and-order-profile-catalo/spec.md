@@ -118,8 +118,8 @@ profiles the program accepts disagree.
 
 ### Edge Cases
 
-- Albums of 0 or 1 track: one order (or none) is compared; the report states the count and a percentile of 100 for the
-  only order; no division by zero.
+- An album with no tracks: 0 orders are compared and the percentile is null (never 0 and no division by zero); an
+  album of 1 track compares 1 order, which ties with itself, so its percentile is 50.
 - An album of exactly 8 tracks is still enumerated exhaustively (40,320 orders); 9 or more are sampled.
 - `--seed` given: the sampled method uses it and reports it; without it the frozen default seed 20261203 is used.
 - `--album TOKEN` names an earlier album revision; an unknown token fails with `ws.album.token`.
