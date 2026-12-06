@@ -28,6 +28,30 @@ engine or compiler) any access to the held-out seam measures.
 
 **Who**: the experiment runner (E17, MG-785) and the research lead who audits that the measures stay held out.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: How does research condition 1 ("exactly one allow-list line") meet the guard, which counts each guarded pattern
+  per file and needs the seam header included as well as the report called? → A: (lead decision, reversible, sent to
+  research for review with the branch sha) one analysis-only source file and one use site: that file is the only CLI
+  source that names the seam report; it needs one entry for the header include (count 1) and one for the report call
+  (`seamReport`, count 2: the report and its serialisation in one expression), both with the reason naming MG-891 and
+  "analysis only". A single entry would need the header to arrive through another header, which hides the use from
+  the guard, so it is not done. If research rules otherwise, only the allow list changes.
+- Q: Which source holds the seams code? → A: a new analysis-only source `src/cli/studio_analyze_seams.cpp` with one
+  function that returns the seams block of a song; `studio analyze --all` calls it. Neither the snapshot source nor
+  the export source (which realises and writes files) nor mgl_cli.cpp names the seam report.
+- Q: How is byte-equality with legacy `midigenesis analyze --all` checked, given that it reads MIDI or project files and
+  not MGL plans? → A: each R6-004 song is realised once in default mode with `midigenesis mgl compile --seed 1` to a
+  MIDI file; legacy `analyze --all FILE` and `studio analyze --all --input FILE` then read the same file, and their
+  seam values are compared after one shared serialisation (byte-equal JSON text). `studio analyze --all --mgl PLAN`
+  (default mode, seed 1) is also compared with the same legacy report.
+- Q: What does `--engine-mode` do with `--seeds LIST`? → A: every listed seed is realised in the given mode; the seams
+  block is of the analysed song (the `--seed` realisation, 1 when absent).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Seams block in studio analyze --all (Priority: P1)
@@ -100,9 +124,10 @@ does.
   (`--input`, `--mgl`, `--spec`); the value is passed only to the realisation of the plan (the same realisation as
   `midigenesis mgl compile --engine-mode`); default when absent; any other value, or the option with a non-MGL input,
   is a usage error.
-- **FR-003** (research condition 1): the seam-guard allow list gains entries for ONE analysis-only command source only,
-  with exact counts and a reason naming MG-891 and "analysis only"; never mgl_cli.cpp, the snapshot source or a compile
-  path; `--engine-mode` reaches the realisation only.
+- **FR-003** (research condition 1): the seam-guard allow list gains entries for ONE analysis-only command source only
+  (`src/cli/studio_analyze_seams.cpp`: the header include, count 1, and `seamReport`, count 2), with exact counts and a
+  reason naming MG-891 and "analysis only"; never mgl_cli.cpp, the snapshot source or a compile path; `--engine-mode`
+  reaches the realisation only.
 - **FR-004** (research condition 2): the snapshot source gains no seam pattern. If one were needed, work stops and it is
   reported to research as a separate entry for review.
 - **FR-005** (research condition 3): the seam guard's self-test plants one extra use in the allowed source and the guard
