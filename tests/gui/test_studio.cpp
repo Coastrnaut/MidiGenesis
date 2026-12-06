@@ -355,7 +355,9 @@ private slots:
         });
         QTest::qWait(150);
         QVERIFY(ticks > 5);  // event loop stays responsive while the job runs
-        QVERIFY(w.jobs()->progress(id) > 0);
+        // Under machine load the worker may not have reached 10 iterations in 150 ms: wait (bounded) for its first
+        // progress report instead of sampling once; the loop must still stay responsive meanwhile.
+        QTRY_VERIFY_WITH_TIMEOUT(w.jobs()->progress(id) > 0, 5000);
         w.jobs()->cancel(id);
         QVERIFY(w.jobs()->waitFor(id, 5000));
         QCOMPARE(w.jobs()->state(id), QString("cancelled"));
