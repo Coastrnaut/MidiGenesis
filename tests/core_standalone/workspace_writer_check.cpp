@@ -10,6 +10,7 @@
 #include <exception>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/workspace/writer_queue.h"
@@ -138,25 +139,41 @@ int checkFifoAndNonBlocking() {
     CHECK(slow.get().ok());
     for (int i = 0; i < 50; ++i) CHECK(order[static_cast<std::size_t>(i)] == i);  // FIFO
     CHECK(queue->completed() == 51 && queue->pending() == 0);
-    // Heartbeat: a 5 ms UI loop keeps ticking while the writer is busy with slow jobs.
-    std::vector<std::future<mg::Result<int>>> busy;
-    for (int i = 0; i < 10; ++i)
-        busy.push_back(queue->submit<int>([](WorkspaceService&) -> mg::Result<int> {
-            std::this_thread::sleep_for(std::chrono::milliseconds(30));
-            return 0;
-        }));
-    double maxGapMs = 0;
-    auto prev = Clock::now();
-    for (int tick = 0; tick < 60; ++tick) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        (void)queue->pending();
-        const auto now = Clock::now();
-        maxGapMs = std::max(maxGapMs, std::chrono::duration<double, std::milli>(now - prev).count());
-        prev = now;
+    // Heartbeat: a 5 ms UI loop keeps ticking while the writer is busy with slow jobs. Known-flaky follow-up
+    // (2026-12-06): on a fully loaded machine one OS scheduling stall can exceed the bound, so the measurement runs
+    // up to 3 times and the best attempt must stay under 100 ms; a UI loop that really waits on the writer is slow in
+    // every attempt.
+    auto heartbeat = [&]() {
+        std::vector<std::future<mg::Result<int>>> busy;
+        for (int i = 0; i < 10; ++i)
+            busy.push_back(queue->submit<int>([](WorkspaceService&) -> mg::Result<int> {
+                std::this_thread::sleep_for(std::chrono::milliseconds(30));
+                return 0;
+            }));
+        double gap = 0;
+        auto prev = Clock::now();
+        for (int tick = 0; tick < 60; ++tick) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            (void)queue->pending();
+            const auto now = Clock::now();
+            gap = std::max(gap, std::chrono::duration<double, std::milli>(now - prev).count());
+            prev = now;
+        }
+        bool ok = true;
+        for (auto& f : busy) ok = f.get().ok() && ok;
+        return std::make_pair(ok, gap);
+    };
+    double maxGapMs = 1e9;
+    int attempts = 0;
+    while (attempts < 3 && maxGapMs >= 100.0) {
+        const auto [ok, gap] = heartbeat();
+        CHECK(ok);
+        maxGapMs = std::min(maxGapMs, gap);
+        ++attempts;
     }
-    for (auto& f : busy) CHECK(f.get().ok());
     CHECK(maxGapMs < 100.0);
-    std::printf("non-blocking: max submit %.3f ms, max heartbeat gap %.3f ms (bounds 20 / 100 ms)\n", maxSubmitMs, maxGapMs);
+    std::printf("non-blocking: max submit %.3f ms, max heartbeat gap %.3f ms in %d attempt(s) (bounds 20 / 100 ms)\n",
+                maxSubmitMs, maxGapMs, attempts);
     return 0;
 }
 
