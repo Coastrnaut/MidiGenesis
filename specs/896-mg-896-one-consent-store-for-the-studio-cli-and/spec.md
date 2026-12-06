@@ -13,6 +13,29 @@ provider, destination and model). The MG-732 parity report (docs/lab/reference/c
 record`, `consent show` and two consent dialogs as divergent. One store becomes the store of record for both routes,
 with no consent lost on migration and none granted silently.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: every answer is a reversible lead decision (CLAUDE.md "never stop a run to ask"), the conservative
+option where a security rule is involved.
+
+- Q: Should the one store be the per-user consent file or the song workspace? → A: The per-user consent file (lead
+  decision). Consent is a decision of the person, not part of the musical work; a song copied, archived or shared must
+  not carry consent to another person. Song binding keeps CLI grants as narrow as before.
+- Q: When the store file is damaged, does a legacy song row or settings key still count as consent? → A: No (lead
+  decision, fail closed): a damaged store yields no grant for any read; legacy locations are read only by the import,
+  never as a second source of consent.
+- Q: What happens when a read needs to import a legacy row but cannot write the store (lock busy, store unwritable)? →
+  A: The read fails closed for that call (no grant) and the import is retried on the next read (lead decision); a read
+  that needs no import never takes the lock. `--dry-run` never imports.
+- Q: What actor and time does an imported studio-window grant get, since the legacy settings key holds no time? → A:
+  actor `studio`, `recorded_at` the import time, `source` `imported` (lead decision); an imported CLI row keeps its
+  original actor and time with `source` `imported`.
+- Q: Does a revoke of a provider grant also remove it from the legacy settings? → A: Yes; revoke and revoke-all remove
+  the grant from the store and the matching legacy settings key, and keep the import marker (lead decision), so neither
+  this build nor an older build honours a revoked grant.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Consent recorded by one route is read by the other (Priority: P1)
@@ -106,7 +129,8 @@ the two consent dialogs naming the seam command.
 - The store directory does not exist: it is created on the first record; a read finds no grant.
 - Two CLI processes record consent at the same time: both grants are present afterwards.
 - The lock cannot be taken within the bounded wait: the record fails with `studio.consent.store_busy` and nothing is
-  written; a read never waits on the lock.
+  written; a read that needs no import never takes the lock, and a read whose import cannot take it fails closed for
+  that call (no grant).
 - `--dry-run` record: nothing is written to the store and no legacy row is imported.
 - The song has no project identity (should not happen for a valid workspace): song-scoped consent is refused.
 - The studio window's revoke-all clears every grant in the store, both provider and song grants, and keeps the import
@@ -132,12 +156,12 @@ the two consent dialogs naming the seam command.
 - **FR-006**: A valid version 1 consent row in a song MUST be imported once into the store as a song grant with its
   original actor and time, the first time either route reads consent for that song; the row MUST NOT be deleted.
 - **FR-007**: A legacy studio-window persistent grant in the settings MUST be imported once into the store as a provider
-  grant when the window's consent store is created; the legacy key MUST NOT be deleted by the import, and MUST be
+  grant (actor `studio`, time of import) when the window's consent store is created; the legacy key MUST NOT be deleted by the import, and MUST be
   removed when that grant is revoked.
 - **FR-008**: Each import MUST leave an import marker in the store; a legacy row or key with a marker MUST NOT be
   imported again, so a revoked grant stays revoked.
 - **FR-009**: A damaged legacy row, a damaged store file or a record with an unknown format MUST yield no grant (fail
-  closed). Recording into a damaged store MUST be refused (`studio.consent.store_damaged`) without overwriting it.
+  closed); with a damaged store no legacy location is read as consent. Recording into a damaged store MUST be refused (`studio.consent.store_damaged`) without overwriting it.
 - **FR-010**: Nothing MUST grant consent without an explicit act: only `--i-agree` on the CLI or the consent dialog in
   the window records a grant; a song without recorded consent MUST stay without it.
 - **FR-011**: The store MUST hold no credentials, keys, secrets or prompt text: only scope, project id or provider,
