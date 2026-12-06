@@ -1,0 +1,11 @@
+{
+  "songs": ["main-03", "main-02", "main-16", "main-13"],
+  "relations": {
+    "schema": "mg.album.relations/1",
+    "pairs": [
+      {"key": "dominant"},
+      {"key": "dominant"},
+      {"key": "dominant"}
+    ]
+  }
+}

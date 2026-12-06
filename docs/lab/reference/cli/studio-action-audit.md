@@ -10,8 +10,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 133 | none 92, planned 17, studio 24 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
-| mcp | 78 | mcp 63, planned 6, studio 9 |
-| experiments | 18 | planned 4, studio 14 |
+| mcp | 79 | mcp 63, planned 6, studio 10 |
+| experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
 
@@ -274,6 +274,7 @@ None.
 | metrics.styles | planned | R6-069 |
 | mgl.compile_candidate | studio | plan diff |
 | mgl.format | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
+| mgl.grammar | studio | mgl grammar |
 | mgl.lint | studio | plan lint |
 | mgl.registers | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
 | mgl.validate | studio | plan lint |
@@ -307,10 +308,10 @@ None.
 | E07 | `studio reproduce` | reproduce | studio | reproduce |
 | E42 | `studio song create --until plan` | song create | studio | song create |
 | E46 | `studio bench run` | bench run | studio | bench run |
-| E49 | `studio mgl fuzz --mode bytes` | mgl fuzz | planned | R6-174 |
+| E49 | `studio mgl fuzz --mode bytes` | mgl fuzz | studio | mgl fuzz |
 | E49 | `midigenesis_ws studio mgl` | mgl | planned | R6-174 |
-| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | planned | R6-175 |
-| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | planned | R6-175 |
+| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl repair | studio | mgl repair |
+| E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | studio | mgl validate |
 | E51 | `midigenesis_ws studio theory check` | theory check | studio | theory check |
 | E52 | `midigenesis_ws studio theory key` | theory key | studio | theory key |
 | E59 | `studio analyze` | analyze | studio | analyze |

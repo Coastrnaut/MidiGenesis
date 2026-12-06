@@ -194,6 +194,43 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-883 (followups1206): repeated pinned (--seed and --clock) studio runs on one project and a pinned resumed song flow
+# succeed with unique identifiers; first runs unchanged (cmake -P on midigenesis_ws).
+if(TARGET midigenesis_ws)
+    foreach(_t "cli.r6_studio_pinned_rerun|pinned_rerun" "cli.r6_song_create_resume_pinned|song_resume_pinned")
+        string(REPLACE "|" ";" _t "${_t}")
+        list(GET _t 0 _name)
+        list(GET _t 1 _script)
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_${_script}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/pinned/${_script}.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_name}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
+# MG-878 (followups1206): write commands refuse a folder without a workspace and leave it unchanged; every legacy
+# import announces its migration (cmake -P on midigenesis_ws and midigenesis; judged by exit code and an OK line).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_compose_empty_folder
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_compose_empty_folder"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/compose_empty_folder.cmake")
+    add_test(NAME cli.r6_migration_note
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
+    set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-879 (RP-178 F3-09): planted implausible SMF files give one named warning each through validate and import.
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_smf_plausibility_warnings
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_smf_plausibility"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/smf_plausibility/plausibility_warnings.cmake")
+    set_tests_properties(cli.r6_smf_plausibility_warnings PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-729 (R6-182): the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
@@ -292,6 +329,63 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
     set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-759 (R6-100): `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
+# a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_album_relations
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DPLANS=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/albums"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_relations"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/cli_relations.cmake")
+    set_tests_properties(cli.r6_album_relations PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-750 (R6-170): offered fixes on `mgl validate --json`, `--lint --json`, MCP mgl.validate (stdio) and `studio plan lint`
+# (one serialiser), and the pre-MG-750 goldens of plans without a fixable diagnostic stay byte-identical. The script fails
+# with FATAL_ERROR on any failed check (exit code is the verdict); studio surface skipped when midigenesis_ws is absent.
+if(TARGET midigenesis AND TARGET midigenesis_mcp)
+    set(_fixit_ws "")
+    if(TARGET midigenesis_ws)
+        set(_fixit_ws "$<TARGET_FILE:midigenesis_ws>")
+    endif()
+    add_test(NAME cli.r6_mgl_validate_fix_json
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DWS=${_fixit_ws}"
+                "-DGOLDEN=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/golden" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_validate_fix_json"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/validate_fix_json.cmake")
+    set_tests_properties(cli.r6_mgl_validate_fix_json PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-751 (R6-173): agent-facing `studio mgl grammar|diagnostics|fuzz|roundtrip|validate|repair` and the MCP tool
+# mgl.grammar. Each script fails with FATAL_ERROR on any failed check (the exit code is the verdict; no pass regex).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    set(_mgl751 "${PROJECT_SOURCE_DIR}/tests/r6/mgl/cli")
+    add_test(NAME cli.r6_mgl_grammar
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_grammar" -P "${_mgl751}/mgl_grammar.cmake")
+    add_test(NAME cli.r6_mgl_diagnostics_explain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_diagnostics_explain" -P "${_mgl751}/mgl_diagnostics.cmake")
+    add_test(NAME cli.r6_mgl_fuzz_modes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMG=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_fuzz_modes"
+                -P "${_mgl751}/mgl_fuzz_modes.cmake")
+    add_test(NAME cli.r6_mgl_repair_offline
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_repair_offline"
+                -P "${_mgl751}/mgl_repair.cmake")
+    set_tests_properties(cli.r6_mgl_grammar cli.r6_mgl_diagnostics_explain cli.r6_mgl_fuzz_modes cli.r6_mgl_repair_offline
+        PROPERTIES TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+if(TARGET midigenesis_mcp)
+    add_test(NAME mcp.r6_mgl_grammar_tool
+        COMMAND ${CMAKE_COMMAND} "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_grammar_tool" -P "${PROJECT_SOURCE_DIR}/tests/r6/mgl/cli/mcp_grammar_tool.cmake")
+    set_tests_properties(mcp.r6_mgl_grammar_tool PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 

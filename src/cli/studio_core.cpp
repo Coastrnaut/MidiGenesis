@@ -299,7 +299,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
                                       "atomic", "continue-on-error",  // MG-697: studio run
-                                      "approve", "resume", "abandon-uncertain"};  // MG-696: song create
+                                      "approve", "resume", "abandon-uncertain",  // MG-696: song create
+                                      "list", "fixes"};  // MG-751: mgl diagnostics --list, mgl validate --fixes
 
 struct Parsed {
     std::vector<std::string> words;
@@ -608,6 +609,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
+            for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
+                if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"list", "fixes"})
+                if (p.has(k)) params[k] = true;
             addProviderOptions(p.opts, params);  // MG-685
             addKeyOptions(p.opts, params);       // MG-872
             for (const char* k : {"task", "base", "state"})  // MG-688: role run, proposals
@@ -698,6 +703,16 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
+            // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
+            // identifiers; a first pinned run (ordinal 0) is unchanged.
+            if (fixed && seed) {
+                auto rd = access.store->read();
+                if (!rd.ok()) return fail(rd.error().code, rd.error().message);
+                auto ordinal = pinnedRunOrdinal(*rd.value(), *fixed);
+                if (!ordinal.ok()) return fail(ordinal.error().code, ordinal.error().message);
+                *rng = SplitMix{pinnedRunSeed(*seed, ordinal.value())};
+            }
             auto s = WorkspaceService::open(*access.store, ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());

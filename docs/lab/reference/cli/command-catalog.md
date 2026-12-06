@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 85
+Catalog version: mg.studio.catalog/1 minor 89
 
-Commands: 85. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 89. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -5105,6 +5105,171 @@ Output schema (`result`):
 }
 ```
 
+## studio album relations
+
+song-to-song key, tempo and seam relations of the album (keys from the notes; outcome pass|fail|measured|not_applicable; guards, not quality)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`, `measured`, `not_applicable`
+
+Examples:
+
+- `studio album relations --project {project} --json` -> exit 7: without an album there are no song-to-song relations to report
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album_revision": {
+      "description": "an earlier album revision token",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan": {
+      "description": "mg.album.relations/1 JSON file (default: the album's stored relations, else all free)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "key_evidence": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "measured",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "pairs": {
+      "items": {
+        "properties": {
+          "key": {
+            "type": "object"
+          },
+          "pair": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tempo": {
+            "type": "object"
+          },
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "pair",
+          "tracks",
+          "key",
+          "tempo"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "plan_source": {
+      "enum": [
+        "file",
+        "album",
+        "default"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.album.relations_report/1"
+      ],
+      "type": "string"
+    },
+    "seams": {
+      "items": {
+        "properties": {
+          "cadence_subtype": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "pair": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "windows": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "pair",
+          "tracks",
+          "windows",
+          "metrics",
+          "cadence_subtype"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "window_bars": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "plan_source",
+    "outcome",
+    "window_bars",
+    "key_evidence",
+    "pairs",
+    "seams",
+    "album",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
 ## studio bench run
 
 headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed)
@@ -7172,6 +7337,28 @@ Output schema (`result`):
           },
           "column": {
             "type": "integer"
+          },
+          "fixes": {
+            "description": "MG-750 machine-applicable fixes (offered, never applied), present when one exists",
+            "items": {
+              "properties": {
+                "edits": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rationale",
+                "edits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "hint": {
             "type": "string"
@@ -10876,19 +11063,19 @@ Output schema (`result`):
 }
 ```
 
-## studio album arc
+## studio mgl grammar
 
-album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)
+the MGL grammar bundle: EBNF or grammar JSON, byte-identical to docs/mgl/grammar (no song needed)
 
 - Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `scored`, `no_profile_chosen`
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
-- `studio album arc --project {project} --order-profile classic-v1 --json` -> exit 7: without an album there is no order to score
-- `studio album arc --project {project} --json` -> exit 7: without --order-profile nothing is scored (no profile chosen); here the workspace has no album
+- `studio mgl grammar --format ebnf --json` -> exit 0: the EBNF text of MGL 1 and its sha256
+- `studio mgl grammar --format yaml --json` -> exit 2: an unknown format is refused with studio.usage.mgl_format
 
 Parameter schema:
 
@@ -10896,14 +11083,479 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "album": {
-      "description": "album revision token, default the head",
+    "format": {
+      "description": "grammar form: ebnf or json (default json)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "format": {
+      "enum": [
+        "ebnf",
+        "json"
+      ],
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "path",
+    "sha256",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl diagnostics
+
+the MGL diagnostic registry: --list every code, or --explain CODE (entry and whether a fix exists)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio mgl diagnostics --explain mgl.sem.unknown_engine --json` -> exit 0: the registry entry of mgl.sem.unknown_engine, fixable true
+- `studio mgl diagnostics --explain mgl.sem.unknown_engin --json` -> exit 2: an unregistered code is refused with studio.usage.mgl_code naming the nearest code
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "explain": {
+      "description": "one code's registry entry",
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
     },
-    "order_profile": {
-      "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
+    "list": {
+      "description": "every registered code in registry order",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "codes": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "stage",
+          "severity"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "entry": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "fixable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "fixable"
+      ],
+      "type": "object"
+    },
+    "registry_schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "registry_schema"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl fuzz
+
+MGL fuzzing: grammar-coverage or uniform sentence campaign, or the byte mutation fuzzer on --mgl (legacy mgl fuzz)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `clean`, `findings`
+
+Examples:
+
+- `studio mgl fuzz --mode bytes --mgl {song} --seed 7 --cases 20 --json` -> exit 0: 20 byte mutants of the song through every stage, the same counts as midigenesis mgl fuzz --seed 7 --iterations 20
+- `studio mgl fuzz --mode grammar --cases 0 --json` -> exit 2: a case count outside 1..5000 is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "cases": {
+      "description": "1..5000, default 200",
+      "maxLength": 4,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "grammar, uniform or bytes",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seed": {
+      "description": "whole number seed",
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cases": {
+      "type": "integer"
+    },
+    "cases_requested": {
+      "type": "integer"
+    },
+    "finding_list": {
+      "items": {
+        "properties": {
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "stage",
+          "index"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "findings": {
+      "type": "integer"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "clean",
+        "findings"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mode",
+    "seed",
+    "cases_requested",
+    "cases",
+    "findings",
+    "finding_list",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl roundtrip
+
+the five formatter round-trip properties (P1..P5) on --mgl FILE; a failing property is an outcome
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): `holds`, `fails`
+
+Examples:
+
+- `studio mgl roundtrip --mgl {song} --json` -> exit 0: P1..P5 on the song
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "holds",
+        "fails"
+      ],
+      "type": "string"
+    },
+    "properties": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "held",
+              "failed",
+              "skipped"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "properties",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl validate
+
+validation diagnostics of --mgl FILE (the checkPlan of mgl validate and MCP); --fixes adds the offered fixes
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio mgl validate --mgl {song} --fixes --json` -> exit 0: a valid plan: no diagnostics of error severity
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "fixes": {
+      "description": "add the MG-750 machine-applicable fixes",
+      "type": "boolean"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "diagnostics": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "column": {
+            "type": "integer"
+          },
+          "fixes": {
+            "items": {
+              "properties": {
+                "edits": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rationale",
+                "edits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message",
+          "path",
+          "line",
+          "column"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "errors": {
+      "type": "integer"
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "ok",
+    "errors",
+    "diagnostics"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl repair
+
+one offline repair turn on --mgl FILE at --info code|locator|hint|fix through the mock provider (--provider mock only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `repaired`, `improved`, `unchanged`, `worse`, `not_applicable`
+
+Examples:
+
+- `studio mgl repair --mgl {song} --provider mock --info fix --json` -> exit 0: a valid song: not_applicable, no repair turn
+- `studio mgl repair --mgl {song} --provider claude --json` -> exit 7: any provider other than mock is refused before a provider exists
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "info": {
+      "description": "information level: code, locator, hint or fix (default fix)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "mock only; anything else exits 7",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
@@ -10918,242 +11570,45 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "album": {
-      "type": "object"
+    "cost_usd": {
+      "type": "number"
     },
-    "album_order_profile": {
+    "errors_after": {
+      "type": "integer"
+    },
+    "errors_before": {
+      "type": "integer"
+    },
+    "info": {
       "type": "string"
-    },
-    "arc": {
-      "description": "percentile (number, null when no order was compared) besides the typed fields",
-      "properties": {
-        "best_score": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "distribution": {
-          "type": "object"
-        },
-        "method": {
-          "enum": [
-            "exhaustive",
-            "sampled"
-          ],
-          "type": "string"
-        },
-        "observed_score": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "orders": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "profile": {
-          "type": "string"
-        },
-        "rule": {
-          "type": "string"
-        },
-        "seed": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "statement": {
-          "type": "string"
-        },
-        "worst_score": {
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "statement"
-      ],
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
     },
     "outcome": {
       "enum": [
-        "scored",
-        "no_profile_chosen"
+        "repaired",
+        "improved",
+        "unchanged",
+        "worse",
+        "not_applicable"
       ],
       "type": "string"
     },
-    "tracks": {
-      "items": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "measured": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "measured"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "outcome",
-    "album",
-    "order",
-    "tracks",
-    "arc",
-    "note"
-  ],
-  "type": "object"
-}
-```
-
-## studio album motif-map
-
-where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `mapped`, `no_motifs`
-
-Examples:
-
-- `studio album motif-map --project {project} --json` -> exit 7: without an album there is nothing to map
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "album": {
-      "description": "album revision token, default the head",
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "map: mg.album.motif_map/1, null when the bible declares no motif",
-  "properties": {
-    "album": {
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "outcome": {
+    "provider_class": {
       "enum": [
-        "mapped",
-        "no_motifs"
+        "mock"
       ],
       "type": "string"
     },
-    "statement": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "outcome",
-    "album",
-    "order",
-    "note"
-  ],
-  "type": "object"
-}
-```
-
-## studio album duplicates
-
-near-duplicate passages between the album's songs in three representations, declared motif uses masked
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `flagged`, `clear`, `too_few_songs`
-
-Examples:
-
-- `studio album duplicates --project {project} --json` -> exit 7: without an album there is nothing to compare
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "album": {
-      "description": "album revision token, default the head",
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "album": {
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "outcome": {
-      "enum": [
-        "flagged",
-        "clear",
-        "too_few_songs"
-      ],
-      "type": "string"
-    },
-    "report": {
-      "description": "mg.album.duplicates/1",
+    "sent": {
       "type": "object"
     }
   },
   "required": [
-    "outcome",
-    "album",
-    "order",
-    "report",
-    "note"
+    "info",
+    "provider_class",
+    "cost_usd",
+    "errors_before",
+    "errors_after",
+    "outcome"
   ],
   "type": "object"
 }

@@ -120,3 +120,7 @@ tests/r6/stats/cluster_bootstrap_coverage.json text eol=lf
 scripts/experiments/validated_methods.json text eol=lf
 # MG-741 first scored run of the critique matcher: compared byte for byte
 tests/r6/critique/matcher/validation-report.json text eol=lf
+# MG-759 album relations golden and MG-750 validation goldens: compared byte for byte (LF), whatever core.autocrlf says
+tests/r6/autonomy/album_relations/golden/* text eol=lf
+tests/r6/mgl/fixits/golden/* text eol=lf
+tests/r6/mgl/fixits/results.json text eol=lf

@@ -1145,6 +1145,83 @@
           ]
         }
       ]
+    },
+    "album relations": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_relations.cpp",
+          "calls": [
+            "relationsReport("
+          ]
+        }
+      ]
+    },
+    "mgl grammar": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "mglGrammarEbnf("
+          ]
+        }
+      ]
+    },
+    "mgl diagnostics": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "diagnosticRegistryJson("
+          ]
+        }
+      ]
+    },
+    "mgl fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "fuzzInputs("
+          ]
+        }
+      ]
+    },
+    "mgl roundtrip": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "checkDocument("
+          ]
+        }
+      ]
+    },
+    "mgl validate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "checkPlan("
+          ]
+        }
+      ]
+    },
+    "mgl repair": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_mgl.cpp",
+          "calls": [
+            "mechanicalRepair("
+          ]
+        }
+      ]
     }
   },
   "ia": {
