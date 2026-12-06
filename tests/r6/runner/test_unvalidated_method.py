@@ -70,6 +70,8 @@ def main(argv):
             else:
                 analysis = pl.root / "scripts/experiments/e94/analysis.py"
                 for clusters, want in ((k - 1, "refused"), (k, "passed")):
+                    # same size and same second as the previous write: drop the cached bytecode so it is not reused
+                    shutil.rmtree(analysis.parent / "__pycache__", ignore_errors=True)
                     analysis.write_bytes(CLUSTER_ANALYSIS.format(k=clusters).encode("utf-8"))
                     r = pl.run("E94", "--dry-run")
                     d = pl.dry_dir("E94")
