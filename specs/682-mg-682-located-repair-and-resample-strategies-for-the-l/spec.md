@@ -85,7 +85,7 @@ Every candidate of either arm passes the MG-674 brief re-check gate (tempo, metr
 - **FR-005**: The current best MUST change only when a candidate lowers the distance, passes the re-check gate and (located repair) keeps the outside-span hash; ties keep the earlier best.
 - **FR-006**: Comparing two arm records MUST refuse records with different budgets or different cases.
 - **FR-007**: A located-repair round whose outside-span hash changes MUST be refused as a span leak.
-- **FR-008**: The arms MUST be offline and deterministic (no provider, 0 USD), live in the Qt-free core and change no compiler, engine or transaction behaviour; self-critique is not an arm.
+- **FR-008**: The arms MUST be offline and deterministic (no provider, 0 USD), live in the Qt-free core and change no compiler, engine or transaction behaviour; self-critique is not an arm; committed evidence holds only fixture data (no credentials, user paths or private data).
 
 ### Key Entities
 
