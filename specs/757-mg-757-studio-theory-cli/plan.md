@@ -97,6 +97,12 @@ Post-design: unchanged.
 
 ## Known issues
 
+- Analyze 2026-12-06 (spec, plan, tasks): 0 CRITICAL, 0 HIGH; FR coverage 10/10. MEDIUM M1: FR-008 read-only has no
+  separate test task; covered by the catalog side effect `read` and the action audit (T011). MEDIUM M2: edge cases
+  drum track, empty song and batch mode are not planted in T005-T009; the drum rule is exercised by the pop songs
+  (which have drum tracks) in T009/T010; batch mode is covered by the shared studio runner. LOW L1: FR-010 is checked
+  only on export output (T009); check and key output carry no paths by construction.
+
 - The definitions reading refuses polyphonic tracks (`theory.voice_not_monophonic`); on pop songs the `voice` family
   is usually that refusal. This is the product behaviour, reported unchanged.
 
