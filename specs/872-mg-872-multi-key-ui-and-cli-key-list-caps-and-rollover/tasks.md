@@ -16,7 +16,7 @@
 
 **Independent test**: cli.r6_studio_keys
 
-- [ ] T004 [US1] Write mode `cli` of tests/cli/studio/keys/keys_cli_check.cpp: the ten scenarios of spec User Story 1 against midigenesis_ws (scratch prefix and ledger), plus midigenesis_studio_core exit 7, cleanup of the scratch credentials; write the transcript (labels and amounts only)
+- [ ] T004 [US1] Write mode `cli` of tests/cli/studio/keys/keys_cli_check.cpp: the ten scenarios of spec User Story 1 against midigenesis_ws (scratch prefix and ledger), plus midigenesis_studio_core exit 7, plus an in-process host double (mg_studio_cli `run` with a fake vault and a fake clipboard): `--key-from clipboard` stores the clipboard key, an empty clipboard exits 5 (`cred.empty`), never touching the real clipboard, cleanup of the scratch credentials; write the transcript (labels and amounts only)
 - [ ] T005 [US1] Implement `keys list|add|remove|caps` with catalog records in src/cli/studio_keys.cpp and register `addKeysCommands` in src/cli/studio_commands.cpp
 - [ ] T006 [US1] Fill `Host::keyRing` in src/cli_ws/studio_host.cpp (CredentialKeyVault over WindowsCredentialStore; test prefix only when it starts with `MidiGenesis/test/` and ends with `/`; Win32 clipboard reader)
 
