@@ -125,6 +125,12 @@ tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e31/
 - Blocker (above): no cross-track link command with chance baseline; A's tracks not readable by the album commands.
   Proposed to the lead as a new Round 6 MG id; until then the primary is `not_estimable` and the run of record waits.
 
+- Implement 2026-12-06: the album schema needs 1..6 keys and a 20..300 BPM band, so C's bible is the widest valid
+  one (the tracks' key set, 20..300). The R6-004 songs declare no shared motif, palette or signature, so B's bible adds
+  no musical constraint and `album add-track` realises the same songs in B and C: B vs C is labelled
+  `b_c_by_construction` (fixture limitation, reported to research). Diversity A vs C is reported `not_estimable` until
+  A's songs get an album record (same product gap as the blocker).
+
 ## Divergence note (pre-build)
 
 Pass needs (a) the product feature that adds the cross-track link measurement and the album record of `auto album`,
