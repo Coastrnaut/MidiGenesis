@@ -11,7 +11,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | ia | 133 | none 83, planned 35, studio 15 |
 | legacy | 52 | legacy 27, planned 17, studio 8 |
 | mcp | 78 | mcp 63, planned 9, studio 6 |
-| experiments | 18 | planned 11, studio 7 |
+| experiments | 18 | planned 8, studio 10 |
 
 Violations: 0. Unmapped: 0.
 
@@ -303,7 +303,7 @@ None.
 |---|---|---|---|---|
 | E02 | `studio reproduce` | reproduce | studio | reproduce |
 | E02 | `studio adherence` | adherence | studio | adherence |
-| E02 | `studio analyze` | analyze | planned | R6-069 |
+| E02 | `studio analyze` | analyze | studio | analyze |
 | E07 | `studio reproduce` | reproduce | studio | reproduce |
 | E42 | `studio song create --until plan` | song create | planned | R6-064 |
 | E46 | `studio bench run` | bench run | studio | bench run |
@@ -313,9 +313,9 @@ None.
 | E50 | `midigenesis_ws studio mgl repair\|validate` | mgl validate | planned | R6-175 |
 | E51 | `midigenesis_ws studio theory check` | theory check | planned | R6-218 |
 | E52 | `midigenesis_ws studio theory key` | theory key | planned | R6-218 |
-| E59 | `studio analyze` | analyze | planned | R6-069 |
+| E59 | `studio analyze` | analyze | studio | analyze |
 | E60 | `studio do` | do | studio | do |
 | E63 | `studio lab arm` | lab arm | planned | R6-011 |
 | E63 | `studio adherence` | adherence | studio | adherence |
-| E64 | `studio analyze` | analyze | planned | R6-069 |
+| E64 | `studio analyze` | analyze | studio | analyze |
 | E65 | `studio adherence` | adherence | studio | adherence |

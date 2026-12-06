@@ -1,0 +1,10 @@
+{
+  "input_sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+  "property": "P2",
+  "reason": "parse(format(x)) differs from parse(x)",
+  "seed": 1,
+  "set": "songs",
+  "statements_after": 1,
+  "statements_before": 17,
+  "text": "MGL 1\nTRACK LEAD { REGISTER A3..C6 }\n"
+}

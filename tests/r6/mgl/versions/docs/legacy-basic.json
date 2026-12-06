@@ -1,0 +1,19 @@
+{
+  "title": "Legacy Demo",
+  "genre": "pop",
+  "tempo": 120,
+  "key": {"tonic": 2, "scale": "minor"},
+  "meter": [4, 4],
+  "mood": "calm",
+  "themes": ["rising line"],
+  "sections": [
+    {"label": "intro", "type": "intro", "bars": 4, "energy": 0.3, "harmony": "i VI III VII"},
+    {"label": "chorus", "type": "chorus", "bars": 8, "energy": 0.8}
+  ],
+  "tracks": [
+    {"role": "bass", "engine": "bass_octave"},
+    {"role": "lead", "engine": "contour_arch", "instrument": "synth_lead", "notes": "bright"},
+    {"role": "lead", "engine": "contour_wave"}
+  ],
+  "provenance": "algorithmic"
+}

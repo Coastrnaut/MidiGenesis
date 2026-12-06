@@ -268,7 +268,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree
+                                      "replace", "all", "i-agree", "apply"};  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
 
 struct Parsed {
     std::vector<std::string> words;
@@ -496,6 +496,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"seeds", "mgl", "file", "title", "keys", "id", "slot", "reason"})  // MG-691
+                if (p.has(k)) params[k] = p.get(k);
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"album-base", "album_base"}, {"album-revision", "album_revision"}})
+                if (p.has(opt)) params[key] = p.get(opt);
+            for (const char* k : {"all", "apply"})
+                if (p.has(k)) params[k] = true;
             // MG-690: branch, revision and history commands.
             for (const char* k : {"from", "to", "name", "kind", "candidate", "hash", "target", "reason", "limit", "before", "author", "role",
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})
@@ -564,7 +570,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
         const bool scoreAsInput = !hasProject && !p.has("input") && p.has("score");
         const bool specAsInput = !hasProject && !p.has("input") && !scoreAsInput && p.has("spec");
-        const bool hasInput = p.has("input") || specAsInput || scoreAsInput;
+        // MG-691: --mgl FILE opens the song like --input for analyze and metrics only; album add-track reads it with
+        // --project, and plan and reproduce (MG-686, MG-670) read --mgl as their own plan file beside the song.
+        const bool mglOpensSong = row->name == "metrics" || row->name.rfind("analyze", 0) == 0;
+        if (p.has("mgl") && mglOpensSong && (hasProject || p.has("input") || p.has("score")))
+            return fail("studio.usage.song", "give the song once: --mgl FILE, --input FILE or --project DIR");
+        const bool mglAsInput = !hasProject && !p.has("input") && !scoreAsInput && !specAsInput && p.has("mgl") && mglOpensSong;
+        const bool hasInput = p.has("input") || specAsInput || scoreAsInput || mglAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
         const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
         if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
@@ -593,7 +605,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
         } else {
-            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : p.get("input");
+            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : mglAsInput ? p.get("mgl") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             auto read = readLegacy(input, *fmt, seed.value_or(1));
@@ -615,6 +627,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
+        inv.store = hasProject ? access.store.get() : memory.get();  // MG-691
+        inv.host = &host;
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {

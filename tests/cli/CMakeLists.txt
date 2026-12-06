@@ -57,8 +57,7 @@ add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composi
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
 add_test(NAME cli.prompt COMMAND midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out "${MG_CLI_OUT}/prompt.mid")
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
-add_test(NAME cli.bad_preset COMMAND midigenesis generate --preset nope --out "${MG_CLI_OUT}/x.mid")
-add_test(NAME cli.missing_file COMMAND midigenesis analyze "${MG_CLI_OUT}/does-not-exist.mgproj")
+# cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 # Research mismatch item 10 (C08): `export` prints every same-key overlap the SMF v2 writer rewrites (never silent).
@@ -166,22 +165,17 @@ endforeach()
 add_test(NAME cli.generate_strategy_two COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
     --strategy lead=contour_wave,bass=bass_octave --out "${MG_CLI_OUT}/strategy_two.mid")
 set_tests_properties(cli.generate_strategy_two PROPERTIES PASS_REGULAR_EXPRESSION "track bass strategy=bass_octave notes=[1-9].*track lead strategy=contour_wave notes=[1-9]")
-add_test(NAME cli.generate_strategy_unknown_id COMMAND midigenesis generate --strategy lead=no_such_strategy --out "${MG_CLI_OUT}/x.mid")
-add_test(NAME cli.generate_strategy_unknown_role COMMAND midigenesis generate --strategy kazoo=arp_up --out "${MG_CLI_OUT}/x.mid")
-add_test(NAME cli.generate_strategy_malformed COMMAND midigenesis generate --strategy arp_up --out "${MG_CLI_OUT}/x.mid")
-set_tests_properties(cli.generate_strategy_unknown_id cli.generate_strategy_unknown_role cli.generate_strategy_malformed PROPERTIES WILL_FAIL TRUE)
-set_tests_properties(cli.bad_preset cli.missing_file PROPERTIES WILL_FAIL TRUE)
+# cli.generate_strategy_unknown_id/_unknown_role/_malformed: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 # MG-129 campaign: clean -> interrupted after 2 of 4 jobs -> resume completes only the remaining 2
 add_test(NAME cli.campaign_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/campaign")
 add_test(NAME cli.campaign_interrupted COMMAND midigenesis campaign "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/campaign_small.json" --dir "${MG_CLI_OUT}/campaign" --max-jobs 2)
 add_test(NAME cli.campaign_resume COMMAND midigenesis campaign --resume "${MG_CLI_OUT}/campaign")
-add_test(NAME cli.campaign_resume_missing COMMAND midigenesis campaign --resume "${MG_CLI_OUT}/no-such-campaign")
+# cli.campaign_resume_missing: exact exit code, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.campaign_clean PROPERTIES FIXTURES_SETUP cli_campaign_clean)
 set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_campaign_clean FIXTURES_SETUP cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=interrupted stop=max_jobs completed=2/4 ran=2 ")
 set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
     PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
-set_tests_properties(cli.campaign_resume_missing PROPERTIES WILL_FAIL TRUE)
 
 # MG-662 (R6-061): the studio command family through the executables (midigenesis_ws on a temporary project and
 # midigenesis_studio_core on the same input), and the workspace tools starting without the Qt bin folder on PATH.
@@ -238,6 +232,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_adherence"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/adherence/r6_studio_adherence.cmake")
     set_tests_properties(cli.r6_studio_adherence PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_adherence: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-691 (R6-069): `studio analyze --all|metrics|export|album` through midigenesis_ws on a temporary project directory and
+# midigenesis_studio_core on the same MGL file (registry-wide metric list, null unknowns, seeds, all export formats with
+# manifests, album check and export; transcript r6_studio_analyze_transcript.txt in the work folder).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_studio_analyze
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
+    set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 

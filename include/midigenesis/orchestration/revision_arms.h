@@ -1,0 +1,85 @@
+#pragma once
+// Located repair and resample revision arms for the loop (MG-682, R6-037). Contract:
+// specs/682-mg-682-located-repair-and-resample-strategies-for-the-l/contracts/revision-arms.md.
+// Two strategies revise a realised song that fails a located constraint, at the same evaluation budget (one round = one
+// realisation plus its checks, refused rounds included): located repair re-realises only the located track in the
+// located bars with a new seed (MGL transaction regenerate_phrase), resample re-realises the whole plan with a new seed.
+// Every round records the constraint distance, the MG-674 brief re-check and, for located repair, the hash of every
+// note outside the span before and after (a change is refused as a span leak). Offline engines only; part of mg_core:
+// no Qt, no I/O, no threads.
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/mgl/ast.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kRevisionArmSchema = "midigenesis.r6.revision_arm.v1";
+inline constexpr int kMaxArmRounds = 8;
+
+enum class RevisionArm { LocatedRepair, Resample };
+std::string revisionArmName(RevisionArm a);  // located_repair | resample
+
+struct LocatedConstraint {
+    std::string track;
+    int fromBar = 1, toBar = 1;  // MGL bars, 1 <= from <= to
+    std::string kind;            // max_pitch | min_pitch | note_count
+    int bound = 127;             // pitch kinds
+    int lo = 0, hi = 0;          // note_count
+};
+
+// Offending notes of the track with an onset in the span (pitch kinds) or the distance of the onset count to lo..hi.
+// Errors: revision.bad_constraint (unknown kind, bad bars or bounds), revision.timeline (the plan has no timeline).
+Result<int> constraintDistance(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song);
+
+// sha256 over every note (start, duration, pitch, velocity, articulation, locked, motif id; the stable id excluded) of
+// every other track and of the located track outside [barStart(from), barStart(to + 1)), in a fixed order.
+Result<std::string> spanHash(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song);
+
+struct ArmOptions {
+    int rounds = kMaxArmRounds;        // the budget: 1..8 evaluations
+    std::uint64_t seedBase = 1000;     // round r uses seedBase + r; the initial realisation uses seed 1
+    bool stopOnSatisfied = false;      // comparisons keep it off so both arms spend the full budget
+    std::optional<analysis::AdherenceTargets> brief;  // MG-674 re-check against the initial realisation
+    // Tests only: may alter a candidate after realisation and before the checks (plants a leak or a broken brief).
+    std::function<void(Composition&)> candidateHook;
+};
+std::optional<std::string> validateArmOptions(const ArmOptions& o);  // reason, or nullopt when valid
+
+struct ArmRound {
+    int index = 1;
+    std::uint64_t seed = 0;
+    int distance = -1;          // -1 when the round was refused before measuring
+    bool satisfied = false, accepted = false;
+    std::string refusal;        // "" | tx:<code> | compile:<code> | span_leak | recheck_broken
+    Json recheck;               // RecheckResult::toJson() or null without a brief
+    std::string hashBefore, hashAfter;  // located repair only
+};
+
+struct ArmRecord {
+    std::string arm, caseId;
+    int budget = 0, roundsRun = 0, evaluations = 0, unusedRounds = 0;
+    int initialDistance = 0, finalDistance = 0;
+    bool satisfied = false;
+    std::string refused;        // arm-level: not_located:<code> (no round run)
+    std::vector<ArmRound> rounds;
+    std::vector<int> curve;     // best distance after each round
+    Json json() const;
+};
+
+// Runs one arm. Errors: revision.bad_options, revision.bad_constraint, revision.initial (the plan does not compile at
+// seed 1), revision.timeline.
+Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Document& plan, const LocatedConstraint& c,
+                         const ArmOptions& options = {});
+
+// Errors: revision.budget_mismatch (budgets or evaluations differ), revision.case_mismatch.
+Result<Json> compareArms(const ArmRecord& a, const ArmRecord& b);
+
+}  // namespace mg::orch

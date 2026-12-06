@@ -1,0 +1,244 @@
+// MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget. Core module: no Qt, no I/O,
+// no threads.
+#include "midigenesis/orchestration/revision_arms.h"
+
+#include <algorithm>
+#include <tuple>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/timeline.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/critique_iteration.h"
+
+namespace mg::orch {
+namespace {
+
+struct Span {
+    Tick s0 = 0, s1 = 0;
+};
+
+Result<Span> spanOf(const LocatedConstraint& c, const mgl::Document& plan) {
+    if (c.fromBar < 1 || c.toBar < c.fromBar) return Result<Span>::fail("revision.bad_constraint", "bars must satisfy 1 <= from <= to");
+    const mgl::TimelineResult tl = mgl::buildTimeline(plan);
+    if (!tl.ok()) return Result<Span>::fail("revision.timeline", "the plan has no valid timeline");
+    auto a = tl.timeline->barStart(c.fromBar);
+    auto b = tl.timeline->barStart(c.toBar + 1);
+    if (!a.ok() || !b.ok()) return Result<Span>::fail("revision.bad_constraint", "the bars lie outside the plan");
+    return Span{a.value(), b.value()};
+}
+
+const Track* trackOf(const Composition& song, const std::string& name) {
+    for (const auto& t : song.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) {
+    for (const auto& d : ds)
+        if (d.severity == mgl::Severity::Error) return d.code;
+    return "refused";
+}
+
+}  // namespace
+
+std::string revisionArmName(RevisionArm a) { return a == RevisionArm::LocatedRepair ? "located_repair" : "resample"; }
+
+Result<int> constraintDistance(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song) {
+    if (c.kind != "max_pitch" && c.kind != "min_pitch" && c.kind != "note_count")
+        return Result<int>::fail("revision.bad_constraint", "unknown constraint kind '" + c.kind + "'");
+    if ((c.kind != "note_count" && (c.bound < 0 || c.bound > 127)) || (c.kind == "note_count" && (c.lo < 0 || c.hi < c.lo)))
+        return Result<int>::fail("revision.bad_constraint", "bad bound");
+    auto span = spanOf(c, plan);
+    if (!span.ok()) return span.error();
+    const Track* t = trackOf(song, c.track);
+    if (!t) return Result<int>::fail("revision.bad_constraint", "the song has no track '" + c.track + "'");
+    int offending = 0, onsets = 0;
+    for (const Note& n : t->notes) {
+        if (n.start < span.value().s0 || n.start >= span.value().s1) continue;
+        ++onsets;
+        if ((c.kind == "max_pitch" && n.pitch > c.bound) || (c.kind == "min_pitch" && n.pitch < c.bound)) ++offending;
+    }
+    if (c.kind == "note_count") return std::max({0, c.lo - onsets, onsets - c.hi});
+    return offending;
+}
+
+Result<std::string> spanHash(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song) {
+    auto span = spanOf(c, plan);
+    if (!span.ok()) return span.error();
+    std::vector<std::string> rows;
+    for (const auto& t : song.tracks)
+        for (const Note& n : t.notes) {
+            if (t.name == c.track && n.start >= span.value().s0 && n.start < span.value().s1) continue;
+            rows.push_back(t.name + "|" + std::to_string(n.start) + "|" + std::to_string(n.duration) + "|" + std::to_string(n.pitch) + "|" +
+                           std::to_string(n.velocity) + "|" + std::to_string(static_cast<int>(n.articulation)) + "|" + (n.locked ? "1" : "0") +
+                           "|" + n.motifId);
+        }
+    std::sort(rows.begin(), rows.end());
+    std::string all;
+    for (const auto& r : rows) all += r + "\n";
+    return sha256Hex(all);
+}
+
+std::optional<std::string> validateArmOptions(const ArmOptions& o) {
+    if (o.rounds < 1 || o.rounds > kMaxArmRounds) return "the round limit must be 1.." + std::to_string(kMaxArmRounds) + ", got " + std::to_string(o.rounds);
+    return std::nullopt;
+}
+
+Json ArmRecord::json() const {
+    JsonObject o;
+    o["schema"] = Json(kRevisionArmSchema);
+    o["arm"] = Json(arm);
+    o["case"] = Json(caseId);
+    o["budget"] = Json(budget);
+    o["rounds_run"] = Json(roundsRun);
+    o["evaluations"] = Json(evaluations);
+    o["unused_rounds"] = Json(unusedRounds);
+    o["initial_distance"] = Json(initialDistance);
+    o["final_distance"] = Json(finalDistance);
+    o["satisfied"] = Json(satisfied);
+    o["refused"] = Json(refused);
+    JsonArray rs;
+    for (const auto& r : rounds) {
+        JsonObject j;
+        j["index"] = Json(r.index);
+        j["seed"] = Json(static_cast<std::int64_t>(r.seed));
+        j["distance"] = Json(r.distance);
+        j["satisfied"] = Json(r.satisfied);
+        j["accepted"] = Json(r.accepted);
+        j["refusal"] = Json(r.refusal);
+        j["recheck"] = r.recheck;
+        j["hash_before"] = Json(r.hashBefore);
+        j["hash_after"] = Json(r.hashAfter);
+        rs.push_back(Json(std::move(j)));
+    }
+    o["rounds"] = Json(std::move(rs));
+    JsonArray cv;
+    for (int d : curve) cv.push_back(Json(d));
+    o["curve"] = Json(std::move(cv));
+    return Json(std::move(o));
+}
+
+Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Document& plan, const LocatedConstraint& c,
+                         const ArmOptions& o) {
+    if (auto bad = validateArmOptions(o)) return Result<ArmRecord>::fail("revision.bad_options", *bad);
+    mgl::CompileOptions co;
+    co.seed = 1;
+    const mgl::CompileResult initial = mgl::compile(plan, co);
+    if (!initial.ok()) return Result<ArmRecord>::fail("revision.initial", "the plan does not compile at seed 1: " + firstErrorCode(initial.diagnostics));
+    auto d0 = constraintDistance(c, plan, *initial.composition);
+    if (!d0.ok()) return d0.error();
+
+    ArmRecord rec;
+    rec.arm = revisionArmName(arm);
+    rec.caseId = caseId;
+    rec.budget = o.rounds;
+    rec.initialDistance = rec.finalDistance = d0.value();
+    rec.satisfied = d0.value() == 0;
+    mgl::Project best{plan, *initial.composition};
+    int bestDistance = d0.value();
+
+    if (arm == RevisionArm::LocatedRepair) {  // dry run: the track must play with an engine in every located bar
+        mgl::Project probe = best;
+        mgl::Transaction tx;
+        tx.baseRevision = mgl::revisionOf(probe);
+        mgl::TxOp op;
+        op.kind = mgl::TxOpKind::RegeneratePhrase;
+        op.track = c.track;
+        op.from = c.fromBar;
+        op.to = c.toBar;
+        op.seed = o.seedBase;
+        tx.ops.push_back(op);
+        const mgl::TxReceipt r = mgl::applyTransaction(probe, tx);
+        if (!r.ok) {
+            rec.refused = "not_located:" + firstErrorCode(r.diagnostics);
+            rec.unusedRounds = o.rounds;
+            return rec;
+        }
+    }
+
+    for (int i = 1; i <= o.rounds; ++i) {
+        if (o.stopOnSatisfied && bestDistance == 0) break;
+        ArmRound round;
+        round.index = i;
+        round.seed = o.seedBase + static_cast<std::uint64_t>(i);
+        std::optional<mgl::Project> cand;
+        if (arm == RevisionArm::LocatedRepair) {
+            mgl::Project p = best;
+            mgl::Transaction tx;
+            tx.baseRevision = mgl::revisionOf(p);
+            mgl::TxOp op;
+            op.kind = mgl::TxOpKind::RegeneratePhrase;
+            op.track = c.track;
+            op.from = c.fromBar;
+            op.to = c.toBar;
+            op.seed = round.seed;
+            tx.ops.push_back(op);
+            const mgl::TxReceipt r = mgl::applyTransaction(p, tx);
+            if (r.ok) cand = std::move(p);
+            else round.refusal = "tx:" + firstErrorCode(r.diagnostics);
+        } else {
+            mgl::CompileOptions rc;
+            rc.seed = round.seed;
+            const mgl::CompileResult res = mgl::compile(plan, rc);
+            if (res.ok()) cand = mgl::Project{plan, *res.composition};
+            else round.refusal = "compile:" + firstErrorCode(res.diagnostics);
+        }
+        if (cand) {
+            if (o.candidateHook) o.candidateHook(cand->score);
+            if (arm == RevisionArm::LocatedRepair) {
+                auto hb = spanHash(c, plan, best.score), ha = spanHash(c, plan, cand->score);
+                round.hashBefore = hb.ok() ? hb.value() : std::string();
+                round.hashAfter = ha.ok() ? ha.value() : std::string();
+                if (round.hashBefore.empty() || round.hashBefore != round.hashAfter) round.refusal = "span_leak";
+            }
+            auto dist = constraintDistance(c, plan, cand->score);
+            if (dist.ok()) {
+                round.distance = dist.value();
+                round.satisfied = dist.value() == 0;
+            }
+            if (round.refusal.empty() && o.brief) {
+                auto rc = recheckBriefConstraints(*o.brief, *initial.composition, cand->score);
+                if (!rc.ok()) round.refusal = "recheck:" + rc.error().code;
+                else {
+                    round.recheck = rc.value().toJson();
+                    if (rc.value().refused()) round.refusal = "recheck_broken";
+                }
+            }
+            if (round.refusal.empty() && dist.ok() && dist.value() < bestDistance) {
+                round.accepted = true;
+                bestDistance = dist.value();
+                best = std::move(*cand);
+            }
+        }
+        rec.rounds.push_back(std::move(round));
+        rec.curve.push_back(bestDistance);
+    }
+    rec.roundsRun = static_cast<int>(rec.rounds.size());
+    rec.evaluations = rec.roundsRun;
+    rec.unusedRounds = o.rounds - rec.roundsRun;
+    rec.finalDistance = bestDistance;
+    rec.satisfied = bestDistance == 0;
+    return rec;
+}
+
+Result<Json> compareArms(const ArmRecord& a, const ArmRecord& b) {
+    if (a.caseId != b.caseId) return Result<Json>::fail("revision.case_mismatch", "the records are for different cases: " + a.caseId + ", " + b.caseId);
+    if (a.budget != b.budget || a.evaluations != b.evaluations)
+        return Result<Json>::fail("revision.budget_mismatch", "the arms ran at different budgets: " + std::to_string(a.budget) + "/" +
+                                                                   std::to_string(a.evaluations) + " vs " + std::to_string(b.budget) + "/" +
+                                                                   std::to_string(b.evaluations));
+    JsonObject o;
+    o["case"] = Json(a.caseId);
+    o["budget"] = Json(a.budget);
+    JsonObject curves;
+    for (const ArmRecord* r : {&a, &b}) {
+        JsonArray cv;
+        for (int d : r->curve) cv.push_back(Json(d));
+        curves[r->arm] = Json(std::move(cv));
+    }
+    o["curves"] = Json(std::move(curves));
+    return Json(std::move(o));
+}
+
+}  // namespace mg::orch
