@@ -477,3 +477,22 @@ research's side.
   - Fix g1 at the next reference version; it needs no new MG id.
 - The MG-728 dispositions table deferred 0 of 25 rows to MG-875 (specs/875-*/mg728-dispositions-check.md), which matches MG-728's closing paragraph. The other MG-875 scope (v2 definitions, fixture notes) belongs to MG-874's follow-up and is not a red-team deferral.
 - Red-team need: MG-745 (semantic merge check, R6-029/030) feeds no E-entry, so it needs no red team. MG-757 (`studio theory export-notes`) is the bridge E51 and E17 use to feed the reference checker. It got a blind red team on 2026-12-06 (out/mg757-redteam). The MG-756 blind red team ran the same day (out/mg756-redteam).
+
+## MG-756 and MG-757 blind red teams (2026-12-06)
+
+| Feature | Blockers | Majors | Minors | Report |
+|---|---|---|---|---|
+| MG-756 (seam metrics) | 4 | 8 | 7 | out/mg756-redteam/findings.md |
+| MG-757 (studio theory CLI) | 3 | 3 | 6 | out/mg757-redteam/findings.md |
+
+The research lead spot-checked the following findings in the code. All of them hold.
+- MG-756 B3: metric_seam.cpp:180 counts PC and DC as cadences; E17 counts only authentic and half cadences.
+- MG-756 B4: the freeze hashes only seam-metrics.md.
+- MG-757 B1: the export uses track order; the product orders voices by median pitch.
+- MG-757 B2: every exported range is [0,127], and romans are empty for chords written as symbols.
+
+Both features are held from gate BB until engineering's dispositions are verified.
+
+Shared E17 risk. Both teams found that the R6-004 songs are `diagnostic_unquantised` because note ends fall off the grid, not because of humanising. The humanize-off remedy in the E17 rows of the deviation log may therefore not bring any song into scope. E17 needs an onset-only scope rule or pre/1 snapping; see MG-756 B2. Research writes the pre-run note once engineering has chosen a rule.
+
+Status: open, waiting for dispositions.
