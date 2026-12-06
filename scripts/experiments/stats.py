@@ -619,9 +619,10 @@ def main(argv=None):
         return 0
     print(f"{eid}: {s['kind']}")
     for k in ("n", "effective_n", "alpha", "effect", "prob_positive", "power", "mc_se", "n_for_power", "mde",
-              "half_width", "problem", "freeze_problem"):
+              "half_width", "problem", "label_problem"):
         if s.get(k) is not None:
             print(f"  {k}: {s[k]:.4g}" if isinstance(s[k], float) else f"  {k}: {s[k]}")
+    print(f"  freeze: {'refused: ' + s['freeze_problem'] if s['freeze_problem'] else 'ok'}")
     return 0
 
 

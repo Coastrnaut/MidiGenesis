@@ -51,4 +51,4 @@ MVP: US2 (correct power figures). Then US1 (entry sizing) and US3 (freeze gate).
 
 ## Phase 7: Convergence
 
-- [ ] T011 Print an explicit freeze verdict line (`freeze: ok` or the refusal) in the text output of scripts/experiments/stats.py E-NN per FR-004 (partial)
+- [X] T011 Print an explicit freeze verdict line (`freeze: ok` or the refusal) in the text output of scripts/experiments/stats.py E-NN per FR-004 (partial)
