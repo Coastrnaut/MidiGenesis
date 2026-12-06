@@ -49,4 +49,4 @@ MVP = US1 (the core harness is what E47 rests on); US2 then exposes it through t
 
 ## Phase 6: Convergence
 
-- [ ] T014 Name the `result` member as byte-identical across runs in spec.md FR-007, SC-003 and US2 scenario 2 (the envelope revision id of the song import is per run; cli.r6_critique_counterfactual already compares `result`) per FR-007 (partial)
+- [X] T014 Name the `result` member as byte-identical across runs in spec.md FR-007, SC-003 and US2 scenario 2 (the envelope revision id of the song import is per run; cli.r6_critique_counterfactual already compares `result`) per FR-007 (partial)

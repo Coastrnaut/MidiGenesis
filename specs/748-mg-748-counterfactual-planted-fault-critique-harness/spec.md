@@ -69,7 +69,8 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 
 1. **Given** a song, **When** the command runs, **Then** it exits 0 with outcome `scored` (every requested pair scored)
    or `incomplete` (some pair skipped), the mapping-table hash and the fault-list version.
-2. **Given** the same song, seed and options twice, **When** run, **Then** stdout is byte-identical.
+2. **Given** the same song, seed and options twice, **When** run, **Then** the `result` is byte-identical (the envelope's
+   revision id of the song import is per run).
 3. **Given** an unknown class, size or arm, **When** run, **Then** exit 2 (`studio.usage.*`); **Given** no song, exit 2.
 
 ### Edge Cases
@@ -114,7 +115,8 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
   `studio.usage.params`, exit 2, nothing run); an unreadable mapping file `studio.io.mapping`
   exit 3; a changed mapping `studio.validation.mapping_changed` exit 5; song errors keep their codes. Read-only. The seed
   is the studio `--seed` (default 0).
-- **FR-007**: Output MUST be byte-identical across runs for the same inputs (no clock, path or machine data).
+- **FR-007**: The `result` MUST be byte-identical across runs for the same inputs (no clock, path or machine data); the
+  envelope's revision id of the song import is per run and is not part of the result.
 - **FR-008**: Offline only: zero outbound connections, 0 USD; the mock arm is a pipeline check, never a model result;
   Qt-free core.
 - **FR-009**: Evidence: `core.r6_critique_counterfactual` and `cli.r6_critique_counterfactual` logs, the answer key
@@ -136,7 +138,7 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 
 - **SC-001**: 100% of answer-key items scored exactly as the key.
 - **SC-002**: A changed mapping table is refused in 100% of trials.
-- **SC-003**: Planting and the command output are byte-identical across two runs.
+- **SC-003**: Planting and the command's `result` are byte-identical across two runs.
 - **SC-004**: The mock arm reports cost 0 and label `mock` in every result.
 - **SC-005**: `ctest --preset windows-msvc-release -R "^(core\.r6_critique_counterfactual|cli\.r6_critique_counterfactual)"`
   passes (2 tests).
