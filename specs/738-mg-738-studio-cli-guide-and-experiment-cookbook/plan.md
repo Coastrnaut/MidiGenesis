@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Studio CLI guide and experiment cookbook (MG-738)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-731-754-critique-cli-docs` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/738-mg-738-studio-cli-guide-and-experiment-cookbook/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Rewrite the studio section of `docs/cli/README.md` into the guide a Claude Code session starts from (overview, opening a
+song, envelope, determinism flags, provider and consent rules, script mode, a command index with one row per studio
+command linking to the catalog; the existing exit-code and error-code tables stay), add the cookbook
+`docs/lab/reference/cli/cookbook-experiments.md` with six runnable recipes, and check both with a Qt-free C++ test
+program: `governance.r6_cli_docs` (guide vs command table, error-code rows, cookbook command names) and
+`docs.r6_cli_cookbook_runs` (runs every recipe line through the Release `midigenesis_ws`, checks exit codes and
+optional result values, writes the transcript).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Markdown
+**Primary Dependencies**: mg_studio_cli (`builtinRegistry()`, `exitTable()`, `studioErrorCodes()`), mg_core (Json)
+**Storage**: files only (docs, the transcript in the test binary folder, recipe work folders in the build tree)
+**Testing**: one mg_core_tests program `r6_cli_docs_check`, two CTest entries; mode cookbook prints `skip: ...` without midigenesis_ws
+**Target Platform**: Windows x64
+**Project Type**: documentation plus tests
+**Performance Goals**: the cookbook run under 3 minutes on the Release build
+**Constraints**: offline (mock and replay only), 0 USD, no product behaviour change, no Python tooling (owner 2026-12-04)
+**Scale/Scope**: 82 studio commands in the index, 6 recipes of 3-8 lines each
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native Windows toolchain: C++ test program in the existing CMake/CTest tree. PASS.
+- II Offline, deterministic core: recipes are offline; mock scripts only; fixed `--seed`/`--clock` where output is compared. Qt-free program (links mg_studio_cli, mg_core). PASS.
+- III Safe optional integrations: real providers appear only as a named, unrun optional extension. PASS.
+- V Test-first, evidence: tests named in the spec; transcript as evidence. PASS.
+- VI Honest claims: verification checks; the cookbook states descriptors are guards, not quality. PASS.
+- VII Provenance and license: no copied music; fixtures are the project's R6 test songs and mock scripts. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+docs/cli/README.md                                  guide (studio section rewritten; tables kept)
+docs/lab/reference/cli/cookbook-experiments.md      cookbook (six recipes)
+tests/cli/studio/docs/docs.cmake                    CTest registrations (included from tests/CMakeLists.txt)
+tests/cli/studio/docs/docs_check.cpp                r6_cli_docs_check: modes docs, cookbook
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. **Guide index**: a table under `### Command index` with rows `| \`studio <command>\` | purpose | [catalog](...#studio-...) |`.
+   The check parses the rows between that heading and the next heading and compares the names with
+   `builtinRegistry().rows()` both ways.
+2. **Error codes**: the rows under `## Error codes` must equal `studioErrorCodes()` (code and exit, both ways); the exit
+   table rows under `## Exit codes` must list every code of `exitTable()` with the same key.
+3. **Recipes**: each recipe is `### <family>` with a fenced block whose info string is `sh recipe=<family>`. Each
+   non-empty line: `midigenesis_ws <args> # exit N [json.path=value ...]`. Arguments split on spaces with double quotes
+   grouping. Placeholders: `{songs}` (tests/fixtures/r6/main/songs), `{mocks}` (tests/cli/studio/provider/fixtures),
+   `{work}` (a fresh folder per recipe). Blocks with info string `jsonl file=<name>` or `json file=<name>` are written
+   into `{work}` before the recipe's lines run. Lines run in order with `{work}` as the working folder; the first wrong
+   exit code or value fails the recipe. Families must be exactly the six names.
+4. **Cookbook command names**: every `studio <words>` in a recipe line must be a registry command (checked in mode docs
+   without running anything).
+5. **Transcript**: `r6_cli_cookbook_transcript.txt`: `<recipe> <line> -> exit N [code] [checks ok]`.
+6. **Providers**: a recipe line naming `--provider` with a value other than `mock:` or `replay:` fails mode docs.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
