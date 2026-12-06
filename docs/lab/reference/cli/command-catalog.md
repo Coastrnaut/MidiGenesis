@@ -5599,18 +5599,54 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "cases": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "component": {
+      "enum": [
+        "metric",
+        "canary"
+      ],
+      "type": "string"
+    },
     "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
       "required": [
         "schema",
         "command",
         "build",
-        "preset",
-        "binary_sha256",
         "seed",
         "relation_declarations_sha256",
         "metric_registry_size"
       ],
       "type": "object"
+    },
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "outcome": {
       "enum": [
@@ -5620,8 +5656,39 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "relations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "runs": {
       "items": {
+        "properties": {
+          "cases": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "counterexample_files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "violations": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
         "required": [
           "schema",
           "metric",
@@ -5640,8 +5707,22 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "seed": {
+      "type": "string"
+    },
     "skipped": {
       "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
         "required": [
           "metric",
           "relation",
@@ -5734,13 +5815,49 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "input_sha256": {
+      "type": "string"
+    },
+    "levels": {
+      "items": {
+        "maximum": 5,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
     "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
       "required": [
         "schema",
         "command",
         "build",
-        "preset",
-        "binary_sha256",
         "seed",
         "relation_declarations_sha256",
         "metric_registry_size"
@@ -5757,13 +5874,36 @@ Output schema (`result`):
     },
     "pieces": {
       "items": {
+        "properties": {
+          "construct": {
+            "type": "string"
+          },
+          "label": {
+            "type": "object"
+          },
+          "level": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "piece_sha256": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "inconsistent",
+              "inapplicable"
+            ],
+            "type": "string"
+          }
+        },
         "required": [
           "construct",
           "level",
           "status",
           "label",
-          "piece_sha256",
-          "values"
+          "piece_sha256"
         ],
         "type": "object"
       },
@@ -5775,8 +5915,32 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "seed": {
+      "type": "string"
+    },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "song": {
       "type": "object"
+    },
+    "song_id": {
+      "type": "string"
     }
   },
   "required": [
@@ -5845,13 +6009,38 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "manifest": {
+      "properties": {
+        "build": {
+          "type": "object"
+        },
+        "command": {
+          "type": "string"
+        },
+        "metric_registry_size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "relation_declarations_sha256": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "string"
+        }
+      },
       "required": [
         "schema",
         "command",
         "build",
-        "preset",
-        "binary_sha256",
         "seed",
         "relation_declarations_sha256",
         "metric_registry_size"
@@ -5867,10 +6056,17 @@ Output schema (`result`):
     },
     "pieces": {
       "items": {
+        "properties": {
+          "piece": {
+            "type": "string"
+          },
+          "piece_sha256": {
+            "type": "string"
+          }
+        },
         "required": [
           "piece",
-          "piece_sha256",
-          "values"
+          "piece_sha256"
         ],
         "type": "object"
       },
@@ -5882,8 +6078,29 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "skipped": {
+      "items": {
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "song": {
       "type": "object"
+    },
+    "song_id": {
+      "type": "string"
     },
     "unknown": {
       "minimum": 0,

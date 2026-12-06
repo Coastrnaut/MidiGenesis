@@ -20,6 +20,7 @@
 
 #include "midigenesis/analysis/metamorphic_harness.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/core/build_provenance.h"
 
@@ -270,7 +271,7 @@ Result<std::vector<std::string>> metricColumns(const Invocation& inv, Json& skip
 // Raw values of `cols` on `c` (null when unknown or not finite).
 std::vector<std::optional<double>> metricValues(const Composition& c, const std::vector<std::string>& cols) {
     std::map<std::string, std::optional<double>> byId;
-    for (const auto& v : analysis::computeAllMetrics(c))
+    for (const auto& v : analysis::registryReport(c).values)
         byId.emplace(v.id, v.unknown || !std::isfinite(v.raw) ? std::nullopt : std::optional<double>(v.raw));
     std::vector<std::optional<double>> out;
     for (const auto& id : cols) {
@@ -426,8 +427,7 @@ const char* kListProps = R"json(
     "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read, default main"})json";
 
-const char* kManifestOut = R"json("manifest": {"type": "object", "required": ["schema", "command", "build", "preset", "binary_sha256", "seed",
-        "relation_declarations_sha256", "metric_registry_size"]})json";
+const char* kManifestOut = R"json("manifest": {"type": "object", "required": ["schema", "command", "build", "seed", "relation_declarations_sha256", "metric_registry_size"], "properties": {"schema": {"type": "string"}, "command": {"type": "string"}, "build": {"type": "object"}, "seed": {"type": "string"}, "relation_declarations_sha256": {"type": "string"}, "metric_registry_size": {"type": "integer", "minimum": 0}}})json";
 
 CatalogInfo metamorphicCatalog() {
     CatalogInfo c;
@@ -441,9 +441,11 @@ CatalogInfo metamorphicCatalog() {
     c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "component", "outcome", "seed", "cases", "metrics", "relations", "runs",
         "skipped", "totals", "manifest"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.validity_metamorphic.v1"]},
+        "component": {"type": "string", "enum": ["metric", "canary"]}, "seed": {"type": "string"},
+        "cases": {"type": "integer", "minimum": 1}, "metrics": {"type": "array", "items": {"type": "string"}}, "relations": {"type": "array", "items": {"type": "string"}},
         "outcome": {"type": "string", "enum": ["pass", "violations", "incomplete"]},
-        "runs": {"type": "array", "items": {"type": "object", "required": ["schema", "metric", "relation", "cases", "violations", "counterexample_files"]}},
-        "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "relation", "reason"]}},
+        "runs": {"type": "array", "items": {"type": "object", "required": ["schema", "metric", "relation", "cases", "violations", "counterexample_files"], "properties": {"schema": {"type": "string"}, "metric": {"type": "string"}, "relation": {"type": "string"}, "cases": {"type": "integer", "minimum": 0}, "violations": {"type": "integer", "minimum": 0}, "counterexample_files": {"type": "array", "items": {"type": "string"}}}}},
+        "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "relation", "reason"], "properties": {"metric": {"type": "string"}, "relation": {"type": "string"}, "reason": {"type": "string"}}}},
         "totals": {"type": "object"}, )json") + kManifestOut + "}}")
                             .c_str());
     c.outcomes = {"pass", "violations", "incomplete"};
@@ -466,8 +468,11 @@ CatalogInfo levelsCatalog() {
     c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "outcome", "seed", "song_id", "input_sha256", "columns", "levels", "pieces",
         "song", "skipped", "manifest"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.validity_levels.v1"]},
+        "seed": {"type": "string"}, "song_id": {"type": "string"}, "input_sha256": {"type": "string"},
+        "columns": {"type": "array", "items": {"type": "string"}}, "levels": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 5}},
+        "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "reason"], "properties": {"metric": {"type": "string"}, "reason": {"type": "string"}}}},
         "outcome": {"type": "string", "enum": ["pass", "violations", "incomplete"]},
-        "pieces": {"type": "array", "items": {"type": "object", "required": ["construct", "level", "status", "label", "piece_sha256", "values"]}},
+        "pieces": {"type": "array", "items": {"type": "object", "required": ["construct", "level", "status", "label", "piece_sha256"], "properties": {"construct": {"type": "string"}, "level": {"type": "integer", "minimum": 0, "maximum": 5}, "status": {"type": "string", "enum": ["ok", "inconsistent", "inapplicable"]}, "label": {"type": "object"}, "piece_sha256": {"type": "string"}}}},
         "song": {"type": "object"}, )json") + kManifestOut + "}}")
                             .c_str());
     c.outcomes = {"pass", "violations", "incomplete"};
@@ -484,8 +489,9 @@ CatalogInfo matrixCatalog() {
     c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "outcome", "song_id", "columns", "pieces", "song", "unknown", "skipped",
         "manifest"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.validity_matrix.v1"]},
+        "song_id": {"type": "string"}, "columns": {"type": "array", "items": {"type": "string"}}, "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "reason"], "properties": {"metric": {"type": "string"}, "reason": {"type": "string"}}}},
         "outcome": {"type": "string", "enum": ["pass", "incomplete"]},
-        "pieces": {"type": "array", "items": {"type": "object", "required": ["piece", "piece_sha256", "values"]}},
+        "pieces": {"type": "array", "items": {"type": "object", "required": ["piece", "piece_sha256"], "properties": {"piece": {"type": "string"}, "piece_sha256": {"type": "string"}}}},
         "song": {"type": "object"}, "unknown": {"type": "integer", "minimum": 0}, )json") + kManifestOut + "}}")
                             .c_str());
     c.outcomes = {"pass", "incomplete"};
