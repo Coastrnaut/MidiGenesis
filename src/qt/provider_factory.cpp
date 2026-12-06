@@ -181,6 +181,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
     if (o.accounts && o.local)
         return fail("factory.accounts_local", "key-file account failover applies to Claude only");
+    if (o.keyRing && o.local) return fail("factory.key_ring_local", "the multi-key Claude key ring applies to Claude only");
+    if (o.keyRing && o.accounts)
+        return fail("factory.key_ring_with_accounts", "the key ring and key-file account failover cannot be combined; use one key source");
     if (o.persistentBudget && !o.persistentBudget->port)
         return fail("factory.persistent_budget", "a workspace provider budget binding needs its ledger port");
     if (o.persistentAudit && !o.persistentAudit->port)
@@ -262,6 +265,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::move(g), "inner_guard");
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
+    if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {

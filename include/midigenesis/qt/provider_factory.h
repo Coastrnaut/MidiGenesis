@@ -26,6 +26,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
@@ -94,6 +95,11 @@ struct ProviderChainOptions {
     // Key-file account failover (Claude only).
     std::shared_ptr<mg::ai::AccountPool> accounts;
     mg::ai::AccountFailoverProvider::NoticeSink accountNotices;
+    // MG-871: multi-key Claude key ring (Claude only; never together with key-file `accounts`). Layer "key_ring" at the
+    // account-failover position: reserves each request's worst case against the active key and the combined cap,
+    // makes at most one call, and rolls over (announced, recorded) only on a key's own cap or a credit-exhausted
+    // refusal. The adapter's credential source must read the session's active label (makeKeyRingCredentialSource).
+    std::shared_ptr<mg::ai::KeyRingSession> keyRing;
     // MG-180: null -> the chain keeps its own hash-only audit. A supplied audit must outlive the chain.
     mg::ai::SessionAudit* audit = nullptr;
     bool auditTranscript = false;

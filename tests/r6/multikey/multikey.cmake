@@ -15,7 +15,7 @@ endforeach()
 # Windows credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)
     mg_test_program(mg_qt_tests r6_multikey_redaction_check "${_mg871_dir}/multikey_redaction_check.cpp")
-    target_link_libraries(r6_multikey_redaction_check PRIVATE mg_core mg_qtsupport Qt6::Core)
+    target_link_libraries(r6_multikey_redaction_check PRIVATE mg_core mg_qtsupport mg_workspace_qt Qt6::Core Qt6::Sql)
     mg_apply_flags(r6_multikey_redaction_check)
     add_test(NAME governance.r6_multikey_redaction COMMAND mg_qt_tests r6_multikey_redaction_check
              "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/redaction")
