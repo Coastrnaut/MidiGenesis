@@ -51,6 +51,14 @@ and for every registered metric, how much of the variance lies between briefs ra
   never set to 0.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD, no product change.
+- Q: Do the per-metric ICCs get intervals? → A: No (lead decision, reversible): the entry lists per-metric ICC and seed
+  SD as secondaries without intervals, so each is a point estimate; only the composite primary carries the
+  brief-cluster bootstrap interval. This keeps the run within minutes (124 metrics x 10,000 resamples is not needed).
+- Q: How is a brief whose composite does not change with the seed reported? → A: the result counts the briefs whose 20
+  composite values are all equal (seed-insensitive briefs) and lists them, because a high ICC then follows partly from
+  engine construction; the count is descriptive and changes no outcome rule.
+- Q: How long may one call run? → A: the runner's per-call timeout (300 s); a call over it is a timeout, excluded and
+  listed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -110,7 +118,8 @@ count of known values, written as per-metric.json beside the result.
 - **FR-003**: Primary: ICC(1) of the composite over the 24 briefs (one-way random effects, briefs as groups), with a
   brief-cluster percentile bootstrap 95% interval (10,000 resamples, seed 20261203).
 - **FR-004**: Secondaries: per-metric ICC(1) and per-metric pooled seed SD (square root of the within-brief mean
-  square), with known counts; and the labelled sensitivity of the composite ICC without main-03 and main-15.
+  square), with known counts, as point estimates without intervals; the count and list of seed-insensitive briefs
+  (all 20 composite values equal); and the labelled sensitivity of the composite ICC without main-03 and main-15.
 - **FR-005**: Outcome: `support` when every composite cell is observed and the composite ICC >= 0.5; `contrary` when
   it is below 0.5; `not_estimable` when a composite cell is not observed or the ICC is undefined. No test, no p (check);
   the primary's `mde` is a `not_applicable` statement.
