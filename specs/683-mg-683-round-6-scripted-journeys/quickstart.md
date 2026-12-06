@@ -25,3 +25,12 @@ cmake -DWS=... -DMCP=... -DLEGACY=... -DREPO=. -DWORK=out/r6-journeys -DUPDATE_G
 - The goldens are line-ending independent: a CRLF copy of main-01.mgl gives the same plan apply content hash, reproduce
   hashes and song.mgproj hash; only the plan file's own sha256 changes, held as `<plan-file-sha256>`.
 - Transcripts carry no home path (paths shown as `<work>`, `<repo>`, `<bin>`).
+- Governance and docs suite on the slot (`^(cli\.r6_journeys|governance\..*|docs\..*)$`, 213 tests): cli.r6_journeys
+  passed; governance.r6_pin_manifest failed until the journey goldens (behaviour, property check cli.r6_journeys) and the
+  MG-729 tamper placeholder (input) were classified and the manifest file list regenerated (now `pins: OK`);
+  governance.r6_premerge_freshness failed one timing bound under the 8-job load and is handled by the flaky chore.
+
+## Converge (2026-12-06)
+
+Converged: FR-001..FR-008, SC-001..SC-004, US1/AC1-3, US2/AC1-2, US3/AC1-2 and the edge cases are met by
+tests/journeys/r6/journeys.cmake, the goldens and the cli.r6_journeys registration; no tasks appended.

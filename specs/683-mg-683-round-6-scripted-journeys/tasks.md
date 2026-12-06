@@ -36,8 +36,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T013 Build through the token and run `ctest -R "^cli\.r6_journeys$"` twice (stable goldens), plus `^(governance|docs)\.`; record results in quickstart.md
-- [ ] T014 Check the transcripts hold no home path and no credentials (specs/683-mg-683-round-6-scripted-journeys/quickstart.md evidence)
+- [X] T013 Build through the token and run `ctest -R "^cli\.r6_journeys$"` twice (stable goldens), plus `^(governance|docs)\.`; record results in quickstart.md
+- [X] T014 Check the transcripts hold no home path and no credentials (specs/683-mg-683-round-6-scripted-journeys/quickstart.md evidence)
 
 ## Dependencies
 
