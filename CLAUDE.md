@@ -158,6 +158,10 @@ Engineering plans, round folders, release, security, research register and repor
   block on CI before continuing work.
 - **Clean up after agents**: once an agent's branch is merged into main, remove its worktree
   (`git worktree remove`) and delete its branch (`git branch -d`), after verifying it is merged and clean.
+  Owner 2026-12-05: keep `.claude/worktrees` cleaned up continuously, not in batches. After every merge, release
+  the build slot (`-DACTION=release`) and remove the doc-only `agent-*` worktree and its branch. At every heartbeat,
+  remove any worktree whose branch is merged and clean, then `git worktree prune`, and delete old build/gate logs.
+  Keep the slots, gate, pm, research-paper and build-tokens folders. Never touch out/r6-holdout or its backup.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
