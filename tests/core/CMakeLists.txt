@@ -348,6 +348,16 @@ target_link_libraries(r6_studio_plan_apply_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_plan_apply_check)
 add_test(NAME core.r6_studio_plan_apply COMMAND mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
 set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
+# MG-697 (R6-070): studio run / replay on in-memory workspaces: atomic all-or-nothing, planted failing lines, per-line
+# baseline, stale target, pre-checks, transcript records, replay identity, and $ref resolution (Qt-free; every preset).
+mg_test_program(mg_core_tests r6_studio_script_check cli/studio/script/studio_script_core_check.cpp)
+target_link_libraries(r6_studio_script_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_script_check)
+foreach(_mg_script_mode atomic refs)
+    add_test(NAME core.r6_studio_script_${_mg_script_mode} COMMAND mg_core_tests r6_studio_script_check ${_mg_script_mode}
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_script_mode}")
+    set_tests_properties(core.r6_studio_script_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+endforeach()
 # MG-689 (R6-067) core.r6_studio_edit_ops / core.r6_studio_locks: `studio edit apply` (piano-roll edit rules, one version,
 # lock and stale refusals, equality with the studio edit path) and `studio lock add|remove|list` on MemoryWorkspaceStore.
 mg_test_program(mg_core_tests r6_studio_edit_check cli/studio/edit/studio_edit_core_check.cpp)
