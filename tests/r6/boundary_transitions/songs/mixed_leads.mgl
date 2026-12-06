@@ -1,0 +1,16 @@
+// MG-766 planted song: a contour lead (MG-760 close), a transition lead (MG-766 pickup), BASS and KEYS (unchanged).
+// Written for MidiGenesis tests; original material.
+MGL 1
+COMPOSITION "Transition mixed leads"
+KEY C_MAJOR
+TEMPO 100
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE; HARMONY one }
+SECTION B 4 BARS { TYPE CHORUS; HARMONY two }
+SECTION C 4 BARS { TYPE OUTRO; HARMONY one }
+HARMONY one { C | F | G | Am }
+HARMONY two { F | G | Em | Am }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER G4..G5 }
+TRACK LEAD2 { ENGINE tr_energy_ramp; ROLE LEAD; REGISTER C5..C6 }

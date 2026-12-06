@@ -65,7 +65,7 @@ std::string trackName(const std::vector<std::uint8_t>& b, std::size_t begin, std
 
 }  // namespace
 
-Replay replayPlan(std::string_view source, std::uint64_t seed) {
+Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode) {
     Replay r;
     r.seed = seed;
     r.planSha256 = sha256Hex(std::string(source));
@@ -74,6 +74,7 @@ Replay replayPlan(std::string_view source, std::uint64_t seed) {
     if (!loaded.document) return r;
     CompileOptions o;
     o.seed = seed;
+    o.engineMode = engineMode;  // MG-760
     auto c = compile(*loaded.document, o);
     r.diagnostics.insert(r.diagnostics.end(), c.diagnostics.begin(), c.diagnostics.end());
     if (!c.ok()) return r;

@@ -19,6 +19,7 @@
 //   (o) realised-spans.json fixtures (FR-024);
 //   (p) empty declared phrase_ends -> no_phrase_end; two section ends at one tick -> shared_phrase_end; a tied
 //       notes_only key -> no_key detail tied; finding tracks follow the voice order (mean pitch: composition_tracks);
+//   (q) MG-885 quantisation guard versions: pre/1 snap edges, V1 identity, 230-tick ends, off-grid onsets;
 //   (i) optional --compare-reference <dir>: chord-map agreement with saved reference outputs (never changes the exit).
 // Usage: r6_theory_cadence_checker_check <dev fixture dir> <songs dir> <cadence test dir> [--compare-reference <dir>]
 //        [--dump-song <name>] (prints that song's canonical result, for evidence)
@@ -200,6 +201,72 @@ void realisedSpans(const fs::path& dir, std::size_t& variants) {
                 EXPECT(sp.asArray()[1].asInt() - sp.asArray()[0].asInt() >= 240, where + ": short span " + sp.dump());
             ++variants;
         }
+    }
+}
+
+// (q) MG-885 quantisation guard versions (MG-756 red team B2): V2 judges onsets only after the pre/1 snap (PPQ/16
+// window, inclusive, PPQ/4 first on a tie); V1 (default) is byte-identical to MG-753 and carries no guard field.
+void quantisationGuards(const fs::path& dir, std::size_t& cases) {
+    // snap helper at PPQ 480 (grid 120 and 80, window 30)
+    const auto snap = [](Tick t) { return snapOnsetPre1(t, 480); };
+    EXPECT(snap(0) == Tick(0) && snap(3) == Tick(0) && snap(30) == Tick(0), "pre/1 snap: within the window");
+    EXPECT(!snap(31) && !snap(40) && !snap(200) && !snap(203), "pre/1 snap: beyond the window");
+    EXPECT(snap(100) == Tick(120), "pre/1 snap: tie between 80 and 120 goes to the PPQ/4 point");
+    EXPECT(snap(83) == Tick(80) && snap(-3) == Tick(0), "pre/1 snap: nearest PPQ/6 point, negative tick");
+    EXPECT(snapOnsetPre1(5, 0) == std::nullopt, "pre/1 snap: PPQ 0 has no grid");
+    cases += 5;
+    auto rj = readJson(dir / "realised-spans.json");
+    EXPECT(rj.has_value(), "realised-spans.json missing or not JSON");
+    if (!rj) return;
+    const Json& fx = (*rj)["fixtures"].asArray().front();
+    const Composition base = compositionFromInline(fx);
+    EXPECT(base.timeMap.ppq() == 480, "guard fixture PPQ 480");
+    CadenceOptions v1, v2;
+    v1.voiceOrder = declaredOrder(base);
+    v2.voiceOrder = v1.voiceOrder;
+    v2.quantisationGuard = QuantisationGuard::V2;
+    const auto run = [&](const Composition& c, const CadenceOptions& o) { return checkCadencesRealisedWithKey(c, c.key, o); };
+    // base: on the grid under both guards, V1 bytes equal the default options' bytes, no guard field in V1
+    {
+        CadenceOptions dflt;
+        dflt.voiceOrder = v1.voiceOrder;
+        const auto a = run(base, dflt), b = run(base, v1), g = run(base, v2);
+        EXPECT(dump(a) == dump(b), "default options and explicit V1 differ");
+        EXPECT(dump(a).find("quantisation_guard") == std::string::npos, "V1 report carries a guard field");
+        EXPECT(toJson(g)["quantisation_guard"].asString() == "v2_onset_pre1", "V2 report lacks the guard record");
+        EXPECT(toJson(checkCadencesChordMap(base, v2))["quantisation_guard"].asString() == "v2_onset_pre1",
+               "V2 chord-map report lacks the guard record");
+        EXPECT(a.scope != "diagnostic_unquantised" && g.scope == a.scope && g.offGridNotes == 0, "base fixture scope moved under V2");
+        cases += 5;
+    }
+    // 230-tick note ends, onsets unchanged: V1 flags, V2 keeps the base scope
+    {
+        Composition c = base;
+        for (auto& t : c.tracks)
+            for (auto& n : t.notes) n.duration = 230;
+        const auto a = run(c, v1), g = run(c, v2);
+        EXPECT(a.scope == "diagnostic_unquantised" && a.offGridNotes > 0, "230-tick ends not flagged by V1: " + a.scope);
+        EXPECT(g.scope != "diagnostic_unquantised" && g.offGridNotes == 0, "230-tick ends flagged by V2: " + g.scope);
+        cases += 2;
+    }
+    // first voice note moved: +3 ticks (inside the snap window) stays on the grid; to 240k+40 (40 from every grid
+    // point) is off the grid under V2
+    {
+        std::size_t ti = 0;
+        while (ti < base.tracks.size() && base.tracks[ti].notes.empty()) ++ti;
+        EXPECT(ti < base.tracks.size(), "guard fixture has notes");
+        if (ti == base.tracks.size()) return;
+        Composition near = base, far = base;
+        near.tracks[ti].notes.front().start += 3;
+        auto& fn = far.tracks[ti].notes.front();
+        const Tick end = fn.end();
+        fn.start = (fn.start / 240) * 240 + 40;
+        fn.duration = std::max<Tick>(1, end - fn.start);
+        const auto gn = run(near, v2), gf = run(far, v2), af = run(far, v1);
+        EXPECT(gn.offGridNotes == 0 && gn.scope != "diagnostic_unquantised", "+3-tick onset flagged by V2");
+        EXPECT(gf.scope == "diagnostic_unquantised" && gf.offGridNotes == 1, "40-tick off-grid onset not flagged by V2: " + gf.scope);
+        EXPECT(af.scope == "diagnostic_unquantised", "40-tick off-grid onset not flagged by V1");
+        cases += 3;
     }
 }
 
@@ -421,6 +488,8 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_checker_check, int argc, char** argv) {
     std::size_t rows = 0, variants = 0;
     classifierTable(cadDir, rows);
     realisedSpans(cadDir, variants);
+    std::size_t guardCases = 0;
+    quantisationGuards(cadDir, guardCases);
 
     // (g) the 24 R6-004 songs.
     std::vector<std::string> songErrors;
@@ -470,6 +539,7 @@ MG_TEST_MAIN_ARGS(r6_theory_cadence_checker_check, int argc, char** argv) {
         std::printf("r6_theory_cadence_checker_check: %d failure(s)\n", failures);
         return 1;
     }
+    std::printf("MG-885 quantisation guard cases: %zu\n", guardCases);
     std::printf("r6_theory_cadence_checker_check: OK passages=%zu classifier_rows=%zu realised_fixtures=%zu songs=%zu "
                 "song_findings=%zu song_entries=%zu unknown_phrase_end=%zu key_mismatch=%zu max_ms=%.1f mean_ms=%.1f\n",
                 passages.size(), rows, variants, songs.size(), songFindings, songLocation, songUnknownEnds, keyMismatches.size(),

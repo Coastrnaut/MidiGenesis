@@ -125,6 +125,13 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.expectSha = lower(h);
     }
 
+    gen::EngineMode engineMode = gen::EngineMode::Default;  // MG-760 (R6-200)
+    if (params["engine_mode"].isString()) {
+        auto m = gen::engineModeFromName(params["engine_mode"].asString());
+        if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
+        engineMode = *m;
+    }
+
     Json out = Json::object();
     std::string source;
     std::uint64_t seed = inv.seed.value_or(1);
@@ -183,7 +190,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.recordedName = fileName(path);
     }
 
-    const mgl::Replay r = mgl::replayPlan(source, seed);
+    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode);
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -198,6 +205,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["plan_sha256"] = r.planSha256;
     out["seed"] = Json(seed);
     out["smf_sha256"] = r.smfSha256;
+    out["engine_mode"] = gen::engineModeName(engineMode);
     out["tracks"] = tracksJson(r.tracks);
     out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
     if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
@@ -233,13 +241,14 @@ void addReproduceCommand(Registry& r) {
         "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision id whose attached plan is replayed"},
         "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded MGL plan file (MGL text or MGL JSON, at most 1 MiB)"},
         "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded SMF to compare with, per track"},
-        "expect_sha256": {"type": "string", "minLength": 1, "maxLength": 128, "description": "the recorded SMF sha256 (64 hex)"}}})js";
+        "expect_sha256": {"type": "string", "minLength": 1, "maxLength": 128, "description": "the recorded SMF sha256 (64 hex)"},
+        "engine_mode": {"type": "string", "minLength": 1, "maxLength": 64, "description": "default (the default) or boundary-aware (MG-760)"}}})js";
     const std::string build = R"js({"type": "object", "required": ["compiler", "fpMode", "buildType", "engineVersion"], "properties": {
         "compiler": {"type": "string"}, "fpMode": {"type": "string"}, "buildType": {"type": "string"}, "engineVersion": {"type": "string"}}})js";
-    const std::string output = std::string(R"js({"type": "object", "required": ["source", "plan_sha256", "seed", "smf_sha256", "tracks", "build",
+    const std::string output = std::string(R"js({"type": "object", "required": ["source", "plan_sha256", "seed", "smf_sha256", "engine_mode", "tracks", "build",
         "build_match", "expected", "outcome", "mismatches"], "properties": {"source": {"type": "string", "enum": ["file", "workspace"]},
         "file": {"type": "string"}, "revision": {"type": "string"}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
-        "smf_sha256": {"type": "string"}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
+        "smf_sha256": {"type": "string"}, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"]}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
         "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}}}},
         "build": )js") + build + R"js(, "recorded_build": )js" + build +
                                R"js(, "build_match": {"type": "string", "enum": ["same", "different", "unknown"]},

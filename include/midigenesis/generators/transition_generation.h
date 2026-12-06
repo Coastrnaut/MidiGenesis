@@ -31,4 +31,19 @@ Result<std::vector<Note>> transitionStrategy(const std::string& id, const Strate
 // Appends the seven MG-249 strategies (tr_*). Called at the end of registerBuiltinStrategies.
 void registerTransitionStrategies(GeneratorRegistry& r);
 
+// MG-766 (R6-201) boundary-aware transition step, run by the MGL compiler in EngineMode::BoundaryAware on every ENGINE
+// cell whose engine (the one that ran) has the registry category `transition`, and only when another section follows
+// (form.sectionIndex + 1 < form.sectionCount). It shapes the bar holding cellEnd - 1: Drums and Percussion roles get a
+// fill ramp (velocities non-decreasing in (start, pitch) order, never lowered); other roles get a pickup (unless a
+// declared cadence ends at cellEnd): the last note (greatest start, ties highest pitch) moves to the nearest pitch in
+// [low, high] whose pitch class is the nearest scale pitch class strictly above or below the arrival root (root of the
+// declared chord at cellEnd, else the key tonic; ties: the lower pitch; a pitch sounding at the same start is skipped)
+// and is held to cellEnd. It reads only the position-in-form cue, the cell span, the declared chord and the key, draws
+// no random numbers, adds or removes no note and never names a held-out measure (governance.r6_boundary_transition_heldout).
+void applyBoundaryTransition(std::vector<Note>& notes, const FormCue& form, const Context& ctx, Tick cellStart, Tick cellEnd,
+                             TrackRole role, int low, int high);
+// The step's rule ids: transition.pickup_approach, transition.pickup_end, transition.fill_ramp (disjoint from the E29
+// held-out guard set; checked by core.r6_boundary_transitions).
+std::vector<std::string> boundaryTransitionRules();
+
 }  // namespace mg::gen::tr
