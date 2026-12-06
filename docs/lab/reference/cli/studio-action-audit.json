@@ -42,11 +42,11 @@
     },
     {
       "command": "bench run",
-      "coverage": "studio",
+      "coverage": "planned",
       "entry": "E46",
       "program": "studio",
       "span": "studio bench run",
-      "value": "bench run"
+      "value": "R6-151"
     },
     {
       "command": "mgl fuzz",
@@ -1406,12 +1406,6 @@
       "value": "R6-069"
     },
     {
-      "command": "album metrics",
-      "coverage": "planned",
-      "program": "midigenesis_ws",
-      "value": "R6-069"
-    },
-    {
       "command": "album sequence",
       "coverage": "planned",
       "program": "midigenesis_ws",
@@ -2000,8 +1994,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 11,
-        "studio": 7
+        "planned": 12,
+        "studio": 6
       },
       "ia": {
         "none": 83,
@@ -2010,7 +2004,7 @@
       },
       "legacy": {
         "legacy": 27,
-        "planned": 17,
+        "planned": 16,
         "studio": 8
       },
       "mcp": {
@@ -2021,7 +2015,7 @@
     },
     "experiments": 18,
     "ia": 133,
-    "legacy": 52,
+    "legacy": 51,
     "mcp": 78,
     "unmapped": 0,
     "violations": 0
