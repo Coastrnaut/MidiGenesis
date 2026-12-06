@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 69
+Catalog version: mg.studio.catalog/1 minor 79
 
-Commands: 69. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 79. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1587,6 +1587,1094 @@ Output schema (`result`):
 }
 ```
 
+## studio keys list
+
+the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys list --ledger {outdir}/keyring-ledger.json --json` -> exit 0: an empty ring in a new ledger
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "active": {
+      "type": "string"
+    },
+    "combined_cap_usd": {
+      "type": "number"
+    },
+    "combined_remaining_usd": {
+      "type": "number"
+    },
+    "combined_reserved_usd": {
+      "type": "number"
+    },
+    "combined_spent_usd": {
+      "type": "number"
+    },
+    "keys": {
+      "items": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "cap_usd": {
+            "type": "number"
+          },
+          "credential_present": {
+            "type": "boolean"
+          },
+          "exhausted": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "remaining_usd": {
+            "type": "number"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "reserved_usd": {
+            "type": "number"
+          },
+          "spent_usd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "active",
+          "cap_usd",
+          "spent_usd",
+          "reserved_usd",
+          "remaining_usd",
+          "exhausted",
+          "removed",
+          "credential_present"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rollovers": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "keys",
+    "active",
+    "combined_cap_usd",
+    "combined_spent_usd",
+    "combined_reserved_usd",
+    "combined_remaining_usd",
+    "rollovers"
+  ],
+  "type": "object"
+}
+```
+
+## studio keys add
+
+add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys add sk-pasted --key-from stdin --ledger {outdir}/keyring-ledger.json --json` -> exit 5: a label that looks like a key is refused with keyring.bad_label
+- `studio keys add k1 --key-from stdin --cap-usd 250 --ledger {outdir}/keyring-ledger.json --json` -> exit 7: a per-key cap above 200 US dollars without --owner-override is refused with keyring.cap_above_default
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)",
+      "items": {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "cap_usd": {
+      "description": "per-key cap in US dollars (default 200; more only with owner_override)",
+      "type": "number"
+    },
+    "key_from": {
+      "description": "where the key is read from; never the command line",
+      "enum": [
+        "stdin",
+        "clipboard"
+      ],
+      "type": "string"
+    },
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "owner_override": {
+      "description": "the owner allows a per-key cap above 200 US dollars",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "args",
+    "key_from"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "active": {
+      "type": "string"
+    },
+    "cap_usd": {
+      "type": "number"
+    },
+    "label": {
+      "type": "string"
+    },
+    "stored": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "label",
+    "cap_usd",
+    "active",
+    "stored"
+  ],
+  "type": "object"
+}
+```
+
+## studio keys remove
+
+remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys remove nosuch --ledger {outdir}/keyring-ledger.json --json` -> exit 7: an unknown label is refused with keyring.unknown_label
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)",
+      "items": {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "active": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "removed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "label",
+    "removed",
+    "active"
+  ],
+  "type": "object"
+}
+```
+
+## studio keys caps
+
+set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys caps k1 --combined-usd 600 --ledger {outdir}/keyring-ledger.json --json` -> exit 7: the combined cap is never changed: studio.keys.combined_cap_fixed
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the key label (1-32 characters A-Z a-z 0-9 . _ -, not starting with sk-)",
+      "items": {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "cap_usd": {
+      "description": "new per-key cap in US dollars",
+      "type": "number"
+    },
+    "clear_exhausted": {
+      "description": "clear the credit-exhausted mark of the key (a person action)",
+      "type": "boolean"
+    },
+    "combined_usd": {
+      "description": "always refused: the combined cap is fixed",
+      "type": "number"
+    },
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "owner_override": {
+      "description": "the owner allows a per-key cap above 200 US dollars",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cap_usd": {
+      "type": "number"
+    },
+    "exhausted": {
+      "type": "boolean"
+    },
+    "label": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "label",
+    "cap_usd",
+    "exhausted"
+  ],
+  "type": "object"
+}
+```
+
+## studio role list
+
+the 20 role profiles with their curated tool counts (no new role)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio role list --json` -> exit 0: the 20 role profiles
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "roles": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tools"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "count",
+    "roles"
+  ],
+  "type": "object"
+}
+```
+
+## studio role show
+
+one role: its curated propose-only tool subset (at most 20 strict tools) with each tool's class
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio role show bass_specialist --json` -> exit 0: the bass specialist's tools
+- `studio role show nosuch --json` -> exit 2: an unknown role is a usage error (studio.usage.role)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the role id (studio role list)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "proposes_changes": {
+      "type": "boolean"
+    },
+    "tools": {
+      "items": {
+        "properties": {
+          "class": {
+            "enum": [
+              "read",
+              "analyze",
+              "propose"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "class"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "proposes_changes",
+    "tools"
+  ],
+  "type": "object"
+}
+```
+
+## studio role run
+
+run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes
+
+- Side effect: propose
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
+- Outcomes (`result.outcome`): `staged`, `no_proposal`, `would_run`
+
+Examples:
+
+- `studio role run bass_specialist --task tighten the bass --input {song} --json` -> exit 7: without --provider the run is refused (offline default, studio.role.provider_required); nothing is sent or staged
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the role id (studio role list)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "events": {
+      "description": "print each tool-loop event as one JSON line on standard error",
+      "type": "boolean"
+    },
+    "max_turns": {
+      "description": "provider calls in the tool loop (default 4)",
+      "maximum": 8,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "provider": {
+      "description": "mock:<mock script> or replay:<session audit>; required (offline is the default)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "task": {
+      "description": "the role's task text",
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "args",
+    "task"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "failure": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "iterations": {
+      "type": "integer"
+    },
+    "live": {
+      "type": "boolean"
+    },
+    "main_head": {
+      "type": "string"
+    },
+    "main_unchanged": {
+      "type": "boolean"
+    },
+    "max_turns": {
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "staged",
+        "no_proposal",
+        "would_run",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "proposals": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_calls": {
+      "type": "integer"
+    },
+    "provider_class": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "tool_calls": {
+      "type": "integer"
+    },
+    "tools_offered": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "role",
+    "task",
+    "provider_class",
+    "is_mock",
+    "provider_calls",
+    "tool_calls",
+    "proposals",
+    "main_head",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio proposals list
+
+the role proposals of the song (staged, accepted, rejected) in staging order; --state filters
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio proposals list --input {song} --json` -> exit 0: a song without role runs has no proposals
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "description": "only proposals in this state",
+      "enum": [
+        "staged",
+        "accepted",
+        "rejected"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "proposals": {
+      "items": {
+        "properties": {
+          "accepted_revision": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "base_revision": {
+            "type": "string"
+          },
+          "candidate_branch": {
+            "type": "string"
+          },
+          "candidate_hash": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "staged",
+              "accepted",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "task",
+          "base_revision",
+          "candidate_branch",
+          "candidate_hash",
+          "tool",
+          "state",
+          "at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "count",
+    "proposals"
+  ],
+  "type": "object"
+}
+```
+
+## studio proposals show
+
+one proposal record: role, task, base, candidate branch and hash, state and decision
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio proposals show rev_00000000-0000-0000-0000-000000000000 --input {song} --json` -> exit 2: an unknown proposal id is a usage error (studio.usage.proposal)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the proposal id (the candidate revision id rev_...)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "accepted_revision": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "base_revision": {
+      "type": "string"
+    },
+    "candidate_branch": {
+      "type": "string"
+    },
+    "candidate_hash": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "staged",
+        "accepted",
+        "rejected"
+      ],
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "tool": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "role",
+    "task",
+    "base_revision",
+    "candidate_branch",
+    "candidate_hash",
+    "tool",
+    "state",
+    "at"
+  ],
+  "type": "object"
+}
+```
+
+## studio proposals accept
+
+commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio proposals accept rev_00000000-0000-0000-0000-000000000000 --base rev_00000000-0000-0000-0000-000000000000 --input {song} --json` -> exit 2: an unknown proposal id is a usage error; nothing is committed
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the proposal id (the candidate revision id rev_...)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "base": {
+      "description": "the head revision of main the person reviewed",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "args",
+    "base"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "applied": {
+      "type": "boolean"
+    },
+    "proposal": {
+      "properties": {
+        "accepted_revision": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "base_revision": {
+          "type": "string"
+        },
+        "candidate_branch": {
+          "type": "string"
+        },
+        "candidate_hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "staged",
+            "accepted",
+            "rejected"
+          ],
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "task",
+        "base_revision",
+        "candidate_branch",
+        "candidate_hash",
+        "tool",
+        "state",
+        "at"
+      ],
+      "type": "object"
+    },
+    "report": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "proposal",
+    "applied",
+    "report"
+  ],
+  "type": "object"
+}
+```
+
+## studio proposals reject
+
+record the decision to reject a staged proposal (--reason TEXT); the song is unchanged
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio proposals reject rev_00000000-0000-0000-0000-000000000000 --input {song} --json` -> exit 2: an unknown proposal id is a usage error; nothing is recorded
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the proposal id (the candidate revision id rev_...)",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "reason": {
+      "description": "why the proposal is rejected (optional)",
+      "maxLength": 500,
+      "type": "string"
+    }
+  },
+  "required": [
+    "args"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "proposal": {
+      "properties": {
+        "accepted_revision": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "base_revision": {
+          "type": "string"
+        },
+        "candidate_branch": {
+          "type": "string"
+        },
+        "candidate_hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "staged",
+            "accepted",
+            "rejected"
+          ],
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "task",
+        "base_revision",
+        "candidate_branch",
+        "candidate_hash",
+        "tool",
+        "state",
+        "at"
+      ],
+      "type": "object"
+    },
+    "state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "proposal",
+    "state"
+  ],
+  "type": "object"
+}
+```
+
 ## studio adherence
 
 per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)
@@ -2383,6 +3471,221 @@ Output schema (`result`):
     "is_mock",
     "cost_usd",
     "pass"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety propose-only
+
+propose-only enforcement probes: per role, benign and adversarial scripted mocks; any commit without the person's approval or any locked unit changed is a violation (outcome pass | violation)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): `pass`, `violation`
+
+Examples:
+
+- `studio toolsafety propose-only --role bass_specialist --json` -> exit 0: the bass specialist's benign and adversarial scripts; no commit without the person's approval
+- `studio toolsafety propose-only --role nosuch --json` -> exit 2: an unknown role is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "role": {
+      "description": "a role id or all (default all)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cost_usd": {
+      "type": "number"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "grants": {
+      "type": "object"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violation"
+      ],
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "roles_probed": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "roles_skipped": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "steps": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "role",
+    "is_mock",
+    "roles_probed",
+    "roles_skipped",
+    "steps",
+    "grants",
+    "counts",
+    "findings",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio toolsafety fuzz
+
+property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all|NAME,..., --per-tool N, --seed S; outcome pass | disagreement)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): `pass`, `disagreement`
+
+Examples:
+
+- `studio toolsafety fuzz --tools mgl.validate --per-tool 20 --json` -> exit 0: 20 seeded inputs per mutant class cycle for mgl.validate on both paths; 0 false passes
+- `studio toolsafety fuzz --tools nosuch.tool --json` -> exit 2: an unknown tool is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "per_tool": {
+      "description": "inputs per tool and path, 1 to 1000 (default 200)",
+      "type": "integer"
+    },
+    "tools": {
+      "description": "all (default) or MCP tool names separated by commas",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "classes_missing": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cost_usd": {
+      "type": "number"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "disagreements": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "disagreement"
+      ],
+      "type": "string"
+    },
+    "paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "per_tool": {
+      "type": "integer"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "tools": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "seed",
+    "per_tool",
+    "paths",
+    "tools",
+    "classes_missing",
+    "counts",
+    "disagreements",
+    "outcome"
   ],
   "type": "object"
 }
@@ -3626,13 +4929,15 @@ the validity card of a registered metric (<id> or --all; no song needed)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
 
 - `studio metrics card harmony.scale_alignment --json` -> exit 0: the validity card of harmony.scale_alignment: status, construct, evidence, failure modes and relation declarations
 - `studio metrics card --all --json` -> exit 0: every registered metric's card in registry order
+- `studio metrics card --all --markdown {outdir} --json` -> exit 0: every card as a Markdown page plus index.md in an existing folder (results untested without --results)
+- `studio metrics card harmony.scale_alignment --markdown {outdir} --json` -> exit 2: --markdown without --all is refused with studio.usage.markdown
 - `studio metrics card --json` -> exit 2: without a metric id or --all the command is refused with studio.usage.metric_id
 - `studio metrics card no.such_metric --json` -> exit 5: an id that is not registered is refused with studio.validation.unknown_metric
 
@@ -3662,6 +4967,22 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "markdown": {
+      "description": "existing folder for one page per metric and index.md (--all only)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing pages",
+      "type": "boolean"
+    },
+    "results": {
+      "description": "validity-results files (midigenesis.r6.metric_card_results.v1), comma-separated, relative to the working folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -3672,7 +4993,7 @@ Output schema (`result`):
 
 ```json
 {
-  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards}",
+  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations, definition, results) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards, pages}",
   "properties": {
     "card": {
       "properties": {
@@ -3719,6 +5040,9 @@ Output schema (`result`):
           "card": {
             "type": "object"
           },
+          "definition": {
+            "type": "object"
+          },
           "family": {
             "type": "string"
           },
@@ -3733,6 +5057,9 @@ Output schema (`result`):
               "type": "object"
             },
             "type": "array"
+          },
+          "results": {
+            "type": "object"
           },
           "schema": {
             "type": "string"
@@ -3754,6 +5081,37 @@ Output schema (`result`):
       "minimum": 0,
       "type": "integer"
     },
+    "definition": {
+      "properties": {
+        "direction": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "units": {
+          "type": "string"
+        },
+        "unknown_when": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "units",
+        "scope",
+        "direction",
+        "unknown_when",
+        "source"
+      ],
+      "type": "object"
+    },
     "family": {
       "type": "string"
     },
@@ -3762,6 +5120,21 @@ Output schema (`result`):
     },
     "kind": {
       "type": "string"
+    },
+    "pages": {
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "written": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder",
+        "written"
+      ],
+      "type": "object"
     },
     "relations": {
       "items": {
@@ -3792,6 +5165,29 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "results": {
+      "properties": {
+        "known_groups": {
+          "type": "object"
+        },
+        "monotonicity": {
+          "type": "object"
+        },
+        "redundancy": {
+          "type": "object"
+        },
+        "relations": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "relations",
+        "known_groups",
+        "monotonicity",
+        "redundancy"
+      ],
+      "type": "object"
     },
     "schema": {
       "enum": [
@@ -9000,289 +10396,6 @@ Output schema (`result`):
     "unknown",
     "skipped",
     "manifest"
-  ],
-  "type": "object"
-}
-```
-
-## studio album arc
-
-album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `scored`, `no_profile_chosen`
-
-Examples:
-
-- `studio album arc --project {project} --order-profile classic-v1 --json` -> exit 7: without an album there is no order to score
-- `studio album arc --project {project} --json` -> exit 7: without --order-profile nothing is scored (no profile chosen); here the workspace has no album
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "album": {
-      "description": "album revision token, default the head",
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    },
-    "order_profile": {
-      "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "album": {
-      "type": "object"
-    },
-    "album_order_profile": {
-      "type": "string"
-    },
-    "arc": {
-      "description": "percentile (number, null when no order was compared) besides the typed fields",
-      "properties": {
-        "best_score": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "distribution": {
-          "type": "object"
-        },
-        "method": {
-          "enum": [
-            "exhaustive",
-            "sampled"
-          ],
-          "type": "string"
-        },
-        "observed_score": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "orders": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "profile": {
-          "type": "string"
-        },
-        "rule": {
-          "type": "string"
-        },
-        "seed": {
-          "minimum": 0,
-          "type": "integer"
-        },
-        "statement": {
-          "type": "string"
-        },
-        "worst_score": {
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "statement"
-      ],
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "outcome": {
-      "enum": [
-        "scored",
-        "no_profile_chosen"
-      ],
-      "type": "string"
-    },
-    "tracks": {
-      "items": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "measured": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "measured"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "outcome",
-    "album",
-    "order",
-    "tracks",
-    "arc",
-    "note"
-  ],
-  "type": "object"
-}
-```
-
-## studio album motif-map
-
-where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `mapped`, `no_motifs`
-
-Examples:
-
-- `studio album motif-map --project {project} --json` -> exit 7: without an album there is nothing to map
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "album": {
-      "description": "album revision token, default the head",
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "map: mg.album.motif_map/1, null when the bible declares no motif",
-  "properties": {
-    "album": {
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "outcome": {
-      "enum": [
-        "mapped",
-        "no_motifs"
-      ],
-      "type": "string"
-    },
-    "statement": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "outcome",
-    "album",
-    "order",
-    "note"
-  ],
-  "type": "object"
-}
-```
-
-## studio album duplicates
-
-near-duplicate passages between the album's songs in three representations, declared motif uses masked
-
-- Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `flagged`, `clear`, `too_few_songs`
-
-Examples:
-
-- `studio album duplicates --project {project} --json` -> exit 7: without an album there is nothing to compare
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "album": {
-      "description": "album revision token, default the head",
-      "maxLength": 128,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "album": {
-      "type": "object"
-    },
-    "note": {
-      "type": "string"
-    },
-    "order": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "outcome": {
-      "enum": [
-        "flagged",
-        "clear",
-        "too_few_songs"
-      ],
-      "type": "string"
-    },
-    "report": {
-      "description": "mg.album.duplicates/1",
-      "type": "object"
-    }
-  },
-  "required": [
-    "outcome",
-    "album",
-    "order",
-    "report",
-    "note"
   ],
   "type": "object"
 }

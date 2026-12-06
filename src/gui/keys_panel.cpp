@@ -1,0 +1,190 @@
+// MG-872 Claude keys panel (see keys_panel.h).
+#include "keys_panel.h"
+
+#include <QAbstractItemView>
+#include <QDoubleSpinBox>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QTableWidget>
+#include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
+
+namespace mg::gui {
+
+namespace {
+template <class W>
+W* accessible(W* w, const QString& name) {
+    w->setAccessibleName(name);
+    return w;
+}
+
+QString usd(std::int64_t micros) { return QString::fromStdString(mg::ai::formatMicrosUsd(micros)); }
+
+void wipe(std::string& s) {
+    std::fill(s.begin(), s.end(), 'x');
+    s.clear();
+}
+}  // namespace
+
+KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath, std::function<QString()> clipboard, QWidget* parent)
+    : QWidget(parent), vault_(std::move(vault)), ledgerPath_(std::move(ledgerPath)), clipboard_(std::move(clipboard)) {
+    setObjectName("keysPanel");
+    setAccessibleName(tr("Claude keys"));
+    auto* root = new QVBoxLayout(this);
+    table_ = accessible(new QTableWidget(0, 6, this), tr("Claude keys: label, active, spent, remaining, cap and state"));
+    table_->setObjectName("keysTable");
+    table_->setHorizontalHeaderLabels({tr("Label"), tr("Active"), tr("Spent"), tr("Remaining"), tr("Cap"), tr("State")});
+    table_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table_->setSelectionMode(QAbstractItemView::SingleSelection);
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    table_->horizontalHeader()->setStretchLastSection(true);
+    root->addWidget(table_, 1);
+    combined_ = accessible(new QLabel(this), tr("Combined cap and spend"));
+    combined_->setObjectName("keysCombined");
+    combined_->setWordWrap(true);
+    root->addWidget(combined_);
+    auto* form = new QFormLayout();
+    label_ = accessible(new QLineEdit(this), tr("Label of the key to add"));
+    label_->setObjectName("keysLabel");
+    label_->setPlaceholderText(tr("Label, for example key1 (never the key itself)"));
+    label_->setMaxLength(32);
+    form->addRow(tr("&Label"), label_);
+    cap_ = accessible(new QDoubleSpinBox(this), tr("Per-key cap in US dollars"));
+    cap_->setObjectName("keysCap");
+    cap_->setRange(0.000001, 200.0);
+    cap_->setDecimals(6);
+    cap_->setValue(200.0);
+    cap_->setSuffix(tr(" USD"));
+    form->addRow(tr("&Cap"), cap_);
+    root->addLayout(form);
+    auto* buttons = new QHBoxLayout();
+    refresh_ = accessible(new QPushButton(tr("Refresh"), this), tr("Refresh the key list (F5)"));
+    refresh_->setObjectName("keysRefresh");
+    refresh_->setShortcut(QKeySequence(Qt::Key_F5));
+    add_ = accessible(new QPushButton(tr("Add from clipboard"), this), tr("Add a key from the clipboard under the label (Ctrl+Shift+V)"));
+    add_->setObjectName("keysAdd");
+    add_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V));
+    remove_ = accessible(new QPushButton(tr("Remove"), this), tr("Remove the selected key (Delete)"));
+    remove_->setObjectName("keysRemove");
+    remove_->setShortcut(QKeySequence(Qt::Key_Delete));
+    setCap_ = accessible(new QPushButton(tr("Set cap"), this), tr("Set the cap of the selected key (Ctrl+Shift+C)"));
+    setCap_->setObjectName("keysSetCap");
+    setCap_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C));
+    for (auto* b : {refresh_, add_, remove_, setCap_}) buttons->addWidget(b);
+    root->addLayout(buttons);
+    root->addWidget(new QLabel(tr("Rollover log"), this));
+    log_ = accessible(new QListWidget(this), tr("Rollover log: time, from, to, reason and spent per key"));
+    log_->setObjectName("keysRolloverLog");
+    root->addWidget(log_, 1);
+    status_ = accessible(new QLabel(this), tr("Keys status"));
+    status_->setObjectName("keysStatus");
+    status_->setWordWrap(true);
+    root->addWidget(status_);
+    connect(refresh_, &QPushButton::clicked, this, &KeysPanel::refresh);
+    connect(add_, &QPushButton::clicked, this, &KeysPanel::addFromClipboard);
+    connect(remove_, &QPushButton::clicked, this, &KeysPanel::removeSelected);
+    connect(setCap_, &QPushButton::clicked, this, &KeysPanel::setCapSelected);
+    refresh();
+}
+
+QString KeysPanel::statusText() const { return status_->text(); }
+void KeysPanel::setStatus(const QString& text) { status_->setText(text); }
+
+QString KeysPanel::selectedLabel() const {
+    const auto rows = table_->selectionModel() ? table_->selectionModel()->selectedRows() : QModelIndexList{};
+    if (rows.isEmpty()) return {};
+    auto* item = table_->item(rows.first().row(), 0);
+    return item ? item->text() : QString();
+}
+
+void KeysPanel::refresh() {
+    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
+    table_->setRowCount(0);
+    log_->clear();
+    if (!l.ok()) {
+        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)));
+        return;
+    }
+    const auto& led = l.value();
+    for (const auto& k : led.keys) {
+        const int r = table_->rowCount();
+        table_->insertRow(r);
+        const bool active = !k.removed && k.label == led.active;
+        QString state = k.removed ? tr("removed") : k.exhausted ? tr("credit exhausted") : tr("usable");
+        if (!k.removed && vault_ && !vault_->has(k.label)) state += tr(", credential missing");
+        const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
+                                usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
+        for (int c = 0; c < cells.size(); ++c) {
+            auto* item = new QTableWidgetItem(cells[c]);
+            if (c == 0) item->setData(Qt::AccessibleTextRole, active ? tr("%1, active key").arg(cells[0]) : cells[0]);
+            table_->setItem(r, c, item);
+        }
+    }
+    const std::int64_t spent = led.combinedSpentMicros(), reserved = led.combinedReservedMicros();
+    combined_->setText(tr("Combined cap %1, spent %2, reserved %3, remaining %4. Active key: %5.")
+                           .arg(usd(led.combinedCapMicros), usd(spent), usd(reserved),
+                                usd(std::max<std::int64_t>(0, led.combinedCapMicros - spent - reserved)),
+                                led.active.empty() ? tr("none") : QString::fromStdString(led.active)));
+    for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
+}
+
+void KeysPanel::addFromClipboard() {
+    const std::string label = label_->text().trimmed().toStdString();
+    if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    if (!vault_) return setStatus(tr("No secure key store is available."));
+    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
+    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
+    auto next = l.value();
+    const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
+    if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
+    auto put = vault_->put(label, secret);
+    wipe(secret);
+    if (!put.ok()) return setStatus(tr("The key was not added: %1").arg(QString::fromStdString(put.error().message)));
+    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok()) {
+        (void)vault_->remove(label);
+        return setStatus(tr("The ledger could not be written; the key was not added."));
+    }
+    label_->clear();
+    refresh();
+    setStatus(tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap)));
+}
+
+void KeysPanel::removeSelected() {
+    const QString label = selectedLabel();
+    if (label.isEmpty()) return setStatus(tr("Select a key to remove."));
+    if (!vault_) return setStatus(tr("No secure key store is available."));
+    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
+    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
+    const std::string path = ledgerPath_.toStdString();
+    mg::ai::KeyRingSession session(l.value(), [path](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(path, x); });
+    auto vault = vault_;
+    session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
+    if (auto s = session.removeKey(label.toStdString(), *vault_); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    refresh();
+    QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);
+    for (const auto& n : session.notices()) text += " " + QString::fromStdString(n.text);
+    setStatus(text);
+}
+
+void KeysPanel::setCapSelected() {
+    const QString label = selectedLabel();
+    if (label.isEmpty()) return setStatus(tr("Select a key to set its cap."));
+    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
+    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
+    auto next = l.value();
+    const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
+    if (auto s = mg::ai::setCap(next, label.toStdString(), cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok())
+        return setStatus(tr("The ledger could not be written; nothing was changed."));
+    refresh();
+    setStatus(tr("Key %1 cap set to %2.").arg(label, usd(cap)));
+}
+
+}  // namespace mg::gui

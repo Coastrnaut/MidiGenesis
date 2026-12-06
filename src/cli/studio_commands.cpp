@@ -204,6 +204,9 @@ void addBuiltinCommands(Registry& r) {
     addAnalyzeSeedsCommand(r);  // MG-667
     addAuditCommands(r);
     addProviderCommands(r);  // MG-685
+    addKeysCommands(r);  // MG-872
+    addRoleCommands(r);  // MG-688
+    addProposalCommands(r);  // MG-688
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
     addAlbumExportCommands(r);  // MG-691

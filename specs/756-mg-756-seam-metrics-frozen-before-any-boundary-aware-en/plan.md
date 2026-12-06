@@ -52,7 +52,7 @@ Post-design re-check (after Phase 1): unchanged, all pass.
 New header `include/midigenesis/analysis/seam_metrics.h` (namespace `mg::analysis`):
 
 - `SeamReport seamReport(const Composition& c)`: boundaries, per-boundary entries, song values.
-- `Json seamReportToJson(const SeamReport& r)`: canonical JSON, schema `mg.seam_report/1`, sorted keys.
+- `Json seamReportToJson(const SeamReport& r)`: canonical JSON, schema `mg.seam_report/2`, sorted keys.
 - `const std::vector<std::string>& seamMetricIds()`: the six ids in registry order.
 
 Implementation `src/analysis/metric_seam.cpp`; the registry hooks `detail::seamSpecs()` and
@@ -107,7 +107,7 @@ seeds` needs no change (it reports every registry id through `registryReport`).
   `new` (deviation fields date, reason, old, new, e17_reference); (2) for each engine feature with
   `specs/<NNN>-*/started.json`, its `started_utc` is later than `recorded_utc` (ISO-8601 UTC strings compare
   lexically); (3) no file under `src/generators/` contains `seam_metrics.h`, `seamReport` or `seamMetricIds`;
-  self-tests plant each failure (5 cases).
+  self-tests plant each failure (5 cases at the freeze; 48 after the red-team fixes, see "Red-team fixes").
 
 ### Files
 
@@ -133,7 +133,7 @@ seeds` needs no change (it reports every registry id through `registryReport`).
 - `cli.r6_seam_metrics_in_analyze`: `midigenesis analyze main-03.mgl --all` (exit 0, six ids, `seams.boundaries`
   length = sections - 1); without `--all` no `seams`; `midigenesis_ws studio analyze seeds --spec main-03.mgl --n 1
   --json` lists the six ids.
-- `governance.r6_seam_contract_frozen`: real files plus 5 self-test cases.
+- `governance.r6_seam_contract_frozen`: real files plus 48 planted self-test cases.
 
 ## Evidence
 
@@ -148,6 +148,24 @@ contract sha256, and `git diff --stat main...HEAD -- src/generators` (empty).
   of that section), not a phrase end declared at B.
 - A4: song values are plain means over defined boundaries (no weighting by section length).
 - A5: the family is appended after `song` so earlier registry order and values are unchanged.
+
+## Red-team fixes (2026-12-06)
+
+Findings: research `out/mg756-redteam/findings.md`; rulings in docs/lab/paper/v2/deviation-log.md (research/paper
+36c7e6b1, abb8da63). Dispositions: `redteam-dispositions.md`. One deviation entry in `seam-metrics.frozen.json` carries
+every contract change; the freeze now also pins the code of the measure and the fixture report bytes.
+
+- B3: `seamCadenceCounts` (PAC, IAC, HC) decides the cadence value; registry `seam.cadence_at_boundary` version 2.
+- B4: code map (9 files, sha256 with CR removed) and `fixture_reports_sha256` (worked example, four-boundary fixture,
+  cap fixture) in the deviation; `core.r6_seam_metrics` takes the freeze record path as its second argument.
+- M1: guard scan sets and planted self-tests per pattern (see the governance script header); allow lists with exact
+  counts for `src/cli/main.cpp` (analyze --all), `src/cli/studio_theory.cpp` (theory check) and `src/mgl/harmony.cpp`
+  (`classifyCadence` in the declared-roman lint `mgl.harm.cadence_mismatch`, not the realised checker).
+- M4: `scored_notes` in the report (schema `mg.seam_report/2`); the runner assertion is MG-785's.
+- M5: four-boundary value table and four report mutants in `core.r6_seam_metrics`.
+- M7, M8: start-time and chain rules in the governance script.
+- m1, m2, m6: `cadence_theory` v1, `cadence_checker_error`, no target band. m3, m4, m5, m7: stated limits in the
+  contract.
 
 ## Known issues
 

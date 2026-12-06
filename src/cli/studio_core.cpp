@@ -4,6 +4,7 @@
 
 #include "studio_catalog.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <istream>
 #include <iterator>
@@ -90,6 +91,12 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
         {"studio.replay.start", kExitRefused},  // MG-697: the song does not start where the transcript started
+        {"studio.host.no_key_store", kExitRefused},           // MG-872
+        {"studio.keys.combined_cap_fixed", kExitRefused},     // MG-872
+        {"studio.keys.key_on_command_line", kExitUsage},      // MG-872
+        {"studio.role.provider_required", kExitRefused},      // MG-688
+        {"studio.role.tool_refused", kExitRefused},           // MG-688
+        {"studio.proposals.not_staged", kExitRefused},        // MG-688
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
@@ -112,9 +119,11 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
             code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
-            code == "studio.song.exists")
+            code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
+            code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged")
             return kExitRefused;
         if (code == "studio.song.plan") return kExitValidation;  // MG-696
+        if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
@@ -125,6 +134,13 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.budget.")) return kExitBudget;
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // MG-871/872 key ring and key shape codes.
+    if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {
+        if (code == "keyring.bad_label" || code == "keyring.cap_invalid" || startsWith(code, "cred.")) return kExitValidation;
+        if (code == "keyring.ledger_corrupt") return kExitParse;
+        if (code == "keyring.ledger_read" || code == "keyring.ledger_write") return kExitIo;
+        return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
@@ -276,7 +292,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-691: album order --apply
+                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain"};  // MG-696: song create
@@ -335,6 +351,26 @@ void addProviderOptions(const std::map<std::string, std::string>& opts, Json& pa
         params["max_cost_usd"] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
     }
     if (get("i-agree")) params["i_agree"] = true;
+}
+
+// MG-872: key-ring options (never a key: --key is refused before parsing, see run()).
+void addKeyOptions(const std::map<std::string, std::string>& opts, Json& params) {
+    auto get = [&](const char* k) -> const std::string* {
+        auto it = opts.find(k);
+        return it == opts.end() ? nullptr : &it->second;
+    };
+    if (const auto* v = get("key-from")) params["key_from"] = *v;
+    if (const auto* v = get("ledger")) params["ledger"] = *v;
+    for (const char* k : {"cap-usd", "combined-usd"}) {
+        const auto* v = get(k);
+        if (!v) continue;
+        std::string key(k);
+        for (auto& ch : key) ch = ch == '-' ? '_' : ch;
+        auto j = Json::parse(*v);
+        params[key] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
+    }
+    if (get("owner-override")) params["owner_override"] = true;
+    if (get("clear-exhausted")) params["clear_exhausted"] = true;
 }
 
 // splitmix64: a small, fully specified generator so ids derive from --seed alone.
@@ -422,6 +458,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     };
     try {
         if (args.empty() || args[0] != "studio") return fail("studio.usage.command", "the first word must be 'studio'");
+        // MG-872: a key is never taken from the command line; refused before anything else, without repeating the value.
+        for (std::size_t i = 1; i < args.size(); ++i)
+            if (args[i] == "--key" || args[i].rfind("--key=", 0) == 0) {
+                // The parser may have stopped at the --key=VALUE form, so --json is looked up in the raw words.
+                o.error = Error{"studio.keys.key_on_command_line",
+                                "a key is never given on the command line; use --key-from stdin or --key-from clipboard (nothing was stored)"};
+                return emit(o, json || std::find(args.begin(), args.end(), std::string("--json")) != args.end(), out, err);
+            }
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
         if (p.has("help")) {
             if (!json) {
@@ -501,6 +545,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
+            for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
+                if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"references", "threshold"})  // MG-669: screen
@@ -558,6 +604,19 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("album")) params["album"] = p.get("album");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
+            addKeyOptions(p.opts, params);       // MG-872
+            for (const char* k : {"task", "base", "state"})  // MG-688: role run, proposals
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("max-turns")) {
+                auto j = Json::parse(p.get("max-turns"));
+                params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
+            }
+            if (p.has("events")) params["events"] = true;
+            if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
+            if (p.has("per-tool")) {
+                auto j = Json::parse(p.get("per-tool"));
+                params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));
+            }
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
@@ -668,7 +727,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (p.has("clock")) inv.clock = p.get("clock");
         if (hasInput) inv.inputPath = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : p.get("input");
         inv.store = hasProject ? access.store.get() : memory.get();  // MG-691
-        inv.host = &host;
+        inv.host = &host;  // MG-872, MG-691
+        inv.in = &in;
+        inv.err = &err;  // MG-688
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
