@@ -158,7 +158,8 @@ critique record (the audit of the critique). Commentary that claims listening is
   `governance.qt_free_core`).
 - **FR-013**: Privacy: results, records and evidence hold statements of the critique, labels, fact ids and counts only;
   no prompts, transcripts, credentials or file paths.
-- **FR-011**: Output MUST be byte-identical across runs for the same input (sorted keys, no clock or path).
+- **FR-011**: The `result` MUST be byte-identical across runs for the same input (sorted keys, no clock or path); in
+  song mode the envelope's revision id of the song import is per run and is not part of the result.
 - **FR-012**: Evidence: the logs of `cli.r6_critique_check`, `mcp.r6_critique_check` and `core.r6_commentary_guard`,
   and the golden result `tests/r6/critique/check/golden-check.json` compared by `cli.r6_critique_check`.
 
@@ -176,7 +177,7 @@ critique record (the audit of the critique). Commentary that claims listening is
   every supported statement is byte-identical to its source text (0 altered).
 - **SC-002**: The studio command and the MCP tool give equal results on every planted input.
 - **SC-003**: A completed check exits 0 in 100% of planted cases; each bad-input class exits with its table code.
-- **SC-004**: Two runs give byte-identical output.
+- **SC-004**: Two runs give a byte-identical result, in facts mode and in song mode.
 - **SC-005**: `ctest --preset windows-msvc-release -R "^(cli\.r6_critique_check|mcp\.r6_critique_check|core\.r6_commentary_guard)"`
   passes (3 tests).
 

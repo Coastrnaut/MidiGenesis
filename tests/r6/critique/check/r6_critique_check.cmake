@@ -3,7 +3,8 @@
 #  - faithful critique + facts: exit 0, outcome all_supported, 0 contradicted and 0 unsupported;
 #  - planted critique + facts: exit 0, outcome unsupported_present, one contradicted, one unsupported; the result equals
 #    the golden tests/r6/critique/check/golden-check.json; the JSON form ({"text": ...}) gives the same result;
-#  - song mode (studio --input <mgl>): exit 0, facts_source song, the facts used are listed;
+#  - song mode (studio --input <mgl>): exit 0, facts_source song, the facts used are listed; the result is
+#    byte-identical over two runs (the envelope revision id of a song import is per run);
 #  - two runs give byte-identical stdout;
 #  - a missing critique exits 3, facts that do not parse exit 4, no or two fact sources exit 2, a critique over 1 MiB
 #    exits 2; every error envelope carries its code;
@@ -92,6 +93,13 @@ string(JSON _sn ERROR_VARIABLE _e2 LENGTH "${_s}" result facts facts)
 string(JSON _sm ERROR_VARIABLE _e3 GET "${_s}" result matches 0 fact_id)
 if(NOT _rs EQUAL 0 OR NOT _ss STREQUAL "song" OR _e2 OR _sn LESS 10 OR NOT _sm STREQUAL "M-harmony.chord_tone_ratio")
     fail("song mode: exit ${_rs}, facts_source '${_ss}', ${_sn} facts, first fact '${_sm}': ${_s}")
+endif()
+# song mode twice: the result is byte-identical (the envelope's revision id of the song import is per run)
+run_check(_s2 _rs2 critique check --critique "${WORK}/song-critique.txt" --input "${REPO}/tests/fixtures/r6/main/songs/main-01.mgl")
+string(JSON _sres ERROR_VARIABLE _e4 GET "${_s}" result)
+string(JSON _sres2 ERROR_VARIABLE _e5 GET "${_s2}" result)
+if(_e4 OR _e5 OR NOT _sres STREQUAL _sres2)
+    fail("song mode: two runs give different results")
 endif()
 
 # ---- errors ----

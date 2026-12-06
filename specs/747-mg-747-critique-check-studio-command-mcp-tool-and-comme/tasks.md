@@ -46,4 +46,4 @@ MVP = the guard with its core test (US3 core), then the CLI front end, then MCP.
 
 ## Phase 7: Convergence
 
-- [ ] T015 State in spec.md FR-011/SC-004 that the `result` member is byte-identical across runs (the envelope revision id of a song import is per run) and add a song-mode (`--input`) repeat check comparing `result` to tests/r6/critique/check/r6_critique_check.cmake per FR-011 (partial)
+- [X] T015 State in spec.md FR-011/SC-004 that the `result` member is byte-identical across runs (the envelope revision id of a song import is per run) and add a song-mode (`--input`) repeat check comparing `result` to tests/r6/critique/check/r6_critique_check.cmake per FR-011 (partial)
