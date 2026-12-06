@@ -13,6 +13,17 @@
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
 #
+# Below-normal priority (agents, CLAUDE.md slot rules) and batch files (lead chore 2026-12-06): the token is held until
+# the wrapped command's process ends. `start /b <file>.cmd` hands a batch file to a new command interpreter that does
+# not end when the batch file does, so the wrapper never returned and its token leaked until the agent was killed.
+# Run a batch file through `cmd /c` inside start:
+#
+#   cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait /b cmd /c <file>.cmd & call exit %^errorlevel%"
+#
+# (from Git Bash; `//c` is bash's escape for `/c`). The wrapper refuses, with exit 4 and before taking a token, a command
+# whose text starts a bare .cmd or .bat file with `start` (no `cmd /c` between them). Commands without `start`, and
+# `start` of a program such as cmake or ctest, run unchanged.
+#
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
 #
@@ -34,6 +45,17 @@ endforeach()
 if(NOT _args)
     message(FATAL_ERROR "build_token: no command given (usage: cmake -P cmake/build_token.cmake -- <command> [args...])")
 endif()
+
+# Refuse `start [switches] <file>.cmd|.bat` (the token leak above); `start ... cmd /c <file>.cmd` is fine.
+foreach(_a IN LISTS _args)
+    string(TOLOWER " ${_a}" _l)
+    if(_l MATCHES "[ \t&|(]start([ \t]+\"[^\"]*\")?([ \t]+/[a-z]+)*[ \t]+(\"[^\"]+\\.(cmd|bat)\"|[^ \t\"&|]+\\.(cmd|bat))([ \t&|)]|$)")
+        message(STATUS "build_token: refused: '${_a}' starts a batch file with `start` and no `cmd /c`; that "
+                       "interpreter does not end, so the token would never be released. Use "
+                       "`start /belownormal /wait /b cmd /c <file>.cmd` (see the header of cmake/build_token.cmake).")
+        cmake_language(EXIT 4)
+    endif()
+endforeach()
 
 if(NOT DEFINED SLOTS OR SLOTS STREQUAL "")
     set(SLOTS 5)

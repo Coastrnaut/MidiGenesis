@@ -6,6 +6,7 @@
 #   commit replaces the drop; a real PE image is started and its failure recorded; PE import parsing; helper cases
 #   (porcelain paths, capture records) through the subcommand's self-test.
 #   cmake -DSRC=<repo> -DREPO_CHECK=<mg_repo_check> -DWORK=<build dir> [-DLOG=<parity log>] -P lab_bin_driver.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/driver_common.cmake")
 set(NAME governance.lab_bin_drop)
 set(FRONT "${SRC}/cmake/lab_bin_drop.cmake")

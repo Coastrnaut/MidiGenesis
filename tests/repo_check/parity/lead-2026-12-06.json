@@ -1,0 +1,16 @@
+{
+  "batch": "lead-2026-12-06",
+  "mg": "none (lead chore 2026-12-06)",
+  "note": "cmake-script-policy is a new check (replaces no file)",
+  "checks": [
+    {
+      "check": "cmake-script-policy",
+      "tests": [
+        "governance.cmake_script_policy",
+        "governance.cmake_script_policy_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

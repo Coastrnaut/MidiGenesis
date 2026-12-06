@@ -2,6 +2,7 @@
 # absent from PATH (the build deploys the Qt runtime next to them). Script mode:
 #   cmake -DWS=<exe> -DWS_MCP=<exe> -DDEPLOYED=ON|OFF -DQT_BIN=<dir> -DWORK=<scratch project dir> -P qt_path_test.cmake
 # Every PATH entry that holds Qt6Core.dll is removed and QT_PLUGIN_PATH is unset before the programs run.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT DEPLOYED)
     message(FATAL_ERROR "qt_path: the Qt runtime is not deployed next to the workspace tools (windeployqt was not found at "
                         "configure time); put the Qt bin folder ${QT_BIN} on PATH to run midigenesis_ws and midigenesis_ws_mcp")
