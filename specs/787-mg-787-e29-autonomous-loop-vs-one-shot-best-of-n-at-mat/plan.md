@@ -109,6 +109,10 @@ a blocker).
 
 Post-design re-check: unchanged (pass).
 
+## Contracts
+
+[contracts/e29-result.md](contracts/e29-result.md): the result object and the run-folder files.
+
 ## Project Structure
 
 ```text
