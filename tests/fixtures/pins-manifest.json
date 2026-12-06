@@ -393,6 +393,11 @@
         "test": "governance.r6_theory_definitions_v2",
         "what": "regenerates the version 2 set from the committed version 1 files and the version 2 definitions and requires every file and manifest hash to match"
       }
+    },
+    {
+      "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
+      "class": "input",
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     }
   ],
   "files": [

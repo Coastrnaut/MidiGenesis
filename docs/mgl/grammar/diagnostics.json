@@ -1,0 +1,2120 @@
+{
+  "codes": [
+    {
+      "code": "lint.band.sustained_overlap",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK KEYS { ENGINE comp_comping; ROLE PIANO; REGISTER C3..G4; PROGRAM 0 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.band.sustained_overlap",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "sustained harmony parts 'PAD' C3..G4 (48..67) and 'KEYS' C3..G4 (48..67) share one band in VERSE, CHORUS"
+    },
+    {
+      "code": "lint.channels.budget",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD1 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD2 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD3 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD4 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD5 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD6 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD7 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD8 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD9 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD10 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD11 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD12 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEAD13 { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LEADX { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.channels.budget",
+      "severity": "error",
+      "stage": "lint",
+      "template": "16 melodic tracks have no CHANNEL but only 15 melodic MIDI channels are free (channel 10 is percussion); track 'LEADX' and later ones get none"
+    },
+    {
+      "code": "lint.directive.no_effect",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G; VOICING OPEN }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.directive.no_effect",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "harmony loop: VOICING has no effect (engines voice the chords; chord events keep pitch classes only)"
+    },
+    {
+      "code": "lint.names.duplicate",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.names.duplicate",
+      "severity": "error",
+      "stage": "lint",
+      "template": "section name '{x}' is already used by the section declared on line 6"
+    },
+    {
+      "code": "lint.range.role_gate",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK LOWB { ENGINE bass_octave; ROLE BASS; REGISTER C1..E2; PROGRAM 33 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_item",
+      "severity": "error",
+      "stage": "lint",
+      "template": "track '{x}' REGISTER C1..E2 (24..40) leaves the range the hard gate checks for the bass role (electric_bass E1..G4 (28..67))"
+    },
+    {
+      "code": "lint.register.engine_minimum",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0aTRACK KEYS { ENGINE gv_ghost_variation; ROLE PIANO; REGISTER F1..C3; PROGRAM 4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_item",
+      "severity": "error",
+      "stage": "lint",
+      "template": "engine gv_ghost_variation refuses track '{x}' register F1..C3 (29..48) (19 semitones): [groove.infeasible] the register is narrower than 24 semitones"
+    },
+    {
+      "code": "lint.register.missing",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "track '{x}' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range"
+    },
+    {
+      "code": "lint.theme.bar_sum",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4 C5; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/4 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "theme",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "THEME {x} lasts 17/4 whole notes, which is not a whole number of 1-whole-note bars"
+    },
+    {
+      "code": "lint.theme.barline_crossing",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 G4 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/4 1/2 1/4 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.theme.barline_crossing",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "THEME {x} note 3 (G4, 1/2) starts in bar 1 and sounds past the bar line"
+    },
+    {
+      "code": "lint.theme.loop_length",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 6 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 6 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.theme.loop_length",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "THEME HOOK is 3 bars but harmony loop loops every 4 bars, so the melody drifts against the chords (track 'LEAD')"
+    },
+    {
+      "code": "lint.theme.section_length",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 6 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF C5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\\x0a",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.theme.section_length",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "section VERSE is 6 bars, not a whole number of 4-bar THEME HOOK cycles, so the theme is cut mid-phrase (track 'LEAD')"
+    },
+    {
+      "code": "lint.theme.strong_beat_chord",
+      "example": "MGL 1\\x0aCOMPOSITION \"Lint seed\"\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION VERSE 8 BARS { TYPE VERSE; HARMONY loop }\\x0aSECTION CHORUS 8 BARS { TYPE CHORUS; HARMONY loop }\\x0aHARMONY loop { C | Am | F | G }\\x0aTHEME HOOK { MOTIF D5 E5 A4 C5 F4 A4 G4 B4; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2 }\\x0aTRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\\x0aTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2; PROGRAM 33 }\\x0aTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\\x0aTRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lint.theme.strong_beat_chord",
+      "severity": "warning",
+      "stage": "lint",
+      "template": "THEME HOOK note 1 (D5) falls on a strong beat over C in section VERSE (bar 1, beat 1) and is not a chord tone"
+    },
+    {
+      "code": "lint.too_many_findings",
+      "example": "MGL 1\\x0aTRACK P0 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P1 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P2 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P3 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P4 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P5 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P6 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P7 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P8 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P9 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P10 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P11 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P12 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P13 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P14 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P15 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P16 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P17 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P18 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P19 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P20 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P21 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P22 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P23 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P24 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P25 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P26 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P27 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P28 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P29 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P30 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P31 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P32 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P33 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P34 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P35 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P36 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P37 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P38 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P39 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P40 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P41 { ENGINE pad_voice_led; ROLE PAD }\\x0aTRACK P42 { ENGINE pad_voice_l...",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "limit checks",
+      "severity": "warning",
+      "stage": "limit",
+      "template": "{n} more findings were not reported"
+    },
+    {
+      "code": "mgl.arr.channel_conflict",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK A { ROLE pad; CHANNEL 1; PROGRAM 1 }\\x0aTRACK B { ROLE pad; CHANNEL 1; PROGRAM 5 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "warning",
+      "stage": "arrangement",
+      "template": "tracks 'A' and 'B' share MIDI channel 1 with different programs"
+    },
+    {
+      "code": "mgl.arr.duplicate_override",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { IN A { MUTE }; IN A { DENSITY 0.2 } }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "error",
+      "stage": "arrangement",
+      "template": "section 'A' is overridden twice"
+    },
+    {
+      "code": "mgl.arr.energy_to_without_energy",
+      "example": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":4,\"energy_to\":0.5}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "error",
+      "stage": "arrangement",
+      "template": "section 'A' has an energy ramp end but no start energy"
+    },
+    {
+      "code": "mgl.arr.inactive_section",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aSECTION B 4 BARS\\x0aTRACK T { SECTIONS A; IN B { MUTE } }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "error",
+      "stage": "arrangement",
+      "template": "track 'T' does not play in section '{x}'"
+    },
+    {
+      "code": "mgl.arr.instrument_role",
+      "example": "MGL 1\\x0aTRACK B { ROLE bass; INSTRUMENT flute }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "warning",
+      "stage": "arrangement",
+      "template": "instrument '{x}' is a winds instrument but the track role is bass"
+    },
+    {
+      "code": "mgl.arr.too_many_tracks",
+      "example": "MGL 1\\x0aTRACK M0 { ROLE lead }\\x0aTRACK M1 { ROLE lead }\\x0aTRACK M2 { ROLE lead }\\x0aTRACK M3 { ROLE lead }\\x0aTRACK M4 { ROLE lead }\\x0aTRACK M5 { ROLE lead }\\x0aTRACK M6 { ROLE lead }\\x0aTRACK M7 { ROLE lead }\\x0aTRACK M8 { ROLE lead }\\x0aTRACK M9 { ROLE lead }\\x0aTRACK M10 { ROLE lead }\\x0aTRACK M11 { ROLE lead }\\x0aTRACK M12 { ROLE lead }\\x0aTRACK M13 { ROLE lead }\\x0aTRACK M14 { ROLE lead }\\x0aTRACK M15 { ROLE lead }\\x0aTRACK X1 { ROLE lead }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "warning",
+      "stage": "arrangement",
+      "template": "no free MIDI channel for track 'M15' (and any later melodic track without CHANNEL)"
+    },
+    {
+      "code": "mgl.arr.unknown_instrument",
+      "example": "MGL 1\\x0aTRACK B { ROLE bass; INSTRUMENT electrik_bass }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "arrangement checks",
+      "severity": "error",
+      "stage": "arrangement",
+      "template": "unknown instrument '{x}'"
+    },
+    {
+      "code": "mgl.beat",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "invalid beat '{x}' (expected a positive N or N/D, beat 1 = downbeat)",
+      "unreachable": "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)"
+    },
+    {
+      "code": "mgl.compile.clipped",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "{n} engine notes outside their section were dropped or shortened to the section end",
+      "unreachable": "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"
+    },
+    {
+      "code": "mgl.compile.density_strong_beats",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK ARP { ENGINE arp_up; ROLE lead; REGISTER C4..C6; DENSITY 0.5 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track {x} in section A: DENSITY 0.5 leaves no note on a strong beat"
+    },
+    {
+      "code": "mgl.compile.empty_track",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK EMPTY { ROLE pad }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track {x} has no ENGINE or THEME, so it stays empty"
+    },
+    {
+      "code": "mgl.compile.engine_failed",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "error",
+      "stage": "compile",
+      "template": "engine {x} failed for track {x} in section {x}: [{code}] {message}",
+      "unreachable": "needs an engine that fails at run time; no shipped engine fails on a validated plan"
+    },
+    {
+      "code": "mgl.compile.engine_fallback",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK B { ENGINE bass_octave; ROLE lead; REGISTER C4..F4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "compile checks",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "engine bass_octave failed for track {x} in section A ([gen.bad_range] bass range must span at least an octave); section written by fallback engine contour_arch"
+    },
+    {
+      "code": "mgl.compile.invalid_score",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "error",
+      "stage": "compile",
+      "template": "the compiled composition is not valid: {x}",
+      "unreachable": "internal consistency guard after compile; a validated plan does not reach it"
+    },
+    {
+      "code": "mgl.compile.locked_chord",
+      "hint": "sometimes",
+      "rule": "harmony",
+      "severity": "error",
+      "stage": "compile",
+      "template": "{lock message}",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.locked_section",
+      "hint": "sometimes",
+      "rule": "section",
+      "severity": "error",
+      "stage": "compile",
+      "template": "locked section '{x}' (score bar {x}, {x} bars) ...",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.locked_track",
+      "hint": "sometimes",
+      "rule": "track",
+      "severity": "error",
+      "stage": "compile",
+      "template": "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.no_effect",
+      "hint": "sometimes",
+      "rule": "harmony_item",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "a statement has no effect",
+      "unreachable": "dead: named in the MG-724 grammar table only; no code in src/mgl emits it"
+    },
+    {
+      "code": "mgl.compile.no_sections",
+      "example": "MGL 1\\x0aTRACK T { ROLE pad }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "note",
+      "stage": "compile",
+      "template": "the plan has no sections, so no notes are generated"
+    },
+    {
+      "code": "mgl.compile.pickup_empty",
+      "example": "MGL 1\\x0aPICKUP 1/4\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK L { ROLE lead; THEME T; CHANNEL 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "pickup",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "PICKUP 1/4 adds a bar 0, but nothing is written into it: sections, themes and engines start at bar 1, so the pickup stays silent"
+    },
+    {
+      "code": "mgl.compile.request_lossy",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "{x} cannot be expressed in a compose request",
+      "unreachable": "raised only by the compose-request projection, not by compile"
+    },
+    {
+      "code": "mgl.compile.theme_loop",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\\x0aTRACK L { ROLE lead; THEME T; FOLLOW HARMONY h }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "compile checks",
+      "severity": "warning",
+      "stage": "compile",
+      "template": "THEME T lasts 3 whole notes but harmony h loops every 4 whole notes, so the melody starts each cycle over a different chord (track 'L')"
+    },
+    {
+      "code": "mgl.compile.timeline_mismatch",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "error",
+      "stage": "compile",
+      "template": "the plan's PPQ, tempo or meter map differs from the base composition's time map",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.compile.too_large",
+      "hint": "sometimes",
+      "rule": "compile checks",
+      "severity": "error",
+      "stage": "compile",
+      "template": "the plan would produce more than {n} notes",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.compile.unrealized",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK BASS { ENGINE bass_octave; THEME T }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "follow",
+      "severity": "note",
+      "stage": "compile",
+      "template": "track BASS: THEME is ignored because the track has an ENGINE"
+    },
+    {
+      "code": "mgl.decompile.chord",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} chord(s) could not be placed as per-bar harmony; the harmony was dropped",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.chord_split",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} chord(s) spanning bar lines were split per bar",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.duplicate_control",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} duplicate controller or pitch-bend event(s) at the same tick were dropped",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.engine",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} recorded engine(s) are not re-run; their notes are kept exactly",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.import",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "MIDI import: [{code}] {message}",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.key_change",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} key change(s) are not carried by the plan",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.lock",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} lock(s) are not carried by the plan",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.metadata",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} metadata entr(ies) are not carried by the plan",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.midi",
+      "example": "00",
+      "example_kind": "midi",
+      "hint": "always",
+      "rule": "decompile checks",
+      "severity": "error",
+      "stage": "decompile",
+      "template": "the MIDI data cannot be imported: [midi.truncated] file shorter than MThd header"
+    },
+    {
+      "code": "mgl.decompile.motif",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} motif definition(s) or motif tag(s) are not carried by the plan",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.mute_solo",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} mute/solo flag(s) are not carried by the plan",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.overlap",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} same-pitch overlapping note(s) were moved to overflow lane track(s)",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.pressure",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} channel or polyphonic pressure event(s) are not expressible in MGL and were dropped",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.program_change",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} program change(s) other than the track program at tick 0 were dropped",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.rename",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} name(s) were changed into valid, unique MGL identifiers",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.section_fill",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "note",
+      "stage": "decompile",
+      "template": "{n} filler section(s) were added for gaps, the tail or the whole piece",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.sections",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} overlapping or empty section(s); the plan uses one section ALL",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.decompile.unrepresentable",
+      "hint": "sometimes",
+      "rule": "decompile checks",
+      "severity": "warning",
+      "stage": "decompile",
+      "template": "{n} value(s) MGL cannot represent exactly were dropped",
+      "unreachable": "needs a crafted MIDI file with that content; the census decompiles only malformed bytes"
+    },
+    {
+      "code": "mgl.duration",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "invalid duration '{x}': {why}",
+      "unreachable": "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)"
+    },
+    {
+      "code": "mgl.fmt.comments_dropped",
+      "example": "MGL 1\\x0a// note\\x0aTRACK T { }",
+      "example_kind": "format",
+      "hint": "always",
+      "rule": "format checks",
+      "severity": "note",
+      "stage": "format",
+      "template": "1 comment was dropped (comments are not part of the plan)"
+    },
+    {
+      "code": "mgl.fmt.unrepresentable",
+      "hint": "sometimes",
+      "rule": "format checks",
+      "severity": "error",
+      "stage": "format",
+      "template": "the canonical text cannot express this value: {x}",
+      "unreachable": "no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard"
+    },
+    {
+      "code": "mgl.harm.bar_range",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aHARMONY { C | F ; MODULATE A_MINOR AT BAR 9 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "modulation at harmony bar {x} is outside 1..2"
+    },
+    {
+      "code": "mgl.harm.cadence_mismatch",
+      "example": "MGL 1\\x0aKEY D_MINOR\\x0aHARMONY { i | iv | iv | i ; CADENCE AUTHENTIC }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "cadence goal 'authentic' at harmony bar 4 but iv -> i is a plagal cadence"
+    },
+    {
+      "code": "mgl.harm.duplicate_modulation",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aHARMONY { C | F ; MODULATE A_MINOR AT BAR 2; MODULATE E_MINOR AT BAR 2 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "two modulations at harmony bar 2"
+    },
+    {
+      "code": "mgl.harm.inexact_split",
+      "example": "MGL 1\\x0aPPQ 24\\x0aMETER 7/8\\x0aHARMONY { C F G Am Dm }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "5 chords cannot share bar 1 (84 ticks) in equal whole ticks"
+    },
+    {
+      "code": "mgl.harm.lock_range",
+      "example": "MGL 1\\x0aHARMONY { C | F | G | C ; LOCK BARS 3..9 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "lock {x} is not a range inside 1..4"
+    },
+    {
+      "code": "mgl.harm.locked",
+      "hint": "never",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "locked chord {x} at tick {n} would change; the harmony was not applied",
+      "unreachable": "raised by the harmony apply API on a composition with locked chords, not by plan input"
+    },
+    {
+      "code": "mgl.harm.roman_without_key",
+      "example": "MGL 1\\x0aHARMONY { I | V }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "roman numeral '{x}' needs a key"
+    },
+    {
+      "code": "mgl.harm.too_long",
+      "example": "MGL 1\\x0aHARMONY { [ [ [ C ] x64 ] x64 ] x17 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "harmony 'main' expands to more than 65536 bars"
+    },
+    {
+      "code": "mgl.harm.transpose_range",
+      "hint": "never",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "transposition {n} is outside -24..24 semitones",
+      "unreachable": "raised by the harmony transpose API, not by plan input"
+    },
+    {
+      "code": "mgl.harm.unknown_roman",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aHARMONY { V13x }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "error",
+      "stage": "harmony",
+      "template": "roman numeral '{x}' is not understood: unknown roman numeral suffix '13x'"
+    },
+    {
+      "code": "mgl.jsonschema.additional",
+      "example": "{\"mgl_version\":1,\"foo\":1}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "unknown field '{x}'"
+    },
+    {
+      "code": "mgl.jsonschema.const",
+      "example": "{\"mgl_version\":2}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "value must be 1"
+    },
+    {
+      "code": "mgl.jsonschema.enum",
+      "example": "{\"mgl_version\":1,\"harmonies\":[{\"name\":\"main\",\"bars\":[[\"C\"]],\"voicing\":\"wide\"}]}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "value must be one of [\"close\",\"open\",\"drop2\",\"drop3\",\"spread\"]"
+    },
+    {
+      "code": "mgl.jsonschema.length",
+      "example": "{\"mgl_version\":1,\"title\":\"\"}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "shorter than 1 characters"
+    },
+    {
+      "code": "mgl.jsonschema.min_items",
+      "example": "{\"mgl_version\":1,\"phrases\":[{\"name\":\"P\",\"items\":[]}]}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "needs at least 1 item(s)"
+    },
+    {
+      "code": "mgl.jsonschema.one_of",
+      "example": "{\"mgl_version\":1,\"phrases\":[{\"name\":\"A\",\"items\":[{\"ref\":\"X\",\"rest\":\"1/4\"}]}]}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "value matches none of the allowed forms"
+    },
+    {
+      "code": "mgl.jsonschema.pattern",
+      "example": "{\"mgl_version\":1,\"tracks\":[{\"name\":\"a b\"}]}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "value does not match ^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    {
+      "code": "mgl.jsonschema.range",
+      "example": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":3000000000}]}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "above the maximum 2147483647"
+    },
+    {
+      "code": "mgl.jsonschema.ref",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "unresolvable reference '{x}'",
+      "unreachable": "raised only for a malformed schema; the published MGL JSON Schema has none"
+    },
+    {
+      "code": "mgl.jsonschema.required",
+      "example": "{\"ppq\":1}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "missing required field '{x}'"
+    },
+    {
+      "code": "mgl.jsonschema.too_deep",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "schema recursion deeper than {n}",
+      "unreachable": "raised only for a malformed schema; the published MGL JSON Schema has none"
+    },
+    {
+      "code": "mgl.jsonschema.type",
+      "example": "{\"mgl_version\":1,\"ppq\":\"480\"}",
+      "example_kind": "jsonschema",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "expected integer"
+    },
+    {
+      "code": "mgl.jsonschema.unsupported",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "schema node is not an object",
+      "unreachable": "raised only for a malformed schema; the published MGL JSON Schema has none"
+    },
+    {
+      "code": "mgl.lex.control_char",
+      "example": "MGL 1\\x0aCOMPOSITION \"a\\x01b\"",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "control character inside string"
+    },
+    {
+      "code": "mgl.lex.invalid_escape",
+      "example": "MGL 1\\x0aCOMPOSITION \"a\\u{0}b\"",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "invalid unicode escape"
+    },
+    {
+      "code": "mgl.lex.invalid_utf8",
+      "example": "MGL 1\\x0aTRACK T { }\\x0a\\xff",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "invalid UTF-8 sequence starting with byte 0xFF"
+    },
+    {
+      "code": "mgl.lex.malformed_number",
+      "example": "MGL 1\\x0aTEMPO 12abc",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "malformed number '{x}'"
+    },
+    {
+      "code": "mgl.lex.non_ascii",
+      "example": "MGL 1\\x0aTRACK é { }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "non-ASCII character outside a string or comment"
+    },
+    {
+      "code": "mgl.lex.number_too_long",
+      "example": "MGL 1\\x0aTEMPO 1234567890123456789",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "number '{x}' has more than 18 digits"
+    },
+    {
+      "code": "mgl.lex.string_too_long",
+      "example": "MGL 1\\x0aCOMPOSITION \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "string literal exceeds 4096 bytes"
+    },
+    {
+      "code": "mgl.lex.too_large",
+      "hint": "sometimes",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "source is {n} bytes; limit is {n}",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.lex.too_many_tokens",
+      "hint": "sometimes",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "more than {n} tokens",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.lex.unexpected_char",
+      "example": "MGL 1\\x0aTRACK T @ { }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "unexpected character '{x}'"
+    },
+    {
+      "code": "mgl.lex.unterminated_comment",
+      "example": "MGL 1\\x0aTRACK T { }\\x0a/* open",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "block comment is not closed"
+    },
+    {
+      "code": "mgl.lex.unterminated_string",
+      "example": "MGL 1\\x0aCOMPOSITION \"abc",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "string literal is not closed on this line"
+    },
+    {
+      "code": "mgl.lex.word_too_long",
+      "example": "MGL 1\\x0aTRACK AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA { }",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "lex checks",
+      "severity": "error",
+      "stage": "lex",
+      "template": "word is 65 characters; limit is 64"
+    },
+    {
+      "code": "mgl.migrate.bad_version",
+      "example": "{\"mgl_version\":\"1\"}",
+      "example_kind": "migrate",
+      "hint": "always",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "mgl_version must be an integer"
+    },
+    {
+      "code": "mgl.migrate.dropped_field",
+      "hint": "sometimes",
+      "rule": "migrate checks",
+      "severity": "note",
+      "stage": "migrate",
+      "template": "legacy field '{x}' has no MGL 1 equivalent and was dropped",
+      "unreachable": "legacy (version 0) plan migration; no legacy plan seed in this census"
+    },
+    {
+      "code": "mgl.migrate.invalid_legacy",
+      "hint": "sometimes",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "{why}",
+      "unreachable": "legacy (version 0) plan migration; no legacy plan seed in this census"
+    },
+    {
+      "code": "mgl.migrate.newer_version",
+      "example": "{\"mgl_version\":99}",
+      "example_kind": "migrate",
+      "hint": "always",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "the document is MGL {x} but this build supports up to MGL 1"
+    },
+    {
+      "code": "mgl.migrate.no_path",
+      "hint": "sometimes",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "no migration from version {n} to {n}",
+      "unreachable": "needs a migration registry with a gap; the built-in registry has none"
+    },
+    {
+      "code": "mgl.migrate.step_failed",
+      "hint": "sometimes",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "{message}",
+      "unreachable": "needs a failing migration step; the built-in steps do not fail on objects"
+    },
+    {
+      "code": "mgl.migrate.unknown_format",
+      "example": "[1]",
+      "example_kind": "migrate",
+      "hint": "always",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "the document is not a JSON object"
+    },
+    {
+      "code": "mgl.migrate.unsupported_version",
+      "example": "{\"mgl_version\":-1}",
+      "example_kind": "migrate",
+      "hint": "always",
+      "rule": "migrate checks",
+      "severity": "error",
+      "stage": "migrate",
+      "template": "MGL version {x} was never released"
+    },
+    {
+      "code": "mgl.motif.argument",
+      "example": "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"C4\"],\"transforms\":[{\"op\":\"invert\"}]}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "transform 'invert' needs exactly 'axis'"
+    },
+    {
+      "code": "mgl.motif.contradiction",
+      "example": "MGL 1\\x0aTHEME T { MOTIF C4; INTERVALS C4 2 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "theme 'T' has both MOTIF and INTERVALS"
+    },
+    {
+      "code": "mgl.motif.cycle",
+      "example": "MGL 1\\x0aTHEME M { MOTIF C4 }\\x0aPHRASE A { M; A }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "phrases reference each other in a cycle: {x} -> {x}"
+    },
+    {
+      "code": "mgl.motif.duplicate_name",
+      "example": "MGL 1\\x0aTHEME M { MOTIF C4 }\\x0aPHRASE M { REST 1/4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "phrase '{x}' has the same name as a theme"
+    },
+    {
+      "code": "mgl.motif.factor",
+      "example": "MGL 1\\x0aTHEME T { MOTIF C4; TRANSFORM AUGMENT 65 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "factor {x} is outside 1/64..64"
+    },
+    {
+      "code": "mgl.motif.fragment_range",
+      "example": "MGL 1\\x0aTHEME T { MOTIF C4 D4; TRANSFORM FRAGMENT 2..3 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "fragment {x} is not inside 1..2"
+    },
+    {
+      "code": "mgl.motif.range",
+      "example": "MGL 1\\x0aTHEME T { MOTIF G9; TRANSFORM TRANSPOSE 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "transpose({x}) moves item {x} to MIDI {x}28, outside 0..{x}27"
+    },
+    {
+      "code": "mgl.motif.too_deep",
+      "example": "MGL 1\\x0aTHEME M { MOTIF C4 }\\x0aPHRASE P0 { M }\\x0aPHRASE P1 { P0 }\\x0aPHRASE P2 { P1 }\\x0aPHRASE P3 { P2 }\\x0aPHRASE P4 { P3 }\\x0aPHRASE P5 { P4 }\\x0aPHRASE P6 { P5 }\\x0aPHRASE P7 { P6 }\\x0aPHRASE P8 { P7 }\\x0aPHRASE P9 { P8 }\\x0aPHRASE P10 { P9 }\\x0aPHRASE P11 { P10 }\\x0aPHRASE P12 { P11 }\\x0aPHRASE P13 { P12 }\\x0aPHRASE P14 { P13 }\\x0aPHRASE P15 { P14 }\\x0aPHRASE P16 { P15 }\\x0aPHRASE P17 { P16 }\\x0aPHRASE P18 { P17 }\\x0aPHRASE P19 { P18 }\\x0aPHRASE P20 { P19 }\\x0aPHRASE P21 { P20 }\\x0aPHRASE P22 { P21 }\\x0aPHRASE P23 { P22 }\\x0aPHRASE P24 { P23 }\\x0aPHRASE P25 { P24 }\\x0aPHRASE P26 { P25 }\\x0aPHRASE P27 { P26 }\\x0aPHRASE P28 { P27 }\\x0aPHRASE P29 { P28 }\\x0aPHRASE P30 { P29 }\\x0aPHRASE P31 { P30 }\\x0aPHRASE P32 { P31 }\\x0aPHRASE P33 { P32 }\\x0aPHRASE P34 { P33 }\\x0aPHRASE P35 { P34 }\\x0aPHRASE P36 { P35 }\\x0aPHRASE P37 { P36 }\\x0aPHRASE P38 { P37 }\\x0aPHRASE P39 { P38 }\\x0aPHRASE P40 { P39 }\\x0aPHRASE P41 { P40 }\\x0aPHRASE P42 { P41 }\\x0aPHRASE P43 { P42 }\\x0aPHRASE P44 { P43 }\\x0aPHRASE P45 { P44 }\\x0aPHRASE P46 { P45 }\\x0aPHRASE P47 { P46 }\\x0aPHRASE P48 { P47 }\\x0aPHRASE P49 { P48 }\\x0aPHRASE P50 { P49 }\\x0aPHRASE P51 { P50 }\\x0aPHRASE P52 { P51 }\\x0aPHRASE P53 { P52 }\\x0aPHRASE P54 { P53 }\\x0aPHRASE P55 { P54 }\\x0aPHRASE P56 { P55 }\\x0aPHRASE P57 { P56 }\\x0aPHRASE P58 { P57 }\\x0aPHRASE P59 { P58 }\\x0aPHRASE P60 { P59 }\\x0aPHRASE P61 { P60 }\\x0aPHRASE P62 { P61 }\\x0aPHRASE P63 { P62 }\\x0aPHRASE P64 { P63 }\\x0aPHRASE P65 { P64 }\\x0aPHRASE P66 { P65 }\\x0aPHRASE P67 { P66 }\\x0aPHRASE P68 { P67 }\\x0aPHRASE P69 { P68 }\\x0aTRACK T { THEME P69 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "motif references nest deeper than 64 levels"
+    },
+    {
+      "code": "mgl.motif.too_long",
+      "hint": "sometimes",
+      "rule": "motif checks",
+      "severity": "error",
+      "stage": "motif",
+      "template": "the plan's themes and phrases resolve to more than {n} items in total",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.parse.bad_beat",
+      "example": "MGL 1\\x0aTHEME T { MOTIF C4; TRANSFORM AUGMENT 1/4. }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "position",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid ratio '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_chord",
+      "example": "MGL 1\\x0aKEY C_MAJOR\\x0aHARMONY { Q7 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony_element",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid chord symbol '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_duration",
+      "example": "MGL 1\\x0aTHEME T { MOTIF C4; RHYTHM 1/3 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "pickup",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid duration '{x}': reduced denominator must be a power of two (use a tuplet for thirds) (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2)"
+    },
+    {
+      "code": "mgl.parse.bad_enum",
+      "example": "MGL 1\\x0aHARMONY { C ; VOICING WIDE }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony_item",
+      "severity": "error",
+      "stage": "parse",
+      "template": "unknown voicing 'wide'"
+    },
+    {
+      "code": "mgl.parse.bad_identifier",
+      "example": "MGL 1\\x0aTRACK T { ENGINE arp#up }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid engine id '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_interval",
+      "example": "MGL 1\\x0aTHEME T { INTERVALS C4 200 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "theme_item",
+      "severity": "error",
+      "stage": "parse",
+      "template": "interval step {x} is outside -127..127"
+    },
+    {
+      "code": "mgl.parse.bad_key",
+      "example": "MGL 1\\x0aHARMONY { C ; MODULATE H_MINOR AT BAR 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "key",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid modulation key Identifier '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_meter",
+      "example": "MGL 1\\x0aMETER 4/4.",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "meter",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid meter '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_pitch",
+      "example": "MGL 1\\x0aTHEME T { MOTIF H4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "pitch",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid motif pitch '{x}'"
+    },
+    {
+      "code": "mgl.parse.bad_repeat",
+      "example": "MGL 1\\x0aHARMONY { [ C ] x0 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony_element",
+      "severity": "error",
+      "stage": "parse",
+      "template": "invalid repeat count '{x}'"
+    },
+    {
+      "code": "mgl.parse.duplicate_item",
+      "example": "MGL 1\\x0aHARMONY { C ; VOICING CLOSE; VOICING OPEN }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "section_item",
+      "severity": "error",
+      "stage": "parse",
+      "template": "{x} may appear only once in a block"
+    },
+    {
+      "code": "mgl.parse.duplicate_statement",
+      "example": "MGL 1\\x0aPPQ 480\\x0aPPQ 960",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "statement",
+      "severity": "error",
+      "stage": "parse",
+      "template": "{x} may appear only once"
+    },
+    {
+      "code": "mgl.parse.expected",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { IN A MUTE }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "error",
+      "stage": "parse",
+      "template": "expected '{', found keyword {x}"
+    },
+    {
+      "code": "mgl.parse.missing_header",
+      "example": "TRACK T { }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "error",
+      "stage": "parse",
+      "template": "an MGL text document must start with '{x}'"
+    },
+    {
+      "code": "mgl.parse.too_deep",
+      "example": "MGL 1\\x0aHARMONY { [ [ [ [ [ [ [ [ [ C ] ] ] ] ] ] ] ] ] }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony_element",
+      "severity": "error",
+      "stage": "parse",
+      "template": "harmony repeat groups nest deeper than 8"
+    },
+    {
+      "code": "mgl.parse.unclosed_block",
+      "example": "MGL 1\\x0aTRACK T { ROLE bass",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "section",
+      "severity": "error",
+      "stage": "parse",
+      "template": "block is not closed"
+    },
+    {
+      "code": "mgl.parse.unexpected_token",
+      "example": "MGL 1\\x0aROLE A",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "error",
+      "stage": "parse",
+      "template": "unexpected keyword {x} at the start of a statement"
+    },
+    {
+      "code": "mgl.parse.unsupported_version",
+      "example": "MGL 2\\x0aTRACK T { }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "error",
+      "stage": "parse",
+      "template": "unsupported MGL version {x}; this build supports MGL 1"
+    },
+    {
+      "code": "mgl.patch.argument",
+      "example": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":2}],\"tracks\":[{\"name\":\"T\",\"role\":\"lead\"}],\"patches\":[{\"track\":\"T\",\"from\":1,\"to\":1,\"ops\":[{\"op\":\"velocity\"}]}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch_op",
+      "severity": "error",
+      "stage": "patch",
+      "template": "patch operation '{x}' is missing {x}"
+    },
+    {
+      "code": "mgl.patch.boundary_note",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTHEME T { MOTIF C5; RHYTHM 1/1. }\\x0aTRACK L { ROLE lead; THEME T }\\x0aPATCH TRACK L BARS 1..1 { VELOCITY 90 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch_op",
+      "severity": "warning",
+      "stage": "patch",
+      "template": "note 2 crosses the region boundary and was left unchanged"
+    },
+    {
+      "code": "mgl.patch.locked_chord",
+      "hint": "sometimes",
+      "rule": "patch checks",
+      "severity": "error",
+      "stage": "patch",
+      "template": "a locked chord overlaps the region; notes cannot be removed",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.patch.locked_note",
+      "hint": "sometimes",
+      "rule": "patch",
+      "severity": "error",
+      "stage": "patch",
+      "template": "locked note {n} at tick {n} would be removed",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.patch.locked_section",
+      "hint": "sometimes",
+      "rule": "patch checks",
+      "severity": "error",
+      "stage": "patch",
+      "template": "section '{x}' overlapping the patch region is locked",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.patch.locked_track",
+      "hint": "sometimes",
+      "rule": "patch",
+      "severity": "error",
+      "stage": "patch",
+      "template": "track '{x}' is locked",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.patch.outside_region",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ROLE lead }\\x0aPATCH TRACK T BARS 1..1 { NOTE G4 AT BAR 2 BEAT 1 LENGTH 1/4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch_op",
+      "severity": "error",
+      "stage": "patch",
+      "template": "note from tick 1920 to 2400 leaves the region [0, 1920)"
+    },
+    {
+      "code": "mgl.patch.overlap",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ROLE lead }\\x0aPATCH TRACK T BARS 1..1 { NOTE G4 AT BAR 1 BEAT 1 LENGTH 1/2; NOTE G4 AT BAR 1 BEAT 2 LENGTH 1/4 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch",
+      "severity": "error",
+      "stage": "patch",
+      "template": "the new note overlaps note 2 of the same pitch (invalid in MIDI)"
+    },
+    {
+      "code": "mgl.patch.region",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ROLE lead }\\x0aPATCH TRACK T BARS 3..1 { CLEAR }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "bar_range",
+      "severity": "error",
+      "stage": "patch",
+      "template": "patch region bars {x} is not a valid range"
+    },
+    {
+      "code": "mgl.patch.timeline_mismatch",
+      "hint": "sometimes",
+      "rule": "patch checks",
+      "severity": "error",
+      "stage": "patch",
+      "template": "the plan timeline and the composition time map disagree on bars {n}..{n}",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
+      "code": "mgl.patch.unknown_track",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ROLE lead }\\x0aPATCH TRACK X BARS 1..1 { CLEAR }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "patch",
+      "severity": "error",
+      "stage": "patch",
+      "template": "the composition has no track '{x}'"
+    },
+    {
+      "code": "mgl.pitch",
+      "hint": "never",
+      "rule": "value checks",
+      "severity": "error",
+      "stage": "value",
+      "template": "invalid pitch name '{x}'",
+      "unreachable": "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)"
+    },
+    {
+      "code": "mgl.preview.too_large",
+      "hint": "sometimes",
+      "rule": "limit checks",
+      "severity": "error",
+      "stage": "limit",
+      "template": "the plan may produce up to {n} notes, more than the limit of {n}",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.schema.beat",
+      "example": "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"C4\"],\"transforms\":[{\"op\":\"augment\",\"factor\":\"0\"}]}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "invalid beat '{x}' (expected a positive N or N/D, beat 1 = downbeat)"
+    },
+    {
+      "code": "mgl.schema.chord",
+      "example": "{\"mgl_version\":1,\"key\":{\"tonic\":\"C\",\"mode\":\"major\"},\"harmonies\":[{\"name\":\"main\",\"bars\":[[\"V/X\"]]}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "invalid chord symbol '{x}'"
+    },
+    {
+      "code": "mgl.schema.duration",
+      "example": "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"C4\"],\"rhythm\":[\"1/3\"]}]}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "invalid duration '{x}': reduced denominator must be a power of two (use a tuplet for thirds) (expected N/D with optional dots and tuplet, e.g. 1/4, 1/8., 1/8t3:2)"
+    },
+    {
+      "code": "mgl.schema.empty",
+      "example": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":2}],\"tracks\":[{\"name\":\"T\",\"role\":\"lead\"}],\"patches\":[{\"track\":\"T\",\"from\":1,\"to\":1,\"ops\":[]}]}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "'{x}' must not be empty (omit it instead)"
+    },
+    {
+      "code": "mgl.schema.encoding",
+      "hint": "sometimes",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "title is not valid UTF-8",
+      "unreachable": "shadowed for text input: the JSON parser refuses invalid UTF-8 and unpaired surrogates first (mgl.schema.json_parse)"
+    },
+    {
+      "code": "mgl.schema.enum",
+      "example": "{\"mgl_version\":1,\"harmonies\":[{\"name\":\"main\",\"bars\":[[\"C\"]],\"voicing\":\"wide\"}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "unknown voicing '{x}'"
+    },
+    {
+      "code": "mgl.schema.identifier",
+      "example": "{\"mgl_version\":1,\"tracks\":[{\"name\":\"T\",\"instrument\":\"grand piano\"}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "invalid identifier '{x}' for 'instrument'"
+    },
+    {
+      "code": "mgl.schema.json_parse",
+      "example": "{\"mgl_version\":1,",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "unterminated object at offset 17"
+    },
+    {
+      "code": "mgl.schema.missing_field",
+      "example": "{\"mgl_version\":1,\"tracks\":[{\"role\":\"bass\"}]}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "missing required field '{x}' in track"
+    },
+    {
+      "code": "mgl.schema.missing_version",
+      "example": "{\"title\":\"x\"}",
+      "example_kind": "ast",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "missing '{x}'"
+    },
+    {
+      "code": "mgl.schema.not_object",
+      "example": "[1]",
+      "example_kind": "ast",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "an MGL document must be a JSON object, got array"
+    },
+    {
+      "code": "mgl.schema.null_value",
+      "example": "{\"mgl_version\":1,\"title\":null}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "field '{x}' must be omitted instead of null"
+    },
+    {
+      "code": "mgl.schema.pitch",
+      "example": "{\"mgl_version\":1,\"themes\":[{\"name\":\"T\",\"motif\":[\"H4\"]}]}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "invalid motif pitch '{x}'"
+    },
+    {
+      "code": "mgl.schema.string_length",
+      "example": "{\"mgl_version\":1,\"title\":\"\"}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "composition",
+      "severity": "error",
+      "stage": "schema",
+      "template": "title must be 1..256 bytes"
+    },
+    {
+      "code": "mgl.schema.too_deep",
+      "hint": "sometimes",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "harmony groups nested deeper than {n}",
+      "unreachable": "the JSON reader's depth cap is reached first for deeper groups; the text form reports mgl.parse.too_deep"
+    },
+    {
+      "code": "mgl.schema.too_large",
+      "hint": "sometimes",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "document is {n} bytes; limit is {n}",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.schema.too_many_elements",
+      "hint": "sometimes",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "too many JSON elements",
+      "unreachable": "resource limit far above the census inputs; the MG-166 robustness tests exercise it"
+    },
+    {
+      "code": "mgl.schema.type",
+      "example": "{\"mgl_version\":1,\"ppq\":\"480\"}",
+      "example_kind": "plan",
+      "hint": "never",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "'ppq' must be an integer, got string"
+    },
+    {
+      "code": "mgl.schema.unknown_field",
+      "example": "{\"mgl_version\":1,\"foo\":1}",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "unknown field '{x}' in document"
+    },
+    {
+      "code": "mgl.schema.unsupported_version",
+      "example": "{\"mgl_version\":2}",
+      "example_kind": "ast",
+      "hint": "always",
+      "rule": "schema checks",
+      "severity": "error",
+      "stage": "schema",
+      "template": "unsupported MGL version {x}; this build supports version 1"
+    },
+    {
+      "code": "mgl.sem.contradiction",
+      "example": "MGL 1\\x0aTEMPO 100\\x0aTEMPO 120",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "two tempos at the same position (also /tempos/0)"
+    },
+    {
+      "code": "mgl.sem.cycle",
+      "example": "MGL 1\\x0aTRACK A { FOLLOW TRACK A }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "theme",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "tracks follow each other in a cycle: {x} -> {x}"
+    },
+    {
+      "code": "mgl.sem.density_mode_unused",
+      "example": "MGL 1\\x0aTRACK T { ENGINE bass_octave; PARAM density_mode = 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "semantic checks",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "track T: density_mode has no effect without DENSITY below 1"
+    },
+    {
+      "code": "mgl.sem.duplicate_name",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aSECTION A 8 BARS",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "document",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "duplicate section name '{x}'"
+    },
+    {
+      "code": "mgl.sem.engine_disabled",
+      "hint": "sometimes",
+      "rule": "semantic checks",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "engine '{x}' is disabled in the registry",
+      "unreachable": "needs a generator registry with a disabled engine; plan input alone cannot disable one"
+    },
+    {
+      "code": "mgl.sem.param_integer",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ENGINE contour_arch; ROLE lead; PARAM span = 1.5 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "param",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "parameter 'span' = {x} must be a whole number"
+    },
+    {
+      "code": "mgl.sem.param_range",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ENGINE contour_arch; IN A { PARAM density = 9 } }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "param",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "parameter '{x}' = 9 is outside 1..4"
+    },
+    {
+      "code": "mgl.sem.param_truncated",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { ENGINE contour_arch; ROLE lead; PARAM density = 2.5 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "param",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "parameter 'density' = {x} is played as 2 (the engine rounds it down to a whole number)"
+    },
+    {
+      "code": "mgl.sem.params_without_engine",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTRACK T { IN A { PARAM density = 2 } }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "param",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "PARAM given in IN A without an engine"
+    },
+    {
+      "code": "mgl.sem.range",
+      "example": "MGL 1\\x0aTEMPO 10",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "section",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "tempo {x} BPM is out of range"
+    },
+    {
+      "code": "mgl.sem.role_mismatch",
+      "example": "MGL 1\\x0aTRACK T { ROLE drums; ENGINE bass_octave }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track_item",
+      "severity": "warning",
+      "stage": "semantic",
+      "template": "engine 'bass_octave' is not designed for role '{x}'"
+    },
+    {
+      "code": "mgl.sem.unknown_chord",
+      "example": "MGL 1\\x0aHARMONY { Dm | Dzz }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "harmony",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "chord '{x}' is not a known chord quality"
+    },
+    {
+      "code": "mgl.sem.unknown_engine",
+      "example": "MGL 1\\x0aTRACK T { ENGINE bass_octav }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "track",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "engine '{x}' is not a registered strategy"
+    },
+    {
+      "code": "mgl.sem.unknown_param",
+      "example": "MGL 1\\x0aTRACK T { ENGINE bass_octave; PARAM zz_not_a_param = 1 }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "param",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "engine 'bass_octave' has no parameter '{x}'"
+    },
+    {
+      "code": "mgl.sem.unknown_pitch_class",
+      "hint": "sometimes",
+      "rule": "key",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "unknown key tonic {x}",
+      "unreachable": "shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first"
+    },
+    {
+      "code": "mgl.sem.unknown_reference",
+      "example": "MGL 1\\x0aTHEME MAIN { MOTIF D4 }\\x0aTRACK LEAD { THEME MIAN }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "section_item",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "unknown theme '{x}'"
+    },
+    {
+      "code": "mgl.sem.unknown_role",
+      "example": "MGL 1\\x0aTRACK T { ROLE kazoo }",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "word",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "unknown track role '{x}'"
+    },
+    {
+      "code": "mgl.sem.unknown_scale",
+      "example": "MGL 1\\x0aKEY D_LYDIAN_SHARP9",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "key",
+      "severity": "error",
+      "stage": "semantic",
+      "template": "unknown scale 'lydian_sharp9'"
+    },
+    {
+      "code": "mgl.time.bar_range",
+      "example": "MGL 1\\x0aTEMPO 100 AT BAR 1000001",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "time checks",
+      "severity": "error",
+      "stage": "time",
+      "template": "bar {x} does not exist (bars are 1..1000000)"
+    },
+    {
+      "code": "mgl.time.beat_out_of_bar",
+      "example": "MGL 1\\x0aTEMPO 100 AT BAR 3 BEAT 5",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "position",
+      "severity": "error",
+      "stage": "time",
+      "template": "beat {x} is beyond bar 3 (4/4 has beats 1..4+)"
+    },
+    {
+      "code": "mgl.time.before_start",
+      "example": "MGL 1\\x0aPICKUP 1/4\\x0aTEMPO 90 AT BAR 0 BEAT 3",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "position",
+      "severity": "error",
+      "stage": "time",
+      "template": "bar 0 beat {x} lies before the pickup starts (the pickup begins at beat 4)"
+    },
+    {
+      "code": "mgl.time.beyond_end",
+      "example": "MGL 1\\x0aSECTION A 4 BARS\\x0aTEMPO 100 AT BAR 5",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "position",
+      "severity": "error",
+      "stage": "time",
+      "template": "tempo at bar {x} lies after the plan end (bar 4)"
+    },
+    {
+      "code": "mgl.time.inexact",
+      "example": "MGL 1\\x0aPPQ 24\\x0aTEMPO 90 AT BAR 2 BEAT 8/7",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "duration",
+      "severity": "error",
+      "stage": "time",
+      "template": "beat {x} does not fall on a tick at PPQ 24; use a PPQ divisible by 7, e.g. PPQ 168"
+    },
+    {
+      "code": "mgl.time.meter_bar",
+      "hint": "sometimes",
+      "rule": "meter",
+      "severity": "error",
+      "stage": "time",
+      "template": "a meter cannot start at bar {n}",
+      "unreachable": "shadowed: semantic checks report bar 0 as mgl.sem.range and a second meter at one bar as mgl.sem.contradiction first; only a direct timeline build reaches it"
+    },
+    {
+      "code": "mgl.time.meter_range",
+      "hint": "sometimes",
+      "rule": "meter",
+      "severity": "error",
+      "stage": "time",
+      "template": "meter numerator {n} is outside 1..64",
+      "unreachable": "shadowed: semantic checks report an out-of-range meter as mgl.sem.range first; only a direct timeline build reaches it"
+    },
+    {
+      "code": "mgl.time.negative_tick",
+      "hint": "never",
+      "rule": "time checks",
+      "severity": "error",
+      "stage": "time",
+      "template": "tick {n} is negative",
+      "unreachable": "raised by the tick-to-position API; plan input carries no ticks"
+    },
+    {
+      "code": "mgl.time.pickup_too_long",
+      "example": "MGL 1\\x0aPICKUP 1/1",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "pickup",
+      "severity": "error",
+      "stage": "time",
+      "template": "pickup {x} is at least as long as bar 1"
+    },
+    {
+      "code": "mgl.time.pickup_unrepresentable",
+      "example": "MGL 1\\x0aPICKUP 1/8t",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "pickup",
+      "severity": "error",
+      "stage": "time",
+      "template": "pickup {x}3:2 cannot be written as a k/2^n bar"
+    },
+    {
+      "code": "mgl.time.ppq",
+      "hint": "sometimes",
+      "rule": "ppq",
+      "severity": "error",
+      "stage": "time",
+      "template": "PPQ {n} is outside 24..9600",
+      "unreachable": "shadowed: semantic checks report an out-of-range PPQ as mgl.sem.range first; only a direct timeline build reaches it"
+    },
+    {
+      "code": "mgl.time.ppq_indivisible",
+      "example": "MGL 1\\x0aPPQ 25\\x0aMETER 3/8",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "ppq",
+      "severity": "error",
+      "stage": "time",
+      "template": "a 1/8 beat is not a whole number of ticks at PPQ 25"
+    },
+    {
+      "code": "mgl.time.tempo_range",
+      "hint": "sometimes",
+      "rule": "tempo",
+      "severity": "error",
+      "stage": "time",
+      "template": "tempo {n} BPM cannot be represented in MIDI",
+      "unreachable": "the semantic check reports an out-of-range tempo as mgl.sem.range first (MG-726); only a direct timeline build reaches it"
+    },
+    {
+      "code": "mgl.too_many_diagnostics",
+      "example": "MGL 1\\x0a@ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ ",
+      "example_kind": "plan",
+      "hint": "always",
+      "rule": "limit checks",
+      "severity": "error",
+      "stage": "limit",
+      "template": "too many diagnostics; stopped after 100"
+    },
+    {
+      "code": "mgl.tx.argument",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "{x}",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.bar_range",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "harmony bar {n} lies inside a repeat group",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.compile_failed",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the edited plan does not compile: {x}",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.inactive_section",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "bar {n} lies outside the plan's sections",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.invalid_plan",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the edited plan is not valid: [{code}] {message}",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.locked_chord",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "harmony '{x}' bar {n} is locked in the plan",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.locked_section",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "section '{x}' overlapping the region is locked",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.locked_track",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "track '{x}' is locked",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.no_engine",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "track '{x}' has no engine in section '{x}'",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.range",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "program {n} is outside 0..127",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.schema.empty",
+      "example": "{\"mgl_patch\":1,\"base_revision\":\"r1\",\"ops\":[]}",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "'ops' must not be empty"
+    },
+    {
+      "code": "mgl.tx.schema.json_parse",
+      "example": "{\"mgl_patch\":1,",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "unterminated object at offset 15"
+    },
+    {
+      "code": "mgl.tx.schema.missing_field",
+      "example": "{\"mgl_patch\":1,\"base_revision\":\"r\",\"ops\":[{\"op\":\"adjust_track\"}]}",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "missing field 'track'"
+    },
+    {
+      "code": "mgl.tx.schema.not_object",
+      "example": "[]",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "a patch is a JSON object"
+    },
+    {
+      "code": "mgl.tx.schema.too_many_ops",
+      "example": "{\"mgl_patch\":1,\"base_revision\":\"r1\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"T\"},{\"op\":\"adjust_track\",\"track\":\"...",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "at most 256 operations"
+    },
+    {
+      "code": "mgl.tx.schema.type",
+      "example": "{\"mgl_patch\":1,\"base_revision\":\"r\",\"ops\":[{\"op\":\"adjust_track\",\"track\":1}]}",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "'track' must be a string"
+    },
+    {
+      "code": "mgl.tx.schema.unknown_field",
+      "example": "{\"mgl_patch\":1,\"base_revision\":\"r\",\"foo\":1,\"ops\":[{\"op\":\"adjust_track\",\"track\":\"T\"}]}",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "unknown field '{x}'"
+    },
+    {
+      "code": "mgl.tx.schema.version",
+      "example": "{\"mgl_patch\":2,\"base_revision\":\"r\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"T\"}]}",
+      "example_kind": "tx",
+      "hint": "never",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "mgl_patch must be 1"
+    },
+    {
+      "code": "mgl.tx.stale_revision",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the patch was prepared against {x} but the project is at {x}",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.timeline_mismatch",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the plan's PPQ, tempos or meters differ from the composition time map",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.unknown_harmony",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the plan has no harmony '{x}'",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.unknown_section",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the plan has no section '{x}'",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.unknown_theme",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the plan has no theme '{x}'",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    },
+    {
+      "code": "mgl.tx.unknown_track",
+      "hint": "sometimes",
+      "rule": "transaction checks",
+      "severity": "error",
+      "stage": "transaction",
+      "template": "the composition has no track '{x}'",
+      "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
+    }
+  ],
+  "count": 219,
+  "schema": "midigenesis.mgl.diagnostics.v1"
+}

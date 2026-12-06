@@ -171,12 +171,12 @@ Status ToolRegistry::add(ToolSpec spec) {
     return okStatus();
 }
 
-const ToolSpec* ToolRegistry::find(std::string_view name) const {
+const ToolSpec* ToolRegistry::find(std::string_view name) const& {
     auto it = tools_.find(name);
     return it == tools_.end() ? nullptr : &it->second;
 }
 
-std::vector<const ToolSpec*> ToolRegistry::tools() const {
+std::vector<const ToolSpec*> ToolRegistry::tools() const& {
     std::vector<const ToolSpec*> out;
     for (const auto& [n, t] : tools_) {
         (void)n;
