@@ -82,19 +82,19 @@
     },
     {
       "command": "theory check",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E51",
       "program": "studio",
       "span": "midigenesis_ws studio theory check",
-      "value": "R6-218"
+      "value": "theory check"
     },
     {
       "command": "theory key",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E52",
       "program": "studio",
       "span": "midigenesis_ws studio theory key",
-      "value": "R6-218"
+      "value": "theory key"
     },
     {
       "command": "analyze",
@@ -2000,8 +2000,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 8,
-        "studio": 10
+        "planned": 6,
+        "studio": 12
       },
       "ia": {
         "none": 83,
