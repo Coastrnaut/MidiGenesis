@@ -10,6 +10,15 @@
 
 **Ledger scope**: An album relation plan (schema mg.album.relations/1, stored beside the bible): for each adjacent pair a key relation (same, relative, dominant or subdominant, step, free), a tempo relation (ratio band, half or double time, free) and seam bands; checks use the realised key from the notes (not the declared field) and realised tempo; song-to-song seam metrics compare the last bars of song i with the first bars of song i+1 (key distance on the circle of fifths and a profile distance, tempo ratio, density step, register jump, final cadence) reusing the R6-014 seam metrics at album scale; exposed as `midigenesis_ws studio album relations --json`. Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_album_relations|core\.r6_album_seams|cli\.r6_album_relations)"` passes. Predecessors MG-646, MG-668, MG-756, MG-695, MG-662, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What relation plan applies when none is declared? → A: All relations `free` (measure only); the person or the album loop declares relations (FR-002).
+- Q: Which bars form a song-to-song seam window? → A: Last 4 bars and first 4 bars; documented and frozen before E31 (FR-005).
+- Q: What metric status do the album seam metrics get? → A: All album seam metrics recorded as `unchecked` diagnostics in R6-006 (FR-008).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Declared song-to-song relations are checked against the music (Priority: P1)
