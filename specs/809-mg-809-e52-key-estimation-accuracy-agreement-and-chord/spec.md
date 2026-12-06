@@ -14,6 +14,25 @@ C01-R4. Pre-build under CLAUDE.md schedule rule 1: open predecessors MG-769 (evi
 Question (E52): how accurate is the shipped key estimate on constructed passages, does it agree with an independent
 key finder, and does it follow the declared chord map when notes and chords disagree?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-180 Spec Kit prompt (Q1-Q4) and one lead default (Q5); nothing asked.
+
+- Q: How are modal passages scored? → A: For tonic only and reported separately; not in the primary (FR-005).
+- Q: How are ambiguous relative pairs scored? → A: As a separate class with the partial-credit table; excluded from
+  the primary (FR-005).
+- Q: What does E52 change for R6-007? → A: Nothing in its design: R6-007 already uses the notes-only estimate, which
+  the key module's notes_only mode reproduces; classes where it misses keys are reported by R6-007 as low confidence,
+  and the shipped mode's chord-following is reported as a property of the shipped key estimate and its existing
+  callers.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD; E52 uses no recorded LLM data (SC-003).
+- Q: What is the outcome when the primary is neither distinguished above 0.90 nor below it? → A: `null`; `contrary`
+  needs the Wilson upper bound below 0.90 or a notes_only chord-following upper bound above 0.10 (FR-004; lead
+  default, reversible: the entry's "contrary" case says notes_only misses keys or follows the chord map).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Non-circular key accuracy on the clear class (Priority: P1)
