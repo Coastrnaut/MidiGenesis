@@ -39,4 +39,4 @@ MVP is US1 (guide and its check); the cookbook follows in the same program.
 
 ## Phase 6: Convergence
 
-- [ ] T008 Align the placeholder names in specs/738-mg-738-studio-cli-guide-and-experiment-cookbook/spec.md (Clarifications and Key Entities: `{fixtures}`) with the plan, data model, cookbook and checker (`{songs}` the Round 6 test songs, `{mocks}` the mock provider scripts, `{work}`), per Clarification Q4 / Key Entities (contradicts)
+- [X] T008 Align the placeholder names in specs/738-mg-738-studio-cli-guide-and-experiment-cookbook/spec.md (Clarifications and Key Entities: `{fixtures}`) with the plan, data model, cookbook and checker (`{songs}` the Round 6 test songs, `{mocks}` the mock provider scripts, `{work}`), per Clarification Q4 / Key Entities (contradicts)
