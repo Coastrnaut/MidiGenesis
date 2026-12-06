@@ -36,3 +36,7 @@
 
 T001, T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009..T011. MVP = US1 + US2.
 Parallel: T003 and T006/T007 are different files and can be written together after T002.
+
+## Phase 7: Convergence
+
+- [ ] T012 Exclude percussion-role tracks from pitch_order in src/analysis/transform_suite_constructs.cpp (degrade must stay unchanged on the calibration set and main songs) per Edge Cases "drum tracks never changed" (partial)
