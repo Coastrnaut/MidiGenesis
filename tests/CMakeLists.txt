@@ -40,6 +40,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
 # MG-685 (R6-063): provider, consent and budget studio commands.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
+# MG-692 (R6-113): tool contract audit.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
