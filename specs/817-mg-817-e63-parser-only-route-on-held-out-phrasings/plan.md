@@ -62,6 +62,10 @@ the verified unseal; sealed brief text never written to evidence; no helper name
 5. Development note: the committed held-out and tuning sidecars state no tempo in the text (0/40 committed prompts) and
    metre in 2/30 tuning prompts; held-out tempo and metre coverage can come only from the sealed briefs.
 
+6. The entry says the derangement is "committed before the run": the map is a fixed function of the committed seed
+   20261203 and the held-out id order (P031..P040, then the sealed brief file names listed in the committed
+   sealed.sha256), so it is fixed before the run; derangement.json records it with the result.
+
 ## Project Structure
 
 ```text
@@ -84,15 +88,16 @@ tools/repo_check/checks/no_python_tooling.cpp  tests/r6/e63/ allow-list row
 2. `text_attrs(attrs)` keeps only source `text`; `verdicts(real, attrs)` gives per attribute True/False/None (key
    tonic and mode as in the clarifications; tempo within 0.5 BPM; metre by equality); `value` = met / stated.
 3. Per unit and seed: `lab arm --arm P-text --prompt TEXT --prompt-id ID --seed S --out tmp --overwrite`; crash or
-   timeout -> excluded (ctx.exclude); refusal -> the seed has no value (listed); then E57 `realised(ctx, smf, neutral)`.
+   timeout -> excluded (ctx.exclude); refusal -> the seed scores 0 on every stated attribute (listed with its exit code); then E57 `realised(ctx, smf, neutral)`.
    Record manifest.grammar and `defaulted`; any `round1` -> not_estimable.
 4. Primary: `noninferiority(held, tuning)` -> difference, two-sided 95% and one-sided lower bound (quantile7 at 0.05),
    p = (#diff_b <= -0.15 + 1)/(B + 1); bootstrap with `random.Random(20261203)`, held-out then tuning resampled each
    draw. MDE: normal-theory (z0.95 + z0.80) x sqrt(s1^2/n1 + s2^2/n2) with observed prompt SDs (stated as the true
    difference above -0.15 needed for power 0.8).
 5. Secondaries: derangement over the held-out ids (E57 Sattolo, seed 20261203) written to derangement.json; matched
-   minus deranged per prompt, Wilcoxon p_greater, HL with bootstrap interval; Holm over the secondary p values (this
-   one test plus per-source primaries' two-sided p from the same bootstrap); Wilson per attribute (prompt met when >= 2
+   minus deranged per prompt, Wilcoxon p_greater, HL with bootstrap interval; Holm over three members (the derangement
+   p and the committed-vs-tuning and sealed-vs-tuning two-sided bootstrap p, 2 x min of the two tail shares, capped at
+   1; an uncomputable member enters with p = 1); Wilson per attribute (prompt met when >= 2
    of 3 seeds, or majority of its remaining seeds); key misses via E57 `key_miss`; tempo misses `announced_default`
    when `tempo` is in the arm's defaulted list; per-source rates; E57 check.
 6. Write prompts.json (sealed units by id only, no text) and derangement.json; return the result dict.

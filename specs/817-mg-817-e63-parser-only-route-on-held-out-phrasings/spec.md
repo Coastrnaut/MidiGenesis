@@ -106,6 +106,8 @@ intervals, the two held-out sources separately, the classified key and tempo mis
 
 - A crash or timeout of a studio call is a pre-declared technical failure: the realisation is excluded and listed in
   attempts.jsonl; a prompt keeps the mean over its remaining seeds; a prompt with no remaining seed leaves the set.
+- A studio refusal (a non-zero exit with an envelope, not a crash) is not a technical failure: that seed scores 0 on
+  every stated attribute (intention to treat) and the refusal is listed with its exit code.
 - A sealed brief whose file hash differs makes the sealed source `not_estimable: holdout_hash_mismatch` (MG-776), never
   repaired.
 - A prompt with no text-stated attribute has no value (`no_text_attribute`, listed).
@@ -138,8 +140,12 @@ intervals, the two held-out sources separately, the classified key and tempo mis
   is a blocker, never a result.
 - **FR-006**: Secondaries (exploratory, Holm within the entry): matched minus deranged (exact one-sided Wilcoxon,
   Hodges-Lehmann with bootstrap interval) on held-out prompts with the derangement of the 40 held-out ids by seed
-  20261203 (one cycle, no fixed point); per-attribute coverage on held-out prompts with Wilson 95% intervals; the
-  primary rates per held-out source; key and tempo miss classes; the grammar; the E57 equality check.
+  20261203 (one cycle, no fixed point) over the held-out ids in a fixed order (P031..P040, then the sealed brief ids
+  sorted by file name as listed in the committed sealed.sha256); per-attribute coverage on held-out prompts with Wilson 95% intervals; the
+  primary rates per held-out source with each source's difference to the tuning rate (two-sided percentile bootstrap
+  p, same resampling); key and tempo miss classes; the grammar; the E57 equality check. The Holm family within the
+  entry has three members: the derangement Wilcoxon p and the two per-source bootstrap p values; a member that cannot
+  be computed enters with p = 1 and is named.
 - **FR-007**: Evidence under docs/lab/engineering/rounds/round6/results/E-63/: result.md, prompts.json (per prompt and
   set: source, seeds, per-seed verdicts, prompt value, deranged value, miss classes) and derangement.json (the committed
   derangement map); excluded units in attempts.jsonl through the runner.
