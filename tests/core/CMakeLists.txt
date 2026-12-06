@@ -946,6 +946,14 @@ target_link_libraries(r6_auto_failure_taxonomy_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_failure_taxonomy_check)
 add_test(NAME core.r6_auto_failure_taxonomy COMMAND mg_core_tests r6_auto_failure_taxonomy_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_failure_taxonomy PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_failure_taxonomy: OK" TIMEOUT 120)
+# MG-767 (R6-096): the studio CLI depends on mg_core, never the reverse (include scan over every MG_CORE_MODULES folder,
+# planted include detected).
+get_directory_property(_mg767_core_modules DIRECTORY "${PROJECT_SOURCE_DIR}/src" DEFINITION MG_CORE_MODULES)
+mg_test_program(mg_core_tests r6_auto_dependency_direction_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/dependency_direction_check.cpp)
+mg_apply_flags(r6_auto_dependency_direction_check)
+add_test(NAME governance.r6_auto_dependency_direction COMMAND mg_core_tests r6_auto_dependency_direction_check "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_auto_dependency_direction" ${_mg767_core_modules})
+set_tests_properties(governance.r6_auto_dependency_direction PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_dependency_direction: OK" TIMEOUT 120)
 # MG-723 (R6-158): rule-based critique statement splitter on the frozen MG-701 set (read through its manifest) and its
 # recall on the real stored MG-672 critiques (named skip when the recorded sources are absent; report in the build tree).
 mg_test_program(mg_core_tests r6_critique_splitter_check r6/critique/splitter/splitter_check.cpp)
