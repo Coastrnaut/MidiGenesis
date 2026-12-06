@@ -106,7 +106,9 @@ int checkConcurrentOrderedRevisions() {
     return 0;
 }
 
-int checkFifoAndNonBlocking() {
+// One trial: FIFO order and completion are checked every time; the three load-sensitive measurements (longest submit,
+// whether the slow job was still running after the submissions, longest heartbeat gap) are returned to the caller.
+int fifoAndNonBlockingTrial(double& maxSubmitMs, bool& notWaited, double& maxGapMs) {
     auto mem = std::make_shared<MemoryWorkspaceStore>();
     CHECK(WorkspaceService::create(*mem, "fifo").ok());
     auto queue = WriterQueue::start(sharedMemory(mem)).take();
@@ -122,7 +124,7 @@ int checkFifoAndNonBlocking() {
     std::vector<int> order;
     std::mutex orderMutex;
     std::vector<std::future<mg::Result<int>>> futures;
-    double maxSubmitMs = 0;
+    maxSubmitMs = 0;
     for (int i = 0; i < 50; ++i) {
         const auto t0 = Clock::now();
         futures.push_back(queue->submit<int>([&, i](WorkspaceService&) -> mg::Result<int> {
@@ -132,8 +134,7 @@ int checkFifoAndNonBlocking() {
         }));
         maxSubmitMs = std::max(maxSubmitMs, std::chrono::duration<double, std::milli>(Clock::now() - t0).count());
     }
-    CHECK(maxSubmitMs < 20.0);
-    CHECK(slow.wait_for(std::chrono::seconds(0)) != std::future_status::ready);  // still running: we did not wait
+    notWaited = slow.wait_for(std::chrono::seconds(0)) != std::future_status::ready;  // still running: we did not wait
     for (auto& f : futures) CHECK(f.get().ok());
     CHECK(slow.get().ok());
     for (int i = 0; i < 50; ++i) CHECK(order[static_cast<std::size_t>(i)] == i);  // FIFO
@@ -145,7 +146,7 @@ int checkFifoAndNonBlocking() {
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
             return 0;
         }));
-    double maxGapMs = 0;
+    maxGapMs = 0;
     auto prev = Clock::now();
     for (int tick = 0; tick < 60; ++tick) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -155,8 +156,25 @@ int checkFifoAndNonBlocking() {
         prev = now;
     }
     for (auto& f : busy) CHECK(f.get().ok());
-    CHECK(maxGapMs < 100.0);
-    std::printf("non-blocking: max submit %.3f ms, max heartbeat gap %.3f ms (bounds 20 / 100 ms)\n", maxSubmitMs, maxGapMs);
+    return 0;
+}
+
+// Load-robust timing (chore C8, 2026-12-06): the bounds (submit < 20 ms while the slow job runs, heartbeat gap < 100 ms)
+// are wall-clock latencies, so a thread that waits for a core under parallel ctest and build load can exceed them
+// although nothing blocked (core.workspace_writer_standalone failed with maxGapMs >= 100 under load). A trial whose
+// timing misses a bound is run again, up to three trials; the check fails only when every trial misses. A submission
+// or heartbeat that really blocks on the writer waits for the 300 ms / 30 ms jobs in every trial and still fails.
+int checkFifoAndNonBlocking() {
+    double maxSubmitMs = 0, maxGapMs = 0;
+    bool notWaited = false, timingOk = false;
+    for (int trial = 1; trial <= 3 && !timingOk; ++trial) {
+        if (fifoAndNonBlockingTrial(maxSubmitMs, notWaited, maxGapMs)) return 1;
+        timingOk = maxSubmitMs < 20.0 && notWaited && maxGapMs < 100.0;
+        std::printf("non-blocking trial %d: max submit %.3f ms, slow job still running %s, max heartbeat gap %.3f ms "
+                    "(bounds 20 / yes / 100 ms)\n",
+                    trial, maxSubmitMs, notWaited ? "yes" : "no", maxGapMs);
+    }
+    CHECK(timingOk);
     return 0;
 }
 
