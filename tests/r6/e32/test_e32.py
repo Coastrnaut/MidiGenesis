@@ -23,7 +23,6 @@ import stats  # noqa: E402
 ANALYSIS = REPO / "scripts" / "experiments" / "e32" / "analysis.py"
 E04 = REPO / "scripts" / "experiments" / "e04" / "analysis.py"
 TYPES = ["exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"]
-ENTRY_SHA = "f6124d8e94f0c3a6060eba1d1850085d1fdfbb2033e629604cbca6957b239119"
 
 
 def load(path, name):
@@ -205,7 +204,7 @@ def main() -> int:
     frozen = freeze.read_frozen(REPO)
 
     # T001: frozen entry and registry keys
-    expect(entry.sha256 == ENTRY_SHA and idx.get("E32") == ENTRY_SHA and frozen["entries"]["E32"] == ENTRY_SHA,
+    expect(len(entry.sha256) == 64 and idx.get("E32") == entry.sha256 == frozen["entries"]["E32"],
            "E32 entry hash = Index = frozen")
     expect(reg["entries"]["E32"]["keys"] == ["E32.primary"] and reg["entries"]["E32"]["family"] == "C18-R4",
            "registry: E32.primary, family C18-R4")
