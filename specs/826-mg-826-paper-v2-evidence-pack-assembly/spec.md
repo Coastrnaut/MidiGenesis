@@ -109,6 +109,8 @@ is re-run with the differing field named.
 
 ### Edge Cases
 
+- The pipeline run produces no bundle (an entry run failed or the self-check failed before the bundle): the assembly
+  stops after recording the run, exits 0 with outcome `run_failed` and writes no release manifest.
 - No evidence-build record yet (MG-769 pending): nothing is reused; the assembly states it and marks the release as not
   of record.
 - An entry whose cost class is not offline: listed with `not_run` and its reason, never blocking the release.
@@ -122,11 +124,13 @@ is re-run with the differing field named.
 ### Functional Requirements
 
 - **FR-001**: One command MUST assemble the evidence pack into docs/lab/engineering/rounds/round6/evidence-release/:
-  release-manifest.json, tables/, claim-table.md (and .json), family-table.json, lineage/, cli.md and README.md, by
+  release-manifest.json, tables/, claim-table.md (and .json), family-table.json, lineage/, cli.md, drift.json,
+  citations.json and README.md, by
   running in order the pipeline (with reuse), the self-check, the bundle, lineage, the family and claim tables, the
   Results v2 tables, the reproduce check, the CLI reference, the drift check and the citation check; no human step.
 - **FR-002**: The release manifest MUST list every entry of the evidence registry exactly once with: id, weight, family,
-  raw p, Holm-adjusted p (contrast entries with a family; otherwise none), outcome or `not_run` reason, and `reused` or
+  raw p, Holm-adjusted p within its claim family and round-level Holm-adjusted p (both only for contrast entries with a
+  claim family; otherwise null), outcome or `not_run` reason, and `reused` or
   `re-run`; plus evidence source commit, preset, compiler full version, content root, environment root, E26 outcome,
   reproduce outcome, self-check summary, drift summary and citation summary.
 - **FR-003**: Holm MUST be computed per claim family over its preregistered members and once across all registered
@@ -134,12 +138,16 @@ is re-run with the differing field named.
   not_run, not_estimable or has no result counts with p = 1 and is named.
 - **FR-004**: A committed result MUST be reused only when its manifest matches every field of the reuse key (FR-003 of
   MG-786: entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, driving-tree
-  commit, scripts/experiments/** sha256, runner version); binary sha256 MUST never be part of the key; any other
+  commit, scripts/experiments/** sha256, runner version); the driving-tree commit matches when it is the driving tree's
+  commit or an ancestor of it (MG-786 rule; any other commit re-runs the entry); binary sha256 MUST never be part of the key; any other
   difference re-runs the entry and names the field.
 - **FR-005**: A release check MUST report `verified` only when: every registered entry is in the manifest exactly once;
   the bundle verifies; the manifest's content root equals the bundle's; the self-check passed; and every reason's after
   status equals the status the frozen claim-table rules give from the family table. Otherwise it reports each defect by
-  name (`incomplete`, `hash_mismatch`, `selfcheck_failed`, `claim_status_mismatch`).
+  name: `incomplete` (an entry missing or listed twice), `hash_mismatch` (the bundle does not verify or a recorded root
+  or sha256 differs), `selfcheck_failed`, `claim_status_mismatch` (an after status or the round-level count differs from
+  the frozen rules), `holm_mismatch` (an adjusted p differs from a recomputation over the committed results) and
+  `reproduce_differs` (reproduce gave differs or wrong_build, or did not run for a release of record).
 - **FR-006**: README.md MUST link the claim table, the reproduce command and the CLI reference, and name the evidence
   source commit and the content root.
 - **FR-007**: Drift findings and claim statuses MUST be reported in the manifest and never fail the assembly or the

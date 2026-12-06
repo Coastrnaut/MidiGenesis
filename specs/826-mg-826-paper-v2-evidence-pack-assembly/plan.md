@@ -68,12 +68,14 @@ out/r6-release/ (gitignored); evidence `.autonomy/evidence/MG-826/release-selfch
   results and compares every adjusted p (`holm_mismatch`).
 - **D5 Manifest p-values**: raw p from the result file; `adjusted_p` from the reason family of family-table.json;
   `round_adjusted_p` from its round level; both null for entries without a contrast family.
-- **D6 Findings, not failures**: drift, citation findings, claim statuses, reproduce verdict and E26 outcome are recorded
-  in the manifest; the assembly exits 0 with outcome `assembled` (or `assembled_with_findings`). A step that cannot run
+- **D6 Findings, not failures**: drift, citation findings, claim statuses and the E26 outcome are recorded in the
+  manifest as findings; the reproduce verdict is recorded too and becomes a `reproduce_differs` defect of the check (D7),
+  but never stops the assembly; the assembly exits 0 with outcome `assembled` (or `assembled_with_findings`). A step that cannot run
   (missing manuscript, missing paper folder) is recorded with its exit code as `not_run`, never silently skipped.
 - **D7 Defects of the check**: `incomplete` (registered entry missing or listed twice, named), `hash_mismatch` (bundle
   does not verify, or manifest content/environment root or bundle sha256 differs, named), `selfcheck_failed`,
-  `claim_status_mismatch`, `holm_mismatch`, `reproduce_differs`; outcome `verified` with none.
+  `claim_status_mismatch`, `holm_mismatch`, `reproduce_differs` (differs or wrong_build; not_run only when the release
+  is of record); outcome `verified` with none.
 
 ## Project Structure
 
