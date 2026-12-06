@@ -73,6 +73,12 @@ silently.
 
 ### User Story 3 - Every audit disagreement has a recorded reason (Priority: P1)
 
+An engineer reading the parity report sees, for every studio action where the studio action audit and the parity map
+disagree, either a corrected map or the reason both readings stand.
+
+**Why this priority**: unexplained rows read as open defects and hide new ones; a reason that outlives its disagreement
+misleads.
+
 **Independent Test**: `governance.r6_cli_parity`.
 
 **Acceptance Scenarios**:
@@ -95,8 +101,10 @@ silently.
 
 ### Functional Requirements
 
-- **FR-001**: `studio export` MUST accept a boolean `--originality-screen`, valid only with `--format package`, that
-  sets the bundle's originality screen option exactly as the studio window does.
+- **FR-001**: `studio export` MUST accept a boolean `--originality-screen` (script param `originality_screen`), valid
+  only with `--format package`, that sets the bundle's originality screen option exactly as the studio window does (no
+  reference sources, so the report's outcome is `not_screened`); with any other format it is the usage error
+  `studio.usage.originality_screen` (exit 2) and nothing is written.
 - **FR-002**: Without the option, every existing `studio export` output MUST stay byte-identical.
 - **FR-003**: `cli.r6_parity_golden` MUST compare every bundle file, originality_screen.json included, with the option
   on; the parity map's export divergence becomes a seam or is removed with its reason.
@@ -121,7 +129,8 @@ silently.
 - **SC-001**: 100% of bundle files equal between the headless export with the option and the studio window's export
   path for the golden song.
 - **SC-002**: 0 bytes change in existing export outputs without the option.
-- **SC-003**: 0 unexplained audit disagreement rows.
+- **SC-003**: 0 unexplained audit disagreement rows (of the 11 listed before this feature: 1 corrected in the audit
+  map, 10 kept with a reason) and 0 stale reasons.
 - **SC-004**: Consent recorded through either route is read by both (2 of 2 directions).
 
 ## Assumptions
