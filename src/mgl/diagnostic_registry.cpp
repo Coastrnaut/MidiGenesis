@@ -1,0 +1,393 @@
+// MG-735 (R6-169): MGL diagnostic code registry (static table), source scan, structural check and JSON export.
+// Core module: no Qt, no I/O.
+#include "midigenesis/mgl/diagnostic_registry.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <map>
+#include <set>
+
+#include "midigenesis/mgl/grammar_export.h"
+
+namespace mg::mgl {
+
+namespace {
+
+// Hand-written part of an entry: code, severity (e|w|n), hint flag (a|s|n), template (only for unseeded codes; seeded
+// codes take the observed message of their first seed variant), unreachable note.
+struct Row {
+    const char* code;
+    char severity;
+    char hint;
+    const char* templ;
+    const char* unreachable;
+};
+
+constexpr const char* kLimit = "resource limit far above the census inputs; the MG-166 robustness tests exercise it";
+constexpr const char* kBase = "needs a base composition (locks or another time map); the census compiles without a base";
+constexpr const char* kTx = "needs a workspace project to apply the transaction against; the census only loads transaction JSON";
+constexpr const char* kMidi = "needs a crafted MIDI file with that content; the census decompiles only malformed bytes";
+constexpr const char* kValue = "internal value-parse result; every caller wraps it in a stage code (bad_beat, bad_duration, bad_pitch, schema.*)";
+constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
+
+// clang-format off
+const Row kRows[] = {
+    {"lint.band.sustained_overlap", 'w', 'a', "", ""},
+    {"lint.channels.budget", 'e', 'a', "", ""},
+    {"lint.directive.no_effect", 'w', 'a', "", ""},
+    {"lint.names.duplicate", 'e', 'a', "", ""},
+    {"lint.range.role_gate", 'e', 'a', "", ""},
+    {"lint.register.engine_minimum", 'e', 'a', "", ""},
+    {"lint.register.missing", 'w', 'a', "", ""},
+    {"lint.theme.bar_sum", 'w', 'a', "", ""},
+    {"lint.theme.barline_crossing", 'w', 'a', "", ""},
+    {"lint.theme.loop_length", 'w', 'a', "", ""},
+    {"lint.theme.section_length", 'w', 'a', "", ""},
+    {"lint.theme.strong_beat_chord", 'w', 'a', "", ""},
+    {"lint.too_many_findings", 'w', 'a', "{n} more findings were not reported", ""},
+    {"mgl.arr.channel_conflict", 'w', 'a', "", ""},
+    {"mgl.arr.duplicate_override", 'e', 'a', "", ""},
+    {"mgl.arr.energy_to_without_energy", 'e', 'a', "", ""},
+    {"mgl.arr.inactive_section", 'e', 'a', "", ""},
+    {"mgl.arr.instrument_role", 'w', 'a', "", ""},
+    {"mgl.arr.too_many_tracks", 'w', 'a', "", ""},
+    {"mgl.arr.unknown_instrument", 'e', 'a', "", ""},
+    {"mgl.beat", 'e', 'n', "invalid beat '{x}' (expected a positive N or N/D, beat 1 = downbeat)", kValue},
+    {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
+     "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
+    {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},
+    {"mgl.compile.empty_track", 'n', 'a', "", ""},
+    {"mgl.compile.engine_failed", 'e', 's', "engine {x} failed for track {x} in section {x}: [{code}] {message}",
+     "needs an engine that fails at run time; no shipped engine fails on a validated plan"},
+    {"mgl.compile.engine_fallback", 'w', 'a', "", ""},
+    {"mgl.compile.invalid_score", 'e', 's', "the compiled composition is not valid: {x}",
+     "internal consistency guard after compile; a validated plan does not reach it"},
+    {"mgl.compile.locked_chord", 'e', 's', "{lock message}", kBase},
+    {"mgl.compile.locked_section", 'e', 's', "locked section '{x}' (score bar {x}, {x} bars) ...", kBase},
+    {"mgl.compile.locked_track", 'e', 's', "track '{x}' of the base composition is locked or holds locked notes but the plan has no such track", kBase},
+    {"mgl.compile.no_effect", 'w', 's', "a statement has no effect", "dead: named in the MG-724 grammar table only; no code in src/mgl emits it"},
+    {"mgl.compile.no_sections", 'n', 'a', "", ""},
+    {"mgl.compile.pickup_empty", 'w', 'a', "", ""},
+    {"mgl.compile.request_lossy", 'n', 's', "{x} cannot be expressed in a compose request", "raised only by the compose-request projection, not by compile"},
+    {"mgl.compile.theme_loop", 'w', 'a', "", ""},
+    {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
+    {"mgl.compile.too_large", 'e', 's', "the plan would produce more than {n} notes", kLimit},
+    {"mgl.compile.unrealized", 'n', 'n', "", ""},
+    {"mgl.decompile.chord", 'w', 's', "{n} chord(s) could not be placed as per-bar harmony; the harmony was dropped", kMidi},
+    {"mgl.decompile.chord_split", 'n', 's', "{n} chord(s) spanning bar lines were split per bar", kMidi},
+    {"mgl.decompile.duplicate_control", 'w', 's', "{n} duplicate controller or pitch-bend event(s) at the same tick were dropped", kMidi},
+    {"mgl.decompile.engine", 'n', 's', "{n} recorded engine(s) are not re-run; their notes are kept exactly", kMidi},
+    {"mgl.decompile.import", 'w', 's', "MIDI import: [{code}] {message}", kMidi},
+    {"mgl.decompile.key_change", 'n', 's', "{n} key change(s) are not carried by the plan", kMidi},
+    {"mgl.decompile.lock", 'n', 's', "{n} lock(s) are not carried by the plan", kMidi},
+    {"mgl.decompile.metadata", 'n', 's', "{n} metadata entr(ies) are not carried by the plan", kMidi},
+    {"mgl.decompile.midi", 'e', 'a', "", ""},
+    {"mgl.decompile.motif", 'n', 's', "{n} motif definition(s) or motif tag(s) are not carried by the plan", kMidi},
+    {"mgl.decompile.mute_solo", 'n', 's', "{n} mute/solo flag(s) are not carried by the plan", kMidi},
+    {"mgl.decompile.overlap", 'n', 's', "{n} same-pitch overlapping note(s) were moved to overflow lane track(s)", kMidi},
+    {"mgl.decompile.pressure", 'w', 's', "{n} channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", kMidi},
+    {"mgl.decompile.program_change", 'w', 's', "{n} program change(s) other than the track program at tick 0 were dropped", kMidi},
+    {"mgl.decompile.rename", 'n', 's', "{n} name(s) were changed into valid, unique MGL identifiers", kMidi},
+    {"mgl.decompile.section_fill", 'n', 's', "{n} filler section(s) were added for gaps, the tail or the whole piece", kMidi},
+    {"mgl.decompile.sections", 'w', 's', "{n} overlapping or empty section(s); the plan uses one section ALL", kMidi},
+    {"mgl.decompile.unrepresentable", 'w', 's', "{n} value(s) MGL cannot represent exactly were dropped", kMidi},
+    {"mgl.duration", 'e', 'n', "invalid duration '{x}': {why}", kValue},
+    {"mgl.fmt.comments_dropped", 'n', 'a', "", ""},
+    {"mgl.fmt.unrepresentable", 'e', 's', "the canonical text cannot express this value: {x}",
+     "no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard"},
+    {"mgl.harm.bar_range", 'e', 'a', "", ""},
+    {"mgl.harm.cadence_mismatch", 'e', 'a', "", ""},
+    {"mgl.harm.duplicate_modulation", 'e', 'a', "", ""},
+    {"mgl.harm.inexact_split", 'e', 'a', "", ""},
+    {"mgl.harm.lock_range", 'e', 'a', "", ""},
+    {"mgl.harm.locked", 'e', 'n', "locked chord {x} at tick {n} would change; the harmony was not applied",
+     "raised by the harmony apply API on a composition with locked chords, not by plan input"},
+    {"mgl.harm.roman_without_key", 'e', 'a', "", ""},
+    {"mgl.harm.too_long", 'e', 'a', "", ""},
+    {"mgl.harm.transpose_range", 'e', 'n', "transposition {n} is outside -24..24 semitones", "raised by the harmony transpose API, not by plan input"},
+    {"mgl.harm.unknown_roman", 'e', 'a', "", ""},
+    {"mgl.jsonschema.additional", 'e', 'n', "", ""},
+    {"mgl.jsonschema.const", 'e', 'n', "", ""},
+    {"mgl.jsonschema.enum", 'e', 'n', "", ""},
+    {"mgl.jsonschema.length", 'e', 'n', "", ""},
+    {"mgl.jsonschema.min_items", 'e', 'n', "", ""},
+    {"mgl.jsonschema.one_of", 'e', 'n', "", ""},
+    {"mgl.jsonschema.pattern", 'e', 'n', "", ""},
+    {"mgl.jsonschema.range", 'e', 'n', "", ""},
+    {"mgl.jsonschema.ref", 'e', 'n', "unresolvable reference '{x}'", kSchemaAuthor},
+    {"mgl.jsonschema.required", 'e', 'n', "", ""},
+    {"mgl.jsonschema.too_deep", 'e', 'n', "schema recursion deeper than {n}", kSchemaAuthor},
+    {"mgl.jsonschema.type", 'e', 'n', "", ""},
+    {"mgl.jsonschema.unsupported", 'e', 'n', "schema node is not an object", kSchemaAuthor},
+    {"mgl.lex.control_char", 'e', 'a', "", ""},
+    {"mgl.lex.invalid_escape", 'e', 'a', "", ""},
+    {"mgl.lex.invalid_utf8", 'e', 'a', "", ""},
+    {"mgl.lex.malformed_number", 'e', 'a', "", ""},
+    {"mgl.lex.non_ascii", 'e', 'a', "", ""},
+    {"mgl.lex.number_too_long", 'e', 'n', "", ""},
+    {"mgl.lex.string_too_long", 'e', 'n', "", ""},
+    {"mgl.lex.too_large", 'e', 's', "source is {n} bytes; limit is {n}", kLimit},
+    {"mgl.lex.too_many_tokens", 'e', 's', "more than {n} tokens", kLimit},
+    {"mgl.lex.unexpected_char", 'e', 'a', "", ""},
+    {"mgl.lex.unterminated_comment", 'e', 'a', "", ""},
+    {"mgl.lex.unterminated_string", 'e', 'a', "", ""},
+    {"mgl.lex.word_too_long", 'e', 'n', "", ""},
+    {"mgl.migrate.bad_version", 'e', 'a', "", ""},
+    {"mgl.migrate.dropped_field", 'n', 's', "legacy field '{x}' has no MGL 1 equivalent and was dropped", "legacy (version 0) plan migration; no legacy plan seed in this census"},
+    {"mgl.migrate.invalid_legacy", 'e', 's', "{why}", "legacy (version 0) plan migration; no legacy plan seed in this census"},
+    {"mgl.migrate.newer_version", 'e', 'a', "", ""},
+    {"mgl.migrate.no_path", 'e', 's', "no migration from version {n} to {n}", "needs a migration registry with a gap; the built-in registry has none"},
+    {"mgl.migrate.step_failed", 'e', 's', "{message}", "needs a failing migration step; the built-in steps do not fail on objects"},
+    {"mgl.migrate.unknown_format", 'e', 'a', "", ""},
+    {"mgl.migrate.unsupported_version", 'e', 'a', "", ""},
+    {"mgl.motif.argument", 'e', 'a', "", ""},
+    {"mgl.motif.contradiction", 'e', 'a', "", ""},
+    {"mgl.motif.cycle", 'e', 'a', "", ""},
+    {"mgl.motif.duplicate_name", 'e', 'a', "", ""},
+    {"mgl.motif.factor", 'e', 'a', "", ""},
+    {"mgl.motif.fragment_range", 'e', 'a', "", ""},
+    {"mgl.motif.range", 'e', 'a', "", ""},
+    {"mgl.motif.too_deep", 'e', 'a', "", ""},
+    {"mgl.motif.too_long", 'e', 's', "the plan's themes and phrases resolve to more than {n} items in total", kLimit},
+    {"mgl.parse.bad_beat", 'e', 'a', "", ""},
+    {"mgl.parse.bad_chord", 'e', 'a', "", ""},
+    {"mgl.parse.bad_duration", 'e', 'a', "", ""},
+    {"mgl.parse.bad_enum", 'e', 'a', "", ""},
+    {"mgl.parse.bad_identifier", 'e', 'a', "", ""},
+    {"mgl.parse.bad_interval", 'e', 'a', "", ""},
+    {"mgl.parse.bad_key", 'e', 'a', "", ""},
+    {"mgl.parse.bad_meter", 'e', 'a', "", ""},
+    {"mgl.parse.bad_pitch", 'e', 'a', "", ""},
+    {"mgl.parse.bad_repeat", 'e', 'a', "", ""},
+    {"mgl.parse.duplicate_item", 'e', 'a', "", ""},
+    {"mgl.parse.duplicate_statement", 'e', 'a', "", ""},
+    {"mgl.parse.expected", 'e', 'a', "", ""},
+    {"mgl.parse.missing_header", 'e', 'a', "", ""},
+    {"mgl.parse.too_deep", 'e', 'a', "", ""},
+    {"mgl.parse.unclosed_block", 'e', 'a', "", ""},
+    {"mgl.parse.unexpected_token", 'e', 'a', "", ""},
+    {"mgl.parse.unsupported_version", 'e', 'a', "", ""},
+    {"mgl.patch.argument", 'e', 'a', "", ""},
+    {"mgl.patch.boundary_note", 'w', 'a', "", ""},
+    {"mgl.patch.locked_chord", 'e', 's', "a locked chord overlaps the region; notes cannot be removed", kBase},
+    {"mgl.patch.locked_note", 'e', 's', "locked note {n} at tick {n} would be removed", kBase},
+    {"mgl.patch.locked_section", 'e', 's', "section '{x}' overlapping the patch region is locked", kBase},
+    {"mgl.patch.locked_track", 'e', 's', "track '{x}' is locked", kBase},
+    {"mgl.patch.outside_region", 'e', 'a', "", ""},
+    {"mgl.patch.overlap", 'e', 'a', "", ""},
+    {"mgl.patch.region", 'e', 'a', "", ""},
+    {"mgl.patch.timeline_mismatch", 'e', 's', "the plan timeline and the composition time map disagree on bars {n}..{n}", kBase},
+    {"mgl.patch.unknown_track", 'e', 'a', "", ""},
+    {"mgl.pitch", 'e', 'n', "invalid pitch name '{x}'", kValue},
+    {"mgl.preview.too_large", 'e', 's', "the plan may produce up to {n} notes, more than the limit of {n}", kLimit},
+    {"mgl.schema.beat", 'e', 'a', "", ""},
+    {"mgl.schema.chord", 'e', 'a', "", ""},
+    {"mgl.schema.duration", 'e', 'n', "", ""},
+    {"mgl.schema.empty", 'e', 'n', "", ""},
+    {"mgl.schema.encoding", 'e', 's', "title is not valid UTF-8",
+     "shadowed for text input: the JSON parser refuses invalid UTF-8 and unpaired surrogates first (mgl.schema.json_parse)"},
+    {"mgl.schema.enum", 'e', 'a', "", ""},
+    {"mgl.schema.identifier", 'e', 'a', "", ""},
+    {"mgl.schema.json_parse", 'e', 'n', "", ""},
+    {"mgl.schema.missing_field", 'e', 'n', "", ""},
+    {"mgl.schema.missing_version", 'e', 'a', "", ""},
+    {"mgl.schema.not_object", 'e', 'a', "", ""},
+    {"mgl.schema.null_value", 'e', 'n', "", ""},
+    {"mgl.schema.pitch", 'e', 'a', "", ""},
+    {"mgl.schema.string_length", 'e', 'n', "", ""},
+    {"mgl.schema.too_deep", 'e', 's', "harmony groups nested deeper than {n}", "the JSON reader's depth cap is reached first for deeper groups; the text form reports mgl.parse.too_deep"},
+    {"mgl.schema.too_large", 'e', 's', "document is {n} bytes; limit is {n}", kLimit},
+    {"mgl.schema.too_many_elements", 'e', 's', "too many JSON elements", kLimit},
+    {"mgl.schema.type", 'e', 'n', "", ""},
+    {"mgl.schema.unknown_field", 'e', 'a', "", ""},
+    {"mgl.schema.unsupported_version", 'e', 'a', "", ""},
+    {"mgl.sem.contradiction", 'e', 'a', "", ""},
+    {"mgl.sem.cycle", 'e', 'a', "", ""},
+    {"mgl.sem.density_mode_unused", 'w', 'a', "", ""},
+    {"mgl.sem.duplicate_name", 'e', 'a', "", ""},
+    {"mgl.sem.engine_disabled", 'e', 's', "engine '{x}' is disabled in the registry",
+     "needs a generator registry with a disabled engine; plan input alone cannot disable one"},
+    {"mgl.sem.param_integer", 'e', 'a', "", ""},
+    {"mgl.sem.param_range", 'e', 'a', "", ""},
+    {"mgl.sem.param_truncated", 'w', 'a', "", ""},
+    {"mgl.sem.params_without_engine", 'e', 'a', "", ""},
+    {"mgl.sem.range", 'e', 'a', "", ""},
+    {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
+    {"mgl.sem.unknown_chord", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_engine", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_param", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_pitch_class", 'e', 's', "unknown key tonic {x}",
+     "shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first"},
+    {"mgl.sem.unknown_reference", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_role", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_scale", 'e', 'a', "", ""},
+    {"mgl.time.bar_range", 'e', 'a', "", ""},
+    {"mgl.time.beat_out_of_bar", 'e', 'a', "", ""},
+    {"mgl.time.before_start", 'e', 'a', "", ""},
+    {"mgl.time.beyond_end", 'e', 'a', "", ""},
+    {"mgl.time.inexact", 'e', 'a', "", ""},
+    {"mgl.time.meter_bar", 'e', 's', "a meter cannot start at bar {n}",
+     "shadowed: semantic checks report bar 0 as mgl.sem.range and a second meter at one bar as mgl.sem.contradiction first; only a direct timeline build reaches it"},
+    {"mgl.time.meter_range", 'e', 's', "meter numerator {n} is outside 1..64",
+     "shadowed: semantic checks report an out-of-range meter as mgl.sem.range first; only a direct timeline build reaches it"},
+    {"mgl.time.negative_tick", 'e', 'n', "tick {n} is negative", "raised by the tick-to-position API; plan input carries no ticks"},
+    {"mgl.time.pickup_too_long", 'e', 'a', "", ""},
+    {"mgl.time.pickup_unrepresentable", 'e', 'a', "", ""},
+    {"mgl.time.ppq", 'e', 's', "PPQ {n} is outside 24..9600",
+     "shadowed: semantic checks report an out-of-range PPQ as mgl.sem.range first; only a direct timeline build reaches it"},
+    {"mgl.time.ppq_indivisible", 'e', 'a', "", ""},
+    {"mgl.time.tempo_range", 'e', 's', "tempo {n} BPM cannot be represented in MIDI",
+     "the semantic check reports an out-of-range tempo as mgl.sem.range first (MG-726); only a direct timeline build reaches it"},
+    {"mgl.too_many_diagnostics", 'e', 'a', "", ""},
+    {"mgl.tx.argument", 'e', 's', "{x}", kTx},
+    {"mgl.tx.bar_range", 'e', 's', "harmony bar {n} lies inside a repeat group", kTx},
+    {"mgl.tx.compile_failed", 'e', 's', "the edited plan does not compile: {x}", kTx},
+    {"mgl.tx.inactive_section", 'e', 's', "bar {n} lies outside the plan's sections", kTx},
+    {"mgl.tx.invalid_plan", 'e', 's', "the edited plan is not valid: [{code}] {message}", kTx},
+    {"mgl.tx.locked_chord", 'e', 's', "harmony '{x}' bar {n} is locked in the plan", kTx},
+    {"mgl.tx.locked_section", 'e', 's', "section '{x}' overlapping the region is locked", kTx},
+    {"mgl.tx.locked_track", 'e', 's', "track '{x}' is locked", kTx},
+    {"mgl.tx.no_engine", 'e', 's', "track '{x}' has no engine in section '{x}'", kTx},
+    {"mgl.tx.range", 'e', 's', "program {n} is outside 0..127", kTx},
+    {"mgl.tx.schema.empty", 'e', 'n', "", ""},
+    {"mgl.tx.schema.json_parse", 'e', 'n', "", ""},
+    {"mgl.tx.schema.missing_field", 'e', 'n', "", ""},
+    {"mgl.tx.schema.not_object", 'e', 'n', "", ""},
+    {"mgl.tx.schema.too_many_ops", 'e', 'n', "", ""},
+    {"mgl.tx.schema.type", 'e', 'n', "", ""},
+    {"mgl.tx.schema.unknown_field", 'e', 'n', "", ""},
+    {"mgl.tx.schema.version", 'e', 'n', "", ""},
+    {"mgl.tx.stale_revision", 'e', 's', "the patch was prepared against {x} but the project is at {x}", kTx},
+    {"mgl.tx.timeline_mismatch", 'e', 's', "the plan's PPQ, tempos or meters differ from the composition time map", kTx},
+    {"mgl.tx.unknown_harmony", 'e', 's', "the plan has no harmony '{x}'", kTx},
+    {"mgl.tx.unknown_section", 'e', 's', "the plan has no section '{x}'", kTx},
+    {"mgl.tx.unknown_theme", 'e', 's', "the plan has no theme '{x}'", kTx},
+    {"mgl.tx.unknown_track", 'e', 's', "the composition has no track '{x}'", kTx},
+};
+// clang-format on
+
+bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
+
+std::string stageOf(const std::string& code) {
+    static const std::vector<std::pair<std::string, std::string>> prefixes = {
+        {"lint.too_many_findings", "limit"}, {"mgl.too_many_diagnostics", "limit"}, {"mgl.preview.", "limit"},
+        {"lint.", "lint"}, {"mgl.lex.", "lex"}, {"mgl.parse.", "parse"}, {"mgl.schema.", "schema"},
+        {"mgl.jsonschema.", "jsonschema"}, {"mgl.sem.", "semantic"}, {"mgl.time.", "time"}, {"mgl.motif.", "motif"},
+        {"mgl.harm.", "harmony"}, {"mgl.arr.", "arrangement"}, {"mgl.compile.", "compile"}, {"mgl.patch.", "patch"},
+        {"mgl.fmt.", "format"}, {"mgl.migrate.", "migrate"}, {"mgl.decompile.", "decompile"}, {"mgl.tx.", "transaction"},
+    };
+    for (const auto& [p, s] : prefixes)
+        if (startsWith(code, p)) return s;
+    return "value";
+}
+
+std::string ruleOf(const std::string& code, const std::string& stage) {
+    for (const auto& p : grammarProductions()) {
+        if (std::find(p.codes.begin(), p.codes.end(), code) != p.codes.end()) return p.name;
+        if (std::find(p.follow.begin(), p.follow.end(), code) != p.follow.end()) return p.name;
+    }
+    if (stage == "lint") return code;
+    return stage + " checks";
+}
+
+std::string severityWord(char c) { return c == 'w' ? "warning" : c == 'n' ? "note" : "error"; }
+std::string hintWord(char c) { return c == 'a' ? "always" : c == 'n' ? "never" : "sometimes"; }
+
+}  // namespace
+
+const std::vector<std::string>& diagnosticStages() {
+    static const std::vector<std::string> s = {"lex", "parse", "schema", "jsonschema", "semantic", "time", "motif", "harmony", "arrangement",
+                                               "lint", "compile", "patch", "format", "migrate", "decompile", "transaction", "value", "limit"};
+    return s;
+}
+
+const std::vector<DiagnosticCodeInfo>& diagnosticRegistry() {
+    static const std::vector<DiagnosticCodeInfo> reg = [] {
+        std::vector<DiagnosticCodeInfo> out;
+        for (const auto& r : kRows) {
+            DiagnosticCodeInfo e;
+            e.code = r.code;
+            e.stage = stageOf(e.code);
+            e.severity = severityWord(r.severity);
+            e.hint = hintWord(r.hint);
+            e.rule = ruleOf(e.code, e.stage);
+            e.templ = r.templ;
+            e.unreachable = r.unreachable;
+            out.push_back(std::move(e));
+        }
+        std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.code < b.code; });
+        return out;
+    }();
+    return reg;
+}
+
+const DiagnosticCodeInfo* findDiagnosticCode(std::string_view code) {
+    const auto& reg = diagnosticRegistry();
+    auto it = std::lower_bound(reg.begin(), reg.end(), code, [](const DiagnosticCodeInfo& e, std::string_view c) { return e.code < c; });
+    return it != reg.end() && it->code == code ? &*it : nullptr;
+}
+
+const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
+    static const std::vector<NonDiagnosticKey> k = {
+        {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
+        {"mgl.seed", "composition metadata key written by compile (seed)"},
+        {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},
+    };
+    return k;
+}
+
+std::vector<std::string> scanDiagnosticCodes(std::string_view s) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i + 1 < s.size(); ++i) {
+        if (s[i] != '"') continue;
+        const std::size_t b = i + 1;
+        if (!(startsWith(s.substr(b), "mgl.") || startsWith(s.substr(b), "lint."))) continue;
+        std::size_t e = b;
+        while (e < s.size() && (std::islower(static_cast<unsigned char>(s[e])) || std::isdigit(static_cast<unsigned char>(s[e])) || s[e] == '_' || s[e] == '.')) ++e;
+        if (e < s.size() && s[e] == '"') {
+            const std::string lit(s.substr(b, e - b));
+            if (lit.back() != '.') out.push_back(lit);
+            i = e;
+        }
+    }
+    return out;
+}
+
+std::vector<std::string> checkRegistry(const std::vector<DiagnosticCodeInfo>& registry, const std::vector<DiagnosticSeed>& seeds) {
+    std::vector<std::string> defects;
+    std::set<std::string> codes, seeded;
+    for (const auto& s : seeds) seeded.insert(s.code);
+    const auto& stages = diagnosticStages();
+    for (const auto& e : registry) {
+        if (!codes.insert(e.code).second) defects.push_back("duplicate code " + e.code);
+        if (std::find(stages.begin(), stages.end(), e.stage) == stages.end()) defects.push_back(e.code + ": unknown stage '" + e.stage + "'");
+        if (e.severity != "error" && e.severity != "warning" && e.severity != "note") defects.push_back(e.code + ": bad severity '" + e.severity + "'");
+        if (e.hint != "always" && e.hint != "sometimes" && e.hint != "never") defects.push_back(e.code + ": bad hint flag '" + e.hint + "'");
+        if (e.code.empty() || e.rule.empty()) defects.push_back(e.code + ": empty code or rule");
+        const bool hasSeed = seeded.count(e.code) > 0;
+        if (!hasSeed && e.unreachable.empty()) defects.push_back(e.code + ": neither a seed nor an unreachable note");
+        if (hasSeed && !e.unreachable.empty()) defects.push_back(e.code + ": both a seed and an unreachable note");
+        if (!hasSeed && e.templ.empty()) defects.push_back(e.code + ": unseeded code without a message template");
+    }
+    for (const auto& c : seeded)
+        if (!codes.count(c)) defects.push_back("seed for unregistered code " + c);
+    return defects;
+}
+
+Wilson wilsonInterval(std::size_t hits, std::size_t n, double z) {
+    Wilson w;
+    if (n == 0) return w;
+    const double p = static_cast<double>(hits) / static_cast<double>(n);
+    const double nn = static_cast<double>(n);
+    const double den = 1 + z * z / nn;
+    const double centre = (p + z * z / (2 * nn)) / den;
+    const double half = z * std::sqrt(p * (1 - p) / nn + z * z / (4 * nn * nn)) / den;
+    w.rate = p;
+    // Clamp to [0, 1] and keep the observed rate inside the interval (rounding at p = 0 or p = 1).
+    w.low = std::min(p, std::max(0.0, centre - half));
+    w.high = std::max(p, std::min(1.0, centre + half));
+    return w;
+}
+
+}  // namespace mg::mgl

@@ -433,6 +433,38 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-735 (R6-169): MGL diagnostic code registry (source scan), diagnostic-quality census (Q1..Q4 with Wilson intervals) and
+# the freshness of docs/mgl/grammar/diagnostics.json. Generated and hand-written seeds only; every preset incl. core-only.
+foreach(_mg735 IN ITEMS registry:r6_mgl_diag_registry quality:r6_mgl_diag_quality fresh:r6_mgl_diag_registry_fresh)
+    string(REPLACE ":" ";" _mg735 "${_mg735}")
+    list(GET _mg735 0 _mg735_src)
+    list(GET _mg735 1 _mg735_prog)
+    mg_test_program(mg_core_tests ${_mg735_prog} ${PROJECT_SOURCE_DIR}/tests/r6/mgl/diagnostics/${_mg735_src}_check.cpp)
+    target_link_libraries(${_mg735_prog} PRIVATE mg_core)
+    mg_apply_flags(${_mg735_prog})
+endforeach()
+add_test(NAME core.r6_mgl_diag_registry COMMAND mg_core_tests r6_mgl_diag_registry "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r6_mgl_diag_quality COMMAND mg_core_tests r6_mgl_diag_quality "${PROJECT_SOURCE_DIR}")
+add_test(NAME governance.r6_mgl_diag_registry_fresh COMMAND mg_core_tests r6_mgl_diag_registry_fresh "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_mgl_diag_registry PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry: OK" TIMEOUT 300)
+set_tests_properties(core.r6_mgl_diag_quality PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_quality: OK" TIMEOUT 900)
+set_tests_properties(governance.r6_mgl_diag_registry_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_diag_registry_fresh: OK" TIMEOUT 300)
+# MG-734 (R6-168): MGL formatter idempotence and parse-format round-trip properties P1..P5 over the R6-004 songs, the
+# model examples and 5,000 MG-726 generated sentences; delta-debugging shrinker with a planted (test-only) formatter bug.
+foreach(_mg734 IN ITEMS properties shrink)
+    mg_test_program(mg_core_tests r6_mgl_roundtrip_${_mg734} ${PROJECT_SOURCE_DIR}/tests/r6/mgl/roundtrip/${_mg734}_check.cpp)
+    target_link_libraries(r6_mgl_roundtrip_${_mg734} PRIVATE mg_core)
+    mg_apply_flags(r6_mgl_roundtrip_${_mg734})
+    add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
+endforeach()
+# MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
+# cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
+mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
+target_link_libraries(r6_revision_arms_check PRIVATE mg_core)
+mg_apply_flags(r6_revision_arms_check)
+add_test(NAME core.r6_revision_arms COMMAND mg_core_tests r6_revision_arms_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_revision_arms PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_arms_check: OK" TIMEOUT 600)
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
