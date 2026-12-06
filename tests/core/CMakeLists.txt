@@ -934,3 +934,10 @@ target_link_libraries(r6_critique_counterfactual_check PRIVATE mg_core)
 mg_apply_flags(r6_critique_counterfactual_check)
 add_test(NAME core.r6_critique_counterfactual COMMAND mg_core_tests r6_critique_counterfactual_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_critique_counterfactual PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_counterfactual_check: OK" TIMEOUT 900)
+# MG-749 (R6-162): explanation consistency: constructed slice pairs scored exactly, repeat identity, no flips on identical
+# scores, a constructed median shift flips its unchanged slice, mock statement maps stable over mock seeds.
+mg_test_program(mg_core_tests r6_critique_consistency_check r6/critique/consistency/consistency_check.cpp)
+target_link_libraries(r6_critique_consistency_check PRIVATE mg_core)
+mg_apply_flags(r6_critique_consistency_check)
+add_test(NAME core.r6_critique_consistency COMMAND mg_core_tests r6_critique_consistency_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_critique_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_consistency_check: OK" TIMEOUT 900)

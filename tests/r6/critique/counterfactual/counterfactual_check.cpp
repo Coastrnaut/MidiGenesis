@@ -256,8 +256,11 @@ MG_TEST_MAIN_ARGS(r6_critique_counterfactual_check, int argc, char** argv) {
             std::printf("r6_critique_counterfactual_check: harness summaries %s\n", j["summaries"].dump().c_str());
         }
         // the mock arm reads back the critic's located findings
-        const auto critic = orch::armFindings("critic@0.15", *song, *orch::loadCritiqueMapping(orch::frozenCritiqueMappingText()), "leap_insertion");
-        const auto mock = orch::armFindings("mock", *song, *orch::loadCritiqueMapping(orch::frozenCritiqueMappingText()), "leap_insertion");
+        const auto mapping = orch::loadCritiqueMapping(orch::frozenCritiqueMappingText());
+        CHECK(mapping.ok());
+        if (!mapping.ok()) return 1;
+        const auto critic = orch::armFindings("critic@0.15", *song, mapping.value(), "leap_insertion");
+        const auto mock = orch::armFindings("mock", *song, mapping.value(), "leap_insertion");
         CHECK(critic.size() == mock.size());
         for (std::size_t i = 0; i < critic.size() && i < mock.size(); ++i)
             CHECK(critic[i].metric == mock[i].metric && critic[i].bar == mock[i].bar && critic[i].bars == mock[i].bars &&

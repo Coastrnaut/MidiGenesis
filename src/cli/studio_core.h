@@ -184,6 +184,7 @@ void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|re
 void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studio_critique.cpp)
 void addCritiqueCheckCommand(Registry& r);  // MG-747: critique check (studio_critique_check.cpp)
 void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counterfactual (studio_critique_counterfactual.cpp)
+void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

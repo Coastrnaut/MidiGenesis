@@ -249,6 +249,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/counterfactual/r6_critique_counterfactual.cmake")
     set_tests_properties(cli.r6_critique_counterfactual PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_counterfactual: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-749 (R6-162): `studio critique consistency` (cmake -P, offline): measured outcome, byte-identical stdout, usage exits 2.
+    add_test(NAME cli.r6_critique_consistency
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_critique_consistency"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/consistency/r6_critique_consistency.cmake")
+    set_tests_properties(cli.r6_critique_consistency PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_consistency: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-756 (R6-014): the six seam metric ids in `midigenesis analyze --all` (with the per-boundary `seams` object) and in
 # `studio analyze seeds`; no new command (cmake -P, offline).
