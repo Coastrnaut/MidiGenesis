@@ -93,7 +93,8 @@ by the compiler, which already owns the cue; the CLIs only pass the option.
 5. Held-out list (FR-004/FR-009), checked by `heldout_check.cmake` over `src/generators/**` and
    `include/midigenesis/generators/**`: header `analysis/seam_metrics.h`; functions `seamReport`, `seamReportToJson`,
    `seamMetricIds`, `computeFamilyMetrics`, `classifyCadence`, `cadenceMet` and the MG-753 cadence checker entry points
-   present on main at implement time (read from `include/midigenesis/theory/` then; listed in the script). The script
+   `checkCadences`, `checkCadencesChordMap`, `checkCadencesRealised`, `checkCadencesRealisedWithKey`
+   (include/midigenesis/theory/checkers_harmony.h, on main since gate BA). The script
    also checks that each listed function is declared in a product header (`include/**`), and runs a self-test on a
    planted text in the build tree (`MODE=selftest`) that must be reported.
 
