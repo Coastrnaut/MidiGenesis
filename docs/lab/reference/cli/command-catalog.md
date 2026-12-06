@@ -1124,6 +1124,17 @@ Output schema (`result`):
       "type": "object"
     },
     "head": {
+      "properties": {
+        "content_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
       "required": [
         "revision",
         "sequence",
@@ -1132,6 +1143,26 @@ Output schema (`result`):
       "type": "object"
     },
     "pending": {
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "draft_keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proposals": {
+          "type": "integer"
+        },
+        "sessions": {
+          "type": "integer"
+        },
+        "tasks": {
+          "type": "integer"
+        }
+      },
       "required": [
         "sessions",
         "tasks",
@@ -1141,6 +1172,20 @@ Output schema (`result`):
       "type": "object"
     },
     "undo": {
+      "properties": {
+        "can_redo": {
+          "type": "boolean"
+        },
+        "can_undo": {
+          "type": "boolean"
+        },
+        "redo_depth": {
+          "type": "integer"
+        },
+        "undo_depth": {
+          "type": "integer"
+        }
+      },
       "required": [
         "can_undo",
         "can_redo",
@@ -1679,6 +1724,14 @@ Output schema (`result`):
       "type": "string"
     },
     "restored_from": {
+      "properties": {
+        "content_hash": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
       "required": [
         "revision",
         "content_hash"
@@ -1878,6 +1931,23 @@ Output schema (`result`):
     },
     "revisions": {
       "items": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
         "required": [
           "id",
           "sequence",
@@ -2012,6 +2082,23 @@ Output schema (`result`):
   "properties": {
     "entries": {
       "items": {
+        "properties": {
+          "author_type": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
         "required": [
           "sequence",
           "revision",

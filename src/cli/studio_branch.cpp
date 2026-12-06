@@ -482,9 +482,13 @@ void addBranchCommands(Registry& r) {
     add(r, "branch switch", "verify --branch and report its head, undo state and pending work (switching writes nothing)", false,
         {0, 1, 2, 3, 4, 5, 7}, cmdBranchSwitch,
         info(closed(branch, "\"branch\""), R"({"type": "object", "required": ["branch", "head", "undo", "pending", "written"], "properties": {
-            "branch": {"type": "object"}, "head": {"type": "object", "required": ["revision", "sequence", "content_hash"]},
-            "undo": {"type": "object", "required": ["can_undo", "can_redo", "undo_depth", "redo_depth"]},
-            "pending": {"type": "object", "required": ["sessions", "tasks", "proposals", "draft_keys"]},
+            "branch": {"type": "object"}, "head": {"type": "object", "required": ["revision", "sequence", "content_hash"], "properties": {
+                "revision": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}}},
+            "undo": {"type": "object", "required": ["can_undo", "can_redo", "undo_depth", "redo_depth"], "properties": {
+                "can_undo": {"type": "boolean"}, "can_redo": {"type": "boolean"}, "undo_depth": {"type": "integer"}, "redo_depth": {"type": "integer"}}},
+            "pending": {"type": "object", "required": ["sessions", "tasks", "proposals", "draft_keys"], "properties": {
+                "sessions": {"type": "integer"}, "tasks": {"type": "integer"}, "proposals": {"type": "integer"}, "checkpoint": {"type": "string"},
+                "draft_keys": {"type": "array", "items": {"type": "string"}}}},
             "written": {"type": "boolean"}}})",
              "read", {{{"studio", "branch", "switch", "--branch", "main", "--input", "{song}", "--json"}, 0, "check the main branch before working on it"}}));
 
@@ -521,7 +525,8 @@ void addBranchCommands(Registry& r) {
              R"({"type": "object", "required": ["branch", "revision", "sequence", "token", "content_hash", "score_hash", "restored_from", "summary"],
                 "properties": {"branch": {"type": "string"}, "revision": {"type": "string"}, "sequence": {"type": "integer"},
                 "token": {"type": "string"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
-                "restored_from": {"type": "object", "required": ["revision", "content_hash"]}, "summary": {"type": "string"}}})",
+                "restored_from": {"type": "object", "required": ["revision", "content_hash"], "properties": {
+                "revision": {"type": "string"}, "content_hash": {"type": "string"}}}, "summary": {"type": "string"}}})",
              "write",
              {{{"studio", "revision", "restore", "--target", "main", "--input", "{song}", "--json"}, 7,
                "restoring the head itself is refused with ws.restore.nothing"}}));
@@ -543,7 +548,9 @@ void addBranchCommands(Registry& r) {
         cmdHistoryList,
         info(closed(branch + ", " + intProp("limit", "1..1000, default 50")),
              R"({"type": "object", "required": ["branch", "revisions"], "properties": {"branch": {"type": "string"},
-                "revisions": {"type": "array", "items": {"type": "object", "required": ["id", "sequence", "token", "branch", "author"]}}}})",
+                "revisions": {"type": "array", "items": {"type": "object", "required": ["id", "sequence", "token", "branch", "author"], "properties": {
+                "id": {"type": "string"}, "sequence": {"type": "integer"}, "token": {"type": "string"}, "branch": {"type": "string"},
+                "author": {"type": "string"}}}}}})",
              "read", {{{"studio", "history", "list", "--input", "{song}", "--json"}, 0, "the versions of main"}}));
 
     add(r, "history search",
@@ -558,7 +565,9 @@ void addBranchCommands(Registry& r) {
                     R"("decision": {"type": "string", "enum": ["approve", "reject", "revise", "promote", "restore", "merge", "lock", "detach_plan"]}, )" +
                     intProp("limit", "1..1000, default 200") + ", " + intProp("before", "cursor: versions with a smaller sequence")),
              R"({"type": "object", "required": ["entries", "examined"], "properties": {
-                "entries": {"type": "array", "items": {"type": "object", "required": ["sequence", "revision", "branch", "author_type", "operation"]}},
+                "entries": {"type": "array", "items": {"type": "object", "required": ["sequence", "revision", "branch", "author_type", "operation"], "properties": {
+                "sequence": {"type": "integer"}, "revision": {"type": "string"}, "branch": {"type": "string"}, "author_type": {"type": "string"},
+                "operation": {"type": "string"}}}},
                 "next": {"type": "integer"}, "examined": {"type": "integer"}}})",
              "read", {{{"studio", "history", "search", "--author", "user", "--input", "{song}", "--json"}, 0, "versions made by the person"}}));
 }
