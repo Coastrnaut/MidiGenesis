@@ -1063,10 +1063,6 @@ def op_status(tokens):
             "last_outcome": verdicts[-1]["outcome"] if verdicts else None}
 
 
-VERBS = {"plan": op_plan, "run": op_run, "studio": op_studio, "status": op_status, "verify": op_verify,
-         "replay": op_replay, "report": op_report}
-
-
 def secret_like(argv):
     """Position (in the `op ...` arguments) of the first secret-like argument, else None (research R3 patterns)."""
     for i, t in enumerate(argv):
@@ -1869,7 +1865,8 @@ def dotted(node):
     return ""
 
 
-VERBS.update({"new-experiment": op_new_experiment, "freeze": op_freeze})
+VERBS = {"plan": op_plan, "run": op_run, "studio": op_studio, "status": op_status, "verify": op_verify,
+         "replay": op_replay, "report": op_report, "new-experiment": op_new_experiment, "freeze": op_freeze}
 
 
 def emit(doc, stream=sys.stdout):
