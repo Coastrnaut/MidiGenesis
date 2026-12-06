@@ -2,9 +2,9 @@
 # resolved by hand (MG-652, R6-250). Runs every case of the former Python harness tests/r6/process/test_generated_files.py
 # on `mg_ledger generated-files`: the repository passes, a copy passes, a hand-edited Markdown copy drifts (exit 1) and
 # passes again once regenerated, a JSON edit without Markdown regeneration drifts, a missing file is exit 2, `list` names
-# every kind in order, and two planted edge-case inventories render to their golden Markdown byte for byte. While
-# scripts/generated_files.py exists and -DPYTHON= is given, it also runs on the same copies (exit code and stdout
-# compared; `list` and `-h` after the intended text substitutions). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# every kind in order, and two planted edge-case inventories render to their golden Markdown byte for byte. The
+# comparison with the deleted scripts/generated_files.py runs only if that file exists (never since MG-840; MG-873
+# dropped its `list` substitution). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>]
 #   Writes <SCRATCH>/parity.md (case, expected exit, mg_ledger exit, python exit, stdout lines, verdict).
@@ -168,10 +168,7 @@ _case(unreadable_json 2 "generated_files: ERROR " check --root "${COPY}")
 _restore()
 
 # 6. test_list_names_every_kind (the ledger-derived and golden-fixture commands name the ported mg_ledger commands)
-set(_subst
-    "python -I scripts/premerge_check.py order ...|mg_ledger premerge order ...")
 _case(list 0 "golden-fixtures\ttests/fixtures/**\t" list)
-set(_subst "")
 execute_process(COMMAND "${MG_LEDGER}" generated-files list RESULT_VARIABLE rc OUTPUT_VARIABLE out TIMEOUT 60)
 string(REPLACE "\r\n" "\n" out "${out}")
 string(REGEX REPLACE "\t[^\n]*" "" kinds "${out}")

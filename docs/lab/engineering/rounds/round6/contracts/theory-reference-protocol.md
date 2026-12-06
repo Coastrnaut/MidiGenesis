@@ -3,6 +3,8 @@
 Status: **frozen** when MG-728 closes. The files under `scripts/experiments/theory_reference/` are pinned by the sha256 list at
 the end of this file; CTest `governance.r6_theory_reference_frozen` fails when any of them changes, is added or is
 removed. A different reference is a new MG id, never an edit of this one (spec FR-011, section 9 below).
+Reference version 2 (MG-875, section 12) adds definitions version 2 behind `--definitions 2`; version 1 stays the
+default with byte-identical output, and its set hash `a317540b...` stays recorded in sections 11 and 12.
 
 Product checker features (MG-736, MG-742, MG-753) and their agents do not read sections 5-8 of this file or any file
 under `scripts/experiments/theory_reference/` (the reference's directory since the move of section 11; before it,
@@ -149,6 +151,10 @@ Recorded for the MG-725 follow-up id, still scored, frozen MG-725 files not edit
   hn.cadence_v_inverted_end-chorale-k00min-0205, -chorale-k04min-0213, -pop-k02min-0209. Scored by `expected` only
   (contract reading, red-team B4).
 
+Version 2 fixtures (MG-875): MG-874 fixed both notes above in definitions version 2 (C3, C2), so the version 2 fixture
+notes are empty; the two notes stay for the frozen version 1 files, marked "fixed in version 2". Version 2 label
+defects are listed in section 12.4.
+
 ## 9. After the freeze
 
 A change to a frozen file is a new MG id and a new protocol entry (FR-011). It needs a quoted definitions sentence
@@ -198,12 +204,90 @@ Pre-freeze change log (the feature had not merged, so this is not a post-freeze 
 The blind v1 archive (specs/728-.../blind-v1/theory_reference.py.txt, sha256 5c445ddc...) is unchanged.
 The R6 plan, prompts and id map still name the old folder; the path change goes to the daily amendment window.
 
+## 12. Reference version 2 (MG-875)
+
+Under the reference maintenance rule of the contract (specs/728-.../contracts/reference-cli.md) and FR-011 above.
+Feature MG-875 (spec specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red/, contract additions in its
+contracts/reference-cli-v2.md). Written by the MG-875 feature agent (2026-12-06, worktree agent-mg875, branch
+`feat/mg-875-reference-v2`), which writes none of MG-736, MG-742, MG-753 or their version 2 successors.
+
+### 12.1 Versions
+
+| reference version | definitions | definitions sha256 | set hash | how to run |
+|---|---|---|---|---|
+| 1 (MG-728) | theory-definitions.md | c89e75d8...a9a8 | a317540b2e5f237cb521b49ad644ac4ca7cd8eaf6181f5d163743c4345172bf7 | `check NOTES.json` (default) or `--definitions 1` |
+| 2 (MG-875) | theory-definitions-v2.md | 202eeebd...4760 | the Frozen hashes block below | `check NOTES.json --definitions 2 [--performed]` |
+
+The version 2 files also run version 1: on all 415 version 1 development note lists the `check` output (no options) is
+byte-identical before and after MG-875 (sha256 over the 415 output hashes 38d60bee...2975 both times). E51 names the
+version it used; the version 1 agreement stays the pre-registered result (FR-011, M10).
+
+### 12.2 Change log (reference version 2)
+
+| row | definitions sentence | rule | files | reason |
+|---|---|---|---|---|
+| R2-1 | V5: "the note checked at a boundary tc is the voice's note *sounding at tc - 1*, whatever its onset" | vl.unresolved_leading_tone, vl.unresolved_seventh | theory_reference.py `tendency_note`, `check_tendency_tones_v2` | version 2 |
+| R2-2 | V8 item 1: "with at most one other note between n and that onset, and that note is a non-chord tone"; item 2: "that last tendency-tone note is n" | same | `resolution_v2`, `chord_tone`, `tendency_note` | version 2 |
+| R2-3 | V6: "a finding when it has at least two inverted onsets (D1) *or* the pair stays inverted for at least one beat"; "Evidence adds `persistence_ticks`" | vl.voice_crossing | `persistence`, `check_crossing` | version 2 |
+| R2-4 | V7: "a polyphonic pad track ... is split before any rule runs"; "reported with severity `info`" | all (sep/1); spacing, crossing, leading tone (severity) | `separate`, `load_passage`, `version_2_result` | version 2 |
+| R2-5 | V11: "a finding at each pair transition t1 -> t2 whose motion is similar ... with interval class 6 at t1 and 7 at t2" | vl.dim_to_perfect_fifth (new) | `check_dim_to_perfect_fifth` | version 2 |
+| R2-6 | V13: "a located checker applies the declared preprocessing step `pre/1` and records `preprocessing: "pre/1"`" | all (input) | `snap`, `on_grid`, `pre1`, `version_2_result`, `--performed` | version 2 |
+| R2-7 | V1, V9, V12 state version 1 behaviour ("the order the version 1 labels already follow"; "No rule text changes"; "States what TD 7 implies") | not applicable, cad.type, vl.spacing_upper | none (version 1 code already does it) | holds |
+| R2-8 | V2-V4, V10: label and fixture changes | dev scoring | test_theory_reference.py `dev`, `dev_passage`, `FAMILY` | version 2 fixtures scored by family, `scored_rules`, expected/expected_absent |
+| R2-9 | (contract M7, B5) the scan refuses other experiments paths | clean-room scan | test_theory_reference.py `ESCAPE`, `scan_problems`, `frozen` | a `..` segment after the own folder escaped the allowance (lead brief 2026-12-06) |
+| R2-10 | fixture notes (section 8) | dev | `KNOWN_FIXTURE_NOTES` per version | MG-874 fixed the two version 1 notes in version 2 |
+
+No version 1 rule was changed: every version 2 change is behind `version == 2`.
+
+### 12.3 Reading decisions (version 2)
+
+RD-V2-1 to RD-V2-8 are pinned in the MG-875 spec. In short: n is the note sounding at tc - 1 when it has the tendency
+pitch class, else the last such onset in [ta, tc) (another note follows it); a voice resting at tc - 1 is not checked;
+walking after n, re-strikes are skipped, a target pitch with onset in [tc, tc + 480] resolves through at most one note
+that must be a non-chord tone (pitch class not in the span sounding at its onset; an unknown span has none); crossing
+persistence runs to the first onset or note end at which the pair is not inverted or a voice is silent, threshold
+>= 480; a pop passage is one whose first voice is `M`, sep/1 lines are `<voice>.<k>` with the source track index and
+`separation: "sep/1"`, pop severity info on (M, C1) spacing and crossing and on the M leading tone; pre/1 only under
+`--performed` (exit 2 with version 1), 120-grid wins ties, rests under 120 bridged, findings located on an off-grid
+onset move to `diagnostics`; `vl.dim_to_perfect_fifth` uses the pair transitions of TD 2 on every pair.
+
+### 12.4 Version 2 dev counts and adjudication rows
+
+Agreement between two agent implementations (this reference and the MG-874 labels), not accuracy and not an E51
+number. 158 version 2 development passages: 0 mismatches outside the known-label-defects list on every rule
+(cad.type 23 checks, vl.dim_to_perfect_fifth 2, vl.hidden_outer 134, vl.parallel_fifths 138,
+vl.parallel_octaves_unisons 135, vl.range 134, vl.spacing_upper 108, vl.unresolved_leading_tone 99,
+vl.unresolved_seventh 109, vl.voice_crossing 131) and on all 158 not-applicable dicts; 21 (passage, rule) pairs
+excluded as known label defects (rows B1 and B2). The 415 version 1 passages keep the section 7 counts (0 mismatches).
+`dev` fails when an excluded pair agrees with its label again (stale entry).
+
+| row | passages | rule | reference (version 2) | label (MG-874) | deciding text | verdict |
+|---|---|---|---|---|---|---|
+| B1 | we-3c, we-6b, hn.crossing_one_onset-chorale-k01min-0087, -chorale-k04min-0093, -two_voice-k00maj-0084, -two_voice-k03maj-0090 | vl.voice_crossing | one finding: a single inverted onset lasting 480 (we-6b) or 960 ticks | none (version 1 verdict kept by the C2 relabel) | V6 "or the pair stays inverted for at least one beat" | label defect; V6 also says "`hn.crossing_one_onset` of version 1 (one inverted quarter) stays a negative", which contradicts its own rule for a quarter and does not describe these fixtures (half notes). Text-internal conflict for the definitions follow-up of MG-874 |
+| B2 | 14 passages for the leading tone (cd.pac_appoggiatura-pop-k04min-0201, hn.cadence_v_departure-pop-k03maj-0210, hn.contrary_octaves-pop-k03min-0043, hn.hidden_inner-pop-k05min-0071, hn.hidden_upper_step-pop-k03maj-0066, hn.lt_line_ends-pop-k02maj-0160, hn.lt_non_dominant-pop-k07maj-0163, hn.range_on_bound-chorale-k03min-0139, hn.seventh_held_chord_tone-chorale-k00maj-0180, -k01min-0183, -k03maj-0186, hn.spacing_bass_pair-pop-k05min-0119, hn.spacing_exact_octave-pop-k03maj-0114, -k05maj-0118) and hn.seventh_held_chord_tone-chorale-k04min-0189 for the seventh | vl.unresolved_leading_tone, vl.unresolved_seventh | a finding at the tendency tone's onset: the voice leaves it inside the ending span for a chord tone and does not reach the resolution within the beat (18 findings; 13 of them on a pop melody, severity info) | none (version 1 verdict kept by the C2 relabel) | V8 item 2 "that last tendency-tone note is n and item 1 applies from it"; "A leading tone that steps away and does not come back within the window is a finding at n's onset" | label defect: the C2 relabel did not re-derive the verdicts of V8 on relabelled passages; for the definitions/fixtures follow-up of MG-874 |
+
+No row is decided by "matches the label"; no fixture file is edited.
+
+### 12.5 Sources read and files opened (MG-875)
+
+CLAUDE.md; the MG-875 entry of docs/lab/engineering/autocreator.md; theory-definitions.md (sections 2, 6-11, 15, 16)
+and theory-definitions-v2.md (all); this protocol; specs/728-.../contracts/reference-cli.md and redteam-dispositions.md;
+specs/874-.../spec.md (requirements and assumptions); tests/r6/theory/fixtures-v2/manifest.json and v2 labels and note
+lists (every one through `dev`, about ten printed in full while adjudicating rows B1 and B2, after the rule code was
+written from the text); the two reference files; tests/governance/CMakeLists.txt (the three test entries and
+governance.r6_spec_frozen_at_gate), tests/r6/process/spec_frozen.cmake (header); one grep of `theory_reference` over
+CMake files (it printed the MG-742 oracle argument line of tests/core/CMakeLists.txt, which passes this file's path);
+.specify templates and the constitution headings. Never opened: src/**, include/**, tests/r6/theory/*.cpp, any
+product checker, scripts/experiments/ other than this folder, out/. The clean-room scan of section 11 (now also
+refusing `..` escapes) passes on the version 2 files.
+
 ## Frozen hashes
 
-`<sha256>  <path>` per file, then `set` = sha256 of the sorted `<path> <sha256>\n` lines.
+Reference version 2 (MG-875; version 1 was set a317540b..., section 12.1). `<sha256>  <path>` per file, then `set` =
+sha256 of the sorted `<path> <sha256>\n` lines.
 
 ```text
-d71300a4607fda2a6fcd9b49e34319ed64a70263ee49c973dbcee1e77a2e6642  scripts/experiments/theory_reference/test_theory_reference.py
-cba404951f08493326e0f3cafb94e685eff1d0fad0c6ef65f4c48dffc7422d02  scripts/experiments/theory_reference/theory_reference.py
-set a317540b2e5f237cb521b49ad644ac4ca7cd8eaf6181f5d163743c4345172bf7
+8660fe095d242b2a723e0c5f25587a9b1780f11d5ec0e1893671110fc2f5eb2c  scripts/experiments/theory_reference/test_theory_reference.py
+a4cc2717f751af820d47f9a1c6384902ea0a3767daa386a55c28f29a678d6c29  scripts/experiments/theory_reference/theory_reference.py
+set 1dfdefc2b1d331474f241cc289bb01a7d4ec24907efcbe0853fa476a40567d55
 ```

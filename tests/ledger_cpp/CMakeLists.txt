@@ -109,8 +109,10 @@ add_test(NAME governance.r6_ledger_cpp_evidence_diff
 set_tests_properties(governance.r6_ledger_cpp_evidence_diff PROPERTIES
     PASS_REGULAR_EXPRESSION "reports_diff.cmake: all cases SAME" TIMEOUT 600 LABELS "governance;ledger_cpp")
 
-# MG-840 (R6-264): `mg_ledger bind` against scripts/speckit_feature.py on scratch roots (ledger hit, plan fallback with
-# both heading separators, unknown id, started.json first-bind rules). Without Python only the mg_ledger verdicts run.
+# MG-840 (R6-264): `mg_ledger bind` on scratch roots (ledger hit, plan fallback with both heading separators, unknown id,
+# started.json first-bind rules). MG-873: compared with recorded fixtures (tests/ledger_cpp/expected/bind/) instead of
+# the retired Python binder; Python is passed only as the interpreter of the vendored Spec Kit create step (without it
+# the four create-step cases are skipped).
 add_test(NAME governance.r6_ledger_cpp_bind_diff
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/bind_diff"

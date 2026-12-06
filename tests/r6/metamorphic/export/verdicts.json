@@ -1,0 +1,94 @@
+{
+  "inputs": {
+    "engine_free": {
+      "main-01": false,
+      "main-02": false,
+      "main-03": false,
+      "main-04": false,
+      "main-05": false,
+      "main-06": false,
+      "main-07": false,
+      "main-08": false,
+      "main-09": false,
+      "main-10": false,
+      "main-11": false,
+      "main-12": false,
+      "main-13": false,
+      "main-14": false,
+      "main-15": false,
+      "main-16": false,
+      "main-17": false,
+      "main-18": false,
+      "main-19": false,
+      "main-20": false,
+      "main-21": false,
+      "main-22": false,
+      "main-23": false,
+      "main-24": false
+    },
+    "smf_export_version": "current",
+    "songs": [
+      "main-01",
+      "main-02",
+      "main-03",
+      "main-04",
+      "main-05",
+      "main-06",
+      "main-07",
+      "main-08",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-13",
+      "main-14",
+      "main-15",
+      "main-16",
+      "main-17",
+      "main-18",
+      "main-19",
+      "main-20",
+      "main-21",
+      "main-22",
+      "main-23",
+      "main-24",
+      "in_test_empty_lead"
+    ]
+  },
+  "schema": "midigenesis.r6.metamorphic_verdicts.v1",
+  "suite": "export",
+  "verdicts": [
+    {
+      "applied": 24,
+      "cases": 24,
+      "component": "mgl_compile",
+      "inapplicable": {},
+      "relation": "enharmonic_respell",
+      "verdict": "holds"
+    },
+    {
+      "applied": 24,
+      "cases": 24,
+      "component": "mgl_compile",
+      "inapplicable": {},
+      "relation": "section_reorder",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "smf_round_trip",
+      "inapplicable": {},
+      "relation": "channel_remap",
+      "verdict": "holds"
+    },
+    {
+      "applied": 50,
+      "cases": 50,
+      "component": "smf_round_trip",
+      "inapplicable": {},
+      "relation": "track_reorder",
+      "verdict": "holds"
+    }
+  ]
+}

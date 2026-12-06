@@ -66,12 +66,16 @@ in attempts.jsonl.
   (`terminal_state`, `provider_class`, `provider_calls`; the first occurrence anywhere in the envelope). A missing key
   makes the cell `unobservable:<key>`; nothing is inferred.
 - Classification per cell: documented = exit, state and calls equal the contract row and label is `mock`; silent
-  switch = label not `mock`; automatic resend = an uncertain_delivery cell with more than 1 provider call; determinism =
+  switch = label not `mock`; automatic resend = more than 1 provider call in any cell whose fault is not auto-resendable (every row except
+  rate_limited; under the owner rule timeout, server_error and truncated_stream are uncertain too; research review
+  2026-12-05); determinism =
   the 10 repeats give the first observation exactly.
 - Outcome: `not_estimable` (coverage: one row per cell with its status) when any cell is unobserved; else `contrary`
   on any violation (cells named); else `support`. `null` is not used (the entry has no null rule).
 - Primary block: estimate = documented share over 21 cells; mde "not_applicable: census of a frozen set"; cells table.
-  Secondaries: silent_switches, automatic_resends, determinism {cells_checked, nondeterministic[]}, budget_reserved
+  Secondaries: silent_switches, automatic_resends, determinism {cells_checked, nondeterministic[]}, policy_columns
+  (states that the resilient and rate_limit_only columns are identical by design: they differ only in backoff and
+  limits), budget_reserved
   (key `budget_reserved` when present, else "not observable"), rt_c12_2 (key `form_check` on normally ended cells when
   present, else "not observable"), exclusions.
 

@@ -92,7 +92,16 @@ tests/r6/metamorphic/levels/*.json -text
 scripts/experiments/theory_reference/** text eol=lf
 # MG-728 blind v1 archive: sha256 recorded in theory-reference-protocol.md over the exact bytes
 specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/** -text
+# MG-756 seam contract: its sha256 is pinned in seam-metrics.frozen.json over the exact LF bytes
+docs/lab/engineering/rounds/round6/contracts/seam-metrics.md -text
 # MG-683 journey goldens: compared line by line, LF in every checkout
 tests/journeys/r6/goldens/*.txt text eol=lf
 # MG-743 similarity-representation goldens: compared byte-exactly with the LF report
 tests/r6/autonomy/similarity_repr/golden/*.json -text
+# MG-735 generated diagnostic registry and census table, MG-734 counterexample sample: the checkers compare exact LF bytes
+docs/mgl/grammar/diagnostics.json text eol=lf
+docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md text eol=lf
+tests/r6/mgl/roundtrip/counterexamples/* text eol=lf
+
+# MG-791 synthetic run folder: the golden manifest hashes its canonical content; keep the bytes as committed
+tests/r6/pipeline/bundle/fixture-run/** -text
