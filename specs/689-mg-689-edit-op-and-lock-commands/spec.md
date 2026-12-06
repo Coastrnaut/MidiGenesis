@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-689 (R6-067) Edit-op and lock commands. Why: theme T15 (Scriptable studio CLI for experiments); informs paper reasons C07-R1, C07-R3, C07-R4, C05-R2 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: Behaviour: note-level edits and locks are scriptable with the commit-time checks the paper describes (C07-R1, C07-R3, C07-R4) and bounded patches fail visibly (C05-R2). Basis: Yang et al. 2024, arXiv:2405.15793 (an edit command that validates and rejects bad edits immediately). Acceptance scenarios: Each op type changes only its target notes (checked by diff); an op touching a locked unit exits 7 with the lock named and no change; a stale base exits 7; the same op file gives the same revision as the studio edit path on the fixture (checked by the R6-071 golden test); tests named here pass. Failure that must be detectable: An op changes a note outside its target, a locked unit changes, or a stale edit commits. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Where does the command live? → A: `midigenesis_ws studio <group> <verb>`; logic in the Qt-free studio command library, persistent store injected by the `midigenesis_ws` studio host; `midigenesis` itself stays core-only. (FR-001.)
+- Q: Dry run? → A: `--dry-run` runs the command against a copy of the song (in memory, or the R6-061 scratch copy of the project on the persistent host) and prints the proposed result and content hash; nothing is persisted and the exit code is the one the real run would give. (FR-010; US1 sc. 7.)
+- Q: Op format? → A: JSON array per `docs/cli/schema/edit-ops.schema.json`; note ids from `studio snapshot`. (FR-002.)
+- Q: More than 512 ops? → A: Refused with exit 5 and the bound named; split across commits. (FR-002; US1 sc. 6.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (FR-012.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Apply note edit operations from a file (Priority: P1)
