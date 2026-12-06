@@ -101,6 +101,25 @@ none chosen from any observed checker or seam output).
   `fixture_reports_sha256` once the code and tests are final. No other field of the entry changes after the approval
   commit.
 
+### Session 2026-12-06 (/speckit-clarify, autonomous, recommended options taken)
+
+- Q: What shape does `composition_tracks` have on a finding when `sep/1` ran? → A: The same shape MG-753 already uses
+  with an undeclared order: [source track index of the highest voice, source track index of the lowest voice]. With
+  `sep/1` it is always present (declared or undeclared order); the line number is in the voice name (`<track>.<k>`).
+- Q: What if MG-877 lands first with its own `sep/1` code for the voice-leading checkers? → A: MG-890 reuses that
+  helper when its line assignment equals FR-003/FR-004 (checked by the line-assignment fixtures of User Story 2 and by
+  the version 2 fixture `pf.crossed_pop`); if it differs, the difference is reported to the lead as a defect against
+  V7/RD-V2-6 and MG-890 does not adopt a different rule (research condition 1).
+- Q: What happens if the owner declines seam deviation 3? → A: MG-890 is not implemented; the lead sets it blocked
+  with the owner's words, E17 follows the deviation log's 10-song fallback, and removing MG-890 from MG-769's freeze
+  preconditions is an owner decision recorded in the next amendment window (FR-021).
+- Q: Does the R28 onset tolerance of the realised bass apply to a separated line? → A: Yes, unchanged: the bass reading
+  of MG-753 (tolerance PPQ/16) runs on the lowest voice, which with `sep/1` may be a line; no new tolerance.
+- Q: Which fixture reports give the deviation's `fixture_reports_sha256`? → A: The hand-built fixture reports of
+  `core.r6_seam_metrics` re-run with `sep/1` (its worked example has a Pad track with simultaneous chord notes, so its
+  report gains the separation fields); the hash is computed by that test after the code is final and written into
+  deviation 3 in the last commit (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Chord-track songs return to cadence scope with the separation recorded (Priority: P1)
@@ -239,8 +258,11 @@ record and still refuses it when the owner approval is removed.
 - **FR-007**: With `sep/1` a report MUST carry `voice_separation: "sep/1"` and `separated_tracks`; `polyphonic_tracks`
   MUST be empty and `diagnostic_polyphonic` MUST NOT be a scope flag; the scope is `declared_voices` or
   `monophonic_tracks` unless the quantisation guard sets `diagnostic_unquantised`.
-- **FR-008**: Every finding whose highest or lowest voice is a separated line MUST record `separation: "sep/1"` and
-  `composition_tracks` in its evidence.
+- **FR-008**: Every finding whose highest or lowest voice is a separated line MUST record `separation: "sep/1"` in its
+  evidence; with `sep/1` every finding records `composition_tracks` = [source track of the highest voice, source track
+  of the lowest voice].
+- **FR-021**: If the owner declines seam deviation 3, nothing of MG-890 is implemented; the lead records MG-890 blocked
+  with the owner's words and E17 follows the 10-song fallback of the deviation log.
 - **FR-009**: The quantisation guard MUST read the input notes before separation; separation never changes
   `off_grid_notes`.
 - **FR-010**: With `sep/1`, on an input with no overlapping voice track, every finding and not-applicable entry MUST be
@@ -277,7 +299,8 @@ record and still refuses it when the owner approval is removed.
   `core.r6_theory_cadence_modes`, `core.r6_theory_cadence_sep1`, `governance.r6_seam_contract_frozen`) MUST pass, with
   `core.r6_seam_metrics` and the full Release suite.
 - **FR-020**: The checker stays in the Qt-free core (no Qt, no I/O, no network, 0 USD). MG-877 may add its own `sep/1`
-  helper for the voice-leading checkers; whichever lands second MUST reuse one shared helper (same line assignment).
+  helper for the voice-leading checkers; whichever lands second MUST reuse one shared helper (same line assignment as
+  FR-003/FR-004; a differing MG-877 rule is reported as a defect, never adopted).
 
 ### Key Entities
 
