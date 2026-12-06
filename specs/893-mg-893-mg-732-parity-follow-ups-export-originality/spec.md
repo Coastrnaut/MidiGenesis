@@ -11,6 +11,25 @@
 stored twice (CLI in the song's view preferences, GUI in the Qt ConsentStore); (3) the 11 rows of "Studio action audit
 rows the parity map disagrees with". Dependencies MG-732, MG-694, MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is `--originality-screen` allowed with formats other than `package`? → A: No: any other format is a usage error
+  (exit 2) and nothing is written; with `--dry-run` it lists the bundle folder only (autonomous default: the option only
+  means something for the bundle).
+- Q: Where is the reason for a kept audit disagreement recorded? → A: In the parity map (`docs/lab/reference/cli/parity-map.json`)
+  as an optional `audit_reason` string on the IA entry; the parity check fails on a disagreement row whose entry has no
+  `audit_reason` and on an `audit_reason` whose entry no longer disagrees (stale), and the report section shows the reason.
+- Q: When is a disagreement row corrected rather than kept with a reason? → A: A map is corrected only where it is wrong
+  against the code (the studio action really is or is not reachable through the named command); every other row is kept
+  with a reason that names why the audit's command is not a parity seam.
+- Q: Is the single consent store (US2, FR-004) built in MG-893? → A: No. It changes the studio window's consent security
+  store (Qt ConsentStore) and the song workspace's consent preferences, which today hold disjoint scopes (CLI mock and
+  replay, GUI remote providers). Conservative reversible lead decision: US2/FR-004/SC-004 are parked with their tasks
+  open and proposed to the lead as a split id (MG-893b); MG-893 delivers US1 and US3 here and cannot be marked pass
+  until FR-004 is delivered or re-scoped by the lead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export the studio window's bundle headless (Priority: P1)
@@ -82,15 +101,17 @@ silently.
 - **FR-003**: `cli.r6_parity_golden` MUST compare every bundle file, originality_screen.json included, with the option
   on; the parity map's export divergence becomes a seam or is removed with its reason.
 - **FR-004**: Consent recorded through either route MUST be read by both, with no consent lost on migration and none
-  granted silently (one store the source of truth, or a documented single reader).
+  granted silently (one store the source of truth, or a documented single reader). Parked in this branch (see
+  Clarifications): delivered under the proposed split id MG-893b.
 - **FR-005**: Every audit disagreement row MUST be resolved by correcting the audit map or the parity map, or kept with
-  a recorded reason; the report section MUST list only rows with a reason, and the parity check MUST fail on a row
+  a recorded reason (`audit_reason` on the parity map IA entry); the report section MUST list only rows with a reason, and the parity check MUST fail on a row
   without one and on a reason that no longer matches a disagreement.
 - **FR-006**: The generated CLI documents (catalog, cli.md, parity report, audit report) MUST be regenerated.
 
 ### Key Entities
 
-- **Parity map IA entry**: kind, command, routes, reason, and an audit-disagreement reason where the audit differs.
+- **Parity map IA entry**: kind, command, routes, reason, and an optional `audit_reason` (non-empty string) present
+  exactly when the audit map names a studio command that the entry does not show as a seam.
 - **Consent grant**: scope (provider, destination, model), actor, time; never a secret or prompt text.
 
 ## Success Criteria *(mandatory)*
@@ -109,4 +130,4 @@ silently.
   request; a workspace revision stores no compose request, so none is recorded headless (MG-732 research R2).
 - Offline: no provider is contacted; consent tests use mock and replay scopes.
 - The consent part (US2, FR-004) touches the consent security store of the studio window (Qt) and the song workspace;
-  a conservative reading of the security rules may require a lead decision on the single store before it is built.
+  it is parked for a lead decision on the single store (proposed split id MG-893b), see Clarifications.
