@@ -17,6 +17,16 @@ no statistics function is defined twice across scripts/experiments/ (checked). F
 statistic differs from its hand-computed value, or the toolkit re-implements a package function. Named tests:
 governance.r6_construct_stats, governance.r6_mtmm_stats."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Does the toolkit reuse the shared statistics package? → A: Yes: resampling, Holm and Spearman come from the package scripts/experiments/stats.py; this adds only AUC, Cliff's delta, Jacobi eigenvalues, clustering and the MTMM summaries.
+- Q: How do the scripts import the package under `python -I`? → A: They insert scripts/experiments/ into sys.path explicitly before importing the package, because `-I` leaves the script directory out.
+- Q: How are unknown metric values handled? → A: Pairwise deletion with the count per pair reported; a metric unknown on more than 20% of songs is excluded from the matrix and listed.
+- Q: Which correlation type is used? → A: Spearman throughout (metrics have mixed scales); Pearson reported only as a secondary.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Known-groups and graded-level verdicts for a metric (Priority: P1)
