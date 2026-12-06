@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Seeded-fault song set and answer key
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-669-originality-screen` (group branch) | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/681-mg-681-seeded-fault-song-set-and-answer-key/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add five seeded fault classes to the R6-018 planting library (MG-675, `mg::analysis`, Qt-free) as a second entry point
+beside `plantTransform`: `plantFault(input, {songId, class, seed})` returns the fault song and a
+`midigenesis.r6.fault_labels.v1` label, and `verifyFault(input, output, label)` rebuilds the expected song from the
+label alone and checks the class relation. A C++ test tool compiles the 24 frozen R6-004 songs exactly as MG-675 does,
+plants 24 x 5 faults with frozen seeds, and compares the regenerated answer key and manifest byte for byte with the
+committed files in `tests/r6/faults/`; it also round-trips every fault song through a Standard MIDI File, measures exact
+recurrence (MG-671) before and after for the recurrence class, and runs the tampering cases. CTest:
+`governance.r6_fault_set_manifest`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_core only (analysis, midi, mgl, evolution for the recurrence measure in the test tool)
+**Storage**: committed JSON and Markdown under `tests/r6/faults/`; fault songs are regenerated, not committed
+**Testing**: CTest `governance.r6_fault_set_manifest` (standalone program in `mg_core_tests`)
+**Target Platform**: Windows x64 (portable code; no OS calls)
+**Project Type**: library + test tool
+**Performance Goals**: the whole check runs in a few seconds (120 plantings, 24 compiles)
+**Constraints**: Qt-free, offline, integer arithmetic and the portable RandomStream only, byte-stable output
+**Scale/Scope**: 24 songs x 5 classes = 120 pairs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: the new code lives in `src/analysis` (mg_core); no Qt include. PASS
+- Offline default: no network code, 0 USD. PASS
+- No Python tooling: generator and check are C++ (the prompt's `python -I` script is replaced; lead decision). PASS
+- Locks respected: locked tracks, notes and sections are never edited; a pair with only locked material is refused. PASS
+- No copied music: the inputs are the project's own frozen R6-004 fixture songs. PASS
+- Historical fixtures preserved: MG-675's code paths, labels and golden files are unchanged (additions only). PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/681-mg-681-seeded-fault-song-set-and-answer-key/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/fault-labels.md
+└── checklists/ (requirements.md, research-only.md)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/fault_suite.h     # new: plantFault, verifyFault, fault class names
+src/analysis/fault_suite.cpp                    # new: the five classes and the verifier
+tests/core_standalone/r6_fault_set_check.cpp    # new: regenerate, compare, verify, round-trip, tamper
+tests/core/CMakeLists.txt                       # register governance.r6_fault_set_manifest
+tests/r6/faults/README.md                       # frozen class definitions (before any consumer)
+tests/r6/faults/answer-key.json                 # generated with --write, then compared byte for byte
+tests/r6/faults/manifest.json                   # generated with --write, then compared byte for byte
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new header/source pair in the analysis module next to `transform_suite.*`, sharing its
+conventions (`compositionSha256`, 1-based bars, label hashes) but not its internals. The recurrence measure is called
+from the test tool, not from the library, so `analysis` does not depend on `evolution`.
 
-## Complexity Tracking
+## Known issues / decisions
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- The recurrence ceiling for a fault is the original song's exact recurrence (MG-671 measure); a fault entry records
+  `before`, `after` and `ceiling` and the check requires `after > ceiling`. These values are added to the entry by the
+  test tool (the library stays independent of `evolution`).
+- `broken_section_count` and `tempo_drift` are song-level faults: their `track` is null and `track_id` is -1.
