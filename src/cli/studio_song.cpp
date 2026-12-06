@@ -736,8 +736,9 @@ void addSongCommands(Registry& r) {
         c.needsConsent = true;
         c.needsBudget = true;
         c.baseRevision = "none";
-        c.examples = {{{"studio", "song", "create", "--brief", "{song}", "--until", "generate", "--input", "{song}", "--seed", "20261203", "--json"}, 0,
-                       "the offline flow up to generate on an in-memory copy (draft song-<brief sha12>; main unchanged)"},
+        c.examples = {{{"studio", "song", "create", "--brief", "{song}", "--until", "generate", "--input", "{song}", "--seed", "20261203", "--json"}, 4,
+                       "a brief file that is not a JSON brief (here the song itself) is refused before anything is saved (studio.parse.brief); "
+                       "with an mg.composer.brief/1 or R6-004 sidecar brief the offline flow runs to generate on the draft song-<brief sha12>"},
                       {{"studio", "song", "create", "--brief", "{song}", "--until", "plan", "--approve", "--input", "{song}", "--json"}, 2,
                        "--approve with --until before approve is refused (studio.usage.approve)"}};
         CommandRow row{"song create",
