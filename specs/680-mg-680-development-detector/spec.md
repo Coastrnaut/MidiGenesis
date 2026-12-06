@@ -33,7 +33,8 @@ An experiment runner (E04 detector calibration) or an agent reviewing a song giv
 1. **Given** a song whose top voice repeats the motif unchanged at bar 5 over the same chords, **When** the detector runs with that motif, **Then** it reports an `exact` occurrence starting at bar 5 beat 1.
 2. **Given** a song whose top voice holds the motif shifted by +5 semitones with the same rhythm at bar 5, **When** the detector runs, **Then** it reports a `transposed` occurrence at bar 5 with `semitones` = 5.
 3. **Given** a song with the motif's pitches at bar 5 but a different rhythm that is not a constant stretch, **When** the detector runs, **Then** it reports a `re_rhythmed` occurrence at bar 5.
-4. **Given** a song with the motif's pitches at bar 5 with every onset offset and duration scaled by 2, **When** the detector runs, **Then** it reports an `augmented` occurrence at bar 5 with ratio `2/1` (a scale below 1 is `diminished`).
+4. **Given** a song with the motif's pitches at bar 5 with every onset offset and duration scaled by 2, **When** the detector runs, **Then** it reports an `augmented` occurrence at bar 5 with ratio `2/1`.
+4b. **Given** a song with the motif's pitches at bar 5 with every onset offset and duration scaled by 1/2, **When** the detector runs, **Then** it reports a `diminished` occurrence at bar 5 with ratio `1/2`.
 5. **Given** a song with the motif at bar 5 with one added grace note before some motif notes, **When** the detector runs, **Then** it reports a `varied` occurrence at bar 5 with the number of added notes.
 6. **Given** a song with only a contiguous part of the motif (at least two notes, fewer than all) at bar 5, **When** the detector runs, **Then** it reports a `fragmented` occurrence at bar 5 with the number of motif notes kept.
 7. **Given** a song with the motif unchanged at bar 5 but different chords under it, **When** the detector runs, **Then** it reports a `reharmonised` occurrence at bar 5.
@@ -75,10 +76,10 @@ The R6-018 planted-transform set plants one developed occurrence per (song, tran
 - **FR-003**: Type definitions (pitch class of a match = all matched pitches shifted by one constant `semitones`): exact = same pitches, onset offsets and durations, same chords at every onset; reharmonised = as exact but a chord at some matched onset differs; transposed = same rhythm, `semitones` != 0; augmented/diminished = same intervals, onset offsets and the last duration scaled by one constant ratio != 1 within one tick per note (ratio > 1 augmented, < 1 diminished, between 1/4 and 4); re_rhythmed = same intervals, rhythm neither equal nor a constant stretch; varied = all motif notes in order with at least one and at most one added note before each motif note, each matched onset within a sixteenth of the motif's offset; fragmented = a contiguous run of at least two and fewer than all motif notes with the motif's intervals and rhythm.
 - **FR-004**: Thresholds (minimum fragment notes 2, onset tolerance a sixteenth note, at most one added note per motif note, stretch ratio range 1/4..4, one tick per note rounding tolerance) MUST be fixed in code with documented defaults and exposed as options; E04 calibrates them, this feature does not tune them.
 - **FR-005**: Overlapping candidates MUST be resolved deterministically (more matched motif notes, then type order of FR-003, then earlier start); the result list is ordered by start tick.
-- **FR-006**: The detector MUST refuse a motif of fewer than three notes or more than 64 notes with `development.bad_motif` and a song with no pitched track with `development.no_top_voice`.
+- **FR-006**: The detector MUST refuse a motif of fewer than three notes or more than 64 notes with `development.bad_motif` and a song with no pitched track with `development.no_top_voice` (core error codes of the function; no CLI command and no CLI exit code is added).
 - **FR-007**: The report MUST be available as a JSON document with schema `midigenesis.r6.development_report.v1` (canonical, sorted keys) and identical bytes on reruns.
-- **FR-008**: The test `core.r6_development_detector` MUST use the MG-675 golden planted set (`tests/r6/transforms/labels`) and the planting library to regenerate each planted song (checking its `output_sha256`), never a second generator, and MUST check every top-voice planting is found by type at its location, inner-voice plantings counted out of scope, refusals skipped, and the deleted-occurrence negative control.
-- **FR-009**: The detector MUST be part of the Qt-free core, offline, with no provider contact, no file or network access of its own.
+- **FR-008**: The test `core.r6_development_detector` MUST use the MG-675 golden planted set (`tests/r6/transforms/labels`) and the planting library to regenerate each planted song (checking its `output_sha256`), never a second generator, and MUST check every top-voice planting is found by type at its location, inner-voice plantings counted out of scope, refusals skipped, and the deleted-occurrence negative control. The test log (command, exit code, log sha256, revision) is the evidence under `.autonomy/evidence/MG-680/`.
+- **FR-009**: The detector MUST be part of the Qt-free core, offline, with no provider contact, no file or network access of its own; reports and evidence hold musical data, track names and repository-relative paths only (no credentials, no absolute user paths).
 
 ### Key Entities
 
@@ -92,7 +93,7 @@ The R6-018 planted-transform set plants one developed occurrence per (song, tran
 
 - **SC-001**: 100% of the top-voice plantings in the frozen planted set (24 songs x 6 top-voice transforms x 4 levels, minus refusals) are found at their labelled place with the mapped type; the test prints the found count per transform.
 - **SC-002**: 0 occurrences start inside a labelled window after the planted notes are deleted (negative control, every top-voice planting).
-- **SC-003**: Each of the 9 hand-built scenarios of User Story 1 gives the stated type, location and size.
+- **SC-003**: Each of the 10 hand-built scenarios (1..9 and 4b) of User Story 1 gives the stated type, location and size.
 - **SC-004**: Two runs on the same input give byte-identical reports.
 - **SC-005**: Error rates (false positives, misses on natural songs) are not measured here; they are E04's output.
 
