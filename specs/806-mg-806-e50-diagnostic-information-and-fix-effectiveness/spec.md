@@ -13,6 +13,22 @@ studio MGL commands (MG-751), the fix-its (MG-750) and the validated statistics 
 Question (E50): does richer diagnostic information (locator, message, hint, machine-applicable fix) raise one-turn
 repair success of invalid MGL by a frozen mechanical repairer without collateral change?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-175 Spec Kit prompt (Q1-Q4); nothing asked.
+
+- Q: What does the mock repairer show? -> A: Whether the diagnostic carries enough information for a fixed
+  mechanical policy to repair; it is a property of the diagnostics, not of any language model (User Story 1).
+- Q: Is the repairer policy frozen? -> A: Yes. Its rules are the product's frozen mechanical repairer
+  (src/mgl/repair_turn.cpp, include/midigenesis/mgl/repair_turn.h); the analysis records the sha256 of both files and
+  of the item set in the result before the first repair call (FR-010).
+- Q: Are recorded repair turns re-scored? -> A: No. E58 part 3 owns the recorded funnel; this entry measures the
+  diagnostics with the fixed mechanical policy only.
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; the in-process mock provider only (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Paired arm contrast C minus B per diagnostic code (Priority: P1)
@@ -115,6 +131,8 @@ task stays open here.
   drops, exclusions, fallback), refuse network and process modules in the analysis, and dry-run the real entry with
   the slot binaries bounded to a few codes when `midigenesis_ws` is present (never of record), printing `skip: ...`
   otherwise.
+- **FR-010**: The result MUST record the repairer pin (sha256 of src/mgl/repair_turn.cpp and
+  include/midigenesis/mgl/repair_turn.h, LF-normalised) and the item-set sha256 (sorted item text hashes).
 - **FR-009**: The run-of-record task stays open with a divergence note: pass needs the frozen-build run after MG-769.
 
 ### Key Entities
