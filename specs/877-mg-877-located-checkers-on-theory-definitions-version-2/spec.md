@@ -35,7 +35,23 @@ cadence checker behind the definitions version, version 1 byte-identical."
 
 ### Session 2026-12-06
 
-(filled by /speckit-clarify)
+Autonomous run: each question resolved with the recommended default (reversible lead decisions).
+
+- Q: How does the checker know a passage is pop and which voices are the melody and C1? → A: From the passage texture
+  `pop` (fixture label or caller); the melody is the first voice in role order and C1 the second, taken before `sep/1`
+  (a separated line belongs to its source voice).
+- Q: What scope and kind do version 2 pop findings carry in their evidence? → A: Findings set to severity `info` by V7
+  carry `scope: "convention"`, `kind: "observation"`; every other version 2 finding is `sourced` / `verdict`; version 2
+  crossing evidence carries `reading_d1: "v6_onsets_or_beat"` and `persistence_ticks`.
+- Q: Which findings become diagnostics after `pre/1`? → A: A finding whose tick is the onset of a note still off the
+  grid in one of the finding's source voices; the report also lists each such note as `{tick, voices, reason:
+  "off_grid"}` under diagnostics.
+- Q: Does the MG-742 input-scope check (FR-016) still apply under version 2? → A: Yes for score input (meter, PPQ,
+  40-tick grid, short gaps give `input_out_of_scope` as in version 1); for performed input with `pre/1` the grid and
+  short-gap causes are replaced by `pre/1` and its diagnostics, meter and PPQ still apply.
+- Q: What does the version 2 cadence entry point do for score input? → A: It runs the unchanged MG-753 checker with the
+  MG-885 version 2 quantisation guard and adds `definitions_version: 2`; for performed input with `pre/1` it applies
+  `pre/1` to a copy of every pitched track first and adds `preprocessing: "pre/1"`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,8 +155,9 @@ citing the product file and the test.
 - `pre/1` turns a note into zero length: the note keeps the minimum grid length (PPQ/4 when its start is on the PPQ/4
   grid, else PPQ/6), as the reference reads V13.
 - Rule subset requested with `vl.dim_to_perfect_fifth` under version 1: refused as unknown rule id.
-- Input-scope check of MG-742 (FR-016: meter, PPQ, 40-tick grid, short gaps): unchanged for version 2 non-performed
-  input; for performed input with `pre/1`, off-grid notes are diagnostics instead of an input-scope refusal.
+- Input-scope check of MG-742 (FR-016: meter, PPQ, 40-tick grid, short gaps): unchanged for version 2 score input; for
+  performed input with `pre/1`, the grid and short-gap causes are replaced by `pre/1` diagnostics (meter and PPQ still
+  apply).
 
 ## Requirements *(mandatory)*
 
@@ -165,13 +182,16 @@ citing the product file and the test.
   position); findings on a separated line MUST carry evidence `separation: "sep/1"`. Version 1 keeps the refusal.
 - **FR-007 (V7 pop scope)**: Under version 2 on a pop passage, `vl.spacing_upper` and `vl.voice_crossing` findings on
   the melody-C1 pair and `vl.unresolved_leading_tone` findings on the melody MUST have severity `info` (observation);
-  the same rules on other pairs and voices are verdicts with severity `warning`.
+  the same rules on other pairs and voices are verdicts with severity `warning`. Pop means the passage texture `pop`; the
+  melody is the first voice in role order and C1 the second, before separation. `info` findings carry evidence
+  `scope: "convention"`, `kind: "observation"`; all other version 2 findings `sourced` / `verdict`.
 - **FR-008 (V13)**: Under version 2 the voice-leading checker and the cadence checker MUST accept an input declaration
   "performed" and a preprocessing step; a performed input without the declared step `pre/1` MUST be refused with
   `theory.preprocessing_missing` naming the input; with `pre/1` the checker MUST apply it (onset and end snap to the
   nearest PPQ/4 or PPQ/6 point within PPQ/16, PPQ/4 first on a tie; rests shorter than PPQ/4 inside a line bridged by
-  extending the earlier note), record `preprocessing: "pre/1"` in the report and list findings at notes still off the
-  grid as diagnostics.
+  extending the earlier note), record `preprocessing: "pre/1"` in the report and list as diagnostics each note still off the grid (`{tick, voices,
+  reason: "off_grid"}`) and each finding whose tick is the onset of such a note in one of its source voices. For score
+  input the cadence entry point runs the unchanged checker with the MG-885 version 2 quantisation guard.
 - **FR-009**: Version 2 findings and reports MUST carry `definitions_sha256` = the version 2 hash and keep the finding
   schema `mg.theory.finding/1`; version 2 reports MUST carry `definitions_version: 2`.
 - **FR-010**: On every version 2 development fixture the product voice-leading findings (vl.* matching keys) MUST equal
