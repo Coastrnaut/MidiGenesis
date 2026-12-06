@@ -30,7 +30,8 @@ Json strings(const std::vector<std::string>& v) {
 // ---------------- independent schema walk ----------------
 struct SchemaFacts {
     bool closed = true, bounded = true, requiredOk = true;
-    int unboundedNumbers = 0;
+    bool lengthBoundsRequired = true;  // false for song tools: the provider strict subset forbids length bounds (MG-174)
+    int unboundedNumbers = 0, unboundedStrings = 0;
     std::vector<std::tuple<std::string, std::string, std::string>> issues;  // code, path, message
 };
 
@@ -67,11 +68,14 @@ void walk(const Json& s, const std::string& path, SchemaFacts& f) {
         if (ap.isObject()) walk(ap, path + "/additionalProperties", f);
     }
     if (hasType(s, "string") && !enumerated && !s.contains("maxLength")) {
-        f.bounded = false;
-        f.issues.emplace_back("tool.unbounded", path.empty() ? "/" : path, "string without maxLength");
+        ++f.unboundedStrings;
+        if (f.lengthBoundsRequired) {
+            f.bounded = false;
+            f.issues.emplace_back("tool.unbounded", path.empty() ? "/" : path, "string without maxLength");
+        }
     }
     if (hasType(s, "array") || s.contains("items")) {
-        if (!s.contains("maxItems")) {
+        if (!s.contains("maxItems") && f.lengthBoundsRequired) {
             f.bounded = false;
             f.issues.emplace_back("tool.unbounded", path.empty() ? "/" : path, "array without maxItems");
         }
@@ -226,6 +230,7 @@ Json runToolAudit(const ToolAuditInput& input) {
     for (const ToolView* t : sorted) {
         (t->source == "song" ? songCount : registryCount) += 1;
         SchemaFacts f;
+        f.lengthBoundsRequired = t->source != "song";
         walk(t->inputSchema, "", f);
         if (!t->inputSchema.isObject()) {
             f.closed = false;
@@ -247,6 +252,8 @@ Json runToolAudit(const ToolAuditInput& input) {
         row["bounded"] = f.bounded;
         row["required_ok"] = f.requiredOk;
         row["unbounded_numbers"] = f.unboundedNumbers;
+        row["unbounded_strings"] = f.unboundedStrings;
+        row["bounds"] = f.lengthBoundsRequired ? "schema" : "handler";
         row["strict"] = !roleSet.empty();
         row["roles"] = strings(std::vector<std::string>(roleSet.begin(), roleSet.end()));
         row["schema_sha256"] = sha256Hex(t->inputSchema.dump());
@@ -296,7 +303,8 @@ const char* kAuditOutput = R"({"type": "object", "required": ["format", "version
         "name": {"type": "string"}, "source": {"type": "string", "enum": ["registry", "song"]}, "hosts": {"type": "array", "items": {"type": "string"}},
         "grant": {"type": "string"}, "class": {"type": "string"}, "capabilities": {"type": "array", "items": {"type": "string"}},
         "mutating": {"type": "boolean"}, "closed": {"type": "boolean"}, "bounded": {"type": "boolean"}, "required_ok": {"type": "boolean"},
-        "unbounded_numbers": {"type": "integer"}, "strict": {"type": "boolean"}, "roles": {"type": "array", "items": {"type": "string"}},
+        "unbounded_numbers": {"type": "integer"}, "unbounded_strings": {"type": "integer"},
+        "bounds": {"type": "string", "enum": ["schema", "handler"]}, "strict": {"type": "boolean"}, "roles": {"type": "array", "items": {"type": "string"}},
         "schema_sha256": {"type": "string"}, "description_sha256": {"type": "string"}}}},
     "roles": {"type": "array", "items": {"type": "object", "required": ["role", "kind", "workspace_tools", "session_tools", "strict_count",
         "classes", "tools"], "properties": {"role": {"type": "string"}, "kind": {"type": "string"}, "workspace_tools": {"type": "integer"},

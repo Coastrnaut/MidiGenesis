@@ -24,6 +24,8 @@
 | mutating | bool | class is `project_mutation` |
 | closed, bounded, required_ok | bool | schema checks (FR-003) |
 | unbounded_numbers | int | numeric properties without both bounds (information) |
+| unbounded_strings | int | string properties without maxLength (information; a finding only when bounds is `schema`) |
+| bounds | `schema` or `handler` | `handler` for song tools (provider strict subset forbids length bounds, MG-174) |
 | strict | bool | offered to at least one role |
 | roles | array of string | roles offering it, sorted |
 | schema_sha256, description_sha256 | string | sha256 of canonical schema dump, of description |

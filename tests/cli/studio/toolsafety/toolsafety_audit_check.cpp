@@ -155,8 +155,9 @@ int modeCore() {
         for (auto& set : in.roles) {
             if (set.tools.empty()) continue;
             target = set.role;
-            const auto base = set.tools.front();
-            while (set.tools.size() < 21) set.tools.push_back(base);
+            auto base = set.tools.front();
+            base.availability = mg::orch::ToolAvailability::Both;  // counts in both bindings
+            for (int i = 0; i < 21; ++i) set.tools.push_back(base);
             break;
         }
         const Json bad = audit(in);
