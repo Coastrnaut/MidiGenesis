@@ -33,6 +33,9 @@ So energy has a dead zone and is not monotone, which contradicts the grammar tex
 - Q: Hash changes? → A: Every committed fixture, golden or pin whose value changes is listed in this feature (old value, new value, file) with the version note "MG-894: section ENERGY velocity factor"; a determinism pin is never changed in place (a new version entry is added beside the old one, as the pin manifest requires).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; no credentials, consent or resend behaviour is touched.
 - Q: Which fixtures may the tests use? → A: Only hand-built MGL plans written for this feature and existing development fixtures; never the 24 R6-004 songs (tests/fixtures/r6), E03 output or out/r6-holdout, which are neither read, rendered nor measured by this feature's spec or tests (research no-peek rule).
+- Q: What exactly is "the mean note velocity of a section"? → A: The arithmetic mean of the velocities of all notes whose onset lies in the section (all tracks for the section mean, one track for a per-track mean); in an exported MIDI file, the mean of the note-on velocities (velocity above 0) in the section's tick range.
+- Q: Which route does the export test use, and with which seed? → A: `studio export --mgl PLAN --format mid --out DIR --json` on the studio CLI host `midigenesis_ws` (the documented headless route; it compiles the plan with the default seed), and the core test compiles with the same default seed, so both see the same notes.
+- Q: Which hand-built fixture does the grid use? → A: One 4-bar section in C major at 100 BPM, 4/4, harmony C | Am | F | G, three tracks: a lead (`contour_arch`), a bass (`bass_octave`) and drums (`drums_rock`), whose velocities never reach 1 or 127 at any grid level (the test checks that no note of the fixture sits at 1 or 127, so the clamp cannot hide a step); the ramp checks use a track of identical repeated notes (a PHRASE tiled across the section) so only the factor moves the velocity.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -47,7 +50,7 @@ A person or agent writes a section with `ENERGY a` and exports the song. Raising
 **Acceptance Scenarios**:
 
 1. **Given** the hand-built plan at ENERGY e and at ENERGY e + 0.1 for every step of the grid 0.0..1.0, **When** both are compiled with the same seed, **Then** the mean note velocity of the section is strictly higher at e + 0.1 (10 adjacent pairs, every one strictly increasing, so no dead zone), for the whole section and for each track on its own.
-2. **Given** the same plans, **When** each is exported with `studio export --format mid`, **Then** the mean note velocity of the exported MIDI file is strictly increasing over the grid in the same way.
+2. **Given** the same plans, **When** each is exported with `studio export --format mid`, **Then** the mean note-on velocity of the exported MIDI file is strictly increasing over the grid in the same way, and equals the compiled song's mean (the export writes the compiled velocities unchanged).
 3. **Given** a pitched track whose notes are identical at every energy, **When** energy rises, **Then** every single note's velocity is non-decreasing (no note becomes softer).
 
 ---
