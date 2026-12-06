@@ -1,4 +1,4 @@
-# Operator wrapper: `python -I scripts/experiments/studio.py op` (MG-729, R6-182)
+# Operator wrapper: `python -I scripts/experiments/studio.py op` (MG-729, R6-182; transcript version 1 MG-737, R6-184)
 
 The operator wrapper is a convenience entry point for recorded runs. It is not a capability gate: everything it does
 can also be done by calling the studio CLI and the experiment runner directly. Its value is that every process it
@@ -23,7 +23,7 @@ python -I scripts/experiments/studio.py op <verb> --session NAME [--sessions DIR
 | `run` | `[--bin-root DIR]` | Runs the runner once for the planned entry: registered with `--bin-root`, else the planned dry run. Checks every studio call the runner made against the plan's expected exits. Outcome `completed`, or `step_unexpected_exit` naming the step (`runner` or the call's step index). Never retries. | 0; 3 no session; 7 no plan |
 | `studio` | `<words> [--<param> value]... [--input\|--project\|--score FILE] [--clock T] [--seed N] [--bin DIR] [--program NAME] [--expect CODE]...` | Checks the words and parameters against the session's catalog, then runs one studio command. The first call of a new session needs `--bin` and fetches the catalog (template `catalog`) and the build identity (template `version`); the binary is `midigenesis_ws` when present, else `midigenesis_studio_core`. Outcome `completed` when the exit is in `--expect` (default 0), else `step_unexpected_exit` with the record's sequence number. | 0; 2 unknown command or option; 3 no binary; 5 invalid parameter, `field <name>` named |
 | `status` | | Session name, entry, record and child counts, whether a plan exists, the last outcome. | 0; 3 no session |
-| `verify` | | Checks the transcript structure: header first, contiguous sequence numbers, known kinds, template ids and outcomes, required fields. Outcome `verified` or `chain_broken` with the first bad record. The hash chain is MG-737. | 0; 3 no session |
+| `verify` | `[--chain] [--schema]` | Version 1 (MG-737): checks every record's sequence number, canonical form, own `sha256`, `prev_sha256` link and schema (operator/schema/transcript.schema.json), then the head in chain-head.txt. Outcome `verified` (`records`, `head`), `chain_broken` with the first failing record and an `op.chain.*` reason, or `schema_invalid` with the record, an `op.schema.*` reason and the field. A version 0 (MG-729) transcript gets the structure check without flags and `chain_broken` `op.chain.unchained` at record 1 with `--chain` or `--schema`. | 0; 3 no session |
 | `replay` | `[--bin DIR] [--cross-build]` | Re-runs every recorded child (except build identity and earlier replays) in a fresh copy of the session scratch folder and compares exit codes, and for `studio` and `catalog` children the stdout sha256. Outcome `replayed` or `replay_mismatch` with the first differing record. Agent-free replay of whole experiments is MG-740. | 0; 3 no session; 7 the binaries differ from the recorded build without `--cross-build` (a cross-build replay compares exit codes only) |
 | `report` | | The recorded plan sha256, build identity, children (template, exit, stdout sha256), verdicts and the sha256 and outcome of the runner's result.json, unchanged. | 0; 3 no session |
 
@@ -51,18 +51,39 @@ exactly the argv a replay rebuilds from its record (anchors expanded, forward sl
 
 ## Session folder and transcript
 
-`<sessions>/<session>/`: transcript.jsonl (the record), session.json (local paths), plan.json, catalog.json, scratch/,
-replay-scratch/. transcript.jsonl has one canonical JSON object per line (sorted keys), schema
-`mg.r6.operator.transcript/0`:
+`<sessions>/<session>/`: transcript.jsonl (the record), chain-head.txt (the last record's `sha256`), session.json (local
+paths), plan.json, catalog.json, scratch/, replay-scratch/. transcript.jsonl has one canonical JSON object per line
+(sorted keys, separators `,` and `:`, UTF-8, LF), schema `mg.r6.operator.transcript/1` (MG-737, R6-184), validated by
+[schema/transcript.schema.json](schema/transcript.schema.json):
 
-| Kind | Fields |
+| Kind | Fields (besides `kind`, `seq`, `prev_sha256`, `sha256`) |
 |---|---|
-| `header` | `seq` (1), `schema`, `session`, `wrapper_version`, `entry` (or null), `plan_sha256` (or null), `build` (per program: `version_sha256`, `source_commit`) |
-| `child` | `seq`, `verb`, `template`, `argv` (anchored), `cwd` (anchored), `exit` (null on timeout), `stdout_sha256`, `stdout_bytes`, `stderr_sha256`, `stderr_bytes` |
-| `verdict` | `seq`, `verb`, `outcome`, `step` (null, `runner`, a step index or a record sequence number) |
+| `header` | `schema`, `session`, `wrapper_version`, `entry` (or null), `plan_sha256` (or null), `operator_guide_sha256` (operator-contract.md), `skills` (path and sha256 of each `.claude/skills/r6-*/SKILL.md` in use; empty while none exist), `build` (per program: `version_sha256`, `source_commit`, `build_type`, `compiler`, `preset` (the configure preset whose binaryDir holds the binary folder, or null), `binary_sha256_info` (information only: MSVC binaries embed paths and link times)) |
+| `child` | `verb`, `template`, `argv` (anchored), `cwd` (anchored), `env_sha256` (sha256 of the canonical object of what the wrapper set in the child's environment, anchored), `exit` (null on timeout), `stdout_sha256`, `stdout_bytes`, `stderr_sha256`, `stderr_bytes`, `files` (files new or changed below the working folder: relative `path`, `sha256`, `bytes`), `envelope_revision` and `envelope_content_hash` (a studio envelope's `revision` and `content_hash`, else null), `runner_result_sha256` (the runner's result.json, else null) |
+| `rejected` | `verb`, `code` (the fixed diagnostic code), `arg_index` (the position of a secret-like argument, else null) |
+| `verdict` | `verb`, `outcome`, `step` (null, `runner`, a step index or a record sequence number) |
 
-The children a verb starts are appended after they end; a session's first records (catalog, build identity, dry run)
-follow the header. Hash chaining, redaction and per-file hashes are MG-737.
+**Hash chain.** `sha256` is the sha256 of the record's canonical JSON without `sha256`; `prev_sha256` is the previous
+record's `sha256` (64 zeros for the header); chain-head.txt is rewritten after every append. Deleting, inserting,
+reordering or editing a record, truncating the file or appending a record breaks `op verify` at that record or at the
+head. The chain is integrity evidence, not a signature (no key: the operator must not hold one); a full rewrite of the
+file and the head forges it, so copy the head into the result manifest or a commit where stronger anchoring matters.
+Replay does not refuse a broken chain; `op verify` reports it.
+
+**No free text.** Every string field is a hash, an anchored path or argv element, an id, a fixed diagnostic code, an
+enum value or a version string, each bounded by a pattern, enum or const in the schema. No model output, prompt,
+chat text, credential or error message is recorded (messages go to stderr only). Studio script transcripts (R6-070)
+written by a step appear only as a `files` hash of that step.
+
+**Redaction.** Before any verb runs, every argument is screened: `sk-ant-` prefixes, `sk-` followed by 20 or more key
+characters, `Bearer` tokens, `AKIA` access key ids, the value of an option whose name ends in `key` (so also `api-key`,
+`access-key`, `secret-key`), `token`, `password` or `secret`, and runs of 40 or more `[A-Za-z0-9+=_-]` characters mixing upper case,
+lower case and digits that are not 40- or 64-digit hex. A match exits 5 with `op.validation.secret_like`, naming only
+the argument position; nothing is started, and on an existing session one `rejected` record (code and position) is
+added. This is redaction, not access control: false refusals are acceptable, recording a secret is not.
+
+**Rejected requests.** Any refusal on an existing session (unknown command, schema-invalid parameter, plan on an
+existing session, ...) appends a `rejected` record with its code; a refusal before the session exists records nothing.
 
 ## Exit codes
 
@@ -74,12 +95,12 @@ One table (`EXIT` in studio.py), the R6-061 codes with the same keys as the stud
 | 1 | internal | a bug in the wrapper |
 | 2 | usage | unknown verb, option, command words or entry argument; missing `--session`, `--bin` or `--dev-bin` |
 | 3 | io | unknown session, missing binary, unreadable catalog |
-| 5 | validation | a parameter fails the catalog schema (`field <name>`), an invalid session name |
+| 5 | validation | a parameter fails the catalog schema (`field <name>`), an invalid session name, a secret-like argument (`op.validation.secret_like`) |
 | 7 | refused | `plan` on an existing session, `run` without a plan, `replay` on another build without `--cross-build` |
 
 ## Outcomes
 
-`completed`, `step_unexpected_exit`, `verified`, `chain_broken`, `replayed`, `replay_mismatch`. A negative outcome is
+`completed`, `step_unexpected_exit`, `verified`, `chain_broken`, `schema_invalid`, `replayed`, `replay_mismatch`. A negative outcome is
 exit 0; the operator guide's stop rule applies to it.
 
 ## Offline and no guard
