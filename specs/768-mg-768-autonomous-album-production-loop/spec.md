@@ -76,6 +76,7 @@ An album run stops by the MG-761 rules applied at album level (album budget spli
 - A seam fault whose later track is locked is repaired on the earlier track if unlocked, otherwise logged `lock`.
 - Seam metrics are E29/E31 held-out guards: a seam fault is reported and counted but the repair objective never optimises a seam metric directly; the repair re-realises the located track and the seam is only re-checked.
 - An album with fewer than 2 tracks has no album-level relations, seams or duplicates (`not_applicable`).
+- An album brief with no track plans ends at once with outcome `no_tracks` (exit 0), no draft change and one decision log holding only the budget record.
 
 ## Requirements *(mandatory)*
 
@@ -84,10 +85,10 @@ An album run stops by the MG-761 rules applied at album level (album budget spli
 - **FR-001**: The album loop MUST work on one draft branch; it never promotes; promotion stays the person's explicit `promote`.
 - **FR-002**: The loop MUST run the MG-758 song loop for each track in plan order with the bible and relation plan as context, then the album checks, then repairs; at most 3 album passes by default (1..10).
 - **FR-003**: Album checks MUST call the existing functions: motif map coverage over chance (MG-703), relations and seams (MG-759), palette and harmonic signature (MG-695), near-duplicate guard (MG-746), sequencing percentile (MG-765); none is reimplemented.
-- **FR-004**: Each failed album check MUST be located by the MG-763 album codes to one track or one seam; the repair MUST change only the located track (all other tracks locked for the repair) and MUST be rejected if any constraint that held before fails afterwards (`held_broken`).
+- **FR-004**: Each failed album check MUST be located by the MG-763 album codes to one track or one seam; the repair MUST change only the located track (all other tracks locked for the repair) and MUST be rejected if any constraint that held before fails afterwards (`held_broken`). Each repair is logged with one reason: `accepted` (no held constraint broken and the located fault cleared or the album has more checks satisfied, ties: fewer located album faults), `held_broken`, `not_better` (no held constraint broken but neither the located fault cleared nor the album improved; the draft is reverted to the pre-repair revision as for `held_broken`) or `lock` (the track to repair is locked by the person; nothing changes).
 - **FR-005**: Stop rules MUST be the MG-761 rules at album level: album budget (evaluations, requests, seconds, cost) split per track in plan order (equal shares, remainder to the last) and recorded; album patience (default 1 pass without more album checks satisfied, ties broken by fewer located album faults); maximum album passes; cancellation; the rule name is the outcome (`satisfied`, `patience`, `max_album_passes`, `budget_*`, `cancelled`, `no_tracks`).
 - **FR-006**: One MG-762 decision log MUST cover the album (album run number; track runs referenced), with album check results and located faults (codes) per pass.
-- **FR-007**: Runs MUST be deterministic: identical inputs give byte-identical result JSON and decision log.
+- **FR-007**: Runs MUST be deterministic: identical inputs give byte-identical result JSON and decision log; each repair's seed derives only from the run seed, the pass number and the track's plan index, and no wall-clock value enters a result or record.
 - **FR-008**: `midigenesis_ws studio auto album --project P --album-brief <json> [--scripts <json>] --provider offline|mock --budget <json> --stop <json> --seed N --json` MUST be in the `auto` group (handler src/cli/studio_auto_album.cpp), R6-061 exit classes only, verdict in `result.outcome` with exit 0; provider and budget refusals as in MG-767.
 - **FR-009**: The album loop MUST live in mg_core composer (`AutonomousAlbum`), Qt-free; the CLI handler only parses, calls and serialises.
 - **FR-010**: Offline only: no provider call beyond the mock fixture, zero outbound connections, 0 USD, no credentials or transcripts in results or records.
