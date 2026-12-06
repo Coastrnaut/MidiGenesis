@@ -209,7 +209,7 @@ std::string headOf(const std::string& dir, const std::string& branch, bool token
     if (!svc.ok()) return {};
     auto h = svc->history(branch, back + 1);
     if (!h.ok() || h->size() <= back) return {};
-    return token ? (*h)[back].token.str() : (*h)[back].record.id.str();
+    return token ? h.value()[back].token.str() : h.value()[back].record.id.str();
 }
 
 // The studio's own paths on copy C.
