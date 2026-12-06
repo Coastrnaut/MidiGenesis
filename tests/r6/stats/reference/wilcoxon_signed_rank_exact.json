@@ -1,0 +1,91 @@
+{
+ "cases": [
+  {
+   "args": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.9,
+     1.8
+    ]
+   },
+   "expect": {
+    "p_greater": 0.013671875,
+    "p_less": 0.990234375,
+    "p_two_sided": 0.02734375,
+    "w_plus": 49.0
+   },
+   "name": "diffs_0"
+  },
+  {
+   "args": {
+    "diffs": [
+     2,
+     2,
+     -1,
+     3,
+     0,
+     1,
+     1,
+     -2,
+     4
+    ]
+   },
+   "expect": {
+    "p_greater": 0.08203125,
+    "p_less": 0.95703125,
+    "p_two_sided": 0.1640625,
+    "w_plus": 29.0
+   },
+   "name": "diffs_1"
+  },
+  {
+   "args": {
+    "diffs": [
+     -0.3,
+     -1.1,
+     -0.4,
+     -2.0,
+     0.6,
+     -0.9,
+     -1.5
+    ]
+   },
+   "expect": {
+    "p_greater": 0.9765625,
+    "p_less": 0.0390625,
+    "p_two_sided": 0.078125,
+    "w_plus": 3.0
+   },
+   "name": "diffs_2"
+  },
+  {
+   "args": {
+    "diffs": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "p_greater": 0.0625,
+    "p_less": 1.0,
+    "p_two_sided": 0.125,
+    "w_plus": 10.0
+   },
+   "name": "diffs_3"
+  }
+ ],
+ "function": "wilcoxon_signed_rank",
+ "id": "wilcoxon_signed_rank_exact",
+ "schema": "mg.stats.reference/1",
+ "source": "tests/r6/stats/stats_reference.py (enumeration) unless a case names a published source",
+ "tolerance": "closed"
+}
