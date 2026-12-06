@@ -2105,6 +2105,11 @@ def v2_label(lab, base_bytes, defs2, changes):
 # pitch is the persistence in ticks for a crossing and the tendency tone for the leading tone or seventh (resolution
 # None: never reached within the window).
 V2_AMENDMENT = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md"
+# Amendment A2 (MG-887, theory-definitions-v2-amendment-2.md): TD 9 step 4 tests the step-3 r, so these two A1 rows
+# have no finding; their labels are the C2 relabel plus A2.
+V2_AMENDMENT_2 = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md"
+V2_AMENDMENTS = {"A1": V2_AMENDMENT, "A2": V2_AMENDMENT_2}
+LABEL_FIXES_A2 = {"hn.seventh_held_chord_tone-chorale-k00maj-0180", "hn.seventh_held_chord_tone-chorale-k01min-0183"}
 CROSS, LT, S7 = "vl.voice_crossing", "vl.unresolved_leading_tone", "vl.unresolved_seventh"
 LABEL_FIXES_A1 = {
     "we-3c": (CROSS, [("U L", 960, "warning", 960)]),
@@ -2180,7 +2185,9 @@ def relabelled(defs2):
         else:
             out = v2_label(lab, base, defs2, ["C4"])
             out["case_v2"] = "cd.pac_chord_tone_top"
-        if pid in LABEL_FIXES_A1:
+        if pid in LABEL_FIXES_A2:
+            out["changes"] = out["changes"] + ["A2"]
+        elif pid in LABEL_FIXES_A1:
             apply_a1(out, json.loads(notes), defs2)
         files["dev/" + notes_name] = notes
         files["dev/" + pid + ".label.json"] = dumps(out)
@@ -2360,7 +2367,8 @@ def build_v2():
     manifest = {"schema": "mg.theory.fixture_manifest/2",
                 "definitions": {"v1": {"path": DEFINITIONS, "sha256": V1_DEFINITIONS_SHA},
                                 "v2": {"path": V2_DEFINITIONS, "sha256": defs2}},
-                "amendments": {"A1": {"path": V2_AMENDMENT, "sha256": sha256((REPO / V2_AMENDMENT).read_bytes())}},
+                "amendments": {a: {"path": path, "sha256": sha256((REPO / path).read_bytes())}
+                               for a, path in V2_AMENDMENTS.items()},
                 "base_manifest_sha256": V1_MANIFEST_SHA,
                 "generator": {"path": GENERATOR, "action": "theory write-v2"},
                 "files": hashes, "set_sha256": set_hash(hashes),
@@ -2402,13 +2410,15 @@ def label_invariants(path, lab):
     return probs
 
 
-def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest, a1_actual):
+def v2_problems(text2, defs2_actual, files, committed, dispositions, v1_defs, v1_manifest, amends):
+    """amends: {amendment id: sha256 of its file, or None when missing}."""
     probs = []
-    a1 = json.loads(committed.get("manifest.json", b"{}")).get("amendments", {}).get("A1", {})
-    if a1_actual is None:
-        probs.append("amendment missing: A1 " + V2_AMENDMENT)
-    elif a1.get("sha256") != a1_actual:
-        probs.append("amendment sha256 differs from the version 2 manifest: A1")
+    recorded = json.loads(committed.get("manifest.json", b"{}")).get("amendments", {})
+    for a, actual in sorted(amends.items()):
+        if actual is None:
+            probs.append("amendment missing: %s %s" % (a, V2_AMENDMENTS[a]))
+        elif recorded.get(a, {}).get("sha256") != actual:
+            probs.append("amendment sha256 differs from the version 2 manifest: " + a)
     if v1_defs != V1_DEFINITIONS_SHA:
         probs.append("version 1 definitions changed")
     if v1_manifest != V1_MANIFEST_SHA:
@@ -2467,13 +2477,13 @@ def check_v2(self_test):
     root = REPO / V2_FIXTURES
     committed = {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()} \
         if root.exists() else {}
-    a1_path = REPO / V2_AMENDMENT
-    a1 = sha256(a1_path.read_bytes()) if a1_path.exists() else None
-    files = build_v2() if a1 else {}
+    amends = {a: (sha256((REPO / path).read_bytes()) if (REPO / path).exists() else None)
+              for a, path in V2_AMENDMENTS.items()}
+    files = build_v2() if all(amends.values()) else {}
     disp = (REPO / DISPOSITIONS).read_text(encoding="utf-8")
     v1d = sha256((REPO / DEFINITIONS).read_bytes())
     v1m = sha256((REPO / FIXTURES / "manifest.json").read_bytes())
-    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, a1)
+    probs = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, amends)
     if self_test:
         some_label = next(p for p in sorted(committed) if p.startswith("dev/hn.cadence"))
 
@@ -2489,15 +2499,16 @@ def check_v2(self_test):
                   "not-applicable reason not named: no_upper_pair"),
                  ("rule in both lists", data2, both_lists(committed), "rule in both expected and expected_absent")]
         for name, d2, c2, needle in cases:
-            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m, a1)
+            got = v2_problems(d2.decode("utf-8", "replace"), sha256(d2), files, c2, disp, v1d, v1m, amends)
             if not any(needle in g for g in got):
                 probs.append("self-test %s: expected '%s', got %s" % (name, needle, got[:3]))
-        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m, a1)
+        got = v2_problems(text2, sha256(data2), files, committed, disp, "0" * 64, v1m, amends)
         if not any("version 1 definitions changed" in g for g in got):
             probs.append("self-test version 1 changed: not reported")
-        got = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, "0" * 64)  # one changed byte of A1
-        if not any("amendment sha256 differs from the version 2 manifest: A1" in g for g in got):
-            probs.append("self-test amendment changed: not reported")
+        for a in sorted(V2_AMENDMENTS):  # one changed byte of A1 (A2): reported
+            got = v2_problems(text2, sha256(data2), files, committed, disp, v1d, v1m, dict(amends, **{a: "0" * 64}))
+            if not any("amendment sha256 differs from the version 2 manifest: " + a in g for g in got):
+                probs.append("self-test amendment %s changed: not reported" % a)
     for p in probs[:200]:
         print("FAIL " + p)
     if probs:
