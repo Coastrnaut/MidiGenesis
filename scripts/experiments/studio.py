@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737)"
+WRAPPER_VERSION = "mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740)"
 OUTPUT_SCHEMA = "mg.r6.operator/0"
 TRANSCRIPT_SCHEMA = "mg.r6.operator.transcript/1"
 TRANSCRIPT_SCHEMA_V0 = "mg.r6.operator.transcript/0"  # MG-729 transcripts: no chain
@@ -114,6 +114,10 @@ def parse_options(tokens, allowed):
 
 
 COMMON = {"session": "value", "sessions": "value", "root": "value"}
+# The options of each verb (op studio passes everything else on to the studio command).
+VERB_OPTIONS = {"plan": dict(COMMON, **{"dev-bin": "value"}), "run": dict(COMMON, **{"bin-root": "value"}),
+                "verify": dict(COMMON, chain="flag", schema="flag"), "status": dict(COMMON), "report": dict(COMMON),
+                "replay": dict(COMMON, bin="value", fresh="value", **{"cross-build": "flag"})}
 
 
 # ------------------------------------------------------------------------------------------------ session
@@ -257,9 +261,14 @@ def fill(template_id, values):
 
 
 def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
-    """Start one child (argv list, no shell) and return (record, stdout bytes). Never retried."""
+    """Start one child (argv list, no shell) and return (record, stdout bytes). Never retried. MG-740: the stdout bytes
+    and output files are kept in <session>/blobs/<sha256>; a recorded child (not a replay) first notes the scratch files
+    the operator placed since the last child (inputs.jsonl), so a replay can rebuild the scratch fresh."""
     cwd = Path(scratch or session.scratch)
     cwd.mkdir(parents=True, exist_ok=True)
+    recording = scratch is None and verb != "replay"
+    if recording:
+        note_inputs(session, cwd)
     # The child gets exactly the argv a replay would rebuild from the record (anchored, forward slashes).
     recorded = [session.anchor(a, bin_dir) for a in argv]
     argv = [session.expand(a, bin_dir, scratch) for a in recorded]
@@ -279,6 +288,13 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
     after = files_in(cwd)
     files = [{"path": k, "sha256": file_sha(cwd / k), "bytes": after[k][0]} for k in sorted(after)
              if before.get(k) != after[k]]
+    keep_blob(session, out)
+    for f in files:
+        keep_blob(session, (cwd / f["path"]).read_bytes())
+    if recording:
+        state = scratch_state(session)
+        (session.dir / "scratch-state.json").write_text(json.dumps(
+            {"children": state["children"] + 1, "files": scratch_hashes(cwd)}, sort_keys=True), encoding="utf-8")
     doc = json_out(out) or {}
     result_sha = None
     if template_id.startswith("runner") and "--out" in argv[:-1]:
@@ -291,6 +307,36 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
            "envelope_revision": doc.get("revision") if isinstance(doc.get("revision"), str) else None,
            "envelope_content_hash": doc.get("content_hash") if isinstance(doc.get("content_hash"), str) else None}
     return rec, out
+
+
+def keep_blob(session, data: bytes):
+    """Content-addressed copy of a child's stdout or output file (local sidecar, not part of the chain)."""
+    blob = session.dir / "blobs" / sha256(data)
+    if not blob.is_file():
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        blob.write_bytes(data)
+
+
+def scratch_hashes(folder: Path):
+    return {p.relative_to(folder).as_posix(): file_sha(p) for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def scratch_state(session):
+    path = session.dir / "scratch-state.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"children": 0, "files": {}}
+
+
+def note_inputs(session, cwd: Path):
+    """Scratch files that are new or changed since the last recorded child were placed by the operator: keep their
+    bytes and list them in inputs.jsonl with the number of recorded children that ran before them."""
+    state = scratch_state(session)
+    placed = [(k, v) for k, v in scratch_hashes(cwd).items() if state["files"].get(k) != v]
+    if not placed:
+        return
+    with (session.dir / "inputs.jsonl").open("ab") as f:
+        for path, digest in placed:
+            keep_blob(session, (cwd / path).read_bytes())
+            f.write(canonical({"after_children": state["children"], "path": path, "sha256": digest}) + b"\n")
 
 
 def program_for(bin_dir: Path, wanted=None):
@@ -346,6 +392,8 @@ def validate(entry, params):
     schema = entry.get("params_schema") or {}
     props = schema.get("properties", {})
     for name, value in params.items():
+        if name not in props and name.replace("-", "_") in props:  # --i-agree is the parameter i_agree
+            name = name.replace("-", "_")
         if name not in props:
             if schema.get("additionalProperties") is False:
                 raise OpError("validation", "op.validation.params", f"field {name}: not a parameter of studio {entry['id']}")
@@ -354,7 +402,7 @@ def validate(entry, params):
         if issue:
             raise OpError("validation", "op.validation.params", f"field {name}: {issue}")
     for name in schema.get("required", []):
-        if name not in params:
+        if name not in params and name.replace("_", "-") not in params:
             raise OpError("validation", "op.validation.params", f"field {name}: required by studio {entry['id']}")
 
 
@@ -388,7 +436,7 @@ def fetch_catalog(s, bin_dir, program):
 
 
 def op_studio(tokens):
-    opts, rest = split_op_options(tokens, dict(COMMON, bin="value", program="value", expect="list"))
+    opts, rest = split_op_options(tokens, STUDIO_OPTIONS)
     s = Session(opts, need=False)
     if not s.exists() and not opts.get("bin"):
         raise OpError("usage", "op.usage.missing_bin", "--bin DIR is required for a new session")
@@ -403,7 +451,25 @@ def op_studio(tokens):
     elif not (s.dir / "catalog.json").is_file():  # a planned session's first studio call
         s.append([fetch_catalog(s, bin_dir, program)])
     catalog = json.loads((s.dir / "catalog.json").read_text(encoding="utf-8"))
-    # Validation before any process starts.
+    entry, extra_words, rest = studio_request(catalog, rest, opts)
+    expect = [int(x) for x in opts.get("expect", [])] or [EXIT["ok"]]
+    argv = fill("studio", {"bin": str(bin_dir), "program": exe(program), "words": list(entry["words"]) + extra_words,
+                           "options": [t for t in rest if t != "--json"]})
+    rec, out = run_child(s, "studio", "studio", argv, bin_dir)
+    s.append([rec])
+    seq = len(s.records())
+    outcome = "completed" if rec["exit"] in expect else "step_unexpected_exit"
+    return verdict(s, "studio", outcome, None if outcome == "completed" else seq,
+                   {"command": entry["id"], "child_exit": rec["exit"], "expected_exit": expect, "envelope": json_out(out)})
+
+
+STUDIO_OPTIONS = dict(COMMON, bin="value", program="value", expect="list")
+
+
+def studio_request(catalog, rest, opts):
+    """The checks `op studio` makes before any process starts (catalog lookup, parameter schema, --expect); a replay
+    re-runs them on a recorded rejected request. Returns (catalog entry, extra words, the options)."""
+    rest = list(rest)
     words = []
     while rest and not rest[0].startswith("--"):
         words.append(rest.pop(0))
@@ -423,15 +489,7 @@ def op_studio(tokens):
     validate(entry, params)
     if not all(re.fullmatch(r"[0-9]+", x) for x in opts.get("expect", [])):
         raise OpError("usage", "op.usage.expect", "--expect takes an exit code")
-    expect = [int(x) for x in opts.get("expect", [])] or [EXIT["ok"]]
-    argv = fill("studio", {"bin": str(bin_dir), "program": exe(program), "words": list(entry["words"]) + extra_words,
-                           "options": [t for t in rest if t != "--json"]})
-    rec, out = run_child(s, "studio", "studio", argv, bin_dir)
-    s.append([rec])
-    seq = len(s.records())
-    outcome = "completed" if rec["exit"] in expect else "step_unexpected_exit"
-    return verdict(s, "studio", outcome, None if outcome == "completed" else seq,
-                   {"command": entry["id"], "child_exit": rec["exit"], "expected_exit": expect, "envelope": json_out(out)})
+    return entry, extra_words, rest
 
 
 def split_op_options(tokens, allowed):
@@ -466,7 +524,7 @@ def plan_steps(attempts: Path):
 
 
 def op_plan(tokens):
-    opts, pos = parse_options(tokens, dict(COMMON, **{"dev-bin": "value"}))
+    opts, pos = parse_options(tokens, VERB_OPTIONS["plan"])
     if len(pos) != 1:
         raise OpError("usage", "op.usage.entry", "op plan takes one entry id (Exx)")
     if not opts.get("dev-bin"):
@@ -495,7 +553,7 @@ def op_plan(tokens):
 
 
 def op_run(tokens):
-    opts, pos = parse_options(tokens, dict(COMMON, **{"bin-root": "value"}))
+    opts, pos = parse_options(tokens, VERB_OPTIONS["run"])
     if pos:
         raise OpError("usage", "op.usage.positional", f"unexpected word {pos[0]}")
     s = Session(opts)
@@ -530,7 +588,7 @@ REQUIRED = {"header": ("seq", "schema", "session", "wrapper_version", "plan_sha2
 
 
 def op_verify(tokens):
-    opts, _ = parse_options(tokens, dict(COMMON, chain="flag", schema="flag"))
+    opts, _ = parse_options(tokens, VERB_OPTIONS["verify"])
     s = Session(opts)
     lines = s.transcript.read_bytes().decode("utf-8", errors="replace").split("\n")
     if lines and lines[-1] == "":
@@ -645,34 +703,309 @@ def value_problem(v, sch, root, path):
     return None
 
 
+# ------------------------------------------------------------------------------------------------ replay (MG-740)
+REPLAY_SCHEMA = "mg.r6.operator.replay/1"
+VOLATILE_FILE = "scripts/experiments/studio_volatile.json"  # frozen mg.r6.volatile/1; the evidence bundle reuses it
+COMPARED = ("exit", "stdout_sha256", "envelope_revision", "envelope_content_hash", "files", "runner_result_sha256")
+BUILD_FIELDS = ("source_commit", "preset", "compiler", "build_type")  # never binary_sha256_info (MSVC embeds paths)
+REPLAY_PROVIDER = re.compile(r"^(offline|mock:.+|replay:.+)$")  # the only arms a replay runs
+
+
 def op_replay(tokens):
-    opts, _ = parse_options(tokens, dict(COMMON, bin="value", **{"cross-build": "flag"}))
+    """Agent-free replay: verify the chain, check the build, rebuild the scratch fresh from the recorded inputs,
+    re-execute every recorded child once through its template and compare it field by field (report
+    mg.r6.operator.replay/1 in <fresh>/replay-report.json). A mismatch is a verdict, not an error."""
+    opts, _ = parse_options(tokens, VERB_OPTIONS["replay"])
     s = Session(opts)
+    if not opts.get("root") and s.local.get("root"):
+        s.root = Path(s.local["root"]).resolve()
+    check = op_verify(["--session", s.name, "--sessions", str(s.sessions), "--root", str(s.root), "--chain"])
+    if check["outcome"] != "verified":
+        raise OpError("refused", "op.replay.unverified", f"the transcript does not verify ({check['outcome']} at record "
+                      f"{check.get('step')}: {check.get('reason') or check.get('field')}); nothing was run")
+    if opts.get("fresh"):
+        fresh = Path(opts["fresh"]).resolve()
+        if fresh.exists() and (not fresh.is_dir() or any(fresh.iterdir())):
+            raise OpError("refused", "op.replay.fresh_not_empty", "--fresh must name a new or empty folder")
+    else:
+        fresh = s.dir / "replay-scratch"
+        shutil.rmtree(fresh, ignore_errors=True)
     recs = s.records()
-    header = recs[0]
     bin_dir = Path(opts.get("bin") or s.local["bin"]).resolve()
-    ver_recs, build = version_records(s, "replay", bin_dir, sorted(header.get("build") or {}))
-    s.append(ver_recs)
-    same = all(build[p]["version_sha256"] == v.get("version_sha256") for p, v in (header.get("build") or {}).items())
-    if not same and not opts.get("cross-build"):
-        raise OpError("refused", "op.refused.other_build", "the binaries differ from the recorded build; use --cross-build")
-    scratch = s.dir / "replay-scratch"
-    shutil.rmtree(scratch, ignore_errors=True)
-    shutil.copytree(s.scratch, scratch) if s.scratch.is_dir() else scratch.mkdir(parents=True)
+    recorded_build = recs[0].get("build") or {}
+    ver_recs, build = version_records(s, "replay", bin_dir, sorted(recorded_build))
+    differs = {p: [f for f in BUILD_FIELDS if build[p].get(f) != v.get(f)] for p, v in recorded_build.items()}
+    differs = {p: f for p, f in differs.items() if f}
+    if differs and not opts.get("cross-build"):
+        raise OpError("refused", "op.replay.build_mismatch", "the replaying build differs from the recorded one in "
+                      + "; ".join(f"{p}: {', '.join(f)}" for p, f in sorted(differs.items()))
+                      + "; nothing was run (--cross-build replays without identity evidence)")
+    fresh.mkdir(parents=True, exist_ok=True)
+    vol = json.loads((REPO / VOLATILE_FILE).read_text(encoding="utf-8"))
+    norm = Normalizer(vol, [(str(path), token) for token, path in s.anchors(bin_dir)] + [(str(fresh), "{scratch}")])
+    pending, inputs = replay_inputs(s, recs), []
+    steps, new_recs, ordinal = [], [], 0
     for r in recs:
-        if r.get("kind") != "child" or r.get("verb") == "replay" or r["template"] == "version":
+        if r.get("kind") != "child" or r.get("verb") == "replay":
             continue
-        argv = [s.expand(a, bin_dir, scratch) for a in r["argv"]]
-        new, _ = run_child(s, "replay", r["template"], argv, bin_dir, scratch)
-        s.append([new])
-        compare_output = r["template"] in ("studio", "catalog") and same
-        if new["exit"] != r["exit"] or (compare_output and new["stdout_sha256"] != r["stdout_sha256"]):
-            return verdict(s, "replay", "replay_mismatch", r["seq"], {"cross_build": not same})
-    return verdict(s, "replay", "replayed", None, {"cross_build": not same})
+        ordinal += 1
+        while pending and pending[0]["after_children"] < ordinal:  # placed by the operator before this child
+            inputs.append(place_input(s, pending.pop(0), fresh))
+        if r.get("template") != "version":
+            steps.append(replay_step(s, r, bin_dir, fresh, norm, new_recs))
+    inputs += [place_input(s, x, fresh) for x in pending]
+    rejections = replay_rejections(s, recs)
+    first = next((st["seq"] for st in steps if st["verdict"] != "identical"), None)
+    if first is None:
+        first = next((x["seq"] for x in rejections if x["verdict"] == "mismatch"), None)
+    outcome = "replayed" if first is None else "replay_mismatch"
+    report = {"schema": REPLAY_SCHEMA, "session": s.name, "chain_head": check["head"],
+              "build": {"recorded": recorded_build, "replaying": build, "differs": differs, "cross_build": bool(differs)},
+              "volatile_version": vol["version"], "fresh": s.anchor(str(fresh), bin_dir), "inputs": inputs,
+              "steps": steps, "rejections": rejections, "outcome": outcome, "first_mismatch": first,
+              "counts": {"steps": len(steps), "identical": sum(st["verdict"] == "identical" for st in steps),
+                         "rejections": len(rejections),
+                         "withheld": sum(x["verdict"] == "withheld" for x in rejections)},
+              "identity_evidence": outcome == "replayed" and not differs}
+    (fresh / "replay-report.json").write_bytes(json.dumps(report, indent=2, sort_keys=True).encode("utf-8") + b"\n")
+    s.append(ver_recs + new_recs)
+    return verdict(s, "replay", outcome, first, report)
+
+
+class Normalizer:
+    """JSON bytes without the volatile keys and with absolute paths replaced by their anchors (content comparison)."""
+
+    def __init__(self, vol, anchors):
+        self.keys = set(vol["json_keys"])
+        self.presence_only = set(vol["presence_only_files"])
+        pairs = []
+        for path, token in anchors:
+            p = path.replace("\\", "/").rstrip("/")
+            pairs += [(re.compile(re.escape(p), re.I), token), (re.compile(re.escape(p.replace("/", "\\")), re.I), token)]
+        self.pairs = sorted(pairs, key=lambda x: -len(x[0].pattern))
+
+    def walk(self, v):
+        if isinstance(v, dict):
+            return {k: self.walk(x) for k, x in v.items() if k not in self.keys}
+        if isinstance(v, list):
+            return [self.walk(x) for x in v]
+        if isinstance(v, str):
+            for pattern, token in self.pairs:
+                v = pattern.sub(lambda _: token, v)
+            return v.replace("\\", "/") if "{" in v else v
+        return v
+
+    def __call__(self, data):
+        try:
+            return canonical(self.walk(json.loads(data.decode("utf-8"))))
+        except (ValueError, UnicodeDecodeError, AttributeError):
+            return None
+
+
+def blob(s, digest, fallback=None):
+    """The kept bytes of a recorded sha256 (blobs/, else a fallback file whose sha256 still matches)."""
+    path = s.dir / "blobs" / str(digest)
+    if path.is_file():
+        return path.read_bytes()
+    if fallback is not None and file_sha(fallback) == digest:
+        return fallback.read_bytes()
+    return None
+
+
+def same_content(s, a, b, norm, fallback=None):
+    x, y = blob(s, a, fallback), blob(s, b)
+    return x is not None and y is not None and norm(x) is not None and norm(x) == norm(y)
+
+
+def replay_inputs(s, recs):
+    """The operator-placed scratch files in recording order (inputs.jsonl); a session recorded before MG-740 has no
+    list, so every scratch file that no recorded child wrote is an input placed before the first child."""
+    path = s.dir / "inputs.jsonl"
+    if path.is_file():
+        return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    produced = {f["path"] for r in recs if r.get("kind") == "child" for f in r.get("files") or []}
+    return [{"after_children": 0, "path": k, "sha256": v} for k, v in scratch_hashes(s.scratch).items()
+            if k not in produced] if s.scratch.is_dir() else []
+
+
+def place_input(s, item, fresh):
+    data = blob(s, item["sha256"], s.scratch / item["path"])
+    if data is None:
+        raise OpError("io", "op.io.input", f"recorded input {item['path']} is no longer available")
+    target = fresh / item["path"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return {"path": item["path"], "sha256": item["sha256"]}
+
+
+def template_ok(template_id, argv):
+    """The argv starts with its template's fixed part (the replay never runs anything else)."""
+    t = TEMPLATES.get(template_id)
+    if t is None or not argv:
+        return False
+    for part, a in zip(t, argv):
+        if part in ("{words}", "{options}", "{build}", "{entry}"):
+            return True
+        if part == "{bin}/{program}":
+            if not re.fullmatch(r"\{bin\}/[A-Za-z0-9_.-]+", a):
+                return False
+        elif part != a:
+            return False
+    return len(argv) >= len(t)
+
+
+def provider_of(argv):
+    for i, a in enumerate(argv):
+        if a == "--provider" and i + 1 < len(argv):
+            return argv[i + 1]
+        if a.startswith("--provider="):
+            return a.split("=", 1)[1]
+    return None
+
+
+def replay_step(s, r, bin_dir, fresh, norm, new_recs):
+    argv = r.get("argv") or []
+    words = None
+    if r.get("template") == "studio":
+        words = []
+        for a in argv[2:]:
+            if a.startswith("--"):
+                break
+            words.append(a)
+    step = {"seq": r["seq"], "template": r.get("template"), "command": words, "verdict": "identical", "field": None,
+            "code": None, "recorded": None, "replayed": None, "volatile_only": [], "script_replay": None}
+    if not template_ok(r.get("template"), argv):
+        return dict(step, verdict="refused", field="template", code="op.replay.template")
+    provider = provider_of(argv)
+    if provider is not None and not REPLAY_PROVIDER.match(provider):
+        return dict(step, verdict="refused", field="provider", code="op.replay.provider_refused", recorded=provider)
+    new, _ = run_child(s, "replay", r["template"], [s.expand(a, bin_dir, fresh) for a in argv], bin_dir, fresh)
+    new_recs.append(new)
+    for field in COMPARED:
+        a, b = r.get(field), new.get(field)
+        if field == "files":
+            problem = files_problem(s, a or [], b or [], norm, step)
+            if problem:
+                return dict(step, verdict="mismatch", field="files", recorded=problem[0], replayed=problem[1])
+            continue
+        if a == b:
+            continue
+        if field in ("stdout_sha256", "runner_result_sha256") and same_content(s, a, b, norm):
+            step["volatile_only"].append(field)
+            continue
+        return dict(step, verdict="mismatch", field=field, recorded=a, replayed=b)
+    if words == ["run"] and "--transcript" in argv:
+        script_check(s, r, bin_dir, fresh, new_recs, step)
+    return step
+
+
+def files_problem(s, recorded, replayed, norm, step):
+    """(recorded, replayed) of the first differing output file (missing, extra or other content), else None."""
+    a = {f["path"]: f["sha256"] for f in recorded}
+    b = {f["path"]: f["sha256"] for f in replayed}
+    for path in sorted(set(a) | set(b)):
+        if path not in b:
+            return {"path": path, "sha256": a[path]}, {"path": path, "missing": True}
+        if path not in a:
+            return {"path": path, "extra": True}, {"path": path, "sha256": b[path]}
+        if a[path] != b[path]:
+            if path.rsplit("/", 1)[-1] in norm.presence_only:
+                if "files" not in step["volatile_only"]:
+                    step["volatile_only"].append("files")
+                continue
+            if not same_content(s, a[path], b[path], norm, s.scratch / path):
+                return {"path": path, "sha256": a[path]}, {"path": path, "sha256": b[path]}
+            if "files" not in step["volatile_only"]:
+                step["volatile_only"].append("files")
+    return None
+
+
+def script_check(s, r, bin_dir, fresh, new_recs, step):
+    """FR-007: a `studio run --transcript T` step is also checked line by line with `studio replay` on the recorded T
+    (its kept bytes, copied to <session>/replay-check/<seq>.jsonl) and the step's host options in the fresh scratch."""
+    argv = r["argv"]
+    t = argv[argv.index("--transcript") + 1]
+    rel = t[len("{scratch}/"):] if t.startswith("{scratch}/") else None
+    if rel is None and not t.startswith("{") and not Path(t).is_absolute():
+        rel = Path(t).as_posix()  # relative to the scratch (the child's working folder)
+    digest = next((f["sha256"] for f in r.get("files") or [] if f["path"] == rel), None)
+    data = blob(s, digest, s.scratch / rel) if digest and rel else None
+    if data is None:
+        step.update(verdict="mismatch", field="script_replay", recorded=t, replayed={"missing": True})
+        return
+    copy = s.dir / "replay-check" / f"{r['seq']}.jsonl"
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    copy.write_bytes(data)
+    host = []
+    for i, a in enumerate(argv[:-1]):
+        if a in ("--input", "--project", "--seed", "--clock"):  # studio replay needs the recorded pins
+            host += [a, s.expand(argv[i + 1], bin_dir, fresh)]
+    check = [s.expand(argv[0], bin_dir), "studio", "replay", "--transcript", str(copy)] + host + ["--json"]
+    new, out = run_child(s, "replay", "studio", check, bin_dir, fresh)
+    new_recs.append(new)
+    outcome = ((json_out(out) or {}).get("result") or {}).get("outcome")
+    step["script_replay"] = {"exit": new["exit"], "outcome": outcome}
+    if step["verdict"] == "identical" and (new["exit"] != EXIT["ok"] or outcome != "identical"):
+        step.update(verdict="mismatch", field="script_replay", recorded="identical", replayed=outcome)
+
+
+def replay_rejections(s, recs):
+    """FR-008: each rejected request is re-validated in-process (never starting a child) and compared on its code."""
+    side = {}
+    if (s.dir / "rejected.jsonl").is_file():
+        for line in (s.dir / "rejected.jsonl").read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                e = json.loads(line)
+                side[e["record_sha256"]] = e
+    catalog_file = s.dir / "catalog.json"
+    catalog = json.loads(catalog_file.read_text(encoding="utf-8")) if catalog_file.is_file() else None
+    rows = []
+    for r in recs:
+        if r.get("kind") != "rejected":
+            continue
+        row = {"seq": r["seq"], "code": r["code"], "replayed_code": None, "verdict": "withheld", "reason": None}
+        e = side.get(r["sha256"])
+        if r["code"] == "op.validation.secret_like":
+            row["reason"] = "secret_like"  # no argument values were kept
+        elif e is None:
+            row["reason"] = "no_argv"  # recorded before MG-740
+        elif not re.match(r"^op\.(usage|validation)\.", r["code"]):
+            row["reason"] = "session_state"  # refused on the session's state, not on the request itself
+        else:
+            row["replayed_code"] = revalidate(s, e, catalog)
+            row["verdict"] = "identical" if row["replayed_code"] == r["code"] else "mismatch"
+        rows.append(row)
+    return rows
+
+
+def revalidate(s, e, catalog):
+    """The code the request gets today from the checks made before any process starts (None: it would be accepted)."""
+    tokens, verb = [s.expand(a) for a in e.get("argv") or []], e.get("verb")
+    try:
+        if secret_like(tokens) is not None:
+            return "op.validation.secret_like"
+        if verb not in VERBS:
+            raise OpError("usage", "op.usage.unknown_verb", "")
+        if verb == "studio":
+            opts, rest = split_op_options(tokens, STUDIO_OPTIONS)
+            if catalog is None:
+                return "op.io.catalog"
+            studio_request(catalog, rest, opts)
+            return None
+        _, pos = parse_options(tokens, VERB_OPTIONS[verb])
+        if verb == "plan" and len(pos) != 1:
+            raise OpError("usage", "op.usage.entry", "")
+        if verb == "plan" and "--dev-bin" not in tokens:
+            raise OpError("usage", "op.usage.missing_bin", "")
+        if verb == "run" and pos:
+            raise OpError("usage", "op.usage.positional", "")
+    except OpError as x:
+        return x.code
+    return None
 
 
 def op_report(tokens):
-    opts, _ = parse_options(tokens, dict(COMMON))
+    opts, _ = parse_options(tokens, VERB_OPTIONS["report"])
     s = Session(opts)
     recs = s.records()
     result = s.scratch / "run" / "result.json"
@@ -685,7 +1018,7 @@ def op_report(tokens):
 
 
 def op_status(tokens):
-    opts, _ = parse_options(tokens, dict(COMMON))
+    opts, _ = parse_options(tokens, VERB_OPTIONS["status"])
     s = Session(opts)
     recs = s.records()
     verdicts = [r for r in recs if r.get("kind") == "verdict"]
@@ -714,7 +1047,8 @@ def secret_like(argv):
 
 
 def record_rejection(tokens, verb, code, position):
-    """A refused request on an existing session gets a `rejected` record (verb, code, position; nothing else)."""
+    """A refused request on an existing session gets a `rejected` record (verb, code, position; nothing else). MG-740:
+    the anchored arguments of a request that is not secret-like go to the local sidecar rejected.jsonl (not chained)."""
     opts = {}
     for i, t in enumerate(tokens[:-1]):
         if t[2:] in COMMON and t.startswith("--"):
@@ -725,6 +1059,11 @@ def record_rejection(tokens, verb, code, position):
         s = Session(opts, need=False)
         if s.exists():
             s.append([{"kind": "rejected", "verb": verb if verb in VERBS else None, "code": code, "arg_index": position}])
+            if code != "op.validation.secret_like":  # MG-740: the anchored request, so a replay can re-validate it
+                head = (s.dir / "chain-head.txt").read_text(encoding="ascii").strip()
+                with (s.dir / "rejected.jsonl").open("ab") as f:
+                    f.write(canonical({"record_sha256": head, "verb": verb,
+                                       "argv": [s.anchor(a) for a in tokens]}) + b"\n")
     except (OpError, OSError, ValueError):
         pass
 
@@ -734,6 +1073,9 @@ def emit(doc, stream=sys.stdout):
 
 
 def main(argv):
+    if len(argv) >= 2 and argv[0] == "replay":  # alias: studio.py replay <session>/transcript.jsonl [options]
+        transcript = Path(argv[1]).resolve()
+        argv = ["op", "replay", "--session", transcript.parent.name, "--sessions", str(transcript.parent.parent)] + argv[2:]
     if len(argv) < 2 or argv[0] != "op":
         emit({"schema": OUTPUT_SCHEMA, "verb": None, "ok": False,
               "error": {"code": "op.usage.verb", "message": "usage: studio.py op <verb> ..."}})

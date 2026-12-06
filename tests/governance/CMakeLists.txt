@@ -313,6 +313,9 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
+# MG-740 (R6-185) agent-free operator replay: identity, planted mismatches and the alias form with the provider
+# census (cli.r6_operator_replay is registered in the same feature file, label cli).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
