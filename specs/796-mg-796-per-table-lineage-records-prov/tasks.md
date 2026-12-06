@@ -24,7 +24,7 @@
 
 ## Phase 4: User Story 2 - A broken link fails the check and names the table (P1)
 
-- [ ] T009 [US2] Write tests/r6/paper/lineage/test_lineage_check.py: untouched `lineage_ok`; missing run manifest, edited record hash, changed result file in a re-made bundle, removed `used` relation each `lineage_broken` naming the table; missing bundle and missing lineage folder exit 3; see it fail
+- [ ] T009 [US2] Write tests/r6/paper/lineage/test_lineage_check.py: untouched `lineage_ok`; missing run manifest, edited record hash, changed result file in a re-made bundle, removed `used` relation and a run whose command lines were removed each `lineage_broken` naming the table; missing bundle and missing lineage folder exit 3; see it fail
 - [ ] T010 [US2] Implement `lineage check`: completeness walk, hash comparison against the bundle, report `midigenesis.r6.lineage_check.v1` with broken `[{id, reason}]` sorted by id
 
 ## Phase 5: User Story 3 - The records are PROV-JSON (P1)

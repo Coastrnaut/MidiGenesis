@@ -82,3 +82,5 @@ See [contracts/lineage.md](contracts/lineage.md) and [data-model.md](data-model.
 ## Known issues
 
 - Pass needs the frozen-build run after MG-769 (divergence note in spec.md).
+- /speckit-analyze 2026-12-06: 0 CRITICAL, 0 HIGH; 7 FR and 4 SC all covered by tasks. MEDIUM (applied cheaply): the
+  edge case "an entry with no studio CLI call" is planted in T009 as a run without command lines (`incomplete`).
