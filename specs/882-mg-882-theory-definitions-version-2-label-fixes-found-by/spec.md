@@ -59,8 +59,9 @@ mismatches for `vl.voice_crossing`.
 
 Fifteen passages (14 for `vl.unresolved_leading_tone`, one for `vl.unresolved_seventh`) were relabelled by MG-874 C2
 without re-deriving V8 item 2: a tendency tone left inside the ending span for another note and not resolved within
-the beat is a finding at its onset. After this feature their labels carry those findings (18 leading-tone findings,
-one seventh finding; severity `info` on a pop melody by V7, `warning` otherwise).
+the beat is a finding at its onset. After this feature their labels carry those findings (17 leading-tone findings,
+one seventh finding, 18 in all as row B2 counts; severity `info` on a pop melody by V7 (13 findings), `warning`
+otherwise). The full list is the table "Label fixes" below.
 
 **Why this priority**: same as story 1, for the tendency-tone rules.
 
@@ -90,6 +91,32 @@ file and manifest hash; `governance.r6_theory_reference` prints `v2: known label
 2. **Given** the reference test, **When** `dev` runs, **Then** `KNOWN_LABEL_DEFECTS[2]` is empty and the result is
    `theory reference: OK`; **When** `frozen` runs, **Then** the protocol's frozen-hash block matches the changed test
    file and a protocol change-log entry names MG-882.
+
+### Label fixes (rows B1 and B2; voices, tick, severity)
+
+| passage | rule | findings |
+|---|---|---|
+| we-3c | vl.voice_crossing | U-L 960 warning (persistence 960) |
+| we-6b | vl.voice_crossing | U-L 480 warning (persistence 480) |
+| hn.crossing_one_onset-chorale-k01min-0087 | vl.voice_crossing | A-T 960 warning (960) |
+| hn.crossing_one_onset-chorale-k04min-0093 | vl.voice_crossing | S-A 6720 warning (960) |
+| hn.crossing_one_onset-two_voice-k00maj-0084 | vl.voice_crossing | U-L 2400 warning (480) |
+| hn.crossing_one_onset-two_voice-k03maj-0090 | vl.voice_crossing | U-L 960 warning (480) |
+| cd.pac_appoggiatura-pop-k04min-0201 | vl.unresolved_leading_tone | M 960 info; M 4800 info |
+| hn.cadence_v_departure-pop-k03maj-0210 | vl.unresolved_leading_tone | M 4800 info |
+| hn.contrary_octaves-pop-k03min-0043 | vl.unresolved_leading_tone | M 2880 info |
+| hn.hidden_inner-pop-k05min-0071 | vl.unresolved_leading_tone | M 2880 info |
+| hn.hidden_upper_step-pop-k03maj-0066 | vl.unresolved_leading_tone | M 2880 info; M 5760 info |
+| hn.lt_line_ends-pop-k02maj-0160 | vl.unresolved_leading_tone | M 5760 info |
+| hn.lt_non_dominant-pop-k07maj-0163 | vl.unresolved_leading_tone | M 5760 info |
+| hn.range_on_bound-chorale-k03min-0139 | vl.unresolved_leading_tone | A 4800 warning |
+| hn.seventh_held_chord_tone-chorale-k00maj-0180 | vl.unresolved_leading_tone | T 3840 warning |
+| hn.seventh_held_chord_tone-chorale-k01min-0183 | vl.unresolved_leading_tone | A 960 warning |
+| hn.seventh_held_chord_tone-chorale-k03maj-0186 | vl.unresolved_leading_tone | S 3840 warning |
+| hn.spacing_bass_pair-pop-k05min-0119 | vl.unresolved_leading_tone | M 5760 info |
+| hn.spacing_exact_octave-pop-k03maj-0114 | vl.unresolved_leading_tone | M 960 info; M 5760 info |
+| hn.spacing_exact_octave-pop-k05maj-0118 | vl.unresolved_leading_tone | M 2880 info |
+| hn.seventh_held_chord_tone-chorale-k04min-0189 | vl.unresolved_seventh | A 2880 warning |
 
 ### Edge Cases
 
@@ -144,7 +171,8 @@ file and manifest hash; `governance.r6_theory_reference` prints `v2: known label
 - **SC-002**: 21 label files change; the other 137 version 2 label files, all 158 notes files and every version 1
   file are byte-identical.
 - **SC-003**: Read together, V6 and amendment A1 give one verdict for every crossing passage (no internal
-  contradiction).
+  contradiction): no sentence of either text calls a version 2 passage whose pair stays inverted for at least one beat
+  a negative.
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(governance\.r6_theory_reference|governance\.r6_theory_reference_frozen|governance\.r6_theory_reference_selftest|governance\.r6_theory_definitions_v2|core\.r6_theory_fixtures_v2_load)$"`
   passes.
 
