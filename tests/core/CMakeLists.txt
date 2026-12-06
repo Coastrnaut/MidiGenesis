@@ -124,6 +124,13 @@ target_link_libraries(r6_theory_fixtures_load_check PRIVATE mg_core)
 mg_apply_flags(r6_theory_fixtures_load_check)
 add_test(NAME core.r6_theory_fixtures_load COMMAND mg_core_tests r6_theory_fixtures_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev")
 set_tests_properties(core.r6_theory_fixtures_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_load_check: OK")
+# MG-736 (R6-177): single key-estimate module. core.r6_key_shipped_equivalence: legacy fields bit-identical to the golden
+# record of the estimator before MG-736 (24 songs, 415 dev .mid, 360 dev .mgl, 7 baseline compositions x 2 modes).
+mg_test_program(mg_core_tests r6_key_shipped_equivalence_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_shipped_equivalence_check.cpp)
+target_link_libraries(r6_key_shipped_equivalence_check PRIVATE mg_core)
+mg_apply_flags(r6_key_shipped_equivalence_check)
+add_test(NAME core.r6_key_shipped_equivalence COMMAND mg_core_tests r6_key_shipped_equivalence_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_key_shipped_equivalence PROPERTIES PASS_REGULAR_EXPRESSION "r6_key_shipped_equivalence_check: OK" TIMEOUT 300)
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)
