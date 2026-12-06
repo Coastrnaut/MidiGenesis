@@ -41,8 +41,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T015 Add the pins-manifest class for the new script fixtures (`cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree)
-- [ ] T016 Run the SC-005 ctest line and the MG-758..764 autonomy tests; record results in plan.md Known issues
+- [X] T015 Add the pins-manifest class for the new script fixtures (`cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree)
+- [X] T016 Run the SC-005 ctest line and the MG-758..764 autonomy tests; record results in plan.md Known issues
 
 ## Dependencies
 

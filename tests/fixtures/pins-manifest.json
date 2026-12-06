@@ -482,7 +482,7 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 190,
+      "count": 192,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
@@ -2035,6 +2035,10 @@
       "path": "tests/r6/autonomy/faults/failure_taxonomy_check.cpp",
       "class": "behaviour",
       "count": 1,
+      "property_check": {
+        "test": "core.r6_auto_failure_taxonomy",
+        "what": "compares the library table with the contract document table, recomputes the hash and requires a planted renamed or redefined copy to change it"
+      },
       "why": "MG-763 kPinnedHash: sha256 of the frozen failure taxonomy table (mg-763/1); a rename or meaning change must fail core.r6_auto_failure_taxonomy, an added code is a version bump with a new pin"
     },
     {
