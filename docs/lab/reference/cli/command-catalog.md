@@ -6652,6 +6652,9 @@ Output schema (`result`):
       "type": "string"
     },
     "cells": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "constraint_set": {
@@ -6661,6 +6664,9 @@ Output schema (`result`):
       "type": "object"
     },
     "defaulted": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "manifest": {
@@ -6993,12 +6999,21 @@ Output schema (`result`):
 {
   "properties": {
     "candidates": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "missing_objectives": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "objectives": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "ranker": {
@@ -7258,6 +7273,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "final_set": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "method": {
@@ -7362,6 +7380,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "steps": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     }
   },

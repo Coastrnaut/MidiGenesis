@@ -416,9 +416,9 @@ void addLabCommand(Registry& r) {
                 "\"replay\": " + file("recorded MG-286 comparative report (JSON); a missing file reports not_available") +
                 ", \"prompts\": " + file("prompt set of the report (midigenesis.prompts JSON)"),
                 "[]",
-                R"js({"type": "object", "properties": {"arm": {"type": "string"}, "constraint_set": {"type": "object"}, "defaulted": {"type": "array"},
+                R"js({"type": "object", "properties": {"arm": {"type": "string"}, "constraint_set": {"type": "object"}, "defaulted": {"type": "array", "items": {"type": "string"}},
                     "midi_sha256": {"type": "string"}, "manifest": {"type": "object"}, "outcome": {"type": "string", "enum": ["match", "drift", "not_available"]},
-                    "cells": {"type": "array"}, "counts": {"type": "object"}}})js",
+                    "cells": {"type": "array", "items": {"type": "object"}}, "counts": {"type": "object"}}})js",
                 {"match", "drift", "not_available"}, "read",
                 {{{"studio", "lab", "arm", "--arm", "A0", "--prompt", "A calm piano piece in D minor at 80 bpm", "--seed", "7", "--json"}, 0,
                   "the A0 arm: constraint set, MIDI sha256 and manifest"},
@@ -451,8 +451,8 @@ void addLabCommand(Registry& r) {
                 "\"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203)"),
                 "[\"pool\", \"ranker\"]",
                 R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives"], "properties": {
-                    "ranker": {"type": "string"}, "objectives": {"type": "array"}, "candidates": {"type": "array"}, "ranking": {"type": "object"},
-                    "missing_objectives": {"type": "array"}}})js",
+                    "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "string"}}, "candidates": {"type": "array", "items": {"type": "object"}}, "ranking": {"type": "object"},
+                    "missing_objectives": {"type": "array", "items": {"type": "string"}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "nosuch", "--json"}, 2, "an unknown ranker is a usage error"},
                  {{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "pareto", "--json"}, 5, "a pool without candidate songs is refused"}}));
@@ -473,7 +473,7 @@ void addLabCommand(Registry& r) {
            info(kSongProps + ", \"method\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, \"evaluations\": " + wholeSchema("1..100000 (default 64)"),
                 "[\"song\"]", R"js({"type": "object", "required": ["method", "evaluations", "seed", "report", "final_set"], "properties": {
                     "method": {"type": "string"}, "evaluations": {"type": "integer"}, "seed": {"type": "integer"}, "report": {"type": "object"},
-                    "final_set": {"type": "array"}}})js",
+                    "final_set": {"type": "array", "items": {"type": "object"}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "qd", "--song", "{song}", "--seed", "1", "--evaluations", "6", "--json"}, 0, "a 6-evaluation QD search"}}));
     addRow(r, "lab retry", "the retry runner over the scripted fault-injection mock (mg.mock_script v1); never a real provider, 0 USD", false, cmdRetry,
@@ -481,7 +481,7 @@ void addLabCommand(Registry& r) {
                     wholeSchema("automatic attempts, 1..10 (default 3)") + ", \"max\": " + wholeSchema("maximum attempts, 1..10 (default 6)"),
                 "[\"script\"]", R"js({"type": "object", "required": ["outcome", "requests_sent", "steps", "is_mock", "cost_usd"], "properties": {
                     "outcome": {"type": "string", "enum": ["succeeded", "exhausted", "stopped", "paused", "failed"]}, "requests_sent": {"type": "integer"},
-                    "steps": {"type": "array"}, "is_mock": {"type": "boolean", "enum": [true]}, "cost_usd": {"type": "number"}}})js",
+                    "steps": {"type": "array", "items": {"type": "object"}}, "is_mock": {"type": "boolean", "enum": [true]}, "cost_usd": {"type": "number"}}})js",
                 {"succeeded", "exhausted", "stopped", "paused", "failed"}, "read",
                 {{{"studio", "lab", "retry", "--script", "{song}", "--json"}, 5, "a file that is not a mock script is refused"}}));
 }
