@@ -1,0 +1,90 @@
+{
+  "codes": {
+    "mgl.arr.channel_conflict": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.arr.unknown_instrument": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.parse.bad_enum": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.parse.duplicate_statement": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.parse.missing_header": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.parse.unclosed_block": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.duplicate_name": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.param_range": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.range": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.unknown_engine": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.unknown_param": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.unknown_reference": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.unknown_role": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
+    "mgl.sem.unknown_scale": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    }
+  },
+  "note": "MG-750 seeded fix-it coverage (core.r6_mgl_fixits regenerates it with --write)",
+  "schema": "mg.mgl.fixits.results/1"
+}

@@ -449,6 +449,29 @@ add_test(NAME core.r6_album_dup_screen COMMAND mg_core_tests album_dup_screen_ch
 set_tests_properties(core.r6_album_palette PROPERTIES PASS_REGULAR_EXPRESSION "album_palette_check: OK")
 set_tests_properties(core.r6_album_arc_shuffle PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_shuffle_check: OK")
 set_tests_properties(core.r6_album_dup_screen PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_screen_check: OK")
+# MG-759 (R6-100): song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
+# key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
+foreach(_albumrel album_relations_check album_seams_check)
+  mg_test_program(mg_core_tests ${_albumrel} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations/${_albumrel}.cpp")
+  target_link_libraries(${_albumrel} PRIVATE mg_core)
+  mg_apply_flags(${_albumrel})
+endforeach()
+set(_albumrel_dir "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_relations")
+add_test(NAME core.r6_album_relations COMMAND mg_core_tests album_relations_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs")
+add_test(NAME core.r6_album_seams COMMAND mg_core_tests album_seams_check "${_albumrel_dir}/albums" "${MG_FIXTURE_DIR}/r6/main/songs" "${_albumrel_dir}/golden")
+set_tests_properties(core.r6_album_relations PROPERTIES PASS_REGULAR_EXPRESSION "album_relations_check: OK" TIMEOUT 300)
+set_tests_properties(core.r6_album_seams PROPERTIES PASS_REGULAR_EXPRESSION "album_seams_check: OK" TIMEOUT 300)
+# MG-750 (R6-170): machine-applicable fixes for the most frequent MGL diagnostics (offered, never applied; seeded set
+# >= 95% offered per covered code; every offered fix applied alone removes its diagnostic with no new error code).
+foreach(_fixit fixits_check fixits_no_new_errors_check)
+  mg_test_program(mg_core_tests ${_fixit} "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits/${_fixit}.cpp")
+  target_link_libraries(${_fixit} PRIVATE mg_core)
+  mg_apply_flags(${_fixit})
+endforeach()
+add_test(NAME core.r6_mgl_fixits COMMAND mg_core_tests fixits_check "${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits")
+add_test(NAME core.r6_mgl_fixits_no_new_errors COMMAND mg_core_tests fixits_no_new_errors_check)
+set_tests_properties(core.r6_mgl_fixits PROPERTIES PASS_REGULAR_EXPRESSION "fixits_check: OK" TIMEOUT 300)
+set_tests_properties(core.r6_mgl_fixits_no_new_errors PROPERTIES PASS_REGULAR_EXPRESSION "fixits_no_new_errors_check: OK" TIMEOUT 300)
 # MG-674 (R6-017): brief-constraint re-check gate (a revision that breaks a satisfied brief field is refused naming it;
 # the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
 # default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.

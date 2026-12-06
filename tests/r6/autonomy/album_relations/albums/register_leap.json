@@ -1,0 +1,12 @@
+{
+  "songs": ["main-09", "main-10", "main-11", "main-12"],
+  "plants": [{"song": 4, "op": "shift_opening", "semitones": 24, "bars": 4}],
+  "relations": {
+    "schema": "mg.album.relations/1",
+    "pairs": [
+      {},
+      {},
+      {"seams": {"pitch_jump": [0, 7]}}
+    ]
+  }
+}

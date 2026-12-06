@@ -162,6 +162,7 @@ void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz
 void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
 // MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
 void addAlbumExportCommands(Registry& r);
+void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
 void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
@@ -182,6 +183,7 @@ void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio
 void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
 void addCritiqueCommands(Registry& r);  // MG-731: critique run|list|show (studio_critique.cpp)
+void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
