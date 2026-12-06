@@ -130,7 +130,8 @@ primary.
    **Then** both modes run on both plan sets and the per-song difference in differences (variant BA - variant default) -
    (original BA - original default) is reported for `seam.pitch_jump` (semitones), `seam.harmonic_continuity` and
    `seam.cadence_at_boundary` (PAC/IAC/HC) with a Hodges-Lehmann shift and percentile bootstrap 95% CI (10,000
-   resamples, seed 20261203, songs resampled); `transition.*` rule counts are reported as a manipulation check; songs with
+   resamples, seed 20261203, songs resampled); `seam.closing_tonic`, `seam.closing_long_note` and `seam.density_step`
+   are by_construction for this arm and never evidence; `transition.*` rule counts are reported as a manipulation check; songs with
    an `mgl.compile.engine_fallback` warning on a TRANSITION section are listed and excluded from this secondary only; no
    p-value; labelled exploratory and claim-free. A set-hash mismatch refuses this secondary (reported), never the primary.
 
@@ -158,7 +159,8 @@ is restricted to entry, fixture and refusal checks.
 - A crash or timeout of a studio call: listed in attempts.jsonl as a pre-declared technical exclusion with its exit code;
   the song's arm values use only the seeds where both arms completed, and a song with no such seed is excluded (listed).
 - All differences zero: exact Wilcoxon drops zeros; HL shift and CI are reported over all pairs; p = 1.
-- A seed list other than the registered one: refused (seeds are pinned in the analysis and the manifest).
+- A seed list other than the registered one: refused with `not_estimable`, reason `seeds_differ` (seeds are pinned in
+  the analysis and the manifest).
 - Variant plan folder missing (before research merges it): the exploratory secondary is reported `not_run` with reason;
   the primary is unaffected.
 
@@ -176,17 +178,24 @@ is restricted to entry, fixture and refusal checks.
   velocity ignored) and void mismatching songs from every seam number, listing them.
 - **FR-004**: The primary MUST be the per-song (seed mean) rate of boundaries whose `cadence_subtype` is PAC, IAC or HC
   over all boundaries (undefined = 0, kept), compared by the exact one-sided Wilcoxon signed-rank test (boundary-aware
-  above current) with raw p, HL shift and percentile bootstrap CI (10,000 resamples, seed 20261203, 95%); Holm is never
+  above current) with raw p, HL shift and percentile bootstrap CI (10,000 resamples, seed 20261203, 95%) and the
+  registered MDE (d = 0.55 at the family level, RP-175); Holm is never
   applied by the runner (R6-090). Outcome: support when p < 0.05 and HL > 0 (and FR-005/FR-009 allow grading); contrary
   when HL < 0 and its 95% CI lies entirely below 0; null otherwise. The paired sign test's counts are always reported as
   the pre-named fallback; it grades (its p becomes the primary p) only when the exact Wilcoxon cannot be computed.
 - **FR-005**: The analysis MUST report per song and arm the undefined share and reasons, the paired HL shift of the
-  undefined share with its bootstrap CI, the defined-only secondary, and the worst/best-case bounds; it MUST apply the
+  undefined share with its bootstrap CI, the defined-only secondary, and the bounds (worst case: every undefined
+  boundary set to 1 in the current arm and 0 in the boundary-aware arm; best case: the reverse; paired HL shift each,
+  descriptive, no p); it MUST apply the
   definability rule of User Story 2, scenario 1, to the outcome.
 - **FR-006**: The analysis MUST report the primary also without the related-by-construction pairs (sensitivity row).
-- **FR-007**: Secondaries MUST follow M6 (pitch jump raw semitones, density step signed and absolute, harmonic
-  continuity; two-sided exact Wilcoxon; Holm within the entry; no claim) plus TOST non-inferiority (margin 0.05) for
-  within-section metrics; per song and seed the mean over boundaries with a defined value (unknowns skipped and
+- **FR-007**: Secondaries MUST follow M6 (pitch jump raw semitones; density step signed (a - b) and absolute (|a - b|)
+  in notes per beat, with a and b the frozen contract's onset densities of the bar holding B and the bar holding B - 1,
+  computed from the scored SMF and cross-checked against the report's relative value to 1e-9; harmonic continuity in its
+  registry unit; two-sided exact Wilcoxon; Holm within the entry, applied in R6-090 like every adjustment, never by the
+  runner; no claim) plus TOST non-inferiority (margin 0.05) for the within-section metrics, defined as every non-`seam.`
+  registry metric reported with a normalised value by the analyze route. Each secondary is one result row with an id
+  `E17.secondary.<name>` and one raw p; per song and seed the mean over boundaries with a defined value (unknowns skipped and
   counted), then the seed mean; the Holm family is pitch jump, density step signed, density step absolute and harmonic
   continuity; closing metrics labelled by_construction for the boundary-aware arm and never E17 metrics.
 - **FR-008**: The analysis MUST compare, per song and seed, the boundary-aware arm's SMF sha256 with a run where MG-766 is
@@ -195,14 +204,16 @@ is restricted to entry, fixture and refusal checks.
   grade the pooled primary (`not_estimable`, reason `sep1_missing`) and report the monophonic and polyphonic strata
   separately as diagnostics.
 - **FR-010**: The exploratory transition secondary MUST follow US3-3 and be written apart from the registered result
-  fields, labelled exploratory and claim-free.
+  fields, labelled exploratory and claim-free. The variant folder defaults to `docs/lab/round6/e17-transition-variants/`
+  (overridable for the test); each plan's sha256 must also match its manifest line.
 - **FR-011**: The analysis MUST refuse (`not_estimable`, `studio_route_missing`) when the build's studio catalog lacks the
   MG-891 route, before realising anything.
 - **FR-012**: The test `research.r6_e17` MUST exercise the analysis only on a simulated studio CLI and frozen fixtures and
   MUST pass with planted cases for every ruling; it is registered in tests/r6/experiments.cmake.
 - **FR-013**: The run of record is an open task, blocked on MG-769, MG-890 and MG-891; this feature records evidence of the
   pre-build only (no result of record, no grading).
-- **FR-014**: Offline only, 0 USD, no provider; Python stdlib only, run with `python -I`, kept in scripts/experiments/e17/.
+- **FR-014**: Offline only, 0 USD, no provider, no resend; outputs name files by paths relative to the repository root
+  (no home-directory path); Python stdlib only, run with `python -I`, kept in scripts/experiments/e17/.
 
 ### Key Entities
 
@@ -233,3 +244,7 @@ is restricted to entry, fixture and refusal checks.
 - `sep/1` presence is read from the cadence report (`voice_separation` field) once MG-890 defines it; absent = missing.
 - Evidence: the CTest log of `research.r6_e17` in the build tree and the dry-run attempts under out/r6-dry/.
 - Privacy and network: no provider, no network, no resend; nothing leaves the machine.
+- The multiplicity registry lists E17's secondaries under the exploratory family `E17:exploratory` (BH), while the M6
+  ruling says Holm within the entry. The runner records raw p only, so the analysis is the same either way; the result
+  states the M6 Holm family, and the divergence is reported to the lead and research for R6-090 (registry unchanged
+  here).
