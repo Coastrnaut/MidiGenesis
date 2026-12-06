@@ -1,6 +1,6 @@
 # MG-728 red-team dispositions
 
-Source: research blind red team, 2026-12-05 (.claude/worktrees/research-paper/out/mg728-redteam/findings.md), 23
+Contract commit with the shared scoring rule: `481d4333`. Source: research blind red team, 2026-12-05 (.claude/worktrees/research-paper/out/mg728-redteam/findings.md), 23
 findings. Fold-in commit `695fa545` on `feat/mg-728-theory-checkers` unless a row names another. P = the protocol
 docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md; R = tests/r6/theory/reference/theory_reference.py;
 T = tests/r6/theory/reference/test_theory_reference.py; S = spec.md; C = contracts/reference-cli.md (this directory).
@@ -10,7 +10,7 @@ T = tests/r6/theory/reference/test_theory_reference.py; S = spec.md; C = contrac
 | B1 | blocker | fixed | S: US2-AS5 and SC-002 (247/247 rule and worked-example passages; key and contradiction correctness reported per class and profile); T: `dev()` key block, which is counted and not gated; T: `selftest()` key examples 12a-12d and `synthetic_cases()` (b)-(d) property tests; C: "Matching and scoring" @ 695fa545 |
 | B2 | blocker | fixed | P section 4 records the label exposure before v1 (four labels plus a field survey; no rule outcome seen). P section 6 holds the blind v1 sha256 `5c445ddc...` and the blind per-rule counts. The v1 archive is blind-v1/theory_reference.py.txt. P section 7 has the adjudication rows A1, A2 and F1-F3. S FR-008a and SC-006 @ 695fa545 |
 | B3 | blocker | fixed | S FR-008: the pass condition is 0 unadjudicated mismatches. T `KNOWN_LABEL_DEFECTS`: excluded by passage id, count printed, empty at the freeze. P section 8 @ 695fa545 |
-| B4 | blocker | fixed | C "Matching and scoring": a rule present in `expected` is scored by `expected` only. T `dev()` comment and rule set. T `KNOWN_FIXTURE_NOTES["hn.cadence_*"]`. P section 8 lists the 12 ids @ 695fa545 |
+| B4 | blocker | fixed | C "Shared exact-multiset scoring rule" (lead decision shared with MG-742 B1 and MG-753 M5; label content deferred to MG-874) and C "Matching and scoring": a rule present in `expected` is scored by `expected` only. T `dev()` comment and rule set. T `KNOWN_FIXTURE_NOTES["hn.cadence_*"]`. P section 8 lists the 12 ids @ 695fa545 |
 | B5 | blocker | fixed | S FR-005 (both directions; the MG-728 author writes none of MG-736/742/753); C header "Independence rule"; P header paragraph @ 695fa545 |
 | M1 | major | fixed | R `check()`: `no_upper_pair` below three voices (since 7473a31e). S FR-003 and RD15. C "Not applicable". The rule-level not-applicable value is the dict `{rule: reason}` in C "Matching and scoring" and T `dev()`. P row A1 @ 695fa545 |
 | M2 | major | fixed | R `bass_pc()` reads the sounding lowest voice, never the chord map's `bass_pc` (since v1). S RD13. T `cross_check_worked_examples()` excludes bass_pc. we-10c is recorded in T `KNOWN_FIXTURE_NOTES` and P section 8 as a fixture defect for the MG-725 follow-up; the frozen MG-725 file is not edited @ 695fa545 |
