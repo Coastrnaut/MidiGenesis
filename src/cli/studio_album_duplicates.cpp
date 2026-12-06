@@ -1,0 +1,84 @@
+// MG-746 (R6-102): `studio album duplicates` - the album near-duplicate guard over the workspace album's measured songs
+// (mg::analysis::albumDuplicates): every pair compared whole and per track span in the three MG-743 representations,
+// declared bible-motif uses masked first, the MG-669 top-line screen shown as a reference. Read-only, offline,
+// deterministic. Contract: specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e/contracts/album-duplicates.md.
+#include <string>
+#include <vector>
+
+#include "studio_album_common.h"
+#include "studio_core.h"
+
+#include "midigenesis/analysis/album_duplicates.h"
+#include "midigenesis/composer/album.h"
+#include "midigenesis/workspace/album_store.h"
+
+namespace mg::studio {
+
+namespace {
+
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+Result<Json> cmdAlbumDuplicates(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto rev = albumcmd::chosenAlbum(inv, albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    const album::Album& al = rev->album;
+    auto sources = albums.trackSources(al);
+    if (!sources.ok()) return Result<Json>(sources.error());
+    std::vector<analysis::AlbumSongInput> songs;
+    int ppq = 480;
+    bool ppqSet = false;
+    for (std::size_t i = 0; i < al.tracks.size(); ++i) {
+        const auto& src = sources.value()[i];
+        const Composition* c = src.snapshot ? &src.snapshot->envelope.score : nullptr;
+        if (c && !ppqSet) {
+            ppq = c->timeMap.ppq();
+            ppqSet = true;
+        }
+        songs.push_back({al.tracks[i].id, c});
+    }
+    std::vector<analysis::AlbumMotifInput> motifs;
+    for (const auto& m : al.bible.motifs) {
+        auto in = albumcmd::motifInput(m, ppq);
+        if (!in.ok()) return Result<Json>(in.error());
+        motifs.push_back(std::move(in).take());
+    }
+    auto report = analysis::albumDuplicates(songs, motifs);
+    if (!report.ok()) return Result<Json>(report.error());
+    Json j = Json::object();
+    j["outcome"] = report->verdict;
+    j["album"] = albumcmd::revisionJson(rev.value());
+    j["order"] = albumcmd::orderJson(al);
+    j["report"] = analysis::albumDuplicatesJson(report.value());
+    j["note"] = "a similarity measurement with declared motif uses masked, not a judgement of originality or merit";
+    return j;
+}
+
+CatalogInfo duplicatesCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "report", "note"], "properties": {
+        "outcome": {"type": "string", "enum": ["flagged", "clear", "too_few_songs"]},
+        "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
+        "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"}}})js");
+    c.outcomes = {"flagged", "clear", "too_few_songs"};
+    c.sideEffect = "read";
+    c.examples = {{{"studio", "album", "duplicates", "--project", "{project}", "--json"}, 7, "without an album there is nothing to compare"}};
+    return c;
+}
+
+}  // namespace
+
+void addAlbumDuplicatesCommand(Registry& r) {
+    CommandRow row{"album duplicates",
+                   "near-duplicate passages between the album's songs in three representations, declared motif uses masked",
+                   nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumDuplicates};
+    row.catalog = duplicatesCatalog();
+    r.add(std::move(row));
+}
+
+}  // namespace mg::studio
