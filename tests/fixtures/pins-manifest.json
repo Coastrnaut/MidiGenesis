@@ -222,6 +222,11 @@
       "why": "MG-676: cross-version archive fixture (archive, song, render MIDI and note-list SHA-256 of v1-main-01.mgarchive written once); a format change adds a v2 fixture with a reason, never an in-place change"
     },
     {
+      "glob": "tests/r6/mgl/versions/grammar/*.grammar.json",
+      "class": "determinism",
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
       "glob": "tests/r6/mgl/versions/manifest.json",
       "class": "determinism",
       "why": "MG-727: MGL version corpus (file SHA-256 of each frozen document, same-build MIDI SHA-256 of its recorded outcome, frozen grammar copy SHA-256); changed only by `r6_mgl_versions record` with a reason per docs/mgl/grammar/versioning.md (update procedure); an accepted document turning refused is a break, never re-recorded"
