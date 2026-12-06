@@ -119,6 +119,9 @@ tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e31/
 
 ## Known issues
 
+- Analyze 2026-12-06: 0 CRITICAL/HIGH; MEDIUM I1 (FR-001 command list) and C1 (MG-630 detector beside the
+  all-voices one in T008) fixed; LOW U1 kept as a method note.
+
 - Blocker (above): no cross-track link command with chance baseline; A's tracks not readable by the album commands.
   Proposed to the lead as a new Round 6 MG id; until then the primary is `not_estimable` and the run of record waits.
 

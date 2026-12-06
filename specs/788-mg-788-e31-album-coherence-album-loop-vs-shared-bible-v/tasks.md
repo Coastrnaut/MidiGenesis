@@ -27,7 +27,7 @@
 **Independent test**: planted albums in `research.r6_e31`.
 
 - [ ] T007 [US2] Extend test_e31.py: B-C reported once paired by album brief (AS1); a related-by-construction album is out of the primary and in `sensitivity_with_related` (AS2); a planted diversity drop below C - 0.05 fails non-inferiority and the outcome is unchanged (AS3); a crashing call is excluded and listed (AS4)
-- [ ] T008 [US2] Implement in analysis.py: B-C, A-C and A-B.contour in `secondaries` (raw p, no adjusted value), order percentiles (B classic-v1 via `album arc --order-profile classic-v1`, A chosen order via `auto album` sequence percentile), conformance per arm (relations pass share, duplicate flags, motif coverage verdicts), diversity A vs C from exported MIDI per-track pitch-class and onset profiles (mean pairwise distance, one-sided bootstrap lower bound, margin 0.05), near-duplicate pairs per album, evaluations used; keep every exported song via ctx.keep_song; write conformance.json and orders.json
+- [ ] T008 [US2] Implement in analysis.py: B-C, A-C and A-B.contour in `secondaries` (raw p, no adjusted value; B-C also with the MG-630 detector reported beside the all-voices one, descriptive), order percentiles (B classic-v1 via `album arc --order-profile classic-v1`, A chosen order via `auto album` sequence percentile), conformance per arm (relations pass share, duplicate flags, motif coverage verdicts), diversity A vs C from exported MIDI per-track pitch-class and onset profiles (mean pairwise distance, one-sided bootstrap lower bound, margin 0.05), near-duplicate pairs per album, evaluations used; keep every exported song via ctx.keep_song; write conformance.json and orders.json
 
 ## Phase 5: User Story 3 - Dry run and run of record (P1)
 

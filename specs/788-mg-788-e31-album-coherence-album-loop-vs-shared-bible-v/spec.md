@@ -100,7 +100,8 @@ slot binaries (never of record).
 ### Functional Requirements
 
 - **FR-001**: The analysis MUST call the product only through `midigenesis_ws studio` commands with JSON in and out
-  (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`, `album arc`), through the
+  (`auto album`, `album create`, `album add-track`, `album motif-map`, `album relations`, `album sequence`,
+  `album duplicates`, `album arc`, and `export` to keep songs for listening), through the
   R6-002 runner.
 - **FR-002**: Units: 24 album briefs x 3 seeds x 6 tracks per arm; album brief i holds R6-004 songs i..i+5 (mod 24) in
   that order (a recorded deviation: no album-brief fixtures exist). Arms per album brief x seed: A album loop; B shared bible, songs realised independently, sequenced by
