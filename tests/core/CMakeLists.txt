@@ -315,6 +315,18 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-691 (R6-069): `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
+# album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
+# every preset; sources and README in tests/cli/studio/album_export).
+mg_test_program(mg_core_tests r6_studio_album_export_check cli/studio/album_export/studio_album_export_check.cpp)
+target_link_libraries(r6_studio_album_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_album_export_check)
+add_test(NAME core.r6_studio_export_manifest COMMAND mg_core_tests r6_studio_album_export_check export
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_manifest")
+add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_check album
+         "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
+set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)

@@ -17,6 +17,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::studio {
@@ -72,6 +73,9 @@ struct Host {
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
     // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
     std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+    // MG-691: opens a database file as a store (the portable archive snapshots the project through it). Empty: this host
+    // cannot write archives (studio.host.no_persistent_store). Trailing, so existing initialisers stay valid.
+    ws::StoreOpener storeOpener;
 };
 
 // ---------------- commands ----------------
@@ -134,6 +138,8 @@ void addBuiltinCommands(Registry& r);
 void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
+// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
+void addAlbumExportCommands(Registry& r);
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
@@ -145,6 +151,9 @@ public:
     bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
+    // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
+    ws::WorkspaceStore* store = nullptr;
+    const Host* host = nullptr;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".
