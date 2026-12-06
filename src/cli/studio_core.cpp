@@ -94,6 +94,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
+        {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -112,7 +113,7 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
             code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
-            code == "studio.song.exists")
+            code == "studio.song.exists" || code == "studio.theory.realisation_unknown")  // MG-757 red-team M1
             return kExitRefused;
         if (code == "studio.song.plan") return kExitValidation;  // MG-696
         if (startsWith(code, "studio.usage.")) return kExitUsage;
@@ -544,6 +545,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
             if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
+            if (p.has("humanize")) params["humanize"] = p.get("humanize");  // MG-757 red-team M1
             for (const char* k : {"script", "transcript"})  // MG-697: studio run / replay
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
