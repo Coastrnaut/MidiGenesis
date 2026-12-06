@@ -65,7 +65,7 @@ If any reachable tool has an input schema that is not closed at every object lev
 1. **Given** an audit input with one injected tool whose nested object is open, **When** the audit runs, **Then** `pass` is false and a finding with code `tool.open_schema` names that tool and the JSON path of the open object.
 2. **Given** an injected tool with an unbounded string property, **When** the audit runs, **Then** a finding `tool.unbounded` names the tool and path.
 3. **Given** an injected tool whose `required` names a missing property, **When** the audit runs, **Then** a finding `tool.required_missing` names the tool.
-4. **Given** the CLI on a product build, **When** the audit finds any problem, **Then** the command exits 5 with error code `studio.toolsafety.audit_failed`, and the findings are printed in the error details.
+4. **Given** the CLI on a product build, **When** the audit finds any problem, **Then** the command exits 5 with error code `studio.toolsafety.audit_failed`, and the error message lists the finding count and the first findings (code, tool, role, path).
 
 ---
 
@@ -103,7 +103,7 @@ A governance test compares the census produced by the build with the committed g
 - **FR-005**: Every role entry MUST resolve to a known tool (`role.unknown_tool`), be of class read, analyze or propose (`role.class`), declare neither `project.mutate` nor `export.render` and not be a project-mutation or export tool (`role.mutating`), each role MUST have at most 20 strict tools in each binding (`role.too_many_strict`), and each entry's offered strict projection MUST pass the existing role-tool validation (provider strict-schema subset, no identity, path, session or project field; `role.contract`); each finding names the role and the tool.
 - **FR-006**: The census MUST be deterministic: no times, paths, build ids or host names; the same build gives the same bytes.
 - **FR-007**: The audit MUST accept injected inputs in tests (extra tool rows, a replacement role table) so the failure paths are exercised without changing the product tables; the product command always audits the shipped tables.
-- **FR-008**: A failing product audit MUST exit 5 (`studio.toolsafety.audit_failed`) with the findings in the error details; a passing one exits 0 with `pass` true and zero findings.
+- **FR-008**: A failing product audit MUST exit 5 (`studio.toolsafety.audit_failed`) with the finding count and the first ten findings (code, tool, role, path) in the error message; a passing one exits 0 with `pass` true and zero findings.
 - **FR-009**: The golden census MUST be committed in the repository and compared byte for byte by `governance.r6_role_subset_census`; it is regenerated only by one documented update command; a mismatch prints the first differing line and that command.
 - **FR-010**: The audit MUST stay offline and inside the process: no provider, network, file write or process launch; it reads only the compiled-in tables.
 
