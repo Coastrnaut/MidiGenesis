@@ -20,6 +20,15 @@
       "first": "MG-836",
       "last": "MG-869",
       "count": 34
+    },
+    {
+      "name": "cpptools2",
+      "date": "2026-12-05",
+      "provenance": "owner request 2026-12-05 (\"do MG-869b now\"), the split of MG-869 under cycle-time rule 7 (MG-869b becomes MG-870); engineering-only, no research id",
+      "first": "MG-870",
+      "last": "MG-870",
+      "count": 1,
+      "research": "none"
     }
   ],
   "features": [

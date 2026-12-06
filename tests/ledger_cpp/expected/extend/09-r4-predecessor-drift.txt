@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-590: predecessors ['MG-301'] differ from plan ['MG-589']
+1 violation(s)

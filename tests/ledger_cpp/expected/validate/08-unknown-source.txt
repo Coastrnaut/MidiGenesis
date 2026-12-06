@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-137: source_revision 1234567890abcdef1234567890abcdef12345678 does not exist
+1 violation(s)

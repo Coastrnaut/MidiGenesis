@@ -1,7 +1,7 @@
 # governance.r6_ledger_cpp_roundtrip (MG-837, R6-261): `mg_ledger roundtrip` must write the real ledger, the three
 # historical ledgers (the ledger at the round4/round5/round6 baseline_revision, read from git; written with CRLF by
-# ledger.py on Windows) and the writer corpus back byte for byte. cmake -P; CMake only (portable rule).
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>] [-DINPUT=<file> -DEXPECTED=<file>] [-DEXPECT_DIFFERENT=ON]
+# the retired Python tool on Windows) and the writer corpus back byte for byte. cmake -P; CMake only (portable rule).
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DINPUT=<file> -DEXPECTED=<file>] [-DEXPECT_DIFFERENT=ON]
 #   [-DREPORT=<markdown file to append to>]
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
@@ -26,21 +26,9 @@ else()
     list(APPEND _names real)
     set(_in_real "${_real}")
     set(_exp_real "${_real}")
-    # The live ledger is compared with ledger.py's writer form of its data (FR-002), not with its own bytes: a hand
-    # edit outside ledger.py can leave it in another form until the next `ledger.py` save.
-    if(DEFINED PYTHON AND NOT PYTHON STREQUAL "")
-        set(_exp_real "${SCRATCH}/expected-real.json")
-        execute_process(COMMAND "${PYTHON}" -I "${CMAKE_CURRENT_LIST_DIR}/writer_form.py" "${_real}" "${_exp_real}"
-            RESULT_VARIABLE _rc ERROR_VARIABLE _err TIMEOUT 120)
-        if(NOT _rc EQUAL 0)
-            message(FATAL_ERROR "roundtrip.cmake: writer_form.py failed on the live ledger (${_err})")
-        endif()
-        file(SHA256 "${_real}" _h_live)
-        file(SHA256 "${_exp_real}" _h_form)
-        if(NOT _h_live STREQUAL _h_form)
-            message(STATUS "NOTE the live ledger is not in ledger.py's writer form (a later ledger.py save rewrites it)")
-        endif()
-    endif()
+    # The live ledger is compared with its own bytes: mg_ledger writes it, so it is in the writer form. Until MG-870 it
+    # was compared with the retired Python tool's writer form of its data (equal on the pinned commit; parity record
+    # specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/parity.md).
     file(READ "${_real}" _doc)
     foreach(_r round4 round5 round6)
         string(JSON _rev ERROR_VARIABLE _jerr GET "${_doc}" ${_r} baseline_revision)

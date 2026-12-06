@@ -1,0 +1,4 @@
+exit 0
+ledger unchanged
+--- stdout
+dry run: would append 29 records (MG-582..MG-610); nothing written

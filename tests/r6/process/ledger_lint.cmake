@@ -1,25 +1,22 @@
 # MG-840 (R6-264) CTest governance.r6_ledger_lint: reopens carry reasons, attempts carry gate run ids, start times are
 # recorded (MG-652, R6-250). Runs every lint case of the former Python harness tests/r6/process/test_ledger_lint.py on
-# `mg_ledger lint` (MG-838) instead of `scripts/ledger.py lint`: planted before/after ledgers (the feature() records of
+# `mg_ledger lint` (MG-838): planted before/after ledgers (the feature() records of
 # tests/r6/process/planted.py), the unreadable --before file (exit 2) and the repository ledger against itself with the
 # frozen-spec part. The StartRecord cases that concern the ledger (fill_started: the bind time in
 # {spec_path}/started.json fills a null started_utc on `set`, an existing value is never overwritten, no file leaves
 # it null) run on `mg_ledger set` in a scratch root; the write_started (first bind wins) cases belong to `mg_ledger bind`
-# (governance.r6_ledger_cpp_bind_diff). With -DPYTHON= every lint case also runs `scripts/ledger.py lint` on the same
-# files and compares exit code and stdout. cmake -P; CMake only (portable rule, owner 2026-12-04).
+# (governance.r6_ledger_cpp_bind_diff). Until MG-870 every lint case also ran the retired Python ledger tool on the
+# same files (last all-equal run: the MG-870 parity record in specs/870-mg-870-retire-ledger-py-and-feature-evidence-py/
+# parity.md). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>]
-#   Writes <SCRATCH>/parity.md (case, expected exit, mg_ledger exit, python exit, stdout lines, verdict).
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+#   Writes <SCRATCH>/parity.md (case, expected exit, mg_ledger exit, stdout lines).
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "ledger_lint.cmake: -D${_v}= is required")
     endif()
 endforeach()
-set(_py OFF)
-if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT PYTHON MATCHES "NOTFOUND$")
-    set(_py ON)
-endif()
 file(REMOVE_RECURSE "${SCRATCH}")
 file(MAKE_DIRECTORY "${SCRATCH}")
 set(_failures "")
@@ -102,28 +99,13 @@ function(_run name want_rc want_text ledger)
         endforeach()
     endif()
     _lines(nc "${out}")
-    set(pyrc "-")
-    set(np "-")
-    set(verdict "-")
-    if(_py)
-        execute_process(COMMAND ${envcmd} "${PYTHON}" -I "${REPO}/scripts/ledger.py" lint ${args}
-            WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE pyrc OUTPUT_VARIABLE pyout ERROR_VARIABLE pyerr TIMEOUT 300)
-        string(REPLACE "\r\n" "\n" pyout "${pyout}")
-        _lines(np "${pyout}")
-        set(verdict SAME)
-        if(NOT rc STREQUAL pyrc OR NOT out STREQUAL pyout)
-            set(verdict DIFF)
-            set(ok OFF)
-            string(APPEND why " differs from ledger.py lint (exit ${pyrc}):\n--- mg_ledger\n${out}${err}--- python\n${pyout}${pyerr}")
-        endif()
-    endif()
     if(ok)
         message(STATUS "CASE ${name}: ok (exit ${rc})")
     else()
         message(STATUS "CASE ${name}: FAILED${why}\n${out}${err}")
         set(_failures ${_failures} ${name} PARENT_SCOPE)
     endif()
-    set(_rows "${_rows}| ${name} | ${want_rc} | ${rc} | ${pyrc} | ${nc} | ${np} | ${verdict} |\n" PARENT_SCOPE)
+    set(_rows "${_rows}| ${name} | ${want_rc} | ${rc} | ${nc} |\n" PARENT_SCOPE)
 endfunction()
 
 # _lint(<name> <expected exit> <expected texts or -> <before features> <after features>)
@@ -226,10 +208,10 @@ foreach(pair "0|2026-12-02T03:04:05+00:00" "1|" "2|2026-12-01T00:00:00+00:00")
 endforeach()
 
 file(WRITE "${SCRATCH}/parity.md"
-    "| Case | Expected exit | mg_ledger exit | python exit | mg_ledger lines | python lines | Verdict |\n"
-    "|---|---|---|---|---|---|---|\n${_rows}")
+    "| Case | Expected exit | mg_ledger exit | mg_ledger lines |\n"
+    "|---|---|---|---|\n${_rows}")
 message(STATUS "parity table: ${SCRATCH}/parity.md\n${_rows}")
 if(_failures)
     message(FATAL_ERROR "ledger_lint.cmake: failed cases: ${_failures}")
 endif()
-message(STATUS "ledger_lint.cmake: all cases passed (python reference: ${_py})")
+message(STATUS "ledger_lint.cmake: all cases passed")

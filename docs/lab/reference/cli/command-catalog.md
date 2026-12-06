@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 5
+Catalog version: mg.studio.catalog/1 minor 6
 
-Commands: 5. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 6. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -779,6 +779,130 @@ Output schema (`result`):
     "calls",
     "summary",
     "output"
+  ],
+  "type": "object"
+}
+```
+
+## studio adherence
+
+per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio adherence --plan {song} --score {song} --json` -> exit 0: per-field adherence of a song realised from its own plan (outcome pass)
+- `studio adherence --score {song} --json` -> exit 2: without --plan the command is refused with studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is checked (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "brief": {
+      "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan": {
+      "description": "the song's MGL plan (.mgl or MGL .json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "brief_source": {
+      "type": "string"
+    },
+    "chord_fit": {
+      "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks",
+      "type": "object"
+    },
+    "declared_key": {
+      "type": "string"
+    },
+    "failed_fields": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "inputs": {
+      "description": "plan and brief: {file, sha256}",
+      "type": "object"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "type": "string"
+    },
+    "plan_vs_brief": {
+      "description": "tempo, metre, key, length, sections: {given, requested, actual, pass, margin, unit, tolerance, stated_in_text?}",
+      "type": "object"
+    },
+    "realised_key": {
+      "description": "evidence notes_only, key, confidence, rule",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.adherence_instrument/1"
+      ],
+      "type": "string"
+    },
+    "score_vs_plan": {
+      "description": "each field {given, requested, actual, pass (bool or null), margin (actual - requested, or null), unit, tolerance}",
+      "type": "object"
+    },
+    "shipped": {
+      "description": "evidence notes_and_final_chord, key, confidence, label shipped",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "outcome",
+    "failed_fields",
+    "score_vs_plan",
+    "realised_key",
+    "shipped",
+    "declared_key",
+    "chord_fit",
+    "inputs",
+    "note"
   ],
   "type": "object"
 }

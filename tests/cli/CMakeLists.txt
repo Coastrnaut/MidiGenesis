@@ -219,6 +219,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     set_tests_properties(cli.r6_ws_starts_without_qt_path PROPERTIES PASS_REGULAR_EXPRESSION "qt_path: OK")
 endif()
 
+# MG-668 (R6-007): `studio adherence` on both studio hosts (golden reports for the baseline and planted cases, negative
+# cases, no legacy alias).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_adherence
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DGOLDEN_DIR=${MG_FIXTURE_DIR}/r6_adherence"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_adherence"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/adherence/r6_studio_adherence.cmake")
+    set_tests_properties(cli.r6_studio_adherence PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_adherence: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
 # process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
 # content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.

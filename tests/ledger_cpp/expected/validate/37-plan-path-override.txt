@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-830: predecessors ['MG-644', 'MG-651', 'MG-652'] differ from plan ['MG-644', 'MG-651']
+1 violation(s)

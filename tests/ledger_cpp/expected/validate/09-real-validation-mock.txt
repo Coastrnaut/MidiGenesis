@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR MG-063: real_validation pass requires real (non-mock, non-build) evidence
+1 violation(s)
