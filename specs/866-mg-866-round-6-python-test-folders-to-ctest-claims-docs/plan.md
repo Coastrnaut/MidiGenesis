@@ -72,8 +72,8 @@ tools/repo_check/checks/
 ├── journey_hygiene.cpp        # journey-record-hygiene (MG-658; job protocol for mg_core_tests / midigenesis_ws)
 ├── known_answers.cpp          # known-answers --check|--write FIXTURE (MG-658 development tool)
 └── studio_cli.cpp             # studio-cli core|deterministic|parity (MG-662; job protocol)
-tests/repo_check/batches/mg-866.cmake    # registrations under the unchanged CTest names
-tests/repo_check/parity/mg-866.json      # parity record
+tests/repo_check/batches/mg-866-{claims,seal,runs}.cmake   # registrations under the unchanged CTest names (one per part)
+tests/repo_check/parity/mg-866-{claims,seal,runs}.json     # parity records
 tests/r6/corpus/critique_stored/         # stored_subset.py + test_critique_stored_corpus.py (moved, R6-220 reader)
 ```
 
