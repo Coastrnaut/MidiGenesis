@@ -52,4 +52,24 @@ std::vector<std::string> verifyPlanting(const Composition& input, const Composit
 // Lowercase hex sha256 of the canonical JSON dump of the composition.
 std::string compositionSha256(const Composition& c);
 
+// ---- MG-717 (R6-145): graded construct planting classes (src/analysis/transform_suite_constructs.cpp). Contract:
+// specs/717-mg-717-graded-construct-planting-classes-in-the-one-pla/contracts/construct-planting.md. Same library and
+// label schema (kPlantedLabelsSchema, "class": "construct"); labels count the planted units, never a metric value.
+inline constexpr int kConstructLevels = 6;  // levels 0..5; 0 = untouched input
+// Bumped on any change of a construct's eligibility, selection or edit (the frozen level-set manifest changes then).
+inline constexpr int kConstructSuiteVersion = 1;
+
+// repetition, loop_form, motif_recurrence, pitch_order, onset_regularity, chord_fit, register_separation, dynamics, density
+const std::vector<std::string>& constructNames();
+
+struct ConstructRequest {
+    std::string songId;     // recorded in the label
+    std::string construct;  // one of constructNames()
+    int level = 0;          // 0..kConstructLevels-1
+    std::uint64_t seed = 0;
+};
+
+// Errors: construct.unknown, construct.bad_level. Level 0 returns the input unchanged (planted 0).
+Result<PlantResult> plantConstruct(const Composition& input, const ConstructRequest& request);
+
 }  // namespace mg::analysis
