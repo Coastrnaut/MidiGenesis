@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Holdout unseal and verification after the evidence build freeze
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-776-786-evidence-pipeline` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Data plus a stdlib checker: `python -I scripts/experiments/corpus.py holdout unseal|verify` unseals the R6-245 set into
+tests/fixtures/r6/holdout/ after the evidence build is recorded and verifies it against sealed.sha256; two governance
+tests exercise it on a synthetic stand-in set under the build tree and check the real repository's state (still sealed
+before MG-769). The MG-649 seal check accepts the listed files only once an unseal record exists.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`, standard library only)
+**Primary Dependencies**: `midigenesis mgl validate` (shipped CLI) for the song check; git for commit ancestry
+**Storage**: tests/fixtures/r6/holdout/ (files + unseal.json), evidence .autonomy/evidence/MG-776/holdout-unseal.json
+**Testing**: CTest governance.r6_holdout_unsealed, governance.r6_holdout_after_freeze (scratch under the build tree)
+**Target Platform**: native Windows x64
+**Project Type**: research tooling (kind research-only)
+**Performance Goals**: each test under 300 s
+**Constraints**: never read {main}/out/r6-holdout or its backup before MG-769 (no default source path); offline; R6-061
+exit codes; no C++ change
+**Scale/Scope**: 72 files; one command group, two tests, one exemption in the MG-649 check
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I toolchain: stdlib Python (experiment pipeline exception). PASS
+- II offline, deterministic: hashes only, no network. PASS
+- III integrations: none. PASS
+- IV MIDI correctness: songs validated by the shipped MGL validator, never repaired. PASS
+- V test-first: both tests written failing first. PASS
+- VI honest quality: mismatches make the set unusable (`not_estimable: holdout_hash_mismatch`), never hidden. PASS
+- VII provenance/privacy: record holds hashes and commits only; MIT unchanged. PASS
 
-[Gates determined based on constitution file]
+## Design (contracts/holdout-cli.md)
 
-## Project Structure
+- `corpus.py holdout unseal --from DIR [--root DIR] [--midigenesis EXE]`: refuses (7) without
+  docs/lab/engineering/rounds/round6/evidence-build.json (source_commit); refuses (7) when tests/fixtures/r6/holdout/
+  holds anything besides sealed.sha256; reads sealed.sha256 (exit 5 if malformed); verifies every listed file in DIR by
+  raw-byte sha256 and the set hash before copying; outcome `holdout_files_missing` or `holdout_hash_mismatch` copies
+  nothing; then validates each songs/*.mgl with `midigenesis mgl validate` (exit != 0 -> excluded with its first
+  diagnostic code), copies all 72 files, writes tests/fixtures/r6/holdout/unseal.json and prints the summary, outcome
+  `unsealed`. The source folder has no default.
+- `corpus.py holdout verify [--root DIR]`: without unseal.json: outcome `sealed` when the folder holds only
+  sealed.sha256, else `holdout_files_unexpected`; with it: every listed file and the set hash re-verified (`verified`,
+  `holdout_hash_mismatch`, `holdout_files_missing`), the record's evidence source commit equals the evidence-build
+  record's, and the commit that added unseal.json descends from that source commit (`unseal_not_after_freeze`
+  otherwise; `unseal_not_committed` while the record is uncommitted).
+- tests/r6/holdout_sealed/check_holdout_sealed.py `check_absent`: with tests/fixtures/r6/holdout/unseal.json present,
+  the listed paths and unseal.json are allowed in the holdout folder; equality with a sealed hash is reported only for
+  other paths.
+- Unseal record `midigenesis.r6.holdout_unseal.v1`: files, set_sha256, evidence_source_commit, evidence_build_sha256,
+  songs_checked, excluded [{file, code}], users [E43, E63, R6-148].
 
-### Documentation (this feature)
+## Files
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+scripts/experiments/corpus.py (holdout group), tests/r6/holdout/standin.py (synthetic set builder),
+tests/r6/holdout/test_holdout_unsealed.py, tests/r6/holdout/test_holdout_after_freeze.py, tests/r6/experiments.cmake,
+tests/r6/holdout_sealed/check_holdout_sealed.py (exemption), scripts/experiments/README.md.
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Data and fixtures
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Synthetic stand-in only: 30 briefs, 30 sidecars and 12 MGL songs generated by standin.py with its own sealed.sha256,
+in `${CMAKE_BINARY_DIR}/r6_holdout_standin/`; the real files in {main}/out/r6-holdout/ are read only by the
+post-MG-769 unseal.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Assumptions
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+- Reversible decision: the clarification's `midigenesis mgl check` is the shipped `midigenesis mgl validate` (no `check`
+  subcommand exists); exit 0 valid, otherwise excluded with the diagnostic code.
+- Reversible decision: the holdout commands use the R6-061 exit classes, while corpus.py's older commands keep their
+  0/1/2 codes; the docstring states both.
+- The unseal commit is the commit that adds unseal.json (`git log --diff-filter=A`).
+- The MG-649 test reads {main}/out/r6-holdout when it exists (its own check 6, unchanged); this feature adds no reader.
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Pass needs the frozen-build run after MG-769 (real unseal and evidence).

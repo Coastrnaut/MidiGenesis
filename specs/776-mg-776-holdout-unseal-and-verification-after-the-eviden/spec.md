@@ -39,7 +39,7 @@ byte-for-byte as sealed.
 
 After R6-230 (MG-769) has recorded the evidence build, an agent unseals the set: every file is copied from the sealed
 folder into tests/fixtures/r6/holdout/, verified against sealed.sha256 file by file and as a set, each MGL song is
-checked with `midigenesis mgl check`, and an unseal record names the evidence build it follows.
+checked with `midigenesis mgl validate` (the shipped MGL check; the clarification wording `mgl check` names it), and an unseal record names the evidence build it follows.
 
 **Why this priority**: the whole value of the holdout is that it is unseen until the freeze and unchanged.
 
@@ -57,7 +57,7 @@ sealed.sha256.
    are to record `not_estimable: holdout_hash_mismatch`.
 3. **Given** a sealed folder with a listed file missing, **When** the unseal runs, **Then** nothing is copied and the
    outcome is `holdout_files_missing` naming the files.
-4. **Given** an MGL song that fails `midigenesis mgl check`, **When** the unseal runs, **Then** the song is copied
+4. **Given** an MGL song that fails `midigenesis mgl validate`, **When** the unseal runs, **Then** the song is copied
    unchanged but listed as excluded with the check's diagnostic; it is never repaired.
 5. **Given** a repository with an unseal record, **When** the verification runs, **Then** every committed holdout file
    matches sealed.sha256; a planted one-byte change is reported as `holdout_hash_mismatch`.
@@ -99,7 +99,7 @@ sealed.sha256.
   file MUST copy nothing and report `holdout_hash_mismatch` or `holdout_files_missing` (exit 0, verdict in `outcome`).
 - **FR-003**: A hash-mismatched file MUST never be repaired; the set is then unusable for its entries
   (`not_estimable: holdout_hash_mismatch`).
-- **FR-004**: Each MGL song MUST be checked with `midigenesis mgl check`; an invalid song is excluded and listed, never
+- **FR-004**: Each MGL song MUST be checked with `midigenesis mgl validate`; an invalid song is excluded and listed, never
   repaired.
 - **FR-005**: The unseal record MUST name the file count, set hash, evidence source commit, evidence-build record
   sha256, the checks run and the excluded songs; no file content, prompt text or home-directory path.
