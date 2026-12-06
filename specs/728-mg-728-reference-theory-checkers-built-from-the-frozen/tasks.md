@@ -39,7 +39,7 @@ governance.r6_theory_reference_frozen.
 
 - [X] T014 [US3] Implement the frozen check (hash list from the protocol fenced block, set hash, unlisted and missing files, `__pycache__` skipped), the clean-room scan of forbidden path fragments, and negative self-tests on a temporary copy (changed byte, added file, removed file, planted forbidden path) in tests/r6/theory/reference/test_theory_reference.py
 - [X] T015 [US3] Write the protocol (author, date 2026-12-05, sources read, files not read, reading decisions, frozen hash list) in docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md
-- [ ] T016 [US3] Add a pins-manifest rule (class input) for tests/r6/theory/reference/*.py and regenerate with `cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree (tests/fixtures/pins-manifest.json)
+- [X] T016 [US3] Add a pins-manifest rule (class input) for tests/r6/theory/reference/*.py and regenerate with `cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree (tests/fixtures/pins-manifest.json)
 
 ## Phase 5b: Red-team fold-in (research blind red team, 2026-12-05)
 
@@ -52,8 +52,8 @@ governance.r6_theory_reference_frozen.
 
 ## Phase 6: Polish
 
-- [ ] T017 Build Release (Ninja) for the allowlist change, run the three feature tests and governance.r6_no_python_tooling, governance.r6_pin_manifest
-- [ ] T018 Merge main, rebuild, run the feature tests and the full Release ctest; record counts in the report
+- [X] T017 Build Release (Ninja) for the allowlist change, run the three feature tests and governance.r6_no_python_tooling, governance.r6_pin_manifest
+- [X] T018 Merge main, rebuild, run the feature tests and the full Release ctest; record counts in the report
 
 ## Dependencies
 
