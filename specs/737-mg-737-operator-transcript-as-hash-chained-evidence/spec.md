@@ -13,6 +13,15 @@ Theme T30 (Claude Code sessions as experiment operators); informs paper reasons 
 `python -I scripts/experiments/studio.py op ...` and its version 0 transcript), R6-070 (studio script transcripts),
 R6-249/R6-250 (MG-651/MG-652 process tooling).
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why does the transcript store no model text? → A: Evidence must not depend on what the agent said; commands, exit codes and hashes suffice for replay, and leaving text out avoids storing personal or prompt content.
+- Q: How do studio script transcripts (R6-070) relate to the operator transcript? → A: Studio script transcripts are embedded by hash as an output file of the step that ran `studio run`; the operator transcript does not duplicate their lines.
+- Q: Is the transcript signed? → A: Hash chain only; a signature would need a key, which the operator must not hold.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Verify that a recorded operator session was not altered (Priority: P1)
@@ -138,17 +147,17 @@ transcript for free-text fields.
   tokens, any value of options named `api-key`, `key`, `token`, `password` or `secret`, and runs of 40+ base64
   characters that are not a 64-hex hash or a path) with exit code 5 (validation) and diagnostic
   `op.validation.secret_like`, naming only the argument position.
-- **FR-008**: No transcript field MAY hold model output, prompts, chat text, credentials or error messages; messages
+- **FR-008**: No transcript field MAY hold model output, prompts, chat text, credentials or error messages (Q1: commands, exit codes and hashes suffice for replay); messages
   stay on stderr only; the schema MUST declare every string field as a hash, anchored path, id, enum, diagnostic code
   or version pattern.
 - **FR-009**: The schema file docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json (JSON Schema
   2020-12 subset) MUST describe all record kinds; a standard-library validator in the wrapper MUST check transcripts
   against it (`op verify --schema`).
 - **FR-010**: Studio script transcripts (R6-070) written by a `studio run` step MUST appear only as an output file
-  hash of that step; their lines are not copied.
+  hash of that step; their lines are not copied (Q2).
 - **FR-011**: The MG-729 behaviour (verbs, exit codes, replay, plan) MUST stay the same apart from the version bump of
   the transcript schema; the MG-729 tests MUST keep passing, updated only where they assert the schema version.
-- **FR-012**: The feature MUST be offline (zero outbound connections, 0 USD), standard library only, run with
+- **FR-012**: The feature MUST be offline (zero outbound connections, 0 USD, no provider contact; Q4), standard library only, run with
   `python -I`, and touch no product source; tests are registered from tests/r6/operator/transcript/.
 - **FR-013**: The documentation (op-cli.md transcript section) MUST describe version 1 fields, the chain and the
   redaction rule.
@@ -182,7 +191,7 @@ transcript for free-text fields.
 - The wrapper file stays scripts/experiments/studio.py (the prompt's `op.py` is the MG-729 `op` verb set of that
   file); verification uses the same canonical JSON function as writing.
 - The chain is integrity evidence against accidental or casual edits; an attacker who rewrites the whole file and the
-  head can forge it (no signing, Q3); the head can be copied into the result manifest or a commit for stronger anchoring.
+  head can forge it (hash chain only, no signing: a signature would need a key the operator must not hold, Q3); the head can be copied into the result manifest or a commit for stronger anchoring.
 - Build identity fields come from the binaries' `--version --json` output (sourceCommit, preset, compiler); missing
   fields are recorded as null.
 - r6-* skill files do not exist yet in this repository; the list is empty until a later feature adds them.
