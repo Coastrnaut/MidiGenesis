@@ -67,9 +67,9 @@ Contract: [contracts/failure-taxonomy.md](contracts/failure-taxonomy.md). Data m
    register collision (new detector over the bass track, the MG-681 class 2 definition) -> register_collision.
 3. Localisation (bar-level, from the song): chord_fit -> the bar(s) of the track with the lowest chord-tone share
    (contiguous run of bars below the threshold); register_collision -> the first 2-bar window where at least two notes
-   of a non-bass track sit at or below the bass's highest sounding note; sections -> the section whose bar count
-   differs from the plan or brief; tempo -> the section whose bars carry a steady tempo drift; recurrence -> the run of
-   bars on the top voice whose exact copy raises recurrence. Ties: earliest bar, then track name.
+   of a non-bass track sit at or below the bass's highest sounding note; sections -> the last bar of the section whose bar count
+   is one short of the plan's (the removed bar); tempo -> the section whose bars carry a steady tempo drift; recurrence -> the run of
+   bars on the top voice that exactly copy the bar before them (the 3 copies, not the source). Ties: earliest bar, then track name.
 4. Order (FR-004): hard constraints (brief, chord_fit, located, register_collision, sections, tempo) before guards
    (recurrence, seam), then first bar, track, code. `locate()` returns the first repairable one (MG-758 interface).
 5. Process: `classifyStep(step)`: `plan_refused:timeout` -> timeout, `plan_refused:*` -> provider_refusal,
@@ -84,14 +84,15 @@ Contract: [contracts/failure-taxonomy.md](contracts/failure-taxonomy.md). Data m
 
 ## Assumptions
 
-- The seeded-fault answer key gives track (when the class has one), bar and bar_last (1-based), and section for
-  section-level classes; exact match compares these fields.
+- The seeded-fault answer key (midigenesis.r6.fault_labels.v1) gives `track` (null for broken_section_count and
+  tempo_drift), `bar` and `bar_last` (1-based) and `section` for every entry; exact match compares these four fields.
 - Implementation of the album part waits for MG-703 and MG-746 on main (pipelined rule); the music and process parts
   do not depend on them.
 
 ## Known issues
 
-- None yet.
+- Analyze round 1 (2026-12-06): 2 HIGH fixed (US1-3 and US1-5 named locations that differ from the answer key:
+  removed bar, 3 copies); round 2: 0 critical, 0 high, 1 low (FR-009 structural); coverage 9/9 FR, 5/5 SC.
 
 ## Complexity Tracking
 

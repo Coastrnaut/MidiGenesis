@@ -18,7 +18,7 @@
 
 **Independent test**: `ctest --preset windows-msvc-release -R "^core\.r6_auto_fault_locator$"` (seeded part)
 
-- [ ] T005 [US1] Write the seeded part of tests/r6/autonomy/faults/fault_locator_check.cpp: for each non-refused entry of tests/r6/faults/answer-key.json rebuild the faulted song (MG-681 fault_suite.h), evaluate it (evaluateLoopSong with the key's ceiling for recurrence), run `locateAll` and require the key's code (class -> code map of the contract) and location (track, bar, bar_last, section) exactly; unfaulted inputs give no fault of the planted class (fails before T006-T008)
+- [ ] T005 [US1] Write the seeded part of tests/r6/autonomy/faults/fault_locator_check.cpp: for each non-refused entry of tests/r6/faults/answer-key.json rebuild the faulted song (MG-681 fault_suite.h), evaluate it (evaluateLoopSong with the key's ceiling for recurrence), run `locateAll` and require the key's code (class -> code map of the contract) and the key's `track`, `bar`, `bar_last` and `section` exactly; unfaulted inputs give no fault of the planted class (fails before T006-T008)
 - [ ] T006 [US1] Implement the table, check->code mapping and ordering in src/orchestration/autonomy_faults.cpp
 - [ ] T007 [US1] Implement bar-level localisation (chord_fit bars, register collision 2-bar window, shortened section, tempo-drift section, recurrence copy run) in src/orchestration/autonomy_faults.cpp
 - [ ] T008 [US1] Make TaxonomyLocator the loop's default locator and add `code` and `where` to the locate step's fault JSON in src/orchestration/autonomy_loop.cpp (MG-758/761/762/764 tests stay green)
