@@ -18,6 +18,16 @@ command and its tests run on planted roots (a few planted entries, the slot's bi
 build, results and rendered tables committed in the planted root). The real reproduction is part of MG-826 after every
 entry has a result.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Recorded from docs/lab/round6/prompts.md#r6-243 step 2 (no question asked).
+
+- Q: Which timing fields? → A: Exactly start_utc, end_utc, wall_ms, duration_s, per-stage durations and the E46 timing values; the list is frozen in the script and printed in the report (FR-005; the runner's own spellings of the same fields, started_utc, ended_utc and duration_ms, are listed beside them).
+- Q: Binaries? → A: Built by the person from the recorded commit and preset; matched on commit, preset and compiler version, never on binary sha256 (FR-002: the preset is matched through the record's configuration folder, which names the preset, and the CLIs' `--version --json` fields; reversible lead decision: build type, /fp mode and Qt flag are matched too, as the runner's existing evidence-build check does).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rebuild every number and agree (Priority: P1)
@@ -105,8 +115,8 @@ committed ones. When everything agrees it says `reproduced` and exits 0.
   `wrong_build` (exit 5). Tool failures use the other R6-061 classes: 2 usage, 3 io.
 - **FR-007**: Output: a JSON summary on stdout and `reproduce-report.json` in the run folder (outcome, first
   difference, differences, timing list, volatile count, compared counts, the frozen class lists, the build check).
-- **FR-008**: Offline: no provider, no network beyond what the pipeline already does (none), 0 USD; never writes a
-  committed file; never reads out/ caches.
+- **FR-008**: Offline: no provider and no network connection, 0 USD; LLM evidence only from recorded data; never
+  writes a committed file; never reads out/ caches.
 
 ### Key Entities
 
