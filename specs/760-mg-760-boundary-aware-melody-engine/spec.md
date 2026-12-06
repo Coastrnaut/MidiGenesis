@@ -10,6 +10,14 @@
 
 **Ledger scope**: The melody (lead) engine family uses the R6-013 position-in-form cue to place closing tones and longer final notes at section ends, as an opt-in, deterministic mode selected by `--engine-mode default|boundary-aware` on `studio reproduce` (R6-009) and `midigenesis mgl compile` (RP-169 U6; R6-201 adds the transition family to the same flag); it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17). Acceptance: `ctest --preset windows-msvc-release -R "^(core\.r6_boundary_melody|governance\.r6_boundary_engine_heldout|cli\.r6_engine_mode_flag)"` passes. Predecessors MG-673, MG-756, MG-670.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is the boundary-aware mode on by default? → A: Opt-in until E17 reports (FR-001).
+- Q: Does this feature cover one engine family only? → A: Yes; the transition family is a separate feature (MG-766) (Assumptions).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lead lines close at section ends (Priority: P1)
