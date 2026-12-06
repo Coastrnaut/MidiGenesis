@@ -1,6 +1,7 @@
 # MG-878: every `midigenesis_ws import` announces its migration (text line and JSON `migration`), including the
 # nothing-dropped case; a project with one key the v1 model does not read reports 1 item dropped.
 #   cmake -DMG=<midigenesis> -DWS=<midigenesis_ws> -DREPO=<repo> -DWORK=<dir> -P migration_note.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v MG WS REPO WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "migration_note: -D${v}=... is required")

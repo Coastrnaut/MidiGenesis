@@ -6,6 +6,7 @@
 #    byte-identical; the manifest names the build and leaves preset and binary sha256 null;
 #  - a canary run without --out keeps the counterexample record in the JSON and writes no file.
 # Inputs: -DWS=<midigenesis_ws> -DWORK=<dir>.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/validity_common.cmake")
 
 file(MAKE_DIRECTORY "${WORK}/cx")

@@ -1,5 +1,6 @@
 # MG-552 smoke driver: one counts-only run of the required journeys into OUT, the checker on the report, then the
 # refusal of an existing report (exit 3). The checker is `mg_repo_check task-success` (MG-846). Scripted automation of the UI; not a usability result.
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 string(REPLACE "," ";" _req "${REQUIRE}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}" --runs 1 --counts-only --journeys "${REQUIRE}" --timeout-s 600
