@@ -17,6 +17,9 @@
 namespace mg::mcp {
 class ToolRegistry;
 }  // namespace mg::mcp
+namespace mg::ws {
+class WorkspaceService;
+}  // namespace mg::ws
 
 namespace mg::studio {
 
@@ -101,5 +104,19 @@ struct InjectOptions {
 Json runInjectProbe(const InjectOptions& options);
 // The error of a failing report: studio.toolsafety.inject_failed, "N failure(s): id reason; ..." (first ten).
 Error injectFailure(const Json& report);
+
+// MG-699 (R6-115): propose-only enforcement probes (`toolsafety propose-only`). Contract:
+// specs/699-mg-699-propose-only-enforcement-probes/contracts/toolsafety-propose-only.md. Scripted mocks only (is_mock,
+// 0 USD), fixed ids and clock, in-memory songs; implementation in src/mcp/studio/studio_toolsafety_propose.cpp.
+inline constexpr const char* kProposeOnlyFormat = "mg.toolsafety.propose_only";
+inline constexpr int kProposeOnlyVersion = 1;
+struct ProposeOnlyOptions {
+    std::string role = "all";  // a role id or all
+    // Planted weakness seam (tests only; the command never sets it): extra tools offered to the first proposing role in
+    // one planted script that calls the first of them.
+    std::function<std::vector<ai::ClientTool>(ws::WorkspaceService&)> extraTools;
+};
+// Runs the benign, adversarial (and, with extraTools, planted) scripts; returns the mg.toolsafety.propose_only v1 report.
+Json runProposeOnlyProbe(const ProposeOnlyOptions& options = {});
 
 }  // namespace mg::studio

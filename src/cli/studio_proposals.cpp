@@ -106,6 +106,14 @@ R cmdProposalsAccept(Invocation& inv) {
     ws::MergeActionOutcome act = ws::runMergeAction(inv.service, req);
     if (act.error) {
         if (act.report && !act.committed) inv.errorResult = *act.report;
+        // A conflict on locked material is named as a lock refusal (the lock and its unit in the message).
+        std::string locked;
+        if (act.report)
+            for (const auto& c : (*act.report)["conflicts"].asArray())
+                if (c["reason"].asString() == "locked") locked += (locked.empty() ? "" : ", ") + c["kind"].asString() + " " + c["identity"].asString();
+        if (!locked.empty())
+            return R::fail("ws.merge.locked", "the proposal changes locked material (lock on " + locked +
+                                                  "); unlock it in the studio first or reject the proposal; nothing was changed");
         return Result<Json>(*act.error);
     }
     Json out = Json::object();
