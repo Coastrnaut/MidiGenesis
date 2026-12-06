@@ -15,6 +15,19 @@ docs/lab/round6/prompts.md#r6-187.
 Predecessors: MG-786 (the R6-076 evidence registry and pipeline; pre-built on main, not yet passed), MG-729 (operator
 wrapper), MG-740 (agent-free replay), MG-651, MG-652; MG-752 (studio client, same branch) is a sibling.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Autonomous run: answers from docs/lab/round6/prompts.md#r6-187, reversible lead decisions.
+
+- Q: How are the skills laid out? → A: As the speckit-* skills: one folder per skill with YAML frontmatter and a Markdown body; the family runbooks are supporting files in r6-run-experiment/families/.
+- Q: Who may invoke the skills? → A: Both the model and the person (`/r6-run-experiment E-NN`); the skills never ask the agent to judge a result, only to report hashes and outcomes as the runner wrote them.
+- Q: How do the skills relate to the studio CLI cookbook? → A: The cookbook (docs/lab/reference/cli/cookbook-experiments.md) teaches studio commands; the skills call the wrapper and link the cookbook for background only.
+- Q: Does operator evidence involve spending or going online? → A: No: the wrapper and client offer providers only as offline, mock or replay forms and have no verb that records consent, raises a budget or opens a non-loopback connection; an operator trail is cited only when every recorded provider call used a mock or replay arm. A paid or live-local operator run is an optional extension outside pass (new owner cap).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No: offline only, zero outbound connections, 0 USD; the mock arm is a pipeline check.
+- Q: Where do the families come from, given the registry has no family field? → A: From the runbook files themselves (seven families: recorded-llm-plans, pipeline-provenance, plan-adherence, production-album, tool-safety, metric-validity, critique-theory-mgl); coverage is checked against the registry's offline entries at check time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A session runs one experiment from its family runbook (Priority: P1)
@@ -105,6 +118,7 @@ covered through the sha256 list in its skill's SKILL.md.
   one runbook.
 - **FR-007**: `governance.r6_operator_skills_lint` MUST check frontmatter, the families sha256 table and, with a built
   studio host, that a recorded transcript header lists the r6-* skills with their on-disk sha256.
+- **FR-009**: The skills MUST link the cookbook for background only and MUST NOT ask the agent to judge a result.
 - **FR-008**: Offline only: the skills use only offline, `mock` or `replay` providers, record no consent, raise no
   budget and need no network; 0 USD. No product code change.
 
