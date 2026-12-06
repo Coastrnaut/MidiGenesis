@@ -101,7 +101,7 @@ freshly rendered tables folder. When nothing differs the outcome is `clean`.
   heading line). Inside them, every numeral outside a table region, an inline-number value and an HTML comment is
   reported as `unmarked` drift with its line. Numerals elsewhere are ignored.
 - **FR-005**: Coverage: marked numbers (numerals inside table regions and inline values within results sections) divided
-  by all numerals in results sections; 0 when there are none, reported with a warning when the manuscript has no marker.
+  by all numerals in results sections, the ratio rounded to 4 decimal places; 0 when there are none, reported with a warning when the manuscript has no marker.
 - **FR-006**: Outcomes `clean` and `drift` both exit 0 (the verdict is in the JSON `outcome` on stdout, with every drift
   item and the coverage). Exit 2 usage, exit 3 a missing manuscript, tables folder or fragment (a referenced table id or
   number id that the tables folder does not hold). No other code.
@@ -122,6 +122,7 @@ freshly rendered tables folder. When nothing differs the outcome is `clean`.
 - **SC-002**: 0 alarms on the 160 benign edits and on the unchanged fixture manuscript.
 - **SC-003**: The real manuscript passes with coverage 0 and a warning until the research lead adds markers.
 - **SC-004**: 0 bytes of the manuscript changed by any run.
+- **SC-005**: The whole planted study (480 manuscripts) finishes in under 60 s on the build machine.
 
 ## Assumptions
 
