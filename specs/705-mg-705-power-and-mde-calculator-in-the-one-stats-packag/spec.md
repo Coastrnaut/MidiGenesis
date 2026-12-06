@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-705 (R6-121) Power and MDE calculator in the one stats package. Why: theme T23 (Statistical honesty tooling); informs paper reasons C20-R3, C13-R4 (moves no claim reason). Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence. What must be true when done: every Round 6 entry states before the run what effect it could detect and every result states its MDE and type S/M risk (C20-R3), from one statistics implementation checked against the shipped C++ one. Basis: Faul et al. 2007, doi:10.3758/BF03193146; Gelman and Carlin 2014, doi:10.1177/1745691614551642. Acceptance: power values match reference values within 0.01 (exact cases) or the simulation's Monte Carlo error (simulated cases); the power code calls the package's statistical tests and defines none of its own; an entry whose frozen n gives power below 0.8 is refused at freeze unless labelled precision-only with a target interval half-width."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Simulation size? → A: 10,000 replications with seed 20261203 for simulated power; Monte Carlo SE printed beside every simulated value.
+- Q: Effect metric for Wilcoxon power? → A: Standardised paired shift (mean difference / SD of differences) and, equivalently, the probability of a positive difference; both printed.
+- Q: Clustered units? → A: Design effect from the entry's declared ICC (default 0.3 when none is declared) applied to the number of units; the entry records which ICC was used.
+- Q: Imports under `python -I`? → A: Every Round 6 script inserts scripts/experiments/ explicitly before `from stats import`; the governance test runs each entry point with `python -I`.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Size an experiment entry before the run (Priority: P1)
@@ -82,7 +92,9 @@ is labelled `precision-only` with a target interval half-width.
 ### Functional Requirements
 
 - **FR-001**: The one statistics package MUST provide power for the paired Wilcoxon signed-rank test and the sign test
-  (seeded simulation under a normal location shift, 10,000 replications, seed 20261203, Monte Carlo SE printed),
+  (seeded simulation under a normal location shift, 10,000 replications, seed 20261203, Monte Carlo SE printed beside
+  every simulated value; effect = standardised paired shift, printed with the equivalent probability of a positive
+  difference),
   exact McNemar power by enumeration over discordant counts, Wilson and Newcombe interval half-widths, TOST power for a
   declared margin, the Spearman interval half-width, the cluster design effect 1 + (m - 1) ICC, the n for power 0.8 and
   the MDE at a given n.
@@ -97,7 +109,8 @@ is labelled `precision-only` with a target interval half-width.
   `precision-only` with a target half-width.
 - **FR-006**: A committed reference table MUST be produced by a separate closed-form enumeration script (never typed
   in), regenerate byte-identically, and include at least one published worked example.
-- **FR-007**: Standard library only, run with `python -I` (each entry point inserts scripts/experiments/ on its path);
+- **FR-007**: Standard library only, run with `python -I` (each entry point inserts scripts/experiments/ on its path
+  explicitly; the governance test runs the entry points with `python -I`);
   offline, 0 USD; no product code changes (only test registration).
 
 ### Key Entities
