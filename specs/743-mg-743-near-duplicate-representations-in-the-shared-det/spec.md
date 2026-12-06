@@ -160,6 +160,11 @@ no existing similarity, diversity or originality result.
   0 USD, no file access, and the library stays in the Qt-free core.
 - **FR-011**: The R6-018 invariance table (User Story 1) and the containment rule (User Story 2) are checked by the
   named tests on the frozen R6-004 songs and the R6-018 seed list.
+- **FR-012**: Evidence is the ctest logs of the three named tests, recorded under `.autonomy/evidence/MG-743/` with
+  command, exit code, log sha256 and revision; evidence and goldens hold only set sizes and ratios of the frozen
+  original fixtures (no credentials, no provider data, no personal paths).
+- **FR-013**: Failures are library diagnostics only (`simrepr.bad_n`, `simrepr.bad_track`, `simrepr.bad_span`,
+  `simrepr.mismatch`); this feature adds no CLI command and no exit code.
 
 ### Key Entities
 
@@ -173,7 +178,8 @@ no existing similarity, diversity or originality result.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the checked R6-018 plantings meet the invariance table: resemblance exactly 1.0 in each invariant
-  representation and below 1.0 where the table says so (`core.r6_simrepr_invariance`).
+  representation and below 1.0 where the table says so, with at least 10 known comparisons per transform and
+  representation so that the check cannot pass vacuously (`core.r6_simrepr_invariance`).
 - **SC-002**: For every constructed transplant host, the containment of the section in the host is 1.0 and the
   containment of the host in the section differs from the section's share by at most one n-gram
   (`core.r6_simrepr_containment`).
