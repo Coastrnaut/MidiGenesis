@@ -105,3 +105,15 @@ Contract: [contracts/diagnostic-registry.md](contracts/diagnostic-registry.md). 
 
 - Q2 for lint findings uses the statement location by design of the lint report, so lint codes may score low on Q2;
   this is measured, not fixed here.
+
+- Implement results (2026-12-06): 219 registered codes (143 seeded, 76 unreachable with a reason, 1 of them `dead:`);
+  3,575 seed instances plus 30 MG-726 invalid cases; Q1 1.000, Q2 0.684, Q3 0.854, Q4 0.767 (Wilson intervals in the
+  generated table). Low Q2 stages (harmony 0.000, time 0.125, patch 0.200, arrangement and motif 0.250, semantic 0.328)
+  locate at the statement start rather than the offending token: measured findings for a separate change, not fixed here.
+- Reversible decisions: six seeded codes became unreachable notes after the census showed another check reports first
+  (mgl.time.meter_bar, mgl.time.meter_range, mgl.time.ppq -> mgl.sem.range/contradiction; mgl.schema.encoding ->
+  mgl.schema.json_parse; mgl.sem.unknown_pitch_class -> mgl.parse.bad_key/mgl.schema.pitch) or the code is defensive
+  (mgl.compile.clipped, the registry confines engine output); hint flags and the mgl.arr.too_many_tracks severity (warning)
+  set from the observation; unseeded codes keep hint `sometimes` (not observed); new seed kind `ast` runs the JSON loader
+  directly (mgl.schema.not_object, missing_version, unsupported_version are reached only there, the CLI migrates first);
+  `--probe CODE` prints what a seed produces.
