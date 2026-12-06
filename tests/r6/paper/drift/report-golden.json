@@ -1,0 +1,63 @@
+{
+  "benign": {
+    "identical_repaste": {
+      "alarms": 0,
+      "planted": 40
+    },
+    "prose_outside_markers": {
+      "alarms": 0,
+      "planted": 40
+    },
+    "reflow": {
+      "alarms": 0,
+      "planted": 40
+    },
+    "whitespace": {
+      "alarms": 0,
+      "planted": 40
+    }
+  },
+  "edits": {
+    "digit_change": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "extra_digit": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "interval_bound": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "n_change": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "outcome_word": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "row_swap": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "sign_flip": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    },
+    "unmarked_number": {
+      "detected": 40,
+      "misplaced": 0,
+      "planted": 40
+    }
+  },
+  "positions": 40
+}

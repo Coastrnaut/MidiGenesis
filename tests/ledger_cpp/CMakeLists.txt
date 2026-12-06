@@ -119,3 +119,14 @@ add_test(NAME governance.r6_ledger_cpp_bind_diff
             -P "${_mg_ledger_dir}/bind_diff.cmake")
 set_tests_properties(governance.r6_ledger_cpp_bind_diff PROPERTIES PASS_REGULAR_EXPRESSION "bind_diff.cmake: all cases ok"
     TIMEOUT 600 LABELS "governance;ledger_cpp")
+
+# Lead chore 2026-12-06: a Spec Kit step that fails to start (Windows 0xC0000142 under load, shown as 127 by Git Bash)
+# is started again; a persistent failure ends bind with exit 3 and a message instead of the raw status.
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r6_ledger_cpp_bind_start_failure
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+                "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/bind_start_failure"
+                -P "${_mg_ledger_dir}/bind_start_failure.cmake")
+    set_tests_properties(governance.r6_ledger_cpp_bind_start_failure PROPERTIES
+        PASS_REGULAR_EXPRESSION "bind_start_failure.cmake: all cases ok" TIMEOUT 300 LABELS "governance;ledger_cpp")
+endif()

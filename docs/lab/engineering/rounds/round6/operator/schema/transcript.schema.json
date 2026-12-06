@@ -308,6 +308,41 @@
             "null"
           ],
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "client": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "MG-752: present only on a call made through the Python studio client",
+          "required": [
+            "command_id",
+            "args_sha256",
+            "envelope_sha256",
+            "revision_content_hash"
+          ],
+          "properties": {
+            "command_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"
+            },
+            "args_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "envelope_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "revision_content_hash": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },
