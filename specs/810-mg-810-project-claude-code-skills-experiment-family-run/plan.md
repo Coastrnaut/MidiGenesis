@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Project Claude Code skills: experiment-family runbooks
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-752-877-client-runbooks` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three Markdown skills under `.claude/skills/` (r6-plan-experiment, r6-run-experiment with seven family runbooks under
+`families/`, r6-replay-verify) that drive the operator wrapper `python -I scripts/experiments/studio.py op ...`, and
+three `cmake -P` governance checks under `tests/r6/operator/skills/`: lint (frontmatter, families sha256 table,
+transcript header skill hashes), commands (every command line parses as a wrapper verb with known options or a
+catalogued studio command with a schema-valid request; every entry id is registered and frozen) and cover (every
+offline registry entry in exactly one runbook). The command parsing reuses the wrapper's own tables and validation
+(`VERBS`, `VERB_OPTIONS`, `studio_request`) by importing studio.py from short embedded client-style scripts, as the
+MG-752 drivers do; no new Python file.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Markdown skills; CMake 3.25+ script mode; Python 3.12 standard library (`python -I`) inside the
+drivers for the wrapper's validation
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: scripts/experiments/studio.py (MG-729/737/740/752), scripts/experiments/evidence_registry.json
+(R6-076, MG-786 pre-build), scripts/experiments/frozen.json (frozen entry list), the live studio catalog (R6-062)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r6_operator_skills_lint`, `governance.r6_operator_skills_commands`,
+`governance.r6_operator_skills_cover`; each with planted copies under the build tree
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 build tree; the skills run in the Claude desktop app (Code tab) or a terminal session
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: documentation plus governance checks
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each check under 60 s
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: frontmatter name and description only; no hook, no tool restriction, no `.claude/` settings change; no
+product code; offline
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 skills, 7 runbooks covering 42 offline entries, 3 checks
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core / native toolchain: PASS (no C++).
+- C++-first tooling: PASS (checks are CMake drivers; the embedded Python only imports the experiments wrapper, the
+  owner's experiments exception).
+- Offline default: PASS (offline, mock and replay providers only; no consent, budget or network verb).
+- Preserve histories: PASS (no fixture or frozen entry changed).
+- No AI attribution: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+.claude/skills/r6-plan-experiment/SKILL.md
+.claude/skills/r6-run-experiment/SKILL.md            # families table: file, sha256, entries
+.claude/skills/r6-run-experiment/families/*.md       # 7 runbooks
+.claude/skills/r6-replay-verify/SKILL.md
+tests/r6/operator/skills/skills.cmake                # registration (included from tests/governance/CMakeLists.txt)
+tests/r6/operator/skills/skills_common.cmake         # command-line extraction, embedded parser script
+tests/r6/operator/skills/skills_lint.cmake
+tests/r6/operator/skills/skills_commands.cmake
+tests/r6/operator/skills/skills_cover.cmake
+docs/lab/engineering/rounds/round6/operator/operator-contract.md   # guide table: the three skills exist
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. Command lines are the lines of fenced `sh` blocks in SKILL.md and families/*.md; angle-bracket placeholders
+   (`<bin>`, `<session>`, `<entry>`, `<fresh>`) are replaced with fixed sample values before parsing.
+2. A wrapper line `python -I scripts/experiments/studio.py op <verb> ...` must name a verb of `VERBS` and only options of
+   `VERB_OPTIONS[<verb>]`; a `midigenesis_ws studio ...` line must pass `studio_request` against the live catalog
+   (skipped with a printed line when midigenesis_ws is not built); any other program is a finding.
+3. Entry ids (`E` + 2-3 digits) named anywhere in the skills must be in the registry and in frozen.json.
+4. Cover reads the registry at check time: offline entries vs the union of the `Entries:` lines of the runbooks; each
+   entry exactly once.
+5. Families table in r6-run-experiment/SKILL.md: `| family | file | sha256 |`; the lint recomputes each sha256 (LF
+   bytes) and checks every families/*.md is listed, so a runbook edit changes SKILL.md, whose sha256 the transcript
+   header already records (the header schema stays unchanged).
+6. The lint's header check records an `op studio info` session with the built host and compares its `skills` list with
+   the r6-*/SKILL.md files on disk (skip line without a host).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why | Rejected alternative |
+|---|---|---|
+| `python -I` linter of the plan entry is embedded Python in cmake drivers | Owner C++/CMake-first rule; no Python file outside scripts/experiments | A new linter in scripts/experiments: tooling, not an experiment |
+| Families hashed through the SKILL.md table, not in the header | Header schema (MG-737) lists only SKILL.md paths | Widen the header schema pattern: changes a passed feature's contract |
