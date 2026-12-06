@@ -1,0 +1,11 @@
+// MG-760 planted song: the lead register D4..B4 holds no C, so the tonic cannot be placed (lead left unchanged).
+MGL 1
+COMPOSITION "Boundary narrow register"
+KEY C_MAJOR
+TEMPO 110
+METER 4/4
+SECTION VERSE 4 BARS { TYPE VERSE }
+SECTION CHORUS 4 BARS { TYPE CHORUS }
+HARMONY main { Dm | G | Em | Am }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER D4..B4 }

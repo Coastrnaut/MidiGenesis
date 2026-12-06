@@ -52,7 +52,7 @@ subtype, never the registry song value (deviation log, E17 pre-run note of 2026-
 
 Cadence theory: the checker implements theory v1 (MG-753 on the MG-725 frozen theory definitions, section 11); the
 report states it as `cadence_theory`. A move to theory v2 (MG-874) changes the checker's code and needs a deviation
-entry.
+entry. Deviation 2 (MG-885) moves only the quantisation guard to version 2 (below); the cadence rules stay v1.
 
 ## Song values
 
@@ -68,7 +68,8 @@ five are version 1.
 `seamReport(c)` / `seamReportToJson` (schema `mg.seam_report/2` from deviation 1, sorted keys): `boundaries` (per boundary: `index`,
 `tick`, `bar` (1-based), `section_before`, `section_after`, `values` {id: number or null}, `unknown` {id: reason},
 `cadence_subtype`), `song` {id: {value, raw, unknown, reason, defined}}, `key` (the notes_only key or null),
-`cadence_scope`, `cadence_scope_flags`, `consumer_rule`, `cadence_theory` and `scored_notes` (deviation 1, schema
+`cadence_scope`, `cadence_scope_flags`, `cadence_quantisation_guard` (deviation 2: `v2_onset_pre1`), `consumer_rule`,
+`cadence_theory` and `scored_notes` (deviation 1, schema
 `mg.seam_report/2`): per track (in track order) `index`, `name`, `notes`, `identity_sha256` (sha256 of the pitch sequence
 in onset order, stable: the same notes in sequence, ignoring onset, duration and velocity) and `notes_sha256` (sha256 of
 the `start:duration:pitch:velocity` lines in the same order), plus song-level `identity_sha256` and `notes_sha256` over
@@ -90,9 +91,13 @@ records any later use in its log).
 Boundaries of a song whose realised cadence report scope is `diagnostic_polyphonic` or `diagnostic_unquantised` are
 excluded from primaries or reported separately with their counts, never pooled with `declared_voices` or
 `monophonic_tracks` boundaries. Every seam report carries `cadence_scope` and `cadence_scope_flags` for that purpose.
-At MG-756 all 24 R6-004 songs are `diagnostic_unquantised`, because note ends (not onsets) are off the grid. For E17
-the scope rule is the deviation log's onset-only rule with MG-874 v2 pre/1 snapping; the onset-only guard in the
-MG-753 checker is MG-885. Off-grid note ends alone never put a song out of E17 scope.
+At MG-756 all 24 R6-004 songs were `diagnostic_unquantised`, because note ends (not onsets) were off the grid. For
+E17 the scope rule is the deviation log's onset-only rule with MG-874 v2 pre/1 snapping. Deviation 2 (MG-885, owner
+approved 2026-12-06) implements it: the seam metrics run the MG-753 checker with its version 2 quantisation guard, which
+counts a voice note as off the grid only when its onset is farther than PPQ/16 ticks (inclusive window) from every
+PPQ/4 and PPQ/6 grid point (the `pre/1` onset snap); note ends never count. The report states the guard as
+`cadence_quantisation_guard`. Off-grid note ends alone never put a song out of E17 scope. Under this guard none of the
+24 R6-004 songs is `diagnostic_unquantised` (`core.r6_seam_metrics`). Other checker users keep the version 1 guard.
 
 ## Worked example (core.r6_seam_metrics)
 

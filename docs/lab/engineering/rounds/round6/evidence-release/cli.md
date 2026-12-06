@@ -612,7 +612,7 @@ re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `build`, `build_match`, `expected`, `file`, `mismatches`, `outcome`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
+- Answer fields: `build`, `build_match`, `engine_mode`, `expected`, `file`, `mismatches`, `outcome`, `plan_sha256`, `recorded_build`, `revision`, `seed`, `smf_sha256`, `source`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio lab arm
