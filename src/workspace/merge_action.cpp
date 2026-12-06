@@ -5,10 +5,11 @@
 
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::ws {
 
-Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, bool promote) {
+Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, bool promote, bool acceptSemantic) {
     Json j = Json::object();
     j["operation"] = Json(std::string(promote ? "promote" : "merge"));
     j["applied"] = Json(false);
@@ -40,6 +41,12 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         ren.push_back(std::move(o));
     }
     j["renumbered"] = Json(std::move(ren));
+    if (!promote) {  // MG-745
+        JsonArray sem;
+        for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));
+        j["semantic"] = Json(std::move(sem));
+        j["accept_semantic"] = Json(acceptSemantic);
+    }
     if (promotion) {
         Json cand = Json::object();
         cand["revision"] = Json(promotion->candidate.str());
@@ -70,7 +77,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
         }
         staged = std::move(s).take();
     }
-    out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote);
+    out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
     if (!r.apply) return out;
     if (!staged.clean()) {
         out.error = Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
@@ -94,7 +101,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
         p.merge = staged;
         committed = commitPromotion(bridge.value(), p, r.label);
     } else {
-        committed = commitMerge(bridge.value(), staged, r.label);
+        committed = commitMerge(bridge.value(), staged, r.label, MergeCommitOptions{r.acceptSemantic});
     }
     if (!committed.ok()) {
         out.error = committed.error();

@@ -125,7 +125,8 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
-                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
+                                                  "ws.merge.semantic"};  // MG-745: held until --accept-semantic
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
                                                      "ws.bridge.token"};
@@ -264,7 +265,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all"};  // MG-690: promote; MG-686: replace; MG-730: all
+                                      "replace", "all", "accept-semantic"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-745: accept-semantic
 
 struct Parsed {
     std::vector<std::string> words;
@@ -472,6 +473,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
+            if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands

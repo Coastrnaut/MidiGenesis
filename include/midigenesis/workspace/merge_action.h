@@ -28,6 +28,7 @@ struct MergeActionRequest {
     bool apply = false;         // false: stage and report only (writes nothing)
     std::string baseToken;      // apply: the target token the person reviewed
     std::string label;          // stored version label
+    bool acceptSemantic = false;  // MG-745: explicit approval of the merge's semantic findings (merge only; never prompted)
 };
 
 struct MergeActionOutcome {
@@ -39,8 +40,9 @@ struct MergeActionOutcome {
 
 // Report of a staged merge or promotion: operation, applied, target {branch, branch_id, revision, token},
 // incoming_revision, ancestor_revision, taken, conflicts [{kind, identity, reason}], renumbered [{from, to}] and, for a
-// promotion, candidate {revision, hash, author}. The same keys MG-654 printed.
-Json mergeActionReport(const StagedMerge& staged, const StagedPromotion* promotion, bool promote);
+// promotion, candidate {revision, hash, author}. The same keys MG-654 printed. MG-745: a merge report adds `semantic`
+// (semanticFindingJson items) and `accept_semantic`; a flagged merge without approval is refused with ws.merge.semantic.
+Json mergeActionReport(const StagedMerge& staged, const StagedPromotion* promotion, bool promote, bool acceptSemantic = false);
 
 // Runs the action. On a commit the report gains `result` {revision, token, sequence, envelope_hash, score_hash} and
 // `applied` true. Errors: those of stagePromotion / stageMerge, ws.merge.conflicts, DocumentBridge::attach,
