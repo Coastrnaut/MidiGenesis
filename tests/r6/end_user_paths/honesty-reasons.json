@@ -106,6 +106,7 @@
         "repin_cause_driver.cmake",
         "reports_diff.cmake",
         "resume_test.cmake",
+        "robustness_cli.cmake",
         "round_diff.cmake",
         "sccache_optin_test.cmake",
         "screenshot_driver.cmake",
