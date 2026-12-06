@@ -107,8 +107,9 @@ none chosen from any observed checker or seam output).
   with an undeclared order: [source track index of the highest voice, source track index of the lowest voice]. With
   `sep/1` it is always present (declared or undeclared order); the line number is in the voice name (`<track>.<k>`).
 - Q: What if MG-877 lands first with its own `sep/1` code for the voice-leading checkers? → A: MG-890 reuses that
-  helper when its line assignment equals FR-003/FR-004 (checked by the line-assignment fixtures of User Story 2 and by
-  the version 2 fixture `pf.crossed_pop`); if it differs, the difference is reported to the lead as a defect against
+  helper when its line assignment equals FR-003/FR-004 (checked by the hand-derived line-assignment fixtures of User
+  Story 2; the version 2 fixture `pf.crossed_pop` already has monophonic voices, so it cannot check separation); if it
+  differs, the difference is reported to the lead as a defect against
   V7/RD-V2-6 and MG-890 does not adopt a different rule (research condition 1).
 - Q: What happens if the owner declines seam deviation 3? → A: MG-890 is not implemented; the lead sets it blocked
   with the owner's words, E17 follows the deviation log's 10-song fallback, and removing MG-890 from MG-769's freeze
