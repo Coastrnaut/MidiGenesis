@@ -53,7 +53,8 @@ part of the cross-version test and by the existing Qt archive tests.
    `*.mgarchive` binary.
 6. Tests: `tests/core/r6_archive/` holds the shared checks (header), the Qt-free program (mg_core_tests
    `r6_archive_check`) and the full-build program (mg_qt_tests `r6_archive_sqlite_check`, links mg_workspace_qt).
-   `core.r6_archive_cross_version` runs the full-build program when Qt is built, the Qt-free one otherwise.
+   Both named tests run the full-build program when Qt is built (it adds real SQLite exports with renders on and off,
+   and the fixture reproduce part), the Qt-free one otherwise.
    The test's independent SMF reader parses header, tracks, VLQ, running status and note on/off itself.
 
 ## Constitution Check
@@ -106,6 +107,7 @@ database-free reader as the prompt asks.
 
 ## Known issues
 
+- FR-013 (offline) holds by construction: no network or provider code is touched; no separate test (analyze C3).
 - Archives remain non-reproducible byte-for-byte (random archive id, time); the fixture's committed bytes are the
   reference, not a regenerated file.
 
