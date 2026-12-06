@@ -48,6 +48,10 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 # (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790 (R6-078):
 # pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
 # slot binaries only; offline, never of record.
+# Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
+# governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
+# governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
+# below) and governance.r6_journal_kill_points.
 foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
                          resume/journal_atomic resume/journal_resume resume/journal_torn_record
                          selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)

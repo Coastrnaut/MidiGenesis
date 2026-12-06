@@ -237,6 +237,7 @@ def endpoint_rows():
     return out
 
 
+BOUND_TIMEOUT_S = 120  # per PowerShell start; a full parallel test run delayed starts past 30 s
 BOUND_INTERVAL_MS = 1000  # research review of MG-779 (lead option i): the slower Bound sweep
 BOUND_METHOD = ("Get-NetTCPConnection -State Bound -OwningProcess <pid>, once a second while the process runs and once "
                 "at its end: bound-only TCP sockets, which the owner-pid tables above do not list")
@@ -246,14 +247,20 @@ BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorActi
 
 def bound_rows(pid):
     """[endpoint] for every bound-only TCP socket of `pid` (Get-NetTCPConnection -State Bound; no administrator
-    rights). Raises OSError when the cmdlet cannot run."""
-    try:
-        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", BOUND_PS.format(pid=pid)],
-                           capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise OSError(f"bound sweep: {e}") from e
-    if r.returncode != 0:
-        raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
+    rights). Raises OSError when the cmdlet cannot run twice in a row (one retry: PowerShell can start slowly when the
+    machine is loaded; each try may take BOUND_TIMEOUT_S)."""
+    for attempt in (1, 2):
+        try:
+            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            if attempt == 2:
+                raise OSError(f"bound sweep: {e}") from e
+            continue
+        if r.returncode == 0:
+            break
+        if attempt == 2:
+            raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
     out = []
     for line in r.stdout.splitlines():
         addr, _, port = line.strip().rpartition("|")
