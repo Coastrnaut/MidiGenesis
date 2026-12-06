@@ -84,3 +84,7 @@ See [contracts/claims.md](contracts/claims.md) and [data-model.md](data-model.md
 ## Known issues
 
 - Pass needs the frozen-build run after MG-769 (divergence note in spec.md); the files of record are MG-826's.
+- /speckit-analyze 2026-12-06: 0 CRITICAL, 0 HIGH; 8 FR and 4 SC all covered by tasks. MEDIUM U1 (applied): the
+  registry-problem refusal is planted in test_claim_table_rules.py (a result whose family differs from its entry).
+- The regex of SC-004 (`^governance\.r6_claim_table_rules` without `$`) also matches the MG-666 test
+  `governance.r6_claim_table_rules_frozen`; the count check uses an anchored regex (Total Tests: 4).
