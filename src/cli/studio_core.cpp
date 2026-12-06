@@ -138,6 +138,15 @@ int exitCodeFor(std::string_view codeView) {
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
     if (usageCodes.count(code)) return kExitUsage;
     if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
+    // MG-690 (R6-068): exact mappings for the branch, revision and history commands (no new exit code).
+    if (code == "ws.restore.unknown" || code == "ws.switch.unknown" || code == "ws.search.query" || code == "ws.diff.unknown" ||
+        code == "ws.version.unknown")
+        return kExitUsage;
+    if (code == "ws.restore.nothing" || code == "ws.switch.archived") return kExitRefused;
+    // MG-686 (R6-066): plan apply/diff (no new exit code).
+    if (code == "ws.plan.replace") return kExitRefused;
+    if (code == "ws.plan.invalid" || code == "ws.plan.compile" || code == "ws.plan.print") return kExitValidation;
+    if (code == "ws.plan.too_large") return kExitUsage;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;
@@ -254,7 +263,8 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "all"};  // all: MG-730
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
+                                      "replace", "all"};  // MG-690: promote; MG-686: replace; MG-730: all
 
 struct Parsed {
     std::vector<std::string> words;
@@ -331,6 +341,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
             e["code"] = o.error->code;
             e["message"] = o.error->message;
             j["error"] = e;
+            if (o.result) j["result"] = *o.result;  // MG-690: details of a refusal (the merge conflict report)
         } else {
             j["result"] = o.result ? *o.result : Json::object();
         }
@@ -452,8 +463,23 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"references", "threshold"})  // MG-669: screen
+                if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
+            // MG-690: branch, revision and history commands.
+            for (const char* k : {"from", "to", "name", "kind", "candidate", "hash", "target", "reason", "limit", "before", "author", "role",
+                                  "provider", "model", "since", "until", "instrument", "section", "decision"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("promote")) params["promote"] = true;
+            if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
+            if (p.has("replace")) params["replace"] = true;
+            for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
+            if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
+            if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
 
@@ -549,6 +575,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         Invocation inv(*svc, params);
         inv.dryRun = o.dryRun;
+        inv.baseRevision = baseRevision;
+        inv.seed = seed;  // MG-686
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
 
@@ -566,6 +594,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
+            if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();

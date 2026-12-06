@@ -7,7 +7,8 @@ Checks, in repository mode:
   2. tests/fixtures/r6/brief-targets.schema.json parses and requires tempo_bpm, metre, key, length_bars and
      sections, each target an object with ``value`` and a boolean ``stated_in_text``.
   3. No repository file (tracked or untracked non-ignored, up to 1 MiB) hashes to a listed holdout hash, and no
-     path other than sealed.sha256 exists under tests/fixtures/r6/holdout/ (before the R6-235 unseal).
+     path other than sealed.sha256 exists under tests/fixtures/r6/holdout/ (before the R6-235 unseal; once
+     tests/fixtures/r6/holdout/unseal.json exists, exactly the listed files and that record are accepted there).
   4. .autonomy/evidence/MG-649/holdout-authoring.json names model id, date and the files read; none is an
      instrument path; its set hash equals the hash file's.
   5. R6-245 sits in a batch lower than 5 in docs/lab/engineering/rounds/round6/id-map.json.
@@ -33,6 +34,7 @@ import repo_files  # noqa: E402
 
 HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"
 HOLDOUT_DIR = "tests/fixtures/r6/holdout/"
+UNSEAL_FILE = "tests/fixtures/r6/holdout/unseal.json"  # MG-776 (R6-235) unseal record; its presence ends the seal
 SCHEMA_FILE = "tests/fixtures/r6/brief-targets.schema.json"
 RECORD_FILE = "tests/fixtures/records/MG-649/holdout-authoring.json"  # copy of the local-only evidence record (2026-12-05)
 ID_MAP = "docs/lab/engineering/rounds/round6/id-map.json"
@@ -262,6 +264,11 @@ def check_absent(repo: Path, entries, files=None, blob_ids=None) -> list:
     untracked non-ignored or modified files are hashed. Elsewhere (self-test directories) every file is hashed."""
     errors = []
     listed = {sha for sha, _ in entries}
+    # After the MG-776 unseal (record present) exactly the listed files and the record may sit in the holdout folder;
+    # MG-776's own verify command checks them against the hash file and the evidence build.
+    allowed = {HASH_FILE}
+    if (repo / UNSEAL_FILE).is_file():
+        allowed |= {HOLDOUT_DIR + p for _, p in entries} | {UNSEAL_FILE}
     if files is None and _is_git_top(repo):
         if not blob_ids:
             return ["authoring record lacks git_blob_ids for the repository scan"]
@@ -271,7 +278,9 @@ def check_absent(repo: Path, entries, files=None, blob_ids=None) -> list:
             if not rec:
                 continue
             meta, _, rel = rec.partition("\t")
-            if rel.startswith(HOLDOUT_DIR) and rel != HASH_FILE:
+            if rel in allowed:
+                continue
+            if rel.startswith(HOLDOUT_DIR):
                 errors.append(f"holdout directory holds a file before the unseal: {rel}")
             parts = meta.split()
             if len(parts) >= 2 and parts[1] in blobs:
@@ -281,7 +290,9 @@ def check_absent(repo: Path, entries, files=None, blob_ids=None) -> list:
     elif files is None:
         files = repo_files.repo_files(repo)
     for rel in files:
-        if rel.startswith(HOLDOUT_DIR) and rel != HASH_FILE:
+        if rel in allowed:
+            continue
+        if rel.startswith(HOLDOUT_DIR):
             errors.append(f"holdout directory holds a file before the unseal: {rel}")
         p = repo / rel
         try:
@@ -558,6 +569,19 @@ def self_test() -> int:
              repo, root, files, rec), "equals a sealed holdout file")
     case("file under holdout dir", plant(HOLDOUT_DIR + "briefs/brief-01.md", data=b"other\n"),
          "holdout directory holds a file")
+
+    def unsealed(extra=None, record_file=True):  # MG-776: once the unseal record exists the listed files are accepted
+        def m(repo, root, files, record):
+            for rel, data in files.items():
+                plant(HOLDOUT_DIR + rel, data=data)(repo, root, files, record)
+            if record_file:
+                plant(UNSEAL_FILE, data=b"{}\n")(repo, root, files, record)
+            if extra:
+                plant(HOLDOUT_DIR + extra, data=b"other\n")(repo, root, files, record)
+        return m
+    case("unsealed set accepted", unsealed(), None)
+    case("unsealed set with an unlisted file", unsealed("notes.txt"), "holdout directory holds a file")
+    case("listed files without the unseal record", unsealed(record_file=False), "holdout directory holds a file")
     # US4: authoring record and batch rule
     for bad in ("scripts/experiments/run_experiment.py", "scripts/r6/run_experiment.py", "src/analysis/x.cpp", "src/evolution/y.cpp",
                 "tests/fixtures/r6/briefs/a.json", "docs/lab/round6/experiments-r6.md", "src/core/theory.cpp",

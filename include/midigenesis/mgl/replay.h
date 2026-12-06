@@ -1,0 +1,61 @@
+#pragma once
+// MG-670 (R6-009): replay of a recorded MGL plan. The deterministic path from a plan and a seed to its SMF is the one of
+// `midigenesis mgl compile --out`: loadPlanSource, compile with the seed, SMF export version 3 (compositionToSmf +
+// writeSmf). replayPlan runs exactly those steps on the caller's buffer and hashes the file and each MTrk chunk, so a
+// recorded SMF (or its sha256) can be checked per track on any later build. Contract:
+// specs/670-mg-670-plan-replay-and-reproduce-for-mgl-songs/contracts/replay.md. Part of mg_core: no Qt, no network, no
+// file I/O (the caller reads files).
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/build_provenance.h"
+#include "midigenesis/mgl/diagnostic.h"
+
+namespace mg::mgl {
+
+struct ReplayTrack {
+    std::size_t index = 0;  // 0-based MTrk chunk of the SMF
+    std::string name;       // the chunk's first track-name meta event (empty when none)
+    std::string sha256;     // of the whole chunk ("MTrk", length, events)
+    std::size_t bytes = 0;  // chunk size including its 8-byte header
+    bool operator==(const ReplayTrack&) const = default;
+};
+
+struct Replay {
+    std::vector<Diagnostic> diagnostics;  // load and compile diagnostics
+    std::string planSha256;               // of the source bytes as given
+    std::uint64_t seed = 1;
+    std::vector<std::uint8_t> smf;        // empty when the plan did not compile
+    std::string smfSha256;
+    std::vector<ReplayTrack> tracks;
+    bool ok() const { return !smf.empty(); }
+};
+
+// Load (MGL text or JSON), compile with `seed`, export SMF version 3; the bytes `midigenesis mgl compile --seed S --out`
+// writes for the same plan on the same build.
+Replay replayPlan(std::string_view source, std::uint64_t seed);
+
+// Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
+// (header MThd of length >= 6 followed by complete chunks).
+std::vector<ReplayTrack> smfTrackHashes(const std::vector<std::uint8_t>& smf);
+
+struct TrackMismatch {
+    std::size_t index = 0;
+    std::string name;
+    std::string recorded, replayed;  // sha256; empty on the side where the track is absent
+    std::string kind;                // differs | missing (recorded only) | extra (replayed only)
+    bool operator==(const TrackMismatch&) const = default;
+};
+
+// Tracks compared by index; the name is the recorded one when present, else the replayed one.
+std::vector<TrackMismatch> compareTracks(const std::vector<ReplayTrack>& recorded, const std::vector<ReplayTrack>& replayed);
+
+// "same" when compiler, /fp mode, build type and engine version of the recording equal `now`'s; "unknown" when any
+// recorded value is empty or "unknown"; "different" otherwise.
+std::string buildMatch(std::string_view compiler, std::string_view fpMode, std::string_view buildType, std::string_view engineVersion,
+                       const BuildProvenance& now);
+
+}  // namespace mg::mgl

@@ -30,7 +30,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 - **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as
   LM Studio, plan pieces that MidiGenesis' own engines then compose; budgets, consent, privacy filtering, audit and
   replay apply ([API and MCP setup](../guides/api-mcp-setup.md)). A real local-model run is recorded (MG-128).
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->76 tools for inspection, generation, harmony, melody,
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->77 tools for inspection, generation, harmony, melody,
   rhythm, arrangement, evaluation, evolution, transactional edits and export, behind explicit grants.
 - **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
   editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved

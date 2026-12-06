@@ -1,0 +1,694 @@
+{
+ "brief_id": "main-03",
+ "generator_version": 2,
+ "original": "Write a pop number in G major, 4/4, at 113 BPM, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-03-p01",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "A pop number in G major, four-four time, at 113 BPM, exactly 40 bars long is to be written. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 2,
+   "id": "main-03-p02",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_melody"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Write a pop number in the key of G major, 4/4, at 113 beats per minute, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the tune stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 3,
+   "id": "main-03-p03",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_melody"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Write a pop number in G major, four-four time, at 113 beats per minute, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the tune stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 4,
+   "id": "main-03-p04",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "A pop number in G major, 4/4, at 113 BPM, exactly forty bars long is to be written. Lay it out as follows: a four-bar intro with just keys; an eight-bar verse where the melody stays low; an eight-bar chorus that lifts; a second verse of eight bars; the chorus once more for eight bars; and a four-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 5,
+   "id": "main-03-p05",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Write a pop number in G major, 4/4, at one hundred thirteen beats per minute, exactly forty bars long. Lay it out as follows: a four-bar intro with just keys; an eight-bar verse where the melody stays low; an eight-bar chorus that lifts; a second verse of eight bars; the chorus once more for eight bars; and a four-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 6,
+   "id": "main-03-p06",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. Write a pop number in G major, 4/4, at 113 BPM, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 8,
+   "id": "main-03-p07",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "A pop number in G major, 4/4, at 113 BPM, exactly 40 bars long is to be written. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 9,
+   "id": "main-03-p08",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_melody"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Write a pop number in the key of G major, 4/4, at one hundred thirteen beats per minute, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the tune stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 10,
+   "id": "main-03-p09",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "A pop number in G major, 4/4, at 113 beats per minute, exactly 40 bars long is to be written. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "draw": 11,
+   "id": "main-03-p10",
+   "targets": {
+    "brief_id": "main-03",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "G major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 113
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_piece"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Write a pop number in the key of G major, 4/4, at one hundred thirteen beats per minute, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the composition."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203003,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-03.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-03.md",
+ "source_sha256": "18d1633126fe873565d5cb2d39433996eec713c53e1dd6c86bb8dd3349464fd0"
+}
