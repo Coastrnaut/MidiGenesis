@@ -75,7 +75,11 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 ### Edge Cases
 
 - A song shorter than the fault size: that size is skipped for the song (`too_short`).
-- No bass track: bass-on-non-chord-tones is skipped (`no_bass`).
+- No bass track: register collision and bass-on-non-chord-tones are skipped (`no_bass`); no chords:
+  bass-on-non-chord-tones is skipped (`no_chords`); no pitched target track (`no_track`); no window with at least two
+  editable notes (`no_eligible_window`).
+- A class without guard facts (density spike, flattened velocity): the guard arm is `not_applicable` for its pairs and
+  they leave the guard arm's denominators.
 - A critic arm with no findings: mention false; baseline 0.
 - The baseline is the expected mention rate when each finding of the expected metrics is placed at a uniformly random
   start bar (its width kept); it is computed exactly, so it does not depend on a random draw.
@@ -86,20 +90,29 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 
 - **FR-001**: The fault list MUST be frozen in this feature: six classes (`register_collision`, `off_key_notes`,
   `leap_insertion`, `density_spike`, `flattened_velocity`, `bass_non_chord_tones`) and two sizes (2 and 8 bars), each
-  planted deterministically from (song, class, size, seed) with a label from construction (class, size, track, first and
+  planted deterministically from (song, class, size, seed), never editing a locked note or track, with a label from construction (class, size, track, first and
   last bar, edited notes, input and output hashes); faults are an addition to the R6-018 planting library.
-- **FR-002**: The fault-to-metric mapping table (class -> expected metric ids and guard-fact names) MUST be committed with
-  its sha256 frozen in the harness before any run; a table whose hash differs is refused (`not scored`).
+- **FR-002**: The fault-to-metric mapping table (class -> expected metric ids, guard-fact names and the frozen guard
+  bands) MUST be committed as `tests/r6/critique/counterfactual/mapping.json` (LF) and embedded byte-identically in the
+  harness with the sha256 of those bytes frozen in code before any run; a table whose hash differs is refused before any
+  arm runs (CLI `studio.validation.mapping_changed`, exit 5; nothing is scored).
 - **FR-003**: Arms: independent critic at thresholds 0.10, 0.15 and 0.25; guard-fact detector (per track and section,
   frozen bands); diagnosis tool (the localisation behind MCP `evaluate.diagnose` on each expected metric); mock
   commentary carrying the critic's findings at 0.15 (labelled `mock`, 0 USD).
-- **FR-004**: Mention: a finding of an expected metric (or guard fact) whose bars overlap the planted bars widened by one
+- **FR-004**: Mention: a finding of the class's metric family (its expected metric ids in the mapping table, or its
+  guard facts for the guard arm) whose bars overlap the planted bars widened by one
   bar on each side, on the planted track (or a bar or section finding covering all tracks). Text without a locator never
-  counts. Persistence: the same mention test on the original song (after the fix).
+  counts. Persistence: the same mention test on the original song (after the fix); the persistence rate is persisted pairs
+  among mentioned pairs. A finding of the expected family on a track other than the planted one is not counted.
 - **FR-005**: Random-locator baseline: per pair and arm, the exact probability that at least one expected-metric finding
-  mentions the fault when each such finding's start bar is drawn uniformly over the song (widths kept).
+  mentions the fault when each such finding's start bar is drawn uniformly over the song (widths kept). This is the exact
+  limit of the E47 entry's 1,000-permutation baseline; the deviation is a recorded reversible lead decision that MG-803
+  (E47 analysis) states.
 - **FR-006**: `studio critique counterfactual` MUST follow the R6-061 table: exit 0 with `result.outcome`
-  `scored` | `incomplete`; usage errors exit 2; song errors keep their codes. Read-only.
+  `scored` | `incomplete` (a skipped pair is a result, not an error); usage errors (unknown class, size or arm,
+  positional words, no song) `studio.usage.critique_counterfactual` exit 2; an unreadable mapping file `studio.io.mapping`
+  exit 3; a changed mapping `studio.validation.mapping_changed` exit 5; song errors keep their codes. Read-only. The seed
+  is the studio `--seed` (default 0).
 - **FR-007**: Output MUST be byte-identical across runs for the same inputs (no clock, path or machine data).
 - **FR-008**: Offline only: zero outbound connections, 0 USD; the mock arm is a pipeline check, never a model result;
   Qt-free core.
@@ -110,8 +123,11 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 
 - **Fault label**: class, size, song, seed, track, first bar, last bar, edited note ids, input and output hashes.
 - **Mapping row**: class, expected metric ids, expected guard-fact names.
-- **Pair result**: class, size, label, per arm {mentioned, persisted, baseline, findings counted}.
-- **Arm summary**: arm, label (`offline` | `mock`), pairs, recall, persistence rate, mean baseline.
+- **Pair result**: class, size, status (scored | skipped), reason, label, per arm {status, mentioned, persisted,
+  baseline, findings counted, points away (counted findings but none at the fault, RT-C05-1)}.
+- **Arm summary**: arm, label (`offline` | `mock`), pairs, mentioned, recall, persisted, persistence rate, mean
+  baseline, points away; the mock arm adds carry-through (share of pairs where mock and critic at 0.15 agree on
+  mentioned).
 
 ## Success Criteria *(mandatory)*
 
@@ -128,3 +144,5 @@ classes, sizes and arms, with a seed) and prints the pairs, per-arm summaries an
 
 - MG-741 (matcher) and MG-723 (splitter) are on this branch; MG-747 (guard) is built first in this group.
 - Faults are new classes beside the MG-681 seeded-fault suite (whose frozen classes stay unchanged).
+- The arms reuse shipped offline pieces unchanged: the independent critic (default metrics), the metric localisation
+  behind `evaluate.diagnose`, the specialist guard facts and the MG-723 splitter (mock arm).
