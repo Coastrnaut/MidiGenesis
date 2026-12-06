@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E47 critique counterfactual fault recall (MG-803, pre-build)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-747-804-critique-check` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/e47/analysis.py` implements E47's registered analysis for the R6-002 runner. For each of the 24
+R6-004 songs it calls `midigenesis_ws studio critique counterfactual --input <song.mgl> --song-id <id> --seed <first
+manifest seed>` (all six classes, sizes 2 and 8, all six arms; the MG-748 harness plants each fault and scores the
+faulted and original song). Per song it takes the critic@0.15 arm's recall over the scored pairs minus the mean exact
+random-locator baseline of those pairs, runs one one-sided exact Wilcoxon signed-rank test over the 24 differences,
+the Hodges-Lehmann shift with a song-resampling percentile bootstrap, and describes the secondaries in one exploratory
+BH family. tests/r6/e47/frozen-mapping.json pins the mapping (path and sha256); `tests/r6/e47/test_e47.py` (CTest
+`research.r6_e47`) runs the analysis on a simulated studio CLI with planted outcomes and dry-runs the real entry with
+the slot binaries on two songs. The run of record stays open (MG-769).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, `python -I` (experiments pipeline only)
+**Primary Dependencies**: scripts/experiments/stats.py (`wilcoxon_signed_rank`, `hodges_lehmann`, `wilson`,
+`binomial_exact`, `bh`, `sign_test`); the runner's `ctx.studio`
+**Storage**: run folder written by the runner (a temp dry-run folder in tests; results/E-47 for the run of record)
+**Testing**: CTest `research.r6_e47` (tests/r6/experiments.cmake): simulated studio CLI plus a slot-binary dry run
+**Target Platform**: Windows x64; the analysis is platform-neutral
+**Project Type**: registered experiment analysis + test
+**Performance Goals**: the CTest under 600 s (two songs in the dry run)
+**Constraints**: product only through `ctx.studio`; no network, no subprocess in the analysis; never reads
+out/r6-holdout; offline, 0 USD
+**Scale/Scope**: analysis about 200 lines, test about 200 lines, one CMake block, one allow-list line
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Registered analysis (E47, entry sha256 d7283f35...98c6)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+- Units: 24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; unit of analysis = song.
+- Primary: per song, recall at threshold 0.15 over its scored pairs (mentioned = the critique names a mapped metric at
+  the planted place) minus the song's expected recall under the random locator; one-sided exact Wilcoxon signed-rank
+  (`p_greater`) over the 24 differences (one raw p); Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000,
+  seed 20261203). Holm in family C04-R3 is applied once in R6-090.
+- Fallback when the runner refuses the Wilcoxon test: exact sign test on the same differences (`p_greater`).
+- Secondaries (exploratory BH family `E47.secondary.*`, q 0.05): per-class recall with Wilson 95% and an exact
+  binomial p against the class's mean baseline (six members, the only p values in the family); recall by size;
+  post-fix persistence; guard-fact arm recall; threshold ablation 0.10 and 0.25; mock carry-through; RT-C05-1
+  (points-away share of the diagnosis arm, upheld above 0.25). Descriptive values carry Wilson intervals and no p.
+- Outcome: support (raw p < 0.05 and shift > 0), contrary (shift < 0 with the CI wholly below 0), otherwise null
+  (margin not declared; MDE stated), not_estimable (command missing, mapping differs, or no song scored).
+- MDE at the achieved n: standardised paired shift d = (z(0.95) + z(0.80)) / sqrt(n x 3/pi) (Wilcoxon ARE 3/pi),
+  reported in SD units of the song differences and in recall points (d x SD).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+## Lead decisions (reversible)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- D1: Random-locator baseline is the harness's exact expectation per pair, not 1,000 permutations (declared in
+  `DEVIATIONS`; the exact value is the limit the permutations estimate, so the primary is unchanged in expectation and
+  free of permutation noise).
+- D2: `studio lab plant` (the registry's studio step) is reached through `critique counterfactual`, which plants the
+  R6-161 classes itself; no separate `lab plant` call.
+- D3: One seed per song (the first manifest seed): the entry's units are 24 songs x 12 pairs, not seeds.
+- D4: The mapping file stays where MG-748 froze it; tests/r6/e47/frozen-mapping.json pins its path and sha256.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python only in scripts/experiments and its tests; allow-list entry in the C++ repo check |
+| II Offline, deterministic core | pass: no network or process module; fixed seeds; core untouched |
+| III Modular engines | pass: no engine change |
+| IV Verified MIDI correctness | n/a (songs reach the product as MGL) |
+| V Test-first, evidence | pass: planted outcomes in research.r6_e47 before the run of record |
+| VI Honest quality claims | pass: support only by the registered predicate; mock arm labelled mock, never a model |
+| VII Provenance, privacy | pass: run files use repo-relative paths (runner) |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/e47/analysis.py
+tests/r6/e47/frozen-mapping.json
+tests/r6/e47/test_e47.py
+tests/r6/experiments.cmake                       # research.r6_e47
+tools/repo_check/checks/no_python_tooling.cpp    # allow tests/r6/e47/
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Divergence note (pre-build)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Open predecessor MG-769 (evidence build). Pass needs the frozen-build run (`run_experiment.py E47 --bin-root
+<evidence build>`) and its committed result under results/E-47/.
