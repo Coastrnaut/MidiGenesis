@@ -33,7 +33,7 @@
 
 **Independent test**: governance.r6_boundary_engine_heldout
 
-- [ ] T010 [US3] Write tests/r6/boundary_melody/heldout_check.cmake and register `governance.r6_boundary_engine_heldout` (scan of src/generators/** and include/midigenesis/generators/** for the held-out header and function list (US3-1); `MODE=selftest` planted text in the build tree must be reported with file and function (US3-2); every listed function declared in include/** (US3-3))
+- [ ] T010 [US3] Write tests/r6/boundary_melody/heldout_check.cmake and register `governance.r6_boundary_engine_heldout` (scan of src/generators/** and include/midigenesis/generators/** for the held-out header and function list (US3-1); `MODE=selftest` planted text in the build tree must be reported with file and function (US3-2); every listed function declared in include/** or src/analysis/*.h (US3-3))
 
 ## Phase 6: Polish & evidence
 

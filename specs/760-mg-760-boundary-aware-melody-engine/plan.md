@@ -95,7 +95,7 @@ by the compiler, which already owns the cue; the CLIs only pass the option.
    `seamMetricIds`, `computeFamilyMetrics`, `classifyCadence`, `cadenceMet` and the MG-753 cadence checker entry points
    `checkCadences`, `checkCadencesChordMap`, `checkCadencesRealised`, `checkCadencesRealisedWithKey`
    (include/midigenesis/theory/checkers_harmony.h, on main since gate BA). The script
-   also checks that each listed function is declared in a product header (`include/**`), and runs a self-test on a
+   also checks that each listed function is declared in a product header (`include/**` or `src/analysis/*.h`; `computeFamilyMetrics` lives in the internal src/analysis/metric_families.h), and runs a self-test on a
    planted text in the build tree (`MODE=selftest`) that must be reported.
 
 ## Fixtures and seeds (fixed before implementation)
