@@ -97,6 +97,10 @@ Copied unchanged from the entry:
 
 Post-design re-check: unchanged (pass).
 
+## Contracts
+
+[contracts/e31-result.md](contracts/e31-result.md): the result object and the run-folder files.
+
 ## Project Structure
 
 ```text
