@@ -37,3 +37,7 @@ missing MG-286 source -> source c not_estimable; separating scores -> AUC 1.
 
 T001 -> T002 -> T003/T004 (US1) -> T005/T006 (US2) -> T007 -> T008; T009 after MG-769 and MG-721.
 Parallel: T003 and T004 touch different files; so do T005 and T006. MVP: US1.
+
+## Phase 6: Convergence
+
+- [ ] T010 Pair `matches[i]` with `report.occurrences[i]` by bar and source flag in scripts/experiments/e04/analysis.py per plan: Design 3 (partial)
