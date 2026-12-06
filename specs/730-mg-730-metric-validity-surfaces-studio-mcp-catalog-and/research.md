@@ -7,7 +7,7 @@
   export (rejected: changes the committed export bytes and duplicates data).
 
 ## R2 Studio command shape
-- Decision: `metrics card <id>` as its own studio file collected by the `studio_*.cpp` glob; songOptional; exit codes
+- Decision: `metrics card <id>|--all` as its own studio file (`src/cli/studio_metric_cards.cpp`, the name the successor R6-147 extends) collected by the `studio_*.cpp` glob; songOptional; exit codes
   0/1/2/5 from the R6-061 table (usage 2, validation 5).
 - Rationale: clarification Q2; the audit export command is the precedent for song-free commands.
 - Alternatives: extend `analyze seeds` (rejected: needs a plan file); a legacy `midigenesis` command (rejected: studio

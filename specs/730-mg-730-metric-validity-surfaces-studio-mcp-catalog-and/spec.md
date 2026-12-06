@@ -93,10 +93,11 @@ the card text and moves keyboard focus to check the status line.
 - **FR-001**: One card text per metric MUST be derived from the registry card only:
   `Validity: <status>. <interpretation>. Construct: <construct>. Evidence: <reference>. Known failure modes: <failure modes>.`
   Every surface MUST show this exact text; there is no second copy of card data.
-- **FR-002**: The studio command `metrics card <id>` (studio family mg.studio.cli/1, needs no song, read only) MUST
+- **FR-002**: The studio command `metrics card <id>|--all` (studio family mg.studio.cli/1, needs no song, read only) MUST
   print schema `midigenesis.r6.metric_card.v1` with id, family, kind, the card (construct, evidence_status, reference,
-  known_failure_modes, interpretation, text) and the metric's relation declarations (MG-712).
-- **FR-003**: Errors: `studio.usage.metric_id` (no id, exit 2), `studio.validation.unknown_metric` (exit 5).
+  known_failure_modes, interpretation, text) and the metric's relation declarations (MG-712); `--all` prints every
+  card document in registry order (schema `midigenesis.r6.metric_cards.v1`).
+- **FR-003**: Errors: `studio.usage.metric_id` (no id and no `--all`, both, or more than one id; exit 2), `studio.validation.unknown_metric` (exit 5).
 - **FR-004**: Every metric row of `studio analyze seeds` MUST carry `evidence_status`.
 - **FR-005**: Every item of the MCP tool `metrics.catalog` MUST carry the required `card` object (same fields and
   text); the tool count is unchanged; the MCP goldens are regenerated for the changed tool definition.

@@ -8,7 +8,7 @@
 
 One Qt-free core rendering of the MG-646 metric card (`metricCardText`, `metricCardJson` in
 `include/midigenesis/analysis/metric_registry.h` / `src/analysis/metric_registry.cpp`) feeds three surfaces: (1) a new
-studio command `metrics card <id>` in `src/cli/studio_metric_card.cpp` (picked up by the `studio_*.cpp` glob) plus an
+studio command `metrics card <id>` in `src/cli/studio_metric_cards.cpp` (picked up by the `studio_*.cpp` glob) plus an
 `evidence_status` field on every metric row of `studio analyze seeds` (core `seedVarianceToJson`); (2) a required `card`
 object on every item of the MCP tool `metrics.catalog` (`src/mcp/inspection_tools.cpp`); (3) the card text as the first
 tooltip line, the accessible description and the keyboard-focus status line of the metric cell in the Compare metrics
@@ -66,15 +66,22 @@ Post-design re-check: PASS.
 - `seedVarianceToJson` adds `evidence_status` per metric row (from `findMetricSpec`; `unchecked` when an id is not in
   the registry, which cannot happen for registry rows).
 
-### Studio command (`src/cli/studio_metric_card.cpp`)
+### Studio command (`src/cli/studio_metric_cards.cpp`)
 
-`metrics card <id>`: CommandRow{"metrics card", summary, writes=nullptr, needsPersistentStore=false, exitCodes
+`metrics card <id>|--all`: CommandRow{"metrics card", summary, writes=nullptr, needsPersistentStore=false, exitCodes
 {0,1,2,5}, handler}, `songOptional = true`, catalog record (closed params `{args:[id], id}`; output schema
 `midigenesis.r6.metric_card.v1`; sideEffect read; baseRevision none; examples: a known id → 0, no id → 2, unknown id →
 5). Declared in `studio_core.h` (`addMetricCardCommand`) and called from `addBuiltinCommands`. Output: `{schema, id,
 family, kind, card, relations}` with `relations = metricRelationsJson(card)`.
+`--all` (a new value-less studio flag `all`, copied to `params.all` in `src/cli/studio_core.cpp`) prints
+`{schema: midigenesis.r6.metric_cards.v1, count, cards: [card document, registry order]}`; the successor R6-147
+extends this one card surface (prompt R6-147 names `studio metrics card <id>|--all`). `<id>` and `--all` together, or
+neither, is `studio.usage.metric_id`.
 
 ### MCP (`metrics.catalog`)
+
+The tool lives in `src/mcp/inspection_tools.cpp`; the prompt's `src/mcp/catalog.cpp` is the MG-200 tool-count catalog,
+which only counts `metrics.catalog` items and needs no change (reversible lead decision: edit where the tool is).
 
 Each item gets `card = metricCardJson(m.card)`; item schema `required` gains `card`, whose schema requires the six keys
 (strings). Tool description mentions the validity card. Tool count unchanged; MCP interop goldens regenerated through
@@ -106,7 +113,7 @@ only; no colour or icon.
 include/midigenesis/analysis/metric_registry.h   (+ metricCardText, metricCardJson)
 src/analysis/metric_registry.cpp                 (implementations)
 src/analysis/registry_report.cpp                 (evidence_status on seed rows)
-src/cli/studio_metric_card.cpp                   (new; glob)
+src/cli/studio_metric_cards.cpp                   (new; glob)
 src/cli/studio_core.h, src/cli/studio_commands.cpp  (declare + register)
 src/cli/studio_analyze_seeds.cpp                 (output schema requires evidence_status)
 src/mcp/inspection_tools.cpp                     (card on items + schema)
