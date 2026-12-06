@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [x] T010 Pins-manifest class for the new fixtures/outputs (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`) and honesty reasons if a test program needs one
-- [ ] T011 Build agent-ninja-release through the build token; run both named tests and `^(governance|docs)\.`
+- [x] T011 Build agent-ninja-release through the build token; run both named tests and `^(governance|docs)\.`
 
 ## Dependencies
 
@@ -58,3 +58,4 @@ MVP is US1 on the frozen set; US2 adds the real-text recall.
 - Result: 600/600 statements with the recorded parts; real-text recall skipped (sources absent).
 - T010: CHECK_PINS reports OK; the splitter adds no committed output with hashes (the real-recall report stays in the
   build tree while the sources are absent); mg_core_tests.exe is already in the honesty reasons (test-runners).
+- T011: full Release ctest on the merged branch: 1562/1562 passed (named tests and governance/docs included).

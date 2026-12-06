@@ -32,7 +32,7 @@ contracts/matcher-api.md, quickstart.md)
 ## Phase 5: Polish
 
 - [x] T010 Pins-manifest class for the report (`cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree) in tests/fixtures/pins-manifest.json
-- [ ] T011 Build (agent-ninja-release via the build token) and run `ctest --preset agent-ninja-release -R "^(core\.r6_critique_match)" --timeout 900`; keep the log as evidence (.autonomy/evidence/MG-741/)
+- [x] T011 Build (agent-ninja-release via the build token) and run `ctest --preset agent-ninja-release -R "^(core\.r6_critique_match)" --timeout 900`; keep the log as evidence (.autonomy/evidence/MG-741/)
 
 ## Dependencies
 
@@ -53,3 +53,4 @@ MVP is US1 (planted cases). US2 adds the frozen-set score and the one-time repor
   No matcher change was made between the first scored run and the write.
 - T010: pins rule (class input: set_sha256 is the provenance of the scored set) plus the generated files entry.
 - SC-005: the 600 statements take about 0.06-0.1 s.
+- T011: full Release ctest on the merged branch: 1562/1562 passed (named tests and governance/docs included).
