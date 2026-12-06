@@ -36,6 +36,11 @@ inline constexpr const char* kKeyRolloverEvent = "provider.key_rollover";
 // 1..32 characters of A-Z a-z 0-9 . _ -, not starting with "sk-" (a pasted key is never a label). keyring.bad_label.
 Status validateKeyLabel(std::string_view label);
 
+// Key shape check (Qt-free twin of mg::qt::validateApiKey, same codes): trimmed of surrounding white space, 20..512
+// printable ASCII characters without spaces. Errors: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. The
+// messages never contain key text. Returns the trimmed key.
+Result<std::string> validateKeySecret(std::string_view raw);
+
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);
 
@@ -92,6 +97,12 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j);  // keyring.ledger_corrupt
 Result<KeyRingLedger> loadKeyRingLedger(const std::string& pathUtf8);
 // Atomic: temp file in the same folder, then rename. Error: keyring.ledger_write.
 Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
+
+// Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
+// spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
+// combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
+// amounts only. `has` may be empty (every credential_present false).
+Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has);
 
 // ---------------- decision (pure) ----------------
 enum class RolloverTrigger { Preflight, CreditExhausted };

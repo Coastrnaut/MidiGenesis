@@ -76,6 +76,19 @@ docs/lab/reference/cli/command-catalog.md, studio-action-audit.*, coverage-map.j
    buttons Refresh (F5), Add from clipboard (Ctrl+Shift+V), Remove (Delete), Set cap (Ctrl+Shift+C), each with
    accessible names; status line shows results by label only.
 
+## Implementation decisions (2026-12-06, reversible)
+
+- `midigenesis_ws` may link only mg_core, mg_workspace_qt and mg_studio_cli (MG-332 allow-list), so its key store is a
+  small Win32 Credential Manager vault inside `src/cli_ws/studio_host.cpp` (same target names, blob format and
+  persistence as the MG-169/MG-871 `CredentialKeyVault`), not the Qt one. The key shape check moves to the Qt-free
+  `ai::validateKeySecret` (same codes as `validateApiKey`).
+- The default ledger of `midigenesis_ws` is `%LOCALAPPDATA%/MidiGenesis/MidiGenesis Studio/keyring-ledger.json`, the
+  path the studio resolves for `defaultKeyRingLedgerPath()`. With a valid `MIDIGENESIS_KEYRING_TEST_PREFIX`,
+  `MIDIGENESIS_KEYRING_TEST_LEDGER` (when set) replaces it, so catalog-wide tests never read the person's ledger.
+- `keys list --ledger FILE` also runs on `midigenesis_studio_core` (read-only, `credential_present` false, warning) so
+  every catalog example gives the same exit code on both hosts (FR-009 updated).
+- `keys caps` takes no required parameter: `--combined-usd` is refused (exit 7) before the label is checked.
+
 ## Evidence
 
 `.autonomy/evidence/MG-872/`: `named-tests.log` (command, exit code, log sha256, revision) and the

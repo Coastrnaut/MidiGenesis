@@ -20,6 +20,10 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/service.h"
 
+namespace mg::ai {
+class KeyVault;
+}
+
 namespace mg::studio {
 
 inline constexpr const char* kEnvelopeSchema = "mg.studio.cli/1";
@@ -68,11 +72,22 @@ struct ProjectAccess {
     std::shared_ptr<ws::WorkspaceStore> store;
 };
 
+// MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the
+// default ledger is the studio's machine-wide key-ring ledger; readClipboard returns the clipboard text (empty: not
+// supported). Key text never leaves these ports except into the vault.
+struct KeyRingAccess {
+    std::shared_ptr<ai::KeyVault> vault;
+    std::string defaultLedger;
+    std::function<Result<std::string>()> readClipboard;
+};
+
 struct Host {
     std::string program;  // shown in usage text
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
     // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
     std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+    // MG-872: the key ring. Empty: this host has no secure key store (studio.host.no_key_store).
+    std::function<Result<KeyRingAccess>()> keyRing;
 };
 
 // ---------------- commands ----------------
@@ -149,6 +164,7 @@ void addBranchCommands(Registry& r);
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
@@ -171,6 +187,9 @@ public:
     std::optional<Json> errorResult;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
+    // MG-872: the host that runs the command (key ring port) and the standard input (keys add --key-from stdin).
+    const Host* host = nullptr;
+    std::istream* in = nullptr;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

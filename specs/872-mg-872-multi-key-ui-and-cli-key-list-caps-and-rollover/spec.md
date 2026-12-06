@@ -42,7 +42,7 @@ An experiment runner adds three keys under labels, lists them with spent, remain
 6. **Given** five keys, **When** a sixth is added, **Then** it exits 7 (`keyring.too_many_keys`) and no credential is stored.
 7. **Given** `studio keys add k1 --key <text>`, **When** it runs, **Then** it exits 2 (`studio.keys.key_on_command_line`) and the text appears nowhere in standard output or standard error.
 8. **Given** an empty standard input or a malformed key, **When** `keys add --key-from stdin` runs, **Then** it exits 5 with the credential shape code and stores nothing.
-9. **Given** `midigenesis_studio_core` (no key store), **When** any `keys` command runs, **Then** it exits 7 (`studio.host.no_key_store`).
+9. **Given** `midigenesis_studio_core` (no key store), **When** `keys add`, `keys remove`, `keys caps` or `keys list` without `--ledger` runs, **Then** it exits 7 (`studio.host.no_key_store`); `keys list --ledger FILE` reads that ledger only, with `credential_present` false for every key and a warning.
 10. **Given** a scripted MG-871 rollover recorded in the ledger, **When** `keys list --json` runs, **Then** the log shows its time, from, to, reason and spent per key.
 
 ---
@@ -96,7 +96,7 @@ A person opens the keys panel and sees each key's label, spent, remaining and ca
 - **FR-006**: `keys list` MUST show the rollover log (time, from, to, reason, spent per key).
 - **FR-007**: The keys commands MUST work without a song (no `--project` needed) and MUST take the ledger path from `--ledger FILE` or the host default (outside every workspace).
 - **FR-008**: The studio MUST offer a keys panel with per-key spent, remaining and cap, the active key (marked by text), the combined cap and the rollover log; every action MUST have a keyboard path and an accessible name; the panel MUST work offscreen.
-- **FR-009**: Hosts without a secure credential store MUST refuse the keys commands (exit 7, `studio.host.no_key_store`).
+- **FR-009**: Hosts without a secure credential store MUST refuse `keys add`, `keys remove`, `keys caps` and `keys list` without `--ledger` (exit 7, `studio.host.no_key_store`); `keys list --ledger FILE` MAY read that ledger there (read-only, `credential_present` false, with a warning), so the catalog examples behave the same on both hosts.
 - **FR-010**: Every new command MUST be listed in the command catalog, the studio action audit coverage map and the regenerated catalog documents.
 
 ### Key Entities

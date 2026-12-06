@@ -68,6 +68,23 @@ Status validateKeyLabel(std::string_view label) {
     return okStatus();
 }
 
+Result<std::string> validateKeySecret(std::string_view raw) {
+    std::size_t b = 0, e = raw.size();
+    auto ws = [](char c) { return c == ' ' || c == '	' || c == '' || c == '
+' || c == '' || c == ''; };
+    while (b < e && ws(raw[b])) ++b;
+    while (e > b && ws(raw[e - 1])) --e;
+    const std::string_view key = raw.substr(b, e - b);
+    if (key.empty()) return Result<std::string>::fail("cred.empty", "the API key is empty");
+    if (key.size() < 20) return Result<std::string>::fail("cred.too_short", "the API key is too short to be valid");
+    if (key.size() > 512) return Result<std::string>::fail("cred.too_long", "the API key is too long to be valid");
+    for (char c : key) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u < 0x21 || u > 0x7e) return Result<std::string>::fail("cred.bad_chars", "the API key contains spaces or characters that are not allowed");
+    }
+    return std::string(key);
+}
+
 std::string formatMicrosUsd(std::int64_t micros) {
     const bool neg = micros < 0;
     const std::uint64_t m = neg ? static_cast<std::uint64_t>(-(micros + 1)) + 1u : static_cast<std::uint64_t>(micros);
@@ -204,6 +221,36 @@ Json ledgerToJson(const KeyRingLedger& l) {
         keys.push(o);
     }
     j["keys"] = keys;
+    Json rs = Json::array();
+    for (const auto& r : l.rollovers) rs.push(rolloverRecordJson(r));
+    j["rollovers"] = rs;
+    return j;
+}
+
+Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has) {
+    auto usd = [](std::int64_t m) { return Json(static_cast<double>(m) / 1e6); };
+    Json j = Json::object();
+    Json keys = Json::array();
+    for (const auto& k : l.keys) {
+        Json o = Json::object();
+        o["label"] = Json(k.label);
+        o["active"] = Json(!k.removed && k.label == l.active);
+        o["cap_usd"] = usd(k.capMicros);
+        o["spent_usd"] = usd(k.spentMicros);
+        o["reserved_usd"] = usd(k.reservedMicros);
+        o["remaining_usd"] = usd(std::max<std::int64_t>(0, k.remainingMicros()));
+        o["exhausted"] = Json(k.exhausted);
+        o["removed"] = Json(k.removed);
+        o["credential_present"] = Json(!k.removed && has && has(k.label));
+        keys.push(o);
+    }
+    j["keys"] = keys;
+    j["active"] = Json(l.active);
+    const std::int64_t spent = l.combinedSpentMicros(), reserved = l.combinedReservedMicros();
+    j["combined_cap_usd"] = usd(l.combinedCapMicros);
+    j["combined_spent_usd"] = usd(spent);
+    j["combined_reserved_usd"] = usd(reserved);
+    j["combined_remaining_usd"] = usd(std::max<std::int64_t>(0, l.combinedCapMicros - spent - reserved));
     Json rs = Json::array();
     for (const auto& r : l.rollovers) rs.push(rolloverRecordJson(r));
     j["rollovers"] = rs;

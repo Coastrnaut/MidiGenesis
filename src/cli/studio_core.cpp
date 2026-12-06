@@ -89,6 +89,9 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.exists", kExitRefused},
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
+        {"studio.host.no_key_store", kExitRefused},           // MG-872
+        {"studio.keys.combined_cap_fixed", kExitRefused},     // MG-872
+        {"studio.keys.key_on_command_line", kExitUsage},      // MG-872
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
@@ -107,8 +110,9 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.provider.unavailable_in_cli")
+            code == "studio.provider.unavailable_in_cli" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed")
             return kExitRefused;
+        if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
@@ -119,6 +123,13 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.budget.")) return kExitBudget;
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // MG-871/872 key ring and key shape codes.
+    if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {
+        if (code == "keyring.bad_label" || code == "keyring.cap_invalid" || startsWith(code, "cred.")) return kExitValidation;
+        if (code == "keyring.ledger_corrupt") return kExitParse;
+        if (code == "keyring.ledger_read" || code == "keyring.ledger_write") return kExitIo;
+        return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
@@ -268,7 +279,7 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree
+                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree
 
 struct Parsed {
     std::vector<std::string> words;
@@ -324,6 +335,26 @@ void addProviderOptions(const std::map<std::string, std::string>& opts, Json& pa
         params["max_cost_usd"] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
     }
     if (get("i-agree")) params["i_agree"] = true;
+}
+
+// MG-872: key-ring options (never a key: --key is refused before parsing, see run()).
+void addKeyOptions(const std::map<std::string, std::string>& opts, Json& params) {
+    auto get = [&](const char* k) -> const std::string* {
+        auto it = opts.find(k);
+        return it == opts.end() ? nullptr : &it->second;
+    };
+    if (const auto* v = get("key-from")) params["key_from"] = *v;
+    if (const auto* v = get("ledger")) params["ledger"] = *v;
+    for (const char* k : {"cap-usd", "combined-usd"}) {
+        const auto* v = get(k);
+        if (!v) continue;
+        std::string key(k);
+        for (auto& ch : key) ch = ch == '-' ? '_' : ch;
+        auto j = Json::parse(*v);
+        params[key] = j.ok() && j.value().isNumber() ? j.value() : Json(*v);
+    }
+    if (get("owner-override")) params["owner_override"] = true;
+    if (get("clear-exhausted")) params["clear_exhausted"] = true;
 }
 
 // splitmix64: a small, fully specified generator so ids derive from --seed alone.
@@ -411,6 +442,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     };
     try {
         if (args.empty() || args[0] != "studio") return fail("studio.usage.command", "the first word must be 'studio'");
+        // MG-872: a key is never taken from the command line; refused before anything else, without repeating the value.
+        for (std::size_t i = 1; i < args.size(); ++i)
+            if (args[i] == "--key" || args[i].rfind("--key=", 0) == 0)
+                return fail("studio.keys.key_on_command_line",
+                            "a key is never given on the command line; use --key-from stdin or --key-from clipboard (nothing was stored)");
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
         if (p.has("help")) {
             if (!json) {
@@ -513,6 +549,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
+            addKeyOptions(p.opts, params);       // MG-872
         }
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
@@ -613,6 +650,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
+        inv.host = &host;  // MG-872
+        inv.in = &in;
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
