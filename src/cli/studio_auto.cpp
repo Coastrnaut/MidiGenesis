@@ -630,8 +630,9 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
 const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
     "held", "repairs", "branch", "final_revision", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
     "schema": {"type": "string", "enum": ["mg.auto.album_run/1"]}, "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
-    "track_runs": {"type": "array"}, "track_branches": {"type": "array"}, "budget_split": {"type": "array"}, "checks": {"type": "array"},
-    "held": {"type": "array"}, "repairs": {"type": "array"}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
+    "track_runs": {"type": "array", "items": {"type": "integer"}}, "track_branches": {"type": "array", "items": {"type": "string"}},
+    "budget_split": {"type": "array", "items": {"type": "object"}}, "checks": {"type": "array", "items": {"type": "object"}},
+    "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
     "log_run": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})js";
@@ -649,14 +650,14 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
     "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"}}})js";
 
-const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "final_revision", "iterations",
-    "evaluations", "provider_requests", "cost_micros", "state_check", "log_run"], "properties": {
+const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "iterations",
+    "evaluations", "provider_requests", "cost_micros", "log_run"], "properties": {
     "run": {"type": "integer", "minimum": 1}, "arm": {"type": "string"}, "provider": {"type": "string", "enum": ["offline", "mock"]},
     "outcome": {"type": "string"}, "branch": {"type": "string"},
     "iterations": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
-    "candidates": {"type": "array"}, "stopped_by_person": {"type": "boolean"}}})js";
+    "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"}}})js";
 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
@@ -703,11 +704,11 @@ void addAutoCommands(Registry& r) {
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
     r.add(row("auto log", "decision records of autonomous run N with the hash-chain check", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoLog, kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "records", "chain"], "properties": {"run": {"type": "integer"},
-                  "records": {"type": "array", "items": {"type": "object"}}, "chain": {"type": "object", "description": "first_bad: the first bad position, null when intact", "required": ["intact", "first_bad", "checked"],
+                  "records": {"type": "array", "items": {"type": "object"}}, "chain": {"type": "object", "description": "first_bad (always present): the first bad position, null when intact", "required": ["intact", "checked"],
                   "properties": {"intact": {"type": "boolean"}, "checked": {"type": "integer"}}}}})js",
               {}, "read", {{{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
     r.add(row("auto curve", "anytime-quality points of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoCurve, kRunOnlyParams,
-              R"js({"type": "object", "required": ["run", "points"], "properties": {"run": {"type": "integer"}, "points": {"type": "array"}}})js",
+              R"js({"type": "object", "required": ["run", "points"], "properties": {"run": {"type": "integer"}, "points": {"type": "array", "items": {"type": "object"}}}})js",
               {}, "read", {{{"studio", "auto", "curve", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
     r.add(row("auto faults", "fault counts per taxonomy code (mg-763) of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoFaults, kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "taxonomy_version", "counts", "total"], "properties": {"run": {"type": "integer"},
