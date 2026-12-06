@@ -7,7 +7,7 @@
 ## Summary
 
 A version 2 theory definitions file (a delta on the frozen version 1, with change log C1-C13) and a version 2
-fixture set (139 relabelled worked-example and hard-negative labels, the corrected `we-10c` notes and 18 new
+fixture set (139 relabelled worked-example and hard-negative labels, the corrected `we-10c` notes and 17 new
 constructed passages, with a manifest), authored and checked by two new actions of the existing experiments fixture
 tool `scripts/experiments/validity.py` (which authored version 1), plus a Qt-free C++ load test. Version 1 files are
 never touched. No product checker changes.
@@ -33,7 +33,7 @@ never touched. No product checker changes.
 **Constraints**: version 1 byte-identical; deterministic bytes (sorted JSON keys, LF); offline; no reads of the sealed
 test split or the holdout; independence rule B5 unaffected (no product checker code changes).
 
-**Scale/Scope**: 139 relabelled labels, 1 corrected notes file, 18 new passages (notes + label each).
+**Scale/Scope**: 139 relabelled labels, 1 corrected notes file, 17 new passages (notes + label each).
 
 ## Constitution Check
 
@@ -64,7 +64,7 @@ applies.
   `mg.theory.fixture_label/2`, `definitions_version: 2`, `definitions_sha256` (and each finding's) = version 2 sha256,
   `base_label_sha256` = sha256 of the version 1 label bytes, and the label content of FR-004/FR-006.
 - `dev/we-10c.notes.json`: version 1 notes with `bass_pc` corrected (FR-005); its label also points to it.
-- `dev/<new id>.notes.json` and `.label.json` for the 18 new passages of FR-006-FR-014.
+- `dev/<new id>.notes.json` and `.label.json` for the 17 new passages of FR-006-FR-014.
 - `manifest.json` (schema `mg.theory.fixture_manifest/2`): `definitions` {v1 sha, v2 path and sha}, `base_manifest_sha256`,
   `files` {relative path: sha256}, `set_sha256`, `counts`.
 

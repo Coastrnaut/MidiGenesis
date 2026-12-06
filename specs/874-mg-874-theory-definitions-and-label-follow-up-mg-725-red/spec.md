@@ -36,8 +36,9 @@ experiment runners that score checkers on fixtures, and the research red team th
 - **Label content**: the `expected`, `expected_absent` and `rules_not_applicable` fields of a fixture label.
 - **Worked example** (`we-*`) and **hard negative** (`hn.*`) labels: the 31 worked-example and 108 hard-negative labels
   of the version 1 development split.
-- **Checker family of a worked example**: the rules of the definitions section it illustrates: sections 3-10 the eight
-  `vl.*` rules, section 11 `cad.type`, section 12 `key.estimate`.
+- **Checker family of a worked example**: the rules of the definitions section it illustrates, which is the number in its
+  id (`we-<section><letter>`): sections 3-10 the eight `vl.*` rules, section 11 `cad.type`, section 12 `key.estimate`.
+- **Located rules**: the nine rules of version 1 that report located findings (the eight `vl.*` rules and `cad.type`).
 
 ## Clarifications
 
@@ -140,9 +141,12 @@ names only version 2 rules, and each change-log entry that names fixtures has th
 - **FR-003** (not-applicable vocabulary, C1): Version 2 MUST state the rule-level not-applicable reasons and their
   conditions: `no_upper_pair` (`vl.spacing_upper`, fewer than three voices), `no_chord_map` (`vl.unresolved_leading_tone`,
   `vl.unresolved_seventh`, `cad.type`), `no_key` (the tendency rules and `cad.type`), `no_phrase_end` (`cad.type`); and
-  the location-level reason `unknown_chord`.
+  the location-level reason `unknown_chord`. A label's `rules_not_applicable` maps each located rule that is not
+  applicable to one reason; when several apply, the first in the order `no_upper_pair`, `no_chord_map`, `no_key`,
+  `no_phrase_end` is recorded (the order version 1 labels already follow).
 - **FR-004** (label content, C2; MG-742 B1, MG-728 B4, MG-753 M5): version 2 labels of the 31 worked examples get
-  `expected_absent` = their checker family minus the rules in `expected`, and `rules_not_applicable` per FR-003; the 108
+  `expected_absent` = their checker family minus the rules in `expected`, and `rules_not_applicable` per FR-003 over the
+  located rules; the 108
   hard-negative labels drop every rule from `expected_absent` that is also in `expected` and keep their
   version 1 `rules_not_applicable`.
 - **FR-005** (we-10c bass, C3; MG-753 m3a, MG-728 M2): the version 2 `we-10c` notes file sets each chord's `bass_pc` to
@@ -155,14 +159,16 @@ names only version 2 rules, and each change-log entry that names fixtures has th
   onset (a tied or prepared tendency tone is checked); fixtures `lt.tied_into_i` (positive), `sv.prepared_unresolved`
   (positive) and `sv.prepared_resolved` (negative).
 - **FR-008** (voice crossing persistence, C6; MG-725 finding 4): a crossing run is a finding when it has at least two
-  inverted onsets (D1) or the inversion lasts at least one beat; evidence `persistence_ticks`; fixture pair
+  inverted onsets (D1) or the inversion lasts at least one beat (PPQ ticks, 480 at the fixture PPQ); evidence `persistence_ticks`; fixture pair
   `vc.crossed_whole` and `vc.crossed_restruck`, both positive with the same label content.
 - **FR-009** (pop texture, C7; finding 10): a declared voice-separation step `sep/1` for polyphonic pad tracks (at each
   onset the sounding notes of the track are ranked by pitch, highest first, and rank k is line k) recorded as
   `separation: "sep/1"` in every finding on separated lines; on pop passages spacing, crossing and the leading-tone rule
-  apply to C1-C3 as verdicts and to M-C1 with severity info.
+  apply to C1-C3 as verdicts and to M-C1 with severity info. C7 adds no passage of its own: `pf.crossed_pop` (C10) is a pop
+  passage and the version 1 pop passages stay version 1 rule passages.
 - **FR-010** (ornamented tendency tones, C8; finding 5): a leading tone or seventh resolves when its voice reaches the
-  resolution pitch within one beat after tc, through at most one non-chord tone; a tendency tone left by a leap inside
+  resolution pitch within one beat after tc, through at most one non-chord tone (a note whose pitch class is not in the
+  chord span sounding at its onset); a tendency tone left by a leap inside
   the ending span is checked at its last onset; fixtures `hn.lt_retardation`, `hn.seventh_suspended` (negatives) and
   `lt.passing_away` (positive).
 - **FR-011** (melody rest at a phrase end, C9; finding 11): fixture `cd.top_rest` (IAC `no_top`).
@@ -174,7 +180,8 @@ names only version 2 rules, and each change-log entry that names fixtures has th
 - **FR-014** (spacing runs, C12; finding 22): version 2 states that a rest in either voice does not end a spacing run;
   fixture `sp.rest_in_run`.
 - **FR-015** (performed MIDI, C13; finding 3): version 2 states the preprocessing requirement `pre/1` (onsets and ends
-  within 30 ticks of a PPQ/4 or PPQ/6 grid point snap to it; a rest shorter than 120 ticks inside a line is bridged)
+  within PPQ/16 ticks (30 at PPQ 480) of a PPQ/4 or PPQ/6 grid point snap to it; a rest shorter than PPQ/4 ticks (120
+  at PPQ 480) inside a line is bridged)
   that a located checker applies, and records it, before the definitions apply to performed MIDI.
 - **FR-016** (fixture set): version 2 fixtures live in their own directory with a manifest (schema
   `mg.theory.fixture_manifest/2`) holding the version 1 and version 2 definitions sha256, the version 1 manifest sha256,
