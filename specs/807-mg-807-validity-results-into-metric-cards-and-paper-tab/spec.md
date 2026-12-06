@@ -130,6 +130,8 @@ A result with outcome `null`, `contrary` or `not_estimable` is folded in like a 
   card counts.
 - **FR-008**: The fold supplies numbers only; wording in docs/lab/paper/ changes only through the research session, and
   this feature writes nothing there.
+- **FR-010**: The existing freshness check of the committed cards (MG-733, `core.r6_metric_cards`) MUST keep
+  passing: it renders with the card-results files the fold index lists (none before any result of record).
 - **FR-009**: Offline only: zero outbound connections, 0 USD, no provider; it reads stored result files only.
 
 ### Key Entities
