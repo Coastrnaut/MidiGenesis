@@ -51,12 +51,13 @@ reproduces every non-volatile result.
 **Acceptance Scenarios**:
 
 1. **Given** an unmodified fixture transcript recorded on this build, **When** it is replayed into a fresh directory,
-   **Then** every step is reported `identical` and the replay outcome is `replay_identical` (100% of steps).
+   **Then** every step is reported `identical`, the replay outcome is `replayed` and the report marks it as identity
+   evidence (100% of steps).
 2. **Given** a transcript whose chain is broken (an edited record), **When** replay is asked, **Then** it refuses
    before re-executing anything, naming the first broken record (the MG-737 verify outcome and reason).
 3. **Given** a transcript recorded on another build (different source commit, preset or compiler full version),
    **When** replay runs without `--cross-build`, **Then** it refuses with exit 7 and diagnostic
-   `replay.build_mismatch`; **When** run with `--cross-build`, **Then** the report is labelled cross-build and never
+   `op.replay.build_mismatch`; **When** run with `--cross-build`, **Then** the report is labelled cross-build and never
    counts as identity evidence.
 4. **Given** a step that the original session ran as a studio script (`studio run`), **When** it is replayed, **Then**
    the script's transcript is additionally checked line by line with `studio replay`.
@@ -71,12 +72,13 @@ reproduces every non-volatile result.
 
 **Acceptance Scenarios**:
 
-1. **Given** a session with a planted nondeterministic step (a stub that prints the current time), **When** it is
-   replayed, **Then** that step is reported `mismatch` with the field `stdout_sha256` named, and the outcome is
+1. **Given** a session with a planted nondeterministic step (a studio step run without `--clock`, so the host stamps
+   its revision with the current time), **When** it is replayed, **Then** that step is reported `mismatch` with the
+   first differing non-volatile field named (`stdout_sha256` or `envelope_revision`), and the outcome is
    `replay_mismatch`.
-2. **Given** a session whose input fixture was edited after recording, **When** it is replayed, **Then** the replay
-   reports the fixture mismatch (path and field `sha256`) before or at the first step that reads it, and the outcome is
-   `replay_mismatch`.
+2. **Given** a session whose input fixture was edited after recording, **When** it is replayed, **Then** the first
+   step that reads it is reported `mismatch` with the differing field named (for a studio step `stdout_sha256` or
+   `envelope_content_hash`), and the outcome is `replay_mismatch`.
 3. **Given** a field on the frozen volatile list (start and end time, duration, host name, absolute path, process id,
    executable sha256 of a build tree), **When** only that field differs, **Then** the step stays `identical`; any field
    not on the list that differs is a mismatch.
@@ -88,22 +90,28 @@ reproduces every non-volatile result.
 
 ### User Story 3 - Replay contacts no provider beyond the recorded arm (Priority: P2)
 
+**Why this priority**: an agent-free replay must not become a new, unrecorded provider call (offline default, no silent
+provider switch).
+
 **Independent Test**: `cli.r6_operator_replay` (provider census of the replayed argv).
 
 **Acceptance Scenarios**:
 
 1. **Given** a transcript whose steps name the mock or replay provider arm, **When** replayed, **Then** the replay
    uses exactly those arms and no other provider; a step naming any other provider is refused before it runs
-   (`replay.provider_refused`) and reported.
+   (`op.replay.provider_refused`) and reported.
 2. **Given** any replay, **When** it completes, **Then** zero outbound connections were made and 0 USD spent.
 
 ### Edge Cases
 
-- A transcript with no child steps replays as `replay_identical` with 0 steps and says so.
+- A transcript with no child steps replays as `replayed` with 0 steps and says so.
 - A version 0 transcript (unchained, MG-729) is refused for identity replay (chain required).
 - A step that timed out or crashed in the recording is replayed and compared on its recorded exit code.
 - A recorded output file that is missing on replay is a mismatch on field `files`.
-- Replay never rewrites the original session; it writes into the fresh directory and its own report only.
+- Replay never rewrites or removes a recorded record: it appends its own replay children and verdict to the chain
+  (the audit trail of the replay) and writes the fresh scratch directory and its report.
+- Diagnostic codes of the wrapper carry the `op.` prefix required by the transcript schema's code pattern (MG-737), so
+  the clarified `replay.build_mismatch` is emitted as `op.replay.build_mismatch`.
 
 ## Requirements *(mandatory)*
 
@@ -112,7 +120,7 @@ reproduces every non-volatile result.
 - **FR-001**: `op replay` MUST verify the transcript's chain (MG-737 verification) and refuse an unverified or
   unchained transcript before any step runs.
 - **FR-002**: Replay MUST compare the build identity of the header (source commit, preset, compiler full version)
-  with the replaying build and refuse a different build with exit 7, `replay.build_mismatch`, unless `--cross-build`
+  with the replaying build and refuse a different build with exit 7, `op.replay.build_mismatch`, unless `--cross-build`
   is given; a cross-build report is labelled and never counts as identity evidence. The binary sha256 is informational
   and never compared.
 - **FR-003**: Replay MUST recreate the scratch directory fresh from the session's recorded inputs, checking each copied
@@ -126,8 +134,9 @@ reproduces every non-volatile result.
 - **FR-007**: Studio script steps MUST additionally be checked line by line with `studio replay`.
 - **FR-008**: Recorded rejected requests MUST be replayed as rejections and compared on their diagnostic code.
 - **FR-009**: The report MUST give per step `identical` or `mismatch` with the first differing field, and an overall
-  outcome `replay_identical`, `replay_mismatch` or `replay_cross_build`; a result counts as operator evidence only when
-  the outcome is `replay_identical`.
+  outcome `replayed` (every step identical) or `replay_mismatch` (the MG-729/MG-737 outcome names), with
+  `cross_build` and `identity_evidence` flags; a result counts as operator evidence only when the outcome is
+  `replayed` and `identity_evidence` is true (same build).
 - **FR-010**: Replay MUST contact no provider other than the recorded mock or replay arm, make zero outbound
   connections and spend 0 USD.
 - **FR-011**: The feature MUST change no product code (scripts, tests and docs only), and the replay is documented in
