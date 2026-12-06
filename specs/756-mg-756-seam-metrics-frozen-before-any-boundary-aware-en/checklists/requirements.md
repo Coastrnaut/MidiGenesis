@@ -35,3 +35,4 @@
   (Qt-free core, offline default) are not implementation details (CLAUDE.md). Internal function, class and file names
   are kept in plan.md.
 - Validation pass 1: all items pass; the seam contract path and the MG-760/MG-766 start rule are governance facts the acceptance needs, not implementation details.
+- Clarify (2026-12-06): the three prompt answers are recorded under Clarifications and applied in FR-011 (cards unchecked), FR-012 (offline, deterministic) and Why; coverage scan found no further high-impact ambiguity; checklist 16/16 -> 16/16.
