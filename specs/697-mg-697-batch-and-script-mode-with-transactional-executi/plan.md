@@ -77,8 +77,10 @@ Post-design re-check: unchanged (Pass).
   behaviour change); the script command calls `executeRequest` per line.
 - `run()`: `atomic` and `continue-on-error` join the value-less flags; `script` and `transcript` are forwarded into
   params (`continue_on_error`, `atomic` booleans).
-- New error codes in the studio table: `studio.script.*` (parse 4, nested 2, ref 2, branch 2, size 2, consent 8),
-  `studio.replay.pins` 2, `studio.replay.start` 7, `studio.usage.replay_project` 2.
+- Error codes reuse the existing studio families (exit code from the family): `studio.parse.script` 4,
+  `studio.usage.nested_script|script_ref|script_branch|script_size|replay_pins|replay_project` 2,
+  `studio.consent.script_provider` 8, `studio.parse.transcript` 4; one new exact code `studio.replay.start` 7 is added
+  to the studio error table and `exitCodeFor`.
 
 ### Script execution (src/cli/studio_script.cpp)
 
@@ -99,7 +101,7 @@ Post-design re-check: unchanged (Pass).
 
 ### Replay
 
-Read the transcript, check schema id; compare `--seed`/`--clock` with the header (else `studio.replay.pins`); compare
+Read the transcript, check schema id; compare `--seed`/`--clock` with the header (else `studio.usage.replay_pins`); compare
 the target head content hash with the header start (else `studio.replay.start`); re-run the recorded requests with the
 recorded flags through the same executor (no transcript written); per line compare exit, result sha256 and content
 hash; result `{outcome: identical|differs, lines, identical, identity_rate, differing: [{line, fields}], build_match}`.

@@ -16,7 +16,7 @@
   allowed; the schema is `docs/cli/schema/studio-script.schema.json`. (FR-002, FR-008.)
 - Q: Are provider lines allowed in atomic mode? → A: Yes, for the mock and replay providers only; consent and budget
   needs of every line are checked before the first line runs, so a script never stops half-way on a consent refusal.
-  (FR-002, FR-012; edge case `studio.script.consent`.)
+  (FR-002, FR-012; edge case `studio.consent.script_provider`.)
 - Q: What happens when the process is killed during a script? → A: The draft branch holds the partial work and the
   target branch is unchanged; recovery is the workspace's existing startup recovery (reopen); checked by
   `cli.r6_studio_script_kill_census`. (FR-005, US4.)
@@ -78,10 +78,10 @@ to a later line, a missing path or a line that failed is refused before that lin
 1. **Given** line 2 with `"base_revision": {"$ref": "1.revision"}`, **When** the script runs, **Then** line 2 runs with
    line 1's resulting revision and succeeds.
 2. **Given** a reference to the same or a later line, to line 0 or to a path that does not exist in that line's
-   envelope, **When** that line is reached, **Then** the line fails with `studio.script.ref` (exit 2) and, in atomic
+   envelope, **When** that line is reached, **Then** the line fails with `studio.usage.script_ref` (exit 2) and, in atomic
    mode, nothing reaches the target branch.
 3. **Given** a reference to a line that failed (with `--continue-on-error`), **When** it is reached, **Then** it fails with
-   `studio.script.ref`.
+   `studio.usage.script_ref`.
 
 ---
 
@@ -108,7 +108,7 @@ same build with the same input, and read 100% line identity; validate every tran
 2. **Given** a transcript whose recorded result hash was altered, **When** it is replayed, **Then** it exits 0 with
    `result.outcome` `differs` and names the line and the field that differs.
 3. **Given** a replay whose seed or clock is not the recorded one, or whose song start (content hash) is not the
-   recorded start, **When** it runs, **Then** it is refused before any line runs (`studio.replay.pins` exit 2, or
+   recorded start, **When** it runs, **Then** it is refused before any line runs (`studio.usage.replay_pins` exit 2, or
    `studio.replay.start` exit 7).
 4. **Given** any transcript written by `studio run`, **When** it is checked against
    `docs/cli/schema/studio-script.schema.json` (transcript definitions), **Then** every record validates, and a record
@@ -147,14 +147,14 @@ completion. That is 11 runs plus 7 reruns per song, 432 runs in all, within the 
 ### Edge Cases
 
 - Empty script, a blank line, a line that is not a JSON object or has no string `command`: refused before any line runs
-  (`studio.script.parse`, exit 4); comments are not allowed.
-- A line naming `run` or `replay` (nested script): refused before any line runs (`studio.script.nested`, exit 2).
+  (`studio.parse.script`, exit 4); comments are not allowed.
+- A line naming `run` or `replay` (nested script): refused before any line runs (`studio.usage.nested_script`, exit 2).
 - A line naming an unknown command: refused before any line runs (`studio.usage.unknown_command`, exit 2).
 - A line whose command needs consent or a budget (a provider command) and does not name the mock or replay provider:
-  refused before the first line runs (`studio.script.consent`, exit 8), so a script never stops half-way on consent.
-- In atomic mode a line that names a branch other than the target: refused (`studio.script.branch`, exit 2); a line
+  refused before the first line runs (`studio.consent.script_provider`, exit 8), so a script never stops half-way on consent.
+- In atomic mode a line that names a branch other than the target: refused (`studio.usage.script_branch`, exit 2); a line
   without a branch runs on the draft.
-- Script file larger than 4 MiB or more than 10 000 lines: refused (`studio.script.size`, exit 2).
+- Script file larger than 4 MiB or more than 10 000 lines: refused (`studio.usage.script_size`, exit 2).
 - Transcript path inside the project, existing without `--overwrite`, or in a missing folder: refused like every studio
   output (exit 7 / 7 / 3) before any line runs.
 - `--dry-run`: the run executes against the scratch copy (or in memory); nothing is persisted; the transcript is not
@@ -175,7 +175,7 @@ completion. That is 11 runs plus 7 reruns per song, 432 runs in all, within the 
 - **FR-003**: Lines MUST run in file order. A params value or base revision of the exact form `{"$ref": "N.path"}` MUST be
   replaced, before the referring line runs, by the value at dotted `path` in line N's response envelope (N from 1, earlier than
   the current line, and successful; the path is dot-separated keys of the envelope, a decimal key indexes an array
-  from 0; only an object with the single key `$ref` is a reference); otherwise the line fails with `studio.script.ref` (exit 2).
+  from 0; only an object with the single key `$ref` is a reference); otherwise the line fails with `studio.usage.script_ref` (exit 2).
 - **FR-004**: Each line MUST get the same parameter validation, base-revision check and handler as the same request
   given to `studio <command>` directly, against the song the run opened.
 - **FR-005**: With `--atomic` the run MUST create a new draft branch from the target head, run every line on the draft,
@@ -202,9 +202,9 @@ completion. That is 11 runs plus 7 reruns per song, 432 runs in all, within the 
 - **FR-010**: `studio replay --transcript FILE` MUST re-execute the recorded requests with the recorded flags from the
   recorded start and report per line whether the exit code, result sha256 and content hash are identical, with
   `result.outcome` `identical` or `differs`, the identity rate and the differing lines and fields; a seed or clock other
-  than the recorded one is refused (`studio.replay.pins`, exit 2), a different start content hash is refused
+  than the recorded one is refused (`studio.usage.replay_pins`, exit 2), a different start content hash is refused
   (`studio.replay.start`, exit 7); a transcript recorded without `--seed` or without `--clock` is refused as not
-  replayable (`studio.replay.pins`, exit 2); a build identity that differs is reported as a warning, never refused.
+  replayable (`studio.usage.replay_pins`, exit 2); a build identity that differs is reported as a warning, never refused.
 - **FR-011**: Replay MUST NOT persist anything to a project: with `--project` it requires `--dry-run` (else
   `studio.usage.replay_project`, exit 2).
 - **FR-012**: Offline only: zero outbound connections, no provider contact, no process launches, 0 USD; provider lines
