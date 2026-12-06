@@ -856,3 +856,57 @@ Result: **conditions 1-5 met; research has no objection to the merge.** The fina
 - **Note for the record (not a blocker).** The reference is the in-memory notes, not the SMF bytes, because the SMF
   writer may shorten same-pitch overlaps (paper-code-mismatches item 25). The `.mid` files kept for E17 songs can
   therefore differ from the scored notes at same-pitch overlaps. The E17 result should say so, with a count.
+
+## Steering 2026-12-06 (60c2814eb): amendment rulings and pre-freeze checks (research lead, 2026-12-06 ~19:00 EST)
+
+Owner quote as relayed by the PM: "Approve all 12 recommended MidiGenesis steering decisions: 1C, 2B, 3B, 4B, 5B, 6B,
+7B, 8C, 9B, 10B, 11B, 12B." Both the PM and the engineering lead were sent the acknowledgement. The engineering lead
+acknowledged it, and gates keep running.
+
+### Amendment queue rulings (items in docs/lab/engineering/rounds/round6/amendment-queue.md, 2d75c3387)
+- **(a) realisation minor mode: advisory, defer past the freeze.** It changes the system under test, not a registered
+  measurement. The P001 mode miss is already pre-registered in E57 as a realisation miss, and fixing it on E57
+  material would tune to evaluation data. It is reported as a limitation.
+- **(b) key estimate: must not land before the freeze.** It changes a registered instrument: the MG-736 notes-only
+  estimate read by E52/E57, and `key_estimate.cpp` is in the seam code map. It is also motivated by an observed
+  outcome. It is a limitation now and a candidate for a preregistered Round 7 item.
+- **(f) MG-887 A2 product side.** This is allowed before the freeze only inside the authorised MG-887 path: built from
+  the TD 9 step 4 / A2 text and checked on the dev split only. Otherwise E51 reports the two known dev defects
+  (MG-877 FR-018) as a limitation. Engineering's classification (2d75c3387) matches.
+- **(c) E44 engine factor, (e) studio album links: no objection to deferral.**
+  - E44 claims no engine factor.
+  - E31's primary stays not_estimable because arms B and C are identical by construction.
+
+### Verified on origin/main 2d75c3387 (read-only; no run, no holdout)
+- **Frozen registry.** `freeze.py --check` passes on an archive of origin/main: "frozen: OK".
+  - The 42 entry hashes match the Index and frozen.json.
+  - The claim-table rules hash matches.
+  - `multiplicity_registry.json` has 17 confirmatory primaries: E02 E03 E04 E05 E06 E08 E10 E17 E29 E31 E32 E43 E47
+    E50 E52 E59 E63.
+- **E59 headline list: closed** (edec00ca4, `scripts/experiments/e59/analysis.py` HEADLINE).
+  - The list is the composite plus 10 manuscript metrics:
+    - harmony.chord_tone_ratio
+    - melody.stepwise_ratio, melody.leap_recovery, melody.motif_recurrence, melody.interval_entropy,
+      melody.phrase_development
+    - rhythm.accent_alignment
+    - interval.gap_fill
+    - longform.energy_arc_fit
+    - tension.curve_correlation
+  - A metric unknown after the SMF import stays in the list as not_estimable, with its count.
+  - The composite is read from the studio result, never computed by the runner. Without a studio composite the
+    primary is not_estimable (D7). It depends on MG-895 parity, which is still open.
+- **E64 format-loss rule: closed** (edec00ca4, `scripts/experiments/e64/analysis.py`).
+  - `card_inputs` (`studio metrics card --all`, fields formula/scope/unknown_when) and the rule text are written to
+    perturbations.json before the first `song_cells` call.
+  - The perturbations sha256 is carried into the record.
+  - Format loss counts only on the plan-text -> SMF crossing.
+- **MG-887 labels and reference changed together: closed** (merge 3a001b5be of 980623271).
+  - Reference version 3 is 6f82787cd (theory_reference.py). The relabel is 8d0e34895.
+  - The fixture diff is exactly the two dev labels (`-k00maj-0180`, `-k01min-0183`) plus the fixtures-v2
+    manifest. No test-split file changed.
+  - The research recheck ea165f0f7 is cited as the deciding input.
+- **Still open** (each blocks only its named run; none blocks the MG-769 gate):
+  - MG-890 merge with its code map (44f1e6206 on the slot-8 branch), and the merge-time census (E17).
+  - MG-894 (E03).
+  - MG-895 (E59).
+  - RP-031 dry run (pilot only).
