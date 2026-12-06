@@ -221,3 +221,14 @@ set_tests_properties(research.r6_e52 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e34 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e34/test_e34.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e34 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e34: OK" TIMEOUT 300)
+
+# MG-787 (R6-097): E29 autonomous loop vs one-shot best-of-N (scripts/experiments/e29/analysis.py). research.r6_e29 runs
+# the analysis on a simulated studio CLI with planted traces (L better, tie, O better, census k < 5, missing command,
+# seam ids, by_construction cases, stop rules, exclusions, recorded stratum); research.r6_e29_dry_run runs the real E29
+# entry bounded to one brief and one seed with the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e29 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e29 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29: OK" TIMEOUT 600)
+add_test(NAME research.r6_e29_dry_run COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
+         --dry ${_mg_r6x_bins})
+set_tests_properties(research.r6_e29_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29_dry_run: OK" TIMEOUT 900)
