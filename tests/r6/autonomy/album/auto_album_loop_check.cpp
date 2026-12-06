@@ -1,7 +1,7 @@
 // MG-768 (R6-103) core.r6_auto_album_loop: the album loop's flow, stop rules and determinism on the mock-scripted
 // albums of tests/r6/autonomy/album/albums (offline and mock only, 0 USD).
 //  - clean-4: satisfied after pass 0; budget split first (equal shares, remainder to the last); one track record per
-//    track in plan order; every album check recorded; main unchanged; one intact decision chain; rerun on a fresh
+//    track in plan order; every album check recorded (6 duplicate pairs; free relations measured, no item); main unchanged; one intact decision chain; rerun on a fresh
 //    workspace gives byte-identical result JSON and record steps.
 //  - empty: no_tracks with only the budget and stop records; a 1-track album has no pair checks (duplicates,
 //    relations, seams not applicable).
@@ -61,13 +61,16 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         }
         CHECK(recs[5].step["kind"].asString() == "album_check");
         const Json& items = recs[5].step["evaluation"]["items"];
-        bool dup = false, rel = false;
+        // every duplicate pair is an item; the default relation plan declares free key/tempo relations, which are
+        // measured only (no item), so any relation item present must hold
+        bool dup = false, relOk = true;
         for (const auto& [k, v] : items.asObject()) {
             if (k.rfind("duplicate:", 0) == 0) dup = true;
-            if (k.rfind("relation.", 0) == 0) rel = true;
+            if (k.rfind("relation.", 0) == 0 && !v.asBool(false)) relOk = false;
         }
-        if (!(dup && rel)) std::fprintf(stderr, "album_check items: %s\n", items.dump().c_str());
-        CHECK(dup && rel);
+        if (!dup) std::fprintf(stderr, "album_check items: %s
+", items.dump().c_str());
+        CHECK(dup && relOk && items.asObject().size() == 6);
         CHECK(recs.back().step["kind"].asString() == "album_stop" && recs.back().step["reason"].asString() == "satisfied");
         CHECK(verifyDecisionChain(recs).intact);
         CHECK(heldStillHolds(r));
