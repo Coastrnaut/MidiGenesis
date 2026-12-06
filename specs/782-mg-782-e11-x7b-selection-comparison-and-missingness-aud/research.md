@@ -9,5 +9,5 @@
 - **Decision**: Kendall tau computed in the analysis (tau-b, ties handled) with the standard library. **Rationale**: a
   point value per pool, no inference.
 - **Decision**: random-ranking expectation of the composite top-3 non-dominated share = 3 x (non-dominated count / 32).
-- **Basis**: Deb et al. 2002 (NSGA-II) for Pareto non-domination; Miettinen 1999 for Chebyshev scalarising; no new
-  source registered (E11 is a census of existing rankers).
+- **Basis**: the rankers are existing product code (R6-010); no new
+  source is registered (E11 is a census of existing rankers).
