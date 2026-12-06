@@ -1,10 +1,12 @@
-"""A small Standard MIDI File reader for the experiment analyses (E01, E07, E58); standard library only.
+"""A small Standard MIDI File reader (and writer) for the experiment analyses (E01, E07, E58, E64); standard library only.
 
 read(data) -> {"format", "ppq", "tracks": [{"name", "events": [(tick, kind, values...)]}]} with absolute ticks.
 Event kinds: ("on", ch, pitch, vel), ("off", ch, pitch), ("tempo", usec), ("metre", num, den), ("meta", type, bytes hex),
 ("ctl", status, data hex). A note-on with velocity 0 is an "off".
 notes(song) -> sorted (track, onset, pitch, duration, velocity, channel); tempo_map / metre_map -> sorted lists.
 first_difference(a, b) -> None or {track, track_name, event_index, tick, a, b} (bytes read with read()).
+write(song) -> SMF bytes of a read() structure (events sorted by tick, stable; an "off" is written as 0x80 velocity 64,
+a metre with 24 clocks and 8 thirty-seconds per quarter; end of track added). read(write(read(x))) == read(x).
 """
 
 
@@ -102,3 +104,41 @@ def first_difference(a: bytes, b: bytes):
                 return {"track": t, "track_name": name, "event_index": k, "tick": (x or y)[0],
                         "a": list(x) if x else None, "b": list(y) if y else None}
     return None
+
+
+def _vl(v: int) -> bytes:
+    out = [v & 0x7F]
+    while v > 0x7F:
+        v >>= 7
+        out.append(0x80 | (v & 0x7F))
+    return bytes(reversed(out))
+
+
+def _event_bytes(ev) -> bytes:
+    kind = ev[1]
+    if kind == "on":
+        return bytes([0x90 | ev[2], ev[3], ev[4]])
+    if kind == "off":
+        return bytes([0x80 | ev[2], ev[3], 64])
+    if kind == "tempo":
+        return b"\xff\x51\x03" + ev[2].to_bytes(3, "big")
+    if kind == "metre":
+        return bytes([0xFF, 0x58, 4, ev[2], ev[3].bit_length() - 1, 24, 8])
+    if kind == "meta":
+        data = bytes.fromhex(ev[3])
+        return bytes([0xFF, ev[2]]) + _vl(len(data)) + data
+    data = bytes.fromhex(ev[3])  # "ctl": sysex (F0/F7) carries a length, a channel message does not
+    return bytes([ev[2]]) + (_vl(len(data)) if ev[2] in (0xF0, 0xF7) else b"") + data
+
+
+def write(song: dict) -> bytes:
+    out = b"MThd" + (6).to_bytes(4, "big") + b"".join(
+        x.to_bytes(2, "big") for x in (song["format"], len(song["tracks"]), song["ppq"]))
+    for tr in song["tracks"]:
+        body, last = b"", 0
+        for ev in sorted(tr["events"], key=lambda e: e[0]):
+            body += _vl(ev[0] - last) + _event_bytes(ev)
+            last = ev[0]
+        body += b"\x00\xff\x2f\x00"
+        out += b"MTrk" + len(body).to_bytes(4, "big") + body
+    return out

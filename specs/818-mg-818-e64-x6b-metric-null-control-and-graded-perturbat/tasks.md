@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add `write(song) -> bytes` (format 1, the reader's events back to SMF bytes) to scripts/experiments/smf.py with a round-trip self-check in the test (read(write(read(x))) == read(x))
+- [X] T003 Add `write(song) -> bytes` (format 1, the reader's events back to SMF bytes) to scripts/experiments/smf.py with a round-trip self-check in the test (read(write(read(x))) == read(x))
 
 ## Phase 3: User Story 1 - null control (P1)
 
