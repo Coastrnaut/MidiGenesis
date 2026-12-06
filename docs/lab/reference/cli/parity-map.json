@@ -601,6 +601,17 @@
         }
       ]
     },
+    "album sequence": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_album_sequence.cpp",
+          "calls": [
+            "analysis::albumSequence("
+          ]
+        }
+      ]
+    },
     "bench run": {
       "kind": "cli_only",
       "cli": [
