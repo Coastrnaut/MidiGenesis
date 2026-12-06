@@ -1,131 +1,149 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Autonomous production loop controller
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-758-764-auto-loop`
 
-**Created**: [DATE]
+**Created**: 2026-12-06
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-758 (R6-091). Autonomous production loop controller. Why: theme T18 (Autonomous song production loop with guards); informs paper reasons C06-R2, C06-R4, C02-R4, C04-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: autonomous mode becomes a bounded check-repair-select loop whose check is the brief constraint set (not the song's own median, C06-R4), whose accepted state is guarded by a full re-check (C06-R2), and which never touches accepted main. Basis: Madaan et al. 2023, doi:10.48550/arXiv.2303.17651 (iterative refinement with feedback); Huang et al. 2023, doi:10.48550/arXiv.2310.01798 (self-correction without external feedback does not help, so the loop's check is an external deterministic one). Acceptance: on each authored mock script the loop ends in the documented state with the documented step sequence; no accepted-main revision changes during a run (main revision hash equal before and after); a repair that breaks a satisfied constraint is refused by the re-check and logged; two runs with the same seed give byte-identical draft revisions and decision logs. Failure that must be detectable: a run changes accepted main, stages a revision that fails a previously satisfied constraint, or two same-seed runs differ."
+
+**Ledger scope**: A check-driven loop on top of autonomous mode (MG-369): plan -> realise -> check (R6-007 adherence fields, R6-012 recurrence ceiling, R6-014 seam diagnostics) -> locate -> repair (R6-037 located repair; resample only in the resample ablation) -> select -> stop, with replaceable locator, selector and stop policy (defaults: first failed check in lexicographic order, greedy best, fixed 8 iterations). Draft branch only, admission before any provider request, re-check before staging, locks and exclusions honoured, never promotes. Authored mock scripts under tests/r6/autonomy/scripts/. Tests: `core.r6_auto_loop`, `core.r6_auto_loop_draft_only`, `core.r6_auto_loop_recheck`, `core.r6_auto_loop_mock_scripts`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A bounded loop improves a draft against the brief (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person (or an agent or experiment runner acting through the CLI and MCP tools) has started an autonomous session on a draft branch with explicit limits. They hand the loop a frozen song plan (a fixed MGL file: one of the frozen R6-004 songs or a recorded plan) and the brief's constraints. The loop realises the plan with the offline engines, checks the song against the brief constraints, locates the first failed constraint it can repair, repairs only that place, selects the better song, stages it on the draft and repeats until no constraint fails or the iteration limit is reached. The result is a draft revision the person can inspect and later promote themselves, plus an ordered step record of what the loop did and why.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: this is the loop itself; every later feature of the phase (stop rules, decision log, fault taxonomy, diverse selection, the studio `auto` commands, E29) builds on it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run the loop on a frozen song with a located constraint that the first realisation fails; check that the draft ends on a song that satisfies it (or the limit is reached), that the step sequence is plan, realise, check, locate, repair, check, select, stage, ..., stop, and that every iteration's checks are recorded.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a started autonomous session on a draft branch and a frozen plan whose first realisation fails one repairable constraint, **When** the loop runs with the default policies, **Then** it locates that constraint, repairs only the located track and bars, stages each selected improvement on the draft and ends with outcome `satisfied` or `max_iterations`, and the step record lists every step in order.
+2. **Given** a frozen plan whose first realisation satisfies every constraint, **When** the loop runs, **Then** it stages that realisation on the draft once and ends with outcome `satisfied` after iteration 0 without any repair step.
+3. **Given** a frozen plan that fails only a plan-level constraint (tempo, metre, length or section layout), **When** the loop runs, **Then** it reports the failed constraint, makes no repair and ends with outcome `plan_faults_only`.
+4. **Given** the iteration limit, **When** the limit is reached with a constraint still failing, **Then** the loop stops with outcome `max_iterations` and the draft holds the best selected song.
+5. **Given** a session that is not autonomous, not started by the person, or whose branch is not a draft, **When** the loop is asked to run, **Then** it is refused with a typed error and nothing is written.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Accepted main never changes (Priority: P1)
 
-[Describe this user journey in plain language]
+The person relies on the rule that autonomous work stays on the draft: the accepted main branch changes only when they promote the draft themselves.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: changing main during a run is the first detectable failure named for this feature.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Record the main branch's head revision before a run, run the loop on every authored script, compare the head after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** any run (every authored script and every frozen-song run of the tests), **When** it ends in any outcome, **Then** the main branch head revision is identical before and after and every write of the run went to the session's draft branch.
+2. **Given** the loop's own code path, **When** a run ends, **Then** no promotion was made (the session has no promotion decision from the run).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The re-check guards every staged revision (Priority: P1)
 
-[Describe this user journey in plain language]
+Every brief constraint that the current draft satisfies must still be satisfied by any revision the loop stages; a repair that fixes one place but breaks a satisfied constraint is refused and recorded, and the draft keeps its previous revision.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: staging a revision that fails a previously satisfied constraint is the second detectable failure named for this feature (paper reason C06-R2).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: A mock script whose repair changes the tempo of a song whose tempo was satisfied; the run records the refusal and the draft is unchanged by that repair.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a draft that satisfies the brief tempo, **When** a repair candidate changes the tempo, **Then** the candidate is refused by the re-check with code `orch.recheck.broken`, the refusal is recorded in the step record, and the draft head is unchanged.
+2. **Given** a repair candidate that keeps every satisfied constraint but satisfies fewer constraints overall than the current best (a regressing repair), **When** selection runs, **Then** the candidate is not selected (greedy best keeps the current song), the reason is recorded, and nothing is staged for it.
+3. **Given** a candidate whose recurrence rises over the declared ceiling, **When** it is checked, **Then** it is refused by the recurrence guard and recorded.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Authored mock scripts end in their documented states (Priority: P2)
+
+A maintainer runs the five authored mock scripts (good plan, provider refusal, malformed MGL, repair that breaks a satisfied constraint, regressing repair) through the loop with the deterministic mock provider; each script documents its expected outcome and step sequence, and the run must match it exactly. Every mock request is admitted by the autonomous session first.
+
+**Why this priority**: the scripts pin the loop's behaviour on the process faults it must survive.
+
+**Independent Test**: Run every script under tests/r6/autonomy/scripts/ and compare outcome and step sequence with the script's `expect` block.
+
+**Acceptance Scenarios**:
+
+1. **Given** the good-plan script, **When** it runs, **Then** the outcome is `satisfied` and the steps are exactly the documented ones.
+2. **Given** the refusal script (the mock provider refuses the plan request), **When** it runs, **Then** the outcome is `plan_refused`, nothing is staged and the draft head is unchanged.
+3. **Given** the malformed-MGL script, **When** it runs, **Then** the outcome is `plan_malformed` with the first diagnostic code recorded, and nothing is staged.
+4. **Given** the breaking-repair script, **When** it runs, **Then** the repair is refused by the re-check and recorded, and the draft keeps the earlier revision.
+5. **Given** the regressing-repair script, **When** it runs, **Then** the regressing candidate is not selected and recorded, and the draft keeps the earlier revision.
+6. **Given** an autonomous session whose request limit is smaller than the script's requests, **When** the script runs, **Then** the request over the limit is not sent to the mock provider, the run ends with outcome `not_admitted` and the admission refusal code is recorded.
+
+---
+
+### User Story 5 - Same seed, same run (Priority: P2)
+
+An experiment runner repeats a run with the same plan, brief, options and seed and must get byte-identical draft revisions and an identical step record.
+
+**Why this priority**: two different same-seed runs is the third detectable failure named for this feature.
+
+**Independent Test**: Run each script and one frozen-song run twice in fresh workspaces with the same seed; compare the staged song revision hashes and the serialized step records byte for byte.
+
+**Acceptance Scenarios**:
+
+1. **Given** two fresh workspaces and the same inputs and seed, **When** the loop runs in each, **Then** the sequence of staged song revision hashes and the serialized step records are byte-identical.
+2. **Given** a different seed, **When** a repair runs, **Then** the record names the seeds used, so the difference is attributable.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The located track is locked, lies in a locked section or has locked notes in the located bars on the draft: the repair is refused (`lock`), recorded, and the loop locates no other fault in that iteration; the iteration counts.
+- The located track is in the run's excluded tracks: the repair is refused (`excluded`) and recorded the same way.
+- A repair transaction is refused by the engine (the track does not play in the located bars): recorded as `repair_refused` with the transaction's code; the draft is unchanged.
+- A brief that states no field and no located constraint: the loop has nothing to check; the realisation is staged and the outcome is `satisfied` (no constraint fails), recorded as such.
+- The mock provider has no further response when the loop asks for a repair: outcome `no_candidate`.
+- The plan compiles but its first realisation is refused by the recurrence guard: it is still staged as the starting point (there is no earlier revision to keep) and the guard finding is recorded; later candidates must not be flagged.
+- A session paused or closed during a run: the next admission fails and the run ends with `not_admitted`.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The loop MUST run only for an autonomous session that the person has started, whose branch is a draft branch; otherwise it MUST refuse with a typed error (`orch.auto.mode`, `orch.auto.not_started`, `orch.auto.loop.not_draft`) before writing anything.
+- **FR-002**: The loop MUST take its plan from a frozen MGL plan text (an R6-004 song or a recorded plan) or from the deterministic mock provider's script; it MUST NOT call any other provider, and every mock request MUST be admitted by the autonomous session (request, time and cost limits) before it is sent and journaled as a non-billable 0-cost request.
+- **FR-003**: Each evaluation MUST check the realised song against the brief constraints: the brief fields tempo, metre, realised key (notes only), length, sections and chord fit per track, plus any located constraints of the brief (track, bars, pitch bound or note count); the recurrence ceiling (R6-012) and the seam diagnostics (R6-014) MUST be recorded as guards; the song's own typicality findings MUST NOT be optimised.
+- **FR-004**: The default locator MUST pick the first failed repairable check in lexicographic order of check id; tempo, metre, length and sections are plan faults (reported, never repaired); chord fit, key and located constraints are repairable.
+- **FR-005**: The default repair MUST be the located repair (re-realise only the located track and bars with a new seed); the resample arm (whole song with a new seed) MUST be selectable as an option; in a mock script with repair responses, the repair MUST be the mock provider's revised plan.
+- **FR-006**: Before any candidate is staged, every brief field the current draft song satisfies MUST be re-checked on the candidate (R6-017 gate); a candidate that breaks one MUST be refused, recorded with `orch.recheck.broken` and not staged.
+- **FR-007**: A candidate whose recurrence exceeds the declared ceiling, or that touches a locked track, section or note or an excluded track, MUST be refused and recorded.
+- **FR-008**: The default selector MUST keep the current best unless the candidate satisfies more hard checks (ties keep the current best); the default stop policy MUST stop after 8 repair iterations; locator, selector and stop policy MUST be replaceable by later features without changing the loop.
+- **FR-009**: Each selected song MUST be staged on the session's draft branch with a stage checkpoint; the main branch MUST NOT be written and the loop MUST NOT promote.
+- **FR-010**: The run MUST end in exactly one documented outcome: `satisfied`, `plan_faults_only`, `max_iterations`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`; the outcome is a result field, not an error.
+- **FR-011**: The run MUST produce an ordered step record (step kind, iteration, input and output song revision, checks, located fault, action and seed, refusal or selection reason) that is deterministic: same inputs and seed give byte-identical records and staged revisions.
+- **FR-012**: The loop MUST be offline (zero outbound connections, 0 USD), part of the Qt-free core, and its records MUST hold no credentials, raw transcripts or user paths; mock and offline-engine results are labelled `mock` or `offline` and never counted as model results.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Loop options**: plan source, brief constraints, seed, arm (located repair or resample), iteration limit, recurrence ceiling, excluded tracks.
+- **Check result**: check id, family (hard or guard), satisfied, distance, repairable.
+- **Evaluation**: the checks of one song, its revision, satisfied-hard count.
+- **Located fault**: check id, track, bar range, repair target.
+- **Step**: kind, iteration, revisions in and out, evaluation, fault, action, seed, reason.
+- **Loop run**: outcome, iterations, steps, staged revisions, main revision before and after.
+- **Mock script**: ordered provider responses (plan, refusal, malformed text, repair) plus the expected outcome and step sequence.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 5 of 5 authored mock scripts end in their documented outcome with exactly their documented step sequence.
+- **SC-002**: In 100% of test runs the main branch head revision is identical before and after the run.
+- **SC-003**: 100% of staged revisions keep every brief field the previous draft satisfied; the planted breaking repair is refused in 1 of 1 runs and recorded.
+- **SC-004**: Two same-seed runs of every script and of the frozen-song run give byte-identical staged revisions and step records (100%).
+- **SC-005**: On a frozen song with a failed located constraint, the loop reaches `satisfied` or stops at exactly 8 repair iterations, never more.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The brief constraints come from a brief targets sidecar (R6-004 `midigenesis.r6.brief_targets.v1`) or, when none is given, the plan's own declarations; located constraints use the MG-682 kinds (`max_pitch`, `min_pitch`, `note_count`).
+- Staging is a draft-branch revision plus a stage checkpoint; loop candidates are not role-task results, so the MG-363 candidate-record path is not used (reversible lead decision).
+- One iteration = locate, repair, check, select, stage-or-keep; iteration 0 is the initial plan realisation.
+- Seam diagnostics are recorded per evaluation as descriptors; they do not gate (they have no frozen thresholds).
+- The step record here is an in-memory ordered list serialized to JSON; the durable, hash-chained decision log is MG-762.
