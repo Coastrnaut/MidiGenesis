@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Paper v2 evidence pack, Results v2 tables
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-800-824-paper-pipeline` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A `tables` subcommand in scripts/experiments/evidence.py renders the Results v2 tables from the result files (through
+`results_build`, the R6-058 registry), the experiments file and the R6-242 family table (`family-table.json`), using
+four table specs in docs/lab/engineering/rounds/round6/evidence-release/table-specs/. It writes one marked Markdown
+fragment per spec and a numbers file to evidence-release/tables/. Tests in tests/r6/paper/tables/ plant roots with
+claims_common.plant (synthetic result sets over every weight and outcome, described in fixtures/scenario.json), run
+`claims holm` then `tables`, re-parse every fragment and compare a golden summary.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library (`json`, `decimal`, `hashlib`), `python -I`
+**Primary Dependencies**: evidence.py (`results_build`, `freeze.load`, `Fail`, `atomic_write`, exit codes), the
+family table written by `claims holm` (MG-820)
+**Storage**: evidence-release/table-specs/*.json (committed specs); evidence-release/tables/ (output, rendered by
+MG-826)
+**Testing**: governance.r6_tables_render, governance.r6_tables_deterministic, governance.r6_tables_all_outcomes (one
+test file `tests/r6/paper/tables/test_tables.py <case>`, registered in tests/r6/experiments.cmake)
+**Target Platform**: Windows x64 (any Python 3)
+**Project Type**: script tooling for the evidence pack
+**Performance Goals**: under 1 s for 42 entries
+**Constraints**: no src/ change; offline; never writes docs/lab/paper/; deterministic bytes
+**Scale/Scope**: about 150 lines in evidence.py, 4 spec files, one test file with a fixture and a golden
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core untouched; no C++ change: PASS. Python only in scripts/experiments and tests (one subcommand added to an
+  existing file, one test file): PASS. Offline, 0 USD: PASS. No fabricated evidence (synthetic fixtures only, never
+  committed as results): PASS. docs/lab/paper/ read-only: PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `table_specs(root)`: read every *.json of table-specs/ (sorted); schema `midigenesis.r6.table_spec.v1`; fields id,
+   title, entries (`"all"` or ids), columns [{heading, field, places}], numbers [field]; unknown entry or field -> exit
+   5; missing folder -> exit 3.
+2. `table_rows(root, family_table)`: `results_build` rows (problems -> exit 5) plus `adjusted_p` from the family table
+   members (by id), `n` from primary.n_units, `label` ("re-analysis of units X8 already examined" for reanalysis),
+   `interval` cleared for census, check and by_construction, `outcome` = recorded outcome or `not_run`, reason.
+3. `render_value(v, field, places)`: None -> `-`; p fields (`p_raw`, `adjusted_p`) below 0.001 -> `< 0.001`; numbers
+   -> `Decimal(repr(v)).quantize(10**-places, ROUND_HALF_EVEN)`; intervals `[lo, hi]`; ints as is; strings escaped.
+4. `fragment(spec, rows)`: Markdown table; content sha256 over LF UTF-8; marker lines.
+5. `numbers_md(specs, rows)`: for each spec's numbers and each entry of the spec with a result, a line
+   `- E-NN/<field>: <!-- r6:num E-NN/<field> -->value`.
+6. `tables_main(args)`: `--root`, `--out`, `--family-table`; writes atomically; prints `{"outcome": "tables_written",
+   "tables": n, "numbers": k}`.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/evidence.py                                        tables subcommand (MG-821)
+docs/lab/engineering/rounds/round6/evidence-release/table-specs/*.json  4 table specs
+tests/r6/paper/tables/test_tables.py                                   the three named tests
+tests/r6/paper/tables/fixtures/scenario.json                           synthetic entries and outcomes
+tests/r6/paper/tables/golden/results-summary.md                        golden summary fragment
+tests/r6/experiments.cmake                                             registration
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
