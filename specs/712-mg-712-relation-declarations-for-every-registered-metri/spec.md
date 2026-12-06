@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-712 (R6-138) Relation declarations for every registered metric. Why: theme T24 (Metamorphic and property-based robustness); informs paper reasons C13-R1 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: every metric states what should happen to it under each transform before any test runs (C13-R1). Basis: Chen et al. 2018, doi:10.1145/3143561; Segura et al. 2016, doi:10.1109/TSE.2016.2532875. Acceptance scenarios: Every registry id has a declaration row for every relation (count equals registry size x relation count); a declaration referencing an unknown id fails; at least the 5 MG-287 metrics carry the tempo and velocity expectations MG-287 already tested. Failure that must be detectable: A metric lacks a declaration, or a declaration is changed after an E41 run without a deviation entry."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Who writes declarations? → A: The feature agent from formula, units and scope; doubtful cases are `undeclared` with the doubt written down.
+- Q: Freeze? → A: The generated table's sha256 is part of the E41 entry; later edits need a deviation entry.
+- Q: Overlap with R6-006? → A: R6-006 holds construct and evidence status; this adds relation expectations, keyed by the same id, as a field of the same per-metric card record, shown by the one card command `studio metrics card`.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every metric declares its behaviour under every relation before any test runs (Priority: P1)
@@ -93,7 +102,8 @@ a changed declaration changes the hash and makes the committed document stale.
 - **FR-005**: The metrics MG-287 tested (its studied set) MUST carry the tempo and velocity expectations MG-287 tested,
   with MG-287's tolerances, and cite MG-287 in the reason.
 - **FR-006**: The declarations MUST live in the one per-metric card record of the registry (MG-646), keyed by the same
-  id; no second metadata table.
+  id; no second metadata table. The one card command `studio metrics card` (MG-730) shows them; this feature adds no
+  command of its own.
 - **FR-007**: The table MUST have one sha256 over a canonical text form; the committed table document MUST show the hash,
   every row and counts per kind and relation, and the named test MUST fail when the document is stale.
 - **FR-008**: The feature MUST stay offline (zero outbound connections, 0 USD) and in the Qt-free core.
