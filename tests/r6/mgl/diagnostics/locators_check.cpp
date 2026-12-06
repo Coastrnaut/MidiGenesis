@@ -120,7 +120,7 @@ MG_TEST_MAIN_ARGS(r6_mgl_diag_locators, int argc, char** argv) {
         compare("warnings", rep.warnings);
     }
 
-    // JSON form keeps code, path, message and hint; relocation is idempotent; JSON documents are not relocated.
+    // JSON form keeps code, path and message; relocation is idempotent; JSON documents are not relocated.
     std::map<std::string, std::string> stageOf;
     for (const auto& c : diagnosticRegistry()) stageOf[c.code] = c.stage;
     std::size_t compared = 0;
