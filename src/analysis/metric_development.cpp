@@ -11,6 +11,7 @@
 #include <set>
 
 #include "metric_families.h"
+#include "midigenesis/analysis/development_detector.h"
 
 namespace mg::analysis {
 
@@ -195,5 +196,13 @@ std::vector<Tick> motifReturnTicks(const Composition& c) {
 }
 
 std::vector<MetricValue> computeDevelopmentDescriptors(const Composition& c) { return detail::computeDevelopmentMetrics(c); }
+
+// ---- MG-680 (R6-016): development detector (red-phase stub) ----
+const std::vector<std::string>& developmentTypes() {
+    static const std::vector<std::string> t = {"exact", "reharmonised", "transposed", "augmented", "diminished", "varied", "re_rhythmed", "fragmented"};
+    return t;
+}
+Result<DevelopmentReport> detectDevelopments(const Composition&, const std::vector<Note>&, const DevelopmentOptions&) { return DevelopmentReport{}; }
+Json developmentReportJson(const DevelopmentReport&, const DevelopmentOptions&) { return Json::object(); }
 
 }  // namespace mg::analysis
