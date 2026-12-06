@@ -4,7 +4,7 @@
   fingerprint, excluded}`; `song` is the cluster (the original song for positives, the first song for negatives);
   `score` = max over `ratios`; `excluded` holds the technical reason when the guard did not measure the pair.
 - **Ratios** per pair: for each representation r and comparison c in {whole, span}: value / provisional threshold
-  (whole: largest of resemblance and containments; span: `span_max`), skipped when the threshold is null.
+  (whole: the whole-song `resemblance`, the guard's whole rule; span: `span_max`, the largest track-span containment), skipped when the threshold is null.
 - **FoldThreshold** `{calibrated_on, tested_on, k, candidates, reuse_flags, reuse_n, recall_calibration}`.
 - **SongRecall** `{song, fold, flagged, n, recall}` under the other fold's k.
 - **AlbumCount** `{brief, seed, arm: off|on|C, flagged_pairs, excluded}`; per brief the mean over completed seeds.

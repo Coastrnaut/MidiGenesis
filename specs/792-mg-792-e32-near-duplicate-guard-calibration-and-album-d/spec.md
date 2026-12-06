@@ -176,6 +176,13 @@ statistic, the Hodges-Lehmann shift and the per-brief table.
 - **FR-010**: Until MG-768 and MG-769 have passed, the feature MUST NOT record a run of record; development runs use
   the simulated studio CLI or the dry-run path only, and the divergence is stated in the feature's notes.
 
+- **FR-011**: Any intended difference from the frozen entry MUST be recorded in the run's deviations.md (and the
+  results folder's deviations file), never as an edit of the plan's `Registered analysis`.
+- **FR-012**: Verdicts MUST go only into the result's `outcome` field; the runner's existing exit classes (0 ok, 2 usage,
+  3 io, 5 validation, 7 refused) are used unchanged and the feature adds no exit code.
+- **FR-013**: Run outputs (result, attempt log, manifest, kept songs index) MUST hold no credentials and no absolute
+  home-directory paths (paths relative to the repository root, file names only outside it).
+
 ### Key Entities
 
 - **Pair**: two songs given to the guard (positive: a song and its planted copy, with copy type; intended-reuse negative:
