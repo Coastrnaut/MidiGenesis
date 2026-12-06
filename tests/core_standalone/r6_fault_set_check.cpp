@@ -196,7 +196,12 @@ MG_TEST_MAIN_ARGS(r6_fault_set_check, int argc, char** argv) {
             const std::string& cls = classes[ci];
             const std::uint64_t seed = kSeedBase + 100 * static_cast<std::uint64_t>(number) + ci;
             const std::string tag = song + " " + cls;
-            const FaultRequest req{song, cls, seed};
+            FaultRequest req{song, cls, seed, {}};
+            if (cls == "recurrence_over_ceiling")  // README class 5: the first place in seeded order that raises it
+                req.accept = [](const Composition& in, const Composition& out) {
+                    const auto b = evo::exactRecurrence(in), a = evo::exactRecurrence(out);
+                    return b.known && a.known && a.value > b.value;
+                };
             auto r1 = plantFault(*input, req);
             auto r2 = plantFault(*input, req);
             CHECK_MSG(r1.ok() == r2.ok(), tag);

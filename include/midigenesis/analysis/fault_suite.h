@@ -6,6 +6,7 @@
 // tests/r6/faults/README.md). Labels come from construction only. Qt-free, offline, integer arithmetic and the portable
 // RandomStream only.
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -28,6 +29,10 @@ struct FaultRequest {
     std::string songId;      // recorded in the label (e.g. "main-01")
     std::string faultClass;  // one of faultClasses()
     std::uint64_t seed = 0;
+    // Optional acceptance check (input, candidate output). recurrence_over_ceiling tries its eligible places in seeded
+    // order and takes the first accepted one; the answer key uses "exact recurrence (MG-671) rises". This keeps the
+    // library independent of the evolution module. Ignored by the other classes.
+    std::function<bool(const Composition&, const Composition&)> accept;
 };
 
 struct FaultResult {

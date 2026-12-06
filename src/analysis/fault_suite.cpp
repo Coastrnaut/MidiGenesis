@@ -346,31 +346,36 @@ Result<FaultResult> recurrenceOverCeiling(const Composition& in, const FaultRequ
         if (ok && differs) cands.push_back(b);
     }
     if (cands.empty()) return refuse("fault.no_melody_bar", "no top-voice bar with 4 onsets followed by 3 bars of the same length that differ from it");
-    const int b = cands[static_cast<std::size_t>(rng.below(cands.size()))];
-    const Tick a = in.timeMap.barToTick(b), bpt = in.timeMap.ticksPerBar(b);
-    const Tick w0 = a + bpt, w1 = a + (kRecurrenceCopies + 1) * bpt;
-    Composition out = in;
-    Builder B(r);
-    Track& ot = out.tracks[static_cast<std::size_t>(top)];
-    for (const auto& n : t.notes)
-        if (n.start >= w0 && n.start < w1) B.removed.push(trackNoteJson(t, n));
-    ot.notes.erase(std::remove_if(ot.notes.begin(), ot.notes.end(), [&](const Note& n) { return n.start >= w0 && n.start < w1; }), ot.notes.end());
-    for (int k = 1; k <= kRecurrenceCopies; ++k)
-        for (const auto& n : t.notes) {
-            if (n.start < a || n.start >= a + bpt) continue;
-            Note c = n;
-            c.id = out.allocateId();
-            c.start = n.start + k * bpt;
-            c.locked = false;
-            c.motifId.clear();
-            ot.notes.push_back(c);
-            B.added.push(trackNoteJson(t, c));
-        }
-    B.window(in, &t, b + 1, b + kRecurrenceCopies);
-    Json p = Json::object();
-    p["source_bar"] = b + 1;
-    p["copies"] = kRecurrenceCopies;
-    return B.finish(in, std::move(out), p);
+    // Candidates in seeded order; with an acceptance check the first accepted one is taken (README class 5).
+    rng.shuffle(cands);
+    for (const int b : cands) {
+        const Tick a = in.timeMap.barToTick(b), bpt = in.timeMap.ticksPerBar(b);
+        const Tick w0 = a + bpt, w1 = a + (kRecurrenceCopies + 1) * bpt;
+        Composition out = in;
+        Builder B(r);
+        Track& ot = out.tracks[static_cast<std::size_t>(top)];
+        for (const auto& n : t.notes)
+            if (n.start >= w0 && n.start < w1) B.removed.push(trackNoteJson(t, n));
+        ot.notes.erase(std::remove_if(ot.notes.begin(), ot.notes.end(), [&](const Note& n) { return n.start >= w0 && n.start < w1; }), ot.notes.end());
+        for (int k = 1; k <= kRecurrenceCopies; ++k)
+            for (const auto& n : t.notes) {
+                if (n.start < a || n.start >= a + bpt) continue;
+                Note c = n;
+                c.id = out.allocateId();
+                c.start = n.start + k * bpt;
+                c.locked = false;
+                c.motifId.clear();
+                ot.notes.push_back(c);
+                B.added.push(trackNoteJson(t, c));
+            }
+        B.window(in, &t, b + 1, b + kRecurrenceCopies);
+        Json p = Json::object();
+        p["source_bar"] = b + 1;
+        p["copies"] = kRecurrenceCopies;
+        auto res = B.finish(in, std::move(out), p);
+        if (!r.accept || r.accept(in, res.output)) return res;
+    }
+    return refuse("fault.no_melody_bar", "no top-voice bar whose copy over the next 3 bars passes the acceptance check");
 }
 
 }  // namespace

@@ -69,3 +69,10 @@ from the test tool, not from the library, so `analysis` does not depend on `evol
   `before`, `after` and `ceiling` and the check requires `after > ceiling`. These values are added to the entry by the
   test tool (the library stays independent of `evolution`).
 - `broken_section_count` and `tempo_drift` are song-level faults: their `track` is null and `track_id` is -1.
+- Measured (generator version 1): wrong_chord_tone, register_collision, broken_section_count and tempo_drift plant on
+  all 24 songs; recurrence_over_ceiling plants on 11 and refuses 13 (`fault.no_melody_bar`): these songs already
+  repeat their themes, so overwriting 3 bars removes as many recurring windows as the copies add. SC-001 holds (4 of 5
+  classes with >= 20 faults). 537 tampering cases are reported.
+- To keep `analysis` independent of `evolution`, `FaultRequest.accept` (optional) lets the caller accept a candidate;
+  recurrence_over_ceiling tries its eligible bars in seeded order and takes the first accepted copy. The test tool
+  passes "exact recurrence rises" (README class 5). Reversible lead decision.

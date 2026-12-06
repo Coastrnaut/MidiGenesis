@@ -4,8 +4,9 @@
 
 - `faultClasses()`: the five names in frozen order: `wrong_chord_tone`, `register_collision`, `broken_section_count`,
   `tempo_drift`, `recurrence_over_ceiling`.
-- `plantFault(input, FaultRequest{songId, faultClass, seed})` -> `Result<FaultResult{output, label}>`; deterministic in
-  (input, class, seed). Refusals are errors with the `fault.*` codes of the data model.
+- `plantFault(input, FaultRequest{songId, faultClass, seed, accept})` -> `Result<FaultResult{output, label}>`; deterministic in
+  (input, class, seed, accept). Refusals are errors with the `fault.*` codes of the data model. `accept` (optional)
+  is used by recurrence_over_ceiling only: eligible bars in seeded order, first accepted copy.
 - `verifyFault(input, output, label)` -> list of problems; empty means the label agrees with the songs.
 
 ## Label (`midigenesis.r6.fault_labels.v1`)

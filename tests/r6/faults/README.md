@@ -35,7 +35,8 @@ seed from the list of eligible places in track, then bar order.
    pitch), one bar with at least 4 distinct onsets is copied exactly over the following 3 bars of the same length,
    whose notes on that track are removed (at least one of them must differ from the source). The answer key records the
    exact recurrence (MG-671, `mg.campaign_guards.v1`) before and after; the ceiling is the before value and the fault
-   requires after > ceiling. Refusal `fault.no_melody_bar`.
+   requires after > ceiling: the eligible bars are tried in seeded order and the first copy that raises exact recurrence
+   is planted. Refusal `fault.no_melody_bar` (no eligible bar, or no copy raises it).
 
 `fault.unknown_class` refuses any other class name.
 
