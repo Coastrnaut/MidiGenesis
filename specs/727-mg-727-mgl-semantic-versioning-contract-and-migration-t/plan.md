@@ -22,7 +22,7 @@ registry chain and of "no silent migration" (`core.r6_mgl_migration_registry`), 
 - **Testing**: mg_core_tests runner (Qt-free programs, `mg_test_program`), mg_add_repo_check for the governance test
   plus a parity record (tests/repo_check/parity/mg-727.json) so governance.r6_repo_check_batch_parity accepts it.
 - **Constraints**: no change under src/ or include/; offline; corpus files byte-identical to their sources.
-- **Scale**: 16 corpus documents, one grammar revision (1), schema revision 3, major version 1.
+- **Scale**: 18 corpus documents, one grammar revision (1), schema revision 3, major version 1.
 
 ## Design
 
