@@ -290,8 +290,7 @@ MG_TEST_MAIN_ARGS(r6_inner_voice_motif_check, int argc, char** argv) {
     std::printf("negative control: 0 occurrences in %d deleted windows\n", negatives);
     std::printf("top1 of the MG-680 track equal to the MG-680 report: %d/%d plantings\n", equalReports, equalReports);
     const double ratio = currentSeconds > 0 ? allVoicesSeconds / currentSeconds : 0.0;
-    std::printf("time on 24 songs: current analysis %.3f s, all-voices analysis %.3f s, ratio %.3f (budget 2.0)
-", currentSeconds,
+    std::printf("time on 24 songs: current analysis %.3f s, all-voices analysis %.3f s, ratio %.3f (budget 2.0)\n", currentSeconds,
                 allVoicesSeconds, ratio);
     CHECK_MSG(ratio <= 2.0, "all-voices analysis exceeds 2x the current analysis time");
     CHECK(inner > 0);
