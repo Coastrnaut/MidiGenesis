@@ -53,6 +53,8 @@ changes yourself. You:
   - "Allow reopen": MG-882.
   - "Approve deviation 3", given to the lead: MG-890.
   - "stop the temp folder refilling": chore C11.
+  - "Exploratory, evidence build" and "Newest Opus, smaller n", given in the research session: the RP-031 research
+    paid run. 40 USD hard stop and no spend before MG-769. Research dry-runs the paid path on the frozen build first.
 - Open items to watch:
   - MG-890 merge: the deviation 3 code map and research's census.
   - MG-891 merge blocker: the `analyzeSeamsBlock` guard.
