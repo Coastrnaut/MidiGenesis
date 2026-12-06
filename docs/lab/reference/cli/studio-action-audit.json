@@ -244,12 +244,12 @@
       "value": "R6-069"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "action:actionExportBundle",
       "kind": "action",
       "name": "Export bundle",
       "task": "song",
-      "value": "R6-069"
+      "value": "export"
     },
     {
       "coverage": "planned",
@@ -868,12 +868,12 @@
       "value": "R6-069"
     },
     {
-      "coverage": "planned",
+      "coverage": "studio",
       "id": "dialog:QFileDialog:Export production bundle into",
       "kind": "dialog",
       "name": "Export production bundle into",
       "task": "song",
-      "value": "R6-069"
+      "value": "export"
     },
     {
       "coverage": "planned",
@@ -1196,12 +1196,12 @@
       "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
     },
     {
-      "coverage": "studio",
+      "coverage": "none",
       "id": "dialog:TakeReviewDialog",
       "kind": "dialog",
       "name": "Take review",
       "task": "edit",
-      "value": "proposals show"
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
       "coverage": "none",
@@ -2010,9 +2010,9 @@
         "studio": 17
       },
       "ia": {
-        "none": 92,
-        "planned": 17,
-        "studio": 24
+        "none": 93,
+        "planned": 15,
+        "studio": 25
       },
       "legacy": {
         "legacy": 27,

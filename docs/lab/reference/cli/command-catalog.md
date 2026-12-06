@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 92
+Catalog version: mg.studio.catalog/1 minor 93
 
-Commands: 92. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 93. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -4086,6 +4086,7 @@ Examples:
 - `studio export --input {song} --format mid --out {outdir} --json` -> exit 0: the head as the studio's song MIDI plus song.mid.manifest.json
 - `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
 - `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
+- `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
 
 Parameter schema:
 
@@ -4109,6 +4110,10 @@ Parameter schema:
         "package"
       ],
       "type": "string"
+    },
+    "originality_screen": {
+      "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)",
+      "type": "boolean"
     },
     "out": {
       "description": "existing output folder outside the project",
@@ -8690,6 +8695,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "key_report": {
+      "description": "add key_report: declared and stored key, notes-only estimate, pitch-class histogram (MG-889)",
+      "type": "boolean"
+    },
     "out": {
       "description": "SMF output file (.mid)",
       "maxLength": 4096,
@@ -8758,6 +8767,9 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "key_report": {
+      "type": "object"
     },
     "manifest": {
       "type": "object"
@@ -11891,6 +11903,150 @@ Output schema (`result`):
     "album",
     "order",
     "report",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album sequence
+
+best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `sequenced`, `nothing_to_order`
+
+Examples:
+
+- `studio album sequence --project {project} --json` -> exit 7: without an album there is nothing to sequence
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "order_profile": {
+      "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "sequenced",
+        "nothing_to_order"
+      ],
+      "type": "string"
+    },
+    "sequence": {
+      "description": "mg.album.sequence/1; percentiles are numbers or null (fewer than two orders)",
+      "properties": {
+        "chosen": {
+          "type": "object"
+        },
+        "current": {
+          "type": "object"
+        },
+        "curves": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "distribution": {
+          "type": "object"
+        },
+        "method": {
+          "enum": [
+            "exhaustive",
+            "sampled",
+            "none"
+          ],
+          "type": "string"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "orders": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "plan_reason": {
+          "type": "string"
+        },
+        "plan_source": {
+          "enum": [
+            "album",
+            "default",
+            "file"
+          ],
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "schema": {
+          "enum": [
+            "mg.album.sequence/1"
+          ],
+          "type": "string"
+        },
+        "seed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "method",
+        "orders",
+        "profile",
+        "plan_source",
+        "chosen",
+        "current",
+        "distribution",
+        "curves",
+        "not_measured",
+        "statement"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "sequence",
     "note"
   ],
   "type": "object"
