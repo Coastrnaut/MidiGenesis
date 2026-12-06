@@ -100,7 +100,8 @@ Contract: [contracts/recheck-and-decisions.md](contracts/recheck-and-decisions.m
 
 ## Known issues
 
-- None yet.
+- Analyze (MEDIUM G1): no run-manifest writer exists for song runs yet; this feature records the decisions in the adoption event and provides the manifest list (`planValueDecisionsJson`), which the studio song commands (MG-696) and the experiment runner embed.
+- Analyze (LOW K1): the preamble asks agents for a core-release build; CLAUDE.md B6 leaves core builds to the lead gate and CI.
 
 ## Project Structure
 
