@@ -95,7 +95,7 @@ archive written before it.
 - **FR-001**: A portable archive export MUST, by default, add data-only renders: for the head revision of every branch
   that has one, `renders/<revision-id>.mid` (Standard MIDI File, format 1) and `renders/<revision-id>.notes.json`, plus
   one `renders/index.json`.
-- **FR-002**: The note list JSON (schema `mg.archive.notes/1`) MUST hold `ticks_per_quarter`, `tempo_bpm`, the score
+- **FR-002**: The note list JSON (schema `mg.archive.notes/1`) MUST hold `ticks_per_quarter`, the tempo list (tick, beats per minute), the score
   content hash and a `tracks` array (name, channel, program) each with its `notes` (pitch, start, duration, velocity in
   ticks and MIDI units), sorted by track order then start, pitch; it MUST be plain JSON readable by any JSON parser.
 - **FR-003**: The index (schema `mg.archive.renders/1`) MUST list per branch: name, kind, head revision id, score content
