@@ -7,7 +7,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e"
+        "smf_sha256": "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c"
       },
       "file": "docs/r1-pop-bright-window.mgl",
       "file_sha256": "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
@@ -28,7 +28,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d"
+        "smf_sha256": "3e657d8fd7431d28c1c08a665ce0155fd65cd60346c5bdcfdf18fe9173ae3ee6"
       },
       "file": "docs/r1-folk-hill-country.mgl",
       "file_sha256": "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
@@ -133,7 +133,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "cce1466333c48f5d170a3b67b3ff2a0cde490449a5c9cbcf0c0aa2e33850450c"
+        "smf_sha256": "252c5e46e511b6d883ef66e1d8dde03fb5f8caf57dc55771ddbc7873e16f0a48"
       },
       "file": "docs/r1-json-time-and-groups.json",
       "file_sha256": "278e9f44e7f9f898a6fc702ca04c957842ad23d5e68e1ec1549e98d3e2a47159",
@@ -158,7 +158,7 @@
           "mgl.migrate.dropped_field": 5
         },
         "outcome": "migrated",
-        "smf_sha256": "214cd765e5079d6247270b79f97c658567a534699a798618f335ae02e2e8147b"
+        "smf_sha256": "cdf7527eb815951dbd3816c8e7ca96b5321e56810a4da71fb7266720768651fe"
       },
       "file": "docs/legacy-basic.json",
       "file_sha256": "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
@@ -183,7 +183,7 @@
           "mgl.migrate.dropped_field": 4
         },
         "outcome": "migrated",
-        "smf_sha256": "3043ecd2434d8c2fed1e30a55e8448058f935eeb972c47740eb5c7d0af7d4255"
+        "smf_sha256": "d75de02b27555227b79f8603cb2a0ba3d6b982aac94daf02d6b31cdbeb486928"
       },
       "file": "docs/legacy-flat.json",
       "file_sha256": "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
@@ -204,7 +204,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa"
+        "smf_sha256": "f3c3f31fbfc723ed72b628e97f50af48f057432f305a09322c9c79b4687e5bd4"
       },
       "file": "docs/r2-jazz-late-set.mgl",
       "file_sha256": "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
@@ -225,7 +225,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "42a60b5714b4f8e9d30e3430bc523c7583cdbc8548d4b8261658bf0f201fc933"
+        "smf_sha256": "4dbd3a18112b4438f3c0d315de193752286c9563af4f1b4ee4e42ceffc6f0891"
       },
       "file": "docs/r2-morning-canon.mgl",
       "file_sha256": "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
@@ -267,7 +267,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "75812207f7363d9172faa1ceeced1d20872f42c246b2a0e64dcd3a1b3a7dbac8"
+        "smf_sha256": "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed"
       },
       "file": "docs/r3-rock-iron-road.mgl",
       "file_sha256": "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
@@ -309,7 +309,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758"
+        "smf_sha256": "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341"
       },
       "file": "docs/current-main-01.mgl",
       "file_sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
@@ -330,7 +330,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "a7809f0a3c3d79a78737e49e42078b2dc71d7d8dae3998410929826d1c111c5d"
+        "smf_sha256": "295bb1d30f56ae6c4037a3aa2dd3e092d89641b0d8037688ab745c72fe55accd"
       },
       "file": "docs/current-main-02.mgl",
       "file_sha256": "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",

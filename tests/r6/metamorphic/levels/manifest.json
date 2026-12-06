@@ -14,8 +14,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "88da22fa3ba41e9d1637adeefb7697641ecf6abc0404362ceba4c5e6e1464359",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "b6259f73561b597cb88716c1ab5bf1e524faacfda334c0f29f6e0238c4712297",
       "planted": [
         [
           0,
@@ -53,8 +53,8 @@
     {
       "construct": "loop_form",
       "eligible": 9,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "3d7c003051c222c2f6c307c8f6c6fdf91a44cde717b98723cbd22a9d301e7db6",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "54637cde600b304f325885f7d9c7af9b19390f000977419f37758f3df275a86b",
       "planted": [
         [
           0,
@@ -92,8 +92,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "838ae4c7f701afaffe14c38379b285f910ff8467edcda0a116c67baa406d7166",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "28d52640acae3ba3a1344087dc992ed8c6c5c74dac8cbd7af4b86ab2be110d40",
       "planted": [
         [
           0,
@@ -131,8 +131,8 @@
     {
       "construct": "pitch_order",
       "eligible": 688,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "21579a2f015ef7cbfb668ad943bae13fed002646e4c3a14ec4f48dcd807a47cc",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "ae4bbf48c7aae50a8c5ee9f7f8b522ae4d8edd4e0cd56b8c81ae08a6da92b14b",
       "planted": [
         [
           0,
@@ -170,8 +170,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 688,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "19a59d30dbfa772d3f8a3c58ea009f9c1cb387bbac8d88289c211061bb0b332f",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "fb0c08292026176128dd62f5e9e3b7fdc4a34c3a890e959e144277ad6f5c32a5",
       "planted": [
         [
           0,
@@ -209,8 +209,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "837a7ffd62d1ddf0c5c2a3fd5898219c29730de4777ec3d7c9877560c01f9a0b",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "a4dd58ffda46a5477eacb3ed3b1a9c33db83d54dcc9c3d87a86e169ea0a595ee",
       "planted": [
         [
           0,
@@ -248,8 +248,8 @@
     {
       "construct": "register_separation",
       "eligible": 320,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "c815be00b71482ffbb634c0c5af79585a2b46c1165e4516d62d2c6bf04aca5d0",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "18af084ca66668cde32da604dccf4d9debabf0ca75ceab404648e2b4cdb4b79d",
       "planted": [
         [
           0,
@@ -286,9 +286,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 683,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "be549ca3a14f3f9cbae62d3d019f543cefea5dfc591d7c4298f2c2cf78026403",
+      "eligible": 677,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "3d4238452b909f140ad91c18fbfb79a85e3c13b5f3caaf4850e562a7325e8ca9",
       "planted": [
         [
           0,
@@ -296,29 +296,29 @@
           0
         ],
         [
-          137,
-          137,
-          137
+          135,
+          135,
+          135
         ],
         [
-          273,
-          273,
-          273
+          271,
+          271,
+          271
         ],
         [
-          410,
-          410,
-          410
+          406,
+          406,
+          406
         ],
         [
-          546,
-          546,
-          546
+          542,
+          542,
+          542
         ],
         [
-          683,
-          683,
-          683
+          677,
+          677,
+          677
         ]
       ],
       "song_id": "main-01"
@@ -326,8 +326,8 @@
     {
       "construct": "density",
       "eligible": 128,
-      "input_sha256": "a259d240f26048559857a4a0e194145705d8564080377e6933f844202b23948b",
-      "outputs_sha256": "05ec781f0ff77327e156d7d3cf4e9e5c00193cf48cdc59baa65406fac141fad1",
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "5e0669bf8e4c397670e173be53245151614c2f726a7f54f6f249d412ffb3153a",
       "planted": [
         [
           0,
@@ -365,8 +365,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "1eaa05f70e1cc4cf9c427c069f5187d40e9fcb58d514a7cc52586f5385f80f66",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "6a0f1625a52b932b2974e7c2159bada585e5d38a267b473da515e5f827a8cebb",
       "planted": [
         [
           0,
@@ -404,8 +404,8 @@
     {
       "construct": "loop_form",
       "eligible": 9,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "c59331888666a8c4b467c2395d24ac9ef8b95d926ccd042fff53154bd29e9dfc",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "80b527acb243272f0edc7a05f88ba48d917e3819635e4ca1637522ee982646d5",
       "planted": [
         [
           0,
@@ -443,8 +443,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "f687fba2cc013f1b8b76bc2cbc811eb9fb922f79c2b09046db038fb5b434f830",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "01c0e15b6c48468f6a9e1d4310fc4c94efac3c5662d909d9bb1b88f52d0e4fdb",
       "planted": [
         [
           0,
@@ -482,8 +482,8 @@
     {
       "construct": "pitch_order",
       "eligible": 614,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "26309ecea87186214b30c5bfa0132a17ce409c2262f9bcc1aec51ebcf8a2a37a",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "42430e2dd77a305011f1b624f188a34ea9f57ce641df579e1a679b84e1c8eb45",
       "planted": [
         [
           0,
@@ -521,8 +521,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 614,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "884df5f43fbfc42649b84979fdaf2dbd53e79d8ec40bc374789631d5dea5f152",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "dd60d5f77ca9c11992ebc1700ac0076ef309bebd6303306fbb772dee00ea0e86",
       "planted": [
         [
           0,
@@ -560,8 +560,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "e96bc5b758b02e8f9a1eeb0040dfba1a1f237d2d24d16c3bb3f36e125a844312",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "d654b7976c69065332970a128730ac7c60ac5af3f385dc9cda22161e55d70d7f",
       "planted": [
         [
           0,
@@ -599,8 +599,8 @@
     {
       "construct": "register_separation",
       "eligible": 72,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "e6824c98c4359b71ba0664fd3653ea1f8a0571004f804af6e334d326d6fbf242",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "2171397e516bf5ecf1f959e23e1e53e0918e680775aae489011cd49359413aac",
       "planted": [
         [
           0,
@@ -637,9 +637,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 614,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "da9ab9251ee506efcd7947b6a975b91538bf7dcbe4f9a71884ca34aef5664480",
+      "eligible": 613,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "a48de6727dafefe4ac5674eadea76e6f8a36c723efaaac09280114cf1862861e",
       "planted": [
         [
           0,
@@ -652,9 +652,9 @@
           123
         ],
         [
-          246,
-          246,
-          246
+          245,
+          245,
+          245
         ],
         [
           368,
@@ -662,14 +662,14 @@
           368
         ],
         [
-          491,
-          491,
-          491
+          490,
+          490,
+          490
         ],
         [
-          614,
-          614,
-          614
+          613,
+          613,
+          613
         ]
       ],
       "song_id": "main-02"
@@ -677,8 +677,8 @@
     {
       "construct": "density",
       "eligible": 126,
-      "input_sha256": "e975842ab67061e6af3aa00655ae0f90b0d8a197df8525d73bdb309cf249dffe",
-      "outputs_sha256": "92eeeeb0742acf735e12e2ddbfc444987dcf725ad948c0962ea97467ecd03d24",
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "4ef2724027f155d4a6d5612164187d7bfda3a7d9f6a8f692b4f530ed2cb93dab",
       "planted": [
         [
           0,
@@ -716,8 +716,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "1be6f191c561ce860d6f4567579125609c109fb5306f46e846842301dab9323a",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "eddb6afd2690821c9f7891d567820d671a192defd2acc41c80c9c898eefd6819",
       "planted": [
         [
           0,
@@ -755,8 +755,8 @@
     {
       "construct": "loop_form",
       "eligible": 9,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "e386e718734219bdfc1ae42edc03f8cb832770ce6e091a9e90e7cad191a9c75d",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "411ab2a16d24cc294ae3208a58b7b9ef846216e846849c86865a7421fea2bc00",
       "planted": [
         [
           0,
@@ -794,8 +794,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "19a8cab8672301e4aa75b03e982db374b44147470a747b7c09b6d4d6bd9490de",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "e763173b85d440bdbe151e180a68712e5b77239d4b6a1847cbbb52e2d6f08926",
       "planted": [
         [
           0,
@@ -833,8 +833,8 @@
     {
       "construct": "pitch_order",
       "eligible": 720,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "e9e93187278af7e2a6ae2232307313c8be8a560fe44e06066a38f3bae120507a",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "794a4dfac63e4eda1b8c898af9bab6bfb8de39c82dd22f93f455eb2101d56b17",
       "planted": [
         [
           0,
@@ -872,8 +872,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 720,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "2e093f06714702f41da7655eb69352f412edc497348961e10285f16a2b1fee46",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "e7a3fa3a459a62ce02acb2f9ce529548a9dd40e032ea384a01b18b57ce5fcafe",
       "planted": [
         [
           0,
@@ -911,8 +911,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "bb35d90aa6badc1b2f2c4631f5e1908dbcb3414418a2b084e9b67b6ab16c3388",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "2e0ca037431a83c42cc6403dfafdba37bcb4778a1e814399a5bcbb5633076b70",
       "planted": [
         [
           0,
@@ -950,8 +950,8 @@
     {
       "construct": "register_separation",
       "eligible": 288,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "c48fd6fb0e6e605c991371a8f735c15ca480ad5066d7fb43f53c2b49bcb37000",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "23561eda8e9b2f2dd613f38a054b6baf2e14791d4243e1b3ed677bada34b9bf4",
       "planted": [
         [
           0,
@@ -988,9 +988,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 717,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "87a9a2781987873529ca78af9502eda291443eb29245364a37a74b13951c8ec2",
+      "eligible": 719,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "691bd0077d7f7a9cf954d2a2ec9d59456504a23948d790f3bc4a4747519eb129",
       "planted": [
         [
           0,
@@ -998,29 +998,29 @@
           0
         ],
         [
-          143,
-          143,
-          143
+          144,
+          144,
+          144
         ],
         [
-          287,
-          287,
-          287
+          288,
+          288,
+          288
         ],
         [
-          430,
-          430,
-          430
+          431,
+          431,
+          431
         ],
         [
-          574,
-          574,
-          574
+          575,
+          575,
+          575
         ],
         [
-          717,
-          717,
-          717
+          719,
+          719,
+          719
         ]
       ],
       "song_id": "main-03"
@@ -1028,8 +1028,8 @@
     {
       "construct": "density",
       "eligible": 112,
-      "input_sha256": "e3b33e3b23247227ba3a0f228b7846fc80fb7560ac2b11d5deaa9f75ef37e663",
-      "outputs_sha256": "cfc5a3b90fa9ac2888425f612649e1d6709dae7c0054ecd3b41eeba33bbbd540",
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "43288b48c3931a0fbee414dd6ea51d8d2785dca6ee65fd5e101b89cdd84f1a59",
       "planted": [
         [
           0,
@@ -1067,8 +1067,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "f59b310f79a4ab5cc5c8127c3684dfce1e191431db8831640c030338a77bc87a",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "ec19cc703022ccb1e30afe9affe75ebb6a4b644918d29e38a600691bda549a52",
       "planted": [
         [
           0,
@@ -1106,8 +1106,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "59d052225c3857d93350e2788bd0ece7a3b65e6e2b2ba69fd1986952bc94f2f6",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "f77bc8a3914bf7a29029c8693d588d781919a075dff6b3e0b843e2ebed146ff9",
       "planted": [
         [
           0,
@@ -1145,8 +1145,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 51,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "63c969d5fef0b107cdbd079ff78b8106d8b6dfbb6893fc4bb50639b83a079e73",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "411c5b2eee7d86e27c810d358f908aaf01d01b415302455b08f017aac7ca5a43",
       "planted": [
         [
           0,
@@ -1184,8 +1184,8 @@
     {
       "construct": "pitch_order",
       "eligible": 976,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "b205ccda1647e6b31525093f2a05b7825270a743d77e48820c796595cf6a4e13",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "51c339151f54434b86417a0ef4f4bd3e30441d817848d820723fb7caba53e9d2",
       "planted": [
         [
           0,
@@ -1223,8 +1223,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 976,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "6088a496f429407e68d0f676cabbd6746a84f083e902b247c865e2f305d44e4f",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "30346d5c41ee77398bc8dc0a2a24b91a12c0846d973c4d6007a7f0e9e64a14e4",
       "planted": [
         [
           0,
@@ -1262,8 +1262,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "46599a36dcca8a2378c68192848ee5de65a7a91d7a1cb808f0277c08b64ce23b",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "b58428830bb29826497323cf28c52598bddc062c529c393125c571d5ff923ead",
       "planted": [
         [
           0,
@@ -1301,8 +1301,8 @@
     {
       "construct": "register_separation",
       "eligible": 416,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "e5e51685b4136d1a4d934cb815f5d54dfc2ead34b4dc5f3529a1e48ba6a8abf5",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "110d9e117ad5224237d81ff9a4fd36b932b8b128e6c02e095d6431cf986bcd16",
       "planted": [
         [
           0,
@@ -1339,9 +1339,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 970,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "85c3f40c80a083765872512c73088f81772023878f2f17084121bf750079221f",
+      "eligible": 947,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "9bdc0eaa856084ca878f9a6ad24598c5a855c3a913cd903978b12ef4017df1ef",
       "planted": [
         [
           0,
@@ -1349,29 +1349,29 @@
           0
         ],
         [
-          194,
-          194,
-          194
+          189,
+          189,
+          189
         ],
         [
-          388,
-          388,
-          388
+          379,
+          379,
+          379
         ],
         [
-          582,
-          582,
-          582
+          568,
+          568,
+          568
         ],
         [
-          776,
-          776,
-          776
+          758,
+          758,
+          758
         ],
         [
-          970,
-          970,
-          970
+          947,
+          947,
+          947
         ]
       ],
       "song_id": "main-04"
@@ -1379,8 +1379,8 @@
     {
       "construct": "density",
       "eligible": 196,
-      "input_sha256": "009dd6995ab19635499d676649ac7e2c27db5fae12f42ab2f6c4f2d2f75f0fdb",
-      "outputs_sha256": "4ba1c3bae7d60c66287777e535819c4a8838d5b35d5441e0e1234e8b48736ba0",
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "0c812b9fed502f77cdf6f330c74f4febb084715ab96f96eda79eb047df861a34",
       "planted": [
         [
           0,
@@ -1418,8 +1418,8 @@
     {
       "construct": "repetition",
       "eligible": 43,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "e4e9579299405d37340d664735b06cb9a6cbde9d7fd94bb7fb634a81e52483b2",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "4b143e1a3036e402aa300786571fe477aa367e82c57a7944d398840078f23d9d",
       "planted": [
         [
           0,
@@ -1457,8 +1457,8 @@
     {
       "construct": "loop_form",
       "eligible": 10,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "8d5c94373243920955732d91d37d46d345113ac626bb5c68e7fc1ca5ea226695",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "9d849e82a1daf436c0f23fed7c434d50cc965d6bb9917aece1ebd0ceec3f6f99",
       "planted": [
         [
           0,
@@ -1496,8 +1496,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 42,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "f472dd418e8e1fcb759318ae51de37e249b8039818d5aae5173e32d56a665824",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "51d264aa3c0b65c022bf45ca1b813b695c03ab10130ae681f5aea9b5f11c32cf",
       "planted": [
         [
           0,
@@ -1535,8 +1535,8 @@
     {
       "construct": "pitch_order",
       "eligible": 610,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "b289a187a575ae7f000d2c6769046c282a3873f6f97953268f9770184d320200",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "751b17df874103f11f93d832ee784bc5005571369cb3a8348806ceed1e8d3a73",
       "planted": [
         [
           0,
@@ -1574,8 +1574,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 610,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "fc67862a0feaa1e1da1373d38f802ea99d3e6f0b1c2375eb2a62b534c361fd64",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "8ca516aa4090ddb3c2796712f13df02e0a326277c4862ecea011b3ac9c767db9",
       "planted": [
         [
           0,
@@ -1613,8 +1613,8 @@
     {
       "construct": "chord_fit",
       "eligible": 44,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "bb5286f29a3ea40f5d5c91fc3af6b6f11a905b07b6495d08622dcd7818917f6a",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "f7b7a7f10583d2b14665edc7b60ad80b722807e1b6d14ff6ff9fe561f492dba6",
       "planted": [
         [
           0,
@@ -1652,8 +1652,8 @@
     {
       "construct": "register_separation",
       "eligible": 154,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "832282c8050dcf558e8d7aa0bde711609fcd71b4bd6ce2ce9268dd19cb97ae1b",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "5f6ea77ca40cf2c7e18be2e7040e0fc63617dd276cef85d5dfb1b40e91a1be59",
       "planted": [
         [
           0,
@@ -1690,9 +1690,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 604,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "9a79ce9434ad0ca6336c2651bd1095f213eaf61a75dd7a7283b8b67f845af6dc",
+      "eligible": 601,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "b2f082b2bc45f0ba65f3ae3a024cd926439fb7dd286fcf751f996b353eb0640c",
       "planted": [
         [
           0,
@@ -1700,29 +1700,29 @@
           0
         ],
         [
-          121,
-          121,
-          121
+          120,
+          120,
+          120
         ],
         [
-          242,
-          242,
-          242
+          240,
+          240,
+          240
         ],
         [
-          362,
-          362,
-          362
+          361,
+          361,
+          361
         ],
         [
-          483,
-          483,
-          483
+          481,
+          481,
+          481
         ],
         [
-          604,
-          604,
-          604
+          601,
+          601,
+          601
         ]
       ],
       "song_id": "main-05"
@@ -1730,8 +1730,8 @@
     {
       "construct": "density",
       "eligible": 78,
-      "input_sha256": "7cccfdda5ab516580e2489ff58cb91e6169850b245bed930adc4c476905ed927",
-      "outputs_sha256": "5a5dc4b6b95637cf138f619ed5263d4ec0b6e4257b07f0c076d41667aa44a6bb",
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "dee35dd0ff5998e2713f75569479087db6f2c28b84c4bb46788610ea2f173042",
       "planted": [
         [
           0,
@@ -1769,8 +1769,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "10c609136341809ba66ab5a4e3eecf92e9868f132aad48d80e88eec068fda350",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "a432246e3b493ba1e6202d2f9e76e6923e781ecfc165f38b32e843acc7710384",
       "planted": [
         [
           0,
@@ -1808,8 +1808,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "e7b1590803d745d7e75523123a8f3533c1092b866b4c91fcf8d9e2aae0ae460e",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "f749432e5b5f75c717436d959c25206bdd9fe75674aa967fdd8dbf66025979e5",
       "planted": [
         [
           0,
@@ -1847,8 +1847,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "38e9725ab0a38c1a03e4147616cbf59d8d0b4a590b9d2e5360c306604dc4e9b1",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "8a6bec08e99a1d08ff8da7d773a4cc35da4507a92054f00f9b9dbc6d9fd56469",
       "planted": [
         [
           0,
@@ -1886,8 +1886,8 @@
     {
       "construct": "pitch_order",
       "eligible": 528,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "31f138ef629a4afd4587737401332f3ed7b7c828e8dc4130f1eef87cc8798e19",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "f47f3f43c19e44be5aa7b4e910bc59a4be755cc856e72fcd956f389eb2fe5ce5",
       "planted": [
         [
           0,
@@ -1925,8 +1925,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 528,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "8fa3bc8ace9dd98bac6b5c506ab3a3ba0de3d8c18d4d8099d936ed156eaf0915",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "70cb3f7bbec04b3ddf94177e35f1eef2dd0e792f9523522ea779bd406eea70c5",
       "planted": [
         [
           0,
@@ -1964,8 +1964,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "e61d5a2d2dc0a9a2ceb4ca75058902ea149d9ee290020ecc093907f254c76ee0",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "3070b5235fd0e95f8a25c6e4070dc55787bfb651dd800234fdd1a4e166c6aa88",
       "planted": [
         [
           0,
@@ -2003,8 +2003,8 @@
     {
       "construct": "register_separation",
       "eligible": 104,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "bc049601a9641009fbb9c0dfe4c230f3b365cf0e946fb87de7ebdd40fe9cb182",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "6abe183421abb80cc1a725d614ca82f83d0c0ffd17077f7fe9f2d7fdacf2ed1c",
       "planted": [
         [
           0,
@@ -2041,9 +2041,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 498,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "38e1cf68de9cb185ddf3744a4b2aa8f3d318346c6e440301db261e7a0c3db395",
+      "eligible": 512,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "c7a13114f4ffa0e755b3b77bfa3f6362e5e509f4746f74b5276f84ce59b89c97",
       "planted": [
         [
           0,
@@ -2051,29 +2051,29 @@
           0
         ],
         [
-          100,
-          100,
-          100
+          102,
+          102,
+          102
         ],
         [
-          199,
-          199,
-          199
+          205,
+          205,
+          205
         ],
         [
-          299,
-          299,
-          299
+          307,
+          307,
+          307
         ],
         [
-          398,
-          398,
-          398
+          410,
+          410,
+          410
         ],
         [
-          498,
-          498,
-          498
+          512,
+          512,
+          512
         ]
       ],
       "song_id": "main-06"
@@ -2081,8 +2081,8 @@
     {
       "construct": "density",
       "eligible": 84,
-      "input_sha256": "beaeeb6d035ee68c6404870aa29ad1505fd8f9a130637b4a0f444cab952b3c92",
-      "outputs_sha256": "21f64b841ad6d307330c00801a70b3f3618ffbb4858cbbcbe7563541eb91415d",
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "e32e0de2c0fd4d5c742737b314a644285cc7d4b876332ad4923db59e7f519bf1",
       "planted": [
         [
           0,
@@ -2120,8 +2120,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "744c18fb6aed3478b5b064e88669266b995aaaf8e050e15fd439f04820261531",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "1e7586c4a34f1a2cba54942cf1fe118f61fca7dc4ff76330deff93ad4890ce3c",
       "planted": [
         [
           0,
@@ -2159,8 +2159,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "5c3c4f708a125eb46133ee188ca908919e1e00c5f0435538bfa3a56c5c173c3a",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "a8d0cefc77e8ff6830eb7a9274c0eede0e3e13eb6690460a94a19c7a08bb1781",
       "planted": [
         [
           0,
@@ -2198,8 +2198,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "1f40ec42244fa83a23b2af9e2021795d23494f1d8c059ee05254d95cfc3256ea",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "786de48060514af89d4fb4f535362602a46a2c57e7a39ea58fbb3bf4d85551d6",
       "planted": [
         [
           0,
@@ -2237,8 +2237,8 @@
     {
       "construct": "pitch_order",
       "eligible": 1087,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "c8f1d142bfe9d55378e2a3413cdff57c70882b7b8ad732258d85775051c02c20",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "8d1abd8264bcfaa190f53ed9d7dd7396618391bf81913d4e4a3bd2f482fad3cf",
       "planted": [
         [
           0,
@@ -2276,8 +2276,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 1087,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "9c8c2173e8eee3187b14ca4f3a072ae2f869a521b640af44004fb24ceaa41a98",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "5ae7e3d2bfbfed96b25f6e20ea61f3375fee144d61fa50efb197b9f545e0dd33",
       "planted": [
         [
           0,
@@ -2315,8 +2315,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "73655aba0a40cc05415746688a63c82d9c26e7d748d6d999c0d7723ae54ca3b7",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "abe8eb1fe4322fe76ed2765ffdc82955c3dbfbe5cbec57ac186ab1f1a818907b",
       "planted": [
         [
           0,
@@ -2354,8 +2354,8 @@
     {
       "construct": "register_separation",
       "eligible": 156,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "f82f5fb7dc994ba13cdc04ad6ebaddd1cf46fc1456411baa222b0adcb973bc83",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "489e92271fb11491a44d60b285ebbff36af97c6671235372ae36c1d7029aec33",
       "planted": [
         [
           0,
@@ -2392,9 +2392,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 1041,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "36c125a48125d9dee25856a9fd753b7b56f0f240ede33458faf495dde952af90",
+      "eligible": 1053,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "d78cece165295611100fa703cf34597a623c48054d19c643e11c6595ebd9cd42",
       "planted": [
         [
           0,
@@ -2402,29 +2402,29 @@
           0
         ],
         [
-          208,
-          208,
-          208
+          211,
+          211,
+          211
         ],
         [
-          416,
-          416,
-          416
+          421,
+          421,
+          421
         ],
         [
-          625,
-          625,
-          625
+          632,
+          632,
+          632
         ],
         [
-          833,
-          833,
-          833
+          842,
+          842,
+          842
         ],
         [
-          1041,
-          1041,
-          1041
+          1053,
+          1053,
+          1053
         ]
       ],
       "song_id": "main-07"
@@ -2432,8 +2432,8 @@
     {
       "construct": "density",
       "eligible": 64,
-      "input_sha256": "50b00b33321a96047a541bbf8902fd79a144cd5f5f91f02c93a87fcb97ffdf52",
-      "outputs_sha256": "3463acad74828c2e90d6c4559f07d7746c61e3b367f01d27245aeb1772251f93",
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "8fd892630b04dce6f582c908aedaa618c7efdefbf3d692c5a5b735448c5d6474",
       "planted": [
         [
           0,
@@ -2471,8 +2471,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "68fb7d2ca5b82d790bfcfcca6ee16fb93949fcef2fcfd552392da8497484791b",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "887480cd1531f2602c13aed42ac371b4bda255f1a9ddb5327604a10b48ce0937",
       "planted": [
         [
           0,
@@ -2510,8 +2510,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "eb3fd15a80ed7bc9e48b51783481647c39f5e70550ca435f538896c706b3c290",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "b850144ce9342b91db787aa8707ec7038d6d71638f64bf635cb52a374536fa95",
       "planted": [
         [
           0,
@@ -2549,8 +2549,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "527ff7df154ab14dce10748c1677098090aecfded7d3787611c0a068bc745590",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "6be66ffb40985f7f6296687e365a2a4257c32f733f6666dde899abe7d48e9864",
       "planted": [
         [
           0,
@@ -2588,8 +2588,8 @@
     {
       "construct": "pitch_order",
       "eligible": 612,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "ae598e8895e6e6557f0c6f3e0f8d6275209f8f7c660a455fd6f9849544c995aa",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "aba4bb5101ac220d3ffaac2c0e514fd15c510c235a6cd14a0d2bd7b61312b351",
       "planted": [
         [
           0,
@@ -2627,8 +2627,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 612,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "dcf09153c6dab9be4ff5725f81c741266c91899a5d753e266bf667ad316b0835",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "bda7584fdf9aa2af83a1b4b65f48b1c599b87ab0a86fc570cb49c98476177bc5",
       "planted": [
         [
           0,
@@ -2666,8 +2666,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "8a6f4eb8997f566da5fac954913744049592b760bacf3577ac5aa99ed48169b9",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "809931ccb8ae7d3ed97bbf7243f0853b7c8b8ce3489d6d5c7009afe9da05d64a",
       "planted": [
         [
           0,
@@ -2705,8 +2705,8 @@
     {
       "construct": "register_separation",
       "eligible": 156,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "246793a53572ad65bd798b4f79cd09446d02ce4e7a9ff6917d225b60e1289649",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "f0a0d639c0599410ef50f992bebf574f6443d2abe9fb943eeb67044b762fd622",
       "planted": [
         [
           0,
@@ -2743,9 +2743,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 598,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "97a6f16a38b36fa251716dc087ed70cd0916d0f80862fbbc5a53a7d1817729d3",
+      "eligible": 603,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "6b2a703022143e6bf83c91a7b143cd76ca5c484f1770b40b6b49c802405c5fb1",
       "planted": [
         [
           0,
@@ -2753,29 +2753,29 @@
           0
         ],
         [
-          120,
-          120,
-          120
+          121,
+          121,
+          121
         ],
         [
-          239,
-          239,
-          239
+          241,
+          241,
+          241
         ],
         [
-          359,
-          359,
-          359
+          362,
+          362,
+          362
         ],
         [
-          478,
-          478,
-          478
+          482,
+          482,
+          482
         ],
         [
-          598,
-          598,
-          598
+          603,
+          603,
+          603
         ]
       ],
       "song_id": "main-08"
@@ -2783,8 +2783,8 @@
     {
       "construct": "density",
       "eligible": 64,
-      "input_sha256": "d0d4aed1006cfa08cf875d6a0b3e8b704af4c3a5f7bfade0b82cc3ca20c6c247",
-      "outputs_sha256": "aaa0a4f6e2c4f4a2b95a7196d3b2ac1816fbc108e486a374082266e9780286eb",
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "0207d76561e18b0481e0abbb6063ff75f28a22118e9ce14390522a2e7c667aaf",
       "planted": [
         [
           0,
@@ -2822,8 +2822,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "fb3d7874055112c76d32f8ded997a18198f8c882a593c250cf0775a6a187bd40",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "1e485443cd90033fc86b4331b9a63ec18e7736bf036d8158bf738890552797c3",
       "planted": [
         [
           0,
@@ -2861,8 +2861,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "59ae1f4c80e377703bc9fe54fdb5946ad2c9bddadd8149e2605ce2914242727c",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "01624b7222310f9852f4ca967eefb908f1d193c8caf91f758cb874241c8ad0d8",
       "planted": [
         [
           0,
@@ -2900,8 +2900,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "01a16d6bf2d2163fcabd13b21dec8ab46310b0b2c7d9f6cb9d40b850e737088f",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "56dc19fddbcb612c5c9bf31d6c9508452b779e4d5097f6599d9397a20cbe3ebb",
       "planted": [
         [
           0,
@@ -2939,8 +2939,8 @@
     {
       "construct": "pitch_order",
       "eligible": 1078,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "aa06a03dff54c237781b6f0de778422b8f36908b65f9fae9bd97ab41a7a953bb",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "af6b536c3a623287d59c54e50b1c59265354a41cfa9cfd552389a80991618e03",
       "planted": [
         [
           0,
@@ -2978,8 +2978,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 1078,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "c48afc813a22109ef9dec922a5c1daae1090319754b0e5f3e8fe06b56a3f5b31",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "f643baebe0bb33a9c16160ef5ce740739d18ac71dde396fe558eb5bd877aebc4",
       "planted": [
         [
           0,
@@ -3017,8 +3017,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "859b0749f44a88accb0d0bcc11e3051d689f5b2b65e8c0f20c0c7ca302a54791",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "726dc659c305166f03d663bf689900a06002e2d424f70fd0752387f5810f7193",
       "planted": [
         [
           0,
@@ -3056,8 +3056,8 @@
     {
       "construct": "register_separation",
       "eligible": 144,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "37d7e8863778b8275dceed0032d44502f214d0e78c6e784cee4986b41890b856",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "c8ab4ed5b98ddda22a34e7b8bbf28d85078b89944865e15d746d8376906c56ba",
       "planted": [
         [
           0,
@@ -3094,9 +3094,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 1032,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "bab0ba068e510b7ad058f7efb6a1c476284b08a14253129b02c8204b97e80ec6",
+      "eligible": 1045,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "53a07956ab6349686b99fbf0ccc7eeb3038b65606640e6d0681cab07273cd242",
       "planted": [
         [
           0,
@@ -3104,29 +3104,29 @@
           0
         ],
         [
-          206,
-          206,
-          206
+          209,
+          209,
+          209
         ],
         [
-          413,
-          413,
-          413
+          418,
+          418,
+          418
         ],
         [
-          619,
-          619,
-          619
+          627,
+          627,
+          627
         ],
         [
-          826,
-          826,
-          826
+          836,
+          836,
+          836
         ],
         [
-          1032,
-          1032,
-          1032
+          1045,
+          1045,
+          1045
         ]
       ],
       "song_id": "main-09"
@@ -3134,8 +3134,8 @@
     {
       "construct": "density",
       "eligible": 72,
-      "input_sha256": "3c731b4bef1bd4a8e08df4052e8170612d442eb4c2d557e1976123c18ca8fcd6",
-      "outputs_sha256": "eec67b4ba8401997651403a39c0c38e68e0a9edac6c55a1b3e2e8fd7b9861c93",
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "440894edca9754f738cf002b91f296b605514dfa3aa63e1ec733479b6ef39e98",
       "planted": [
         [
           0,
@@ -3173,8 +3173,8 @@
     {
       "construct": "repetition",
       "eligible": 35,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "39a8e7079059dda8781edaaf49f0e2aafd5611d91453f6b41ff8d9042b4378f0",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "451d95bfc1a922842684b85828c30b9acd92aa77bf69dc94649c39f7a26bf019",
       "planted": [
         [
           0,
@@ -3212,8 +3212,8 @@
     {
       "construct": "loop_form",
       "eligible": 8,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "19cf838225630b83af977886c6feeee2f5853c9e4555ccd36abd12fcad0e4e65",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "c2af3b620c85fa8649dd3f9d2085e09cf1f9092f03e28dd131572f04ba09b140",
       "planted": [
         [
           0,
@@ -3251,8 +3251,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "53092e1d4c54c0226b1467d363ea620184f8e76688699bb961b309a56667809c",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "2f6ec348bcae0cd7509777e0f79afc04b8af8e09ec4532d0626c50b0bf547c58",
       "planted": [
         [
           0,
@@ -3290,8 +3290,8 @@
     {
       "construct": "pitch_order",
       "eligible": 468,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "d01c7df4453dc741a9a823855a0aa188f8db37d22c421678282923c43a13213b",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "6e7745cf4e461535098d64f0c0e05f7c65f720c03444e3f5af3d265f41b8ed76",
       "planted": [
         [
           0,
@@ -3329,8 +3329,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 468,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "4bf6a8a40ac85bcb3ed76e2f7795784fa9a21cfac88be2c4988c010451593870",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "e47d98c79e2904aa399168da2f04c958d4a6ee61a1dfae2695166fcbab327473",
       "planted": [
         [
           0,
@@ -3368,8 +3368,8 @@
     {
       "construct": "chord_fit",
       "eligible": 36,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "4a38067e40900a5c9aa63fd61592323a8267273730ffe1aa50ffe96e8bde52b4",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "fa84eb89dd4760db5afddf2f590380c844cb8ccb1bac216fc75817fe77264b62",
       "planted": [
         [
           0,
@@ -3407,8 +3407,8 @@
     {
       "construct": "register_separation",
       "eligible": 68,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "ec65e20bedb834784e23f8ad0c78458b0789d79a410d21549cc98dbf426b3e1b",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "a1371bfb621a9c4358af6d20d01caa73ac6409b222a3e138ce8f5aac15af3264",
       "planted": [
         [
           0,
@@ -3445,9 +3445,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 466,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "c81d0ac4499f420ade167397be85d933d215d1e950f52195e1cc1fbd3892158e",
+      "eligible": 467,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "28bb4fd05734bda6e9d527bf0525409c60bc14233867a764468f68773087d869",
       "planted": [
         [
           0,
@@ -3460,9 +3460,9 @@
           93
         ],
         [
-          186,
-          186,
-          186
+          187,
+          187,
+          187
         ],
         [
           280,
@@ -3470,14 +3470,14 @@
           280
         ],
         [
-          373,
-          373,
-          373
+          374,
+          374,
+          374
         ],
         [
-          466,
-          466,
-          466
+          467,
+          467,
+          467
         ]
       ],
       "song_id": "main-10"
@@ -3485,8 +3485,8 @@
     {
       "construct": "density",
       "eligible": 112,
-      "input_sha256": "9af16a8dde01a90cbebce8247c68767dcf47144b9aba28600c92d119cf829718",
-      "outputs_sha256": "5312af4cfe25dbdf80a51674d1cdcef5728a298fa7901286a2f0a34e7b73d5b4",
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "36b10137dcaabaa1f375f5d5aaa8f8d89eeead008cf4807f6141fa973c431e14",
       "planted": [
         [
           0,
@@ -3524,8 +3524,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "4400220261b6d926e5694f0ac307118cd03fb681df99158a317ba08d89bcbfea",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "520afc2a538fb8408e9af14b147afc2ef94723d12ec20484f52faed38ec7b7ec",
       "planted": [
         [
           0,
@@ -3563,8 +3563,8 @@
     {
       "construct": "loop_form",
       "eligible": 9,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "2d52976a0201de700edbe83fbc578be07acb41acb7256f1ccb9ce882f91d3d0d",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "01f93ae3970974d66643e080417d24c4ec5db347f866c553a39bf46fbb643ade",
       "planted": [
         [
           0,
@@ -3601,9 +3601,9 @@
     },
     {
       "construct": "motif_recurrence",
-      "eligible": 20,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "e54624995b0081045ccafa2922bb423d14da5a87f9f7a8d622b483c5ba6fbc89",
+      "eligible": 28,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "8e309e491edf977731114bccf79a975d5fb6ef01e8dbf8772a1d4b530e63cf88",
       "planted": [
         [
           0,
@@ -3641,8 +3641,8 @@
     {
       "construct": "pitch_order",
       "eligible": 1140,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "0b9f918aece118c29f62e7172a29f444bad7a083e6c37d3ce534b62dcb8cf213",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "c8f795749a2d004ac5e8e1335354389d5431798565a86886d9c906d7f23a6b98",
       "planted": [
         [
           0,
@@ -3680,8 +3680,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 1140,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "1af3df1d56bb091f889c097c4014f647fa8284529f96767efb8b66ffe2ca920b",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "4635841ec947a053ef863da3b8eb0bf89ed42e52920715fee54bdb0d11dec3fc",
       "planted": [
         [
           0,
@@ -3719,8 +3719,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "bfc58a5d8b6e11287f16f289a092534f13f4eb2b26b83e895452660006116819",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "affff67715bc4e466fb4d0ab997f6356f8b6f90d1613187c6193334ab9da3241",
       "planted": [
         [
           0,
@@ -3758,8 +3758,8 @@
     {
       "construct": "register_separation",
       "eligible": 480,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "e755a6a2d337870754aac1f252e26825190877fb8d6a5d92dbfd02ca75ef0e7d",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "481869adc68b0d68aca5196a06ec55bd8d069504fb55a4b3793fe611e0bc62ab",
       "planted": [
         [
           0,
@@ -3796,9 +3796,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 1102,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "c3bbeeb61552b8e1a7a5ada97b5e80bf69a8f5aaad99aa1e6d5791ab7b5ad208",
+      "eligible": 930,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "af890dbf6aa481b5dd173cf9ef3880979b1996e0b330aff95983859275194d8f",
       "planted": [
         [
           0,
@@ -3806,29 +3806,29 @@
           0
         ],
         [
-          220,
-          220,
-          220
+          186,
+          186,
+          186
         ],
         [
-          441,
-          441,
-          441
+          372,
+          372,
+          372
         ],
         [
-          661,
-          661,
-          661
+          558,
+          558,
+          558
         ],
         [
-          882,
-          882,
-          882
+          744,
+          744,
+          744
         ],
         [
-          1102,
-          1102,
-          1102
+          930,
+          930,
+          930
         ]
       ],
       "song_id": "main-11"
@@ -3836,8 +3836,8 @@
     {
       "construct": "density",
       "eligible": 180,
-      "input_sha256": "73e4dd8930b5b6ce88e89aef692c7c6f10527e4b8d5596a56e7c7b2c96a1f5cb",
-      "outputs_sha256": "0315cae8c50f1b8c343fcb918093b939ccdbbfe7ed5732d2fbe2e407dbe4a832",
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "89266126b39feeee007245bbe698dc78d9e8791783ee47df68fca0a52455d17a",
       "planted": [
         [
           0,
@@ -3875,8 +3875,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "fbdf0c8d9bbcaa71e35830ab77e25554b14be435b95d41846e6c89535955ea16",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "be466f63538cff9ffacb46301d82cb16635a20280fe2786769873350570ba7b3",
       "planted": [
         [
           0,
@@ -3914,8 +3914,8 @@
     {
       "construct": "loop_form",
       "eligible": 4,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "5818931e735496daa4732bf68a429c242ba766fd59bd2b49a5381ee87ec971c6",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "6f2fcbbe07847c3a5f6c575ba0189c563ec74393b7bc3f4b70dd73f8d04ca20a",
       "planted": [
         [
           0,
@@ -3953,8 +3953,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 34,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "50c1cefe953881235d13869efcc5a1ad5813bbf39aae527be549697fcc3f6431",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "faea69c1bd6de4baafb04c395f838033172a5761e7f89cf330b83ef99ef1d6fc",
       "planted": [
         [
           0,
@@ -3992,8 +3992,8 @@
     {
       "construct": "pitch_order",
       "eligible": 692,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "34d6f13dc2b4ff761657fd27514ce53fa0cc2a1a57b325211942031fdbe0bf3a",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "3f43eaf025ef729e16f982b65e9a53a50d0a0c17501110b72fee05f7b993c04f",
       "planted": [
         [
           0,
@@ -4031,8 +4031,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 692,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "982a9e3c7186db498765f49696431085ca408442110e75efbed0d3c306343ac7",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "f44d725204d74af20aa5cae95ca75e21e6e396a705835a1cd6ddbbc4aa8f110a",
       "planted": [
         [
           0,
@@ -4070,8 +4070,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "65091d1ce2b19c9fe9fc17e3a4a57dd87d5891b21110b3f7e103eef4cad1ec0b",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "f9816e159ebd3820760e1d98c7d58713c266cde064813155e4e4b573e2eea78b",
       "planted": [
         [
           0,
@@ -4109,8 +4109,8 @@
     {
       "construct": "register_separation",
       "eligible": 80,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "0f27a20470636c756f239f442df3d60f058473badca5b986e4ee6cd569aad91f",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "4746d14b1e74964d300a9b9215e887b703094d621863db47a875d016d3da4c03",
       "planted": [
         [
           0,
@@ -4148,8 +4148,8 @@
     {
       "construct": "dynamics",
       "eligible": 692,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "666ff54c63b35a7d374c9d2b8b6af6fdff2ce718c69233c0dbd7be995af80896",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "5b223291f3debb741050171ee3ccf77801d07d9fc36f4c79ee90e6ca841f805d",
       "planted": [
         [
           0,
@@ -4187,8 +4187,8 @@
     {
       "construct": "density",
       "eligible": 132,
-      "input_sha256": "f045e9c407751b36362f52493225c07b2d238cc40f6bf878bfed6521c5c0f7e6",
-      "outputs_sha256": "484a9db3d9a7653b336a090e52d243a01faffbfba1ba050432131caab1aba1cf",
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "c40ea74b332e1fb9c4f3ae582d9f8db3c8087c651e734ba5fcff37a2e8894a2f",
       "planted": [
         [
           0,
@@ -4226,8 +4226,8 @@
     {
       "construct": "repetition",
       "eligible": 31,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "281b24d9d9b4e0961c68053e756f3bff68067051e9eed134d28ac908c8857c35",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "02313267619381d7a413df1ab8eeaa1ffa4cfe6af3cc643d548cefd351db1208",
       "planted": [
         [
           0,
@@ -4265,8 +4265,8 @@
     {
       "construct": "loop_form",
       "eligible": 7,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "cc587e0d1718f58ae11ca6841064c326dbf7e418d2e762d0208ba0ef82d5fe9c",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "5f91a0bfd03ae6203d0988758f6bf38f2aa7a40f2d1efa9eae87c6674a8ab495",
       "planted": [
         [
           0,
@@ -4304,8 +4304,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "a0679216231f9cb369f74887ca0541358abe98ce498cf36e1f9d0fca17156520",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "a4e56f1af74082e9eef3564bb9fd143f02a87d0b35893e977223835c947a4ec8",
       "planted": [
         [
           0,
@@ -4343,8 +4343,8 @@
     {
       "construct": "pitch_order",
       "eligible": 355,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "4fb7138e1de33879377cb88a41de3a5721c540256cd14517b06a942d00a2a894",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "c74f432ee1896215e5d91859842e20fbb4ed7c05619c4f2957645c8d37e3ce63",
       "planted": [
         [
           0,
@@ -4382,8 +4382,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 355,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "943a130d21270fe6871ccce6b72379ecbd4c25905fff07eeb52c20cb9857d71f",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "580602eac9af9d1a864d575f731a75a872800aec5c835f2bd17f4a645279b2ca",
       "planted": [
         [
           0,
@@ -4421,8 +4421,8 @@
     {
       "construct": "chord_fit",
       "eligible": 32,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "a99e35130ee2c3567ac0eada1091332bf9e9a71b9eb06686f95edbce3de40eaf",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "40be71e036fa58d68666d39fc914f86d030a34fb10726fb361d0d8b341ca5707",
       "planted": [
         [
           0,
@@ -4460,8 +4460,8 @@
     {
       "construct": "register_separation",
       "eligible": 192,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "e521a1397323eec169d9653991e2cde83f3cecbbe20fdfbd7fd6177a9c168c10",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "146f9714660bd6fd26d7865f04868a0abcabe110b8434a523cfd8760511e7dd2",
       "planted": [
         [
           0,
@@ -4498,9 +4498,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 355,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "b03a0171858c04d741778392a5fb72538c5177f7f7abbc5cb4e5c5c2c8cb4281",
+      "eligible": 349,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "4f38d9f9aeabf959d527a954362df43aaa96529f280a4f7d05ba9b9beb72a146",
       "planted": [
         [
           0,
@@ -4508,29 +4508,29 @@
           0
         ],
         [
-          71,
-          71,
-          71
+          70,
+          70,
+          70
         ],
         [
-          142,
-          142,
-          142
+          140,
+          140,
+          140
         ],
         [
-          213,
-          213,
-          213
+          209,
+          209,
+          209
         ],
         [
-          284,
-          284,
-          284
+          279,
+          279,
+          279
         ],
         [
-          355,
-          355,
-          355
+          349,
+          349,
+          349
         ]
       ],
       "song_id": "main-13"
@@ -4538,8 +4538,8 @@
     {
       "construct": "density",
       "eligible": 18,
-      "input_sha256": "9c3ef647fc7cff1a6c5f016cf8be3af08eb20bce3d3a429a3ee92ee825e17a28",
-      "outputs_sha256": "32fbc1d887cb69b03902daeb3cef3eb558566e77ee6f2ccdedf6fe4c78b94eaa",
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "38c9de42b3240823e368c4dfad155bddc68a23fa1259c7606ba10533da9b6d4b",
       "planted": [
         [
           0,
@@ -4577,8 +4577,8 @@
     {
       "construct": "repetition",
       "eligible": 31,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "ab20ce33f91445d3a9ecdd8c15605c6c19621fdbaea25d8a600ccd163a1f78b8",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "b3e3dea9b6be0f09b3641d7cbabfd80468515c8ed704b7249514500bbf903a87",
       "planted": [
         [
           0,
@@ -4616,8 +4616,8 @@
     {
       "construct": "loop_form",
       "eligible": 7,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "6a100781cdc99eceafe05eef9d07b14e564541e7aee0b88fafa6f1da3c0c0c53",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "61650e0da356e40fe95593994263399a40aa70dd677c717f5cc1d90b9a15c17a",
       "planted": [
         [
           0,
@@ -4655,8 +4655,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "d0760e55d979f4a2bc9d31121e0485a9a93226b7db71d7fc2d4001d95a611e7b",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "27f635fda444f67f6bc152d115c548e506887d5c641e77172c59492c61120173",
       "planted": [
         [
           0,
@@ -4694,8 +4694,8 @@
     {
       "construct": "pitch_order",
       "eligible": 338,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "9d9afb6e1a6556b96096a49a5b902f3ab10e943f0ccb14674636706fa701b06e",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "fab74b4d9f687e952c119c3a29769cd819971bc50e94069d8eeacc6f6c01d55f",
       "planted": [
         [
           0,
@@ -4733,8 +4733,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 338,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "cb14c140f832308a8221d1bc48561109692a57dace5f18b3353091890b07f37c",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "a85ea046e885cd01fb3557ca57ac5a835985095ba54693476547482b541f4678",
       "planted": [
         [
           0,
@@ -4772,8 +4772,8 @@
     {
       "construct": "chord_fit",
       "eligible": 32,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "1b204ce47ff4c6fe1d020276eb65b99b1322ce7b1edf9193c86536855a4c9668",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "de3fac5d4e9aaea2aa7d01ef969fc6ff1166900109e936d61e4afd146521c8f5",
       "planted": [
         [
           0,
@@ -4811,8 +4811,8 @@
     {
       "construct": "register_separation",
       "eligible": 192,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "f2ec1c6d41dd5b4836641ff2a03b0260c6517d33acfa0db51e5ca1449b14b26a",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "518c60202add0ef22f59e6d5f34183108397ac7d169b767fb5ddf14ff7513b00",
       "planted": [
         [
           0,
@@ -4849,9 +4849,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 335,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "8725fc3db26014c2217d3dde8f62d1534ad06f3a4bed6a5716cc4dade44c7c14",
+      "eligible": 331,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "1b89b2b06e7cd6521c037320b8bc75d6894ca56d7ee43a60718958d2bde1cb7e",
       "planted": [
         [
           0,
@@ -4859,29 +4859,29 @@
           0
         ],
         [
-          67,
-          67,
-          67
+          66,
+          66,
+          66
         ],
         [
-          134,
-          134,
-          134
+          132,
+          132,
+          132
         ],
         [
-          201,
-          201,
-          201
+          199,
+          199,
+          199
         ],
         [
-          268,
-          268,
-          268
+          265,
+          265,
+          265
         ],
         [
-          335,
-          335,
-          335
+          331,
+          331,
+          331
         ]
       ],
       "song_id": "main-14"
@@ -4889,8 +4889,8 @@
     {
       "construct": "density",
       "eligible": 18,
-      "input_sha256": "d32994b93fc0301659d83f75fd937fd4ed98710498c20c46ff27ccf180e884d0",
-      "outputs_sha256": "bc374e4c0ce78d566b7fae0300c8dd625d8b3b1fbc8bbde95af75254dd67fa40",
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "0843542d7c97ce0e2289dc653236903b5ab189070ab0778613c82df1361f7e92",
       "planted": [
         [
           0,
@@ -4928,8 +4928,8 @@
     {
       "construct": "repetition",
       "eligible": 39,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "9baf47f98ab27da2fdc001f92b61dd509d1abd3329614c1d4e53ab48a7f14176",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "c8c02ccd1ba1ac9f4003280e9a78c5c774c165d9b118a956bbef5906342e5a51",
       "planted": [
         [
           0,
@@ -4967,8 +4967,8 @@
     {
       "construct": "loop_form",
       "eligible": 9,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "79745fce9c2b8e4141dea4d2e61cdb207f85e3ba9bb76ba795d99d01b41da0a6",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "56d10f01846ea31ce7e96bfd397a2dda615f48920a37754e6af55611346a0d91",
       "planted": [
         [
           0,
@@ -5006,8 +5006,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "4904141b71f7197269ceb2a0a6ac2da4143fae637e095eb20027305eb7b71e19",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "2339057d4b2117638430622da9f5312825e0ef3f3e3e5e288638ca719a70ca7e",
       "planted": [
         [
           0,
@@ -5045,8 +5045,8 @@
     {
       "construct": "pitch_order",
       "eligible": 365,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "f0f089eec6cfe5cbe5540a03b83840ed132c85b956cb0803d78cfe031aa525bb",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "6f9ebfd8cbff2c36fc208d8f3ae87ab2199b17baa639620db65ef519bae88b27",
       "planted": [
         [
           0,
@@ -5084,8 +5084,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 365,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "b76cd20730b149f594a83ffa2811383c1d728820b85f1ecae42dca16f6fb5b38",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "1fb957b05f5992acb848fc25f73f33d84afd6a915c1caf446d8e3a5575a21f2c",
       "planted": [
         [
           0,
@@ -5123,8 +5123,8 @@
     {
       "construct": "chord_fit",
       "eligible": 40,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "c8ffe1bbe426c33dd5a1edce9c45970b5f7b0795f12c933871e273915a61280e",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "9df5d653ffa15d8c28b7df243c7a8dd1b30902273fc1c24608e5fb403b6ddaf3",
       "planted": [
         [
           0,
@@ -5162,8 +5162,8 @@
     {
       "construct": "register_separation",
       "eligible": 52,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "7d498b7dea508e17884198931940bda00a4a7fd71e12c159d594aeb30f448d6d",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "62a0cb4d83ee0c30ba011ce2bdd17cbb230ec9ac628d695cde7b2f226f5397c7",
       "planted": [
         [
           0,
@@ -5201,8 +5201,8 @@
     {
       "construct": "dynamics",
       "eligible": 365,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "13b34b46c9a7bc2108e55752910b1724fceaddf47e93ede83a4c2a6bdfaf3bd9",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "9e263051228e10b3a46336dd4d3a81f4f1412a3ce5603bb468ba2d9f878743ec",
       "planted": [
         [
           0,
@@ -5240,8 +5240,8 @@
     {
       "construct": "density",
       "eligible": 24,
-      "input_sha256": "54aacb91ea6b7ab44ab7ff7e79b2a33768df2946a68f05f70f699ae94e524b05",
-      "outputs_sha256": "08080cdfbc65613b79796ec8bd75da70c6c6a6fa7874884a35d3f55cb48e01a6",
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "5a356390bbbf6b2e2f30ba065ff5f619a283cffba141b12440d697640c88c5b6",
       "planted": [
         [
           0,
@@ -5279,8 +5279,8 @@
     {
       "construct": "repetition",
       "eligible": 56,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "51a8b0f5ecac31f82cfc53006944efd22dd9b9fcf1f6cfb8bfe91328dc91fd07",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6f0474a353e9072277f79c974866959f98332623c9becc3848521b8f4c4e1941",
       "planted": [
         [
           0,
@@ -5318,8 +5318,8 @@
     {
       "construct": "loop_form",
       "eligible": 14,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "a6b3593a4959083f81dd5828d012e67bd52e864872109348bbd65cc798aee1ff",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "84c353dfe8947d13785f842862e30f13c31aafa2fdfd7300927436a04ecc1392",
       "planted": [
         [
           0,
@@ -5357,8 +5357,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "0bd6861142d4eaee31a3ab669d9132cbb48c4ac2f707aca02b38826aceaf3112",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6aa68da28aae056251a60f45dcfa3f5a5dd83c71315c49bd09f44335e97f21ba",
       "planted": [
         [
           0,
@@ -5396,8 +5396,8 @@
     {
       "construct": "pitch_order",
       "eligible": 776,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "afba7af1bc018f11c2dd665ecf43764aeb4fce7f3696446366e57d2dc1b25984",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "b7493a86bb849b38a8ee83a5875a72c77856366c7a5b920832d50753a664210b",
       "planted": [
         [
           0,
@@ -5435,8 +5435,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 776,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "daedfb085187acdf7e11272f0d4380ab5a10800e4528b9764b8e201c200a29d0",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "2e4e8141fb3f6c607d6514f60ec9aaeeb48a9c9fa50ced981da5bfab405f054e",
       "planted": [
         [
           0,
@@ -5474,8 +5474,8 @@
     {
       "construct": "chord_fit",
       "eligible": 64,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "302e24158ec504bd3890574a29785c6e3a6fe727784c8fdb8ffbd4ff44f92eca",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "62ab1dcabac9f5b6d4813a0030b41348c352ed0dbbe7ff581002018c843582ad",
       "planted": [
         [
           0,
@@ -5513,8 +5513,8 @@
     {
       "construct": "register_separation",
       "eligible": 336,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "9d9aab40e003e72eedb5b4fda03ecb96612de2ec5d9e2c347f62ff7f5f6d4ee0",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "0fda438e34318523d0abf2b0e584b3fa1711b16d478b905625e86d07c8edb709",
       "planted": [
         [
           0,
@@ -5551,9 +5551,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 773,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "8d7a5d72d96ba47d4e5edf0e3a266d95b99f494c3b428887f0772ed413e88e9a",
+      "eligible": 775,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6931214eb51a7bba022301f886ded22bc71b601b856fd169fa0210002db1f203",
       "planted": [
         [
           0,
@@ -5566,24 +5566,24 @@
           155
         ],
         [
-          309,
-          309,
-          309
+          310,
+          310,
+          310
         ],
         [
-          464,
-          464,
-          464
+          465,
+          465,
+          465
         ],
         [
-          618,
-          618,
-          618
+          620,
+          620,
+          620
         ],
         [
-          773,
-          773,
-          773
+          775,
+          775,
+          775
         ]
       ],
       "song_id": "main-16"
@@ -5591,8 +5591,8 @@
     {
       "construct": "density",
       "eligible": 160,
-      "input_sha256": "8d3eaaffaf5437c063e7cd09edf5e1017b406535cb012c94d3127b044d505e7c",
-      "outputs_sha256": "23cd29d2c538e184fee6954b96712fb36576b31b0d7e88e44b526fc45380f59f",
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "88911d26b35490da566c5f5c3b9753ff68c4bcdabc3e004e33df32b90810b7c9",
       "planted": [
         [
           0,
@@ -5630,8 +5630,8 @@
     {
       "construct": "repetition",
       "eligible": 47,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "f6e84f18140fb8872f867c685f4f85cf574dc5f47165c76cce7a055e3f083112",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "8efb0c0fa7b963bc973cd067be5ff32f5505d30f6f63f7e87cc2a73b43acf572",
       "planted": [
         [
           0,
@@ -5669,8 +5669,8 @@
     {
       "construct": "loop_form",
       "eligible": 11,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "90bc955a89d110a224aad148d1ff5cbe8859c96ce74bd18b3af082229971fa67",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "3d4d290cc6d3b38168ca6913c8dab33116a2a153022ac91b55ad0f60b334d7d9",
       "planted": [
         [
           0,
@@ -5708,8 +5708,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "8e9d3b2be88925f2304f1ec6ebfb847a275794bb25df5a5fe063926b1dd908ea",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "c6301c4dceed6deb88e92ebe96f946eba7ba276ca892aa485e83f37c57bd053e",
       "planted": [
         [
           0,
@@ -5747,8 +5747,8 @@
     {
       "construct": "pitch_order",
       "eligible": 464,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "6f24f670527f3da01d634894be274f5b366d693b6c1676b3a2c757f04c3ed445",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "072ec13d559070a24bca1f01c84b38774e192bcf61a598ec27fc982ab515cd6a",
       "planted": [
         [
           0,
@@ -5786,8 +5786,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 464,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "f4d847bd8b8ba6955dc8d1dcae8f69bd718c248232a24c3960902452576ce8a7",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "75ed9fb1b5c07fe69066f910421669d83d4f941f3707f614ec1e287763fdc797",
       "planted": [
         [
           0,
@@ -5825,8 +5825,8 @@
     {
       "construct": "chord_fit",
       "eligible": 48,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "0493d89d4fd9a08b638487e03d90b9c9054d6cb77ca9d9b8ef09df66c67e47fd",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "cfaddfd31deeba79d0db7fbc38e6b45b44d4cdd7979364f45a00f40903d0d106",
       "planted": [
         [
           0,
@@ -5864,8 +5864,8 @@
     {
       "construct": "register_separation",
       "eligible": 240,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "3341b123c49d23cd184303f8b397cfb48174fb8ffa1f8566c6ca412e56fcbd68",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "51514f4311a1fe5e7d44bdf4546dace913a4cfa5b5d9f3ac450f9a3549cd855b",
       "planted": [
         [
           0,
@@ -5903,8 +5903,8 @@
     {
       "construct": "dynamics",
       "eligible": 464,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "082ce42aa1429fa7601aade1b31367176f3ce40298600b3f88bd5c2ddc13e982",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "71ca099baa6bba4d83146aa391b1805ebf958494e0504ff924496b1a428381ef",
       "planted": [
         [
           0,
@@ -5942,8 +5942,8 @@
     {
       "construct": "density",
       "eligible": 32,
-      "input_sha256": "7876c8d218fac8a3bf695e49e12497d6d202e718665b5f226bd9a17eb4131853",
-      "outputs_sha256": "a4dc77737c4899ebe09bad079a8181ba5f031c5b7f83b6166765211cc5e9cfa6",
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "8a76644d96ace609167fe9419333c9cd68fe1a083088ca6cfaccd484b631feec",
       "planted": [
         [
           0,
@@ -5981,8 +5981,8 @@
     {
       "construct": "repetition",
       "eligible": 40,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "8225c5b87f4be18fced681df0a70a9be7e34650aabe089bc600f4b4d7f7ac172",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "44ac1f2eeebc1d59429a96a1ab8cd402d1c47f41bf250196e3c7311da3f65657",
       "planted": [
         [
           0,
@@ -6020,8 +6020,8 @@
     {
       "construct": "loop_form",
       "eligible": 10,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "bc0e71daa7b6c45b6946e9a4aa417229843d2d52653249ddbff8172b2daa8e69",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "074f4465df2c6812b1e0cd5edb32c41ae0223abe61ea716b43241af475b8b451",
       "planted": [
         [
           0,
@@ -6059,8 +6059,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "9e211dbe7ab6b3755f44f02b7b8eed150bb8374f019998c4caadd91cddeff652",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "1d5460dbf84eff25a6859dc5d258df1c3b4e976cc009b51bc696bc79e56a9d77",
       "planted": [
         [
           0,
@@ -6098,8 +6098,8 @@
     {
       "construct": "pitch_order",
       "eligible": 608,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "41203cba85d063e958dc8e2ee6b82c04eb9629800b3845cfd169d7ffdc3e0a1f",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "0bdd8a4e0dca7552ab43b9a10621b90b2dd6477c6f0abeb9da39286d220106a5",
       "planted": [
         [
           0,
@@ -6137,8 +6137,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 608,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "f735544554d4258818483b259cb55b09d5d0243e789534c6f9c132659d007a5c",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "51a7b3d1097c08e1f7913545f784d49e5908371e35dd1d45828acc4b9cef7c98",
       "planted": [
         [
           0,
@@ -6176,8 +6176,8 @@
     {
       "construct": "chord_fit",
       "eligible": 48,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "5a422e50b7a27decd8a3b4e5c1d752fbb6ea8659c217982154d13228a86d6686",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "183602a90c694916a73cedf5de1fbb9c2545cd3f4e039d771c836b34a50ac327",
       "planted": [
         [
           0,
@@ -6215,8 +6215,8 @@
     {
       "construct": "register_separation",
       "eligible": 240,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "f341836be56d0ed5020285662a6f872920142b3db573ebf957f5c48bfeb51f7e",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "ebf105e0389678fbe59a1daa63d657fca3bcace412de09ce6d4f26f67c07d088",
       "planted": [
         [
           0,
@@ -6253,9 +6253,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 373,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "26e3ce97d05567d9fba946a25733a749a31e19b359fdc12ad7cd68685bc9f0a3",
+      "eligible": 592,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "30a0873b6ac482d64ee7720ecc572cba850576e50ecb1b3f11917294740ca5a3",
       "planted": [
         [
           0,
@@ -6263,29 +6263,29 @@
           0
         ],
         [
-          75,
-          75,
-          75
+          118,
+          118,
+          118
         ],
         [
-          149,
-          149,
-          149
+          237,
+          237,
+          237
         ],
         [
-          224,
-          224,
-          224
+          355,
+          355,
+          355
         ],
         [
-          298,
-          298,
-          298
+          474,
+          474,
+          474
         ],
         [
-          373,
-          373,
-          373
+          592,
+          592,
+          592
         ]
       ],
       "song_id": "main-18"
@@ -6293,8 +6293,8 @@
     {
       "construct": "density",
       "eligible": 128,
-      "input_sha256": "48aca314c57daf31e205e72dd9a11d917a6605f7fb6ed0b1bcf93087adf76c18",
-      "outputs_sha256": "906cca57522900bfbefce18d079a92b8c509ce8dd1473a3dbb47595329a9a6ab",
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "f9eba78a5fa29fc2e02798e767a2316d2467d76e734f5100f97da7e6e39c15cb",
       "planted": [
         [
           0,
@@ -6332,8 +6332,8 @@
     {
       "construct": "repetition",
       "eligible": 35,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "5fed44d84930a6bf059c5d030f6d6834e2ad8932761a14167003b315119040c3",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "fe7ce4245e6ad1d842cc4501914ac4ca18baae42725d8a92df760258dc109c20",
       "planted": [
         [
           0,
@@ -6371,8 +6371,8 @@
     {
       "construct": "loop_form",
       "eligible": 8,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "8fad28f2f138c03ed651d6104b3783e01a65aba13f03dc1c05536178b80c89af",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "22ecf727b1d4d14e39647f60779fcc8f239bbbf987c71b64a7b61581bc68fca3",
       "planted": [
         [
           0,
@@ -6410,8 +6410,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "f46baa22cd633bc74595618fd4cd8b05a073bd28964d7cd541105f55f7b04cb7",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "4e331512fdedb94d25ecc13f4a2150440b5a638bd4d11dd6cb359bef1ecf218b",
       "planted": [
         [
           0,
@@ -6449,8 +6449,8 @@
     {
       "construct": "pitch_order",
       "eligible": 440,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "bfd0c4766437923cca9c14807a71bd2209c9d35d4594a72958bfe52619801767",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "db2daeb290325da8e5e670e5efbcdb0689e669732f25651a68fefe2ba1d2b738",
       "planted": [
         [
           0,
@@ -6488,8 +6488,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 440,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "f13205068997b111bb7d73954008c34b4f469792b14435462a10e15ee8b80679",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "28ebf69c959f20d29ad6f86a99fa5f642534b98fc1a4374bd9f182af68114b51",
       "planted": [
         [
           0,
@@ -6527,8 +6527,8 @@
     {
       "construct": "chord_fit",
       "eligible": 36,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "53433bd0855a4cfcf7d0e9be0d247298c7f914273d1234b9bc4cd87a07efa4d9",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "df97013da8146c6bf512161d399ecf56be6f985ab5c350fcded2f2ba735a9cc1",
       "planted": [
         [
           0,
@@ -6566,8 +6566,8 @@
     {
       "construct": "register_separation",
       "eligible": 72,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "595f24a71a3a38b40fb7de70cab5a43f6de3a400dc0da186ba7aa7ab5dd38708",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "d95fd2f4fd53ccf9933bf5ff3effb7097370711907db6365cdf4b01683060739",
       "planted": [
         [
           0,
@@ -6604,9 +6604,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 418,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "8880b9783e33e90b0cd0c93d0171df9e1bd2f21025d97cb1ce7e03efbfc747f7",
+      "eligible": 428,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "f701d07998975dc3083404e841d8c2b1671ba90bca6077f0d41f048551354d80",
       "planted": [
         [
           0,
@@ -6614,29 +6614,29 @@
           0
         ],
         [
-          84,
-          84,
-          84
+          86,
+          86,
+          86
         ],
         [
-          167,
-          167,
-          167
+          171,
+          171,
+          171
         ],
         [
-          251,
-          251,
-          251
+          257,
+          257,
+          257
         ],
         [
-          334,
-          334,
-          334
+          342,
+          342,
+          342
         ],
         [
-          418,
-          418,
-          418
+          428,
+          428,
+          428
         ]
       ],
       "song_id": "main-19"
@@ -6644,8 +6644,8 @@
     {
       "construct": "density",
       "eligible": 80,
-      "input_sha256": "e8493373dc5e8bacd93ebf6086688cda3cf04d9e975969a39f3c48a0b38ac025",
-      "outputs_sha256": "a6491db33b06bd90c03a51d6f2c2c1cd3d5b91fa6db694bbf12eed838aa84c84",
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "223233683b1265be5f2204b1504c18193d5c16365a23c8940c9e1b1516aa3d70",
       "planted": [
         [
           0,
@@ -6683,8 +6683,8 @@
     {
       "construct": "repetition",
       "eligible": 51,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "dc6e2d357efe790942574d3675e1220f6a25e60e4c20a27bf08dbc409b63801a",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "61f2fed96200724d8431fb007e31154af0f26f612e683dd37d898a170127a7f9",
       "planted": [
         [
           0,
@@ -6722,8 +6722,8 @@
     {
       "construct": "loop_form",
       "eligible": 12,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "0d3ceb2905c81d69099225292b296a13528c64485eeb622639834e9536098b7a",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "5332df150863f9cee45a76de816e3cace8e13d85d7e8e601484e50c11ae0f6ca",
       "planted": [
         [
           0,
@@ -6761,8 +6761,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "cb247e67783d4dceebc655a895891599fae2364103b8f96304ed421261044705",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "14373437938c7337a9e6c8802d23cf662345dce1b0139fab5f86411f0c78c533",
       "planted": [
         [
           0,
@@ -6800,8 +6800,8 @@
     {
       "construct": "pitch_order",
       "eligible": 709,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "81d0d48399531f3842b322edd274ba7851f9a20af416784bdf93ed796138315e",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "64b80e7c3e85dd922c53ee8bc991de58e8f2beb20bf5271258d59eb70b90789a",
       "planted": [
         [
           0,
@@ -6839,8 +6839,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 709,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "e86bcf214ee94739633cb69383f6c08ee71a22f71e975904927e64361c9fd562",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "693e7ce1ece8218a2786d2646a798d19f6074f54130dbef6d083ffb70114547b",
       "planted": [
         [
           0,
@@ -6878,8 +6878,8 @@
     {
       "construct": "chord_fit",
       "eligible": 52,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "4c7888ac5a3b98c3cfba621aab84cbda521e2de2c46c1a747b777c73b07e0b6c",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "ca9a201f9b88914d7f30b989c4cae5cb8fce4ef180c44efb3b538668fd4c7138",
       "planted": [
         [
           0,
@@ -6917,8 +6917,8 @@
     {
       "construct": "register_separation",
       "eligible": 416,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "75d90c293c5f6d79284444327848abfb428580714b2bfc23d8f9d5a091d7604d",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "5481ee00ae795aaa5417615123e026f45a84151b32490fd16f1c853607438811",
       "planted": [
         [
           0,
@@ -6955,9 +6955,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 703,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "91af073459df284a974474c2b28fb929c42d5457b78097056cd2abede923742a",
+      "eligible": 704,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "f6eacacb0e310be1ecb437de333856872301d608f1ee14c8c87bf55e64c6b901",
       "planted": [
         [
           0,
@@ -6970,9 +6970,9 @@
           141
         ],
         [
-          281,
-          281,
-          281
+          282,
+          282,
+          282
         ],
         [
           422,
@@ -6980,14 +6980,14 @@
           422
         ],
         [
-          562,
-          562,
-          562
+          563,
+          563,
+          563
         ],
         [
-          703,
-          703,
-          703
+          704,
+          704,
+          704
         ]
       ],
       "song_id": "main-20"
@@ -6995,8 +6995,8 @@
     {
       "construct": "density",
       "eligible": 111,
-      "input_sha256": "cb558bbfa3336699b546340da323fb33123333e5558f71686eeaef6aaef30c59",
-      "outputs_sha256": "9e8f9592c0bd0e627e9259eefaf0320a0c3d016c756fd5b38e1313544a1c0454",
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "d2e503d8a5fe0926ff5796acaadf0989a0ad8dba4b5e7f090912f0c85a3d5fc6",
       "planted": [
         [
           0,
@@ -7034,8 +7034,8 @@
     {
       "construct": "repetition",
       "eligible": 35,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "55fb2d85e93a0e045d1b63e1725159e14cc748c1221d9c0143622c5dc987dc70",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "0ca91d6b88dc934cdfc59a371f7a3a1503d49e2b18d63adc2ddab77762f464a0",
       "planted": [
         [
           0,
@@ -7073,8 +7073,8 @@
     {
       "construct": "loop_form",
       "eligible": 8,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "249c916c32212678f61dc1661a8b47a1cd9d9af4398a24a056464d1e06a770e8",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "c967d6dd24114a8d486afc152c5fd1b560c4d7a40bbf93c57e1dd582152870d5",
       "planted": [
         [
           0,
@@ -7112,8 +7112,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 0,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "ef360130690e76a29e03da8947b674b3f16668cb35626d8cdcfb51bf7a68cce0",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "8b03bbb13d075661ec50ce63011902bb1b998cc4d21be60d4a4c958aff92a537",
       "planted": [
         [
           0,
@@ -7151,8 +7151,8 @@
     {
       "construct": "pitch_order",
       "eligible": 328,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "d1b385d90cdea4a2937e0a8f6c0a4e22f24e5ba6a0599ca07baca93a244b01ae",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "ff82a6364315738d3a7cb0f4ef0b2bac2a5bd528c6e86846904741f88352bb12",
       "planted": [
         [
           0,
@@ -7190,8 +7190,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 328,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "98b8f0b3c4ebf5b62569cf0a99f55e3bf8e427d328a1e97c23aa9f4a6b29e2c8",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "886c75a4b23f3816a9f03575a9b5dd34b17d8ac76e596217f8a82d88b61a639e",
       "planted": [
         [
           0,
@@ -7229,8 +7229,8 @@
     {
       "construct": "chord_fit",
       "eligible": 36,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "f1b7b5a030e39528ee39265701ecc303f0e33f89e8a65dc88df1ea863639b674",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "281118ad13199b847d2a7f1f0fbf8935df38e1aecf3f8b90af6d1a1d05998c5c",
       "planted": [
         [
           0,
@@ -7268,8 +7268,8 @@
     {
       "construct": "register_separation",
       "eligible": 64,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "42d156e31f4ab7e43c34a48466b272f05671ae95d56dab8acba8504f2a0ed36e",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "b0c86cd4a2a6c115687b71126877ca7b3d97ba70f21139d2bb60ea851141fafd",
       "planted": [
         [
           0,
@@ -7306,9 +7306,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 312,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "1df356b38e7690359fd349a837c7b8ec77dccb6ff98549331ea2a5fc9e8fbed4",
+      "eligible": 318,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "1a52d070d22d27b4caa92f9d35d7e4551bd50ecf2a3dbd6c306d76bfc88ac03b",
       "planted": [
         [
           0,
@@ -7316,29 +7316,29 @@
           0
         ],
         [
-          62,
-          62,
-          62
+          64,
+          64,
+          64
         ],
         [
-          125,
-          125,
-          125
+          127,
+          127,
+          127
         ],
         [
-          187,
-          187,
-          187
+          191,
+          191,
+          191
         ],
         [
-          250,
-          250,
-          250
+          254,
+          254,
+          254
         ],
         [
-          312,
-          312,
-          312
+          318,
+          318,
+          318
         ]
       ],
       "song_id": "main-21"
@@ -7346,8 +7346,8 @@
     {
       "construct": "density",
       "eligible": 48,
-      "input_sha256": "6985611185dc8d8b01f719e5fe485f3703ee9374769cd2d9012834f2fca581ec",
-      "outputs_sha256": "241f442a55ccc68b8172739814fec6c3623821f99a6d4f016f340ec8bcd8ecc9",
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "5fcef371914a8a4963f5a94c8a8bc6980b960d518068960d0b3a8d5a9b948786",
       "planted": [
         [
           0,
@@ -7385,8 +7385,8 @@
     {
       "construct": "repetition",
       "eligible": 27,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "cb160cba7a530600a23b62a166689d22ca82414a2ccd12a97eb4b7ee76cc3665",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "875887b4ffcb639eb7acbc43e9053cc66b94789500ad55f492e570762f657ea0",
       "planted": [
         [
           0,
@@ -7424,8 +7424,8 @@
     {
       "construct": "loop_form",
       "eligible": 5,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "371880577b0f5ad02b4dfd7b36383ea69a82f20a2c4b0bf80efdf65965e7702f",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "67bcc55b1273db870d4289f25541f4504dc40fabe09d070137be1fcec0aea852",
       "planted": [
         [
           0,
@@ -7462,9 +7462,9 @@
     },
     {
       "construct": "motif_recurrence",
-      "eligible": 10,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "6198fc95b5ed5b2cc9cf24d8a390cbdb9acf2df4fbd84744099e74a6acc11bf8",
+      "eligible": 16,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "44196b96ebc2ad0892b877ecc4f0cc8f5b1cae56d4b6c48147abc84bcafe565d",
       "planted": [
         [
           0,
@@ -7502,8 +7502,8 @@
     {
       "construct": "pitch_order",
       "eligible": 500,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "f039f178ffeeee79ec57914808ac5197fff6b951b78b0696ece0fb89e10b3334",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "afa3b588ed74542be102c441e35551f230f939fc860ad5da51eca2e19da1e4ac",
       "planted": [
         [
           0,
@@ -7541,8 +7541,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 500,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "07a0369101a00fbb585128addab25f8751c7cf51ee2081016c8012bc19ecbc90",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "af4b2f27b39b49f4bf5497e46a8534bb162a2cbea74b8967a8fcd14584193e7f",
       "planted": [
         [
           0,
@@ -7580,8 +7580,8 @@
     {
       "construct": "chord_fit",
       "eligible": 28,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "32531c5acb50e3d207143df748d826c71dfca5228e05d49f273e68c836c12dc1",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "dc3561bc6d6b2f3f86ca00b37be2289623a3f02caee1c738b58b20f6cedd35b7",
       "planted": [
         [
           0,
@@ -7619,8 +7619,8 @@
     {
       "construct": "register_separation",
       "eligible": 56,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "2cfb9c8eef7144b1120659135f5a4c7b878fbdbca711189820d1c1367645870e",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "8e0258fb6e8919630011d95b95a6f347e913367fa91bbf457412614d8623e139",
       "planted": [
         [
           0,
@@ -7657,9 +7657,9 @@
     },
     {
       "construct": "dynamics",
-      "eligible": 449,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "76c2f91c0b166ef0e20b615ac17221742aa858615d4d96c9f5cb59ad09921c9d",
+      "eligible": 497,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "d6e7d8b677a162481ea20c411be52d2568ccbf5f14b368f1a0c248d5c16c3d34",
       "planted": [
         [
           0,
@@ -7667,29 +7667,29 @@
           0
         ],
         [
-          90,
-          90,
-          90
+          99,
+          99,
+          99
         ],
         [
-          180,
-          180,
-          180
+          199,
+          199,
+          199
         ],
         [
-          269,
-          269,
-          269
+          298,
+          298,
+          298
         ],
         [
-          359,
-          359,
-          359
+          398,
+          398,
+          398
         ],
         [
-          449,
-          449,
-          449
+          497,
+          497,
+          497
         ]
       ],
       "song_id": "main-22"
@@ -7697,8 +7697,8 @@
     {
       "construct": "density",
       "eligible": 140,
-      "input_sha256": "697d4721feedbad84a045c194c10a248909e2a3bd25fb5b3febfeb3b299da781",
-      "outputs_sha256": "df0400ada5e7f5906df909d67653667dc9d57b5a976c61c9f6183893d7229a7b",
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "a3d2b828a1254b3782750f12c07513f13062751b50dd13b25dcf14ba03aaa6f0",
       "planted": [
         [
           0,
@@ -7736,8 +7736,8 @@
     {
       "construct": "repetition",
       "eligible": 27,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "f512f8ef20988f22e4dac86385a18d23fb15a7734e3b30a398f6fc6bcfe0fbc5",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "11938343349fb2d44bf05203b0b2615a0ba10a9e06afa41159bf066dbb674dcc",
       "planted": [
         [
           0,
@@ -7774,9 +7774,9 @@
     },
     {
       "construct": "loop_form",
-      "eligible": 4,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "7e83a6ef896d103b775ec6504d6a0ff158cf58ae869b4b9b16c2b33a7521e20b",
+      "eligible": 5,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "d348e2d7eaf0cafdf09efc3a885c8bcd7a965c16cdd1ec97c5b33df0ade157bd",
       "planted": [
         [
           0,
@@ -7794,11 +7794,6 @@
           2
         ],
         [
-          2,
-          2,
-          2
-        ],
-        [
           3,
           3,
           3
@@ -7807,15 +7802,20 @@
           4,
           4,
           4
+        ],
+        [
+          5,
+          5,
+          5
         ]
       ],
       "song_id": "main-23"
     },
     {
       "construct": "motif_recurrence",
-      "eligible": 22,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "716068e68ab537a1a291b6234a6f3783f1739b26b12d5e8505894c847242689c",
+      "eligible": 24,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "6ae3911a2c98ae8e3f263572ba5074cce70e705cc9724d29685560b6a26a453b",
       "planted": [
         [
           0,
@@ -7853,8 +7853,8 @@
     {
       "construct": "pitch_order",
       "eligible": 294,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "2758f511de6d27bb237de1c88c3fec1b3b07bbb5fec1a9085111f2bfe9143325",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "723e74d915f5f78231484c477907b2b06948360ff0ac47ff6619ed9d5881cb59",
       "planted": [
         [
           0,
@@ -7892,8 +7892,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 294,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "277481f6effc838bfc5db760fef1a839b1bd229e00888b835569026c36be9006",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "0d3b091b74f132562ebd95c8517fa4d1929ebd39e908773692ed8e9910c6f5f2",
       "planted": [
         [
           0,
@@ -7931,8 +7931,8 @@
     {
       "construct": "chord_fit",
       "eligible": 28,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "017a3c0bc911f166b685c1b266a8d93df0191d65fbcd5995a8c7386bd7dc9eb8",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "0ad08faa0b8ef80e102e7364134092b00598aaa601188bfa9e043d5cc49a9c2f",
       "planted": [
         [
           0,
@@ -7970,8 +7970,8 @@
     {
       "construct": "register_separation",
       "eligible": 56,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "4187d77b18b27465aeab4a6e6c663285c06c7b01bd2f65363bf821bf897611ac",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "1ddcd6d19a62b3ed574ff48b23d03bd53c2073ba6f45d3203317068b7c55104a",
       "planted": [
         [
           0,
@@ -8009,8 +8009,8 @@
     {
       "construct": "dynamics",
       "eligible": 293,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "5cafb02e4256c9ddc1511cbb635f345bee7c89f7c0bc3aa7dde901e369dc3fe9",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "adae752355b2e0b2f740509be9e1acc5ed63165de233cb649c1bce7be9b91abd",
       "planted": [
         [
           0,
@@ -8048,8 +8048,8 @@
     {
       "construct": "density",
       "eligible": 70,
-      "input_sha256": "e069c86c1bb27ec02893de6dbf523f1076e85f20719b205d8ab4f78ed65d4642",
-      "outputs_sha256": "7cc957d51d48a90d7354da3a651daf39353c1535fe93c69010760886425e07ca",
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "e933163b38b677e889cbbf7be8297621710c8ad0b814bdef58b370b413373293",
       "planted": [
         [
           0,
@@ -8087,8 +8087,8 @@
     {
       "construct": "repetition",
       "eligible": 26,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "af7739dd9d3853d3f5ec0af8dfb1c685b55bdd7d0ad638929655d7be11089008",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "011daabbd408e28eb8f66f95acafb1ed0c5f72c8ae18494cc540fec10d1d6e26",
       "planted": [
         [
           0,
@@ -8126,8 +8126,8 @@
     {
       "construct": "loop_form",
       "eligible": 3,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "c0b55aae49da68f0f0c3b0d0d56620fb56f34ec77a1d39ab5a04f4a1fa56f443",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "4c9b7771625956be5007cc24902e0c20ae7b6614921e93a4a496fc08287bf557",
       "planted": [
         [
           0,
@@ -8165,8 +8165,8 @@
     {
       "construct": "motif_recurrence",
       "eligible": 16,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "cc3d455449515d799741d5337bacbbc571d731b5fee6fa545354f04bbb07f33f",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "7fe52329fc45fa36f9497885f165e9e820d81217c40e0bfcd1987fb9e8a83325",
       "planted": [
         [
           0,
@@ -8204,8 +8204,8 @@
     {
       "construct": "pitch_order",
       "eligible": 308,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "6acbcb9841495eaace4a75159e24c82cff51647adbb3defe2a304174613a8cd0",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "3299c261720f1659809c8ba521791d32e7d8ff465146bfbae384e5bd289d380b",
       "planted": [
         [
           0,
@@ -8243,8 +8243,8 @@
     {
       "construct": "onset_regularity",
       "eligible": 308,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "94beaa053e7caf7d4440a59df565da689f97f8547aa3842aabdbe9d200b41583",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "6a495e241fdd38ef0eba11bbcb2994f5b2e8632c15d69c974e5a92dd197b4968",
       "planted": [
         [
           0,
@@ -8282,8 +8282,8 @@
     {
       "construct": "chord_fit",
       "eligible": 28,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "7d72b5febdabacf26f511bb335941edbb72c8a0e47b631f5438bf100b606745f",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "1e682cd067264a2e4a52bde6d56b13575109f53ccdac51ebb8eb9ad0a2b4816a",
       "planted": [
         [
           0,
@@ -8321,8 +8321,8 @@
     {
       "construct": "register_separation",
       "eligible": 56,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "4b93f66bc90bca4b4dca0d08e54109e739d30a39f7f45e81b4128ccf0ca74e90",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "449590e37f92f498fd8510e36c42a3c0b1dd14fd5db23e1b417d1e1ac7f7ce5c",
       "planted": [
         [
           0,
@@ -8360,8 +8360,8 @@
     {
       "construct": "dynamics",
       "eligible": 307,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "a18885463512460ea836a1d6419f00eda0ebe3b57e0bba91fd970ddc8716930a",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "3856b75c80a6c5c0fc07a8cf064ffb86c5aeedc87764be526ac338030327a9e3",
       "planted": [
         [
           0,
@@ -8399,8 +8399,8 @@
     {
       "construct": "density",
       "eligible": 60,
-      "input_sha256": "0e31742d66a147163fe21ca872a1cccf1a09fa2f82ad692a28485a167155dbda",
-      "outputs_sha256": "2e1aec0bf20cafd979ce983287a78aa32e806d133dfcfad4e019ce4600db435f",
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "488d52ad018e0f37b3983c3d3d7c9c908a7d5acad077c2ca133c6ea5d8379f58",
       "planted": [
         [
           0,

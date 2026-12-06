@@ -155,14 +155,16 @@ void TestMglTransaction::replaceMotif() {
     const auto before = p;
     auto r = applyOk(p, tx(p, {::replaceMotif("T", {"D5", "F5"}, {"1/2", "1/2"})}));
     QVERIFY(r.ok);
-    // hand-computed: D5 (74) and F5 (77), 192 ticks each, tiled over 4 bars of 384 ticks, velocity 90
+    // hand-computed: D5 (74) and F5 (77), 192 ticks each, tiled over 4 bars of 384 ticks, velocity 90 scaled by the
+    // MG-894 section ENERGY factor (0.6 + 0.4 e) / 0.8: section A (bars 1-2, ENERGY 0.4) lround(90 x 0.95) = 86,
+    // section B (bars 3-4, ENERGY 0.8) lround(90 x 1.15) = 104
     const auto mel = notesOf(p.score, "MEL");
     QCOMPARE(mel.size(), std::size_t(8));
     for (std::size_t k = 0; k < mel.size(); ++k) {
         QCOMPARE(mel[k].start, static_cast<Tick>(k * 192));
         QCOMPARE(mel[k].duration, Tick(192));
         QCOMPARE(mel[k].pitch, k % 2 == 0 ? 74 : 77);
-        QCOMPARE(mel[k].velocity, 90);
+        QCOMPARE(mel[k].velocity, k < 4 ? 86 : 104);
     }
     QVERIFY(notesOf(p.score, "BASS") == notesOf(before.score, "BASS"));
     QVERIFY(notesOf(p.score, "LEAD") == notesOf(before.score, "LEAD"));

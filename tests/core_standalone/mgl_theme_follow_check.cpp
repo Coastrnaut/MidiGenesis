@@ -33,6 +33,8 @@ namespace {
 // Pins of tests/fixtures/round5/pre-repair/pre_repair.json (MG-616), pop_bright_window.mgl, seed 1.
 const char* kPopTextSha = "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b";
 const char* kPopMidiSha = "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e";
+// Version 2 (MG-894): the section ENERGY velocity factor changed this plan's velocities only (version 1 kept above).
+const char* kPopMidiShaMg894 = "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c";
 const char* kHookLine = "TRACK HOOK_LINE { ROLE LEAD; THEME HOOK; SECTIONS CHORUS_A, CHORUS_B, CHORUS_C }";
 
 std::string readFile(const fs::path& p) {
@@ -40,7 +42,8 @@ std::string readFile(const fs::path& p) {
     std::ostringstream ss;
     ss << in.rdbuf();
     std::string s = ss.str();
-    std::erase(s, '');  // CRLF checkouts compare equal (as test_mgl_corpus)
+    std::erase(s, '
+');  // CRLF checkouts compare equal (as test_mgl_corpus)
     return s;
 }
 
@@ -135,7 +138,8 @@ MG_TEST_MAIN_ARGS(mgl_theme_follow_check, int argc, char** argv) {
     // ---- FR-008 / SC-003: the unfollowed pinned song is byte-identical; baseline fit ----
     const auto before = build(pop);
     CHECK(before.has_value());
-    CHECK_MSG(midiSha(*before) == kPopMidiSha, midiSha(*before));
+    CHECK_MSG(midiSha(*before) == kPopMidiShaMg894, midiSha(*before));
+    CHECK(midiSha(*before) != kPopMidiSha);  // version 1 (before MG-894)
     const Track* hook0 = track(*before, "HOOK_LINE");
     CHECK(hook0 != nullptr);
     const double fit0 = strongBeatFit(*before, *hook0);

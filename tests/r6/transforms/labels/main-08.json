@@ -1,7 +1,7 @@
 {
  "compile_seed": 20261203,
  "generator_version": 1,
- "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+ "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
  "plantings": [
   {
    "changes": {
@@ -13,7 +13,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -51,7 +51,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "8d6dc3c4c83fde6f2c5d1fa65951e7f000c59ed6fa8c95316b7653d66bcc58a7",
+   "output_sha256": "42b59cb5d50f4ffc75521574039c9318250191c385fb86a4e9cdc779afd35e35",
    "params": {
     "semitones": -2
    },
@@ -100,7 +100,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -138,7 +138,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "81a8cd87a029f624651c17f617eed84db09388b23a6785a336c3c402f0d2d8ad",
+   "output_sha256": "23ce2a317d2f58be460ac1a7fc6f999f293f68edde491ee89d1bbae8e162d4d7",
    "params": {
     "semitones": -4
    },
@@ -187,7 +187,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -225,7 +225,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "b018af1b643cd6f0805335ac483c9df431229a402022b263968a2c8d25964847",
+   "output_sha256": "db7550165619be2214a8899cfa72ae1a23a01a6c534c2d2f7b8dcb6514735fbc",
    "params": {
     "semitones": -5
    },
@@ -274,7 +274,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -312,7 +312,7 @@
      "type": "transpose"
     }
    ],
-   "output_sha256": "ba55fb5c733722883e0ac0dd129461ef46746e9910ada7a0b34631143bc529ae",
+   "output_sha256": "0ac06630a97579bb848dc8313d8b4b9cbdc18a17b4f6ade76c58348047e08d50",
    "params": {
     "semitones": -7
    },
@@ -386,7 +386,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -424,7 +424,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "0a3dc6eb109ac77986e84923525610137bf2e07b4b0c57050f43a93b0d94ee4d",
+   "output_sha256": "c4c37cdedcf3bb53c7bdcd60abc909ce9debc80cf83b2dd34745388e65f0c1d3",
    "params": {
     "changed": 1,
     "fraction": "1/4",
@@ -505,7 +505,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -543,7 +543,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "ff5e544a15302463f7aa76748cf378d4a7f6581c28d48c8569902a7c001909dd",
+   "output_sha256": "cc77a671a855d18657c5b10041f9e1fa6c9e98da9437672facb9bab1a982d74c",
    "params": {
     "changed": 2,
     "fraction": "2/4",
@@ -616,7 +616,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -654,7 +654,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "c6f4a2c22d6d86f7dbdc1f08e16e155dc04061937fe04d6b9b64f63f3954e26f",
+   "output_sha256": "36baa6f83c1309c9efe461ca3a881faea025ba0ad3d48699e4624f3a820f6f82",
    "params": {
     "changed": 3,
     "fraction": "3/4",
@@ -727,7 +727,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -765,7 +765,7 @@
      "type": "re_rhythm"
     }
    ],
-   "output_sha256": "c6f4a2c22d6d86f7dbdc1f08e16e155dc04061937fe04d6b9b64f63f3954e26f",
+   "output_sha256": "36baa6f83c1309c9efe461ca3a881faea025ba0ad3d48699e4624f3a820f6f82",
    "params": {
     "changed": 3,
     "fraction": "4/4",
@@ -838,7 +838,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -883,7 +883,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "4f68d03aeb817623ee83b46d77efa03242dd5f1bd1b794e21ed073e22e78acc5",
+   "output_sha256": "8afcafd84d16f53d9dc0390fd706ef7e33f7825662a223652ec284a071f1842e",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -951,7 +951,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -1003,7 +1003,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "7d1623a5116de9ec0f1dc7b344e1c306f91718bd1b6572b7d27b0b62227b7d43",
+   "output_sha256": "60224185178b8a0e354be4db310d8d59cd02cf5cd1122b30306dc803d2bad03c",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1071,7 +1071,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -1130,7 +1130,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "521588d3f2c4406dad03da4d49dfd2db7ac8f58364168bfacdb7ed8d3aea7f80",
+   "output_sha256": "035f8a43c259690ee4bdda1ec805ef406b7d2b53a1fb14df0191eeff9900b5f8",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1181,7 +1181,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -1254,7 +1254,7 @@
      "type": "ornament"
     }
    ],
-   "output_sha256": "8054b9a618f4e1ac45ae1f8afe37835b9d25dfffebb9c1db97980d6234764abe",
+   "output_sha256": "586f551cf74b34dae4e06ab4b0bf0a87fcc7d02551cdb00d6d67f46478954034",
    "params": {
     "grace_ticks": 120,
     "neighbour_semitones": 2,
@@ -1312,7 +1312,7 @@
       "start": 46080,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1320,7 +1320,7 @@
       "start": 46320,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1328,7 +1328,7 @@
       "start": 46560,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1336,7 +1336,7 @@
       "start": 46800,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1344,7 +1344,7 @@
       "start": 47040,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1352,7 +1352,7 @@
       "start": 47280,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      }
     ]
    },
@@ -1360,7 +1360,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -1398,7 +1398,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "b555c49b95286019223ccab25d6ad8d8cda272f7433cc905a831c88e72bf4207",
+   "output_sha256": "d9293d69c7e13763a7c3a5ef4afb3709eed295a2e150fd85ceb6a16cac2ff49a",
    "params": {
     "octave_shift": 0,
     "velocity_offset": 0
@@ -1449,7 +1449,7 @@
       "start": 46080,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1457,7 +1457,7 @@
       "start": 46320,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1465,7 +1465,7 @@
       "start": 46560,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1473,7 +1473,7 @@
       "start": 46800,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1481,7 +1481,7 @@
       "start": 47040,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1489,7 +1489,7 @@
       "start": 47280,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      }
     ]
    },
@@ -1497,7 +1497,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -1535,7 +1535,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "81570899a44880645b393b2733fd26634f216c4a2db18b6734aaf150e81db003",
+   "output_sha256": "59bb27dcd8aceefa27707754d81d1cb486d1c0a7dd7bfb04edd899ac1b24d001",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -10
@@ -1586,7 +1586,7 @@
       "start": 46080,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1594,7 +1594,7 @@
       "start": 46320,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1602,7 +1602,7 @@
       "start": 46560,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1610,7 +1610,7 @@
       "start": 46800,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1618,7 +1618,7 @@
       "start": 47040,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1626,7 +1626,7 @@
       "start": 47280,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      }
     ]
    },
@@ -1634,7 +1634,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -1672,7 +1672,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "5de10b61cceae5b344a0374fa721d7cfc4e244bf9788a3053e012107d0e48c51",
+   "output_sha256": "3e7c2981aec2bb8bd9f9f1aaeb93972dc94b4196bf0d6d018fda239ce5dd1a09",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -20
@@ -1723,7 +1723,7 @@
       "start": 46080,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1731,7 +1731,7 @@
       "start": 46320,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1739,7 +1739,7 @@
       "start": 46560,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1747,7 +1747,7 @@
       "start": 46800,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1755,7 +1755,7 @@
       "start": 47040,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      },
      {
       "duration": 230,
@@ -1763,7 +1763,7 @@
       "start": 47280,
       "track": "PIANO",
       "track_id": 3,
-      "velocity": 75
+      "velocity": 81
      }
     ]
    },
@@ -1771,7 +1771,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -1809,7 +1809,7 @@
      "type": "inner_voice"
     }
    ],
-   "output_sha256": "43e6469f9c97ac98b6707fb0bccb759d8d7303b1a2e6a639269801c7d3d187ee",
+   "output_sha256": "f00862f8d0ac8a1a24cb0ecf034471d4dc49396160d0512d341b4578c6e58cc8",
    "params": {
     "octave_shift": 0,
     "velocity_offset": -30
@@ -1922,7 +1922,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -1960,7 +1960,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "2eedd7af557576ced4661243a1af7d8ac72573a66a71cd854e516e2a21da5255",
+   "output_sha256": "374495fb59f900f3d103a14f10e0a0135adf7cc592bf3425913e57e6019633e4",
    "params": {
     "root_shift": 9,
     "substitution": "relative"
@@ -2100,7 +2100,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -2138,7 +2138,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "9b1830b0605e6b5c7661f8595954e30eb8f9fc24b5a64384725a263e0258b8b5",
+   "output_sha256": "57a5a656fbe82ed4ac2b66027c0a111f9b6aef1a7e3c95d8813c9eb61c14f6d2",
    "params": {
     "root_shift": 4,
     "substitution": "mediant"
@@ -2242,7 +2242,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -2280,7 +2280,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "a9f5b35abf0112228c878b39036690cc4665405157c9f53fc24628800e9ab9fe",
+   "output_sha256": "27913362bff51615850f244d6efbb515302be0b08d0224ab5dddcec10a2cb247",
    "params": {
     "root_shift": 5,
     "substitution": "subdominant"
@@ -2429,7 +2429,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -2467,7 +2467,7 @@
      "type": "reharmonise"
     }
    ],
-   "output_sha256": "af2677b8caf7db94505c9643b8017c2f3c413280a7297bbbca7c7f0c444d8e90",
+   "output_sha256": "ba604884babd2edeca3f8bb7539b6cef21fae0b8d7adc1b622bef49c3681a452",
    "params": {
     "root_shift": 6,
     "substitution": "tritone"
@@ -2534,7 +2534,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -2565,7 +2565,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "7a5abf1f9fa2fc3dfda4fccf619e8cf35defec3ef80b0c6a79f0c05f750a8205",
+   "output_sha256": "67c15478b3c3381cc6de5adcabf47658ee27c3652a62e00026e16741f215fda1",
    "params": {
     "keep": "3/4",
     "kept_notes": 2,
@@ -2633,7 +2633,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -2664,7 +2664,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "7a5abf1f9fa2fc3dfda4fccf619e8cf35defec3ef80b0c6a79f0c05f750a8205",
+   "output_sha256": "67c15478b3c3381cc6de5adcabf47658ee27c3652a62e00026e16741f215fda1",
    "params": {
     "keep": "2/3",
     "kept_notes": 2,
@@ -2732,7 +2732,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -2763,7 +2763,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "7a5abf1f9fa2fc3dfda4fccf619e8cf35defec3ef80b0c6a79f0c05f750a8205",
+   "output_sha256": "67c15478b3c3381cc6de5adcabf47658ee27c3652a62e00026e16741f215fda1",
    "params": {
     "keep": "1/2",
     "kept_notes": 2,
@@ -2831,7 +2831,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -2862,7 +2862,7 @@
      "type": "fragment"
     }
    ],
-   "output_sha256": "7a5abf1f9fa2fc3dfda4fccf619e8cf35defec3ef80b0c6a79f0c05f750a8205",
+   "output_sha256": "67c15478b3c3381cc6de5adcabf47658ee27c3652a62e00026e16741f215fda1",
    "params": {
     "keep": "1/3",
     "kept_notes": 2,
@@ -2938,7 +2938,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 1,
    "occurrences": [
     {
@@ -2976,7 +2976,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "c2a79139182038245eaf13fe2c1f57196d782a51fdf0d839b03ce8b7814f41a2",
+   "output_sha256": "83c95396599e66202e0b4c67c5ebb12387fcaf9fc038792773bca486fa868df3",
    "params": {
     "factor": "3/2"
    },
@@ -3058,7 +3058,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 2,
    "occurrences": [
     {
@@ -3096,7 +3096,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "50632fd739b49c8dc0c0c581f16bd69c365c97cd9f2ced48885544e31de382d4",
+   "output_sha256": "61855e3a2cf819a4db550587d7ae174fc678a60a4742b469123f430470224440",
    "params": {
     "factor": "2/1"
    },
@@ -3186,7 +3186,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 3,
    "occurrences": [
     {
@@ -3224,7 +3224,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "7f0b7a6240a2e568fc7ab5b7f9707d6f1772ba63be8160a66f5705f4716fb066",
+   "output_sha256": "6413e75d0e2a0bcb2f7e848326dfe61e50c26e88ebc54c75371f676393422896",
    "params": {
     "factor": "5/2"
    },
@@ -3322,7 +3322,7 @@
     "name": "transform_suite",
     "version": 1
    },
-   "input_sha256": "4fdc723981d8b32cef1cb1c3080ff9d1f905da6e9e52b741078b5408c7f3e635",
+   "input_sha256": "201fd587c1cbebcbae75bc6e7862eec59ee28427c70d808d83a230af9533fbba",
    "level": 4,
    "occurrences": [
     {
@@ -3360,7 +3360,7 @@
      "type": "augment"
     }
    ],
-   "output_sha256": "05099ca1134aca0ecb4aea6d196461de1f751509eeb0dd6ed9dd65f3696bdff3",
+   "output_sha256": "1e49dd929e5da4ae5099b59b61748f65b710c2d7a7e3ef17e53581a514bd0eaf",
    "params": {
     "factor": "3/1"
    },

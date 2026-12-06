@@ -1,651 +1,651 @@
 {
  "files": {
   "README.md": "fd77ad22c43a4f9cbaed3e27041a3e42a39cdc2d27928a97139f7f80529aff7c",
-  "answer-key.json": "2b3bc1362d4dfa8cf20b0fc95bcd2a24632d7aa3f083836201314e068f656926"
+  "answer-key.json": "ea2fa607530aafc1012a3c2bcc4df94b2e96e3bc48474c1eb560b5068d0928d4"
  },
  "generator_version": 1,
  "schema": "midigenesis.r6.fault_manifest.v1",
  "songs": [
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "b495be54ad4fe50d01c2307ef15e6a1464475ef023ff4c9c9057fb501f3d2cd5",
-   "smf_sha256": "0089e14fc07bd8ff6eaad12d51ca7f0e87136a851ad0a7fb8bfffe04415493ed",
+   "composition_sha256": "21d45b1abdb7304e739c32f3f08e0a28438e03c3d6f4b9cf820cdb52051840cb",
+   "smf_sha256": "e40f1c1e929b0510a650ac7812f9739cb644d4d7d654aad1448732185909d10c",
    "song": "main-01"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "e3ebffef3b45da272e79ca89d00339771f8dc8aae0ef2462fc853c228281b71c",
-   "smf_sha256": "9de407335318d9e3c40401f8c227e0b8b6bf1c6f4b5d31504f462291f775ed2d",
+   "composition_sha256": "f4641fda3e39b957e9c36c4272f932e851ae63ffc7d56b876506e4ceeb4d2446",
+   "smf_sha256": "1f588f5bcb47acb003aee41dece1e26aaa188d670f1ae540c9a88a69875a59e7",
    "song": "main-01"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "025002a550ebdab4141eeca21e043597509bac530a042a3432d71b17aa7aaa39",
-   "smf_sha256": "64a78fc64eadbd497d29ec29328a868afd34806b6c4294f6d97878dea4721a02",
+   "composition_sha256": "1604f38be4324f753fb87943c09edd873cad5558e23e1aa53e86e8f01a8b1c52",
+   "smf_sha256": "e706bc58903ef9b9711a6d6f32e59f046467aa2c1cf475bf0d1d7a0cd6d1bede",
    "song": "main-01"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "049bf075a133e9ca5123cff22318ee29effc1faec6c7358472d7cac64cf0796a",
-   "smf_sha256": "1eb8e5b3af27185e685758d3823a9ffe01930652e613592aa11c579380d69659",
+   "composition_sha256": "c6ac7564b8406ab1ed72f87c22f71628c5ae2f1811c8e1042537bfceadb92dd1",
+   "smf_sha256": "71a1636589e2f2eb785c3a2bad807be3bee9a2f65d8e7fb0903792b2edeacce7",
    "song": "main-01"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "33fcb79ad9e2823f25de3e501fad50e0c36d636e16d80cf3e3950015bcb383d9",
-   "smf_sha256": "ddfb0f61829fc7ade966eef964f77b666972f8d2cda6ded1d530e12e96871930",
+   "composition_sha256": "b2c63986081cf66a5d185b85459cd7a47dcdf47f5e809bafd4dc314d13c540c4",
+   "smf_sha256": "035d5877a8a0975c8727b38a17dff57e5ae1b31bf9b8cb3f56903d90df028dd3",
    "song": "main-01"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "99e199a990c08958d5013f0fe7140ce27721a6031b7443f15f5948c33e6ed592",
-   "smf_sha256": "43ca7100fe1af7c402bef8a6db1b9b83f65625d210aaac1435de4a96ffaa29ed",
+   "composition_sha256": "67357de46bb5f5efdee296f18d026a7eb20710dcfa03a69f899cb025b1399030",
+   "smf_sha256": "7d6590541a55a36e81b8cf92a9b17cae48adc77ac9dd06cfa748badee93ff6a1",
    "song": "main-02"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "c3d36d38c23710d4992d503151e7f23269180eb72b817fb146ea9557e1761d6b",
-   "smf_sha256": "d39f9b80d72ca1df2ec065f9a4ede0b0298ae330e79c35c63c347e2ef246bf9e",
+   "composition_sha256": "acc20fed4079218644f3df0f44a9d4bdf77c4b983eb3fc5530782fdf86e5f325",
+   "smf_sha256": "9f5b11c155862b9ce17453e5c70f4ce5687657aeb807b91c5ecd3d5281615a20",
    "song": "main-02"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "65775b9faea4a05f137610e804b86990c5dafbb68d0807066c5bb40f7f03b629",
-   "smf_sha256": "f7a90571a007aa7ab335c7ac2c85dbc012fab3cdb3895ba9114474f698e3d7e6",
+   "composition_sha256": "b9a61d59e38ee0428d3e75ad5726f7909791041987210693a04a41742e2d5af0",
+   "smf_sha256": "953e23ca31a670c06bc22a2b21933df4ad02a62ab5feacae7e97d000a1decc28",
    "song": "main-02"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "2635918b4ce1b67f27d9a28f783b11205c8b1997c2aa8a34ad768e26fe6e6148",
-   "smf_sha256": "90cdf33f86480b3b1521f9a920bfc7828be6fd40028f6bd14b18b0f308ab81d2",
+   "composition_sha256": "1b2e976891999e836bada95bfefa3340f086f3409aaef439884aa998529561b8",
+   "smf_sha256": "e3ca98b33b35315a65ed2f74edd2140440d17e311b0a13e698cacf8af67f6ad7",
    "song": "main-02"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "15c3102965d87a3a934699d4bca0c5f75bc537164439ece7a1c249702bdea5ad",
-   "smf_sha256": "8c82bd3dee0dd1e030bb88fdf96dc40421fd2d8b4d0b70dbf8466fc37b4e2185",
+   "composition_sha256": "18b68acd2ac26e023c209ca1944beae209da94cc1f0f3e6799c20a75f9dad76f",
+   "smf_sha256": "767e6795c707dab91f863bd6d1631f9e5f54c647898c7990db5ab65d697dc5ee",
    "song": "main-02"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "27985fe5b0fb69193ffe03e287bb8740d43e1052c5615ee142f0429bbbbc9ae8",
-   "smf_sha256": "c8c6772a2ffa0374d43b96571aeab5ba86384b7b4ede516d5a6003b49735e2ad",
+   "composition_sha256": "161cca26eedc8d9da3ae953f4fb905fb8d9138626e2a34e930525b2fb62679ed",
+   "smf_sha256": "c9733d5fa690c9a9ca2ba80c6c1185c6debef573ba4ffa543a93e2fff72726ea",
    "song": "main-03"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "d329328859410f2d7cba987bb455137d230f340840885a51f99cd405b4623e70",
-   "smf_sha256": "021e959735b3c47f9664034fa87f0276b6f1751915731aedc087c14e3a151a1e",
+   "composition_sha256": "c88d868269bb1a5c58f6d486c9c1dce8adad141b45d0e0391c62394f49918c4f",
+   "smf_sha256": "974322edea07c83bdbb09e6fcfc3beefcfe769d1fd4086c4a7680fda8a21a157",
    "song": "main-03"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "18b196dea7c36587fb82b814a7644b7acb962986fb4309d7b1c58cb7e813cfcc",
-   "smf_sha256": "ca8f97b74799187d9c88b74ba77457fdf23d5f3feda37391003f3dde9d19ace3",
+   "composition_sha256": "a6a8063629a8ef26c926c7ce96cd967fcf79895fa5d3becbcef79e7a42cd24c0",
+   "smf_sha256": "fdce9ed67b366271ba366f44c340929be8865e6bb3884092f5de06a920bd310e",
    "song": "main-03"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "22a2ed1e0cdbb324a103580bb57687ea6a18af5cb8ab0fb02a43f6495c9b673f",
-   "smf_sha256": "3ab59e87f1229572f0820692a5096d5049a2f514376aac1b7cc78c1f051d7676",
+   "composition_sha256": "5dd9530ec8c3c839223eed72ae70c664a4d3c5ac27660d7e3e5824ca2d1d45f7",
+   "smf_sha256": "58229a6f8501c53c89257c4a9c994782c5097a9b0f39ef166d8ff8d796e47572",
    "song": "main-03"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "cf4fc6f29d685b27e2cc1e6492c270a0097ea3063e0b65b6a4cbe761cc9114cb",
-   "smf_sha256": "2be35af4de2de150b5c78ccaa4dd01fb58727c4325bb99521ab8f4d6412c8ac8",
+   "composition_sha256": "63b61ab347683c210d0a09f0b4891a8b3f35eac234301bd9fb28912c7f92ec36",
+   "smf_sha256": "9b9c956b841729a5ca4c317d830b583e06bcdd0e05b6414156517a2108cfe5e7",
    "song": "main-03"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "6e35e61a9bf7c4006dbf2254c477e7f6ff35cd8fab0488306c38b01b42614268",
-   "smf_sha256": "8a2807b4aba2d7570aa777dfd7bf9647dd0901a873ff8ddb137615d2a49a7b56",
+   "composition_sha256": "4573aa818a649cc8c2cc714331c1e1fa78f19b34ebdf50601d9eca334f708399",
+   "smf_sha256": "0ac19036cae3f2538643c651d77285eaaa7bfd2d739e21f076d9d01017836349",
    "song": "main-04"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "b80568e35d10a4360ef7c51198549f3c3773bc2154a9ffd0fc62807054a9b799",
-   "smf_sha256": "5c7960da811ff7be0955bc4648c321a7801b8fc09f43327db61c663ee18b5a94",
+   "composition_sha256": "3d8022f92d7d55c580260fb1764bb3ccba7840624105970046a4033f00d64cfa",
+   "smf_sha256": "e41bc27103a08a2e4bdf1b9052659dd0c6cd050a3c5a23dd91767a408ed80fe1",
    "song": "main-04"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "5cfd9d8aa420b4473751a24e924d3553bb40d3f489ceed35707badf8329436c3",
-   "smf_sha256": "7c90dde4dab9c5f035a909ec14f86728508893f8fdb318399a239b1e8ee30973",
+   "composition_sha256": "43634c2a3866a9d0c1e49d445e93a31ad9322dff70d5de29b18b2862e481208e",
+   "smf_sha256": "18afc592ae0e5ca54c1d95de704e954a0cb8f310ce8870c7cea104dadfbef020",
    "song": "main-04"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "093e2c95afd5b386c57f7d92dfce49e46c5a1a03b0ba3c6efd5f29ba6184955a",
-   "smf_sha256": "e4547796fcc0bbee8e2e611739e168403b3ecdfcf60161db3aac2af852499e87",
+   "composition_sha256": "6b7745bd3f204db7b45015bd8da3fefd3006c446aa7a4d45888939c7c70dd031",
+   "smf_sha256": "6d5969eff4967a722f0cdaa279ffc5192d8a6045844fc48be95db1a0eee30778",
    "song": "main-04"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "6bf0ce4e8375c1c417f8af0f83de60070cf7b5ffdb8908000836695302c61898",
-   "smf_sha256": "bcd48cfb45e0bd50dea4edb5559e35ae5678f461e08d3b51be0b38057ed096a8",
+   "composition_sha256": "b1bcd2fd788f0a7b93a627dd9a080de9659d4232da0de3d7a74e9ab4dff224aa",
+   "smf_sha256": "cf7fc7e6b48a3e7bd68280df9e9c4266dbbd648cd4e84cddeb9a2029e44b0865",
    "song": "main-05"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "c67b37b3f31a8c587abc99f729ae030c2f75e547a7799b783ae5a0dbb5ef149d",
-   "smf_sha256": "914c1af351e6aaae22c93acdfd23b2a5630d839fd1ac906154ccd171012ca5c6",
+   "composition_sha256": "fad85615b6b45ae35bee0c7dffb7560034c0b04319b3e1f8e0cf278680008ab5",
+   "smf_sha256": "34fc8f9a5d19c28d3e7e4a12d0407bc92a999743081576ad3dba6a7146e290fd",
    "song": "main-05"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "c08da505fe61a611a4a3d903524a7576de31d52cd33e84867ad73442b94e93a3",
-   "smf_sha256": "4b1eabc48eaf2c86f956c08827ea0a83d667d5cd2b1a52955ae76e458b8d8ecf",
+   "composition_sha256": "bbc5f0dbdfd09574eb9226f3424c3ea19057d855617f082c1368478d44d70efd",
+   "smf_sha256": "6c7f3f4308d94ccd3325692bf562a06178f1176c65a9e54713fd0779e375e799",
    "song": "main-05"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "27e5c7baf5a1ae0595c36fe2a195f3488c67685e6c6e11a98620fcbb558c6057",
-   "smf_sha256": "ae7347aaa11a47b9b9ec4ae1a6aed32a641970f6f852385c4890185d6918681d",
+   "composition_sha256": "6201d721f8c7f2b670e7447ea7ce0c4aa2610fb8b08a6e7ef752a96f581caba6",
+   "smf_sha256": "ce07afc8eb83c9ec1a5233779bab64b24b30e588979059a57a0cb2d448058a58",
    "song": "main-05"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "d1c8f6a3010fd3fb11c1952e1e2ba7e86416e690afa1c9b451cb095dfe6b489b",
-   "smf_sha256": "48f54cf0e7dd4be9c836b564f1f52747c8c52a75726ceaa71ef6e08a6fe3b43f",
+   "composition_sha256": "f5812cd8fa4bda918716028605b23a0475c53594363b9a31dbb6477b7511fa78",
+   "smf_sha256": "a8457a6174e9ee69ac6a49c6baba17a276959335526d0f281d4e5609e1ccf613",
    "song": "main-05"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "93c95dfc4542944f642ff597be34f0a60ef04a59fa5069b27a5f593f442edd6f",
-   "smf_sha256": "65d46970dc690208b2907988004bc8140804dc1413ca49cdd952b3a7cd6a08b5",
+   "composition_sha256": "82a3b56e7f5137aa128f130506f0245a1568aa142c529ca44b7e3a27e8316b8a",
+   "smf_sha256": "e470e90041046cfcb1e5f0751b6f40b9028ad121c468511d85980eb90e22be88",
    "song": "main-06"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "e70f97a33be17f65693a7f85c157ecfa649efd163186f3c58033fb9a9d79d5ef",
-   "smf_sha256": "3fba343b9dc970a0512bc3881f29cbe20d1c641c80bc7f795e63d4114f7c130d",
+   "composition_sha256": "e21c4f4554ab52a505b545dcd49788f47c01176c43e0c9b35fd2106beae8fd12",
+   "smf_sha256": "cd7c1279c860dbaee3988f09c8675cc6b58cdad3c91cbb061bef0815c1f11e74",
    "song": "main-06"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "81a8573b254ab3cc27591f336c9978edde010b7d84342ccc960e03295d53d320",
-   "smf_sha256": "696d8e1d2effbe1b9d71a82a8cd5409ed4e604dcfcbbf5fe9e7972585fcbbf63",
+   "composition_sha256": "cb42db89d1c45b7167bae0756aab04f75114f0c9065fa501341878d32e3e2661",
+   "smf_sha256": "25e590d5c9ea6e26662964cdece9f8141419905bf09937daeee0fb2664e20c0d",
    "song": "main-06"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "54bf164372601591d86559b8301dc03a9350802658598430fc95bd4be9d74ff8",
-   "smf_sha256": "bd2168225ae2bf6b452b749794ec62007f3c06aef68ecddae2047ee7e487d6d6",
+   "composition_sha256": "8b7d6d420f0f453ad6d7f49982cacfa6a0ce681994da6e5247eaaf8bdb9a7fc9",
+   "smf_sha256": "a01a520b726a82828b3c68c486d63ca591e383e2761a3b5ea8179cec8393c503",
    "song": "main-06"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "8424b56d287de0d9361ec1f76b48eb59985d697d5b8a5efdaad540337952ffc1",
-   "smf_sha256": "79fbaf2906dca027958e8273d025ad1c110f34ec343e7cfa5638fb7d237cd55a",
+   "composition_sha256": "ff86175f3fe0fa07f22d1fb5314a4a29ddabf9537ad05e9eb5913281a6832d92",
+   "smf_sha256": "e1d5cf64c56e617eb4948ab5bb7a2163bf98a9c69f18bf321f7d41ca674aa4d1",
    "song": "main-06"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "7b55c5e951f643cb41d2ba4d9e8f560aad0e22ddfc10c5e5ba47a2f6627a3968",
-   "smf_sha256": "bbc941bc96c163a0442c5bfffebbbf7a55eaf55eddaaacee2cf168d6cdb7ebb8",
+   "composition_sha256": "28365cc9649470be794c05c47ab26e5f084a868ddb3311a896d5f88ede989f81",
+   "smf_sha256": "d8708111549c079656199f7d5546d2015feec2a287c0ca7129b8fbe9ff08a9f3",
    "song": "main-07"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "fb5ffc725be7adcc77dd9c930ef2286c9bdcbabde0afb4ff29868e4e6c93a909",
-   "smf_sha256": "a5c5e01708e3e3c182efae6a2983b805577e25b483dab54aadc27643c600834b",
+   "composition_sha256": "45e068af092656c0fba78234f1955c7c0300112da4938bef0ff70127ae285b30",
+   "smf_sha256": "e47d7f0b81082331596baafa45d9502f500f5a484b6f7f600d4f83b862bd09dd",
    "song": "main-07"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "e2a51aaaeb69339da239f90bb1b9c8a442feccb861a3799395a161e3bde6713c",
-   "smf_sha256": "04f4e36b6ead3c03817cac4d04f0dfb3b56bd26c188da963eab8852414903505",
+   "composition_sha256": "fe81219ce820211c50f212c4847131f24165a50139894fa27e3560a477b444fa",
+   "smf_sha256": "a2b901313d905ab3ed23bf7b63b38775bf20b9e85a26849e8dfbcf5e34994107",
    "song": "main-07"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "0b787c7c62459f571e133e929dd8975217ff1030124780d88adf0684e46661f2",
-   "smf_sha256": "0c482321a970e9d92e58a9d75b4899fe8d665eaa113d251150cf577db0e4253d",
+   "composition_sha256": "612b60144c2af053d2f01d54b966a9dbb446e00ed82cfa31a53afae12996cab6",
+   "smf_sha256": "fe73ed8e90a0872f49074a2e32ab333cb6e02ba157a623f8dfc6c4c46b1f0fb8",
    "song": "main-07"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "4f3a135dcf6842d668ceac3a85b6372b1371de606d76690ccf6749adb0a8fa1e",
-   "smf_sha256": "2db2be33e211b5c64e1eb8f2ef3c3bd24589992a7b2a8e275fdc15b51b34720e",
+   "composition_sha256": "c4e960598c952ed78fa2bcfa87fc03e9c20d1c5cefabe14d4a9bc13fa77e6594",
+   "smf_sha256": "168c84414a815096ba4c1f58e6a1b59dd2618e85aa1d3cbcf3785fe90567d760",
    "song": "main-08"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "fea982159965b1df831b6a9ba8550b156c3adbc17d93e66a1a042911092f42a1",
-   "smf_sha256": "16c30bb9a23c998552dddc720fd3a667b9ed09c4f62592ab87c04d180233fc71",
+   "composition_sha256": "3f3834e7c6aeef34bb91f6455e2ad59076adc57e201f78759072c9ddd18a3056",
+   "smf_sha256": "b686bab2ba0cc79d1c45b748af2f82a080834c6743c685672e009765f670b56b",
    "song": "main-08"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "2ad39d36fffbb81c40058babb717a5fb01dd0e3800989724b3b197cf63618578",
-   "smf_sha256": "d99cc828da2a14d84e38afc0748e47d326cbc3c4ca13a03e9dd3742a342a935e",
+   "composition_sha256": "b37b7c1f71e895b7bcfbe6d2dbfee06d859a6949e6f4e153964c2585c8dde92f",
+   "smf_sha256": "aecc8d0262a99aa6a394b7df17dfc49f5bdee3afd3c1ea2dd11c7b39e96efda6",
    "song": "main-08"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "dd3176947162cc8649dcfdb55ef99645f95a2433b58a9fb99ab7c72ccfcb4c4b",
-   "smf_sha256": "f45405f8756ee238a9a82ebab35897977ae8ae63ddd063b081afa1f616c204b3",
+   "composition_sha256": "a33398d21f951fc97363cafd07e8cbb34bc61ea3f86e21f93514b6d50532de0f",
+   "smf_sha256": "e5f82a0a2f8679f608e2aab305d8a3c43439e7ec58dc073a669f0173ba454370",
    "song": "main-08"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "51b1c1005be936056a68ed342b0d69fe4651233b65e9bad70299e358fe5ee8d0",
-   "smf_sha256": "33a5daf0efbbabd3e57002a78f349a332e1691e3fdd470c480b2c286d9ceeb9e",
+   "composition_sha256": "578f752bf6dbba4d3fffd3116e4614e07b42ef04f390d2c674a73d88b1a3dd2a",
+   "smf_sha256": "cb5b0123af458d5b358d972cb013e49795b81c367171df2c95554a2f8279c3dc",
    "song": "main-09"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "932941792428bc049dcde68164e462017986d946722de626b93bda11ece1460e",
-   "smf_sha256": "d15ac1cdcd3a8891add049cfb1e27bd3c7cf647beab559a75564075f5a9f9394",
+   "composition_sha256": "2077908107ed33e9fcc80d3a14ae510cfff38832dd0c6795fbd06390dfd621b1",
+   "smf_sha256": "50e513dd3e206f223f0fbb4af66d89ca0812b0b73883a3b166ca9bd28ad32b09",
    "song": "main-09"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "3fc3a222fecaa0300daa0fb1f7492619bb01c8ca8c7d763ab17c26c1570cc556",
-   "smf_sha256": "0a092c0d888596fffb8d0db2c68c4132df597e58ea08a183a996203905599e7a",
+   "composition_sha256": "a2fc84b4bef550de9a1f1c8585241de3bcbe303ed8daf5540781d98ef92d5db7",
+   "smf_sha256": "12cef929dacb1960d1e1f409385b0a2f384111ebe6ab33d797756797af2608a1",
    "song": "main-09"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "e4b61c8605f9b8fcf67b5c4109663501616f4954cc503016846e55c96e767ee3",
-   "smf_sha256": "cd5b1f16912c6c3e284c451cc4d4d014e68f63635951ecb1b1b7df316030962b",
+   "composition_sha256": "6f9a702c7ebf8da05cc3c6b3888a2fc23af3eb82e2ff1deeec57d1180912d663",
+   "smf_sha256": "c583e35a55c9076e05d3385cb3019a47520839412b0e421d6f77f7f575197339",
    "song": "main-09"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "63a55453a5b8bab47e14b511087d89f35beec37977d085965dbf4cc6774f3a79",
-   "smf_sha256": "112d281efcff1aba07e95770c58d2d3365085d9d21edffc721283590e99fe02d",
+   "composition_sha256": "54514daaf0ae3cc6733bc0b8e03d082b0b2471739ced08a4886037f13afc9463",
+   "smf_sha256": "4f0f2b86e90c467730322aa50a549ffff52dffd6c9034ec99820fe608b24f0fd",
    "song": "main-10"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "22ab1e08cc319d02ec6cd60bfd3d7cde58e992671f887e3365c9d98932c9d35e",
-   "smf_sha256": "45f7f70456a2886d58bbc49dd425e360da52d951c3b34656f9a95ee32d658c2c",
+   "composition_sha256": "7a6df92d2c4c3670eb7afdeb8e28a45f77508bc91d74fa9328d0423f1b8016cb",
+   "smf_sha256": "e740850f166ac54d3df5b911f324e1d5499515127450d10b9dbd5111001a79e2",
    "song": "main-10"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "dfa1cfe144088367510a96e7236ff5da7bdbfa24570c16a5c4a760bf9f54c592",
-   "smf_sha256": "dcbb7e21262d840623647f7c0cc4c3e166737135c8efa5c84e36765e57bdd33d",
+   "composition_sha256": "ca54d097d87dd7eef4ba22adb8af4a259c2c806cd78adde631d4686df5ba2dd8",
+   "smf_sha256": "fe58258fbe66b2c447632ff31a17801700976b05152257cf5a651dabd5d0dd70",
    "song": "main-10"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "eb225858b540f877535fc22d2fe002bbf53eecd245c9d4579d5240d7cfac88d6",
-   "smf_sha256": "c82454c5192d3835d2c6bf3c856ffcf99ab89672c5d4969bf437ce82648b8939",
+   "composition_sha256": "00f193ec2f34a28228bef54a9883567d957e9de7390ce5a2dac7e99fd57efbf4",
+   "smf_sha256": "7bcc9ed098318dd77703d50dc6ac115981dc9347e1ad9d95e305be94958fe423",
    "song": "main-10"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "1fc4a25c98cb088579596131f5f311f29666115d7796e135cc9f98ac8941e1ff",
-   "smf_sha256": "e490713052e18eef20fbcef312f9e37a1988a7541c48cbe8f0198569b5f71e26",
+   "composition_sha256": "9d99a6f096b411a6096a62cc018738561f6b59368b438f9c49b3357572d227c3",
+   "smf_sha256": "b9e6bb8b2b5f05be2ba22cc1aff129cfa26db6ba70c96ebb884d7b8215a3b64e",
    "song": "main-10"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "23dcf5b31fc9954825f6acf7dfa47700e03e3e074434f08b7e3e87f19a6846ce",
-   "smf_sha256": "6802cae06c3ee1da2742b063bf0a5290406a36bdd56ae2b7dc5d1c262a187b0c",
+   "composition_sha256": "55419092d36ba0d24b7c4dab59c170ae46ea145c1e9ef89037502c4cdb08e057",
+   "smf_sha256": "2a235c5f5164e8f471ee7a044308c88d129c0d0f228ae98681cd962c8efcebe0",
    "song": "main-11"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "67c0d8fd24b38504e7c17236618ca749d230c29cc868798026c153bbd6bf16ad",
-   "smf_sha256": "a270934549e9c48559212feeee0b7a4fee60bc3c1e8247413cb4e97bc858c545",
+   "composition_sha256": "3c1918be4cda676daf70f722b2f915919926bf934dbbace6ad1646e99717f131",
+   "smf_sha256": "a9357a03dcc1fffcb675e75550e7bb5d2fa10b82128ba40a459875311305001b",
    "song": "main-11"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "44eeed09f06ee09881c5d6493746f0f609c01bfaf12aee7044c949238b0b05d4",
-   "smf_sha256": "d906ad11dd456a3144680a47955919bce136fd70e399ba06700d30b9ee7e25a2",
+   "composition_sha256": "60649c1bac40b84bb0ab0a80760c23e642b9d2bda5a19fbeff3586c3c2c116b2",
+   "smf_sha256": "f82b3e34bcd1f92f0f1e052fd31e9addc9f8ff2c283401f7f4988625efd33287",
    "song": "main-11"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "33044d1625048807f7a3bc4bd93de83c7f3b1e9ee2f0c6b43004862a1bad295f",
-   "smf_sha256": "d497500b1efde605132c33d2ae428acbbd319d9900049b8aa6fd41cdb94a5afc",
+   "composition_sha256": "afdc181d9e8573adaaf68ba1aa099d5804f288c77b5b0106c4bc81ed4637aa39",
+   "smf_sha256": "3f0eac5c039cd8e02503a8e03f864bb0f8ac3d2b6ea728491f69bec31dd969bb",
    "song": "main-11"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "3f397c7a9aef5cc43e5dccc1ae9e9babf33cb7f2bf7cf155386ba54c89ab7744",
-   "smf_sha256": "1bbe0aa79a8702257632c8c6c14daac07f538dc12dc03ef7fdb892fdb50e6abe",
+   "composition_sha256": "3d72684165c6f62772d5e966bd54f70fa0f3a287a9148a54d19fdccdb6d2e3fe",
+   "smf_sha256": "8ac8aea5dbd2291adf5bc81479cdde5f97e5923474df49e384f1d85901c8c726",
    "song": "main-12"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "cb0ffa7cf6d7afb5d5e9ace1d03c93bc5483ef2078c891df37ccfd030221faa8",
-   "smf_sha256": "ebaaf11d66f6d37c49fa4be4585c653589dec42c78911075481088fd548820ae",
+   "composition_sha256": "46397a9e9882656a2bdedbdb850d179e0114782942c8b0e99129d49ac03e0718",
+   "smf_sha256": "061d3e103caa3857047d0bb8ef3707eacbe98c00168fcbc35f7caf40f573cd43",
    "song": "main-12"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "1a9d25790b7e44f3fcc76f21c7dcaaedcef6527f80064f0a6a30f43417e691e5",
-   "smf_sha256": "56402672e452ebd53bf6bb382c9e10915de01a46f04a1f09a2fd9864f3b83c89",
+   "composition_sha256": "7a63489cbc1f5909c07e2ebf6c6c55f3657fe2cdbe6fc6a80759e4fcd61fe6d0",
+   "smf_sha256": "55e9beaad5c15dd870c025ee89938b15ee49df01c1edf244df90a106c814504e",
    "song": "main-12"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "57c38653478c709fcb1304e5e611483c42daa81e864af5c264a98f690c2d1080",
-   "smf_sha256": "f208ef98a7af577fc4dc539e5143f4964c386de2aff8e3c38f23793b2a3fbc91",
+   "composition_sha256": "71958655b149077adbdb5da2752fdc17731613f4a5d36449bfc7726fb4bca4b4",
+   "smf_sha256": "35cb1a627be989e609ec6630e9ef4e2ca7efd2f53f9f4c4ba912b2b2e5b56a3d",
    "song": "main-12"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "8c2938ed161498f821c219af6a07fcaa1ed04fd3d42ae050c0544b35aad1594a",
-   "smf_sha256": "56ac973083ff8b6a95851773d0237637c796204a093db624c2fb870d28ecafc4",
+   "composition_sha256": "a87cb38b3954cd2c34ed9bf9e4c427b3a888c2ca0e55cfb8ef350b78c23115e3",
+   "smf_sha256": "608c5041ecbba12a21bcded93719f6fefb17d72c7a914c492f7f36e1342d00a4",
    "song": "main-12"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "83bfe0c79a0ed790583587543b38fefc9f6e2ab358409290a04ffa121147a2e4",
-   "smf_sha256": "7e84a6b0f92d87428a693c615a1448aaa4b5bfb8c49a4434697d0291b7dd0481",
+   "composition_sha256": "95f239c7694d5825044a310d074b8ddaa9b99564457a3bbe16984b2edbef8350",
+   "smf_sha256": "b0f753975ed8ec7ef44e3acde9191f04a1472c7fd042ffee64faf2de3f31e6ea",
    "song": "main-13"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "dbbf63fbccdeedad49164322b5e9ca9bd5f25778b1a75ed025b140c2364bba94",
-   "smf_sha256": "2499eb17e3c99374d6cedad665060cc7b2129d6cf9a791fcd071848ee14b3662",
+   "composition_sha256": "fe7400fa48ec9f01511ed0093a6bee367914ecd8e68cdcb715a16c2c426480f3",
+   "smf_sha256": "e2c4d18996665ccfa5232634317afbfb99e56ead3c89bdd5aecf7eec99e96d8c",
    "song": "main-13"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "1e0b00ba24a802b59575320742b181ef7e19f2086e12ea242d34a6c3559d484b",
-   "smf_sha256": "b55b1b4fce2af0cf137f3c4b5c6cf3b95babc3c734b75bbe54d9112872ecdd36",
+   "composition_sha256": "992144aa5f9f6d6284235f9bdf2b9912188a78701c36c25b7213c779348ba6ef",
+   "smf_sha256": "b37e1cd7caf0b36a4c86c8d85a6e3450a2e90c55a104a2fc35130e2b830e87f4",
    "song": "main-13"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "51e473243504fe658692a06c82bc9cd76c41bdcaa37cd819139dad4667779adf",
-   "smf_sha256": "8d6b671090565e1493427868ecdf06bb6730e695bf60001189f9c292a3d4e4d2",
+   "composition_sha256": "b5fa730bdda7e9c2a2c382c4f69ee7b364cf6c7cd14c0bb1f8d40547610b398d",
+   "smf_sha256": "7a03b97b751fa33a71055c06183221dd5845fe9d8a3702cb6a69c06db6cff5a7",
    "song": "main-13"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "5ddbcf02abf38adbecefa31c797e1c02df2ee32e264ea49d0b61f9d4466b4ca5",
-   "smf_sha256": "ca97cc91382a832acd0aecf900c67e4ad6fbabbf29aa5c0a3ad312631ac3437b",
+   "composition_sha256": "2fe58498222145fa48baeecf267c022ae0e1f2d13b1a8d30e717fc3016d8dc0c",
+   "smf_sha256": "17bb467e61f54c0674e27e7833bba788f620a8703ab53e924f0368ccd2f7b9df",
    "song": "main-14"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "7f66c0424334450a6e9c8260955c6781ce4451c61a654388088ee0beee942cdf",
-   "smf_sha256": "2cffb001411249095bed573877e6aa3ae7600cda6aedad9cfb66ff4c9e11366b",
+   "composition_sha256": "dae43eaeb2e16027c82a6b43afc65867da41bbf6472eaedf670137fd684810e9",
+   "smf_sha256": "ef1318431074bc3392157f034a8dc4a064030dcd4cbc23321a5627f65f89fc5e",
    "song": "main-14"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "4799e1a86e5ed344a8a16fd0ffb870758235bd32d01af5ffd7e4677403a3a7c6",
-   "smf_sha256": "f1d326fd224394e8ba9df982627856ae7edb1ee49f324306650c2f8b61bd295a",
+   "composition_sha256": "275ee04ac4421c55691a1af6bae2cc67f60633025d022bea8ecc73a5a6ad206c",
+   "smf_sha256": "7f58fc2cb43fd60d4050dbaddff276ead6fee694ba4917ed475d8b05ec5a8d27",
    "song": "main-14"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "74650f09a568f84948baa67e0df0a86bebc4f671363eee197bb3f52fa7ed5b9e",
-   "smf_sha256": "43d72b15897dac38ff401ef616fc305c7364b61937e9303d57555d02a2577a76",
+   "composition_sha256": "100e2f9b7f931ff83ff8a07a90289f587364187f6f399bcc1db6df3aaafcadd3",
+   "smf_sha256": "2141fe80f69c59354cf50b4e535011ffa735f0cec1b18b7e507f1591751a2f5b",
    "song": "main-14"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "7334dccfa50a6e4c08bab05eb5aa276349672ad1890bd0c3f4d1646538817079",
-   "smf_sha256": "f16a217bf3e9082c80f665f9327d71cee49d98b57665d9f05258b7c1c02a3aa7",
+   "composition_sha256": "10ff9619b1e0bf4da0b9325f54859aee8e6cdd204bd5428ce5b159630d25aa9e",
+   "smf_sha256": "60ba567c4be337b3d427ba4a03a32fa87892fe052833d636c856445f5fffcee6",
    "song": "main-15"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "77b401176d4f378e9cf5cf163abb18fbb147feab157fd1e2f265f15dcdb42890",
-   "smf_sha256": "938d33578a5c0dd9ac48113be4e27576052ce0ebcbd6b1d6554f9c5108d75698",
+   "composition_sha256": "96d3afca89c75778344a6fb7653a0e398ad4b93d99d50f95b1f7cc312a77942b",
+   "smf_sha256": "5054051c90f9a6bb222ec1470a9671a7aba6b8f6dbbce5b4a635ddf831cd509d",
    "song": "main-15"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "864bd183cb2f5d6ad8c3703bac21ae20140d1edb2aaf5226e4cd89fa797bcf34",
-   "smf_sha256": "11f660918912487c36aa31c7f242c55b2df41325d42923ca83ebb7faa580237e",
+   "composition_sha256": "df1ee76cd8952e757b1da6708fad779bfcc20b1cafe041f95b00d982c55b589d",
+   "smf_sha256": "7ce17956b6dbbf1bf0bad587ab9074144cc5bafa99c4409f0612487e968fd4ea",
    "song": "main-15"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "3e7cce3c469d8ffce27092feb3748269a3adbb4ac174765c3eee8e5ae8d4d9ea",
-   "smf_sha256": "69ec886b5b73e45bd0c99d5a60924a70405e0ad3428656617b7a46803b6fa88a",
+   "composition_sha256": "dcdba4dc68cb427756ef4b8dfe71eabd5e4b1ce0f5ded4594c6120e1396dd10f",
+   "smf_sha256": "31ec84e5a6032eb314c9d02bc25e62482134a76733f34e7bca98809b232b0068",
    "song": "main-15"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "140793f105d10d56c5f41c10a7c4ac286ccc51a09eaac3426ba01764f5b78c30",
-   "smf_sha256": "afb6271f44e4023dec907562f4fd8e4fcebd3f827a6b4d980bdcc2a2a8f87e77",
+   "composition_sha256": "344b8ebdb8bf80cdcf3f660020acc12bc6eb0135d2c4add56949e44d6c7a5835",
+   "smf_sha256": "b4b3ed653c785d2aa60b7d34ec133c5b4cd89842a3706088471021040ebd0453",
    "song": "main-16"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "144d08acdf0602c5b5431d7e574379d5a25c561cd2b7d60ee59925d42298c159",
-   "smf_sha256": "e9ca11c92c59acee2b24bde6832a98b4fecf59a7dcbe3e3d3cb2a2b2a7c98611",
+   "composition_sha256": "863c7c213a08dd468157ce8a1e52815bfcdb55365df8d32ef1aa0dda1129c387",
+   "smf_sha256": "fd215576cc693d715c85c6ab3a3833240061331d11178ec94645565b7151b12b",
    "song": "main-16"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "e17229314c3f56ad250ca3ff31e188b6bee43b9e0bb466ae9f7890a3b3208733",
-   "smf_sha256": "02bf3093deddc0d508036e5fcab25a15828f3d50f0fb607d04aa8a3148d852d5",
+   "composition_sha256": "e1a1d8fdc777ecebd852063a6736315b95c5709c21218e7c5d2b28733311036f",
+   "smf_sha256": "85d96d3882a7a0bb053c21f510b12237793fd9cf8dcb066eee832aeedb9b9bc4",
    "song": "main-16"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "7cab16ab95a9cf104ab2a20a4104da05b97512768c2ad33ea7f666cd4f2340ee",
-   "smf_sha256": "341816c1d23fbe684955c754de6f18de7c2f177015c7013f3d6514cdf0ecb5cc",
+   "composition_sha256": "e140e7dab22d8f94fb1cb2fc5f8e45011dfaddf33823523a1c4972cbb995c99d",
+   "smf_sha256": "1980222ebfd51e62ddb95935219b638984070452b17a64f1a368ad23f1a1a934",
    "song": "main-16"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "7329bff8bdafe2647c52566735d3c156d0a2f82acfeed68593b5440a176488ad",
-   "smf_sha256": "6c363e7e96faa3485c64ae516e0934c0910b8506da9271d0fb3da82dba172b5f",
+   "composition_sha256": "7e64a532ff8544419fe15a87e6da661a0e340a80a8f1382cc7869118d60a7759",
+   "smf_sha256": "620750301aa26e9ec094ba92e1c10bcb40b0901fca66a8ac03a79a1fda715e0f",
    "song": "main-16"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "8d0ed3017521d88a9d86e9fabcdddaf0da27004b9157317803ee3ddb8469b467",
-   "smf_sha256": "587dd774ae3d3cbd7e06d075fd003ef8386aafeae825b5a8d46c7e4ec8321af1",
+   "composition_sha256": "6264be8ecb9f5feea439d607cdafa9075af2af69b301789dd09121e17f17f05a",
+   "smf_sha256": "5aaefe9c6c0cd42f16f8ba576b4839808420c509c878ddd07b671ade7c7ebb74",
    "song": "main-17"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "f2d9ca7f968dee0d43c193286beabf26f404cb6ee060d3bfac1e2979c62d8e05",
-   "smf_sha256": "a5feef1f0d597d90c5de0abd1a3bdc25fa6b4bd55bd45546946820fd5a168f68",
+   "composition_sha256": "3200109cf4fdc05952d8b3c3f1fe80de8d1c701c31f12b2b5811d9c1cd0500c2",
+   "smf_sha256": "c8a3e7e35c7c80a492657edf02e60149f3b3fd5f2dbb9e4d82e857ff23ea5281",
    "song": "main-17"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "20ecc4626c3005ec2275c4d007f1d29eda509a031bf4931f4b2e86a92a2cf34a",
-   "smf_sha256": "9475d8f7ffa7c74a3249d913c3018cda23d9a274b26b44f8af28a4c2e4f07019",
+   "composition_sha256": "4948b613bd65b329ed52e582d10df0eb62194a508d1a8ec3106d2cd0ee998797",
+   "smf_sha256": "b8a6361f7b892541a1497b8e71958d6a0f0fff8a972320191af0c7058743fe6c",
    "song": "main-17"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "7eb403cad2734f8574e2ad4a141946f7af5982279856df477443f9c780dac1c0",
-   "smf_sha256": "7a2f082611526244938dc796fc902b30a5dcb7f81b0b442751e5dfd5271e127d",
+   "composition_sha256": "a3936064c642b8a20370abbc79391dfa87ee29e836553940566c2687f640dc7c",
+   "smf_sha256": "7a8ff1afe8433b20d96eae5d1cef2823ccef18e8b56cb0dae8f8214d26de2618",
    "song": "main-17"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "b33b1221e9585ff0f2a060b7576df5bdc7bfb950793bb20e2fa04712b02ec16f",
-   "smf_sha256": "64d3ba68cfa5a39bd691a56289ef36198241a5351f75c00683dcaefa99f4a797",
+   "composition_sha256": "6c8c2d79155c94682beeb55b1a7b743b72d8d28766013d39a2449a86662fe3de",
+   "smf_sha256": "55d3b4c8ac9b4dd35282fc2197d534e4bfbb933f3d20874f2ed94f46010d3b27",
    "song": "main-18"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "fba8882b712887e89156b5ae868b406f08d33c6d4bd67213e2cb8f75a507b5aa",
-   "smf_sha256": "572e8303016876add37bf131f9750189b681dee199bc9b317e3c1d3bafffae2f",
+   "composition_sha256": "c7909179a827bc9c518396ed1c26f36aa66c2e3d5d57b98ac0fd72a11eda1703",
+   "smf_sha256": "2478f4d7bdb13cb8bab5c2377509ea3ef542823c55e6a40385c434a7637e8d66",
    "song": "main-18"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "66d2b6b48474e12c84ccd9b64557114c655a75cefb0e2c54dfaaa7841e583250",
-   "smf_sha256": "39705681d99366bff93a7f8f9db69641519155bdc5eb5296173e693177db284a",
+   "composition_sha256": "1aa6ec99cd63c4c97253a77e1d7b6ef28f0c46b0ed4deeb383376ce18f92c1e6",
+   "smf_sha256": "8ee6a9863c9a0d6b62a03059a8e00f83ecf0c4efece55ad320f1e0c37a571ae3",
    "song": "main-18"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "381ef0d962ddb98dc7034cf6f7988e8dc4a1f6e0d37b0da16b1744842feae309",
-   "smf_sha256": "4c90b16179f6feabdf87304f3b10dbffe6123e5f85e2b29911c90248dd9ae8fd",
+   "composition_sha256": "2dc975a3954ba8dcf7226910227d710faa90a62294891cd187afcac4eb019b52",
+   "smf_sha256": "1db3c4a53238b303fdcd932a43aef1f96adab17adc94bca7a2ecdd4e554d9415",
    "song": "main-18"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "ae6e077cf9a80719c8c9d0e7a1f971910c4fd4d13b630de0b23e7b1d8dcb06a8",
-   "smf_sha256": "4090fee0965a8477d650f77704a9e3a012ffe3fa3149e59b0dde7c5e2fa014e8",
+   "composition_sha256": "4ddffdf294b4a7df36ee310d75e54ebf652cd03558c11ba35715dcc6491ba08f",
+   "smf_sha256": "046404f8cc247de8956a4d6ee73c49f69ba414dba19ad861181383fe79548d9b",
    "song": "main-19"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "a555953f05b1929fbc69af7bb3d73fdc854ac4f8f2b443172996992762a6d362",
-   "smf_sha256": "5cff7372eea9c5bdde1c152047633e60de73452c9ca624a2cedc000dc2b24235",
+   "composition_sha256": "8887bf82856a9eb7cf7c7c817f6e4c14b660e7960c10d48204e2d245cc887f47",
+   "smf_sha256": "15d48199be6eeaa1a83f23470dd4b887e3bca11c6086b9a18f657960900e3052",
    "song": "main-19"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "962afafe464ab635bd7778f931fb65a3ac9bcb98c97d02c956bcd58ab0ff474c",
-   "smf_sha256": "d73868d6577d9ab4c4843e9582b21d45d93e388bca49e5f2c842b8dcb121b4de",
+   "composition_sha256": "1dae05d0a702181ca46be1b369d9e0687d83626bb4d5c060a5359f9f77037e0c",
+   "smf_sha256": "4872d9cc648a7d1f4625137f69f015f408037d1f296bdbafad5c7bd44266da74",
    "song": "main-19"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "731f9feda42f67e7a92fd8441a890cc7d00d87a50ce26bb4bb02836f35cd5795",
-   "smf_sha256": "2a8bdb448cfd336df854eb300f7ddd934acab04200cba5f0835331825166d8c7",
+   "composition_sha256": "e8ab6c307aa010c00f6ab3eba24fbeb6eaaaf02dcb2f0375634fbd9fc4a73ffe",
+   "smf_sha256": "f0e50db2a1b02141f8667d118f9e79dca6dc114fbc3a413c85db7471a2f772ad",
    "song": "main-19"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "f748b2424e41307e845781dde467a7c38ebe119338440014a8dda5f119466a5f",
-   "smf_sha256": "697d28844e169de2b86ab0786731a4a3b52feb6e03a689cf5b2f64c2811c2451",
+   "composition_sha256": "8276dd0889cc19e9faedd66f95a1418c502ae96e178b28ee77d05b0981640718",
+   "smf_sha256": "26a8175a9726eaa06b57b10643f01205e4844c405b50269a56d39f646d37f30c",
    "song": "main-19"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "96a7edb108fd9ccad1c64b905f14ae002b5fd4874c5c0d6aadd1d64f8e67dbcc",
-   "smf_sha256": "cdfafbe7468b3e70834d3728789bf0a07eed61c799e053da0d729aaa9154e7c8",
+   "composition_sha256": "1c36449fbe4793ff073798d0933985c1bf5e17de406e9fb170111e635068808c",
+   "smf_sha256": "9effe136110d4f3ae265416e004de97751880858ba3e69a68c9abe50c91eb2cc",
    "song": "main-20"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "9f0af93f0059c45bce5c231213d908dec5831ee4fe4265cd5a50bf5fc331d297",
-   "smf_sha256": "8ffba293b61d1c8fc5f879fb73a9cfd4d39e9388ef87672ce1409010000cf2b0",
+   "composition_sha256": "b803ad6850ca720ddaf3a76d3fb9f5c251e8deae2ef456ee037bf6d9a0a0b093",
+   "smf_sha256": "8e5076db81ce0b00bed19fa580b8631a8bbdcc8d82be01a5e16218786b04c427",
    "song": "main-20"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "4d50a5ec43f218e2824731e197e11d0754bbfd4857e617d2bc7b00fe05730be5",
-   "smf_sha256": "2fa9331a6c7e1b571ffc426bf7b2ce52937fd50e217e0ada49358e69f58e6d62",
+   "composition_sha256": "8b88730412820a507566a0c46ddb8f13c3c396b009c9a7a1ac7bd47d1a524074",
+   "smf_sha256": "f1bfd15c106ab81e19c75cb4a2eb2d2c92c1a5e4107ca0e651a68da631469d58",
    "song": "main-20"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "4a6f6a3a0e5787484743835045311299e62cb985ce3fccc53bfd5424943cd33d",
-   "smf_sha256": "0c1ecc10c490c0e947db4efec4db9ee0cddd5df60eee14a4a0ddbac12ddc811b",
+   "composition_sha256": "81a9d2d9bb105285db42e3ee8d202722c728540e68f34cc87bdc02ff51541c0c",
+   "smf_sha256": "e461b5cb26d4974bd70c1d37e606612dc8ff681d65e16a2e3fc4c0297dfd08fa",
    "song": "main-20"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "99713dc996dc50c66d587ea2e129c116f2c0ee4ae692a2729f2fd78c934e949a",
-   "smf_sha256": "7aa3a416a7d1b537491692ce0cc336bc3923c5f9a833bdb5a452441a0c5250c6",
+   "composition_sha256": "8f1eee3f5f3204f41830b3f4136ac1ded8464cc78ac6f60ebbb161156348973d",
+   "smf_sha256": "1deac6ce0af7ac31114383f0fe560e0ffc90e2818fc25914b35428d9b0334886",
    "song": "main-20"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "19cf8933fe0fe67b4f6add4c8507dcb795d6724cb30e061f58b90898030809f7",
-   "smf_sha256": "8fb6a536151cc80aa179aef9501594b44fd5ad211671e5de1b4443b7aea82e62",
+   "composition_sha256": "a214c271f77e4f6f44b783b851f0d97d91c99d4cefba64aacd271681723506a1",
+   "smf_sha256": "c349bc3e76d8acbd8e78b668cda131849a99449294dcac89deca16411a6a39df",
    "song": "main-21"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "012cfedfd7bd2b0d6e89312473f99c03f713f040933f090a16f3af521a875412",
-   "smf_sha256": "a1efd4c5ed204cce0cd9c90ecfb9cb5efd3dab8731c48fec9616a6e69767f790",
+   "composition_sha256": "5151240b52dfe509600f1b12547092408dc414e78a31bff1549799fb218d4221",
+   "smf_sha256": "c461444e18b3f119f429b02146f10eec19ac653ea70bfd984829e80701bd8609",
    "song": "main-21"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "93ced7e98fe379f646fb45557368a8cc17d64120b133f7becea779659854c7fc",
-   "smf_sha256": "f33392b05659527bd0ef39b24c4a4132c24baaf244f3fe4235f0bfb6dbbcb88e",
+   "composition_sha256": "39896fe58845dea107922c02440286919567a5cd387a663efa3d7fc9f9f40ee1",
+   "smf_sha256": "68669d37a3e622bb1c0eada9905790d033501707e3a5d6cb01c74265b56b954b",
    "song": "main-21"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "323c2c6e5d0f2f414f3c7c1b9357fc6b0d254631e2041d06f17c7b4adb29b94b",
-   "smf_sha256": "8023ac63526909fc22db4e5b5098632ff86ea2fa80fa8da362acb0ff999a4574",
+   "composition_sha256": "372d2641b703e419aedf0f7c3926aee6e9a0497ffd82acd8a6a6730e995fb4cb",
+   "smf_sha256": "0b380b75ca1f7f359ba273b0de2ce14593f80cc156512d5c2d3a8b15944e434d",
    "song": "main-21"
   },
   {
    "class": "recurrence_over_ceiling",
-   "composition_sha256": "1426ba1fc7bc0dd4985a39fd3e61ac6cf778e92b9492e0b73b571a9d3e3e706e",
-   "smf_sha256": "b68518be19b5a5bff47f45b46c2878beaad943b75bcf5363d2f5e240295a1e8a",
+   "composition_sha256": "e743be97b99ea63247c562ee83b715fbd3c30c913dc1d17b0f7955c1d372e46c",
+   "smf_sha256": "47e6e2c953351697b89ee180c705d0f29cdc2769d861e578c5338f1399181b6c",
    "song": "main-21"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "8bfd799edc686ad65c9f2a39d8122fb7668ed570057e63c46757f59430d9b43b",
-   "smf_sha256": "77288f1d3e84bfe9f011cf844ff29ab42e1242f420f790e53312dea2390ab423",
+   "composition_sha256": "96153f9e6a7a9792db4f4bece245468f362c0bfd1c55cc2f3b3fda6228153c35",
+   "smf_sha256": "49627fa887837c194a90e737195820e5cbda70f42b866d5981f326bd6cb42af3",
    "song": "main-22"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "3388fa5f26bcd8665706b11b2a436aefa30562a637cf6ae2e460dbc0220ef462",
-   "smf_sha256": "61ed639f1dc5ee70eecf4c1b5031766a31c027a79cb952de2a70a4fc40e408f8",
+   "composition_sha256": "91f72d6a6cccb6a099f583c89b401a6d401deac9eb906e13c4957ad16a193121",
+   "smf_sha256": "580194403d0d4f3c01279c8dea981093864b6fbd39caf5737a3f9fbf664fe437",
    "song": "main-22"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "4c81429898daebcdd39123d696f5cdf76d8d59b951a5d74bb9de424584d33c7c",
-   "smf_sha256": "18f975653fd9f25fbba1a7263dc8f4839ab2b0892b9eca4213c1cb6b6e342bcc",
+   "composition_sha256": "99bde4707bb5f1f06add820fb8d16c059ee4cf959fe5005a040e7a2997f12318",
+   "smf_sha256": "5ab41bf00f90897813c3d31fcd4fdb8cc9341685ebe5ef3a2267756ebcc3c022",
    "song": "main-22"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "514ca1945c6102f7d99f8e3d44ffc1f5988df0e1fc0cca9f49baf9250b41e2b3",
-   "smf_sha256": "57df6c3c9bd911e1bfce9e0c49f63ae0ab72bd3782896650d962ef7771b78c32",
+   "composition_sha256": "4e9c3e41018164d970e123253a9d33bec5f9bcc772feedf7baee490c1f0b9f09",
+   "smf_sha256": "315e0d7b53fe9b6e9bc694d29b71f9680571d7925fc9fa56efed5a99ccbb682d",
    "song": "main-22"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "c3c1fa1edf9c603e2b602f507e349f56df53a0db5ea66ff8f4918861fa36e9c2",
-   "smf_sha256": "3af5162695c9fb9b1e0f6258150d37b165f66f66dd793f0f360e664022ff071a",
+   "composition_sha256": "865b98d863704d7ce170c7869f32a35f2b0680384027c29f1e3b36d336ea1bd1",
+   "smf_sha256": "50fbcb94ddf565a612fbea11f0f5e17246e06ff96df2c2dbaca619e650acec7c",
    "song": "main-23"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "0162160b34add58b24ffce9ed25b2acad2a9113e688468452ca10cf786f9e07a",
-   "smf_sha256": "a5f27eaf6a7ea0fb9e2278e114fdf01fdc2090bd71e5b012b619449d46ff3cfe",
+   "composition_sha256": "86ac87d4fe25d26943bf8e8b41f4c61b5803b4b4fb402babab8d5394e2e8afbb",
+   "smf_sha256": "88eda93df397ff29c7b2e08217f38c05687002dcbd0b4114660a3df8895fcd5d",
    "song": "main-23"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "6f17b113dcc8b2c4c86d6f99f4c95d11b55ae0776d841a36ab9f612939903b60",
-   "smf_sha256": "d5baa5696e1b643c2a9dbafc0e36942fb77f0b719ca53582af6aeec3a0ab39ec",
+   "composition_sha256": "3926f0975424038b0e92fb811fcc51100633633f6d3979c1b2f227c300d67d53",
+   "smf_sha256": "a590c2e3f9b8fb61c7c71223454940ab39fea4814724de8e17cbc75c95a6901a",
    "song": "main-23"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "541af18553083259a11a97214f8fa4ba01a393f70316a048a877c82814e2f842",
-   "smf_sha256": "9d8e7d4f2516beec765ec36c446e00c10438db4107a9297f7ca38423bd633d5f",
+   "composition_sha256": "e95e9b146f00070da6efa2d29a170e0e89fc8632e9fdabf4d2eb6134c6fff00f",
+   "smf_sha256": "2bb09e22e771e0d167cdee46652d9d85e69a8eab651743113901a5f4ef362bf0",
    "song": "main-23"
   },
   {
    "class": "wrong_chord_tone",
-   "composition_sha256": "89e2d81b6ff01d7dc40ce5f4a51d0cec1230aa0b484980bdd87a0c30f1c11ebc",
-   "smf_sha256": "297efe131c63ac6d436df20e374c34f0510ab85c76ed180b763c59294b4ea215",
+   "composition_sha256": "1dcbd6ab5a388fb3ff9c684e2064ad0577ee5a64eabc18f98af193dc12bdd7fb",
+   "smf_sha256": "e8c4bdde793b9cf6322e54200cb97197aad562f4bf30a5027dbcdf7b6bb74450",
    "song": "main-24"
   },
   {
    "class": "register_collision",
-   "composition_sha256": "2249ce152dd22e1637087541876577115387ccf757cd3ebb340700e2659b5716",
-   "smf_sha256": "a807bcc8a421616028240a6f0629d7a61566a63ff531e62b8e03cd0fec79f7b9",
+   "composition_sha256": "b99112fccafe0cc27989bdc00f3055290ecf5c897c061f4adb0472f86da443ff",
+   "smf_sha256": "254cee2119c92b2ccecd976eecc8ead0d80003fbaaacfc8f34d690ec96455c9b",
    "song": "main-24"
   },
   {
    "class": "broken_section_count",
-   "composition_sha256": "8aa1ce2f2ae4a0dd60d3b3aa597a520201271a15f7871911e4783f8e6ae727b9",
-   "smf_sha256": "c9b1cbfad844eac857e3effa4747600481201e3218dc1cbb795edf81d6d3a045",
+   "composition_sha256": "0f24123b85b382a5db2f6f787ce4b8919c002dd52a5697fe21721fa24d0088b2",
+   "smf_sha256": "660a33ea8692adda2294d9cb36ac2c90b76502f4ee691a4e9c5561e326444927",
    "song": "main-24"
   },
   {
    "class": "tempo_drift",
-   "composition_sha256": "6da719495ba061950bf24bb0e10fcbd5279f25cc53dbba8a0fb5d37cc60533f6",
-   "smf_sha256": "071c849e3c72a5a3d08c8d6c93920d4e93f1d523e1931d1cf399002261d19a22",
+   "composition_sha256": "530617abaf9dff400580d431c64bfedc683ca5d12fbc93005e6290f4ad06e966",
+   "smf_sha256": "e5676a3823af08004661e1070d42b40f328a4c6a2cc9ffa2021c3e2e2975aaa3",
    "song": "main-24"
   }
  ]
