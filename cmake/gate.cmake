@@ -17,6 +17,9 @@
 # Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard CMake only; no shell, PowerShell or
 # operating-system API calls; no network, no download.
 
+# Policies first: the functions below record the policy settings in effect where they are defined, so a
+# cmake_minimum_required in the script-mode section came too late for CMake 3.x (CMP0054/CMP0057 stayed OLD on CI).
+cmake_minimum_required(VERSION 3.25)
 set(_GATE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}")
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
 set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
