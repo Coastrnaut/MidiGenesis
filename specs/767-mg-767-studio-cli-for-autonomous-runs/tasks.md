@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [X] T016 Write docs/lab/engineering/rounds/round6/contracts/auto-cli.md and add the new error codes to docs/cli/README.md
-- [ ] T017 Regenerate the command catalog (`mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write`) and the action audit (tests/cli/studio/audit/studio_action_audit.cmake -DMODE=write)
+- [X] T017 Regenerate the command catalog (`mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write`) and the action audit (tests/cli/studio/audit/studio_action_audit.cmake -DMODE=write)
 - [ ] T018 Pins-manifest class for batch-10.jsonl (`cmake -DCLASS=pins -P cmake/goldens_update.cmake`); run SC-006 line and record in plan.md Known issues
 
 ## Dependencies
