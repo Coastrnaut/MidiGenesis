@@ -9,10 +9,14 @@
     {
       "name": "windows-msvc",
       "displayName": "Windows x64 MSVC (Visual Studio, Qt 6)",
-      "description": "Native MSVC x64 multi-config build. Qt is discovered via CMAKE_PREFIX_PATH, QTDIR or the default Qt installer root.",
+      "description": "Native MSVC x64 multi-config build. Qt is discovered via CMAKE_PREFIX_PATH, QTDIR or the default Qt installer root. Toolset v143 (MSVC 14.4x, the Visual Studio 2022 compiler that CI uses) even under the Visual Studio 2026 generator: the 14.5x compiler never emits C4127, so local /W4 /WX builds missed what CI rejects (chore 2026-12-05).",
       "generator": "Visual Studio 18 2026",
       "architecture": {
         "value": "x64",
+        "strategy": "set"
+      },
+      "toolset": {
+        "value": "v143",
         "strategy": "set"
       },
       "binaryDir": "${sourceDir}/build/windows-msvc",
@@ -64,6 +68,10 @@
         "value": "x64",
         "strategy": "external"
       },
+      "toolset": {
+        "value": "v143",
+        "strategy": "external"
+      },
       "binaryDir": "${sourceDir}/build/windows-msvc-ci-ninja",
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "cl",
@@ -74,10 +82,14 @@
       "name": "windows-msvc-ninja",
       "inherits": "windows-msvc",
       "displayName": "Windows x64 MSVC (Ninja Multi-Config, local; agents and gates)",
-      "description": "Same build as windows-msvc with the Ninja Multi-Config generator: fast up-to-date checks and file-level parallelism, and the opt-in sccache compiler cache (used only when sccache is installed by hand). Needs the MSVC x64 developer environment: run cmake, builds and ctest through cmake -P cmake/msvc_env.cmake -- <command>. The Visual Studio preset windows-msvc stays for opening the solution in the IDE.",
+      "description": "Same build as windows-msvc with the Ninja Multi-Config generator: fast up-to-date checks and file-level parallelism, and the opt-in sccache compiler cache (used only when sccache is installed by hand). Needs the MSVC x64 developer environment: run cmake, builds and ctest through cmake -P cmake/msvc_env.cmake -- <command>, which loads the CI compiler (MSVC 14.44, knob MG_MSVC_TOOLS_VERSION). The Visual Studio preset windows-msvc stays for opening the solution in the IDE.",
       "generator": "Ninja Multi-Config",
       "architecture": {
         "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "v143",
         "strategy": "external"
       },
       "binaryDir": "${sourceDir}/build/windows-msvc-ninja",

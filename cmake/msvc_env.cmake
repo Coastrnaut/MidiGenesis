@@ -8,20 +8,28 @@
 #   cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release
 #
 # The Ninja generator, unlike the Visual Studio generator, needs cl.exe, link.exe, the Windows SDK and ninja.exe on the
-# environment. This wrapper finds the newest Visual Studio with the x64 C++ tools (vswhere), loads vcvars64.bat once,
-# copies the resulting environment into this process and runs the command with it. vcvars also puts Visual Studio's own
+# environment. This wrapper finds the newest Visual Studio with the x64 C++ tools (vswhere), loads vcvars64.bat once
+# with -vcvars_ver=<MSVC tools version>, copies the resulting environment into this process and runs the command with
+# it. The tools version is pinned to the compiler CI uses (MSVC 14.44, cl 19.44; the 14.5x compiler never emits C4127):
+# knob MG_MSVC_TOOLS_VERSION below (environment variable; default in cmake/MidiGenesisToolsetCache.cmake). vcvars also puts Visual Studio's own
 # ninja.exe first on PATH, ahead of any other ninja.exe (one host has AMD Vivado's earlier on PATH).
-# When the environment is already a developer environment for x64 (VSCMD_ARG_TGT_ARCH=x64), it is used as it is.
+# When the environment is already a developer environment for x64 (VSCMD_ARG_TGT_ARCH=x64) whose VCToolsVersion starts
+# with the pinned version, it is used as it is; otherwise vcvars64 is loaded.
 #
 # Compiler cache: when SCCACHE_DIR is not set, it is set to <main checkout>/.sccache (gitignored), found from the git
 # common directory, so every slot, worktree and gate shares one cache. sccache itself is only used when it is installed
 # by hand and the configure preset opts in (MIDIGENESIS_SCCACHE, cmake/MidiGenesisCompilerCache.cmake); nothing here
 # downloads or installs it.
 #
-# Exit code: the command's exit code; 1 when the developer environment cannot be found or loaded.
+# Exit code: the command's exit code; 1 when the developer environment cannot be found or loaded, including when the
+# pinned MSVC tools version is not installed (never a silent fallback to another compiler).
 # Portability: Windows-only by nature (MSVC). Allowlisted in tools/repo_check/checks/tooling_portable.cpp.
 
 cmake_minimum_required(VERSION 3.29)
+
+# --- pinned MSVC tools version (the one knob: MG_MSVC_TOOLS_VERSION, default 14.44) ------------------------------------
+include("${CMAKE_CURRENT_LIST_DIR}/MidiGenesisToolsetCache.cmake")
+mg_msvc_tools_version(MG_MSVC_TOOLS_VERSION)
 
 set(_args "")
 set(_seen FALSE)
@@ -49,7 +57,8 @@ if("$ENV{SCCACHE_DIR}" STREQUAL "")
 endif()
 
 # --- developer environment ---------------------------------------------------------------------------------------------
-if(NOT "$ENV{VSCMD_ARG_TGT_ARCH}" STREQUAL "x64")
+string(FIND "$ENV{VCToolsVersion}" "${MG_MSVC_TOOLS_VERSION}" _ver_at)
+if(NOT "$ENV{VSCMD_ARG_TGT_ARCH}" STREQUAL "x64" OR NOT _ver_at EQUAL 0)
     set(_pf86_name "ProgramFiles(x86)")
     set(_pf86 "$ENV{${_pf86_name}}")
     if(_pf86 STREQUAL "")
@@ -74,11 +83,16 @@ if(NOT "$ENV{VSCMD_ARG_TGT_ARCH}" STREQUAL "x64")
     string(RANDOM LENGTH 8 _id)
     set(_probe "$ENV{TEMP}/mg_msvc_env_${_id}.bat")
     file(TO_NATIVE_PATH "${_vcvars}" _vcvars_native)
-    file(WRITE "${_probe}" "@call \"${_vcvars_native}\" >nul\r\n@if errorlevel 1 exit /b 1\r\n@set\r\n")
+    message(STATUS "msvc_env: loading vcvars64 with MSVC tools ${MG_MSVC_TOOLS_VERSION} (-vcvars_ver=${MG_MSVC_TOOLS_VERSION})")
+    file(WRITE "${_probe}" "@call \"${_vcvars_native}\" -vcvars_ver=${MG_MSVC_TOOLS_VERSION} >nul\r\n@if errorlevel 1 exit /b 1\r\n@set\r\n")
     execute_process(COMMAND cmd /c "${_probe}" OUTPUT_VARIABLE _env RESULT_VARIABLE _rc ERROR_VARIABLE _err)
     file(REMOVE "${_probe}")
-    if(NOT _rc EQUAL 0 OR NOT _env MATCHES "VSCMD_ARG_TGT_ARCH=x64")
-        message(STATUS "msvc_env: loading ${_vcvars} failed (exit ${_rc}) ${_err}")
+    if(NOT _rc EQUAL 0 OR NOT _env MATCHES "VSCMD_ARG_TGT_ARCH=x64"
+       OR NOT _env MATCHES "VCToolsVersion=${MG_MSVC_TOOLS_VERSION}")
+        message(STATUS "msvc_env: loading ${_vcvars} with -vcvars_ver=${MG_MSVC_TOOLS_VERSION} failed (exit ${_rc}) ${_err}")
+        message(STATUS "msvc_env: install MSVC v143 ${MG_MSVC_TOOLS_VERSION} build tools (Visual Studio Installer, "
+                       "Individual components: MSVC v143 x64/x86 build tools ${MG_MSVC_TOOLS_VERSION}), or set the "
+                       "environment variable MG_MSVC_TOOLS_VERSION to an installed MSVC tools version")
         cmake_language(EXIT 1)
     endif()
 
