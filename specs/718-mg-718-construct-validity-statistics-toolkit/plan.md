@@ -1,113 +1,84 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Construct-validity statistics toolkit
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-714-733-multiverse-cards` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: specs/718-mg-718-construct-validity-statistics-toolkit/spec.md (MG-718, R6-146)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A "Construct validity" section in `scripts/experiments/stats.py` (the one statistics package; lead brief and owner
+rule 2026-12-05: Python brief, in few files, so no separate mtmm.py). It adds only: `auc_mann_whitney`, `cliffs_delta`,
+`known_groups` (AUC and Cliff's delta rows with song-cluster bootstrap intervals through `cluster_bootstrap_ci`),
+`monotonicity` (Spearman rho through the package `spearman`, song-cluster bootstrap, isotonic violation count, dead
+zones), `pearson` (secondary only), `correlation_matrix` (Spearman, pairwise deletion with counts, > 20% unknown or
+constant metrics excluded and listed), `jacobi_eigenvalues`, `average_linkage` / `clusters_at`, `effective_number`
+(participation ratio primary, Kaiser count, cluster count at |rho| >= 0.8) with `effective_number_ci` (songs resampled
+through `cluster_bootstrap_ci`), `song_means`, `mtmm` (convergent, heterotrait-monomethod, heterotrait-heteromethod
+means, Campbell-Fiske criteria 1-4), and the readers `levels_rows` / `matrix_table` for the JSON of
+`studio validity levels` and `studio validity matrix`. Tests: `tests/r6/metamorphic/stats/test_construct_stats.py`
+with `--part construct` (governance.r6_construct_stats) and `--part mtmm` (governance.r6_mtmm_stats) against
+`tests/r6/metamorphic/stats/expected.json` (hand-computed values with their derivations), plus a definition scan.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library, `python -I`; CMake only for ctest registration
+**Primary Dependencies**: stats.py `spearman`, `cluster_bootstrap_ci`, `percentile_bootstrap_ci`, `mean`, `median`, `effect_row`
+**Storage**: tests/r6/metamorphic/stats/expected.json; evidence `.autonomy/evidence/MG-718/construct-stats-selftest.json`
+**Testing**: governance.r6_construct_stats, governance.r6_mtmm_stats; existing governance.r6_stats_* stay green
+**Target Platform**: Windows x64, Python 3.10+
+**Project Type**: experiment statistics package
+**Performance Goals**: each test under 60 s
+**Constraints**: offline; deterministic (bootstrap seed 20261203); no numpy; no product code
+**Scale/Scope**: about 16 functions in one section, one test program, one expected-values file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | experiments Python exception; ctest registration only |
+| II Offline deterministic | PASS | package RandomStream seed 20261203; no network |
+| III Modular | PASS | one package; resampling/Spearman reused, never copied; definition scan |
+| V Test-first | PASS | hand-computed tables fail without the functions |
+| VI Honest quality | PASS | metrics are diagnostics; not-estimable cases carry reasons |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/stats.py                         (+ construct-validity section)
+scripts/experiments/README.md                        (section paragraph)
+tests/r6/metamorphic/stats/expected.json             (new: small tables, hand values, derivations)
+tests/r6/metamorphic/stats/test_construct_stats.py   (new: --part construct|mtmm)
+tests/governance/CMakeLists.txt                      (governance.r6_construct_stats, governance.r6_mtmm_stats)
+tests/r6/end_user_paths/honesty-reasons.json         (test_construct_stats.py)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Assumptions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- A1: Effective number primary = participation ratio (sum lambda)^2 / sum lambda^2 of the Spearman matrix eigenvalues;
+  Kaiser count (lambda > 1) and the cluster count at |rho| >= 0.8 (average linkage cut at distance 0.2) beside it.
+- A2: AUC = P(high > low) + 0.5 P(tie); Cliff's delta = 2 AUC - 1 (identity, so one computation).
+- A3: Song-cluster bootstraps use the package's two-stage `cluster_bootstrap_ci` (songs, then values within a drawn
+  song); the effective-number interval resamples songs (one vector per song, so the second stage is the identity).
+  Default 10,000 resamples, seed 20261203; callers may pass fewer.
+- A4: Monotonicity: rho over all (level, value) pairs; isotonic violations per song between adjacent levels present in
+  that song (mean of repeated values), counted when direction x (next - previous) < 0; a dead zone is an adjacent
+  level pair whose across-song mean values differ by at most 1e-12.
+- A5: Average linkage merges the closest pair (ties: the pair whose first member sorts first by name); heights are the
+  mean pairwise distance 1 - |rho| between the members.
+- A6: Campbell-Fiske criteria on signed rho (callers orient metrics so the construct increases): (1) convergent > 0;
+  (2) convergent > every heterotrait-heteromethod value sharing a metric with it; (3) convergent > every
+  heterotrait-monomethod value sharing a metric with it; (4) pattern: Spearman between the heterotrait vectors of
+  every two blocks, mean reported (not estimable below 3 traits). Counts passed / total per criterion.
+- A7: Unknown: pairwise deletion; a metric unknown on more than 20% of the songs (missing or null) is excluded and
+  listed with the share; a constant metric is excluded and listed.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- validity.py `pearson_scores` keeps its own inner correlation: it is the independent key-finding reference of MG-725
+  (a separate oracle by design), not a statistics routine of the toolkit; the scan covers package names only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
