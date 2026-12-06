@@ -331,6 +331,16 @@ def v2_cases():
     for last, want in ((67, [(S7, None, ("S",), 0)]), (64, [])):
         data = passage([("S", [(0, 1920, 65), (1920, 960, last)]), ("B", halves(50, 43, 48))], ii_v7_i)
         case(f2(data, S7) == want, f"V5 prepared seventh into {last}")
+    # Amendment A2 (MG-887), TD 9 step 4 under V8 item 3: r keeps its step-3 meaning (first onset in [tc, tc + 480]
+    # with another pitch). An inner voice leaving the leading tone for degree 5 inside V7 and striking it again at tc
+    # over I has no finding; the same in the top voice, or over vi, is a finding at n's onset.
+    v7_i, v7_vi = [(0, 1920, "V7"), (1920, 960, "I")], [(0, 1920, "V7"), (1920, 960, "vi")]
+    data = passage(satb((65, 65, 64), (62, 62, 60), (59, 55, 55), (43, 43, 48)), v7_i)
+    case(f2(data, LT) == [], "A2 inner voice B3, G3 inside V7, G3 again over I")
+    data = passage(satb((71, 67, 67), (65, 65, 64), (62, 62, 60), (43, 43, 48)), v7_i)
+    case(f2(data, LT) == [(LT, None, ("S",), 0)], "A2 top voice B4, G4 inside V7, G4 over I")
+    data = passage(satb((65, 65, 64), (62, 62, 60), (59, 55, 55), (43, 43, 45)), v7_vi)
+    case(f2(data, LT) == [(LT, None, ("T",), 0)], "A2 inner voice to degree 5 over vi")
     # V6: persistence of at least one beat; a crossed whole note equals four re-struck quarters.
     whole = passage([("U", [(0, 1920, 64)]), ("L", [(0, 1920, 67)])])
     struck = passage(two((64,) * 4, (67,) * 4, dur=480))

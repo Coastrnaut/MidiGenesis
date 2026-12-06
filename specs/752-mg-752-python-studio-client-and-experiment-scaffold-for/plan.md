@@ -64,7 +64,7 @@ docs/lab/engineering/rounds/round6/operator/studio-client.md   # engineering-own
    are identical to `op studio`; a call record adds `client: {command_id, args_sha256, envelope_sha256,
    revision_content_hash}`.
 2. Validation uses the wrapper's existing `validate(entry, params)` against the catalog entry's closed schema; failures
-   raise `StudioError(exit=5, code="client.schema", field=...)` and record a `rejected` transcript record, no child.
+   raise `StudioError(exit=2, code="op.validation.params", field=...)` (the catalog's invalid_params exit) and record a `rejected` transcript record, no child.
 3. Generated block: deterministic text (sorted command ids; `def <snake_id>(client, **params) -> Result`); the check
    regenerates from the live catalog and compares bytes.
 4. Freeze integrity: 23 field names parsed from the `- **Field**: value` lines; cost class must be `offline`; fixture

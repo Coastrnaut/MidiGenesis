@@ -1,4 +1,5 @@
-"""Reference theory checkers (MG-728, R6-178); reference version 2 (MG-875) adds definitions version 2.
+"""Reference theory checkers (MG-728, R6-178); reference version 2 (MG-875) adds definitions version 2; reference
+version 3 (MG-887) applies amendment A2 of the version 2 definitions (TD 9 step 4 with the step-3 r).
 
 A clean-room implementation of the nine rules and the key procedure of the frozen definitions
 docs/lab/engineering/rounds/round6/contracts/theory-definitions.md (sections 2-15). It was written only from that
@@ -481,6 +482,11 @@ def check_tendency_tones_v2(passage, spans):
                 if rule == "vl.unresolved_leading_tone":
                     targets = {n[2] + 1}
                     if 0 < v.pos < len(voices) - 1 and starting.roman in TONIC:
+                        # Amendment A2 (MG-887): V8 item 3 keeps TD 9 step 4, which tests r of TD 9 step 3 (the first
+                        # onset in [tc, tc + 480] with another pitch than n), so degree 5 struck there is no finding.
+                        _, r3 = resolution(v, n, tc)
+                        if r3 is not None and r3[2] == n[2] - 4:
+                            continue
                         targets.add(n[2] - 4)
                 else:
                     targets = {n[2] - 1, n[2] - 2}

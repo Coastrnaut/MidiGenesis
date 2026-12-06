@@ -4557,6 +4557,7 @@ Examples:
 - `studio export --input {song} --format mid --out {outdir} --json` -> exit 0: the head as the studio's song MIDI plus song.mid.manifest.json
 - `studio export --project {project} --format archive --out {outdir} --json` -> exit 0: the portable archive of the song workspace (transcripts excluded) plus its manifest
 - `studio export --input {song} --format wav --out {outdir} --json` -> exit 2: an unknown format is refused before anything runs
+- `studio export --input {song} --format mid --originality-screen --out {outdir} --json` -> exit 2: --originality-screen is for the package bundle only (studio.usage.originality_screen)
 
 Parameter schema:
 
@@ -4580,6 +4581,10 @@ Parameter schema:
         "package"
       ],
       "type": "string"
+    },
+    "originality_screen": {
+      "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)",
+      "type": "boolean"
     },
     "out": {
       "description": "existing output folder outside the project",
@@ -9175,6 +9180,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "key_report": {
+      "description": "add key_report: declared and stored key, notes-only estimate, pitch-class histogram (MG-889)",
+      "type": "boolean"
+    },
     "out": {
       "description": "SMF output file (.mid)",
       "maxLength": 4096,
@@ -9243,6 +9252,9 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "key_report": {
+      "type": "object"
     },
     "manifest": {
       "type": "object"

@@ -31,3 +31,13 @@ T002 before T009; T003 before T004-T007; T006 needs a Release build; T010 waits 
 ## Parallel
 
 T002 and T008 touch disjoint files and can run beside T004-T007.
+
+## Phase 5: Research ruling follow-up (2026-12-06, research/paper d6bacd469, docs/lab/paper/v2/deviation-log.md E59)
+
+Appended under the lead's instruction; the ruling is binding over the earlier spec text on the headline list
+(Clarifications "optional headline.py"), which it supersedes.
+
+- [X] T011 Fix the headline list in scripts/experiments/e59/analysis.py (`HEADLINE`, the closest existing file; no headline.py): the composite plus harmony.chord_tone_ratio, melody.stepwise_ratio, melody.leap_recovery, melody.motif_recurrence, melody.interval_entropy, melody.phrase_development, rhythm.accent_alignment, interval.gap_fill, longform.energy_arc_fit, tension.curve_correlation; a headline metric unknown after import stays in the list as `not_estimable` with its count (`headline_not_estimable`)
+- [X] T012 Composite never computed by the analysis (primary `not_estimable` without a studio composite, secondaries still reported); the two-sample AUC = 0.5 permutation reported as not computed (deviations D4, D7)
+- [X] T013 Prompt-cluster counts are the prompts present per provider; each provider whose count differs from 30 is named (`prompt_cluster_notes`, deviation D8)
+- [X] T014 tests/r6/e59/test_e59.py on dev fixtures only (simulated studio, bounded dry run on main-01/02; never out/r6-holdout): fixed list, not_estimable counts, permutation not computed, cluster notes; `research.r6_e59` 33/33
