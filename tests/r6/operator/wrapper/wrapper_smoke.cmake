@@ -64,8 +64,16 @@ mg_op(v verify ${S})
 mg_op_expect(v 0 verified "op verify")
 mg_op(rp report ${S})
 mg_op_expect(rp 0 - "op report")
+# MG-740 (change note 2026-12-06): op replay compares every output file; `op plan`/`op run` give the runner no
+# --clock, so its deviations.md carries the wall-clock start time and the replay reports a mismatch on the first runner
+# step's files (the agent-free replay detects it; governance.r6_operator_replay_identity covers an identical replay).
 mg_op(x replay ${S})
-mg_op_expect(x 0 replayed "op replay")
+mg_op_expect(x 0 replay_mismatch "op replay of a runner session without --clock")
+string(JSON x_field ERROR_VARIABLE jerr GET "${x_OUT}" result steps 0 field)
+string(JSON x_path ERROR_VARIABLE jerr GET "${x_OUT}" result steps 0 recorded path)
+if(NOT x_field STREQUAL "files" OR NOT x_path MATCHES "deviations[.]md$")
+    mg_op_fail("op replay: first step field '${x_field}' path '${x_path}', expected files on deviations.md")
+endif()
 
 # Every child the wrapper started is in the transcript with its template id; all five templates were used.
 file(STRINGS "${T}" children REGEX "\"kind\":\"child\"")
@@ -82,8 +90,9 @@ foreach(t catalog version studio runner-dry-run runner)
     endif()
 endforeach()
 
-# Tampered copies: another build (7, then --cross-build), a changed stdout hash (replay_mismatch), a deleted record
-# (chain_broken), an unknown session (3).
+# Tampered copies: another build and a changed stdout hash break the MG-737 chain, so op replay refuses them before
+# anything runs (7, also with --cross-build; MG-740); a deleted record (chain_broken), an unknown session (3). Build
+# mismatches and mismatches on a re-linked chain are covered by the MG-740 replay checks.
 foreach(copy build stdout chain)
     file(COPY "${sess}/smoke/" DESTINATION "${sess}/${copy}")
 endforeach()
@@ -94,7 +103,10 @@ file(WRITE "${sess}/build/transcript.jsonl" "${tampered}")
 mg_op(b replay --session build --sessions "${sess}" --root "${root}")
 mg_op_expect(b 7 - "op replay on another build")
 mg_op(b replay --session build --sessions "${sess}" --root "${root}" --cross-build)
-mg_op_expect(b 0 replayed "op replay --cross-build")
+mg_op_expect(b 7 - "op replay --cross-build of a tampered transcript")
+if(NOT b_ERR MATCHES "does not verify")
+    mg_op_fail("op replay --cross-build of a tampered transcript: not refused as unverified: ${b_ERR}")
+endif()
 string(JSON info_sha GET "${i_OUT}" result envelope content_hash)
 file(STRINGS "${T}" studio_lines REGEX "\"template\":\"studio\"")
 list(GET studio_lines 0 first_studio)
@@ -102,7 +114,7 @@ string(JSON first_sha GET "${first_studio}" stdout_sha256)
 string(REPLACE "\"stdout_sha256\":\"${first_sha}\"" "\"stdout_sha256\":\"${info_sha}\"" tampered "${text}")
 file(WRITE "${sess}/stdout/transcript.jsonl" "${tampered}")
 mg_op(m replay --session stdout --sessions "${sess}" --root "${root}")
-mg_op_expect(m 0 replay_mismatch "op replay with a changed stdout hash")
+mg_op_expect(m 7 - "op replay with a changed stdout hash (chain broken)")
 file(STRINGS "${T}" lines)
 list(REMOVE_AT lines 2)
 list(JOIN lines "\n" kept)

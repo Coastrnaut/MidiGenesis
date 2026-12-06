@@ -483,7 +483,8 @@ Result<OpenedWorkspace> openForWrite(const std::string& dir) {
 }
 
 // MG-878: write commands other than create and import never start a workspace. They refuse a missing folder or a
-// folder without workspace.sqlite before the writable open (which takes the lock and creates the database).
+// folder without the workspace database file (kDatabaseFileName) before the writable open (which takes the lock
+// and creates the database).
 Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
     using R = Result<OpenedWorkspace>;
     std::error_code ec;
