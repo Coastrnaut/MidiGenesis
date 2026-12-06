@@ -390,6 +390,13 @@ foreach(_mg734 IN ITEMS properties shrink)
     add_test(NAME core.r6_mgl_roundtrip_${_mg734} COMMAND mg_core_tests r6_mgl_roundtrip_${_mg734} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(core.r6_mgl_roundtrip_${_mg734} PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_roundtrip_${_mg734}: OK" TIMEOUT 900)
 endforeach()
+# MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
+# cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
+mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
+target_link_libraries(r6_revision_arms_check PRIVATE mg_core)
+mg_apply_flags(r6_revision_arms_check)
+add_test(NAME core.r6_revision_arms COMMAND mg_core_tests r6_revision_arms_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r6_revision_arms PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_arms_check: OK" TIMEOUT 600)
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)

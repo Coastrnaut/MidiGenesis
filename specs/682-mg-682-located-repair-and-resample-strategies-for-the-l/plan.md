@@ -78,17 +78,23 @@ Contract: [contracts/revision-arms.md](contracts/revision-arms.md). Data model: 
 
 ## Assumptions
 
-- Scripted cases: main-01 KEYS bars 9..16 max_pitch, main-02 and main-03 picked the same way in the test (first pitched
-  ENGINE track and its first section); the bound is the seed-1 extreme tightened by one semitone (max_pitch: max - 1),
-  so the seed-1 realisation always fails with a small distance; briefs are the R6-004 sidecars
-  `tests/fixtures/r6/main/sidecars/main-NN.targets.json`.
+- Scripted cases: the first up to 3 R6-004 songs (tests/fixtures/r6/main/songs, sorted) with a pitched ENGINE track
+  and section whose highest or lowest note differs between seed 1 and one of the round seeds 1001..1008; the
+  max_pitch or min_pitch bound is the best extreme the round seeds reach, so the seed-1 realisation fails and the
+  constraint is reachable at the budget; briefs are the sidecars `tests/fixtures/r6/main/sidecars/<song>.targets.json`.
+  Finding (2026-12-06): only main-13 and main-15 (PAD, max_pitch) qualify; in the other 22 songs every pitched engine
+  gives the same extremes for all nine seeds (seed-independent figures such as bass_octave and comp_block), so the test
+  requires at least 2 cases. For E29 this means a new seed rarely changes a pitch extreme of the R6-004 songs; located
+  repair and resample give the same curve on both cases (the region of a fresh compile with seed s equals the
+  located repair with seed s).
 - Seeds: initial realisation seed 1, round r seed base + r (default base 1000).
 - The re-check compares each candidate with the initial realisation (the brief fields the song satisfied at the start).
 
 ## Known issues
 
 - /speckit-analyze (2026-12-06): 0 critical, 0 high. Low: the span hash excludes the stable note id (a regenerated
-  region may renumber ids; ids carry no music) - stated in the header and here; the brief-break plant cuts notes to the
-  first quarter of each track (length no longer met), recorded in tasks T007 wording. Coverage: FR-001 T003/T004,
+  region may renumber ids; ids carry no music) - stated in the header and here; the brief-break plant moves the tempo 30 BPM
+  (the MG-674 length field is measured from the section structure, so cutting notes does not break it), recorded in
+  tasks T007 wording. Coverage: FR-001 T003/T004,
   FR-002 T004, FR-003 T004, FR-004 T003, FR-005 T004/T005/T007, FR-006 T003, FR-007 T005/T006, FR-008 T009/T010;
   SC-001..SC-004 T003, T005, T007, T003.
