@@ -16,14 +16,14 @@
 
 **Independent test**: `governance.r6_reproduce_rebuilds`
 
-- [ ] T003 [US1] rebuilds case: outcome `reproduced`, exit 0, compared entries 2 and every committed rendered file counted, the class lists printed, committed files unchanged (hashes), the re-run ran every entry (none reused) in tests/r6/pipeline/reproduce/test_reproduce.py
+- [ ] T003 [US1] rebuilds case: outcome `reproduced`, exit 0, compared entries 2 and every committed rendered file counted, the class lists printed, committed files unchanged (hashes), the re-run ran every entry (none reused), and a root without a committed claim table lists it as `not_committed` and still reproduces, in tests/r6/pipeline/reproduce/test_reproduce.py
 - [ ] T004 [US1] Add `reproduce_main` and its helpers (build check through `RX.check_evidence_build` over every configuration, run-all `--rerun-all --bin-root` child into `<run>/pipeline`, shadow-root re-render, `compare_json`, `compare_text`, report `midigenesis.r6.reproduce.v1` on stdout and in `reproduce-report.json`, exits 0/5/5/2/3) plus the `reproduce` dispatch in scripts/experiments/evidence.py
 
 ## Phase 4: User Story 2 - A difference fails (P1)
 
 **Independent test**: `governance.r6_reproduce_planted_difference`
 
-- [ ] T005 [US2] planted_difference case: one digit of a reported number in a committed result.json changed (and committed) gives `differs`, exit 5, first difference naming `E-81/result.json`, the field path and both values; a planted change in a committed tables line gives `differs` naming the file and line in tests/r6/pipeline/reproduce/test_reproduce.py
+- [ ] T005 [US2] planted_difference case: one digit of a reported number in a committed result.json changed (and committed) gives `differs`, exit 5, first difference naming `E-81/result.json`, the field path and both values; a planted change in a committed tables line gives `differs` naming the file and line; a committed result folder removed (the re-run now produces a result never committed) gives `differs` in tests/r6/pipeline/reproduce/test_reproduce.py
 
 ## Phase 5: User Story 3 - Timing tolerated (P1)
 
