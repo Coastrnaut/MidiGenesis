@@ -1,113 +1,65 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Operator transcript records a dirty source tree instead of failing
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-887-893-amend1206b` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: specs/888-mg-888-operator-transcript-records-a-dirty-source-tree/spec.md; scope and acceptance from the
+MG-888 entry of docs/lab/engineering/autocreator.md (amendment followups1206b).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The build stamps `sourceCommit` as `<sha>-dirty` on a dirty configure (cmake/MidiGenesisBuildProvenance.cmake). The
+operator wrapper copies it into the header's build block, and the transcript schema
+(docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json) only allows `^[0-9a-f]{7,64}$`, so
+`op verify --schema` reports `schema_invalid` and the transcript tests fail. Fix: the schema accepts the `-dirty`
+suffix; the wrapper adds `source_dirty` (true/false/null) per program and records `unknown` as null; the guide
+documents both; a new CTest plants a dirty build value and checks the record, so the tests no longer depend on the
+developer's working tree.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 standard library (`python -I`, scripts/experiments/studio.py, the operator wrapper),
+CMake script tests.
+**Primary Dependencies**: the operator wrapper (MG-729/MG-737/MG-740), the transcript schema, the studio hosts'
+`version` output.
+**Storage**: session folders under the test's scratch directory.
+**Testing**: `governance.r6_operator_transcript_schema|chain|redaction` (unchanged expectations) and new
+`governance.r6_operator_transcript_dirty` (cmake -P).
+**Target Platform**: Windows x64.
+**Project Type**: experiment and paper-evidence pipeline (scripts/experiments/, the only allowed Python).
+**Performance Goals**: none beyond today's test time.
+**Constraints**: no C++ or build-stamp change; transcripts recorded before stay verifiable; transcript schema id
+`mg.r6.operator.transcript/1` unchanged (additive optional field).
+**Scale/Scope**: one wrapper function, one schema property, one guide paragraph, one test file and its registration.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Python only in scripts/experiments/ (CLAUDE.md, owner 2026-12-05): the change sits in studio.py; the test is CMake. PASS
+- Honesty / no silent defaults: the dirty state is explicit, never dropped or defaulted (FR-006). PASS
+- Historical evidence preserved: old transcripts verify (optional field). PASS
+- Offline: no provider involvement. PASS
+- Test-first: the dirty test is written first and fails on the current wrapper (schema_invalid). PASS
 
-[Gates determined based on constitution file]
+## Design
+
+1. `scripts/experiments/studio.py` `version_records`: `commit = doc.get("sourceCommit")`; `None` or `"unknown"` ->
+   `source_commit: null, source_dirty: null`; ends with `-dirty` -> kept, `source_dirty: true`; else `false`.
+2. Schema `build` item: `source_commit` pattern `^[0-9a-f]{7,64}(-dirty)?$`; new optional property `source_dirty`
+   type `["boolean", "null"]`; not in `required`.
+3. `docs/lab/engineering/rounds/round6/operator/op-cli.md`: header row names `source_dirty` and the suffix meaning.
+4. `tests/r6/operator/transcript/transcript_dirty.cmake`: records a session, rewrites the header's first program to
+   a dirty commit (`<sha>-dirty`, `source_dirty: true`) with the hash chain re-linked, and checks `op verify --chain
+   --schema` gives `verified`; a clean variant (`source_dirty: false`) verifies; a broken form (`<sha>-modified`) gives
+   `schema_invalid` naming `source_commit`; a fresh session records `source_dirty` equal to whether its build's commit
+   ends in `-dirty`. Registered in transcript.cmake's loop (`dirty`).
+5. `tests/r6/operator/replay/replay_identity.cmake` (MG-740's test): its plant regex accepts the suffix, so it also runs
+   on a dirty configure (one-line change, noted for slot 8).
+6. Operator wrapper version string notes MG-888.
 
 ## Project Structure
 
-### Documentation (this feature)
-
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Files touched: scripts/experiments/studio.py, docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json,
+docs/lab/engineering/rounds/round6/operator/op-cli.md, tests/r6/operator/transcript/transcript.cmake,
+tests/r6/operator/transcript/transcript_dirty.cmake (new), tests/r6/operator/replay/replay_identity.cmake.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
