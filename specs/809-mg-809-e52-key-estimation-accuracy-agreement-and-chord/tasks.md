@@ -29,3 +29,7 @@
 
 T001-T002 -> T003-T005 -> T006-T007 -> T008 -> T009. T010 waits on MG-769, MG-721. T003 and T004 share one file
 (no [P]).
+
+## Phase 5: Convergence
+
+- [ ] T011 Add a planted fixture-mismatch case to tests/r6/e52/test_e52.py: with SPLIT "test" on a planted root whose tests/r6/theory/fixtures/manifest.json changes one key group sha256 (plan_split bounded to a few items), the analysis returns `not_estimable` with coverage status `fixture_mismatch` for that group per FR-002 (partial)
