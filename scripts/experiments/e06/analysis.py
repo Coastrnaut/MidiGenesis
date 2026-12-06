@@ -487,7 +487,7 @@ def analyze(ctx):
                 "coverage": [{"file": CASES.name, "status": "differs"}]}
     code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
     ids = {c.get("id") for c in ((catalog or {}).get("result") or {}).get("commands", [])}
-    missing = [c for c in ("info", "snapshot", "lock add", "edit apply") if c not in ids]
+    missing = [c for c in ("info", "snapshot", "lock add", "lock remove", "edit apply") if c not in ids]
     if missing:
         return {"outcome": "not_estimable", "reason": f"no studio {', '.join(missing)} in this build",
                 "coverage": [{"unit": "990 pairs", "status": "no_" + missing[0].replace(" ", "_")}]}
@@ -534,6 +534,7 @@ def analyze(ctx):
         defects.append(f"{secondary['disjoint_check']['k']} disjoint proposal(s) falsely refused")
     if est >= P0:
         defects.append(f"adjacent false-refusal rate {est:.3f} >= {P0}")
+    mde = stats.binomial_mde(n, P0)
     support = p < 0.05 and est < P0
     outcome = "contrary" if defects else "support" if support else "null"
     res = {"outcome": outcome,
@@ -541,7 +542,10 @@ def analyze(ctx):
                                  "pooled (refused by the lock or scope check although no locked note changes)",
                        "estimate": est, "k": k, "n": n, "interval": pr["interval"], "interval_method": "wilson_ci",
                        "p_raw": p, "test": "exact_binomial one-sided (H1: rate < 0.10)", "p0": P0,
-                       "support_raw": support, "mde": stats.binomial_mde(n, P0),
+                       "support_raw": support, "mde": mde if mde is not None else P0,
+                       "mde_note": "p0 minus the largest true rate detected with power 0.8 (one-sided exact binomial)"
+                                   if mde is not None else "no test at this n reaches power 0.8 even at a true rate "
+                                                           "of 0; reported as the whole distance p0",
                        "per_principal": {pp: sum(1 for r in primary_rows if r["principal"] == pp) for pp in PRINCIPALS}},
            "secondaries": secondaries, "secondary": secondary, "coverage": coverage}
     if defects:
