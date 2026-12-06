@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
@@ -284,6 +285,7 @@ int cmdAnalyze(const Args& a) {
         const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
         for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
         out["metricCount"] = static_cast<std::int64_t>(values.size());
+        out["seams"] = analysis::seamReportToJson(analysis::seamReport(c.value()));  // MG-756 per-boundary seam values
     } else {
         for (const auto& r : metrics) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
     }

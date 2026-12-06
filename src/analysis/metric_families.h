@@ -106,6 +106,10 @@ std::vector<MetricValue> computeAudioMetrics(const Composition& c);
 std::vector<MetricSpec> songSpecs();
 std::vector<MetricValue> computeSongMetrics(const Composition& c);
 
+// MG-756 seam family (src/analysis/metric_seam.cpp; frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)
+std::vector<MetricSpec> seamSpecs();
+std::vector<MetricValue> computeSeamMetrics(const Composition& c);
+
 // MG-272: values of one round-2 family exactly as computeExtendedMetrics computes them (audio not dispatched;
 // empty for unknown family names).
 std::vector<MetricValue> computeFamilyMetrics(const Composition& c, const std::string& family);
