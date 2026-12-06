@@ -313,6 +313,9 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
+# MG-740 (R6-185) agent-free operator replay: identity, planted mismatches and the alias form with the provider
+# census (cli.r6_operator_replay is registered in the same feature file, label cli).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/replay/replay.cmake")
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
 # spec freeze. Offline; planted repositories live in private temporary directories.
@@ -424,10 +427,16 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]49 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]51 self-test cases[)]")
 # MG-717 (R6-145): the construct level set is frozen by its manifest sha256 (deviation entries only) and the planting
 # generator includes no metric or analysis header (cmake -P, with self-test cases).
 add_test(NAME governance.r6_construct_levels_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/metamorphic/levels/frozen_check.cmake")
 set_tests_properties(governance.r6_construct_levels_frozen PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_construct_levels_frozen: OK [(]4 self-test cases[)]")
+# MG-702 (R6-057): the order-profile catalogue is frozen by its sha256 (deviation entries only), no registered album
+# experiment result (E31, E32) predates the freeze, and catalogue and program profiles agree (cmake -P, self-tests).
+add_test(NAME governance.r6_order_profiles_frozen
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
+set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -479,9 +480,25 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (e.metaType == 0x51 && e.data.size() == 3) {
                 std::uint32_t us = (std::uint32_t(e.data[0]) << 16) | (std::uint32_t(e.data[1]) << 8) | e.data[2];
                 if (us == 0) { rep.warnings.push_back({"import.bad_tempo", "zero tempo ignored", track, e.tick}); continue; }
+                if (us < 60000000u / kPlausibleMaxBpm || us > 60000000u / kPlausibleMinBpm) {  // MG-879
+                    char bpm[32];
+                    std::snprintf(bpm, sizeof bpm, "%.6g", 60000000.0 / us);
+                    rep.warnings.push_back({"import.tempo_out_of_range",
+                                            "tempo outside " + std::to_string(kPlausibleMinBpm) + ".." + std::to_string(kPlausibleMaxBpm) +
+                                                " BPM kept as written",
+                                            track, e.tick, std::to_string(us) + " us/quarter (" + bpm + " BPM)"});
+                }
                 c.timeMap.setTempoMicros(e.tick, us);
                 if (e.tick == 0) c.tempoDeclared = true;
             } else if (e.metaType == 0x58 && e.data.size() >= 2) {
+                // MG-879: the values the reader replaces are reported with what was used instead.
+                if (e.data[0] == 0)
+                    rep.warnings.push_back({"import.meter_zero_numerator", "time signature numerator 0 imported as 1", track, e.tick,
+                                            "0/2^" + std::to_string(e.data[1])});
+                if (e.data[1] > kPlausibleMaxDenominatorExponent)
+                    rep.warnings.push_back({"import.meter_denominator_out_of_range",
+                                            "time signature denominator exponent above 6 imported as 64", track, e.tick,
+                                            "2^" + std::to_string(e.data[1])});
                 int den = 1 << std::min<int>(e.data[1], 6);
                 meters.push_back({e.tick, std::max<int>(1, e.data[0]), den});
             } else if (e.metaType == 0x59) {
@@ -694,7 +711,27 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
         }
     }
     c.metadata["source"] = "smf-import";
+    // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
+    if (fileEnd > 0) {
+        const auto pos = c.timeMap.tickToBar(fileEnd);
+        const long long bars = static_cast<long long>(pos.bar) + (pos.tickInBar != 0 ? 1 : 0);
+        if (bars > kPlausibleMaxBars)
+            rep.warnings.push_back({"import.too_long", "song longer than " + std::to_string(kPlausibleMaxBars) + " bars", -1, fileEnd,
+                                    std::to_string(bars) + " bars"});
+    }
     return c;
+}
+
+bool isPlausibilityWarning(const std::string& code) {
+    return code == "import.tempo_out_of_range" || code == "import.meter_zero_numerator" ||
+           code == "import.meter_denominator_out_of_range" || code == "import.too_long";
+}
+
+std::string describeImportWarning(const ImportWarning& w) {
+    std::string s = w.code;
+    s += w.track >= 0 ? " at track " + std::to_string(w.track + 1) + " tick " + std::to_string(w.tick) : " at end tick " + std::to_string(w.tick);
+    s += ": value " + w.value + "; " + w.message;
+    return s;
 }
 
 Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes) {

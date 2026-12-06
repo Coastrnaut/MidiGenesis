@@ -605,6 +605,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            // MG-702/703/746/765: album analysis commands.
+            if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
+            if (p.has("album")) params["album"] = p.get("album");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
                 if (p.has(k)) params[k] = p.get(k);
@@ -700,6 +703,16 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
+            // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
+            // identifiers; a first pinned run (ordinal 0) is unchanged.
+            if (fixed && seed) {
+                auto rd = access.store->read();
+                if (!rd.ok()) return fail(rd.error().code, rd.error().message);
+                auto ordinal = pinnedRunOrdinal(*rd.value(), *fixed);
+                if (!ordinal.ok()) return fail(ordinal.error().code, ordinal.error().message);
+                *rng = SplitMix{pinnedRunSeed(*seed, ordinal.value())};
+            }
             auto s = WorkspaceService::open(*access.store, ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());

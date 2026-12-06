@@ -67,6 +67,22 @@ Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `da
 drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). Articulation maps
 and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
+Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
+for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
+### Implausible MIDI values
+
+Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws import`, studio commands with a MIDI
+`--input`) keeps the song as it is read and names every implausible value in one warning line,
+`<code> at track <N> tick <T>: value <V>; <what was done>` (`at end tick <T>` for the song length) (MG-879):
+
+| Code | Plausible range |
+|---|---|
+| `import.tempo_out_of_range` | 10 to 1000 BPM (6,000,000 to 60,000 microseconds per quarter); the tempo is kept |
+| `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
+| `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
+| `import.too_long` | at most 1024 bars (the MGL section limit) |
+
 ## Adherence
 
 ```text
@@ -119,6 +135,13 @@ midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 
 - Reading never takes the project lock: `info`, `history`, `validate`, `export` and read requests open the database
   read-only, so they work while the studio has the song open.
+- Write commands never start a workspace: run `create` (or `import`) first. `compose`, `album set` and the other write
+  commands on a missing folder (`ws.cli.not_found`) or a folder without a workspace (`ws.cli.not_workspace`) stop with
+  exit 3 and leave the folder exactly as it was (change note MG-878, 2026-12-06: they used to leave `workspace.lock`
+  and `workspace.sqlite` behind, and a following `create` then failed).
+- Every `import` prints a migration note, for example `migration: mgproj formatVersion 1 -> workspace schema 10;
+  nothing dropped` (`--json`: `migration` with `from_format`, `from_version` or null, `to_schema`, `dropped`); items
+  that were not imported are listed after the summary as before.
 - Writing needs the project lock. When the studio or another session holds it, write commands stop with exit code 7,
   name the holder and write nothing. Close the song there and run again.
 - Requests act as you whatever fields they contain. A request prepared against an older version is refused as stale;
@@ -203,6 +226,13 @@ options: `--dry-run` (runs on a copy, persists nothing), `--clock` and `--seed` 
 `--request FILE|-`. A check that ran reports its verdict in `result.outcome` with exit 0, so test the JSON field, not
 the exit code.
 
+Repeated pinned runs on a project (MG-883, change note 2026-12-06): with both `--seed` and `--clock` on `--project
+DIR`, the minted workspace identifiers (events, revisions, branches and the rest) also depend on how many of the
+project's stored events were created at that clock. A first pinned run at a clock mints exactly what it minted before;
+a later pinned run at the same clock (the same command again, or `song create --resume`) mints new identifiers instead
+of failing with `ws.store.constraint` (exit 3), and its content hashes are unchanged. Two byte-identical projects given
+the same pinned command print byte-identical output, identifiers included.
+
 `run --script FILE.jsonl --transcript OUT.jsonl [--atomic] [--continue-on-error]` runs one studio request per line in
 order (at most 10000 lines and 4 MiB). A parameter value `{"$ref": "N.path"}` takes a value from the result of an
 earlier, successful line (for example `{"$ref": "2.revision"}`). With `--atomic` every line runs on a draft branch
@@ -228,6 +258,11 @@ built-in planner, and the result, a warning and the plan's provenance say so. A 
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+When the brief has no structured tempo the plan reads one from the prose: `N bpm` (also `NBPM`, `N-bpm`, `bpm N`,
+`BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
+tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
+20..300 BPM); the plan uses 120 BPM` (MG-886 change: before it, `beats per minute` and `tempo N` were not read and
+the plan used its default without a word).
 `song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one

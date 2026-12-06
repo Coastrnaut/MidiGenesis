@@ -153,6 +153,11 @@
       }
     },
     {
+      "glob": "tests/r6/operator/replay/*.cmake",
+      "class": "input",
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
+    },
+    {
       "glob": "tests/r6/operator/transcript/*.cmake",
       "class": "input",
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
@@ -2015,6 +2020,24 @@
       "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
     },
     {
+      "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-702 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-746 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
+      "path": "tests/r6/autonomy/album_motif/r6_album_motif_map.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-703 unknown album token case: an a9-<64 zeros> revision token that no album has, input of the ws.album.token refusal, not a pin"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
@@ -3111,6 +3134,12 @@
       "class": "input",
       "count": 60,
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
+      "path": "tests/r6/operator/replay/replay_common.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
     },
     {
       "path": "tests/r6/operator/transcript/transcript_chain.cmake",

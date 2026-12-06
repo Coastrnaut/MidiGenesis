@@ -143,6 +143,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             r.sourceSha256 = sha256Hex(text.value());
             auto score = loadProject(path);  // the legacy loader is the oracle
             if (!score.ok()) return readFail<LegacyRead>(score.error());
+            r.sourceVersion = "formatVersion 1";  // MG-878: loadProject accepts only formatVersion 1
             // Dropped keys: the parsed project body against the reserialized legacy-loaded score.
             const std::string& s = text.value();
             const auto nl = s.find('\n');
@@ -160,6 +161,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             r.sourceSha256 = sha256Hex(bytes.value());
             auto smf = midi::readSmf(bytes.value());
             if (!smf.ok()) return readFail<LegacyRead>(smf.error());
+            r.sourceVersion = "smf format " + std::to_string(smf.value().format);  // MG-878
             midi::ImportReport rep;
             auto score = midi::smfToComposition(smf.value(), rep);
             if (!score.ok()) return readFail<LegacyRead>(score.error());
@@ -170,7 +172,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             if (rep.danglingNoteOns > 0)
                 r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
             std::map<std::string, int> codes;
-            for (const auto& w : rep.warnings) ++codes[w.code];
+            for (const auto& w : rep.warnings)
+                if (!midi::isPlausibilityWarning(w.code)) ++codes[w.code];
+            for (const auto& w : rep.warnings)  // MG-879: one line per implausible value, with its location
+                if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
             return finish(std::move(r), std::move(score).take(), path);
         }

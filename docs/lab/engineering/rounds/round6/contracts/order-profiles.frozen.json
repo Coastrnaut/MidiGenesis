@@ -1,0 +1,9 @@
+{
+  "schema": "midigenesis.r6.order_profiles_frozen.v1",
+  "feature": "MG-702",
+  "contract": "docs/lab/engineering/rounds/round6/contracts/order-profiles.md",
+  "sha256": "1e997cff50c34a86ba32ad11742af993eeef845aae8a676c1ac0519d93615b3a",
+  "recorded_utc": "2026-12-06T08:31:56Z",
+  "guarded_experiments": ["E31", "E32"],
+  "deviations": []
+}

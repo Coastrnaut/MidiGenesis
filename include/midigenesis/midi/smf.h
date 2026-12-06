@@ -113,7 +113,18 @@ struct ImportWarning {
     std::string message;
     int track = -1;
     Tick tick = -1;
+    std::string value;  // MG-879: the implausible value as read; empty for the codes before MG-879
 };
+// MG-879 (RP-178 F3-09): plausibility limits of an imported SMF. Values outside them are imported exactly as before
+// and reported as import.tempo_out_of_range, import.meter_zero_numerator, import.meter_denominator_out_of_range and
+// import.too_long (one warning per value; documented in docs/cli/README.md).
+inline constexpr int kPlausibleMinBpm = 10;                    // 6,000,000 us per quarter
+inline constexpr int kPlausibleMaxBpm = 1000;                  // 60,000 us per quarter
+inline constexpr int kPlausibleMaxDenominatorExponent = 6;     // denominator 64
+inline constexpr int kPlausibleMaxBars = 1024;                 // the MGL section limit
+bool isPlausibilityWarning(const std::string& code);
+// "<code> at track <N> tick <T>: value <V>; <message>" (N 1-based) or "<code> at end tick <T>: ..." without a track.
+std::string describeImportWarning(const ImportWarning& w);
 struct ImportReport {
     std::vector<ImportWarning> warnings;
     int unmatchedNoteOffs = 0;

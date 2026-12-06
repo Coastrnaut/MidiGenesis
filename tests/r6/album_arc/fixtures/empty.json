@@ -1,0 +1,20 @@
+{
+  "schema": "mg.album/1",
+  "title": "Empty Album",
+  "concept": "MG-702 arc fixture: planned energies only, no song versions.",
+  "bible": {
+    "motifs": [],
+    "harmonic_signature": "",
+    "palette": [],
+    "tempo_band": {
+      "min": 80,
+      "max": 140
+    },
+    "keys": [
+      "C major"
+    ]
+  },
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "tracks": []
+}
