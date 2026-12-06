@@ -201,10 +201,6 @@ def separation(ref, ctrl, clusters=None, boot=True):
                 (f"; cluster_bootstrap_ci ({len(cl)} prompt clusters)" if cl else ""))
 
 
-def median(v):
-    return stats.quantile7(v, 0.5)
-
-
 # ---------------------------------------------------------------------------------------------------- reference sets
 def recorded_sets(ctx, coverage):
     """{provider: [item]} of the accepted recorded plans, or (None, reason) when the sources are absent."""
@@ -259,7 +255,7 @@ def table(ref_items, controls, dirs, headline, set_name, clustered):
                 known += 1
                 sep += (row["auc"] >= NULL_AUC) if d == "higher" else abs(row["auc"] - 0.5) >= 0.25
                 if d == "higher":
-                    row["above_median"] = median(finite(cv)) > median(finite(rv))
+                    row["above_median"] = stats.median(finite(cv)) > stats.median(finite(rv))
             rows.append(row)
         summary[gen] = {"metrics_known": known, "separating": sep,
                         "registry_share": round(sep / known, 6) if known else None,
