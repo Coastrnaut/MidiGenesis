@@ -100,10 +100,10 @@ endforeach()
 
 # Histogram shares sum to 1 within 2e-5 (every share has at most 6 decimals, so the sum is taken in millionths).
 foreach(a A0 A1 A2)
-    arm(k r --arm ${a} ${P} --key-report)
+    arm(kr r --arm ${a} ${P} --key-report)
     set(total 0)
-    foreach(k RANGE 11)
-        string(JSON v GET "${k}" result key_report pc_histogram ${k})
+    foreach(i RANGE 11)
+        string(JSON v GET "${kr}" result key_report pc_histogram ${i})
         if(v MATCHES "^([0-9]+)(\\.([0-9]+))?(e-?[0-9]+)?$")
             set(int "${CMAKE_MATCH_1}")
             set(frac "${CMAKE_MATCH_3}000000")
