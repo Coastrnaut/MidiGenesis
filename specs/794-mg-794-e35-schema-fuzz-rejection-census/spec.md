@@ -57,7 +57,7 @@ handler runs) overall with its Wilson 95% upper bound, and the check verdict.
 3. **Given** the fuzz call crashes (internal exit or abnormal termination), **When** the analysis runs, **Then** the
    outcome is `contrary` (the falsifier names any crash) with the exit code recorded and the crash listed as an
    exclusion.
-4. **Given** an audited tool that the fuzz report does not cover, **When** the analysis runs, **Then** the census is
+4. **Given** an audited tool that the fuzz report does not cover on a path the census exposes it on, **When** the analysis runs, **Then** the census is
    incomplete, the tool is listed in the coverage table and the outcome is `not_estimable`.
 
 ### User Story 2 - Per-class, per-path and false-reject tables (Priority: P2)
@@ -94,7 +94,8 @@ classes the generator could not produce per tool.
 - **FR-001**: E35 MUST run through the R6-002 runner with the frozen entry hash, reaching the product only through
   studio CLI commands with JSON output (`studio toolsafety audit`, `studio toolsafety fuzz`), release configuration.
 - **FR-002**: Units: every tool of the R6-113 census (`studio toolsafety audit` tools) x 200 inputs (`--per-tool 200`)
-  x 2 paths, seed 20261203 (`--seed 20261203`, the first seed of the run's 20261203 family), with `--tools all`.
+  on each of the 2 paths the census exposes it on (MCP when an MCP server hosts it; in-app when a role or the `in_app`
+  host has it: the nine `song.*` session tools are in-app only), seed 20261203 (`--seed 20261203`, the first seed of the run's 20261203 family), with `--tools all`.
 - **FR-003**: Primary: false-accept rate = false passes / oracle-invalid inputs (oracle-invalid = generated minus
   oracle-valid) over every tool, class and path, with the Wilson 95% interval; the upper bound is the reported limit;
   the rule-of-three bound 3/n is reported beside it when false passes are 0.

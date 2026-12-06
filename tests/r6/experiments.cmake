@@ -149,3 +149,11 @@ set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e60 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e60/test_e60.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e60: OK" TIMEOUT 600)
+
+# MG-794 (R6-119): E35 schema fuzz rejection census (scripts/experiments/e35/analysis.py) on a simulated studio CLI with
+# planted audit and fuzz reports (false passes, extra-field accept, crash, timeout, tool missing on a path, path
+# disagreement) and a dry run of the real E35 entry bounded to two inputs per tool with the slot binaries. Offline only,
+# never of record.
+add_test(NAME research.r6_e35 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e35/test_e35.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e35 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e35: OK" TIMEOUT 900)

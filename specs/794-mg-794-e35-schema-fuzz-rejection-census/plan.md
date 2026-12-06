@@ -69,7 +69,7 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
 2. `studio toolsafety fuzz --tools all --per-tool PER_TOOL --seed <ctx.seeds[0]>` (PER_TOOL = 200): timeout ->
    exclusion, `not_estimable`; exit 1 or abnormal termination (no envelope) -> exclusion and `contrary` (crash);
    exit 2/5 or a report of another format -> `not_estimable`.
-3. Name matching: `norm(n) = n.split('#')[0].replace('_', '.')` on both sides; coverage row per audited tool with
+3. Name matching: `norm(n) = n.split("#")[0].replace("_", ".")` on both sides; exposure per audited tool: MCP when a host other than `in_app` serves it, in-app when `in_app` is a host or a role has it; coverage row per audited tool with
    `mcp`/`in_app` presence; a tool missing on either path -> incomplete census.
 4. Totals over tools x classes x paths: generated, oracle_valid, invalid = generated - oracle_valid, accepted,
    false_pass, false_reject; Wilson 95% (stats.wilson) for false_pass/invalid and false_reject/oracle_valid; rule of
