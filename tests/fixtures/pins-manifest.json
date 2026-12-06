@@ -339,6 +339,11 @@
       "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
     },
     {
+      "glob": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "glob": "tests/r6/metamorphic/briefs/*.json",
       "class": "determinism",
       "why": "MG-713 (R6-141): deterministic brief paraphrases (source brief sha256 per file) and their manifest (sha256 of every file, the README and the set) checked byte for byte by governance.r6_paraphrase_set; frozen before the parser is read (E42), a change bumps the generator version"
