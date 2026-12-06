@@ -43,7 +43,7 @@
 
 - [X] T014 [P] Add the E17 row to scripts/experiments/README.md
 - [ ] T015 Run `research.r6_e17` and `^(governance|docs)\.` on the slot build; record the result in this file
-- [ ] T016 Run of record (OPEN, blocked on MG-769 evidence freeze, MG-890 `sep/1` and MG-891 studio route): `run_experiment.py E17` on the frozen build, re-check `studio_route` on it, record the result
+- [ ] T016 Run of record, only after MG-769, MG-890 and MG-891 pass (OPEN until then; stays unticked so `mg_ledger set pass` refuses MG-785 before that): `run_experiment.py E17` on the frozen build (MG-769 evidence freeze), with MG-890 `sep/1` and the MG-891 studio route; re-check `studio_route` on it; record the result
 
 ## Dependencies
 
