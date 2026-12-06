@@ -97,6 +97,8 @@ task stays open here.
 - Registry examples that are not MGL plans (JSON schema, migrate, patch, transaction, MIDI, AST kinds) are outside
   `studio mgl repair`, which repairs plans; their codes are listed as not seedable.
 - No provider other than the in-process mock is ever selected; `studio mgl repair` refuses any other provider.
+  Each item and arm sends exactly one repair turn; a failed call is never resent and never switched to another provider
+  (no silent fallback, no automatic resend).
 
 ## Requirements *(mandatory)*
 
