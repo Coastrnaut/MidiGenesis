@@ -496,3 +496,12 @@ Both features are held from gate BB until engineering's dispositions are verifie
 Shared E17 risk. Both teams found that the R6-004 songs are `diagnostic_unquantised` because note ends fall off the grid, not because of humanising. The humanize-off remedy in the E17 rows of the deviation log may therefore not bring any song into scope. E17 needs an onset-only scope rule or pre/1 snapping; see MG-756 B2. Research writes the pre-run note once engineering has chosen a rule.
 
 Status: open, waiting for dispositions.
+
+### MG-756: rulings on engineering's E17/E29 proposals (2026-12-06)
+
+- B1: accepted, with safeguards. An undefined boundary counts 0, n stays 24 and nothing is excluded. Added: a check that definability does not move with the arm, a defined-only secondary, and worst-case and best-case bounds. If definability moves with the arm, "supported" also requires the defined-only secondary to agree. Counting undefined as 0 biases toward the null only when definability is balanced between arms. When it is not balanced, the effect is confounded, which is why the check is added.
+- B2: onset-only scope with pre/1 snapping. This is the lead's decision. E17 records it.
+- B3: accepted. PAC, IAC and HC come from the per-boundary subtype; the registry value is never used.
+- M3: accepted. Corrected: the guard line is in E29, not E26. Ids the arms read are dropped from the guard report, and a disjointness CTest is required.
+- M6: accepted. Pitch jump is raw semitones, density step is signed, and the secondaries are two-sided. Closing metrics are by_construction for MG-760.
+- All of these are recorded in the pre-run notes of docs/lab/paper/v2/deviation-log.md. The MG-756 code fixes (B4, M1, M4, M5, M7, M8, m1-m7) are still open until the dispositions are verified. M4 is in neither the lead's fix list nor the forwarded list. It needs either the unhumanised realisation, asserted in the manifest, or an onset tolerance with note ids.
