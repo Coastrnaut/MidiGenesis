@@ -1,113 +1,62 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Lab arm declared-key check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-887-893-amend1206b` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/spec.md; MG-889 entry of
+docs/lab/engineering/autocreator.md (amendment followups1206b).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`studio lab arm` (MG-720, src/cli/studio_lab.cpp over mg::labcmd::runArm in src/evolution/lab_commands.cpp) gains an
+opt-in boolean `--key-report`. With it, runArm adds `key_report` to the arm JSON: the constraint set's declared key, the
+realised composition's stored key, the MG-736 key module's notes-only estimate (estimateKeyWith, KeyMode::NotesOnly,
+default profile and input, canonical toJson), a 12-bin duration-weighted pitch-class histogram of the pitched tracks,
+and `mode_agrees`/`tonic_agrees`. Without the option nothing changes. A new CTest runs P001 seed 2026 for A0, A1, A2
+twice; the trace of the three reports goes to trace.md with a proposed follow-up.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), mg_core (Qt-free) and the studio CLI hosts; CMake script test.
+**Primary Dependencies**: mg::labcmd (MG-720), mg::analysis key module (MG-736), ai::ConstraintSet.
+**Storage**: none (stdout JSON).
+**Testing**: new `cli.r6_lab_arm_key_report` (cmake -P on midigenesis_ws); unchanged `cli.r6_studio_lab_commands`.
+**Target Platform**: Windows x64.
+**Project Type**: CLI over the Qt-free core.
+**Performance Goals**: one extra key estimate per arm run (milliseconds).
+**Constraints**: default output byte-identical (no member added without the option); Qt-free core; deterministic.
+**Scale/Scope**: ArmRequest flag, runArm block, CLI param and catalog row, generated CLI docs, one test, trace.md.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: the report is computed in mg_core (evolution links analysis already). PASS
+- Offline, no provider: A0-A2 are offline engines. PASS
+- No fabricated evidence: the trace records the measured numbers only. PASS
+- Historical outputs preserved: default arm JSON and SMF unchanged (FR-004). PASS
 
-[Gates determined based on constitution file]
+## Design
+
+1. include/midigenesis/evolution/lab_commands.h: `ArmRequest::keyReport` (bool, default false).
+2. src/evolution/lab_commands.cpp runArm: when keyReport, `j["key_report"] = keyReportJson(cs, comp)`:
+   `declared` = describeKey(cs.key) or null; `stored` = describeKey(comp.key) when `comp.keyDeclared`, else null;
+   `notes_only` = toJson(estimateKeyWith(comp, {NotesOnly})); `pc_histogram` = 12 shares (note duration in ticks per
+   pitch class over all non-drum, non-percussion tracks, divided by the total, rounded to 6 decimals; all 0 when there
+   are no pitched notes); `mode_agrees`/`tonic_agrees` from the declared key and the estimate's key (null when either is
+   missing). Minor detection: the estimate's scale is "major"/"minor"; the declared scale name is compared as is.
+3. src/cli/studio_lab.cpp: param `key_report` (boolean) in the `lab arm` catalog row; cmdArm sets q.keyReport; the
+   output schema lists `key_report`; `--replay` ignores it.
+4. Generated docs: regenerate the CLI catalog, cli.md and parity report the governance checks compare (the generators
+   used after earlier catalog changes).
+5. tests/cli/studio/lab/r6_lab_arm_key_report.cmake + registration in tests/cli/CMakeLists.txt next to
+   cli.r6_studio_lab_commands: P001 text, `--prompt-id P001 --genre-hint ambient --tempo-hint 66 --seed 2026`, arms A0,
+   A1, A2 with `--key-report` twice (identical), declared "D minor", estimate defined, histogram 12 shares summing to 1
+   +/- 1e-5; the same arm without the option equals the option run minus `key_report` (same smf_sha256, no member).
+6. trace.md: the three reports and the verdict on cause (a)/(b) with a proposed follow-up id.
 
 ## Project Structure
 
-### Documentation (this feature)
-
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+include/midigenesis/evolution/lab_commands.h, src/evolution/lab_commands.cpp, src/cli/studio_lab.cpp,
+tests/cli/studio/lab/r6_lab_arm_key_report.cmake (new), tests/cli/CMakeLists.txt, generated CLI docs,
+specs/889-.../trace.md.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

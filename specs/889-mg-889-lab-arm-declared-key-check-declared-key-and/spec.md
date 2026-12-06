@@ -84,7 +84,7 @@ estimator that misreads the notes.
 - **FR-002**: With the option, the result MUST carry `key_report` with: `declared` (the constraint set's key as the
   arm JSON states it, or null), `stored` (the realised song's key signature, or null), `notes_only` (the MG-736 key
   module's canonical result for the realised song in notes-only mode, default profile and input), `pc_histogram` (12
-  duration-weighted shares of the pitched notes, C to B, rounded to 6 decimals) `mode_agrees` and `tonic_agrees` (true, false, or
+  duration-weighted shares of the pitched notes, C to B, rounded to 6 decimals), and `mode_agrees` and `tonic_agrees` (true, false, or
   null when either key is missing: whether the declared and the estimated mode, and tonic, agree).
 - **FR-003**: The report MUST be deterministic: byte-identical for the same arm, prompt, hints, seed and budget.
 - **FR-004**: Without the option the arm's JSON and SMF bytes MUST be unchanged.
