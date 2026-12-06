@@ -25,6 +25,14 @@ byte-for-byte as sealed.
 
 **Who**: the engineering lead, feature agents and the research lead.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Who unseals? → A: A feature agent, after R6-230, reading {main}/out/r6-holdout/ of the main checkout and checking each MGL song with `midigenesis mgl check` (an invalid song is excluded and listed, never repaired).
+- Q: Missing files? → A: The entries that use the set record not_estimable with the reason; nothing else blocks.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data labelled with model and date; the mock arm is a pipeline check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Unseal only after the freeze, verify every file (Priority: P1)
