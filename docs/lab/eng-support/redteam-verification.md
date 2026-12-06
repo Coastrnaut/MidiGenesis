@@ -268,3 +268,49 @@ MG-725; MG-742 was dropped, which is fine because MG-753's B1 fix (harmonic-chan
   still caught by name. Recorded for MG-875: refuse `..` in the scan.
 
 Result: MG-728 is verified after the move. Merge allowed from research's side.
+
+## MG-713 source check: Bhagat and Hovy 2013 paraphrase classes (2026-12-05, PM request)
+
+Source read: Bhagat, R. and Hovy, E. (2013). What Is a Paraphrase? Computational Linguistics 39(3), 463-472 (squib),
+doi:10.1162/COLI_a_00166. Read in full from the ACL Anthology open-access PDF (https://aclanthology.org/J13-3001.pdf,
+fetched 2026-12-05; the MIT Press page refused the automated fetch). The classes are defined in section 2,
+"Paraphrasing Phenomena Classified", pp. 464-469 (numbered 1-25, pp. 465-469). Table 1 on p. 470, "Distribution and
+Precision of paraphrases", repeats the same 25 in the same order and adds row 26, Unknown.
+
+Class names in the paper's order: 1 Synonym substitution; 2 Antonym substitution; 3 Converse substitution; 4 Change of
+voice; 5 Change of person; 6 Pronoun/Co-referent substitution; 7 Repetition/Ellipsis; 8 Function word variations;
+9 Actor/Action substitution; 10 Verb/"Semantic-role noun" substitution; 11 Manipulator/Device substitution;
+12 General/Specific substitution; 13 Metaphor substitution; 14 Part/Whole substitution; 15 Verb/Noun conversion;
+16 Verb/Adjective conversion; 17 Verb/Adverb conversion; 18 Noun/Adjective conversion; 19 Verb-preposition/Noun
+substitution; 20 Change of tense; 21 Change of aspect; 22 Change of modality; 23 Semantic implication; 24 Approximate
+numerical equivalences; 25 External knowledge.
+
+Names and order in the code and README: `BH_CLASSES` in scripts/experiments/validity.py (5d11ef85) and the README class
+lists in tests/r6/metamorphic/briefs/ match all 25 in the paper's order, in snake case. The paper has no reorder class,
+so the README is right that clause reorder has no class. The paper says changes "may be accompanied by" function-word
+changes and restructuring, and its footnote 2 allows permuted words in the human-judgment test. That supports reorder
+only as a side effect, not as a class.
+
+Template tags against the paper's definitions:
+
+| template | tag | verdict | why (paper definition) |
+|---|---|---|---|
+| `fw_filler` ("Here is my brief." prefix) | function_word_variation | mismatch | class 8 changes function words (light verbs, prepositions, determiners, adding or removing a preposition or determiner) without affecting semantics. A whole added sentence with content words is not class 8; the paper never pairs filler with it. Move to the untyped scope forms beside clause reorder, or drop it |
+| `fw_tempo_of` (124 BPM -> a tempo of 124 BPM) | function_word_variation | mismatch | adds the content noun "tempo", not only function words. Phrase-level class 1 (a word or phrase replaced by a synonymous phrase) fits; retag `synonym_substitution` |
+| `fw_key_of` (in C major -> in the key of C major) | function_word_variation | mismatch | same: adds the content noun "key"; retag `synonym_substitution` |
+| `vn_length` (should last / run N bars -> a length of N bars) | verb_noun_conversion | weak | class 15 replaces a verb by its own nominalised form (interrogated -> interrogation). "length" is not the nominalisation of "last" or "run". Either retag `synonym_substitution` or rewrite to a true nominalisation |
+| `voice_passive` | change_of_voice | match, note | the imperative -> "is to be written" is class 4. "Keep it" -> "It should be kept" also adds a modal (class 22, excluded); "should" keeps the requirement, so the targets hold; state it in the README |
+| `syn_*` (lexicon, numerals in words, BPM spelled out, metre and key spellings) | synonym_substitution | match | class 1 covers word or phrase synonyms, near-synonymy included; the README already states the numeral and notation extension |
+
+Effect: the texts and targets are unaffected (the audit checks targets, not tags). Only the claim "every template
+carries exactly one Bhagat-Hovy class" is wrong for 3 templates (4 with `vn_length`). The fix changes the tags in
+validity.py, the README and the regenerated set files, which carry the classes in their records, so the manifest hash
+changes. It must land before MG-716 runs the parser and E42 freezes the set hash.
+
+Proposed source register entry (engineering assigns the id; nothing copied beyond class names):
+category paper; title "What Is a Paraphrase?"; authors Rahul Bhagat, Eduard Hovy; year 2013; venue Computational
+Linguistics 39(3):463-472; doi 10.1162/COLI_a_00166; url https://aclanthology.org/J13-3001.pdf; verification_level
+"full text read"; locator "section 2 pp. 464-469 (classes 1-25); Table 1 p. 470"; claim "25 lexical operations that
+generate quasi-paraphrases, with distribution in MTC and MSR samples and human-judged precision per class (kappa 0.66)";
+limitations "lexical perspective only; precision from 10 sentences per class and two annotators; distribution from 210
+and 145 phrase pairs"; informs MG-713, E42.
