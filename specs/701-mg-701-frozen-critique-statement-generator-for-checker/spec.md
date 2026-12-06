@@ -132,6 +132,9 @@ sentence order, number format, metric alias, locator phrasing and hedges.
 - **FR-010**: CTest `governance.r6_critique_validation_set` MUST check regeneration identity, counts per label and per
   class, label-to-class agreement, source-fact existence and precision agreement, surface-form coverage, the manifest
   hashes and the import rule, with a planted-defect self-test for each failure the spec names.
+- **FR-011**: Evidence MUST be written under `.autonomy/evidence/MG-701/` (the test command, its exit code, the log
+  sha256 and the revision) and the manifest's set hash MUST be reported to the lead so it is recorded before R6-158
+  (MG-723) starts.
 
 ### Key Entities
 
