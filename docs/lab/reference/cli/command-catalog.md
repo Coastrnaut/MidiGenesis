@@ -6467,6 +6467,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "engine_mode": {
+      "description": "default (the default) or boundary-aware (MG-760)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
     "expect_sha256": {
       "description": "the recorded SMF sha256 (64 hex)",
       "maxLength": 128,
@@ -6529,6 +6535,13 @@ Output schema (`result`):
         "same",
         "different",
         "unknown"
+      ],
+      "type": "string"
+    },
+    "engine_mode": {
+      "enum": [
+        "default",
+        "boundary-aware"
       ],
       "type": "string"
     },
@@ -6666,6 +6679,7 @@ Output schema (`result`):
     "plan_sha256",
     "seed",
     "smf_sha256",
+    "engine_mode",
     "tracks",
     "build",
     "build_match",
