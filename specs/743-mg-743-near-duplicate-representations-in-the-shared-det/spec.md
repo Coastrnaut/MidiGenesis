@@ -27,6 +27,18 @@ the all-voices fingerprints of MG-687 (R6-019), each with exact set resemblance 
 every consumer queries the same functions. A representation is a measurement, never a judgement of originality,
 overlap risk or merit.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why a separate feature? → A: Representations are reused by several consumers; the album guard adds only masking,
+  threshold and the report.
+- Q: Exact or estimated Jaccard? → A: Exact set Jaccard and containment (songs and albums are small); no sketching.
+- Q: Default n? → A: Interval and contour n = 6 as the existing top-line screen, onset shingles of 2 bars; frozen
+  before E32.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A planted copy is found by the representation that ignores its change (Priority: P1)
@@ -129,7 +141,8 @@ no existing similarity, diversity or originality result.
   2 bars that start at each onset, pitch-free; transposition- and voicing-invariant).
 - **FR-002**: Defaults are frozen before experiment E32: `interval` n = 6, `contour` n = 6, `onset` width 2 bars. A
   caller may choose another n (2..16) or width (1..8 bars); the chosen value is named in every result.
-- **FR-003**: For any two sets of the same representation and n the library MUST report exact set resemblance
+- **FR-003**: For any two sets of the same representation and n the library MUST report exact (never sketched or
+  estimated) set resemblance
   |A ∩ B| / |A ∪ B| and both containments |A ∩ B| / |A| and |A ∩ B| / |B|, plus the three set sizes; no estimation or
   sketching.
 - **FR-004**: Comparisons with an empty set MUST be reported as `known: false` without values.
@@ -141,8 +154,8 @@ no existing similarity, diversity or originality result.
 - **FR-009**: The pre-existing similarity, diversity and originality results (MG-085 screen, MG-270 batch diversity,
   MG-669 screen report, MG-687 fingerprints) MUST stay byte-identical; a golden test pins the MG-270 batch diversity
   report.
-- **FR-010**: The representations are computed offline from the score alone: no provider, no network, no file
-  access, and the library stays in the Qt-free core.
+- **FR-010**: The representations are computed offline from the score alone: zero outbound connections, no provider,
+  0 USD, no file access, and the library stays in the Qt-free core.
 - **FR-011**: The R6-018 invariance table (User Story 1) and the containment rule (User Story 2) are checked by the
   named tests on the frozen R6-004 songs and the R6-018 seed list.
 
