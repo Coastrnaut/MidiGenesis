@@ -631,3 +631,52 @@ depends on them.
 - Still open: the MG-885 deviation 2 entry, chained from 0b3d19f9... with its own owner `approved_by`. It comes with
   MG-885's checker change, and research checks it when the PM sends that sha. MG-756 records after a batch gate on a
   commit that contains 08c1dddc6, together with C1.
+
+## MG-885 seam deviation 2 checked (2026-12-06, feat/mg-885-785-seam-chain 0a2282989)
+
+(a) **Chain and approval.** Deviation 2 has old 0b3d19f9..., which equals deviation 1's new, and new e4eceb15...,
+which equals the sha256 of the branch's `seam-metrics.md`. Its `approved_by` starts with "owner, 2026-12-06" and names
+MG-885. All nine code-map hashes match the branch files, and the deviation-1 entry is unchanged.
+
+(b) **M8 rule.** Unweakened. The branch's commits only add to `seam_contract_frozen.cmake`:
+- an exact count of two deviations;
+- a negative case: deviation 2 with its owner approval replaced must fail against MG-760's start.
+
+No existing rule line changed, and there are 53 cases. The count check will fail on any future deviation 3, which is a
+deliberate pin: that change would have to update the test.
+
+(c) **Census on this build.** Research ran it itself. Binary: `slot-8/build/windows-msvc-ninja/Release/midigenesis.exe`,
+built 08:10 EST, after the last code commit c5cf39d91 at 07:52 EST. Method: `mgl compile --seed 20261203`, then
+`analyze --all`, for each of the 24 R6-004 songs.
+
+| Item | Result |
+|---|---|
+| Quantisation guard | `v2_onset_pre1` on 24 of 24 songs |
+| `diagnostic_unquantised` | 0 of 24 (was 24 of 24 under v1) |
+| Boundaries with a defined `seam.cadence_at_boundary` | 25 of 93, in 10 songs (the same as the MG-756 red-team census) |
+| Undefined reasons | unknown_phrase_end 32, unlabelled_span 26, unknown_chord 10 (unchanged) |
+| Subtypes | none 14, HC 10, PC 1, PAC/IAC 0 (unchanged) |
+| Song scope | `diagnostic_polyphonic` 14, `monophonic_tracks` 10 |
+
+The guard changed scope only, never a value, which is what an onset-only guard should do.
+
+**New: 14 songs are `diagnostic_polyphonic`.** Before this change the polyphonic flag was hidden, because the
+unquantised flag takes precedence in the `scope` field. It was already present in `scope_flags`. Research's SMF scan
+names the cause: real chord parts whose notes overlap by at least 120 ticks.
+- KEYS: 01, 02, 19, 21
+- GUITAR: 04, 05, 06
+- PIANO: 07, 09
+- PAD: 13, 14, 15
+- CHORDS: 17, 18
+
+The binding consumer rule (MG-753 FR-023, seam-metrics.md) keeps those boundaries out of primaries until a declared
+voice-separation step lands (MG-753 spec: MG-874 item 2; the definitions give `sep/1`, theory v2 V7).
+
+These songs carry 21 of the 25 defined cadence boundaries. Only 4 defined boundaries, in songs 22 and 24, lie in the
+10 monophonic songs. The E17 consequence is in the deviation log (E17 row, 2026-12-06, "polyphonic scope").
+
+**Goldens.** The regenerated `legacy_analyze_all_*` files change only the scope text (unquantised to polyphonic) and
+add the `cadence_quantisation_guard` field. No metric value changes. Correct.
+
+Result: (a) and (b) pass, and (c) is computed. MG-885 itself can be recorded. The polyphonic scope is an E17 input
+problem, not an MG-885 defect, and is handed to engineering.
