@@ -260,8 +260,7 @@ MG_TEST_MAIN_ARGS(r6_auto_loop_check, int argc, char** argv) {
             for (const auto& ch : e.value().checks) CHECK(!isHeldOutGuardMetric(ch.id));
         }
         CHECK(values > 0 && notOne > 0);
-        std::printf("seam values recorded only: %d values on the frozen songs, %d not 1; objective unchanged by seams
-", values, notOne);
+        std::printf("seam values recorded only: %d values on the frozen songs, %d not 1; objective unchanged by seams\n", values, notOne);
     }
     std::printf("r6_auto_loop_check: OK (%zu cases, %d satisfied)\n", cases.size(), satisfiedRuns);
     return 0;
