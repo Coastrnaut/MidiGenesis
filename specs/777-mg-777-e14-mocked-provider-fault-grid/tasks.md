@@ -26,7 +26,7 @@ after MG-769 (T009).
 - [ ] T004 [P] Add the e14 row to scripts/experiments/README.md
 - [ ] T005 Dry run on this checkout `python -I scripts/experiments/run_experiment.py E14 --dev-bin build/windows-msvc-ninja/Release` (out/r6-dry, never of record); record the outcome in the dev evidence
 - [ ] T006 Reconfigure, build and run `ctest -R "^research\.r6_e14$"` through the build token; dev evidence .autonomy/evidence/MG-777/dev/
-- [ ] T007 Check governance.r6_experiment_runner and the experiments README check still pass with the new e14 folder
+- [ ] T007 Check governance.r6_runner and governance.r6_corpus_loader (single-reader scan of scripts/experiments) still pass with the new e14 folder
 - [ ] T008 Confirm zero outbound connections: the analysis starts no process other than the studio CLI and opens no socket (code scan in the test)
 - [ ] T009 After MG-769 (not in this pre-build): registered run `--bin-root {main}/out/r6-evidence/<commit>` and result docs/lab/engineering/rounds/round6/results/E-14/result.md
 
