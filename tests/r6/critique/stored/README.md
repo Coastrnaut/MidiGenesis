@@ -20,7 +20,7 @@ It is the stored-critique arm of experiment E48 (R6-164): descriptive only, neve
 ## Reading an item (E48)
 
 ```python
-import stored_subset as S, corpus as L      # tests/r6/critique/stored, scripts/experiments on sys.path
+import stored_subset as S, corpus as L      # tests/r6/corpus/critique_stored, scripts/experiments on sys.path
 corpus = L.load()
 for item in json.load(open("tests/r6/critique/stored/manifest.json"))["items"]:
     finding = S.item_object(item, corpus)    # read from the loader-given path, both hashes verified
@@ -28,6 +28,6 @@ for item in json.load(open("tests/r6/critique/stored/manifest.json"))["items"]:
 
 ## Regenerate and check
 
-`python -I tests/r6/critique/stored/stored_subset.py check` (exit 0 equal; 1 differs or invalid; 2 refused);
+`python -I tests/r6/corpus/critique_stored/stored_subset.py check` (exit 0 equal; 1 differs or invalid; 2 refused);
 `write` regenerates the manifest. CTest: `governance.r6_critique_stored_corpus`. The manifest is frozen for E48's
 registration; a change of the selection is a new MG id, not an edit in place.
