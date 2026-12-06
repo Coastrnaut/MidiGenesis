@@ -173,3 +173,11 @@ set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e56 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e56/test_e56.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e56 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56: OK" TIMEOUT 900)
+
+# MG-812 (R6-221): E57 descriptive re-measurement, LLM plan vs the parser-only route (scripts/experiments/e57/analysis.py)
+# on a simulated studio CLI over a synthetic 30-prompt recorded corpus (planted realised-key miss, stand-ins missing
+# accidental tonics, a P-hint key change, a crashed stand-in, uncompilable random plans), and a dry run of the real E57
+# entry on one recorded cell with a reduced random baseline and the slot binaries. Offline only, never of record.
+add_test(NAME research.r6_e57 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e57/test_e57.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e57 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e57: OK" TIMEOUT 900)
