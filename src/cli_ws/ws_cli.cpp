@@ -744,7 +744,7 @@ int cmdImport(Ctx& c, const Args& a) {
         Json mig = Json::object();  // MG-878: every import announces its migration
         mig["from_format"] = std::string(legacyFormatName(mainSrc.format));
         mig["from_version"] = mainSrc.sourceVersion.empty() ? Json() : Json(mainSrc.sourceVersion);
-        mig["to_schema"] = Json(static_cast<std::uint64_t>(kSchemaVersion));
+        mig["to_schema"] = Json(static_cast<std::uint64_t>(mg::ws::kSchemaVersion));
         mig["dropped"] = Json(static_cast<std::uint64_t>(dropped.size()));
         j["migration"] = mig;
         c.out << j.dump(1) << "\n";
@@ -757,7 +757,7 @@ int cmdImport(Ctx& c, const Args& a) {
         for (const auto& w : warnings) c.out << "warning: " << w << "\n";
         c.out << "migration: " << legacyFormatName(mainSrc.format) << " "
               << (mainSrc.sourceVersion.empty() ? std::string("version not recorded") : mainSrc.sourceVersion) << " -> workspace schema "
-              << kSchemaVersion << "; "
+              << mg::ws::kSchemaVersion << "; "
               << (dropped.empty() ? std::string("nothing dropped") : std::to_string(dropped.size()) + " items dropped") << "\n";  // MG-878
         c.out << "the source files were not changed\n";
     }
