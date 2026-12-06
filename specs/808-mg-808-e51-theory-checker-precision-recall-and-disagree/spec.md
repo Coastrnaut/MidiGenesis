@@ -12,6 +12,26 @@ predecessors MG-769 (evidence build R6-230) and MG-721 (statistics validation); 
 branch. Question (E51): how accurately do the product's theory checkers find planted instances of the ten rules, and
 where do they disagree with the independent reference implementation?
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers recorded from the R6-179 Spec Kit prompt (Q1-Q4) and one lead default (Q5); nothing asked.
+
+- Q: How are disagreements on unlabelled songs adjudicated? -> A: By the written definition applied by a third
+  mechanical brute-force check (the fixture generator's exhaustive detector); no listening, no judgement calls;
+  categories are reported as counts, not as accuracy (FR-004).
+- Q: Where are thresholds tuned? -> A: On the development split only, frozen before the test split is read (Edge
+  Cases).
+- Q: What happens to a failing rule? -> A: It is named in the result and on its metric card; product fixes are
+  separate bugs (FR-005).
+- Q: Does this feature contact a provider or change offline behaviour? -> A: No. Offline only, zero outbound
+  connections, 0 USD; no recorded LLM data is used by E51 (SC-003).
+- Q: Which unlabelled inputs form the disagreement set in the run of record? -> A: The 24 R6-004 songs
+  (tests/fixtures/r6/main/songs/*.mgl) realised with the 3 seeds of the 20261203 family listed in the manifest, through
+  `studio theory export-notes` and `studio theory check`; engine output from R6-004 briefs comes in through the same
+  songs (lead default: the songs are the engines' output for those briefs). The pre-build test uses two songs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Per-rule accuracy against construction labels (Priority: P1)
