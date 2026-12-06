@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 133 | none 83, planned 35, studio 15 |
-| legacy | 52 | legacy 27, planned 17, studio 8 |
+| legacy | 52 | legacy 27, planned 15, studio 10 |
 | mcp | 78 | mcp 63, planned 9, studio 6 |
 | experiments | 18 | planned 11, studio 7 |
 
@@ -165,7 +165,7 @@ None.
 | midigenesis | aliases | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | analyze | planned | R6-069 |
 | midigenesis | av | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
-| midigenesis | batch | planned | R6-070 |
+| midigenesis | batch | studio | run |
 | midigenesis | campaign | legacy | research or listening tool of the legacy CLI; stays available, not for Round 6 experiments |
 | midigenesis | catalog | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | export | planned | R6-069 |
@@ -182,7 +182,7 @@ None.
 | midigenesis | mgl revision | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl validate | studio | plan lint |
 | midigenesis | midi-export | planned | R6-069 |
-| midigenesis | pipeline | planned | R6-070 |
+| midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for Round 6 experiments |
 | midigenesis | render | planned | R6-069 |

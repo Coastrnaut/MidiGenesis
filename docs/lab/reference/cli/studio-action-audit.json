@@ -1239,9 +1239,9 @@
     },
     {
       "command": "batch",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "R6-070"
+      "value": "run"
     },
     {
       "command": "campaign",
@@ -1341,9 +1341,9 @@
     },
     {
       "command": "pipeline",
-      "coverage": "planned",
+      "coverage": "studio",
       "program": "midigenesis",
-      "value": "R6-070"
+      "value": "run"
     },
     {
       "command": "presets",
@@ -2010,8 +2010,8 @@
       },
       "legacy": {
         "legacy": 27,
-        "planned": 17,
-        "studio": 8
+        "planned": 15,
+        "studio": 10
       },
       "mcp": {
         "mcp": 63,

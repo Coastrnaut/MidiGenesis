@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 27
+Catalog version: mg.studio.catalog/1 minor 30
 
-Commands: 27. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 30. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -420,6 +420,14 @@ Output schema (`result`):
       "items": {
         "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)",
         "properties": {
+          "evidence_status": {
+            "enum": [
+              "checked",
+              "literature-only",
+              "unchecked"
+            ],
+            "type": "string"
+          },
           "family": {
             "type": "string"
           },
@@ -445,6 +453,7 @@ Output schema (`result`):
           "id",
           "family",
           "kind",
+          "evidence_status",
           "known",
           "unknown",
           "unknown_all"
@@ -1102,6 +1111,194 @@ Output schema (`result`):
     "outcome",
     "failed_stages",
     "warnings"
+  ],
+  "type": "object"
+}
+```
+
+## studio metrics card
+
+the validity card of a registered metric (<id> or --all; no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics card harmony.scale_alignment --json` -> exit 0: the validity card of harmony.scale_alignment: status, construct, evidence, failure modes and relation declarations
+- `studio metrics card --all --json` -> exit 0: every registered metric's card in registry order
+- `studio metrics card --json` -> exit 2: without a metric id or --all the command is refused with studio.usage.metric_id
+- `studio metrics card no.such_metric --json` -> exit 5: an id that is not registered is refused with studio.validation.unknown_metric
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "description": "every registered metric's card in registry order (--all)",
+      "type": "boolean"
+    },
+    "args": {
+      "description": "the metric id (positional word), e.g. harmony.scale_alignment",
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "description": "the metric id, request form",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "one card document (midigenesis.r6.metric_card.v1: id, family, kind, card, relations) or, with --all, midigenesis.r6.metric_cards.v1 {count, cards}",
+  "properties": {
+    "card": {
+      "properties": {
+        "construct": {
+          "type": "string"
+        },
+        "evidence_status": {
+          "enum": [
+            "checked",
+            "literature-only",
+            "unchecked"
+          ],
+          "type": "string"
+        },
+        "interpretation": {
+          "enum": [
+            "diagnostic, not quality"
+          ],
+          "type": "string"
+        },
+        "known_failure_modes": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "construct",
+        "evidence_status",
+        "reference",
+        "known_failure_modes",
+        "interpretation",
+        "text"
+      ],
+      "type": "object"
+    },
+    "cards": {
+      "items": {
+        "properties": {
+          "card": {
+            "type": "object"
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "relations": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "id",
+          "family",
+          "kind",
+          "card",
+          "relations"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "family": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "relations": {
+      "items": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "relation",
+          "kind",
+          "map",
+          "tolerance",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.metric_card.v1",
+        "midigenesis.r6.metric_cards.v1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
   ],
   "type": "object"
 }
@@ -3845,6 +4042,247 @@ Output schema (`result`):
     "expected",
     "outcome",
     "mismatches"
+  ],
+  "type": "object"
+}
+```
+
+## studio run
+
+run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused) 8 (consent_required) 9 (budget) 10 (provider_failure)
+- Outcomes (`result.outcome`): `committed`, `unchanged`, `completed`, `failed`
+
+Examples:
+
+- `studio run --script {outdir}/missing.jsonl --transcript {outdir}/t.jsonl --atomic --input {song} --json` -> exit 3: a missing script file is an I/O error (studio.io.input); nothing runs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "atomic": {
+      "description": "all or nothing on the target branch (--atomic)",
+      "type": "boolean"
+    },
+    "branch": {
+      "description": "target branch, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "continue_on_error": {
+      "description": "run the later lines after a failing line (--continue-on-error)",
+      "type": "boolean"
+    },
+    "overwrite": {
+      "description": "replace an existing transcript file",
+      "type": "boolean"
+    },
+    "script": {
+      "description": "the script (JSON lines, docs/cli/schema/studio-script.schema.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transcript": {
+      "description": "the transcript output file (JSON lines)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "script",
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "atomic": {
+      "type": "boolean"
+    },
+    "executed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "lines": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "ok": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "committed",
+        "unchanged",
+        "completed",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "script_sha256": {
+      "type": "string"
+    },
+    "target_branch": {
+      "type": "string"
+    },
+    "transcript": {
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "written": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "format",
+        "bytes",
+        "sha256",
+        "written"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "lines",
+    "executed",
+    "ok",
+    "failed",
+    "target_branch",
+    "atomic",
+    "script_sha256",
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+## studio replay
+
+re-execute a script transcript (--transcript FILE) from its recorded start with its recorded --seed and --clock and report per-line identity (exit code, result hash, content hash); writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `identical`, `differs`
+
+Examples:
+
+- `studio replay --transcript {outdir}/missing.jsonl --input {song} --json` -> exit 3: a missing transcript is an I/O error (studio.io.input)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: the target branch is the recorded one",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "transcript": {
+      "description": "a transcript written by studio run",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "transcript"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "build_match": {
+      "type": "boolean"
+    },
+    "differing": {
+      "items": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "identical": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "identity_rate": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "lines": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "identical",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "replay_outcome": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "lines",
+    "identical",
+    "identity_rate",
+    "differing",
+    "build_match"
   ],
   "type": "object"
 }
