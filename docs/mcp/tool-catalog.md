@@ -16,7 +16,7 @@ Counts are reported per kind and never summed.
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
-| Metrics (measurements, not operations; not counted toward the target) | 118 | `metrics.catalog` |
+| Metrics (measurements, not operations; not counted toward the target) | 124 | `metrics.catalog` |
 
 - Aliases: 0 (two tools with equal input schema, output schema, capabilities and class; must be 0).
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool

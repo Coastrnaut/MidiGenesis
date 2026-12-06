@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 118,
-  "distinct_after_dedup": 114,
+  "count": 124,
+  "distinct_after_dedup": 120,
   "metrics": [
     {
       "baseline": true,
@@ -3305,6 +3305,174 @@
       ],
       "units": "fit 0..1",
       "unknown_when": "fewer than three sections, planned energy flat, or no note inside the sections",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: a larger melodic leap across the section boundary",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "a larger melodic leap across the section boundary",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: abs(pitch of the first melody note in [B, end of the section after) - pitch of the last melody note in [start of the section before, B)); normalised min(1, raw / 12); boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.pitch_jump",
+      "kind": "descriptor",
+      "overlap": "shared-input: interval.mean_abs, interval.leap_ratio",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        0.6
+      ],
+      "units": "semitones",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: a larger change of onset density across the boundary",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "a larger change of onset density across the boundary",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: abs(a - b) / max(a, b), b and a = note onsets of all tracks per quarter note in the bar holding B - 1 and in the bar holding B; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.density_step",
+      "kind": "descriptor",
+      "overlap": "independent",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        0.6
+      ],
+      "units": "ratio 0..1",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more pitch classes shared across the boundary",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "more pitch classes shared across the boundary",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: Jaccard similarity of the pitch-class sets of pitched notes sounding in [B - Q, B) and [B, B + Q), Q = one quarter note; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.harmonic_continuity",
+      "kind": "descriptor",
+      "overlap": "independent",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        1.0
+      ],
+      "units": "similarity 0..1",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more section ends close with a cadence (realised notes)",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "more section ends close with a cadence (realised notes)",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: 1 when the MG-753 realised-notes cadence checker (MG-736 notes_only key) finds PAC, IAC, HC, PC or DC at the phrase end of the section that ends at B, 0 for none; unknown with the checker's not-applicable reason; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.cadence_at_boundary",
+      "kind": "descriptor",
+      "overlap": "shared-input: harmony.cadence_strength",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        1.0
+      ],
+      "units": "share of boundaries",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more section ends close on a long melody note",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "more section ends close on a long melody note",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: 1 when the last melody note before B lasts at least 1.25 quarter notes, else 0; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.closing_long_note",
+      "kind": "descriptor",
+      "overlap": "shared-input: seam.pitch_jump",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        1.0
+      ],
+      "units": "share of boundaries",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
+      "version": 1
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: more section ends close on the tonic",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "none recorded (no validity check)",
+        "reference": "no validity check recorded; registry source: boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores"
+      },
+      "category": "longform",
+      "confidence": "min(1, defined boundaries / 4)",
+      "direction": "more section ends close on the tonic",
+      "family": "seam",
+      "fixture": "tests/r6/seams/seam_metrics_check.cpp worked example, no-boundary, no-melody and percussion fixtures; the 24 R6-004 songs",
+      "formula": "per boundary B: 1 when the last melody note before B has the tonic pitch class of the notes_only key (MG-736), else 0; boundaries = distinct section start ticks after tick 0; song raw = mean over the boundaries where it is defined (frozen contract docs/lab/engineering/rounds/round6/contracts/seam-metrics.md)",
+      "id": "seam.closing_tonic",
+      "kind": "descriptor",
+      "overlap": "shared-input: seam.closing_long_note",
+      "scope": "song (section boundaries)",
+      "source": "boundary conventions cited for paper reason C02-R3 (docs/lab/paper/assertionoutline.md: Dai, Zhang and Dannenberg 2020; Dai, Yu and Dannenberg 2022; van Kranenburg and Karsdorp 2020; not in the engineering register); cadence from the MG-753 realised-notes checker (frozen theory definitions section 11); original implementation (MG-756); descriptors, not quality scores",
+      "target_range": [
+        0.0,
+        1.0
+      ],
+      "units": "share of boundaries",
+      "unknown_when": "no section boundary (no_boundary) or no boundary where the value is defined (no_defined_boundary)",
       "version": 1
     }
   ],

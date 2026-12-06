@@ -52,7 +52,7 @@
    "lead"
   ]
  },
- "metricCount": 118,
+ "metricCount": 124,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.5,
@@ -606,6 +606,42 @@
    "unknown": false,
    "value": 0.7537344398340277
   },
+  "seam.cadence_at_boundary": {
+   "confidence": 0.0,
+   "explanation": "unknown: no_defined_boundary; per boundary: bar 5: unknown_chord; cadence scope diagnostic_unquantised",
+   "unknown": true,
+   "value": 0.0
+  },
+  "seam.closing_long_note": {
+   "confidence": 0.25,
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_unquantised",
+   "unknown": false,
+   "value": 0.0
+  },
+  "seam.closing_tonic": {
+   "confidence": 0.25,
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0; cadence scope diagnostic_unquantised",
+   "unknown": false,
+   "value": 0.0
+  },
+  "seam.density_step": {
+   "confidence": 0.25,
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.0882353; cadence scope diagnostic_unquantised",
+   "unknown": false,
+   "value": 0.08823529411764706
+  },
+  "seam.harmonic_continuity": {
+   "confidence": 0.25,
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 0.428571; cadence scope diagnostic_unquantised",
+   "unknown": false,
+   "value": 0.42857142857142855
+  },
+  "seam.pitch_jump": {
+   "confidence": 0.25,
+   "explanation": "1 boundaries, 1 defined; per boundary: bar 5: 2; cadence scope diagnostic_unquantised",
+   "unknown": false,
+   "value": 0.16666666666666666
+  },
   "song.energy_curve_fit": {
    "confidence": 0.0,
    "explanation": "unknown: fewer than three sections",
@@ -764,6 +800,85 @@
   }
  },
  "note": "Metrics are explained estimates, not aesthetic judgements.",
+ "seams": {
+  "boundaries": [
+   {
+    "bar": 5,
+    "cadence_subtype": null,
+    "index": 0,
+    "section_after": "b",
+    "section_before": "a",
+    "tick": 7680,
+    "unknown": {
+     "seam.cadence_at_boundary": "unknown_chord"
+    },
+    "values": {
+     "seam.cadence_at_boundary": null,
+     "seam.closing_long_note": 0.0,
+     "seam.closing_tonic": 0.0,
+     "seam.density_step": 0.08823529411764706,
+     "seam.harmonic_continuity": 0.42857142857142855,
+     "seam.pitch_jump": 2.0
+    }
+   }
+  ],
+  "cadence_scope": "diagnostic_unquantised",
+  "cadence_scope_flags": [
+   "diagnostic_polyphonic",
+   "diagnostic_unquantised",
+   "monophonic_tracks"
+  ],
+  "consumer_rule": "boundaries whose cadence scope is diagnostic_polyphonic or diagnostic_unquantised are excluded from primaries or reported separately with their counts, never pooled (MG-753 FR-023)",
+  "key": {
+   "scale": "major",
+   "tonic": 0
+  },
+  "schema": "mg.seam_report/1",
+  "song": {
+   "seam.cadence_at_boundary": {
+    "defined": 0,
+    "raw": null,
+    "reason": "no_defined_boundary",
+    "unknown": true,
+    "value": null
+   },
+   "seam.closing_long_note": {
+    "defined": 1,
+    "raw": 0.0,
+    "reason": "",
+    "unknown": false,
+    "value": 0.0
+   },
+   "seam.closing_tonic": {
+    "defined": 1,
+    "raw": 0.0,
+    "reason": "",
+    "unknown": false,
+    "value": 0.0
+   },
+   "seam.density_step": {
+    "defined": 1,
+    "raw": 0.08823529411764706,
+    "reason": "",
+    "unknown": false,
+    "value": 0.08823529411764706
+   },
+   "seam.harmonic_continuity": {
+    "defined": 1,
+    "raw": 0.42857142857142855,
+    "reason": "",
+    "unknown": false,
+    "value": 0.42857142857142855
+   },
+   "seam.pitch_jump": {
+    "defined": 1,
+    "raw": 2.0,
+    "reason": "",
+    "unknown": false,
+    "value": 0.16666666666666666
+   }
+  }
+ },
  "songMetrics": {
   "song.energy_curve_fit": {
    "confidence": 0.0,
