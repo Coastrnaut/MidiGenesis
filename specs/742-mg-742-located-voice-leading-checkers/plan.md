@@ -289,6 +289,15 @@ same helpers as `computeVoiceMetrics` (moved to `detail::` without change), so i
 - K8: Research ruling `55902b36` binds this feature (spec C1-C3).
 - K9: /speckit-analyze ran 2 rounds before the red team (0 CRITICAL, 0 HIGH); round 3 after the red-team fold-in is
   recorded in K10.
+- K10: /speckit-analyze round 3 (after the red-team fold-in): 0 CRITICAL, 0 HIGH; 2 MEDIUM/LOW recorded as K12, K13;
+  checklists re-ticked (build.md 38/38, requirements.md 16/16).
+- K12 (MEDIUM, accepted): the `input_out_of_scope` thresholds (40-tick grid, 120-tick gap) must not fire on any
+  development-split passage (constructed, quantised, rests of at least a quarter); if one does at implement time, the
+  test fails and the threshold or the passage is resolved from the definitions' input-scope text and logged, never by
+  silently skipping the passage.
+- K13 (LOW): `input_out_of_scope` and `key_change` are product-side not-applicable reasons absent from the MG-728
+  contract; they cannot occur on the development split (in scope, one key), so the oracle's not-applicable comparison is
+  unaffected; MG-808 must treat them as product-only.
 - K11: Deferred to other features (spec Assumptions): worked-example label content and the P-RD1 ambiguity -> MG-874;
   reference maintainers barred from `src/theory/checkers_voice.cpp` and versioned reference fixes -> MG-728;
   test-split-only agreement -> MG-808.
