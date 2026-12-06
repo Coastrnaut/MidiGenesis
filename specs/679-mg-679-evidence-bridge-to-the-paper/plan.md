@@ -1,113 +1,69 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Evidence bridge to the paper
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-691-album-export-commands` (slot 8 feature group) | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/679-mg-679-evidence-bridge-to-the-paper/spec.md`
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Predecessors**: MG-666 (R6-002 runner: result.json/manifest.json format, frozen entry hashes); pass.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`scripts/experiments/evidence.py` (research-only Python, `python -I`, standard library) reads the frozen entries
+(freeze.py) and every `docs/lab/engineering/rounds/round6/results/E-NN/` result and manifest file the runner writes,
+builds the registry (`registry.json`, schema `mg.r6.results_registry/1`) and renders the paper table (`registry.md`)
+from it. `check` compares both committed files with a fresh build; `self-test` builds a synthetic root with every
+outcome and plants every failure. `governance.r6_results_registry` runs `test` (self-test, then check). No C++ or CMake
+product change; the Qt-free core is untouched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 (standard library only), run with `python -I` (constitution; experiments exception).
+**Primary Dependencies**: scripts/experiments/freeze.py (entry parsing and hashes), run_experiment.py constants
+(RESULTS, OUTCOMES).
+**Storage**: JSON and Markdown files under docs/lab/engineering/rounds/round6/results/.
+**Testing**: CTest `governance.r6_results_registry` (tests/governance/CMakeLists.txt).
+**Target Platform**: Windows x64 dev machine and CI.
+**Project Type**: research tooling (scripts, tests, docs).
+**Constraints**: offline, 0 USD, no edits under docs/lab/paper/, deterministic output (no timestamps), LF files.
+**Scale/Scope**: 42 entries today.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Design
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- `build(root)`: rows in entry order (FR-001/002), problems list (FR-004). Status: no folder or outcome not_run ->
+  `not_run`; not_estimable -> `not_estimable`; support/null/contrary -> `run`.
+- `render_md(registry)`: one table of all rows (FR-005), plus a problems section when any.
+- `write(root)`, `check(root)` (FR-006: file equality, then a row-level diff naming missing entries and changed
+  outcomes against the committed registry.json).
+- `self_test()`: temporary root with a small experiments file (6 entries) and synthetic results: support, null,
+  contrary, not_estimable, not_run, and one without a folder; then plants: removed row, changed outcome, wrong entry
+  hash, unknown entry folder, missing manifest (FR-007).
+- CLI: `python -I scripts/experiments/evidence.py write|check|self-test|test`.
+- docs/lab/engineering/rounds/round6/results/README.md: what the folder holds and the commands.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Python only in scripts/experiments (owner rule; experiments and paper-evidence pipeline), `python -I`. PASS
+- No product code; Qt-free core untouched. PASS
+- Offline, 0 USD, no paper edit. PASS
+- Test-first: the governance test is written before evidence.py exists (red). PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/679-mg-679-evidence-bridge-to-the-paper/ (plan.md, research.md, data-model.md, quickstart.md, contracts/, checklists/, tasks.md)
+scripts/experiments/evidence.py (new), scripts/experiments/README.md (one row)
+docs/lab/engineering/rounds/round6/results/README.md, registry.json, registry.md (new)
+tests/governance/CMakeLists.txt (registration)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Assumptions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- A1: A new file evidence.py is clearly needed (the prompt names it; no existing file owns the registry); kept short.
+- A2: corpus-census.json (an existing file in results/) is not an experiment result and is ignored (only `E-NN`
+  folders are read).
+- A3: Titles are the bold line after the `## Exx` heading; claims are the "Claims and reasons" field.
+- A4: Numbers are copied as JSON values from result.json (no rounding); the table prints them with Python `repr` of the
+  JSON value.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- None.
