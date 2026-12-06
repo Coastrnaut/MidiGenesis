@@ -9,7 +9,7 @@ A `reproduce` subcommand in scripts/experiments/evidence.py: check the given bui
 --bin-root <build>` into a fresh run folder, render `claims holm`, `claims table` and `tables` from the re-run results
 in a shadow root (the committed experiments file, frozen.json, claim-table rules, inventory and table specs plus the
 re-run results), and compare result.json, manifest.json, claim-table.md and tables/*.md with the committed ones under
-three frozen tolerance classes. Tests in tests/r6/reproduce/ use the MG-786 planted pipeline (entries E81 and E82, the
+three frozen tolerance classes. Tests in tests/r6/pipeline/reproduce/ use the MG-786 planted pipeline (entries E81 and E82, the
 slot binaries recorded as the planted evidence build) with results and renders committed in the planted root.
 
 ## Technical Context
@@ -20,7 +20,7 @@ slot binaries recorded as the planted evidence build) with results and renders c
 **Storage**: run folder `<root>/out/reproduce/<commit>-<n>` (or `--out`) with run-all's files, `shadow/` and
 `reproduce-report.json`
 **Testing**: governance.r6_reproduce_rebuilds, _planted_difference, _timing_tolerated, _wrong_build (one test file
-`tests/r6/reproduce/test_reproduce.py <case>` with the slot binaries, registered in tests/r6/experiments.cmake)
+`tests/r6/pipeline/reproduce/test_reproduce.py <case>` with the slot binaries, registered in tests/r6/experiments.cmake)
 **Target Platform**: Windows x64
 **Project Type**: script tooling for the evidence pack
 **Performance Goals**: the planted cases finish in under 5 minutes each; the real reproduction takes as long as one
@@ -58,6 +58,10 @@ pipeline run
 
 ```text
 scripts/experiments/evidence.py          reproduce subcommand (MG-823)
-tests/r6/reproduce/test_reproduce.py     the four named cases
+tests/r6/pipeline/reproduce/test_reproduce.py     the four named cases
 tests/r6/experiments.cmake               registration (with the slot binaries)
 ```
+
+Placement note (reversible lead decision): the prompt names tests/r6/reproduce/; the tests sit in
+tests/r6/pipeline/reproduce/ beside the clean-room and bundle tests whose planted pipeline they reuse, and that folder is
+already allowed by the no_python_tooling check (no C++ change).
