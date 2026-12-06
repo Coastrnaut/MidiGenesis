@@ -76,6 +76,9 @@ tests/r6/end_user_paths/honesty-reasons.json         (test_construct_stats.py)
 
 ## Known issues
 
+- Analyze MEDIUM I1: the R6-146 plan text names scripts/experiments/validity.py and mtmm.py; the toolkit is a stats.py
+  section instead (lead brief and owner rule 2026-12-05: statistics in the one package, Python in few files). The
+  functions and test names are unchanged.
 - validity.py `pearson_scores` keeps its own inner correlation: it is the independent key-finding reference of MG-725
   (a separate oracle by design), not a statistics routine of the toolkit; the scan covers package names only.
 
