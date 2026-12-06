@@ -61,7 +61,7 @@ CHILD_TIMEOUT = 900
 # Secret-like arguments (MG-737, redaction rather than access control): refused before anything runs or is recorded.
 SECRET_TEXT = (re.compile(r"sk-ant-"), re.compile(r"sk-[A-Za-z0-9_-]{20,}"), re.compile(r"(?i)\bbearer\s+\S"),
                re.compile(r"AKIA[A-Z0-9]{16}"))
-SECRET_OPTION = re.compile(r"(?i)(^|-)(api-key|access-key|secret-key|token|password|secret)$")
+SECRET_OPTION = re.compile(r"(?i)(^|-)(key|token|password|secret)$")  # api-key, access-key, secret-key end in key
 SECRET_RUN = re.compile(r"[A-Za-z0-9+=_-]{40,}")
 
 

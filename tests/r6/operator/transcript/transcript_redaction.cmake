@@ -18,6 +18,7 @@ set(shapes
     "bearer token|Bearer PLANTEDsecretVALUE0001|input"
     "access key id|AKIAFAKEPLANTEDSEC01|input"
     "api-key option|plantedsecretvalue0002|option:api-key"
+    "key option|plantedsecretvalue0007|option:key"
     "token option|plantedsecretvalue0003|option:token"
     "password option|plantedsecretvalue0004|option:password"
     "long mixed run|PLANTEDsecretVALUE0005abcdefGHIJKLmnopqrSTUVwxyz|input"

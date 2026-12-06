@@ -51,4 +51,4 @@ MVP is US1 (chain + verify). US2 adds provenance fields (schema test), US3 the r
 
 ## Phase 7: Convergence
 
-- [ ] T012 Refuse the value of an option whose name ends in `key` (not only api-key, access-key, secret-key) in scripts/experiments/studio.py and add a `--key` shape to tests/r6/operator/transcript/transcript_redaction.cmake per FR-007 (contradicts)
+- [X] T012 Refuse the value of an option whose name ends in `key` (not only api-key, access-key, secret-key) in scripts/experiments/studio.py and add a `--key` shape to tests/r6/operator/transcript/transcript_redaction.cmake per FR-007 (contradicts)

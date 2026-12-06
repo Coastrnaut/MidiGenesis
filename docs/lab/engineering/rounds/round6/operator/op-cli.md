@@ -76,8 +76,8 @@ chat text, credential or error message is recorded (messages go to stderr only).
 written by a step appear only as a `files` hash of that step.
 
 **Redaction.** Before any verb runs, every argument is screened: `sk-ant-` prefixes, `sk-` followed by 20 or more key
-characters, `Bearer` tokens, `AKIA` access key ids, the value of an option whose name ends in `api-key`, `access-key`,
-`secret-key`, `token`, `password` or `secret`, and runs of 40 or more `[A-Za-z0-9+=_-]` characters mixing upper case,
+characters, `Bearer` tokens, `AKIA` access key ids, the value of an option whose name ends in `key` (so also `api-key`,
+`access-key`, `secret-key`), `token`, `password` or `secret`, and runs of 40 or more `[A-Za-z0-9+=_-]` characters mixing upper case,
 lower case and digits that are not 40- or 64-digit hex. A match exits 5 with `op.validation.secret_like`, naming only
 the argument position; nothing is started, and on an existing session one `rejected` record (code and position) is
 added. This is redaction, not access control: false refusals are acceptable, recording a secret is not.
