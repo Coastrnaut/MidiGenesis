@@ -97,6 +97,15 @@ by the compiler, which already owns the cue; the CLIs only pass the option.
    also checks that each listed function is declared in a product header (`include/**`), and runs a self-test on a
    planted text in the build tree (`MODE=selftest`) that must be reported.
 
+## Fixtures and seeds (fixed before implementation)
+
+- R6-004 songs: the 24 `tests/fixtures/r6/main/songs/main-NN.mgl`, seeds 1-3, compiled in both modes: default-mode SMF
+  bytes equal to the compile without any mode option; boundary-aware: every non-lead track byte-identical to default,
+  every lead ENGINE cell meets the closing rule where placeable, rerun byte-identical.
+- Planted songs `tests/r6/boundary_melody/songs/`: `two_sections.mgl` (verse/chorus, lead ENGINE, no CADENCE: tonic
+  closing), `cadence_end.mgl` (a CADENCE AUTHENTIC at the end of section 1: target-pc closing), `narrow_register.mgl`
+  (lead REGISTER without a closing pc: unchanged, compile ok), `theme_lead.mgl` (lead THEME: unchanged).
+
 ## Assumptions
 
 - MG-756 (seam metrics) is on main before implement; until then this plan names its frozen API (contract
