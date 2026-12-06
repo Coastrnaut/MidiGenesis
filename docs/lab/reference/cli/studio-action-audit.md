@@ -10,10 +10,10 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 |---|---|---|
 | ia | 133 | none 91, planned 23, studio 19 |
 | legacy | 52 | legacy 27, planned 13, studio 12 |
-| mcp | 79 | mcp 63, planned 9, studio 6, unmapped 1 |
+| mcp | 79 | mcp 63, planned 9, studio 7 |
 | experiments | 18 | planned 1, studio 17 |
 
-Violations: 0. Unmapped: 1.
+Violations: 0. Unmapped: 0.
 
 ## Violations
 
@@ -274,7 +274,7 @@ None.
 | metrics.styles | planned | R6-069 |
 | mgl.compile_candidate | studio | plan diff |
 | mgl.format | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
-| mgl.grammar | unmapped |  |
+| mgl.grammar | studio | mgl grammar |
 | mgl.lint | studio | plan lint |
 | mgl.registers | mcp | MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form |
 | mgl.validate | studio | plan lint |

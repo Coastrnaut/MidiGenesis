@@ -230,6 +230,7 @@
     "metrics.*": "planned:R6-069",
     "mgl.compile_candidate": "studio:plan diff",
     "mgl.format": "mcp:mcp_mgl",
+    "mgl.grammar": "studio:mgl grammar",
     "mgl.lint": "studio:plan lint",
     "mgl.registers": "mcp:mcp_mgl",
     "mgl.validate": "studio:plan lint",

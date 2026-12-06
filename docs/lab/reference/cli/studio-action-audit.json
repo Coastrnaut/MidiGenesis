@@ -1864,10 +1864,10 @@
       "value": "MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form"
     },
     {
-      "coverage": "unmapped",
-      "matched": "",
+      "coverage": "studio",
+      "matched": "mgl.grammar",
       "tool": "mgl.grammar",
-      "value": ""
+      "value": "mgl grammar"
     },
     {
       "coverage": "studio",
@@ -2022,15 +2022,14 @@
       "mcp": {
         "mcp": 63,
         "planned": 9,
-        "studio": 6,
-        "unmapped": 1
+        "studio": 7
       }
     },
     "experiments": 18,
     "ia": 133,
     "legacy": 52,
     "mcp": 79,
-    "unmapped": 1,
+    "unmapped": 0,
     "violations": 0
   }
 }
