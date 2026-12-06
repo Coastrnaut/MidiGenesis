@@ -178,6 +178,11 @@
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
     },
     {
+      "glob": "tests/r6/mgl/taxonomy/*.json",
+      "class": "input",
+      "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
       "class": "input",
       "why": "project header contentSha256 of the fixture body (input file integrity)"
@@ -829,7 +834,7 @@
     {
       "path": "tests/fixtures/mcp/interop/tools.catalog.txt",
       "class": "behaviour",
-      "count": 78,
+      "count": 79,
       "property_check": {
         "test": "mcp.stdio_modern",
         "what": "protocol shape (ids, jsonrpc, one of result/error, line count, stderr) and the shared tool catalogue"
@@ -3042,6 +3047,12 @@
       "class": "input",
       "count": 21,
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/taxonomy/taxonomy.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
     },
     {
       "path": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json",

@@ -1,0 +1,19 @@
+{
+  "schema": "mg.album/1",
+  "title": "Three Fifths",
+  "bible": {
+    "motifs": [],
+    "harmonic_signature": "",
+    "palette": [],
+    "tempo_band": {"min": 90, "max": 130},
+    "keys": ["C major", "G major", "D major"]
+  },
+  "tracks": [],
+  "relations": {
+    "schema": "mg.album.relations/1",
+    "pairs": [
+      {"key": "dominant", "tempo": {"relation": "band", "min": 0.85, "max": 1.0}},
+      {"key": "dominant"}
+    ]
+  }
+}

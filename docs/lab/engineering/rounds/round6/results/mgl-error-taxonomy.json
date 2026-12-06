@@ -1,0 +1,465 @@
+{
+ "basis": "recorded data only (R6-220 loader records plus the P1 refusal rows); 0 USD; no provider contacted; codes, locators and counts only; observational, feeds the fix ranking only, never a rate claim",
+ "codes": [
+  {
+   "attempts": 2,
+   "code": "lint.range.role_gate",
+   "family": "lint.range",
+   "first": {
+    "claude": 1
+   },
+   "kept": 0,
+   "locators": [
+    "31:1",
+    "33:1"
+   ],
+   "n_removal": 1,
+   "no_next_turn": 1,
+   "occurrences": 2,
+   "production": "track_item",
+   "removal_rate": 1.0,
+   "removed": 1,
+   "repair": {
+    "unrecorded": 1
+   },
+   "severity": "error",
+   "stage": "lint"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.arr.too_many_tracks",
+   "family": "mgl.arr",
+   "first": {},
+   "kept": 0,
+   "locators": [],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "arrangement checks",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 1
+   },
+   "severity": "warning",
+   "stage": "arrangement"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.arr.unknown_instrument",
+   "family": "mgl.arr",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "17:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "arrangement checks",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 1
+   },
+   "severity": "error",
+   "stage": "arrangement"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.compile.engine_failed",
+   "family": "mgl.compile",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "20:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "compile checks",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "claude": 1
+   },
+   "severity": "error",
+   "stage": "compile"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.parse.expected",
+   "family": "mgl.parse",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "4:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "document",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 1
+   },
+   "severity": "error",
+   "stage": "parse"
+  },
+  {
+   "attempts": 3,
+   "code": "mgl.parse.unexpected_token",
+   "family": "mgl.parse",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "15:49",
+    "15:74",
+    "21:79"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 3,
+   "occurrences": 3,
+   "production": "document",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 3
+   },
+   "severity": "error",
+   "stage": "parse"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.patch.overlap",
+   "family": "mgl.patch",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "21:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "patch",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "claude": 1
+   },
+   "severity": "error",
+   "stage": "patch"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.sem.duplicate_name",
+   "family": "mgl.sem",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "lines 9-16"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 7,
+   "occurrences": 7,
+   "production": "document",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 7
+   },
+   "severity": "error",
+   "stage": "semantic"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.sem.unknown_engine",
+   "family": "mgl.sem",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "12:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "track",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 1
+   },
+   "severity": "error",
+   "stage": "semantic"
+  },
+  {
+   "attempts": 1,
+   "code": "mgl.sem.unknown_param",
+   "family": "mgl.sem",
+   "first": {},
+   "kept": 0,
+   "locators": [
+    "16:1"
+   ],
+   "n_removal": 0,
+   "no_next_turn": 1,
+   "occurrences": 1,
+   "production": "param",
+   "removal_rate": null,
+   "removed": 0,
+   "repair": {
+    "local": 1
+   },
+   "severity": "error",
+   "stage": "semantic"
+  }
+ ],
+ "families": {
+  "lint.range": {
+   "codes": [
+    "lint.range.role_gate"
+   ],
+   "occurrences": 2
+  },
+  "mgl.arr": {
+   "codes": [
+    "mgl.arr.too_many_tracks",
+    "mgl.arr.unknown_instrument"
+   ],
+   "occurrences": 2
+  },
+  "mgl.compile": {
+   "codes": [
+    "mgl.compile.engine_failed"
+   ],
+   "occurrences": 1
+  },
+  "mgl.parse": {
+   "codes": [
+    "mgl.parse.expected",
+    "mgl.parse.unexpected_token"
+   ],
+   "occurrences": 4
+  },
+  "mgl.patch": {
+   "codes": [
+    "mgl.patch.overlap"
+   ],
+   "occurrences": 1
+  },
+  "mgl.sem": {
+   "codes": [
+    "mgl.sem.duplicate_name",
+    "mgl.sem.unknown_engine",
+    "mgl.sem.unknown_param"
+   ],
+   "occurrences": 9
+  }
+ },
+ "inputs": {
+  "p1": {
+   "path": "docs/lab/p1/RESULTS.md",
+   "sha256": "6fe9e784c7f0bb1b7f415c54cd183c9b3fac2ac575bd79371ab774de49e86254"
+  },
+  "registry": {
+   "codes": 219,
+   "path": "docs/mgl/grammar/diagnostics.json",
+   "sha256": "22e3505fc9702945cefbf15a877f36417eaffae75c1992b560c1f30f66237243"
+  },
+  "sources": {
+   "mg201-real-client": {
+    "files": 1,
+    "files_sha256": "16102560f2b71dcdbc9de555f64a1a67d5fe8ad711a96d1bc0f3095b6730954c",
+    "path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+   },
+   "mg286-claude": {
+    "files": 112,
+    "files_sha256": "3a71d88db1b56b602fb67704e84cd191d331290489a84d5656d9af36b8414c8d",
+    "path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+   },
+   "mg286-meta": {
+    "files": 1,
+    "files_sha256": "a1bc996de04145fe157a27d37c15847612050d08753096d7ffa270988c9dbeb3",
+    "path": ".autonomy/evidence/MG-286/real-run-meta.json"
+   },
+   "mg286-qwen": {
+    "files": 77,
+    "files_sha256": "ab68a97e6c5dc4c85899b45a2502cf894c24087ae067b83ffb4560d0ee92af12",
+    "path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+   },
+   "mg286-report": {
+    "files": 1,
+    "files_sha256": "371c350d0f2e40cd102e0a834f48caa34b86ccc034ce8ce7d4c5b46c5f45f0f3",
+    "path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+   },
+   "mg375-claude-1630": {
+    "files": 8,
+    "files_sha256": "31a98274c85f6a86263e2e456f8a6677c7775789acb1a8d47b2238257c59407b",
+    "path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+   },
+   "mg375-comparison": {
+    "files": 1,
+    "files_sha256": "b15ae8b3e69c271c7441107bd40c0d6d6a61921475eae1ffbfd981e9fb06ab01",
+    "path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+   },
+   "mg375-full-claude": {
+    "files": 4,
+    "files_sha256": "2c6fedf04f02d1fe811eec7a8f47275d8c32b24ca9090e19f7d5f0af8459e865",
+    "path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+   },
+   "mg375-full-claude-effortmedium": {
+    "files": 9,
+    "files_sha256": "148e0226ecc52cc6c28d4b6ddadb8abb7a8d682e0763062f8152f182a1a39092",
+    "path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+   },
+   "mg375-full-comparison": {
+    "files": 1,
+    "files_sha256": "01d5d939340d7216ced352156e1a92943836fe3ebec7eca7e9ecc1eaee0fcd11",
+    "path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+   },
+   "mg375-full-qwen-ctx66048": {
+    "files": 4,
+    "files_sha256": "fac919868ff9cfee35f6eb4d9c8b68b96eb87019c714017a25709d6f00fb3dbf",
+    "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+   },
+   "mg375-full-qwen-ctx8192": {
+    "files": 4,
+    "files_sha256": "17ab2258e3e33316c8a7fd2bc973b7b050b250616f10177a6cf4b0741910162a",
+    "path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+   },
+   "mg375-qwen-1630": {
+    "files": 4,
+    "files_sha256": "1e302916390b9fd8ec4b543f9391aae1630038a4d6b37f9237e5b1854c198489",
+    "path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+   },
+   "mg642-real-song": {
+    "files": 23,
+    "files_sha256": "ce3dc87e95110487912978e7f32b8ef6b9fcd7fa15cca682d33e16660aa205c5",
+    "path": ".autonomy/evidence/MG-642/real-song"
+   }
+  }
+ },
+ "records": {
+  "by_class": {
+   "unreadable": 1,
+   "with_diagnostics": 13,
+   "without_diagnostics": 2857
+  },
+  "by_grade": {
+   "bindable": {
+    "unreadable": 1,
+    "with_diagnostics": 3,
+    "without_diagnostics": 2764
+   },
+   "unbindable:a4_refinement_not_replayable": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 54
+   },
+   "unbindable:no_result": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 1
+   },
+   "unbindable:stage_refused": {
+    "unreadable": 0,
+    "with_diagnostics": 1,
+    "without_diagnostics": 0
+   },
+   "unbindable:stage_unusable": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 1
+   },
+   "unbindable:status_failed": {
+    "unreadable": 0,
+    "with_diagnostics": 9,
+    "without_diagnostics": 37
+   }
+  },
+  "by_provider": {
+   "claude": {
+    "unreadable": 1,
+    "with_diagnostics": 3,
+    "without_diagnostics": 1569
+   },
+   "local": {
+    "unreadable": 0,
+    "with_diagnostics": 9,
+    "without_diagnostics": 1284
+   },
+   "unrecorded": {
+    "unreadable": 0,
+    "with_diagnostics": 1,
+    "without_diagnostics": 4
+   }
+  },
+  "by_source": {
+   "mg201-real-client": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 1
+   },
+   "mg286-claude": {
+    "unreadable": 0,
+    "with_diagnostics": 2,
+    "without_diagnostics": 497
+   },
+   "mg286-qwen": {
+    "unreadable": 0,
+    "with_diagnostics": 7,
+    "without_diagnostics": 510
+   },
+   "mg375-claude-1630": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 40
+   },
+   "mg375-full-claude": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 393
+   },
+   "mg375-full-claude-effortmedium": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 627
+   },
+   "mg375-full-qwen-ctx66048": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 552
+   },
+   "mg375-full-qwen-ctx8192": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 188
+   },
+   "mg375-qwen-1630": {
+    "unreadable": 0,
+    "with_diagnostics": 0,
+    "without_diagnostics": 24
+   },
+   "mg642-real-song": {
+    "unreadable": 1,
+    "with_diagnostics": 2,
+    "without_diagnostics": 21
+   },
+   "p1-results": {
+    "unreadable": 0,
+    "with_diagnostics": 2,
+    "without_diagnostics": 4
+   }
+  },
+  "loader_records": 2865,
+  "total": 2871,
+  "uncoded_error_strings": 38,
+  "unreadable": [
+   "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S1"
+  ]
+ },
+ "schema": "midigenesis.r6.mgl_error_taxonomy.v1",
+ "turn_rules": "stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused or the accepted <S>.json (an accepted stage, MGL text included, carries no diagnostic, so a code is removed); revised.reason = repair, final; cell/call error = repair when the row records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final",
+ "unregistered": []
+}
