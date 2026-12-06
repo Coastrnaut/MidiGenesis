@@ -18,6 +18,17 @@ results of record (MG-826). The check and its tests run on fixture manuscripts b
 of the real manuscript with synthetic fragments (rendered by the MG-821 renderer from its synthetic scenario) pasted
 into a marked results section.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Recorded from docs/lab/round6/prompts.md#r6-083 step 2 (no question asked).
+
+- Q: Does the real manuscript have markers yet? → A: Not until the research lead adds them; until then the check reports coverage 0 and passes with a warning, and the acceptance tests use fixture manuscripts (US3-2, SC-003).
+- Q: Numerals in prose? → A: Only inside sections marked as results; years, section numbers and citation numbers outside them are ignored (FR-004).
+- Q: Run where? → A: As a ctest (governance.r6_drift_*) and as a release step; never modifies the manuscript (FR-001, SC-004).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unchanged paste passes (Priority: P1)
