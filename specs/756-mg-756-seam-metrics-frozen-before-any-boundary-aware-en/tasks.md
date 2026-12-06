@@ -17,7 +17,7 @@ cli.r6_seam_metrics_in_analyze.
 
 **Independent test**: core.r6_seam_metrics
 
-- [ ] T004 [US1] Write tests/r6/seams/seam_metrics_check.cpp first: worked example values (pitch jump 9, density 1/6, continuity 0.2, PAC, long note 1, tonic 1, key C major), chord-map swap unchanged, one-section song `no_boundary`, boundary without melody before `no_melody_before`, all 24 R6-004 songs (boundaries = distinct section starts after tick 0; six entries each), byte-identical JSON on a second run, registry has six `seam` ids with unchecked cards; register `core.r6_seam_metrics` in tests/core/CMakeLists.txt; confirm it fails to build/run before T005
+- [ ] T004 [US1] Write tests/r6/seams/seam_metrics_check.cpp first: worked example values (pitch jump 9, density 1/6, continuity 0.2, PAC, long note 1, tonic 1, key C major), chord-map swap unchanged, one-section song `no_boundary`, boundary without melody before `no_melody_before`, all 24 R6-004 songs (boundaries = distinct section starts after tick 0; six entries each), percussion-only boundary (density defined, pitch jump and continuity unknown), report carries `cadence_scope` and `cadence_scope_flags` (FR-008), byte-identical JSON on a second run, registry has six `seam` ids with unchecked cards; register `core.r6_seam_metrics` in tests/core/CMakeLists.txt; confirm it fails to build/run before T005
 - [ ] T005 [US1] Implement src/analysis/metric_seam.cpp per the frozen contract (boundaries, six per-boundary values, song values, explanation text, JSON)
 - [ ] T006 [US1] Register the family in src/analysis/metric_registry.cpp (buildRegistry after `song`, computeExtendedMetrics, computeFamilyMetrics "seam", familySource "seam")
 - [ ] T007 [US1] Build and run core.r6_seam_metrics until it passes
@@ -39,7 +39,7 @@ cli.r6_seam_metrics_in_analyze.
 ## Phase 6: Polish
 
 - [ ] T012 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_seam_metrics|governance\.r6_seam_contract_frozen|cli\.r6_seam_metrics_in_analyze)"` gives Total Tests: 3; run them
-- [ ] T013 Evidence under .autonomy/evidence/MG-756/ (command, exit code, log sha256, revision, contract sha256, `git diff --stat main...HEAD -- src/generators` empty)
+- [ ] T013 Evidence under .autonomy/evidence/MG-756/ (command, exit code, log sha256, revision, contract sha256, `git diff --stat main...HEAD -- src/generators` empty; no user home path or credential in the evidence files, FR-013)
 - [ ] T014 Checklist count 0 for specs/756-*/checklists/*.md; final report
 
 ## Dependencies

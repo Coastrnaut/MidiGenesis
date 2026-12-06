@@ -152,6 +152,10 @@ contract sha256, and `git diff --stat main...HEAD -- src/generators` (empty).
 
 ## Known issues
 
+- Analyze pass 1 (2026-12-06): 0 CRITICAL, 0 HIGH; MEDIUM: FR-008 scope fields and the percussion-only edge case had no
+  test task, FR-013 had no evidence check (all added to T004 and T013); LOW: the >256-bar no-cap edge case has no
+  dedicated test (the definition has no cap; R6-004 songs are short).
+
 - All 24 R6-004 songs are `diagnostic_unquantised` for the cadence checker (MG-753); their cadence entries are
   diagnostics until quantised input or MG-874's voice separation; E17 applies the consumer rule.
 - The density step ignores velocity and treats a drum hit like a pitched onset (by definition).
