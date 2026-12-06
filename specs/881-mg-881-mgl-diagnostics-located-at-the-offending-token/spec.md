@@ -59,6 +59,7 @@ The engineering lead re-runs the MG-735 census after the change. The regenerated
 - A diagnostic whose cause is a whole statement or a group (for example a harmony that expands too far) points at the first token of that part, not at an arbitrary later word.
 - A diagnostic about a name (an unknown parameter name) points at the name; one about a value (a parameter value that must be whole) points at the value.
 - A cycle (tracks that follow each other, phrases that reference each other) points at the reference that closes the cycle in the reported statement.
+- A code whose seeded span is a use in another statement than the one that reports it (`mgl.motif.too_deep`: the chain overflows in a phrase, the census marks the track that uses it) keeps its reporting statement; moving it would change what the diagnostic says, not only where it points.
 - Warnings and notes are located by the same rule; they are listed apart in the census and are not part of the targets.
 - Formatting, round-tripping and canonical JSON are not affected: token positions are never written to JSON or compared by document equality.
 
@@ -66,7 +67,7 @@ The engineering lead re-runs the MG-735 census after the change. The regenerated
 
 ### Functional Requirements
 
-- **FR-001**: For MGL text input, every diagnostic of the harmony, time, patch, arrangement, motif and semantic stages MUST report the line and column of the token or argument that caused it, or the keyword adjacent to it, when the parser saw that token.
+- **FR-001**: For MGL text input, every diagnostic of the harmony, time, patch, arrangement, motif and semantic stages MUST report the line and column of the token or argument that caused it, or the keyword adjacent to it, when the parser saw that token. Diagnostics of the other stages (lex, parse, schema, JSON schema, lint, migrate, transaction, decompile, limit) keep their current locations.
 - **FR-002**: The diagnostic code, message, hint, severity and JSON pointer MUST stay as they are; only the line, column and offset change. The diagnostic registry MUST NOT change.
 - **FR-003**: Token positions MUST be recorded by the parser for text input only, MUST NOT appear in the canonical JSON, the formatter output or document equality, and MUST NOT change any MGL grammar or version.
 - **FR-004**: Where no token position is known (JSON input, documents built in code, positions of synthesized items), the existing location MUST be kept unchanged.
