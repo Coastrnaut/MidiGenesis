@@ -102,7 +102,8 @@ manifest (both hashes checked), splits them, derives the references from the cit
 - **FR-003**: For each statement it MUST record: the text and its character span; the stated number (fractions for
   percents) and the precision half a unit of its last written decimal; the metric as a registry id when the text uses
   an id or a known alias, else the unrecognised phrase; the locator (bar or bar span, section name or ordinal, track,
-  note id); the direction (`high`, `low`, `rises`, `falls`); hedge flag; cited fact ids (F1..Fn) when present; and
+  note id); the direction (`above` for too high or above a median, `below` for too low or below it, `rises`,
+  `falls`); hedge flag; cited fact ids (F1..Fn) when present; and
   `checkable` true or false with a reason (`taste`, `advice`, `listening`, `language`, `no_claim`).
 - **FR-004**: Taste, advice and listening statements MUST be kept and marked not checkable; they are never dropped.
 - **FR-005**: The splitter MUST NOT label support; it emits parts only.

@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Critique statement splitter with a recall test on real stored text
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-721-741-stats-critique` | **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: specs/723-mg-723-critique-statement-splitter-with-a-recall-test-o/spec.md (MG-723, R6-158)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A deterministic, rule-based splitter in mg_core (`include/midigenesis/orchestration/critique_check.h`,
+`src/orchestration/critique_check.cpp`, namespace `mg::orch`): `splitCritique(text, options)` returns
+`CritiqueStatement` records (text, byte span, number and precision, metric id or unrecognised phrase, locator,
+direction, hedge, fact ids, checkable and reason) and `critiqueStatementsJson(...)` serialises them canonically
+(sorted keys, fixed number formatting) for byte-identity. Metric recognition uses the registry ids
+(`metricRegistry()`) plus a frozen alias table (`critiqueMetricAliases()`, a copy of the MG-701 template list's
+36 aliases, checked equal to that file by the test). Two Qt-free test programs under `tests/r6/critique/splitter/`
+registered in tests/core/CMakeLists.txt: `r6_critique_splitter_check` (validation set through its manifest,
+per-statement parts, per-song paragraphs, byte identity, planted manifest mismatch) and
+`r6_critique_splitter_real_recall_check` (MG-672 stored subset: hashes, cited-fact references, recall report
+`tests/r6/critique/splitter/real-text-recall.json`; named skip when local sources are absent).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), CMake presets
+**Primary Dependencies**: mg_core (core/json.h, core/project.h sha256Hex, analysis/metric_registry.h)
+**Storage**: reads tests/r6/critique/validation_set/ (MG-701), tests/r6/critique/stored/manifest.json (MG-672) and the
+recorded MG-642 stage files named there; writes tests/r6/critique/splitter/real-text-recall.json
+**Testing**: core.r6_critique_splitter, core.r6_critique_splitter_real_recall (mg_core_tests programs)
+**Target Platform**: Windows x64
+**Project Type**: core library + tests
+**Performance Goals**: 600 statements split in well under 1 s
+**Constraints**: Qt-free, no network, no randomness; English rule lists
+**Scale/Scope**: ~600 lines splitter, two test programs of ~300 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status | How |
+|-----------|--------|-----|
+| I Native Windows toolchain | PASS | MSVC + CMake, mg_core only |
+| II Offline deterministic | PASS | no network; pure function of the text; canonical JSON |
+| III Modular | PASS | orchestration module in mg_core; no Qt (configure-time link check, governance.qt_free_core) |
+| V Test-first | PASS | checks written before the splitter; planted manifest mismatch |
+| VI Honest quality | PASS | splitter labels no support; real recall with n, skip named, small n stated |
+| VII Provenance | PASS | set read through its manifest; stored items through both hashes; model and date labels kept |
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/critique_check.h        (new)
+src/orchestration/critique_check.cpp                       (new; added to mg_core sources)
+tests/r6/critique/splitter/splitter_check.cpp              (new)
+tests/r6/critique/splitter/real_recall_check.cpp           (new)
+tests/r6/critique/splitter/real-text-recall.json           (written by the real-recall check where sources exist)
+tests/r6/critique/splitter/README.md                       (new)
+tests/core/CMakeLists.txt                                  (two tests)
+tests/fixtures/pins-manifest.json                          (class of the new files)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- D1 Sentence cut: terminators `.`, `!`, `?`, `;` and newlines, except inside numbers (`0.62`), after known
+  abbreviations (`e.g.`, `i.e.`, `vs.`, `approx.`), inside ids (`song.melody_fit`), and before a lower-case
+  continuation. Clause cut: `, and`, ` and `, `;` only when both sides carry their own claim (number, metric or
+  direction).
+- D2 Numbers: decimal or percent tokens not part of an id, song name (`main-13`), bar span or section name;
+  percent -> fraction; precision = 0.5 x 10^-(decimals), divided by 100 for percents.
+- D3 Metric: the longest registry id or alias found in the statement (case-insensitive for aliases); otherwise an
+  unrecognised phrase from the patterns "the X of", "X is", "on X", "X in" (recorded, matched to nothing).
+- D4 Locator: `bar N`, `bars N-M`, section tokens (upper-case names with optional `_N`), ordinals ("the second
+  refrain" -> REFRAIN_2), "the coda"/"the intro"/"the outro"; track names after "track"; note ids `n<digits>`.
+- D5 Direction: above/below (too high, above the median, higher than), rises/falls (rises, climbs, drops, falls).
+- D6 Not checkable: taste words (feels, sounds, love, heartfelt, polite, exciting), advice (try, consider, could,
+  would, should, add), listening (hear, listen, sounds like) without a number and without a metric; reason names the
+  first matched list; `language` when more than 30% of letters are outside ASCII.
+- D7 Fact ids: `F\d+` tokens and `(F3, F4)` lists.
+- D8 Test-side comparison of locators: a bar span is compared with the facts.json section span of the stated
+  section; ordinals and names normalise to section ids.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Known issues
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+None.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
