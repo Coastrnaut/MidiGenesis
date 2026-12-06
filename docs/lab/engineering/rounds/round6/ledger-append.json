@@ -4214,9 +4214,9 @@
       "phase": "Round 6 music-theory checker validation",
       "predecessors": [
         "MG-736",
-        "MG-742",
         "MG-651",
-        "MG-652"
+        "MG-652",
+        "MG-725"
       ],
       "slug": "mg-753-located-harmony-and-cadence-checkers",
       "spec_path": "specs/753-mg-753-located-harmony-and-cadence-checkers",
