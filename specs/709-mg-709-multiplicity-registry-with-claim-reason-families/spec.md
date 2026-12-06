@@ -117,16 +117,19 @@ across both, and a member that did not run counts as p = 1 and is listed.
 - **FR-004**: Census, check, by_construction and reanalysis entries MUST have no family and no registry key.
 - **FR-005**: The freeze record MUST store the registry's sha256 (and its path) beside the entry hashes; the freeze
   check MUST regenerate the registry and refuse a mismatch unless the last deviation entry
-  (`{date, reason, old, new}`) names the current hash; registry rows of recorded entries never change silently.
+  (`{date, reason, old, new}`, added by hand by the lead in the amendment window, never by a tool) names the current
+  hash; registry rows of recorded entries never change silently.
 - **FR-006**: Freezing a new entry MUST be refused (exit 7) for: a contrast entry without family; a family that is not
-  `Cxx-Rn`; a family not among the entry's moves; a non-contrast entry with a family; a support predicate naming more
-  than one p-value.
+  `Cxx-Rn` (pattern `C` two digits `-R` digits, e.g. C02-R1); a family not among the entry's moves; a non-contrast
+  entry with a family; a support predicate naming more than one p-value (more than one token `p`, `p_raw`, `holm_p` or
+  another word ending in `_p` in the predicate text).
 - **FR-007**: The runner MUST refuse (not_run, exit 5) a result with a p-valued key outside `primary.p_raw` and
   `secondaries[i].p_raw`, a primary with more than one p-valued key, a p-value in an entry with no registry key, and
   any key naming an adjustment (`holm`, `adjust`, `fdr`, `q_value`) anywhere in the result.
 - **FR-008**: The statistics package MUST have exactly one Benjamini-Hochberg function and one family adjustment
   function that applies the package's Holm (confirmatory) and BH (exploratory) to a registry and a table of raw p-values,
-  with not-run members at p = 1 and listed; nothing else under scripts/experiments/ defines Holm or BH.
+  with not-run members at p = 1 and listed; nothing else under scripts/experiments/ defines Holm or BH (the test counts
+  `def holm` and `def bh` definitions across scripts/experiments/: exactly one each, in stats.py).
 - **FR-009**: The runner and the freeze tool MUST NOT call Holm or BH (raw p only; adjustment runs once in R6-090).
 
 ### Key Entities
