@@ -58,7 +58,19 @@
       "old": "e4eceb151c429282057c0383a53d8635f60749a3a90ed7b81d7baa2f256e6333",
       "new": "d170f6b5a782211b29b4d28aceef00be2bce72e70f28773f223157a50490eea4",
       "e17_reference": "docs/lab/paper/v2/deviation-log.md (E17 row of 2026-12-06 'polyphonic scope': sep/1 returns the 14 songs to scope; research's deviation 3 note)",
-      "approved_by": "owner, 2026-12-06T19:14Z, direct message to the lead: 'Approve deviation 3'; research no-peek audit research/paper f78d630db, cut-off about 2026-12-06T17:50Z"
+      "approved_by": "owner, 2026-12-06T19:14Z, direct message to the lead: 'Approve deviation 3'; research no-peek audit research/paper f78d630db, cut-off about 2026-12-06T17:50Z",
+      "code": {
+        "src/analysis/metric_seam.cpp": "89fe15140fa495507f9166dd5c7f3eaae752ee0293cc9e51fe0f085b926973c8",
+        "include/midigenesis/analysis/seam_metrics.h": "0ebaa1a3f981a6d7225345a3688dae4eda82a2d188df56981e7dc5e562efb023",
+        "src/analysis/metric_families.h": "620fc74876dbac9cb7a7df7a78da9f9a710fda28fe55d4994144a6b42e458947",
+        "src/analysis/metric_interval.cpp": "d69dfa2e9fcee7e8a5b56dea7577656abd2cfa431eda77fa63587402c9d1b801",
+        "src/analysis/metric_pitch.cpp": "2e4d2b2392e767ed3b4a9144b76127d6c0cdc2be06e4ebe5846af897f814609a",
+        "src/theory/checkers_harmony.cpp": "841edefee7ff67624fa7ad127d2c887f94d947ac2d807eec235dce8bc4bac2ff",
+        "include/midigenesis/theory/checkers_harmony.h": "4585e77b882984a128336cd5d139c5189e54071f03c95fce680df01b16f0462f",
+        "src/analysis/key_estimate.cpp": "ccb1f3cc55c14a30982b249257d8b9ef4723ad519818c4cd9d14406117ca78a1",
+        "include/midigenesis/analysis/key_estimate.h": "b433259779fbe1cf4d0ba1b893ce8e35d59c72c95d16d64441ef484998764365"
+      },
+      "fixture_reports_sha256": "f068eec66ba1819a2219058325b165e063d86cf10e3b6ec9f2e1d7476f0f2211"
     }
   ]
 }
