@@ -82,7 +82,7 @@ A person who wrote no section ENERGY, or ENERGY 0.5, gets exactly the same song 
 **Acceptance Scenarios**:
 
 1. **Given** a hand-built plan without section ENERGY, **When** compiled, **Then** its composition hash equals the hash pinned before this feature.
-2. **Given** the same plan with `ENERGY 0.5`, **When** compiled, **Then** its composition hash equals the plan without ENERGY (0.5 is neutral) and the pinned hash.
+2. **Given** the same plan with `ENERGY 0.5`, **When** compiled, **Then** its pitched tracks equal the plan without ENERGY note for note (0.5 is neutral; the drum track differs only because a drum engine plays its default pattern energy when no section ENERGY is given, MG-653 behaviour this feature does not change, and the composition records the declared section energy) and its composition hash equals the hash pinned before this feature.
 3. **Given** the same plan with `ENERGY 0.5 TO 0.8`, **When** compiled, **Then** its hash equals the hash pinned before this feature (a ramp that starts at 0.5 is unchanged).
 4. **Given** any committed fixture, golden or pin whose value changes, **When** this feature is reviewed, **Then** the change is listed in the feature's hash change table with the old and new value and the version note, and a determinism pin keeps its old value beside a new version entry.
 

@@ -482,6 +482,15 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
 
+# MG-894: `studio export --mgl PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
+# (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_energy_velocity_export COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DFIXTURES=${MG_FIXTURE_DIR}/mgl"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_energy_velocity_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_energy_velocity_export.cmake")
+    set_tests_properties(cli.r6_energy_velocity_export PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_energy_velocity_export: OK" TIMEOUT 600)
+endif()
+
 # MG-654 (R6-025): CLI and MCP promote and merge.
 # mcp.r6_promote_merge: Qt-free check (links mg_mcp, and through it only mg_core) of song.merge / song.promote under the
 # person's launch grant; runs in every preset including core-only.

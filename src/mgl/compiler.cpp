@@ -518,8 +518,9 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         } else {
             continue;
         }
-        // MG-637: ENERGY a TO b ramps velocities across the section (start unchanged; engines still get the start energy).
-        if (cell.energyStart && cell.energyEnd && *cell.energyEnd != *cell.energyStart) applyEnergyRamp(out1.notes, s0, s1, *cell.energyStart, *cell.energyEnd);
+        // MG-637, MG-894: a section ENERGY a [TO b] scales every velocity of the section by (0.6 + 0.4 e) / 0.8 with e ramping
+        // from a to b by onset (0.5 neutral; engines still get the start energy as their parameter).
+        if (cell.energyStart) applySectionEnergy(out1.notes, s0, s1, *cell.energyStart, cell.energyEnd.value_or(*cell.energyStart));
         total += out1.notes.size();
         if (total > options.limits.maxNotes) {
             error(ds, "mgl.compile.too_large", "the plan would produce more than " + std::to_string(options.limits.maxNotes) + " notes", tpath, ts.loc,

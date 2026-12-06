@@ -325,6 +325,13 @@ target_link_libraries(r6_energy_response_check PRIVATE mg_core)
 mg_apply_flags(r6_energy_response_check)
 add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
 set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
+# MG-894: a section ENERGY scales note velocities as docs/mgl/grammar.md says (grid 0.0..1.0 strictly louder, ramps,
+# neutral plans keep their pinned hashes, factor values); hand-built fixtures tests/fixtures/mgl/energy only.
+mg_test_program(mg_core_tests r6_energy_velocity_monotone_check core_standalone/r6_energy_velocity_monotone_check.cpp)
+target_link_libraries(r6_energy_velocity_monotone_check PRIVATE mg_core)
+mg_apply_flags(r6_energy_velocity_monotone_check)
+add_test(NAME core.r6_energy_velocity_monotone COMMAND mg_core_tests r6_energy_velocity_monotone_check core "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.r6_energy_velocity_monotone PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_velocity_monotone_check: OK")
 # MG-661 (R6-049): Qt-free human-referenced style bands (frozen file equals the built-in table, planted refusals in the
 # fixed order, lookups, diagnosis) and soft genre ranges (style-metric and band targets soft, JSON soft flags).
 foreach(_r6 IN ITEMS style_bands genre_soft_ranges)
