@@ -42,20 +42,30 @@ Post-design: unchanged.
   then `checkVoiceLeading` with the selected `vl.*` ids; refusal -> `{error: {code, message}}`), `metric`
   (`checkVoiceLeadingMetric`, findings filtered to the selected `metric.voice.*` ids, observations unchanged), `cadence`
   (`checkCadences`, included when `cad.type` is selected). Each family is the product's canonical JSON. Result:
-  `{schema: "mg.studio.theory_check/1", rules: [...], families: {voice, metric, cadence}, outcome}`; outcome
-  `findings` | `clean`. Unknown id -> `studio.usage.rules` (2). Families with no selected rule are omitted.
+  `{schema: "mg.studio.theory_check/1", rules: [...], families: {voice, metric, cadence}, family_outcomes,
+  rule_outcomes, outcome, input, notes_sha256 | note_list_sha256, realisation}`; outcome findings > refused >
+  classified > clean > not_applicable (red team M2). Unknown id -> `studio.usage.rules` (2). Families with no
+  selected rule are omitted. `--notes FILE` (red team B3) reads a mg.theory.notes/1 list with the theory-fixture
+  reader (`voicedPassageFromNotes`, ppq 480 and 4/4) and runs the vl.* rules; metric and cadence are not_applicable;
+  with `--input`: `studio.usage.input` (2); unreadable `studio.io.notes` (3); bad JSON `studio.parse.notes`.
+  `--humanize off` (red team M1) is accepted for an MGL plan (the MGL compiler never humanises) and refused with
+  `studio.theory.realisation_unknown` (7) for a recorded song; any other value fails the catalog parameter schema (`studio.usage.params`, 2); `--humanize` with `--notes` is
+  `studio.usage.humanize` (2).
 - `theory key [--mode shipped|notes_only] [--profile kk|temperley] [--bass-weight W]`: options JSON from the flags
   (bass weight parsed as a number; non-number -> `key.invalid_option`), `keyOptionsFromJson`, `estimateKeyWith`,
   `toJson`. Result `{schema: "mg.studio.theory_key/1", options: {...as given}, key: <module JSON>, outcome: "defined" |
   "undefined"}`. `key.unknown_option` / `key.invalid_option` -> exit 2 (added to the usage codes of the exit table).
-- `theory export-notes [--passage-id ID] [--out FILE]`: note list from the song (FR-006); `derived_from` from the
-  input kind is not knowable in the handler, so the output states `not_carried` for fields absent from the song
-  (`chords` when the song has no chord map, `key` when undeclared) and always `phrase_ends`, `profile`, `range`.
-  Voices: pitched, non-percussion tracks with notes in track order; name = track name; rank = order; profile
-  `song.track`; range [0, 127]; notes `{tick, dur, pitch}` sorted by tick then pitch. `ppq` from the time map, `meter`
-  of bar 1, `bars` = ceil(last note end / bar length) (bar-length of bar 1). Chords: `{tick, dur, roman, symbol,
-  root_pc, pcs, bass_pc (root when -1), seventh_pc (4th pitch class or null)}`. With `--out` the canonical bytes
-  (sorted keys, compact, final LF, as the fixtures) are written through `Invocation::writeOutput`.
+- `theory export-notes [--passage-id ID] [--out FILE] [--humanize off]` (red team B1, B2, M1): the note list is
+  what the product adapter scores, `voicedPassageFromComposition`: voices in its median-pitch order (rank, profile
+  name, instrument range, track index), notes `{tick, dur, pitch}`; chords from its spans (recomputed roman,
+  seventh) with the chord symbol and bass; key = the single key per tick, null with `key_change` when it changes,
+  `key_mode_not_major_minor` or `key` when undeclared; phrase ends = the section phrase ends of
+  `checkCadencesChordMap` that are chord onsets; `bars` from the time map. `not_carried` names what the list cannot
+  hold (refusal reasons: meter_not_4_4, ppq_not_480, meter_change, voice_not_monophonic:<name>, roman_unknown,
+  overlapping_chords_dropped, velocity, drum_and_percussion_tracks, product_out_of_scope:<cause>); `reference`
+  {outcome runs | refused, refused_because}; `voice_order` "median_pitch"; `notes_sha256`, `realisation`,
+  `checker_version`. With `--out` the canonical bytes (sorted keys, compact, final LF) go through
+  `Invocation::writeOutput`.
 - Registration: `addTheoryCommands(Registry&)` in studio_core.h and studio_commands.cpp; option mapping in
   studio_core.cpp: `rules`, `mode`, `profile`, `bass-weight` -> `bass_weight`, `passage-id` -> `passage_id`; exit
   table: `studio.usage.rules`, `key.unknown_option`, `key.invalid_option` -> 2.
@@ -92,7 +102,7 @@ Post-design: unchanged.
 ## Assumptions
 
 - L1: the SMF carries no chord map, key, phrase ends or range profiles; export states them in `not_carried`.
-- L2: exported range profile `song.track` [0, 127].
+- L2 (withdrawn 2026-12-06, red team B2): ranges are the product instrument ranges.
 - L3: goldens for three songs; the oracle covers all 24 (keeps the committed golden set small).
 
 ## Known issues
@@ -117,3 +127,11 @@ tests/r6/theory/cli/
 ## Complexity Tracking
 
 No constitution violation.
+
+## Red-team revision (2026-12-06)
+
+The blind red team (B1-B3, M1-M3, m1-m6) is dispositioned in `redteam-dispositions.md`. Reversible lead decisions:
+schemas stay at version 1 (fields added, outcome values added; consumers read by name); a cadence classification is
+outcome `classified`, never `findings`; `--humanize off` is a declaration checked against the input kind, not a
+re-render; the test oracle (`theory_cli_oracle voices`) reads the adapter directly so export order is checked without
+re-implementing it. L2 (full MIDI range) is withdrawn.

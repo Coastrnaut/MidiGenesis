@@ -42,6 +42,21 @@ Independent test: `cli.r6_theory_export_notes`.
 - [X] T013 Build (agent-ninja-release), run the three named tests, write evidence to .autonomy/evidence/MG-757/ (command, exit code, log sha256, revision)
 - [X] T014 Run quickstart.md scenarios and the governance/docs subset; record results
 
+## Phase 7: Red-team fixes (2026-12-06)
+
+- [X] T015 [B1, B2] export-notes from `voicedPassageFromComposition`: median-pitch order, instrument ranges, romans,
+  key per tick, chord-map phrase ends, reference outcome and refusal reasons in not_carried (src/cli/studio_theory.cpp)
+- [X] T016 [B3] `theory check --notes FILE` with studio.usage.input, studio.io.notes, studio.parse.notes
+- [X] T017 [M1] notes_sha256 and realisation in check and export; `--humanize off` (MGL only, else exit 7
+  studio.theory.realisation_unknown); option mapping and exit table in src/cli/studio_core.cpp
+- [X] T018 [M2] family_outcomes, rule_outcomes, outcome precedence findings > refused > classified > clean >
+  not_applicable
+- [X] T019 [M3] mutant cases and an independent outcome reading in theory_check_cli.cmake; adapter voice oracle
+  (`theory_cli_oracle voices`) and voice-order/range mutants in theory_export_cli.cmake; --notes on the dev split
+- [X] T020 Regenerate the command catalog, the studio action audit and count markers; seam guard allow count for
+  studio_theory.cpp `checkCadences` = 2
+- [X] T021 Write redteam-dispositions.md; full Release ctest after `git merge main`
+
 ## Dependencies
 
 T001-T002 -> T003-T004 -> US1 (T005-T006), US2 (T007-T008), US3 (T009-T010) in any order (same handler file, so done
