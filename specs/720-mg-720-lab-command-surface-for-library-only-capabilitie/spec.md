@@ -11,6 +11,16 @@ instruments in CLI and MCP); informs paper reason C14-R3 (moves no claim reason)
 MidiGenesis CLI and experiment runners. What must be true when done: library-only capabilities become reachable for
 experiments (G2). Failure that must be detectable: a capability still needs a test binary to run."
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Is the lab command family a stable interface? → A: No. Marked experimental (research commands) in its help text;
+  not part of the user guide.
+- Q: Do lab commands call a provider? → A: None; offline only.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run an offline benchmark arm from the CLI (Priority: P1)
@@ -116,8 +126,9 @@ CLI, offline, with fixed seeds.
   results.
 - **FR-009**: Every lab command is deterministic: the same arguments give byte-identical JSON on every run.
 - **FR-010**: Lab commands are marked experimental (research commands) in their help text and are not part of the user
-  guide; they have no `midigenesis` alias in Round 6.
-- **FR-011**: Lab commands are offline: zero outbound connections, no provider, 0 USD.
+  guide (not a stable interface); they have no `midigenesis` alias in Round 6.
+- **FR-011**: Lab commands are offline: zero outbound connections, no provider call of any kind (the retry runner's
+  provider is the scripted offline fault-injection provider), 0 USD; offline behaviour of the product is unchanged.
 - **FR-012**: Each lab command is registered in the studio command catalog, the action audit and the coverage map like
   every studio command.
 
