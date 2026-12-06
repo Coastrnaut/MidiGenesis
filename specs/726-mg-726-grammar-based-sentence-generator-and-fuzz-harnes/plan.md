@@ -92,6 +92,14 @@ Contract: [contracts/grammar-fuzz.md](contracts/grammar-fuzz.md). Data model: [d
   external fixture. R6-004 songs can be added as extra contexts later without changing the report format.
 - K3 (analyze A2): the stability check compares line offsets, not columns (extra spaces move columns by design).
 
+- K4 (implement finding for the lead): an out-of-range tempo (TEMPO 0, -20, 1000, 5000) is reported as `mgl.sem.range`
+  (listed under the `number` production's follow), never as `mgl.time.tempo_range`, which the `tempo` production's
+  follow lists; the label uses `mgl.sem.range` with host `number`. Whether `mgl.time.tempo_range` is reachable from
+  text is a question for the MG-724 table owner (no change here).
+- K5 (implement): a chord symbol with a valid root and unknown quality (`Cxyz`) is a semantic `mgl.sem.unknown_chord`,
+  not `mgl.parse.bad_chord`; the bad-chord pool uses symbols that fail at parse (`H7`, `J9`, `Qm`, `Zb9`).
+- Implement note: default run 4016 valid cases (46 productions, 124 alternatives, coverage 1.0 at k = 50, 0 findings,
+  max case 6 ms); invalid run 500 cases, 500 labels met; planted fault found on every case of the rarest alternative.
 - Analyze 2026-12-05: 0 CRITICAL/HIGH; FR-001..FR-009 each mapped to tasks (FR-001..003 T003, FR-004 T007, FR-005/006
   T005, FR-007 T009, FR-008 T007, FR-009 T001/T010); K2 and K3 recorded above (they landed with the tasks commit).
 

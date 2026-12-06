@@ -37,6 +37,15 @@ MG_TEST_MAIN_ARGS(r6_mgl_grammar_fuzz_coverage_check, int argc, char** argv) {
                 static_cast<long long>(t["slow"].asInt()), r.findings.size());
     for (std::size_t i = 0; i < r.findings.size() && i < 15; ++i)
         std::printf("  finding %s/%s case %zu: %s\n", r.findings[i].kind.c_str(), r.findings[i].stage.c_str(), r.findings[i].caseIndex, r.findings[i].detail.c_str());
+    for (const char* show : {"document", "track", "harmony", "theme", "patch"}) {
+        for (const auto& c : r.cases)
+            if (c.production == show) {
+                std::string flat;
+                for (char ch : c.text) flat += ch == '\n' ? std::string(" | ") : std::string(1, ch);
+                std::printf("  example %-8s %s\n", show, flat.c_str());
+                break;
+            }
+    }
     for (const auto& u : r.uncovered()) std::printf("  uncovered %s\n", u.c_str());
     GC_CHECK(r.productionCounts.size() == grammarProductions().size());
     GC_CHECK(r.productionCoverage() == 1.0);

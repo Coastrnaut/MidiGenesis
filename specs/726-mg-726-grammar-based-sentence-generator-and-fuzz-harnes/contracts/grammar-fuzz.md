@@ -11,6 +11,6 @@
   disagreement (MG-726).
 - Expected codes by class: token_deletion, wrong_keyword, swapped_items, unclosed_block -> `mgl.parse.`;
   duplicate_singleton -> `mgl.parse.duplicate_statement` | `mgl.parse.duplicate_item`; out_of_range_number ->
-  `mgl.time.tempo_range`; undeclared_reference -> `mgl.sem.unknown_reference`; bad_duration -> `mgl.parse.bad_duration`;
+  `mgl.sem.range` (host production `number`); undeclared_reference -> `mgl.sem.unknown_reference`; bad_duration -> `mgl.parse.bad_duration`;
   bad_chord -> `mgl.parse.bad_chord`; excess_nesting -> `mgl.parse.too_deep` (each verified at implement time against the
   diagnostics and against the host production's published `codes`/`follow`).

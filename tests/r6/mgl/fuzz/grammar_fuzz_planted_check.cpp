@@ -53,7 +53,9 @@ MG_TEST_MAIN(r6_mgl_grammar_fuzz_planted_check) {
     }
     std::printf("planted findings %zu, cases %zu (same as the clean run: %d)\n", found, planted.cases.size(), planted.cases.size() == clean.cases.size() ? 1 : 0);
     GP_CHECK(found >= 1);
-    GP_CHECK(found == static_cast<std::size_t>(least));
+    std::size_t casesWithRare = 0;  // a case may use the alternative more than once
+    for (const auto& c : clean.cases) casesWithRare += std::find(c.alternatives.begin(), c.alternatives.end(), rare) != c.alternatives.end() ? 1 : 0;
+    GP_CHECK(found == casesWithRare);
     GP_CHECK(planted.cases.size() == clean.cases.size());
 
     std::printf("r6_mgl_grammar_fuzz_planted_check: OK\n");
