@@ -85,7 +85,9 @@ lives), the command beside the other album commands.
    ratio = t2 / t1. `band`: min <= ratio <= max. `half_double`: ratio within [0.5 * 0.97, 0.5 * 1.03] or
    [2 * 0.97, 2 * 1.03].
 4. **Seam** windows: last 4 bars of song i (whole song when shorter, flagged `window_short`) and first 4 bars of song
-   i+1, cut on the bar grid of each song's own time map. A joined two-section composition (A = window i, B = window
+   i+1, cut on the bar grid of each song's own time map. Seam metric field names are the frozen MG-756 ids without the `seam.` prefix
+   (`pitch_jump`, `density_step`, `harmonic_continuity`, `cadence_at_boundary`, `closing_long_note`, `closing_tonic`);
+   the "register jump" of the ledger scope is `pitch_jump` (no new definition). A joined two-section composition (A = window i, B = window
    i+1, B shifted to start where A ends, song i+1's tempo from B's start, chords and key per window) is passed to
    `seamReport`; its single boundary's six values are the album seam values (SC-003 holds by construction and is
    tested). Plus `key_distance_fifths`, `key_profile_distance`, `tempo_ratio`. Undefined values come from the seam
@@ -103,7 +105,7 @@ lives), the command beside the other album commands.
 
 - Albums from R6-004 songs (`tests/fixtures/r6/main/songs/main-NN.mgl`, compiled with seed 1): `ok3` (three songs and a
   plan that holds), `wrong_key` (pair 2-3 declared `dominant`, realised tritone), `tempo_jump` (pair 1-2 band [0.9,
-  1.1], realised ratio outside), `register_leap` (seam 3-4 register-jump band violated by a planted octave shift of the
+  1.1], realised ratio outside), `register_leap` (seam 3-4 `pitch_jump` band violated by a planted octave shift of the
   first bars), `declared_mismatch` (a song whose KEY field differs from its notes), `free_all` (default plan).
 - Golden JSON of `ok3` under tests/r6/autonomy/album_relations/golden/.
 

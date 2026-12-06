@@ -52,7 +52,7 @@ An experiment runner measures each seam between consecutive songs: the last 4 ba
 **Acceptance Scenarios**:
 
 1. **Given** two songs, **When** their seam is measured, **Then** the result lists every seam metric with its value computed on the 4-bar windows, and the values equal the section-seam metric computed on a composition made of the two windows.
-2. **Given** a planted register leap at seam 3-4 and a declared register band, **When** measured, **Then** seam 3-4 field `register_jump` reports `fail` and the other seams do not.
+2. **Given** a planted register leap at seam 3-4 and a declared register band, **When** measured, **Then** seam 3-4 field `pitch_jump` (the frozen `seam.pitch_jump` definition, which measures the register jump) reports `fail` and the other seams do not.
 3. **Given** a song shorter than 4 bars, **When** measured, **Then** the window is the whole song and the result says so.
 4. **Given** the same album twice, **When** measured, **Then** the JSON is byte-identical.
 5. **Given** a seam metric that cannot be computed (an empty window, no pitched notes), **When** measured, **Then** it is reported `not_measured` with a reason, never as a pass.
