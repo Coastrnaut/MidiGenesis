@@ -93,6 +93,12 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
 
 // The person's commit of the staged merge on the bridge's branch (must be the target: ws.bridge.branch). Refused with
 // ws.merge.conflicts while conflicts remain; the service refuses stale (ws.service.stale) and locked (ws.service.locked).
-Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label);
+// MG-745: a merge with semantic findings (merge_conflicts.h) is refused with ws.merge.semantic unless
+// options.acceptSemantic; an accepted one records "merge; accept_semantic=<n>: <keys>" in the revision scope.
+struct MergeCommitOptions {
+    bool acceptSemantic = false;
+};
+Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label,
+                                 const MergeCommitOptions& options = {});
 
 }  // namespace mg::ws

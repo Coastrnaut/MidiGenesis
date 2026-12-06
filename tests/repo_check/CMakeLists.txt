@@ -6,6 +6,8 @@
 # Helper self-tests plus the planted cases of every registered subcommand.
 mg_add_repo_check(NAME governance.r6_repo_check_helpers CHECK self-test
     PASS_REGULAR_EXPRESSION "repo_check self-test: OK")
+# About 98 s alone; under parallel gate load it once hit the 300 s default (chore 2026-12-05): a wider bound, not serial.
+set_tests_properties(governance.r6_repo_check_helpers PROPERTIES TIMEOUT 900)
 # Every registration has a parity record with equal verdicts; no recorded test name is lost.
 mg_add_repo_check(NAME governance.r6_repo_check_batch_parity CHECK batch-parity
     ARGS --registrations "${CMAKE_BINARY_DIR}/repo_check/registrations.txt"

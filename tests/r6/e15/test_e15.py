@@ -170,6 +170,12 @@ def analysis_checks(c, mod):
     c.expect("calm piece" not in text and "Song 1" not in text, "FR-008 no brief or song text in the result")
 
 
+def has_ws(dev_bin) -> bool:
+    """True when this build has the studio CLI the real-entry dry run calls (the Qt-free core build has none)."""
+    import run_experiment as RX
+    return bool(dev_bin) and Path(RX.exe(Path(dev_bin).resolve(), "midigenesis_ws")).is_file()
+
+
 def build_catalog(dev_bin):
     """The studio command catalog this build reports (`midigenesis_ws studio --help --json`, as the analysis reads it
     through the runner), or None."""
@@ -188,6 +194,9 @@ def main(argv=None) -> int:
     poller_checks(c)
     mod = load()
     analysis_checks(c, mod)
+    if not has_ws(a.dev_bin):  # the core-only build has no midigenesis_ws: the planted checks above still ran
+        print("skip: AC3 real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
+        return c.done()
     # The dev run plants a fixed subset: the first DEV_SONGS songs and DEV_BRIEFS briefs in sorted name order (dry runs
     # skip the fixture-set check). Arm A grows with the catalog (24 songs x every command took over 15 minutes at
     # 26 commands); every catalogued command is still measured on each planted song and every count below follows

@@ -145,10 +145,12 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
-                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
+                                                  "ws.merge.semantic"};  // MG-745: held until --accept-semantic
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
-                                                     "ws.bridge.token"};
+                                                     "ws.bridge.token",
+                                                     "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
@@ -284,7 +286,8 @@ namespace {
 
 // Options that never take a value.
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
-                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events"};  // MG-690: promote; MG-686: replace; MG-730: all; MG-685: i-agree; MG-688: events
+                                      "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
+                                      "accept-semantic"};                    // MG-745: accept-semantic
 
 struct Parsed {
     std::vector<std::string> words;
@@ -540,11 +543,18 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"plan", "brief"})  // MG-668: adherence
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"seeds", "mgl", "file", "title", "keys", "id", "slot", "reason"})  // MG-691
+                if (p.has(k)) params[k] = p.get(k);
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"album-base", "album_base"}, {"album-revision", "album_revision"}})
+                if (p.has(opt)) params[key] = p.get(opt);
+            for (const char* k : {"all", "apply"})
+                if (p.has(k)) params[k] = true;
             // MG-690: branch, revision and history commands.
             for (const char* k : {"from", "to", "name", "kind", "candidate", "hash", "target", "reason", "limit", "before", "author", "role",
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
+            if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
@@ -555,6 +565,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
                 if (p.has(k)) params[k] = p.get(k);
+            for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
+            if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             addProviderOptions(p.opts, params);  // MG-685
             addKeyOptions(p.opts, params);       // MG-872
@@ -619,7 +633,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
         const bool scoreAsInput = !hasProject && !p.has("input") && p.has("score");
         const bool specAsInput = !hasProject && !p.has("input") && !scoreAsInput && p.has("spec");
-        const bool hasInput = p.has("input") || specAsInput || scoreAsInput;
+        // MG-691: --mgl FILE opens the song like --input for analyze and metrics only; album add-track reads it with
+        // --project, and plan and reproduce (MG-686, MG-670) read --mgl as their own plan file beside the song.
+        const bool mglOpensSong = row->name == "metrics" || row->name.rfind("analyze", 0) == 0;
+        if (p.has("mgl") && mglOpensSong && (hasProject || p.has("input") || p.has("score")))
+            return fail("studio.usage.song", "give the song once: --mgl FILE, --input FILE or --project DIR");
+        const bool mglAsInput = !hasProject && !p.has("input") && !scoreAsInput && !specAsInput && p.has("mgl") && mglOpensSong;
+        const bool hasInput = p.has("input") || specAsInput || scoreAsInput || mglAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
         const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
         if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
@@ -648,7 +668,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
         } else {
-            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : p.get("input");
+            const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : mglAsInput ? p.get("mgl") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             auto read = readLegacy(input, *fmt, seed.value_or(1));
@@ -670,7 +690,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
-        inv.host = &host;  // MG-872
+        inv.store = hasProject ? access.store.get() : memory.get();  // MG-691
+        inv.host = &host;  // MG-872, MG-691
         inv.in = &in;
         inv.err = &err;  // MG-688
 

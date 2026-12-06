@@ -1,0 +1,102 @@
+{
+  "harmonies": [
+    {
+      "bars": [
+        [
+          "Dm"
+        ],
+        [
+          "Bb"
+        ],
+        [
+          "F"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "name": "main"
+    }
+  ],
+  "key": {
+    "mode": "minor",
+    "tonic": "D"
+  },
+  "meters": [
+    {
+      "denominator": 4,
+      "numerator": 4
+    }
+  ],
+  "mgl_version": 1,
+  "sections": [
+    {
+      "bars": 16,
+      "name": "INTRO"
+    },
+    {
+      "bars": 32,
+      "name": "BUILD"
+    },
+    {
+      "bars": 32,
+      "name": "THEME"
+    },
+    {
+      "bars": 16,
+      "name": "BREAKDOWN"
+    },
+    {
+      "bars": 48,
+      "name": "CLIMAX"
+    },
+    {
+      "bars": 16,
+      "name": "OUTRO"
+    }
+  ],
+  "tempos": [
+    {
+      "bpm": 128.0
+    }
+  ],
+  "themes": [
+    {
+      "development": "sequential",
+      "motif": [
+        "D5",
+        "F5",
+        "A5",
+        "G5"
+      ],
+      "name": "MAIN",
+      "rhythm": [
+        "1/4",
+        "1/8",
+        "1/8",
+        "1/2"
+      ]
+    }
+  ],
+  "title": "Original Study",
+  "tracks": [
+    {
+      "engine": "bass_octave",
+      "follow": {
+        "kind": "harmony",
+        "target": "main"
+      },
+      "name": "BASS",
+      "register": {
+        "high": "D3",
+        "low": "D2"
+      }
+    },
+    {
+      "engine": "contour_arch",
+      "name": "LEAD",
+      "theme": "MAIN",
+      "variation": 0.35
+    }
+  ]
+}

@@ -18,11 +18,11 @@
     },
     {
       "command": "analyze",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E02",
       "program": "studio",
       "span": "studio analyze",
-      "value": "R6-069"
+      "value": "analyze"
     },
     {
       "command": "reproduce",
@@ -82,27 +82,27 @@
     },
     {
       "command": "theory check",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E51",
       "program": "studio",
       "span": "midigenesis_ws studio theory check",
-      "value": "R6-218"
+      "value": "theory check"
     },
     {
       "command": "theory key",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E52",
       "program": "studio",
       "span": "midigenesis_ws studio theory key",
-      "value": "R6-218"
+      "value": "theory key"
     },
     {
       "command": "analyze",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E59",
       "program": "studio",
       "span": "studio analyze",
-      "value": "R6-069"
+      "value": "analyze"
     },
     {
       "command": "do",
@@ -130,11 +130,11 @@
     },
     {
       "command": "analyze",
-      "coverage": "planned",
+      "coverage": "studio",
       "entry": "E64",
       "program": "studio",
       "span": "studio analyze",
-      "value": "R6-069"
+      "value": "analyze"
     },
     {
       "command": "adherence",
@@ -2000,8 +2000,8 @@
   "summary": {
     "coverage": {
       "experiments": {
-        "planned": 11,
-        "studio": 7
+        "planned": 6,
+        "studio": 12
       },
       "ia": {
         "none": 84,

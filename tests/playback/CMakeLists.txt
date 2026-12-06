@@ -108,5 +108,4 @@ if(Python3_EXECUTABLE)
         set_property(TEST cli.r6_version_json APPEND PROPERTY ENVIRONMENT "MG_GIT=${GIT_EXECUTABLE}")
     endif()
 endif()
-add_test(NAME cli.usage_exit_code COMMAND midigenesis)
-set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
+# cli.usage_exit_code: exact exit code 2, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).

@@ -97,6 +97,12 @@ class Sim:
         return code, {"ok": code == 0, "result": {"run": res}}
 
 
+def has_ws(dev_bin) -> bool:
+    """True when this build has the studio CLI the real-entry dry run calls (the Qt-free core build has none)."""
+    import run_experiment as RX
+    return bool(dev_bin) and Path(RX.exe(Path(dev_bin).resolve(), "midigenesis_ws")).is_file()
+
+
 def build_catalog(dev_bin):
     """The studio command catalog this build reports (`midigenesis_ws studio --help --json`, as the analysis reads it
     through the runner), or None."""
@@ -201,6 +207,9 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
+    if not has_ws(a.dev_bin):  # the core-only build has no midigenesis_ws: the planted checks above still ran
+        print("skip: AC4 real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
+        return c.done()
     # AC4: the registered entry on this build. The expectation follows the catalog this build reports (the catalog
     # grows as studio commands land), read the same way the analysis reads it: no provider command, a provider command
     # without a retry policy, or a full adapter whose cells are then measured.

@@ -3,7 +3,8 @@
 // the song's top voice where the motif recurs, exactly or developed, and names the type: exact, reharmonised,
 // transposed, augmented, diminished, varied, re_rhythmed or fragmented, with location and size. Report schema
 // midigenesis.r6.development_report.v1 (contract specs/680-mg-680-development-detector/contracts/development-report.md).
-// Thresholds are fixed defaults (calibrated by E04, never tuned here). Top voice only (all voices: R6-019).
+// Thresholds are fixed defaults (calibrated by E04, never tuned here). Top voice only; every voice of every pitched track:
+// searchMotifAllVoices in motif_search.h (MG-687, R6-019), which runs this detector per voice line.
 // Qt-free, offline, integer tick arithmetic only.
 #include <cstdint>
 #include <string>

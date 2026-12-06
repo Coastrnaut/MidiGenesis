@@ -1,0 +1,19 @@
+{
+  "schema": "mg.r6.archive_fixture/1",
+  "archive": "v1-main-01.mgarchive",
+  "archive_sha256": "184004d293b4cbd802313480dfe2e23a110817f35ebc36d72a90521c151537db",
+  "song": "../main/songs/main-01.mgl",
+  "song_sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+  "written_by_commit": "6e7b1a6184c34170e599d45b5c0478bf9a9bc254",
+  "written_by": "midigenesis_ws (Release, windows-msvc-ninja), MG-676",
+  "heads": [
+    {
+      "branch": "main",
+      "revision": "rev_01a24925-0789-7725-a199-ed73148820c2",
+      "notes": 1158,
+      "tracks": 4,
+      "midi_sha256": "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
+      "notes_sha256": "374aae200d3ec54cc0f8fffcdd443e1a2f5a6f3802d9c5aa8f72ed3a40b843cd"
+    }
+  ]
+}

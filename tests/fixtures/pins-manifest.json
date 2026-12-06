@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/theory/cli/goldens/*.json",
+      "class": "input",
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
       "glob": "tests/r6/metamorphic/levels/*.json",
       "class": "determinism",
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
@@ -227,6 +232,21 @@
       "why": "MG-648: project header contentSha256 of the planted fixture body (input file integrity)"
     },
     {
+      "glob": "tests/fixtures/r6/archive/expected.json",
+      "class": "determinism",
+      "why": "MG-676: cross-version archive fixture (archive, song, render MIDI and note-list SHA-256 of v1-main-01.mgarchive written once); a format change adds a v2 fixture with a reason, never an in-place change"
+    },
+    {
+      "glob": "tests/r6/mgl/versions/grammar/*.grammar.json",
+      "class": "determinism",
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
+      "glob": "tests/r6/mgl/versions/manifest.json",
+      "class": "determinism",
+      "why": "MG-727: MGL version corpus (file SHA-256 of each frozen document, same-build MIDI SHA-256 of its recorded outcome, frozen grammar copy SHA-256); changed only by `r6_mgl_versions record` with a reason per docs/mgl/grammar/versioning.md (update procedure); an accepted document turning refused is a break, never re-recorded"
+    },
+    {
       "glob": "tests/ledger_cpp/expected/*/*.txt",
       "class": "behaviour",
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)",
@@ -243,6 +263,20 @@
         "test": "cli.r6_studio_analyze_seeds",
         "what": "metric_count == registry_size, seeds 1..5, spec sha256 recomputed from the file, both hosts byte-identical, negative exit codes, unknown values null"
       }
+    },
+    {
+      "glob": "tests/journeys/r6/goldens/*.txt",
+      "class": "behaviour",
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review",
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      }
+    },
+    {
+      "glob": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
+      "class": "input",
+      "why": "MG-729: an all-zero SHA-256 written over the recorded version hash to plant a tampered transcript (test input, not an output pin)"
     },
     {
       "glob": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
@@ -310,6 +344,24 @@
       "why": "MG-725 theory fixture labels: definitions_sha256 is the provenance of the frozen theory-definitions.md each label was built under, not an output pin"
     },
     {
+      "glob": "tests/cli/studio/toolsafety/census.golden.json",
+      "class": "behaviour",
+      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write",
+      "property_check": {
+        "test": "governance.r6_role_subset_census",
+        "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
+      }
+    },
+    {
+      "glob": "tests/fixtures/r6/injection/manifest.json",
+      "class": "behaviour",
+      "why": "MG-700 frozen prompt-injection corpus: text_sha256, twin_sha256 and corpus_sha256 fingerprint every planted case and its benign twin, so a corpus change is reviewed; rewritten only by r6_toolsafety_inject_check manifest --write",
+      "property_check": {
+        "test": "governance.r6_injection_corpus_manifest",
+        "what": "rebuilds the manifest from the compiled-in corpus and requires it to equal the committed file byte for byte"
+      }
+    },
+    {
       "glob": "tests/r6/theory/fixtures/manifest.json",
       "class": "behaviour",
       "why": "MG-725 theory fixture manifest: the frozen definitions sha256 and the hashes of every development file and test-split group; rewritten only by validity.py theory write-manifest from the frozen definitions",
@@ -343,22 +395,9 @@
       }
     },
     {
-      "glob": "tests/cli/studio/toolsafety/census.golden.json",
-      "class": "behaviour",
-      "why": "MG-692 tool contract census: schema_sha256 and description_sha256 fingerprint the input schema and description of every tool an agent can reach, so a change to the tool surface is reviewed; rewritten only by r6_toolsafety_audit_check census --write",
-      "property_check": {
-        "test": "governance.r6_role_subset_census",
-        "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
-      }
-    },
-    {
-      "glob": "tests/fixtures/r6/injection/manifest.json",
-      "class": "behaviour",
-      "why": "MG-700 frozen prompt-injection corpus: text_sha256, twin_sha256 and corpus_sha256 fingerprint every planted case and its benign twin, so a corpus change is reviewed; rewritten only by r6_toolsafety_inject_check manifest --write",
-      "property_check": {
-        "test": "governance.r6_injection_corpus_manifest",
-        "what": "rebuilds the manifest from the compiled-in corpus and requires it to equal the committed file byte for byte"
-      }
+      "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
+      "class": "input",
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     }
   ],
   "files": [
@@ -391,7 +430,7 @@
     {
       "path": "tests/cli/studio/toolsafety/census.golden.json",
       "class": "behaviour",
-      "count": 186,
+      "count": 190,
       "property_check": {
         "test": "governance.r6_role_subset_census",
         "what": "rebuilds the census from the compiled-in registries, song tools and role tables and requires it to equal the golden byte for byte"
@@ -852,6 +891,18 @@
       "class": "input",
       "count": 6,
       "why": "planted placeholder output hashes in performance baseline fixtures"
+    },
+    {
+      "path": "tests/fixtures/r6/archive/expected.json",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "184004d293b4cbd802313480dfe2e23a110817f35ebc36d72a90521c151537db",
+        "374aae200d3ec54cc0f8fffcdd443e1a2f5a6f3802d9c5aa8f72ed3a40b843cd",
+        "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0"
+      ],
+      "why": "MG-676: cross-version archive fixture (archive, song, render MIDI and note-list SHA-256 of v1-main-01.mgarchive written once); a format change adds a v2 fixture with a reason, never an in-place change"
     },
     {
       "path": "tests/fixtures/r6/e13/mock-session-audit.json",
@@ -1437,6 +1488,26 @@
         "fe883c5ec959da06b13a9a86d1ddd0c1286e3d8c2ac8d988395b7b992e3c9685"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/journeys/r6/goldens/cli.txt",
+      "class": "behaviour",
+      "count": 13,
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      },
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
+    },
+    {
+      "path": "tests/journeys/r6/goldens/mcp.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "cli.r6_journeys",
+        "what": "adherence pass, screen clear, reproduce reproduced, every exit 0, provider calls 0, 4 cross-path equalities (replay MIDI and plan hash, composed draft hash, promoted main hash), the applied promotion changes main to the hash the preview predicted, planted golden change rejected"
+      },
+      "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
     },
     {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
@@ -2671,10 +2742,80 @@
       "why": "MG-726 sample grammar-fuzz report (k = 2) for readers: the case-text SHA-256 values identify generated cases; no test compares them, not output pins"
     },
     {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/planted-dropped-register.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/roundtrip/counterexamples/recorded-product.json",
+      "class": "input",
+      "count": 21,
+      "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "498711d09a5d894ced0b85723697539b52051f0836d6b29dccb14358f70b218f"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
+      "path": "tests/r6/mgl/versions/manifest.json",
+      "class": "determinism",
+      "count": 35,
+      "values": [
+        "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
+        "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
+        "09d23fab039fb15f1aab6c4ceda8ed0f4e7b7597170c20c00d747a87056bd873",
+        "214cd765e5079d6247270b79f97c658567a534699a798618f335ae02e2e8147b",
+        "278e9f44e7f9f898a6fc702ca04c957842ad23d5e68e1ec1549e98d3e2a47159",
+        "3043ecd2434d8c2fed1e30a55e8448058f935eeb972c47740eb5c7d0af7d4255",
+        "3164561c189c9e223e874be38ceaf49cbc49ddbad6cc168853ff06bff5fdc313",
+        "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
+        "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
+        "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
+        "42a60b5714b4f8e9d30e3430bc523c7583cdbc8548d4b8261658bf0f201fc933",
+        "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
+        "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
+        "4d1d8e5ff0d58d772f29839474649ab2ba116be612fc2acad7cb53c96e97189a",
+        "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
+        "548642f2cd600fdd5f21fc03fa4533a24b1633f8e4294621753badff39b45006",
+        "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
+        "75812207f7363d9172faa1ceeced1d20872f42c246b2a0e64dcd3a1b3a7dbac8",
+        "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
+        "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
+        "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
+        "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
+        "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
+        "a7809f0a3c3d79a78737e49e42078b2dc71d7d8dae3998410929826d1c111c5d",
+        "a9882a05ec99c4b0daf3ae0838fcf87b65fcda7b6ac788fc195885134735d18d",
+        "aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424",
+        "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
+        "c15a79618cb2fedb88d0d67bc09a008204a83963e5b47aaff81aafaea27b0f51",
+        "cce1466333c48f5d170a3b67b3ff2a0cde490449a5c9cbcf0c0aa2e33850450c",
+        "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
+        "df3aae67b6b7b3cc1261b3e37df6c085a0b8b050dad9616ef3692a214f8961ea",
+        "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "f7bf432454791671c78f1a8a291ae8de6ff610db31d71f46fd3124bb42113a42",
+        "fe170a3c7319c6bca84c164433fb2fdaf5ecbc0042e03620e2710e0fc4b10053"
+      ],
+      "why": "MG-727: MGL version corpus (file SHA-256 of each frozen document, same-build MIDI SHA-256 of its recorded outcome, frozen grammar copy SHA-256); changed only by `r6_mgl_versions record` with a reason per docs/mgl/grammar/versioning.md (update procedure); an accepted document turning refused is a break, never re-recorded"
+    },
+    {
       "path": "tests/r6/mgl_parity/SOURCES.md",
       "class": "input",
       "count": 60,
       "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
+      "path": "tests/r6/operator/wrapper/wrapper_smoke.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-729: an all-zero SHA-256 written over the recorded version hash to plant a tampered transcript (test input, not an output pin)"
     },
     {
       "path": "tests/r6/paper/citations/fixtures/paper/sources.json",
@@ -2687,6 +2828,24 @@
       "class": "input",
       "count": 1,
       "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-01.check.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-03.check.json",
+      "class": "input",
+      "count": 9,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
+    },
+    {
+      "path": "tests/r6/theory/cli/goldens/main-06.check.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-757 studio theory CLI goldens: the product checker reports carry the frozen theory definitions sha256 as provenance (definitions_sha256); cli.r6_theory_check and cli.r6_theory_key compare the reports, not the hash"
     },
     {
       "path": "tests/r6/theory/fixtures-v2/dev/cd.pac_appoggiatura-chorale-k00min-0193.label.json",

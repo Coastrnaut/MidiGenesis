@@ -4,6 +4,8 @@
 // Independent implementation; Qt-free; no I/O.
 #include "midigenesis/analysis/diversity.h"
 
+#include "midigenesis/analysis/motif_search.h"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -42,35 +44,45 @@ bool approvedProvenance(const std::string& p) {
 }
 }  // namespace
 
-InvariantFingerprint invariantFingerprint(const Composition& c, int unitSteps) {
+const char* fingerprintVoicesName(FingerprintVoices v) { return v == FingerprintVoices::All ? "all" : "top"; }
+
+namespace {
+void addLineUnits(InvariantFingerprint& f, int ti, const std::string& voice, const std::vector<Note>& line) {
+    const std::size_t k = static_cast<std::size_t>(f.unitSteps);
+    if (line.size() < k + 2) return;
+    std::vector<FingerprintStep> steps;  // steps[j] is the step into note j + 2
+    for (std::size_t i = 2; i < line.size(); ++i) {
+        double ratio = double(line[i].start - line[i - 1].start) / double(line[i - 1].start - line[i - 2].start);
+        int rhythm = std::clamp(static_cast<int>(std::lround(2.0 * std::log2(ratio))), -6, 6);
+        steps.push_back({std::clamp(line[i].pitch - line[i - 1].pitch, -12, 12), rhythm});
+    }
+    for (std::size_t j = 0; j + k <= steps.size(); ++j) {
+        FingerprintUnit u(steps.begin() + static_cast<std::ptrdiff_t>(j), steps.begin() + static_cast<std::ptrdiff_t>(j + k));
+        UnitOccurrence o;
+        o.track = ti;
+        o.start = line[j].start;
+        Tick end = 0;
+        for (std::size_t n = j; n < j + k + 2; ++n) {
+            o.noteIds.push_back(line[n].id);
+            end = std::max(end, line[n].end());
+        }
+        o.end = end;
+        o.voice = voice;
+        f.units[u].push_back(std::move(o));
+    }
+}
+}  // namespace
+
+InvariantFingerprint invariantFingerprint(const Composition& c, int unitSteps, FingerprintVoices voices) {
     InvariantFingerprint f;
     f.unitSteps = unitSteps;
     if (unitSteps < 1) return f;
-    const std::size_t k = static_cast<std::size_t>(unitSteps);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const Track& t = c.tracks[ti];
         if (!pitchedTrack(t)) continue;
-        auto line = skyline(t);
-        if (line.size() < k + 2) continue;
-        std::vector<FingerprintStep> steps;  // steps[j] is the step into note j + 2
-        for (std::size_t i = 2; i < line.size(); ++i) {
-            double ratio = double(line[i].start - line[i - 1].start) / double(line[i - 1].start - line[i - 2].start);
-            int rhythm = std::clamp(static_cast<int>(std::lround(2.0 * std::log2(ratio))), -6, 6);
-            steps.push_back({std::clamp(line[i].pitch - line[i - 1].pitch, -12, 12), rhythm});
-        }
-        for (std::size_t j = 0; j + k <= steps.size(); ++j) {
-            FingerprintUnit u(steps.begin() + static_cast<std::ptrdiff_t>(j), steps.begin() + static_cast<std::ptrdiff_t>(j + k));
-            UnitOccurrence o;
-            o.track = static_cast<int>(ti);
-            o.start = line[j].start;
-            Tick end = 0;
-            for (std::size_t n = j; n < j + k + 2; ++n) {
-                o.noteIds.push_back(line[n].id);
-                end = std::max(end, line[n].end());
-            }
-            o.end = end;
-            f.units[u].push_back(std::move(o));
-        }
+        if (voices == FingerprintVoices::Top) addLineUnits(f, static_cast<int>(ti), "top1", skyline(t));
+        else
+            for (const auto& vl : voiceLines(t)) addLineUnits(f, static_cast<int>(ti), vl.label, vl.notes);
     }
     return f;
 }
@@ -105,7 +117,7 @@ Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedCompos
     rep.disclaimer = kSimilarityDisclaimer;
     const std::size_t n = batch.size();
     std::vector<InvariantFingerprint> fp;
-    for (const auto& [name, c] : batch) fp.push_back(invariantFingerprint(c, o.unitSteps));
+    for (const auto& [name, c] : batch) fp.push_back(invariantFingerprint(c, o.unitSteps, o.voices));
     rep.similarity.assign(n, std::vector<double>(n, -1.0));
     for (std::size_t i = 0; i < n; ++i)
         for (std::size_t j = 0; j < n; ++j)
@@ -139,7 +151,7 @@ Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedCompos
 
     std::vector<std::pair<std::string, InvariantFingerprint>> refs;
     for (const auto& ref : references) {
-        auto f = invariantFingerprint(ref.composition, o.unitSteps);
+        auto f = invariantFingerprint(ref.composition, o.unitSteps, o.voices);
         if (!f.empty()) refs.push_back({ref.name, std::move(f)});
     }
     rep.referencesWithFingerprint = refs.size();

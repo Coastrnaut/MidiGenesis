@@ -209,6 +209,7 @@ void addBuiltinCommands(Registry& r) {
     addProposalCommands(r);  // MG-688
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
+    addAlbumExportCommands(r);  // MG-691
     addBenchCommand(r);  // MG-719
     addMetricCardCommand(r);  // MG-730
     addScreenCommand(r);  // MG-669
@@ -216,6 +217,7 @@ void addBuiltinCommands(Registry& r) {
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
     addReproduceCommand(r);  // MG-670
+    addTheoryCommands(r);    // MG-757
 }
 
 }  // namespace mg::studio

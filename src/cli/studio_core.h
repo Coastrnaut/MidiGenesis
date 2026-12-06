@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ai {
@@ -86,6 +87,9 @@ struct Host {
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
     // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
     std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+    // MG-691: opens a database file as a store (the portable archive snapshots the project through it). Empty: this host
+    // cannot write archives (studio.host.no_persistent_store). Trailing, so existing initialisers stay valid.
+    ws::StoreOpener storeOpener;
     // MG-872: the key ring. Empty: this host has no secure key store (studio.host.no_key_store).
     std::function<Result<KeyRingAccess>()> keyRing;
 };
@@ -156,6 +160,8 @@ void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety li
 void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
 void addToolSafetyFuzzCommand(Registry& r);  // MG-698 (R6-114): toolsafety fuzz (src/mcp/studio/studio_toolsafety_fuzz.cpp)
 void addToolSafetyInjectCommand(Registry& r);  // MG-700 (R6-116): toolsafety inject (src/cli/studio_toolsafety_inject.cpp)
+// MG-691 (R6-069): export, analyze, metrics, album create|add-track|order|check|export (src/cli/studio_album_export.cpp).
+void addAlbumExportCommands(Registry& r);
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio_metric_cards.cpp)
 void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio_screen.cpp)
@@ -166,6 +172,7 @@ void addBranchCommands(Registry& r);
 void addPlanCommands(Registry& r);
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
+void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
 void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)
@@ -191,8 +198,10 @@ public:
     std::optional<Json> errorResult;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
-    // MG-872: the host that runs the command (key ring port) and the standard input (keys add --key-from stdin).
+    // MG-691: the opened store (persistent project or in-memory song) and the host; trailing, set by run().
+    ws::WorkspaceStore* store = nullptr;
     const Host* host = nullptr;
+    // MG-872: the standard input (keys add --key-from stdin).
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;

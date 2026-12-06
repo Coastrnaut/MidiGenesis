@@ -149,3 +149,22 @@ def report(name, failures, detail=""):
         return 1
     print(f"{name}: OK{(' (' + detail + ')') if detail else ''}")
     return 0
+
+
+def main(argv):
+    """`python -I tests/r6/runner/plant.py --write-root DIR`: write a planted root (no bins, no git) into DIR (MG-729)."""
+    ap = argparse.ArgumentParser(prog="plant.py")
+    ap.add_argument("--write-root", required=True)
+    a = ap.parse_args(argv)
+    dest = Path(a.write_root).resolve()
+    if dest.exists() and any(dest.iterdir()):
+        print(f"error: {dest} is not empty", file=sys.stderr)
+        return 1
+    with Planted() as p:
+        shutil.copytree(p.root, dest, dirs_exist_ok=True)
+    print(f"planted root: {dest}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -174,6 +174,7 @@ private slots:
         const QString target = dir_.filePath(QStringLiteral("out/song.mgarchive"));
         ArchiveRequest req;
         req.target = u8(target);
+        req.renders = false;  // MG-676 FR-007: renders off is the MG-353 layout this test holds
         auto r = exportArchive(*store_, req, sqliteStoreOpener());
         QVERIFY2(r.ok(), r.ok() ? "" : (r.error().code + ": " + r.error().message).c_str());
         QCOMPARE(QString::fromStdString(r.value().path), QString::fromStdString(req.target));
@@ -310,6 +311,7 @@ private slots:
         }
         ArchiveRequest req;
         req.target = u8(dir_.filePath(QStringLiteral("out/with-assets.mgarchive")));
+        req.renders = false;  // MG-676 FR-007: the MG-353 layout plus assets
         req.assets = {{"render.wav", "Rendered by me from this song; all rights held by me.", u8(a)},
                       {"notes.txt", "Written by me.", u8(b)}};
         auto r = exportArchive(*store_, req, sqliteStoreOpener());

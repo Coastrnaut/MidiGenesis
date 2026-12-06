@@ -1,0 +1,152 @@
+# Feature Specification: Studio theory CLI
+
+**Feature Branch**: `feat/mg-745-876-theory-followons`
+
+**Created**: 2026-12-06
+
+**Status**: Draft
+
+**Input**: User description: "MG-757 (R6-218), preamble S1. Studio theory CLI."
+
+**Ledger**: MG-757 (Round 6 research id R6-218, theme T29 music-theory checker validation; informs paper reasons C20-R2,
+C15-R4 and C01-R4 without moving any claim reason). Kind: build. Cost: offline, 0 USD. Predecessors: MG-662 (R6-061
+studio command table), MG-736 (key module), MG-742 (located voice-leading checkers), MG-753 (harmony and cadence
+checkers), MG-651, MG-652.
+
+## Why
+
+Experiments E51 and E52 must measure the theory checkers and the key modes through the one studio command table that
+every research command uses, never through a side door. Today the located checkers and the key module exist only as
+library functions: nothing headless reaches them, and the plain note list the clean-room reference checkers read can
+only be written by the fixture generator.
+
+**Who**: people and agents using the MidiGenesis studio CLI (`midigenesis_ws studio ...`) and its batch mode, and
+experiment runners.
+
+## Terms
+
+- **Theory command group**: three studio commands, `studio theory check`, `studio theory key` and `studio theory
+  export-notes`, run on a song given as SMF, MGL or project (`--input`) or on a workspace (`--project`).
+- **Check report**: for each selected rule family, exactly the report the product checker returns for the song (the
+  definitions reading of the voice-leading rules, the metric reading, and the cadence checker), or that checker's
+  refusal (code and message) when it does not apply to the song.
+- **Note list**: the plain JSON note list (`mg.theory.notes/1`) that the reference checkers read.
+- **Exit classes**: the R6-061 table only: 0 ok, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent, 9 budget,
+  10 provider failure without fallback. Verdicts (findings present or not) are the JSON field `outcome`, never an exit
+  code.
+
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Why not a `midigenesis theory check` command? → A: Owner requirement 4 and the review: one command table (R6-061)
+  for every research command; `midigenesis` keeps its legacy commands only (FR-009).
+- Q: Where does the handler live? → A: In one new studio handler file collected with the other studio command files,
+  so no build-file edit is needed.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-008).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Run the theory checkers headless (Priority: P1)
+
+An experiment runner checks a song with `studio theory check --rules all --json` (or a list of rule ids) and gets each
+checker's report unchanged, plus an outcome (`findings` or `clean`).
+
+**Independent Test**: `cli.r6_theory_check`.
+
+**Acceptance Scenarios**:
+
+1. **Given** an R6-004 song, **When** `studio theory check --rules all --json` runs, **Then** exit 0 and every family
+   report equals the golden report written from the product checkers for that song.
+2. **Given** `--rules vl.parallel_fifths,cad.type`, **When** it runs, **Then** only those rules appear in the reports.
+3. **Given** an unknown rule id, **When** it runs, **Then** exit 2 with `studio.usage.rules` naming the id, and nothing
+   is computed.
+4. **Given** a song on which a checker refuses (for example a voice that is not monophonic), **When** it runs, **Then**
+   that family carries the refusal code and message and the other families still report (exit 0).
+
+### User Story 2 - Estimate the key with a chosen mode and profile (Priority: P1)
+
+A runner selects `--mode shipped|notes_only`, `--profile kk|temperley` and `--bass-weight <w>` and gets the key
+module's result for the song.
+
+**Independent Test**: `cli.r6_theory_key`.
+
+**Acceptance Scenarios**:
+
+1. **Given** an R6-004 song and each mode and profile, **When** `studio theory key ... --json` runs, **Then** exit 0 and
+   the result equals the key module's result (golden).
+2. **Given** `--profile as`, **When** it runs, **Then** exit 2 with `key.unknown_option` (the profile is not verified,
+   MG-876) and nothing is computed.
+3. **Given** `--bass-weight 0` or a non-number, **When** it runs, **Then** exit 2 with `key.invalid_option`.
+
+### User Story 3 - Export the note list the reference reads (Priority: P1)
+
+A runner writes a song's plain note list with `studio theory export-notes --json` (optionally `--out FILE`) to feed the
+reference checkers.
+
+**Independent Test**: `cli.r6_theory_export_notes`.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fixture SMF of the constructed passages, **When** `studio theory export-notes --passage-id <id> --json`
+   runs, **Then** the voices (names, order, ranks, notes), resolution, meter, bar count and passage id equal the
+   fixture's note-list file; the fields the SMF does not carry (chord map, key, phrase ends, range profiles) are
+   empty or null by rule and stated in the output.
+2. **Given** the fixture's MGL form, **When** export-notes runs, **Then** the voices equal the fixture's note list and
+   the chord map carries the chord symbols, roots and pitch classes of the MGL.
+
+### Edge Cases
+
+- A drum track never becomes a voice.
+- A song without notes gives an empty voice list (export) and the checkers' own not-applicable entries (check).
+- `--out` follows the shared output rules (refused inside the project, existing file without `--overwrite`).
+- Batch mode (`studio run --script`) runs the three commands like any other studio command.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The studio command table MUST hold `theory check`, `theory key` and `theory export-notes`, each with a
+  catalog record (parameters, output, side effect read, examples) and listed in the command catalog and the studio
+  action audit coverage map.
+- **FR-002**: `theory check` MUST accept `--rules all` (default) or a comma-separated list of rule ids from the three
+  families (the eight definitions-reading `vl.*` ids, the six `metric.voice.*` ids, `cad.type`); unknown ids are
+  refused with `studio.usage.rules` (exit 2).
+- **FR-003**: Each family report MUST equal, byte for byte as canonical JSON, the product checker's report for the song,
+  filtered to the selected rules; a checker refusal is reported in that family as `{code, message}`.
+- **FR-004**: `theory check` MUST report `outcome` = `findings` when any selected rule has a finding, else `clean`.
+- **FR-005**: `theory key` MUST pass `--mode`, `--profile` and `--bass-weight` to the key module unchanged and return
+  its canonical result; option errors keep the module's codes (`key.unknown_option`, `key.invalid_option`) and map to
+  exit 2; `as` stays refused until MG-876 passes.
+- **FR-006**: `theory export-notes` MUST write `mg.theory.notes/1` from the song: pitched non-drum tracks in track order
+  as voices (rank = order), notes sorted, ppq, meter of bar 1, bar count (last note end divided by the length of bar 1, rounded up), passage id (`--passage-id`, default the song
+  title), chords from the chord map, key from the song when it declares one (else null), phrase ends empty; with
+  `--out FILE` the bytes go to the file through the shared output rules.
+- **FR-007**: Every outcome maps to an R6-061 exit class; no new exit code.
+- **FR-008**: The commands MUST be read-only (write nothing to the workspace), deterministic and offline (no outbound
+  connection, 0 USD).
+- **FR-009**: The handler MUST call the product library only; the legacy `midigenesis` program gains no command.
+  Product code and the tests of this feature never read the Python reference checkers or their outputs
+  (independence rule B5); goldens are written from the product functions.
+- **FR-010**: Output holds musical data only: no credentials, user home paths or provider payloads.
+
+### Key Entities
+
+- **Theory check result**: schema `mg.studio.theory_check/1`, rules, families {voice, metric, cadence}, outcome.
+- **Key result**: schema `mg.studio.theory_key/1`, options, the key module result.
+- **Note list**: `mg.theory.notes/1` plus `not_carried` (the fields the song does not carry, left empty or null).
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: On the R6-004 songs, 100% of check and key outputs equal the golden product results.
+- **SC-002**: The note list exported from a fixture SMF equals the fixture's note-list file on every carried field.
+- **SC-003**: Every documented error case exits with its R6-061 class; 0 new exit codes.
+- **SC-004**: The three named tests pass: `cli.r6_theory_check`, `cli.r6_theory_key`, `cli.r6_theory_export_notes`.
+
+## Assumptions
+
+- The R6-004 songs are the 24 songs under tests/fixtures/r6/main/songs.
+- SMF files carry no chord map, key (fixtures write no key signature), phrase ends or range profiles; the export states
+  this instead of inventing values (reversible lead decision L1).
+- Range profiles of exported voices are the full MIDI range with profile name `song.track` (reversible, L2).

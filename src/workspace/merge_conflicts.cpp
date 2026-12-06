@@ -6,6 +6,8 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -169,6 +171,121 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
     return out;
+}
+
+// ---- MG-745 semantic merge check ----
+
+namespace {
+
+std::string semanticKind(const std::string& rule) {
+    if (rule == "metric.voice.crossing") return "register_collision";
+    if (rule == "metric.voice.parallel_fifths") return "parallel_fifths";
+    if (rule == "metric.voice.parallel_octaves_unisons") return "parallel_octaves";
+    return {};
+}
+
+std::string semanticKey(const std::string& kind, Tick tick, const std::vector<StableId>& ids) {
+    std::string k = "semantic:" + kind + ":" + std::to_string(tick) + ":";
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        if (i) k += "+";
+        k += std::to_string(ids[i]);
+    }
+    return k;
+}
+
+void setParts(const Composition& c, const std::vector<int>& trackIndexes, SemanticFinding& f) {
+    std::vector<std::pair<StableId, std::string>> parts;
+    for (int i : trackIndexes) {
+        if (i < 0 || static_cast<std::size_t>(i) >= c.tracks.size()) continue;
+        const auto& t = c.tracks[static_cast<std::size_t>(i)];
+        parts.emplace_back(t.id, t.name);
+    }
+    std::sort(parts.begin(), parts.end());
+    parts.erase(std::unique(parts.begin(), parts.end()), parts.end());
+    for (auto& [id, name] : parts) {
+        f.tracks.push_back(id);
+        f.trackNames.push_back(name);
+    }
+}
+
+// Voice findings of one version, keyed (first finding per key kept).
+std::map<std::string, SemanticFinding> voiceFindings(const Composition& c) {
+    std::map<std::string, SemanticFinding> out;
+    for (const auto& m : theory::checkVoiceLeadingMetric(c).findings) {
+        const std::string kind = semanticKind(m.ruleId);
+        if (kind.empty()) continue;
+        SemanticFinding f;
+        f.kind = kind;
+        f.rule = m.ruleId;
+        f.tick = m.tick;
+        f.bar = m.bar;
+        f.beat = m.beat;
+        setParts(c, m.tracks, f);
+        f.evidence = m.witness;
+        f.key = semanticKey(kind, f.tick, f.tracks);
+        out.emplace(f.key, std::move(f));
+    }
+    return out;
+}
+
+}  // namespace
+
+std::vector<SemanticFinding> semanticFindings(const StagedMerge& staged) {
+    const Composition& target = staged.current.score;
+    const Composition& candidate = staged.proposed.score;
+    std::vector<SemanticFinding> out;
+    const auto before = voiceFindings(target);
+    for (auto& [key, f] : voiceFindings(candidate))
+        if (!before.count(key)) out.push_back(f);
+
+    // Chord fit: parts matched by name, present (pitched, non-percussion, with notes) in both versions; both need a
+    // chord map.
+    if (!target.chords.empty() && !candidate.chords.empty()) {
+        const auto fitBefore = analysis::melodyChordFitByTrack(target, analysis::harmonicSettingsFrom(target));
+        const auto fitAfter = analysis::melodyChordFitByTrack(candidate, analysis::harmonicSettingsFrom(candidate));
+        std::map<std::string, double> shareBefore;
+        for (const auto& t : fitBefore)
+            if (t.notes > 0) shareBefore.emplace(t.track, t.chordToneTime);
+        for (const auto& t : fitAfter) {
+            if (t.notes == 0) continue;
+            const auto it = shareBefore.find(t.track);
+            if (it == shareBefore.end()) continue;
+            if (!(it->second - t.chordToneTime > kChordFitDropThreshold)) continue;
+            SemanticFinding f;
+            f.kind = "chord_fit_drop";
+            f.rule = "analysis.chord_fit";
+            for (std::size_t i = 0; i < candidate.tracks.size(); ++i)
+                if (candidate.tracks[i].name == t.track) {
+                    setParts(candidate, {static_cast<int>(i)}, f);
+                    break;
+                }
+            f.evidence = Json(JsonObject{{"before", Json(it->second)}, {"after", Json(t.chordToneTime)},
+                                         {"threshold", Json(kChordFitDropThreshold)}});
+            f.key = semanticKey(f.kind, f.tick, f.tracks);
+            out.push_back(std::move(f));
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const SemanticFinding& a, const SemanticFinding& b) {
+        if (a.tick != b.tick) return a.tick < b.tick;
+        if (a.kind != b.kind) return a.kind < b.kind;
+        return a.key < b.key;
+    });
+    return out;
+}
+
+Json semanticFindingJson(const SemanticFinding& f) {
+    JsonArray ids, names;
+    for (auto id : f.tracks) ids.push_back(Json(static_cast<std::uint64_t>(id)));
+    for (const auto& n : f.trackNames) names.push_back(Json(n));
+    return Json(JsonObject{{"kind", Json(f.kind)},
+                           {"rule", Json(f.rule)},
+                           {"key", Json(f.key)},
+                           {"tick", Json(static_cast<std::int64_t>(f.tick))},
+                           {"bar", Json(f.bar)},
+                           {"beat", Json(f.beat)},
+                           {"tracks", Json(std::move(ids))},
+                           {"track_names", Json(std::move(names))},
+                           {"evidence", f.evidence}});
 }
 
 }  // namespace mg::ws

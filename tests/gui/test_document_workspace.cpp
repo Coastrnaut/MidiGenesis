@@ -230,7 +230,7 @@ void TestDocumentWorkspace::composerSessionApprovesThroughDocument() {
     int row = -1;
     for (std::size_t i = 0; i < p.coordinator()->proposals().size(); ++i)
         if (p.coordinator()->proposals()[i].status == orch::ProposalStatus::Staged) { row = static_cast<int>(i); break; }
-    if (row < 0) QSKIP("no staged change on this fixture");
+    QVERIFY2(row >= 0, "fixture staged no change");
     // The person edits the song after the session started: approving would overwrite it, so it is refused as stale.
     doc.setComposition(seed(), "manual work");
     const QString head = doc.revisionToken();

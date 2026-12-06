@@ -57,8 +57,11 @@ int run(const fs::path& src) {
             if (!l.empty()) ++lines;
             listed = listed || l.rfind("score.screen ", 0) == 0;
         }
-        CHECK(listed && lines == mcp::builtinRegistry().size());
-        const auto* spec = mcp::builtinRegistry().find("score.screen");
+        // builtinRegistry() returns the registry by value: keep it alive while `spec` points into it (a pointer taken
+        // from the temporary dangled and made this check crash intermittently).
+        const mcp::ToolRegistry registry = mcp::builtinRegistry();
+        CHECK(listed && lines == registry.size());
+        const auto* spec = registry.find("score.screen");
         CHECK(spec && spec->sideEffect == mcp::SideEffect::ReadOnly);
     }
 
