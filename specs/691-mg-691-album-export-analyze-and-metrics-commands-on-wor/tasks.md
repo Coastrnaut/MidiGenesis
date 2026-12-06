@@ -43,7 +43,7 @@
 
 - [X] T015 [P] Write docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md and update the command groups line in docs/cli/README.md
 - [X] T016 Regenerate docs/lab/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs ... --write`) and run the catalog tests
-- [ ] T017 Run the named tests and the full Release ctest; copy the transcript to .autonomy/evidence/MG-691/
+- [X] T017 Run the named tests and the full Release ctest; copy the transcript to .autonomy/evidence/MG-691/
 
 ## Dependencies
 
