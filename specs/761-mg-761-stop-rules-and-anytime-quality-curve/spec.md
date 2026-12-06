@@ -82,7 +82,7 @@ When a run ends, the loop re-reads the draft head and re-evaluates it: the recor
 
 ### Functional Requirements
 
-- **FR-001**: The stop rules MUST be checked before every repair iteration in the fixed order satisfied, budget (requests, seconds, cost, evaluations), patience, max_iterations, cancelled; the first rule that holds ends the run and its name is the run outcome.
+- **FR-001**: The stop rules MUST be checked before every repair iteration in the fixed order satisfied, budget (requests, seconds, cost, evaluations), patience, max_iterations, cancelled; the first rule that holds ends the run and its name is the run outcome. `budget_requests` applies only to runs that still ask the provider for repairs (an offline run is never stopped by the request limit); `budget_cost` holds when the counted cost exceeds the limit.
 - **FR-002**: Defaults MUST be: target reached, patience 2 with margin 0.01, 8 iterations, the session's request, time and cost limits, no evaluation budget; they are frozen before E29.
 - **FR-003**: The patience objective MUST be lexicographic: satisfied hard checks (more is better), then guard violations (fewer is better), then the R6-010 Chebyshev (worst-shortfall) score of the hard checks (lower is better, an improvement needs at least margin m); a tie is no improvement.
 - **FR-004**: One evaluation MUST be one full realise-and-check of a song; provider calls and tokens are counted separately; mock and replay calls cost 0 USD and are labelled.
