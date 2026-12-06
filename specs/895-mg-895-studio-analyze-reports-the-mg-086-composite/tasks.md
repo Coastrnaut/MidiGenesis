@@ -6,7 +6,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Write tests/cli/studio/album_export/r6_studio_analyze_composite.cmake (fixtures a/b/c in WORK, legacy equality of profile/score/coverage/basis/source on midigenesis_ws and midigenesis_studio_core, note = legacy profileNote for source default, interpretation text, excluded array, report unchanged with --composite, refusals, report sha256 pins, sha256 pins of the whole legacy `midigenesis analyze` output on song a with and without `--weights jazz` for FR-005) and register cli.r6_studio_analyze_composite in tests/cli/CMakeLists.txt
-- [ ] T002 Take the report pins from the pre-feature build (`-DPRINT_PINS=ON`) and write them into the test
+- [ ] T002 Take the report and legacy pins from the pre-feature build (`-DPRINT_PINS=ON`) and write them into tests/cli/studio/album_export/r6_studio_analyze_composite.cmake
 
 ## Phase 2: Foundational
 
@@ -15,13 +15,13 @@
 
 ## Phase 3: User Story 1 - The composite on the studio route (P1)
 
-- [ ] T005 [US1] In src/cli/studio_album_export.cpp cmdAnalyze: with `composite` true, choice = chooseCompositeProfile(score, weights), profile = weightProfileFor(choice.profile), s = compositeScore(computeMetrics(score), profile); add `composite` {profile, score, coverage, basis, source, excluded, interpretation "explained estimate, not a judgement of quality", note when non-empty}
+- [ ] T005 [US1] In src/cli/studio_album_export.cpp cmdAnalyze: with `composite` true, choice = chooseCompositeProfile(score, weights), profile = weightProfileFor(choice.profile), s = compositeScore(computeMetrics(score), profile); add `composite` {profile, score (number 0..1), coverage (number 0..1), basis (authored | derived | neutral), source (explicit | project | default), excluded (array of metric ids), interpretation "explained estimate, not a judgement of quality", note when non-empty}
 - [ ] T006 [US1] Add `composite` (boolean) and `weights` (string, 1..64) to the analyze params schema, the optional `composite` object to the output schema, and the example `studio analyze --composite --input {song} --json` in analyzeCatalog() (src/cli/studio_album_export.cpp)
 
 ## Phase 4: User Story 2 - Nothing changes without the option (P1)
 
 - [ ] T007 [US2] Refusals in cmdAnalyze: `weights` without `composite`, or an unknown profile, return `studio.usage.weights` (exit 2) before any score is printed
-- [ ] T008 [US2] Run cli.r6_studio_analyze_composite and cli.r6_studio_analyze, cli.r6_studio_analyze_seeds and the legacy analyze tests (`-R "analyze"`): all pass
+- [ ] T008 [US2] Run (tests/cli/CMakeLists.txt registrations) cli.r6_studio_analyze_composite and cli.r6_studio_analyze, cli.r6_studio_analyze_seeds and the legacy analyze tests (`-R "analyze"`): all pass
 
 ## Phase 5: User Story 3 - Documented (P2)
 
