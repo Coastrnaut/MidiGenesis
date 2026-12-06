@@ -68,8 +68,7 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
             if (k.rfind("duplicate:", 0) == 0) dup = true;
             if (k.rfind("relation.", 0) == 0 && !v.asBool(false)) relOk = false;
         }
-        if (!dup) std::fprintf(stderr, "album_check items: %s
-", items.dump().c_str());
+        if (!dup) std::fprintf(stderr, "album_check items: %s\n", items.dump().c_str());
         CHECK(dup && relOk && items.asObject().size() == 6);
         CHECK(recs.back().step["kind"].asString() == "album_stop" && recs.back().step["reason"].asString() == "satisfied");
         CHECK(verifyDecisionChain(recs).intact);
