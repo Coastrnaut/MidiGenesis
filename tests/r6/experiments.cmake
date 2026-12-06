@@ -111,3 +111,10 @@ set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e65/test_e65.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
+
+# MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
+# studio CLI (planted mismatches, crash and perturbation) and a bounded dry run of the real E01 entry on a planted root
+# with the slot binaries in every arm; offline only, never of record.
+add_test(NAME research.r6_e01 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e01/test_e01.py"
+         ${_mg_r6x_bins})
+set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600)

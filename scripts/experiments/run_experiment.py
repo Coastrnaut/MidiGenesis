@@ -453,10 +453,12 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300, poll=False):
+    def studio(self, config, program, args, request=None, timeout=300, poll=False, env=None, cwd=None, label=None):
         """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
         poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
-        `endpoints` and `poll`, and ctx.last_poll the whole poll block."""
+        `endpoints` and `poll`, and ctx.last_poll the whole poll block. env (extra variables over the Qt path
+        environment) and cwd (working directory) perturb one call (E01 RT-C20-1); the attempt line records only the
+        perturbation `label` and the variable names, never values or paths."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -472,12 +474,16 @@ class Context:
             data = json.dumps(request, sort_keys=True).encode("utf-8")
         self.calls += 1
         polled = None
+        run_env = qt_path_env(folder)
+        if env:
+            run_env = dict(run_env, **{str(k): str(v) for k, v in env.items()})
         if poll:
-            code, stdout, polled = poll_process(cmd, data, timeout, qt_path_env(folder))
+            code, stdout, polled = poll_process(cmd, data, timeout, run_env)
             self.last_poll = polled
         else:
             try:
-                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=qt_path_env(folder))
+                proc = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout, env=run_env,
+                                      cwd=str(cwd) if cwd else None)
                 code, stdout = proc.returncode, proc.stdout
             except subprocess.TimeoutExpired:
                 code, stdout = None, b""
@@ -489,6 +495,8 @@ class Context:
                "exit": code if code is not None else "timeout", "ok": (envelope or {}).get("ok"),
                "error_code": ((envelope or {}).get("error") or {}).get("code"),
                "envelope_sha256": sha256(stdout) if stdout else None}
+        if env or cwd or label:
+            rec["perturbation"] = {"label": label, "env": sorted(str(k) for k in (env or {})), "cwd": bool(cwd)}
         if polled is not None:
             rec["endpoints"] = polled["endpoints"]
             rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
