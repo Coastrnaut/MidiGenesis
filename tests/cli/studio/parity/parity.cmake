@@ -9,6 +9,11 @@ mg_apply_flags(r6_cli_parity_check)
 # The map: completeness, fields, exemption classes, static scan of every named file, report freshness.
 add_test(NAME governance.r6_cli_parity COMMAND mg_core_tests r6_cli_parity_check map "${PROJECT_SOURCE_DIR}")
 set_tests_properties(governance.r6_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK map")
+# Planted maps (a missing call, an unmapped command, a stale command, an unknown exemption class, a divergent entry
+# without its reason): each must fail the map check.
+add_test(NAME governance.r6_cli_parity_planted COMMAND mg_core_tests r6_cli_parity_check planted "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_cli_parity_planted")
+set_tests_properties(governance.r6_cli_parity_planted PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK planted")
 
 # Golden: the CLI route and the GUI's seam calls on equal in-memory fixtures.
 add_test(NAME cli.r6_parity_golden COMMAND mg_core_tests r6_cli_parity_check golden "${PROJECT_SOURCE_DIR}"

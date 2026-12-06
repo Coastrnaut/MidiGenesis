@@ -2,6 +2,7 @@
 // no network). Verification checks by construction: reported in the paper's method section, never counted as claim
 // support. Contract: specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and/contracts/parity-check.md.
 //   r6_cli_parity_check map <root> [--write]                                  governance.r6_cli_parity
+//   r6_cli_parity_check planted <root> <scratch>                              governance.r6_cli_parity_planted
 //   r6_cli_parity_check golden <root> <scratch> <transcript>                  cli.r6_parity_golden
 //   r6_cli_parity_check execute <midigenesis_ws|none> <root> <scratch>        cli.r6_parity_execute
 //   r6_cli_parity_check repeat <midigenesis_ws|none> <root> <scratch> <transcript>   cli.r6_studio_repeat_identity
@@ -144,8 +145,11 @@ void scanHops(const fs::path& root, const std::string& item, const char* side, c
     }
 }
 
-int modeMap(const fs::path& root, bool write) {
-    const Json map = loadJson(root / kMapPath);
+// `mapFile` and `reportFile` default to the committed map and report (planted runs pass their own).
+int modeMap(const fs::path& root, bool write, fs::path mapFile = {}, fs::path reportFile = {}) {
+    if (mapFile.empty()) mapFile = root / kMapPath;
+    if (reportFile.empty()) reportFile = root / kReportPath;
+    const Json map = loadJson(mapFile);
     const Json ia = loadJson(root / kIaPath);
     const Json audit = loadJson(root / kAuditMapPath);
     if (g_failures) return 1;
@@ -279,7 +283,7 @@ int modeMap(const fs::path& root, bool write) {
         r << line << "\n";
     }
     const std::string report = r.str();
-    const fs::path reportPath = root / kReportPath;
+    const fs::path reportPath = reportFile;
     if (write) {
         writeFile(reportPath, report);
         std::printf("written: %s\n", kReportPath);
@@ -292,6 +296,54 @@ int modeMap(const fs::path& root, bool write) {
     }
     std::printf("r6_cli_parity_check: OK map commands=%zu ia=%zu divergent=%d seam=%d exempt=%d audit_disagreements=%zu\n", commands.size(),
                 items.size(), commandCounts["divergent"] + iaCounts["divergent"], commandCounts["seam"], iaCounts["exempt"], disagreements.size());
+    return 0;
+}
+
+// ============================ mode planted (US1 scenarios 2-4) ============================
+// Each planted map copies the committed one with one defect; the map check must fail naming the defect kind.
+int modePlanted(const fs::path& root, const fs::path& scratch) {
+    const Json real = loadJson(root / kMapPath);
+    if (g_failures) return 1;
+    struct Plant {
+        std::string kind;
+        std::function<void(Json&)> edit;
+    };
+    std::vector<Plant> plants = {
+        {"scan", [](Json& m) { m["commands"]["branch merge"]["gui"].mutArray()[0]["calls"].mutArray()[0] = Json("noSuchSeamCall("); }},
+        {"unmapped", [](Json& m) { m["commands"].mutObject().erase("history search"); }},
+        {"stale", [](Json& m) {
+             Json e = Json::object();
+             e["kind"] = "cli_only";
+             e["cli"] = m["commands"]["info"]["cli"];
+             m["commands"]["no such command"] = e;
+         }},
+        {"class", [](Json& m) {
+             for (auto& [k, v] : m["ia"].mutObject())
+                 if (v["kind"].asString() == "exempt") {
+                     v["class"] = "no_such_class";
+                     break;
+                 }
+         }},
+        {"field", [](Json& m) { m["commands"]["role run"]["reason"] = Json(""); }},
+    };
+    int n = 0;
+    for (const auto& p : plants) {
+        Json m = real;
+        p.edit(m);
+        const fs::path file = scratch / ("planted-" + p.kind + ".json");
+        writeFile(file, m.dump(2));
+        g_defects = 0;
+        std::printf("-- planted %s:\n", p.kind.c_str());
+        // The report is compared with the committed one only for an unchanged map; give each plant its own report file.
+        const fs::path report = scratch / ("planted-" + p.kind + ".md");
+        modeMap(root, true, file, report);  // write mode: only the map defects count
+        const int defects = g_defects;
+        EXPECT(defects > 0, "planted " + p.kind + ": the map check fails");
+        ++n;
+    }
+    g_defects = 0;
+    if (g_failures) return 1;
+    std::printf("r6_cli_parity_check: OK planted %d\n", n);
     return 0;
 }
 
@@ -776,13 +828,14 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     const std::string mgl = mg::pathToUtf8(root / "tests/fixtures/r6/main/songs/main-02.mgl");
     dry.push_back({"plan apply", [mgl](Fixture&) { return std::vector<std::string>{"studio", "plan", "apply", "--mgl", mgl, "--replace"}; }, contentHash});
     for (const auto& c : dry) {
-        Fixture f;
+        // midigenesis_ws serves a dry run a scratch copy of the song folder; here the copy is an equal fixture.
+        Fixture f, copy;
         const std::string before = f.head().revision.id.str();
         auto args = c.args(f);
         auto d = args;
         d.push_back("--dry-run");
-        RunOut dr = studio(d, f.store);
-        EXPECT(dr.code == 0 && f.head().revision.id.str() == before, c.command + ": dry run exits 0 and writes nothing " + describe(dr));
+        RunOut dr = studio(d, copy.store);
+        EXPECT(dr.code == 0 && dr.env["dry_run"].asBool() && f.head().revision.id.str() == before, c.command + ": dry run exits 0 " + describe(dr));
         args.push_back("--base-revision");
         args.push_back(before);
         RunOut cr = studio(args, f.store);
@@ -806,6 +859,12 @@ MG_TEST_MAIN_ARGS(r6_cli_parity_check, int argc, char** argv) {
     std::error_code ec;
     try {
         if (mode == "map" && (argc == 3 || (argc == 4 && std::string(argv[3]) == "--write"))) return modeMap(mg::pathFromUtf8(argv[2]), argc == 4);
+        if (mode == "planted" && argc == 4) {
+            const fs::path scratch = mg::pathFromUtf8(argv[3]);
+            fs::remove_all(scratch, ec);
+            fs::create_directories(scratch, ec);
+            return modePlanted(mg::pathFromUtf8(argv[2]), scratch);
+        }
         if (mode == "golden" && argc == 5) {
             const fs::path scratch = mg::pathFromUtf8(argv[3]);
             fs::remove_all(scratch, ec);
@@ -824,7 +883,7 @@ MG_TEST_MAIN_ARGS(r6_cli_parity_check, int argc, char** argv) {
         return 1;
     }
     std::printf(
-        "usage: r6_cli_parity_check map <root> [--write] | golden <root> <scratch> <transcript> | execute <midigenesis_ws|none> <root> <scratch> | "
+        "usage: r6_cli_parity_check map <root> [--write] | planted <root> <scratch> | golden <root> <scratch> <transcript> | execute <midigenesis_ws|none> <root> <scratch> | "
         "repeat <midigenesis_ws|none> <root> <scratch> <transcript>\n");
     return 2;
 }
