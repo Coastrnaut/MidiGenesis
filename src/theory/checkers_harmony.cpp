@@ -251,6 +251,12 @@ Json intArray(const std::vector<int>& v) {
 struct VoiceSet {
     std::vector<std::size_t> order;
     bool declared = false;
+    // MG-890 sep/1: per order position the input track it comes from and whether it is a separated line; the
+    // separated input tracks (ascending).
+    bool sep1 = false;
+    std::vector<std::size_t> source;
+    std::vector<bool> line;
+    std::vector<int> separated;
 };
 
 VoiceSet voicesFor(const Composition& c, const CadenceOptions& o) {
@@ -263,6 +269,49 @@ VoiceSet voicesFor(const Composition& c, const CadenceOptions& o) {
         v.order = meanPitchOrder(c);
     }
     return v;
+}
+
+// MG-890: the composition the readings run on. With sep/1 it is a copy of the input whose separated voice tracks are
+// followed by their lines (appended tracks named "<track name>.<k>"); the voice order points at the lines. Without it
+// the input itself is used.
+struct Separated {
+    Composition comp;
+    VoiceSet v;
+};
+
+Separated separateVoices(const Composition& c, const CadenceOptions& o) {
+    Separated s;
+    s.comp = c;
+    const VoiceSet base = voicesFor(c, o);
+    s.v.declared = base.declared;
+    s.v.sep1 = true;
+    for (auto i : base.order) {
+        const auto lines = sep1Lines(c.tracks[i]);
+        if (lines.empty()) {
+            s.v.order.push_back(i);
+            s.v.source.push_back(i);
+            s.v.line.push_back(false);
+            continue;
+        }
+        s.v.separated.push_back(static_cast<int>(i));
+        for (std::size_t k = 0; k < lines.size(); ++k) {
+            Track t = c.tracks[i];
+            t.name = c.tracks[i].name + "." + std::to_string(k + 1);
+            t.notes.clear();
+            const auto& idx = lines[k];
+            for (std::size_t q = 0; q < idx.size(); ++q) {
+                Note n = c.tracks[i].notes[idx[q]];
+                if (q + 1 < idx.size()) n.duration = std::min(n.duration, c.tracks[i].notes[idx[q + 1]].start - n.start);
+                t.notes.push_back(n);
+            }
+            s.comp.tracks.push_back(std::move(t));
+            s.v.order.push_back(s.comp.tracks.size() - 1);
+            s.v.source.push_back(i);
+            s.v.line.push_back(true);
+        }
+    }
+    std::sort(s.v.separated.begin(), s.v.separated.end());
+    return s;
 }
 
 std::optional<Tick> nearestOnGrid(Tick t, Tick step) {
@@ -292,14 +341,50 @@ std::optional<Tick> snapOnsetPre1(Tick t, int ppq) {
     return best;
 }
 
+std::vector<std::vector<std::size_t>> sep1Lines(const Track& t) {
+    std::vector<std::size_t> pos;  // positive-duration notes, note-list order
+    for (std::size_t i = 0; i < t.notes.size(); ++i)
+        if (t.notes[i].duration > 0) pos.push_back(i);
+    bool overlap = false;
+    for (std::size_t a = 0; a < pos.size() && !overlap; ++a)
+        for (std::size_t b = a + 1; b < pos.size() && !overlap; ++b) {
+            const Note& x = t.notes[pos[a]];
+            const Note& y = t.notes[pos[b]];
+            overlap = x.start < y.end() && y.start < x.end();
+        }
+    if (!overlap) return {};
+    std::map<int, std::vector<std::size_t>> lines;
+    for (std::size_t a = 0; a < pos.size(); ++a) {
+        const Note& n = t.notes[pos[a]];
+        int rank = 1;
+        for (std::size_t b = 0; b < pos.size(); ++b) {
+            if (b == a) continue;
+            const Note& m = t.notes[pos[b]];
+            if (!(m.start <= n.start && n.start < m.end())) continue;
+            if (m.pitch > n.pitch || (m.pitch == n.pitch && b < a)) ++rank;
+        }
+        lines[rank].push_back(pos[a]);
+    }
+    std::vector<std::vector<std::size_t>> out;
+    for (auto& [k, idx] : lines) {
+        std::stable_sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) { return t.notes[a].start < t.notes[b].start; });
+        out.push_back(std::move(idx));
+    }
+    return out;
+}
+
 namespace {
 
-void fillVoices(const Composition& c, const VoiceSet& v, CadenceModeReport& r, QuantisationGuard guard) {
+// `c` is the input (scope and quantisation guard); `names` the composition the voice order indexes (the input, or the
+// MG-890 separated copy).
+void fillVoices(const Composition& c, const Composition& names, const VoiceSet& v, CadenceModeReport& r,
+                QuantisationGuard guard) {
     r.voiceOrderSource = v.declared ? "declared" : "mean_pitch";
-    for (auto i : v.order) r.voices.push_back(c.tracks[i].name);
+    for (auto i : v.order) r.voices.push_back(names.tracks[i].name);
     // Scope (FR-018, red-team M6).
     std::vector<int> poly;
     for (auto i : v.order) {
+        if (v.sep1) break;  // MG-890: separated tracks are lines, never diagnostic_polyphonic
         std::vector<const Note*> ns;
         for (const auto& n : c.tracks[i].notes)
             if (n.duration > 0) ns.push_back(&n);
@@ -329,6 +414,10 @@ void fillVoices(const Composition& c, const VoiceSet& v, CadenceModeReport& r, Q
         }
     }
     r.quantisationGuard = guard;
+    if (v.sep1) {
+        r.voiceSeparation = VoiceSeparation::Sep1;
+        r.separatedTracks = v.separated;
+    }
     r.polyphonicTracks = poly;
     r.offGridNotes = off;
     const std::string base = v.declared ? "declared_voices" : "monophonic_tracks";
@@ -359,8 +448,13 @@ CadenceFinding makeFinding(const Composition& c, const VoiceSet& v, Tick tf, con
     e["iac_reason"] = stringArray(verdict.iacReason);
     e["none_reason"] = verdict.noneReason ? Json(*verdict.noneReason) : Json();
     e["family"] = Json(cadenceName(classifyCadence(pen.roman, fin.roman)));
-    if (!v.declared && !v.order.empty())
+    if (v.sep1 && !v.order.empty() && (v.line.front() || v.line.back())) {
+        // MG-890: the highest or lowest voice is a sep/1 line: name the input tracks it comes from.
+        e["separation"] = Json(kVoiceSeparationSep1);
+        e["composition_tracks"] = intArray({static_cast<int>(v.source.front()), static_cast<int>(v.source.back())});
+    } else if (!v.declared && !v.order.empty()) {
         e["composition_tracks"] = intArray({static_cast<int>(v.order.front()), static_cast<int>(v.order.back())});
+    }
     f.evidence = Json(std::move(e));
     return f;
 }
@@ -664,13 +758,25 @@ Json toJson(const SpanLabel& l) {
 
 // ---------------------------------------------------------------- chord-map mode (FR-004)
 
+namespace {
+CadenceModeReport chordMapOn(const Composition& input, const Composition& c, const VoiceSet& v, const CadenceOptions& o);
+}  // namespace
+
 CadenceModeReport checkCadencesChordMap(const Composition& c, const CadenceOptions& o) {
+    if (o.voiceSeparation == VoiceSeparation::Sep1) {
+        const Separated s = separateVoices(c, o);
+        return chordMapOn(c, s.comp, s.v, o);
+    }
+    return chordMapOn(c, c, voicesFor(c, o), o);
+}
+
+namespace {
+CadenceModeReport chordMapOn(const Composition& input, const Composition& c, const VoiceSet& v, const CadenceOptions& o) {
     CadenceModeReport r;
     r.mode = "chord_map";
     r.keySource = "declared";
     r.keyScope = "phrase_end";
-    const VoiceSet v = voicesFor(c, o);
-    fillVoices(c, v, r, o.quantisationGuard);
+    fillVoices(input, c, v, r, o.quantisationGuard);
     if (c.keyDeclared) r.key = c.key;
     if (c.chords.empty()) {
         addNa(r, std::nullopt, "no_chord_map");
@@ -754,6 +860,7 @@ CadenceModeReport checkCadencesChordMap(const Composition& c, const CadenceOptio
     finish(r);
     return r;
 }
+}  // namespace
 
 // ---------------------------------------------------------------- realised mode (FR-005, FR-006, FR-009)
 
@@ -808,8 +915,24 @@ std::vector<HSpan> harmonicSpans(const Composition& c, const KeySignature& key, 
     return out;
 }
 
+CadenceModeReport realisedOn(const Composition& input, const Composition& c, const VoiceSet& v, const KeySignature* key,
+                             const std::string& source, const Json& keyEstimate, const std::string& naDetail,
+                             const CadenceOptions& o);
+
+// MG-890: with sep/1 the readings run on the separated copy; the key (estimated on the input) and the quantisation
+// guard (input notes) do not change.
 CadenceModeReport realisedWith(const Composition& c, const KeySignature* key, const std::string& source,
                                const Json& keyEstimate, const std::string& naDetail, const CadenceOptions& o) {
+    if (o.voiceSeparation == VoiceSeparation::Sep1) {
+        const Separated s = separateVoices(c, o);
+        return realisedOn(c, s.comp, s.v, key, source, keyEstimate, naDetail, o);
+    }
+    return realisedOn(c, c, voicesFor(c, o), key, source, keyEstimate, naDetail, o);
+}
+
+CadenceModeReport realisedOn(const Composition& input, const Composition& c, const VoiceSet& v, const KeySignature* key,
+                             const std::string& source, const Json& keyEstimate, const std::string& naDetail,
+                             const CadenceOptions& o) {
     CadenceModeReport r;
     r.mode = "realised_notes";
     r.keySource = source;
@@ -817,8 +940,7 @@ CadenceModeReport realisedWith(const Composition& c, const KeySignature* key, co
     r.keyScope = "song";
     r.coverageFloor = o.label.coverageFloor;
     r.limitations = {"appoggiatura_at_tc"};
-    const VoiceSet v = voicesFor(c, o);
-    fillVoices(c, v, r, o.quantisationGuard);
+    fillVoices(input, c, v, r, o.quantisationGuard);
     if (key) r.key = *key;
     const auto mk = key ? modeKeyOf(*key) : std::nullopt;
     if (!mk) {
@@ -982,6 +1104,10 @@ Json toJson(const CadenceModeReport& r) {
     o["polyphonic_tracks"] = intArray(r.polyphonicTracks);
     o["off_grid_notes"] = Json(static_cast<std::int64_t>(r.offGridNotes));
     if (r.quantisationGuard == QuantisationGuard::V2) o["quantisation_guard"] = Json(kQuantisationGuardV2);
+    if (r.voiceSeparation == VoiceSeparation::Sep1) {  // MG-890 (seam deviation 3)
+        o["voice_separation"] = Json(kVoiceSeparationSep1);
+        o["separated_tracks"] = intArray(r.separatedTracks);
+    }
     if (r.mode == "realised_notes") {
         o["coverage_floor"] = Json(r.coverageFloor);
         o["limitations"] = stringArray(r.limitations);
