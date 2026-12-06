@@ -145,7 +145,8 @@ the end, compare with a straight run; an uncertain request is refused without `-
 ### Key Entities
 
 - **Song flow result**: step, outcome, brief hash, plan {attempt, source, text_sha256, divergences}, generation plan
-  sha256, revision {branch, id, content_hash}, provider labels (absent offline), fallback {used, reason}, calls.
+  sha256, revision {branch, id, content_hash}, provider labels (absent offline), fallback {used, reason}, calls, genre
+  {requested, used, fallback_announced} (a preset other than the requested one is never used silently).
 
 ## Success Criteria *(mandatory)*
 
