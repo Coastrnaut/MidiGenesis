@@ -103,6 +103,14 @@ rate bound (3 / applied, `null` when a violation was found), counterexample reco
 (decompiled and formatted; the record states the decompiler warnings), `<stem>.mid`, `<stem>.json` (seed, case index,
 case seed, relation, parameters, before, after, tolerance, notes, steps tried/accepted, end reason fixpoint|step_limit).
 
+### Tests and evidence
+
+- `core.r6_property_harness`: US3-1..3 (generator determinism, bounds), US1-2 (correct metric 1,000 cases, bound), US1-3
+  (inapplicable counted), US1-4 (not checkable counted), equivariant tempo judging.
+- `core.r6_property_shrink`: US2-1..3 (<= 4 notes, replay from saved SMF and from compiled MGL, step statistics, record fields).
+- `core.r6_property_planted_bug`: US1-1 (found below index 200), US3-2 (byte-identical twice), committed sample equality.
+- Evidence: `.autonomy/evidence/MG-711/` (count check, named-test logs: command, exit code, log sha256, revision).
+
 ## Project Structure
 
 ```text

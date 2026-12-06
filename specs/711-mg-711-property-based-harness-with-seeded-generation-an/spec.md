@@ -111,14 +111,16 @@ with another seed.
   violations, and, when no violation is found, the rule-of-three upper bound 3 / applied at 95% confidence.
 - **FR-004**: A violation MUST be shrunk greedily in a fixed order (tracks, sections, bars, notes, durations, values)
   until a fixpoint or 2,000 steps; each accepted step keeps the violation and the applicability.
-- **FR-005**: The counterexample MUST be saved as MGL text, SMF bytes and a JSON record with seed, case index, relation,
+- **FR-005**: The counterexample (no exit or diagnostic code is added; inapplicable reasons are the MG-707 codes plus
+  `section_reorder.needs_mgl_document`) MUST be saved as MGL text, SMF bytes and a JSON record with seed, case index, relation,
   parameters, before/after values, tolerance and step counts, and MUST reproduce the violation when replayed.
 - **FR-006**: Same seed MUST give the same cases, reports and counterexample files byte for byte; no wall-clock or
   global random state is read.
 - **FR-007**: The tolerance MUST come from the metric's declaration (MG-712; default 1e-9 for `invariant`) or be given
   explicitly, and every report row states it.
 - **FR-008**: The feature MUST stay offline (zero outbound connections, 0 USD), in the Qt-free core, and the planted-bug
-  metric MUST live in the test only.
+  metric MUST live in the test only. Reports and counterexample records hold no user paths, credentials or private data
+  (file names only).
 
 ### Key Entities
 
@@ -130,7 +132,8 @@ with another seed.
 
 ### Measurable Outcomes
 
-- **SC-001**: The planted bug is found within 200 cases and shrunk to at most 4 notes.
+- **SC-001**: The planted bug is found at a case index below 200 (the first violation's 0-based index < 200) and shrunk
+  to at most 4 notes counted over all tracks.
 - **SC-002**: A correct metric passes 1,000 applied-or-counted cases with 0 violations and a stated bound.
 - **SC-003**: Two runs with the same seed give byte-identical reports and counterexample files.
 - **SC-004**: The replayed counterexample violates the declaration again (100% of saved counterexamples).
