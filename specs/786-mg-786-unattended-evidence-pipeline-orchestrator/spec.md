@@ -58,9 +58,10 @@ detect.
    exits 0 with outcome `selfcheck_failed` naming the entry.
 3. **Given** a registry entry whose recorded entry sha256 differs from the preregistered text, **When** the pipeline
    runs, **Then** that entry is not run, the summary outcome is `entry_hash_mismatch` and the entry is named.
-4. **Given** a registry that names an optional-extension arm (paid or live-local) or a cost class other than offline as
-   an entry, **When** the check runs, **Then** the outcome is `selfcheck_failed`: such arms are never part of the
-   registry.
+4. **Given** a registry entry that carries an optional-extension arm (paid or live-local, key `arm` or `arms`) or a
+   cost class differing from the preregistered Index, **When** the check runs, **Then** the outcome is
+   `selfcheck_failed`: such arms are never part of the registry (an entry whose preregistered cost class is not offline
+   is handled by User Story 3).
 
 ---
 

@@ -22,7 +22,7 @@ Pre-built before MG-769: the pass run on the evidence build is Phase 8 (after MG
 
 ## Phase 4: User Story 2 - deterministic dependency order (P1)
 
-- [ ] T008 [US2] Write tests/r6/pipeline/orchestrator/test_pipeline_order.py (governance.r6_pipeline_order): three-entry registry (E83 depends on E81, E82) runs E81, E82, E83 through the runner with `--dev-bin`, outcome `complete`, exit 0; shuffled registry gives the same plan; a failing entry (E84 analysis raises) gives `run_failed` with its dependant (E85) `blocked_by`, others still run; `--only E83` runs E81, E82, E83 only; `--jobs 5` exits 2; non-empty `--out` exits 3; run without binaries exits 2; seen failing
+- [ ] T008 [US2] Write tests/r6/pipeline/orchestrator/test_pipeline_order.py (governance.r6_pipeline_order): three-entry registry (E83 depends on E81, E82) runs E81, E82, E83 through the runner with `--dev-bin`, outcome `complete`, exit 0; shuffled registry gives the same plan; a failing entry (E84 analysis raises) gives `run_failed` with its dependant (E85) `blocked_by`, others still run; `--only E83` runs E81, E82, E83 only; `--jobs 5` exits 2; non-empty `--out` exits 3; run without binaries exits 2; the summary lists each entry's songs block (folder, index sha256, count) and plan/summary hold no home-directory path (FR-010, FR-012); seen failing
 - [ ] T009 [US2] Implement the plan (Kahn order with id-sorted ready set, decisions) and `run-all` execution (runner subprocess per entry, `--out <run>/E-NN`, status from runner exit and result outcome, songs block, summary.json, plan.json, run.log, run id `<short>-<n>`, `--jobs` waves up to 4) in scripts/experiments/evidence.py
 - [ ] T010 [US2] Write tests/r6/pipeline/orchestrator/plan-golden.json from the planted registry's dry-run plan
 
