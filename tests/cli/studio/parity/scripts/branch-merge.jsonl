@@ -1,0 +1,4 @@
+{"command":"snapshot"}
+{"command":"branch create","params":{"name":"idea"}}
+{"command":"edit apply","params":{"ops":"ops/add-note.json","branch":"idea"},"base_revision":{"$ref":"2.result.head"}}
+{"command":"branch merge","params":{"branch":"main","from":"idea"},"base_revision":{"$ref":"1.revision"}}

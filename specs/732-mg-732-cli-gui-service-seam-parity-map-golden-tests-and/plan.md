@@ -27,7 +27,7 @@ candidate promotion, revision restore, branch switch, history index, plan compil
 **Project Type**: tests and governance data
 **Performance Goals**: each test well under a minute
 **Constraints**: no GUI automation (lead decision D4), offline, no product behaviour change
-**Scale/Scope**: ~140 command entries, 133 IA entries, 7 seam commands with golden cases
+**Scale/Scope**: ~140 command entries, 133 IA entries, 6 seam commands with golden cases (export found divergent at implement)
 
 ## Constitution Check
 
@@ -56,20 +56,24 @@ tests/cli/studio/parity/scripts/*.jsonl      studio run script fixtures of the s
    `runMergeAction(` in src/workspace/merge_action.cpp; GUI src/gui/document.cpp), `branch promote`
    (`stagePromotion`/`commitPromotion`), `branch switch` (`resolveSwitchTarget`), `revision restore`
    (`previewRestore`/`restoreVersion`), `history search` (`HistoryIndex::build`), `plan apply` (`ws::compilePlan`),
-   `export` (`exporter::exportBundle`, package format). Divergent: `song create` (generate step), `role run`,
-   `proposals accept|reject|list|show`, `consent show|record`, `provider send`, `budget *`, and the GUI export of
+   (`export` was planned as a seam; implement found it divergent: the window sets `originalityScreen`, the CLI does not,
+   so it is mapped divergent and probed: every other bundle file is byte-equal). Divergent: `song create` (generate step), `role run`,
+   `proposals accept|reject|list|show`, `consent show|record`, `provider send`, `keys add`, `export`, and the GUI export of
    production MIDI and the export assistant. All other commands: `cli_only` with their handler file and main call.
 3. **Static scan**: substring of the file text; missing file or token → `PARITY scan <entry> <file> <token>`.
 4. **Completeness**: names from `builtinRegistry().rows()` and IA items of kind action|dialog; unmapped →
    `PARITY unmapped`, extra → `PARITY stale`; report differs → `PARITY report`.
 5. **Golden** (in process, MemoryWorkspaceStore): for each golden command build fixture A and B with equal content;
    A through `studio::run` (`--project` served by the test host), B through the seam calls as src/gui/document.cpp
-   makes them; compare head `envelopeHash` (writers), the canonical JSON result (switch, history search) or the sorted
-   file hashes of the bundle (export). A `golden: true` command without a case fails.
+   makes them; compare head `envelopeHash` (writers) or the canonical JSON result (switch, history search). A seam
+   command without a case fails. The export probe lists the bundle files that differ between the CLI's and the window's
+   options (expected exactly manifest.json and originality_screen.json).
 6. **Execute and repeat**: each seam command has a script fixture (setup lines then the command line) run with
    `studio run --script S --transcript T --input F` (F the test song written by the test); execute checks exit 0 and the
-   final line's exit; repeat runs it twice in fresh processes and compares stdout bytes; the dry-run check runs in
-   process: the command with `--dry-run` on fixture A and without on fixture B, comparing `content_hash`.
+   final line's exit (documented per script in scripts.json; `branch promote` runs its refusal path, exit 7, because no
+   offline command saves an assistant candidate); repeat runs it twice in fresh processes in the same folder and
+   compares stdout bytes (which carry the transcript sha256); the dry-run check runs in process: the command with
+   `--dry-run` and then committed on the same fixture, comparing the proposed and committed content hashes.
 
 ## Evidence
 

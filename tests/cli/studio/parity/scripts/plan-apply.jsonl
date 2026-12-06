@@ -1,0 +1,2 @@
+{"command":"snapshot"}
+{"command":"plan apply","params":{"mgl":"main-02.mgl","replace":true},"base_revision":{"$ref":"1.revision"}}

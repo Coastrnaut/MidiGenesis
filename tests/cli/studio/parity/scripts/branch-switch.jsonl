@@ -1,0 +1,2 @@
+{"command":"snapshot"}
+{"command":"branch switch","params":{"branch":"main"}}

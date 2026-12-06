@@ -1,0 +1,830 @@
+// MG-732 (R6-071): CLI-GUI service-seam parity map, golden tests and repeat identity. Qt-free; offline (no provider,
+// no network). Verification checks by construction: reported in the paper's method section, never counted as claim
+// support. Contract: specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and/contracts/parity-check.md.
+//   r6_cli_parity_check map <root> [--write]                                  governance.r6_cli_parity
+//   r6_cli_parity_check golden <root> <scratch> <transcript>                  cli.r6_parity_golden
+//   r6_cli_parity_check execute <midigenesis_ws|none> <root> <scratch>        cli.r6_parity_execute
+//   r6_cli_parity_check repeat <midigenesis_ws|none> <root> <scratch> <transcript>   cli.r6_studio_repeat_identity
+// Prints "PARITY <kind> <detail>" per map defect and "r6_cli_parity_check: OK <mode> ..." on success; modes execute and
+// repeat print "skip: ..." first when midigenesis_ws is absent (Qt-free core build).
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/history_search.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/revision_restore.h"
+#include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+namespace ws = mg::ws;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(cond, what)                                                                    \
+    do {                                                                                      \
+        if (!(cond)) {                                                                        \
+            ++g_failures;                                                                     \
+            std::printf("FAIL %s (%s:%d)\n", std::string(what).c_str(), __FILE__, __LINE__); \
+        }                                                                                     \
+    } while (0)
+
+constexpr const char* kMapPath = "docs/lab/reference/cli/parity-map.json";
+constexpr const char* kReportPath = "docs/lab/reference/cli/parity-report.md";
+constexpr const char* kIaPath = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json";
+constexpr const char* kAuditMapPath = "tests/cli/studio/audit/coverage-map.json";
+constexpr const char* kScriptsDir = "tests/cli/studio/parity/scripts";
+constexpr const char* kClock = "2026-01-01T00:00:00Z";
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+void writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string noCr(std::string s) {
+    std::string o;
+    o.reserve(s.size());
+    for (char c : s)
+        if (c != '\r') o += c;
+    return o;
+}
+Json loadJson(const fs::path& p) {
+    auto j = Json::parse(readFile(p));
+    if (!j.ok()) {
+        ++g_failures;
+        std::printf("FAIL cannot parse %s: %s\n", mg::pathToUtf8(p).c_str(), j.error().message.c_str());
+        return Json::object();
+    }
+    return j.value();
+}
+
+// ============================ mode map ============================
+int g_defects = 0;
+void defect(const std::string& kind, const std::string& detail) {
+    ++g_defects;
+    std::printf("PARITY %s %s\n", kind.c_str(), detail.c_str());
+}
+
+const std::set<std::string> kCommandKinds = {"seam", "cli_only", "divergent"};
+const std::set<std::string> kIaKinds = {"seam", "divergent", "exempt"};
+
+std::string hopText(const Json& hops) {
+    std::string o;
+    for (const auto& h : hops.asArray()) {
+        if (!o.empty()) o += "; ";
+        o += "`" + h["file"].asString() + "`:";
+        for (const auto& c : h["calls"].asArray()) o += " `" + c.asString() + "`";
+    }
+    return o.empty() ? "-" : o;
+}
+std::string cell(std::string s) {
+    for (auto& c : s)
+        if (c == '|' || c == '\n') c = ' ';
+    return s;
+}
+
+// Every hop names an existing file that contains each named call token exactly.
+void scanHops(const fs::path& root, const std::string& item, const char* side, const Json& hops, bool required,
+              std::map<std::string, std::string>& cache) {
+    if (!hops.isArray() || hops.size() == 0) {
+        if (required) defect("field", item + ": `" + side + "` hops are required");
+        return;
+    }
+    for (const auto& h : hops.asArray()) {
+        const std::string file = h["file"].asString();
+        if (file.empty() || !h["calls"].isArray() || h["calls"].size() == 0) {
+            defect("field", item + ": every `" + side + "` hop needs a file and at least one call");
+            continue;
+        }
+        auto it = cache.find(file);
+        if (it == cache.end()) {
+            const fs::path p = root / mg::pathFromUtf8(file);
+            std::error_code ec;
+            it = cache.emplace(file, fs::is_regular_file(p, ec) ? readFile(p) : std::string("\x01missing")).first;
+        }
+        if (it->second == "\x01missing") {
+            defect("scan", item + ": " + side + " file " + file + " does not exist");
+            continue;
+        }
+        for (const auto& c : h["calls"].asArray())
+            if (it->second.find(c.asString()) == std::string::npos)
+                defect("scan", item + ": " + side + " file " + file + " does not call " + c.asString());
+    }
+}
+
+int modeMap(const fs::path& root, bool write) {
+    const Json map = loadJson(root / kMapPath);
+    const Json ia = loadJson(root / kIaPath);
+    const Json audit = loadJson(root / kAuditMapPath);
+    if (g_failures) return 1;
+    if (map["schema"].asString() != "mg.cli_parity.map/1") defect("field", "schema must be mg.cli_parity.map/1");
+    const Json& classes = map["exemption_classes"];
+    const Json& commands = map["commands"];
+    const Json& items = map["ia"];
+    std::map<std::string, std::string> cache;
+
+    // ---- completeness against the live command table and the IA catalogue ----
+    std::set<std::string> liveCommands;
+    for (const auto& r : st::builtinRegistry().rows()) liveCommands.insert(r.name);
+    std::set<std::string> liveIa;
+    for (const auto& it : ia["items"].asArray()) {
+        const std::string k = it["kind"].asString();
+        if (k == "action" || k == "dialog") liveIa.insert(it["id"].asString());
+    }
+    for (const auto& c : liveCommands)
+        if (!commands.contains(c)) defect("unmapped", "studio:" + c + " has no parity map entry");
+    for (const auto& [c, v] : commands.asObject())
+        if (!liveCommands.count(c)) defect("stale", "studio:" + c + " is not a studio command any more");
+    for (const auto& i : liveIa)
+        if (!items.contains(i)) defect("unmapped", i + " has no parity map entry");
+    for (const auto& [i, v] : items.asObject())
+        if (!liveIa.count(i)) defect("stale", i + " is not an IA action or dialog any more");
+
+    // ---- command entries ----
+    std::map<std::string, int> commandCounts, iaCounts;
+    for (const auto& [c, v] : commands.asObject()) {
+        const std::string kind = v["kind"].asString();
+        const std::string item = "studio:" + c;
+        if (!kCommandKinds.count(kind)) {
+            defect("field", item + ": kind '" + kind + "' (want seam, cli_only or divergent)");
+            continue;
+        }
+        ++commandCounts[kind];
+        scanHops(root, item, "cli", v["cli"], true, cache);
+        if (kind == "seam") {
+            scanHops(root, item, "gui", v["gui"], true, cache);
+            if (v["seam"].asString().empty()) defect("field", item + ": a seam command names its entry point (`seam`)");
+            if (!v["golden"].asBool(false)) defect("field", item + ": a seam command has a golden case (`golden`: true)");
+        } else if (kind == "divergent") {
+            scanHops(root, item, "gui", v["gui"], true, cache);
+            if (v["reason"].asString().empty()) defect("field", item + ": a divergent entry gives its reason");
+        } else if (v.contains("gui")) {
+            defect("field", item + ": a cli_only command has no GUI counterpart (`gui` must be absent)");
+        }
+    }
+    // ---- IA entries ----
+    for (const auto& [i, v] : items.asObject()) {
+        const std::string kind = v["kind"].asString();
+        if (!kIaKinds.count(kind)) {
+            defect("field", i + ": kind '" + kind + "' (want seam, divergent or exempt)");
+            continue;
+        }
+        ++iaCounts[kind];
+        const std::string cmd = v["command"].asString();
+        if (kind == "seam") {
+            if (commands[cmd]["kind"].asString() != "seam") defect("field", i + ": a seam IA item names a seam command (got '" + cmd + "')");
+        } else if (kind == "divergent") {
+            if (!cmd.empty() && !commands.contains(cmd)) defect("stale", i + ": names the unknown studio command '" + cmd + "'");
+            scanHops(root, i, "gui", v["gui"], true, cache);
+            if (v["reason"].asString().empty()) defect("field", i + ": a divergent entry gives its reason");
+        } else {
+            const std::string cls = v["class"].asString();
+            if (!classes.contains(cls) || classes[cls].asString().empty()) defect("class", i + ": unknown exemption class '" + cls + "'");
+        }
+    }
+
+    // ---- studio action audit rows the parity map disagrees with (follow-ups; the audit keeps its own input) ----
+    std::vector<std::string> disagreements;
+    for (const auto& [i, cov] : audit["ia"].asObject()) {
+        if (!items.contains(i)) continue;
+        const std::string a = cov.asString();
+        const Json& v = items[i];
+        const std::string kind = v["kind"].asString();
+        const std::string mapped = kind == "exempt" ? "exempt:" + v["class"].asString() : kind + ":" + v["command"].asString();
+        const bool auditStudio = a.rfind("studio:", 0) == 0;
+        bool agree = true;
+        if (kind == "seam") agree = a == "studio:" + v["command"].asString();
+        else if (kind == "divergent") agree = !auditStudio;  // the audit counts a CLI route the parity map shows reaches other code
+        else agree = !auditStudio;
+        if (!agree) disagreements.push_back("| " + i + " | `" + a + "` | `" + mapped + "` |");
+    }
+
+    // ---- report ----
+    std::ostringstream r;
+    r << "# CLI-GUI service-seam parity report (MG-732)\n\n"
+      << "Generated by `mg_core_tests r6_cli_parity_check map <root> --write` from `" << kMapPath
+      << "` (hand-edited); do not edit this page. The check (`governance.r6_cli_parity`) fails when an IA action or dialog or a "
+         "studio command has no entry, when an entry names one that no longer exists, when a field or exemption class is "
+         "missing, when a named file does not contain its named call (static scan) or when this page is stale. These are "
+         "verification checks by construction: report them in the method section, never as claim support.\n\n";
+    r << "## Counts\n\n| scope | seam | cli_only | divergent | exempt | total |\n|---|---|---|---|---|---|\n";
+    r << "| studio commands | " << commandCounts["seam"] << " | " << commandCounts["cli_only"] << " | " << commandCounts["divergent"]
+      << " | - | " << commands.size() << " |\n";
+    r << "| IA actions and dialogs | " << iaCounts["seam"] << " | - | " << iaCounts["divergent"] << " | " << iaCounts["exempt"] << " | "
+      << items.size() << " |\n\n";
+    r << "## Seam commands (golden and repeat-identity tested)\n\n| command | shared entry point | CLI route | GUI route |\n|---|---|---|---|\n";
+    for (const auto& [c, v] : commands.asObject())
+        if (v["kind"].asString() == "seam")
+            r << "| `" << c << "` | " << cell(v["seam"].asString()) << " | " << hopText(v["cli"]) << " | " << hopText(v["gui"]) << " |\n";
+    r << "\n## Divergent pairs (known gaps, engineering follow-ups; never counted as parity)\n\n| item | studio command | GUI route | CLI route | reason |\n|---|---|---|---|---|\n";
+    for (const auto& [c, v] : commands.asObject())
+        if (v["kind"].asString() == "divergent")
+            r << "| `studio:" << c << "` | `" << c << "` | " << hopText(v["gui"]) << " | " << hopText(v["cli"]) << " | " << cell(v["reason"].asString()) << " |\n";
+    for (const auto& [i, v] : items.asObject())
+        if (v["kind"].asString() == "divergent") {
+            const std::string cmd = v["command"].asString();
+            r << "| `" << i << "` | " << (cmd.empty() ? std::string("-") : "`" + cmd + "`") << " | " << hopText(v["gui"]) << " | "
+              << (cmd.empty() ? std::string("-") : hopText(commands[cmd]["cli"])) << " | " << cell(v["reason"].asString()) << " |\n";
+        }
+    r << "\n## Studio action audit rows the parity map disagrees with\n\n"
+      << "The studio action audit (`" << kAuditMapPath << "`, MG-694) keeps its own input. Rows where it names a studio command "
+      << "that the parity map shows reaches different code, or no command, are listed here for engineering.\n\n"
+      << "| IA item | audit coverage | parity map |\n|---|---|---|\n";
+    for (const auto& d : disagreements) r << d << "\n";
+    if (disagreements.empty()) r << "| - | - | - |\n";
+    r << "\n## Exempt IA items by class\n\n| class | items | reason |\n|---|---|---|\n";
+    for (const auto& [cls, why] : classes.asObject()) {
+        int n = 0;
+        for (const auto& [i, v] : items.asObject())
+            if (v["kind"].asString() == "exempt" && v["class"].asString() == cls) ++n;
+        r << "| " << cls << " | " << n << " | " << cell(why.asString()) << " |\n";
+    }
+    r << "\n## cli_only commands\n\n";
+    {
+        std::string line;
+        for (const auto& [c, v] : commands.asObject())
+            if (v["kind"].asString() == "cli_only") line += (line.empty() ? "`" : ", `") + c + "`";
+        r << line << "\n";
+    }
+    const std::string report = r.str();
+    const fs::path reportPath = root / kReportPath;
+    if (write) {
+        writeFile(reportPath, report);
+        std::printf("written: %s\n", kReportPath);
+    } else if (noCr(readFile(reportPath)) != report) {
+        defect("report", std::string(kReportPath) + " is stale: regenerate it with `r6_cli_parity_check map <root> --write`");
+    }
+    if (g_defects || g_failures) {
+        std::printf("r6_cli_parity_check: FAILED map (%d defects)\n", g_defects);
+        return 1;
+    }
+    std::printf("r6_cli_parity_check: OK map commands=%zu ia=%zu divergent=%d seam=%d exempt=%d audit_disagreements=%zu\n", commands.size(),
+                items.size(), commandCounts["divergent"] + iaCounts["divergent"], commandCounts["seam"], iaCounts["exempt"], disagreements.size());
+    return 0;
+}
+
+// ============================ fixtures (golden and in-process repeat) ============================
+mg::Composition song(int bar1, int bar2) {
+    mg::Composition c;
+    c.title = "Parity check";
+    for (int i = 0; i < 2; ++i) {
+        mg::Section s;
+        s.label = i == 0 ? "verse" : "chorus";
+        s.type = s.label;
+        s.startBar = i * 4;
+        s.bars = 4;
+        c.sections.push_back(s);
+    }
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = mg::TrackRole::Lead;
+    for (int bar = 0; bar < 8; ++bar) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = bar * 1920;
+        n.duration = 960;
+        n.pitch = 60 + bar + (bar == 1 ? bar1 : 0) + (bar == 2 ? bar2 : 0);
+        n.velocity = 90;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+// A workspace whose ids and times derive from a fixed seed and clock, so two fixtures built the same way are identical
+// (same revision ids), and the direct route and the CLI route start from equal stores.
+struct Fixture {
+    std::shared_ptr<ws::MemoryWorkspaceStore> store = std::make_shared<ws::MemoryWorkspaceStore>();
+    std::uint64_t state = 0x5EED;
+    std::int64_t ms = 1767225600000;  // 2026-01-01T00:00:00Z
+    ws::IdGenerator ids{[this] { return ms++; },
+                        [this](std::uint8_t* out, std::size_t n) {
+                            for (std::size_t i = 0; i < n; ++i) {
+                                state = state * 6364136223846793005ull + 1442695040888963407ull;
+                                out[i] = static_cast<std::uint8_t>(state >> 33);
+                            }
+                            return true;
+                        }};
+    ws::WorkspaceService::Clock clock = [] { return ws::parseUtc("2026-01-01T00:00:00.000Z").value(); };
+    std::string candidate, candidateHash, firstRevision;
+
+    ws::WorkspaceService service() { return ws::WorkspaceService::open(*store, ids, clock).value(); }
+    bool commit(const std::string& branch, const mg::Composition& c) {
+        auto svc = service();
+        auto head = svc.snapshot(branch);
+        if (!head.ok()) return false;
+        ws::ChangeRequest r;
+        r.branch = branch;
+        r.baseToken = head->token.str();
+        r.proposed = ws::envelopeFromScore(c).value();
+        r.kind = ws::ChangeKind::ManualEdit;
+        r.reason = "fixture edit";
+        return svc.commit(r, ws::Actor::user()).ok();
+    }
+    // main: base song, then bar 2 changed; draft `idea` forked from the base with bar 1 changed (a clean merge); an
+    // assistant candidate (bar 1 up by 5) on its own draft branch, saved as the studio saves candidates.
+    explicit Fixture(bool withCandidate = true) {
+        auto created = ws::WorkspaceService::create(*store, "Parity check", ids, clock);
+        if (!created.ok()) return;
+        commit("main", song(0, 0));
+        firstRevision = service().snapshot("main").value().revision.id.str();
+        auto svc = service();
+        svc.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user());
+        commit("idea", song(3, 0));
+        if (withCandidate) {
+            auto head = svc.snapshot("main").value();
+            auto saved = ws::saveCandidate(svc, head, "assistant/c", ws::envelopeFromScore(song(5, 0)).value(), "assistant", "assistant candidate");
+            if (saved.ok()) {
+                candidate = saved->revision.str();
+                candidateHash = saved->hash;
+            }
+        }
+        commit("main", song(0, 2));
+    }
+    ws::Snapshot head(const std::string& branch = "main") { return service().snapshot(branch).value(); }
+    std::string hashAt(const std::string& revision) {
+        auto s = service().snapshotAt(revision);
+        return s.ok() ? s->revision.envelopeHash : std::string("?");
+    }
+};
+
+st::Host hostFor(const std::shared_ptr<ws::MemoryWorkspaceStore>& store) {
+    st::Host h;
+    h.program = "r6_cli_parity_check";
+    h.openProject = [store](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
+        if (dir != "p") return mg::Result<st::ProjectAccess>::fail("ws.cli.not_found", "no such test project");
+        st::ProjectAccess a;
+        a.store = store;
+        return a;
+    };
+    return h;
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    const Json& result() const { return env["result"]; }
+};
+RunOut studio(std::vector<std::string> args, const std::shared_ptr<ws::MemoryWorkspaceStore>& store) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    for (const char* a : {"--project", "p", "--clock", kClock, "--seed", "1", "--json"}) args.push_back(a);
+    r.code = st::run(args, hostFor(store), out, err, in);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) r.env = j.value();
+    return r;
+}
+std::string describe(const RunOut& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 600) + " " + r.err.substr(0, 300); }
+
+std::map<std::string, std::string> fileHashes(const fs::path& dir) {
+    std::map<std::string, std::string> out;
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return out;
+    for (const auto& e : fs::recursive_directory_iterator(dir, ec))
+        if (e.is_regular_file()) out[mg::pathToUtf8(fs::relative(e.path(), dir).generic_string())] = mg::sha256Hex(readFile(e.path()));
+    return out;
+}
+
+// ============================ mode golden ============================
+// One case per golden seam command: the CLI route (studio::run, the command core of midigenesis_ws) on fixture A and
+// the GUI's seam calls (as src/gui/document.cpp, history_search_dialog.cpp and mainwindow.cpp make them) on an equal
+// fixture B; the compared values must be equal.
+struct GoldenCase {
+    std::string command;
+    std::function<std::pair<std::string, std::string>()> run;  // {cli value, direct value}
+};
+
+int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& transcriptFile) {
+    const Json map = loadJson(root / kMapPath);
+    if (g_failures) return 1;
+    std::vector<GoldenCase> cases;
+    cases.push_back({"branch merge", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "branch", "merge", "--branch", "main", "--from", "idea", "--base-revision",
+                                            a.head().revision.id.str()},
+                                           a.store);
+                         EXPECT(r.code == 0, "merge through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         auto staged = ws::stageMerge(svc, bridge->head().branch.id.str(), "idea", ws::MergeScope{});
+                         std::string direct = "?";
+                         if (staged.ok()) {
+                             auto c = ws::commitMerge(bridge.value(), staged.value(), "Merge from idea");
+                             if (c.ok()) direct = b.hashAt(c->revision.str());
+                         }
+                         return std::make_pair(r.result()["result"]["envelope_hash"].asString(), direct);
+                     }});
+    cases.push_back({"branch promote", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "branch", "promote", "--branch", "main", "--promote", "--candidate", a.candidate, "--hash",
+                                            a.candidateHash, "--base-revision", a.head().revision.id.str()},
+                                           a.store);
+                         EXPECT(r.code == 0, "promote through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         auto staged = ws::stagePromotion(svc, bridge->head().branch.id.str(), b.candidate, b.candidateHash);
+                         std::string direct = "?";
+                         if (staged.ok()) {
+                             auto c = ws::commitPromotion(bridge.value(), staged.value(), "promote candidate");
+                             if (c.ok()) direct = b.hashAt(c->revision.str());
+                         }
+                         return std::make_pair(r.result()["result"]["envelope_hash"].asString(), direct);
+                     }});
+    cases.push_back({"revision restore", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "revision", "restore", "--target", a.firstRevision, "--base-revision", a.head().revision.id.str()},
+                                           a.store);
+                         EXPECT(r.code == 0, "restore through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         std::string direct = "?";
+                         auto p = ws::previewRestore(svc, bridge->head().branch.id.str(), b.firstRevision);
+                         if (p.ok()) {
+                             auto c = ws::restoreVersion(bridge.value(), b.firstRevision, "restore " + b.firstRevision);
+                             if (c.ok()) direct = b.hashAt(c->revision.str());
+                         }
+                         return std::make_pair(r.result()["content_hash"].asString(), direct);
+                     }});
+    cases.push_back({"plan apply", [root] {
+                         Fixture a, b;
+                         const fs::path mgl = root / "tests/fixtures/r6/main/songs/main-02.mgl";
+                         RunOut r = studio({"studio", "plan", "apply", "--mgl", mg::pathToUtf8(mgl), "--replace", "--base-revision",
+                                            a.head().revision.id.str()},
+                                           a.store);
+                         EXPECT(r.code == 0, "plan apply through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         ws::CompileRequest req{readFile(mgl), static_cast<std::uint64_t>(r.result()["seed"].asInt(1)), bridge->token(),
+                                                "compile MGL plan"};
+                         auto c = ws::compilePlan(bridge.value(), req);
+                         return std::make_pair(r.result()["content_hash"].asString(), c.ok() ? b.hashAt(c->revision.str()) : std::string("?"));
+                     }});
+    cases.push_back({"branch switch", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "branch", "switch", "--branch", "idea"}, a.store);
+                         EXPECT(r.code == 0, "switch through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto t = ws::resolveSwitchTarget(svc, "idea");
+                         Json direct = Json::object();
+                         if (t.ok()) {
+                             direct["revision"] = t->head.revision.id.str();
+                             direct["content_hash"] = t->head.revision.envelopeHash;
+                             direct["undo_depth"] = Json(static_cast<std::uint64_t>(t->undo.undoDepth));
+                             direct["redo_depth"] = Json(static_cast<std::uint64_t>(t->undo.redoDepth));
+                         }
+                         Json cli = Json::object();
+                         cli["revision"] = r.result()["head"]["revision"];
+                         cli["content_hash"] = r.result()["head"]["content_hash"];
+                         cli["undo_depth"] = r.result()["undo"]["undo_depth"];
+                         cli["redo_depth"] = r.result()["undo"]["redo_depth"];
+                         return std::make_pair(cli.dump(), direct.dump());
+                     }});
+    cases.push_back({"history search", [] {
+                         Fixture a, b;
+                         RunOut r = studio({"studio", "history", "search", "--author", "user"}, a.store);
+                         EXPECT(r.code == 0, "history search through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto index = ws::HistoryIndex::build(svc);
+                         ws::HistoryQuery q;
+                         q.authorType = ws::ActorKind::User;
+                         Json direct = Json::array();
+                         if (index.ok())
+                             if (auto page = index->query(q); page.ok())
+                                 for (const auto& e : page->entries) {
+                                     Json j = Json::object();
+                                     j["sequence"] = Json(e.sequence);
+                                     j["revision"] = e.revision.str();
+                                     j["operation"] = e.operation;
+                                     j["summary"] = e.summary;
+                                     direct.push(j);
+                                 }
+                         Json cli = Json::array();
+                         for (const auto& e : r.result()["entries"].asArray()) {
+                             Json j = Json::object();
+                             j["sequence"] = e["sequence"];
+                             j["revision"] = e["revision"];
+                             j["operation"] = e["operation"];
+                             j["summary"] = e["summary"];
+                             cli.push(j);
+                         }
+                         EXPECT(direct.size() >= 3, "the fixture has user versions to find");
+                         return std::make_pair(cli.dump(), direct.dump());
+                     }});
+
+    std::ostringstream t;
+    t << "# cli.r6_parity_golden transcript (MG-732): command -> CLI value, direct (GUI seam) value, equal\n";
+    std::set<std::string> covered;
+    int n = 0;
+    for (auto& c : cases) {
+        auto [cli, direct] = c.run();
+        const bool equal = !cli.empty() && cli == direct;
+        covered.insert(c.command);
+        ++n;
+        const std::string shortCli = cli.size() > 80 ? mg::sha256Hex(cli) : cli;
+        const std::string shortDirect = direct.size() > 80 ? mg::sha256Hex(direct) : direct;
+        std::printf("GOLDEN %s cli=%s direct=%s %s\n", c.command.c_str(), shortCli.c_str(), shortDirect.c_str(), equal ? "equal" : "DIFFERENT");
+        t << c.command << " -> cli " << shortCli << ", direct " << shortDirect << ", " << (equal ? "equal" : "DIFFERENT") << "\n";
+        EXPECT(equal, "golden " + c.command + ": the CLI and the direct seam call give equal content");
+    }
+    for (const auto& [cmd, v] : map["commands"].asObject())
+        if (v["kind"].asString() == "seam" && !covered.count(cmd)) {
+            std::printf("PARITY golden_missing studio:%s has no golden case\n", cmd.c_str());
+            ++g_failures;
+        }
+
+    // Divergence probe (not parity): `studio export --format package` and the studio window's bundle export both call
+    // exporter::exportBundle; the window sets originalityScreen (and records its compose request). List which files differ.
+    {
+        Fixture a;
+        const fs::path cliDir = scratch / "export-cli", guiDir = scratch / "export-gui";
+        std::error_code ec;
+        fs::create_directories(cliDir, ec);
+        fs::create_directories(guiDir, ec);
+        RunOut r = studio({"studio", "export", "--format", "package", "--out", mg::pathToUtf8(cliDir)}, a.store);
+        EXPECT(r.code == 0, "export package through the CLI " + describe(r));
+        mg::exporter::BundleOptions opt;
+        opt.originalityScreen = true;  // MainWindow::exportBundleTo (no reference sources, no compose request in a workspace revision)
+        auto b = mg::exporter::exportBundle(a.head().envelope.score, nullptr, mg::pathToUtf8(guiDir), "song", opt);
+        EXPECT(b.ok(), "the studio window's bundle export");
+        const auto hc = fileHashes(cliDir / "song"), hg = fileHashes(guiDir / "song");
+        std::vector<std::string> same, differ;
+        std::set<std::string> names;
+        for (const auto& [k, v] : hc) names.insert(k);
+        for (const auto& [k, v] : hg) names.insert(k);
+        for (const auto& k : names) {
+            auto x = hc.find(k), y = hg.find(k);
+            (x != hc.end() && y != hg.end() && x->second == y->second ? same : differ).push_back(k);
+        }
+        std::string d;
+        for (const auto& k : differ) d += (d.empty() ? "" : ",") + k;
+        std::printf("PROBE export divergent: %zu files equal, differ: %s\n", same.size(), d.c_str());
+        t << "export (divergent probe) -> " << same.size() << " files byte-equal; differ: " << d << "\n";
+        EXPECT(d == "manifest.json,originality_screen.json", "the export divergence is exactly the originality screen and its manifest entry: " + d);
+    }
+    writeFile(transcriptFile, t.str());
+    if (g_failures) return 1;
+    std::printf("r6_cli_parity_check: OK golden %d\n", n);
+    return 0;
+}
+
+// ============================ processes (execute, repeat) ============================
+std::string quoteArg(const std::string& s) {
+    std::string o = "\"";
+    for (char ch : s) {
+        if (ch == '"') o += "\\\"";
+        else o += ch;
+    }
+    return o + "\"";
+}
+struct Proc {
+    int exit = -1;
+    std::string out;
+    Json env;
+};
+// Runs exe in `cwd` (fresh process); standard error goes to errFile.
+Proc runProc(const std::string& exe, const std::vector<std::string>& args, const fs::path& cwd, const fs::path& errFile) {
+    std::string cmd = quoteArg(exe);
+    for (const auto& a : args) cmd += " " + quoteArg(a);
+    Proc r;
+    std::error_code ec;
+    const fs::path before = fs::current_path(ec);
+    fs::current_path(cwd, ec);
+#ifdef _WIN32
+    FILE* p = _popen(("\"" + cmd + " 2>" + quoteArg(errFile.string()) + "\"").c_str(), "rb");
+#else
+    FILE* p = popen((cmd + " 2>" + quoteArg(errFile.string())).c_str(), "r");
+#endif
+    if (p) {
+        char buf[8192];
+        std::size_t n;
+        while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) r.out.append(buf, n);
+#ifdef _WIN32
+        r.exit = _pclose(p);
+#else
+        const int s = pclose(p);
+        r.exit = WIFEXITED(s) ? WEXITSTATUS(s) : -1;
+#endif
+    }
+    fs::current_path(before, ec);
+    auto j = Json::parse(r.out);
+    if (j.ok()) r.env = j.value();
+    return r;
+}
+
+// scripts.json: [{command, script, exit, files[]}]: the seam command, its script, the documented exit code and the
+// fixture files copied beside the script.
+struct ScriptRun {
+    std::string command, script;
+    int exit = 0;
+    Json files;
+};
+std::vector<ScriptRun> loadScripts(const fs::path& root) {
+    std::vector<ScriptRun> out;
+    const Json m = loadJson(root / kScriptsDir / "scripts.json");
+    for (const auto& s : m["scripts"].asArray())
+        out.push_back({s["command"].asString(), s["script"].asString(), static_cast<int>(s["exit"].asInt(0)), s["files"]});
+    return out;
+}
+
+// Fresh run folder: the script, its ops and fixture files, the seed song and an empty output folder `pkg`.
+fs::path prepareRun(const fs::path& root, const fs::path& dir, const ScriptRun& s) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "ops", ec);
+    fs::create_directories(dir / "pkg", ec);
+    const fs::path src = root / kScriptsDir;
+    fs::copy_file(src / s.script, dir / s.script, fs::copy_options::overwrite_existing, ec);
+    for (const auto& e : fs::directory_iterator(src / "ops", ec)) fs::copy_file(e.path(), dir / "ops" / e.path().filename(), fs::copy_options::overwrite_existing, ec);
+    for (const auto& f : s.files.asArray()) {
+        const fs::path from = root / mg::pathFromUtf8(f.asString());
+        fs::copy_file(from, dir / from.filename(), fs::copy_options::overwrite_existing, ec);
+    }
+    mg::saveProject(mg::pathToUtf8(dir / "seed.mgproj"), song(0, 0));
+    return dir;
+}
+Proc runScript(const std::string& wsExe, const fs::path& dir, const ScriptRun& s) {
+    return runProc(wsExe,
+                   {"studio", "run", "--script", s.script, "--transcript", "transcript.jsonl", "--input", "seed.mgproj", "--clock", kClock, "--seed", "1",
+                    "--json"},
+                   dir, dir / "stderr.txt");
+}
+
+bool absent(const std::string& wsExe) {
+    std::error_code ec;
+    if (wsExe == "none" || !fs::exists(wsExe, ec)) {
+        std::printf("skip: midigenesis_ws is not built in this configuration (Qt-free core build)\n");
+        return true;
+    }
+    return false;
+}
+
+std::set<std::string> seamCommands(const fs::path& root) {
+    std::set<std::string> out;
+    const Json map = loadJson(root / kMapPath);
+    for (const auto& [cmd, v] : map["commands"].asObject())
+        if (v["kind"].asString() == "seam") out.insert(cmd);
+    return out;
+}
+
+int modeExecute(const std::string& wsExe, const fs::path& root, const fs::path& scratch) {
+    if (absent(wsExe)) {
+        std::printf("r6_cli_parity_check: OK execute\n");
+        return 0;
+    }
+    const auto scripts = loadScripts(root);
+    std::set<std::string> seams = seamCommands(root), covered;
+    for (const auto& s : scripts) {
+        covered.insert(s.command);
+        const fs::path dir = prepareRun(root, scratch / s.command.substr(0, s.command.find(' ')) / s.script, s);
+        const Proc p = runScript(wsExe, dir, s);
+        const std::string code = p.env["error"]["code"].asString();
+        std::printf("EXECUTE %s (%s) -> exit %d%s\n", s.command.c_str(), s.script.c_str(), p.exit, code.empty() ? "" : (" " + code).c_str());
+        EXPECT(p.exit == s.exit, s.script + ": exit " + std::to_string(p.exit) + " want the documented " + std::to_string(s.exit) + " " + p.out.substr(0, 400));
+        if (s.exit == 0) EXPECT(p.env["result"]["outcome"].asString() == "completed", s.script + ": every line ok");
+    }
+    for (const auto& c : seams)
+        if (!covered.count(c)) {
+            std::printf("PARITY golden_missing studio:%s has no script fixture\n", c.c_str());
+            ++g_failures;
+        }
+    if (g_failures) return 1;
+    std::printf("r6_cli_parity_check: OK execute %zu\n", scripts.size());
+    return 0;
+}
+
+// In process: the dry run's proposed content hash equals the committed one for every writing seam command.
+struct DryCase {
+    std::string command;
+    std::function<std::vector<std::string>(Fixture&)> args;
+    std::function<std::string(const RunOut&)> hash;
+};
+
+int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& scratch, const fs::path& transcriptFile) {
+    std::ostringstream t;
+    t << "# cli.r6_studio_repeat_identity transcript (MG-732): script -> run 1 and run 2 exit, stdout sha256, identical; "
+         "then dry-run vs committed content hash\n";
+    int scripts = 0;
+    if (!absent(wsExe)) {
+        for (const auto& s : loadScripts(root)) {
+            std::string outs[2];
+            int exits[2] = {-1, -1};
+            const fs::path dir = scratch / "repeat";
+            for (int i = 0; i < 2; ++i) {
+                prepareRun(root, dir, s);  // the same folder both times: paths in the output are equal
+                const Proc p = runScript(wsExe, dir, s);
+                outs[i] = p.out;
+                exits[i] = p.exit;
+            }
+            const bool same = !outs[0].empty() && outs[0] == outs[1];
+            ++scripts;
+            std::printf("REPEAT %s -> exit %d/%d %s\n", s.script.c_str(), exits[0], exits[1], same ? "identical" : "DIFFERENT");
+            t << s.script << " (" << s.command << ") -> exit " << exits[0] << "/" << exits[1] << ", stdout " << mg::sha256Hex(outs[0]) << " "
+              << (same ? "identical" : "DIFFERENT " + mg::sha256Hex(outs[1])) << "\n";
+            EXPECT(same && exits[0] == exits[1], s.script + ": two fresh runs with fixed --clock and --seed give byte-identical standard output");
+        }
+    }
+    std::vector<DryCase> dry;
+    auto mergeHash = [](const RunOut& r) { return r.result()["result"]["envelope_hash"].asString(); };
+    auto contentHash = [](const RunOut& r) { return r.result()["content_hash"].asString(); };
+    dry.push_back({"branch merge", [](Fixture&) { return std::vector<std::string>{"studio", "branch", "merge", "--branch", "main", "--from", "idea"}; },
+                   mergeHash});
+    dry.push_back({"branch promote",
+                   [](Fixture& f) {
+                       return std::vector<std::string>{"studio", "branch", "promote", "--branch", "main", "--promote", "--candidate", f.candidate, "--hash",
+                                                       f.candidateHash};
+                   },
+                   mergeHash});
+    dry.push_back({"revision restore", [](Fixture& f) { return std::vector<std::string>{"studio", "revision", "restore", "--target", f.firstRevision}; },
+                   contentHash});
+    const std::string mgl = mg::pathToUtf8(root / "tests/fixtures/r6/main/songs/main-02.mgl");
+    dry.push_back({"plan apply", [mgl](Fixture&) { return std::vector<std::string>{"studio", "plan", "apply", "--mgl", mgl, "--replace"}; }, contentHash});
+    for (const auto& c : dry) {
+        Fixture f;
+        const std::string before = f.head().revision.id.str();
+        auto args = c.args(f);
+        auto d = args;
+        d.push_back("--dry-run");
+        RunOut dr = studio(d, f.store);
+        EXPECT(dr.code == 0 && f.head().revision.id.str() == before, c.command + ": dry run exits 0 and writes nothing " + describe(dr));
+        args.push_back("--base-revision");
+        args.push_back(before);
+        RunOut cr = studio(args, f.store);
+        EXPECT(cr.code == 0, c.command + ": commit " + describe(cr));
+        const std::string a = c.hash(dr), b = c.hash(cr), stored = f.hashAt(f.head().revision.id.str());
+        const bool equal = !a.empty() && a == b && b == stored;
+        std::printf("DRYRUN %s proposed=%s committed=%s %s\n", c.command.c_str(), a.c_str(), b.c_str(), equal ? "equal" : "DIFFERENT");
+        t << c.command << " -> dry-run " << a << ", committed " << b << ", stored head " << stored << ", " << (equal ? "equal" : "DIFFERENT") << "\n";
+        EXPECT(equal, c.command + ": the dry run's proposed content hash equals the committed one");
+    }
+    writeFile(transcriptFile, t.str());
+    if (g_failures) return 1;
+    std::printf("r6_cli_parity_check: OK repeat scripts=%d dry_run=%zu\n", scripts, dry.size());
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_cli_parity_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    std::error_code ec;
+    try {
+        if (mode == "map" && (argc == 3 || (argc == 4 && std::string(argv[3]) == "--write"))) return modeMap(mg::pathFromUtf8(argv[2]), argc == 4);
+        if (mode == "golden" && argc == 5) {
+            const fs::path scratch = mg::pathFromUtf8(argv[3]);
+            fs::remove_all(scratch, ec);
+            fs::create_directories(scratch, ec);
+            return modeGolden(mg::pathFromUtf8(argv[2]), scratch, mg::pathFromUtf8(argv[4]));
+        }
+        if ((mode == "execute" && argc == 5) || (mode == "repeat" && argc == 6)) {
+            const fs::path scratch = mg::pathFromUtf8(argv[4]);
+            fs::remove_all(scratch, ec);
+            fs::create_directories(scratch, ec);
+            if (mode == "execute") return modeExecute(argv[2], mg::pathFromUtf8(argv[3]), scratch);
+            return modeRepeat(argv[2], mg::pathFromUtf8(argv[3]), scratch, mg::pathFromUtf8(argv[5]));
+        }
+    } catch (const std::exception& e) {
+        std::printf("FAIL exception: %s\n", e.what());
+        return 1;
+    }
+    std::printf(
+        "usage: r6_cli_parity_check map <root> [--write] | golden <root> <scratch> <transcript> | execute <midigenesis_ws|none> <root> <scratch> | "
+        "repeat <midigenesis_ws|none> <root> <scratch> <transcript>\n");
+    return 2;
+}
