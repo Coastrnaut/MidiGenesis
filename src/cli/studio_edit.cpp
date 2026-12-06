@@ -17,11 +17,12 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/ai/structured.h"
+
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
-#include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -303,9 +304,9 @@ Result<Json> cmdEditApply(Invocation& inv) {
         return Result<Json>::fail("studio.validation.ops", "the op file holds " + std::to_string(ops.size()) + " ops; at most " +
                                                                std::to_string(kMaxOps) + " per apply (split it across commits); nothing was written");
     if (ops.isArray() && ops.size() == 0) return Result<Json>::fail("studio.validation.ops", "the op file holds no op; nothing was written");
-    if (auto issues = mcp::validate(schemaOf(editOpsSchemaText()), ops); !issues.empty())
-        return Result<Json>::fail("studio.validation.ops", "the op file does not match edit-ops.schema.json at '" + issues.front().path + "': " +
-                                                               issues.front().message + "; nothing was written");
+    if (auto issue = ai::validateJsonSchema(ops, schemaOf(editOpsSchemaText())))  // the studio catalog's validator
+        return Result<Json>::fail("studio.validation.ops", "the op file does not match edit-ops.schema.json at '" + issue->path + "': " +
+                                                               issue->message + "; nothing was written");
     auto head = writableHead(inv);
     if (!head.ok()) return Result<Json>(head.error());
     Composition work = head->envelope.score;
