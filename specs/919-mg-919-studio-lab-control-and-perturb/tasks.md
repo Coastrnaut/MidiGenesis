@@ -20,7 +20,7 @@ Draft code already in the working tree covers T002 and T003 (uncommitted at task
 
 ## Phase 4: User Story 2 - perturbations and swap (P1)
 
-- [ ] T006 [US2] `lab perturb` handler and catalog row in src/cli/studio_music_inputs.cpp (displace, transpose-top, jitter with --strength 1..3 and --seed; swap with --plan; not_applicable writes nothing)
+- [ ] T006 [US2] `lab perturb` handler and catalog row in src/cli/studio_music_inputs.cpp (displace, transpose-top, jitter with --strength 1..3 and --seed; swap with --plan and no seed needed; --plan with another kind or missing for swap exits 2; not_applicable writes nothing)
 - [ ] T007 [P] [US2] core.r7_lab_perturb in tests/r7/lab/lab_check.cpp: PyRandom draw test (getrandbits 32/64, randbelow, sample in both set-size branches, randint) against pinned random.Random outputs; every song x kind x level x seed sha256 and moved count equal E64; drum-only not_applicable; swap sha256 equal E02 on the development plans with a pair
 
 ## Phase 5: User Story 3 - catalog and CLI (P2)
@@ -48,5 +48,6 @@ MVP: US1 (E59 controls, the pinned behaviour). Then US2 and the CLI story.
 
 Coverage: FR-001..003 T002+T004+T005, FR-004 T003+T006+T007, FR-005 T003+T006+T007, FR-006 T003+T006+T007, FR-007 T004+T006,
 FR-008 T004+T006+T008+T011, FR-009 T001+T009, FR-010 T008+T010, FR-011 T013; SC-001 T005, SC-002 T007, SC-003 T012,
-SC-004 T008, SC-005 T008. No constitution conflict, no unresolved ambiguity, no duplicate requirement; the cli test name
+SC-004 T008, SC-005 T008. Finding fixed in place (analyze): T006 lacked the --plan misuse exits and the optional swap
+seed (edge cases, contract). No constitution conflict, no unresolved ambiguity, no duplicate requirement; the cli test name
 (cli.r7_lab_control) covers both commands, stated in T008 and the plan.
