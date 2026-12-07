@@ -9,3 +9,9 @@
 4. MG-929 unchanged: `ctest --preset agent-ninja-release -R "r7_levels_summary|r7_check_set"`.
 5. Equivalence report: docs/lab/engineering/rounds/round7/equivalence/e43.md (inputs and classes, per-field verdicts,
    constants census, failure-path cases, proposed path-map rows). Expected: every field identical.
+
+## Analyze result (2026-12-07)
+
+/speckit-analyze: 13/13 FR and 5/5 SC covered after two medium fixes (T014 now holds the five recorded-input refusals
+and the planted extra/reordered call for FR-003/FR-008; T013 asserts no holdout content or absolute path for FR-014);
+0 critical, 0 high. Low: E43 has no `realise` variant, so the plan's realise-variant clause does not apply.

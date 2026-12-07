@@ -33,8 +33,8 @@ recorded.*) on main; MG-929 on main. Implementation starts only after `git merge
 **Goal**: mechanical equivalence on D, S and P. **Independent test**: `mg_evidence equiv run --entry E43` reports every field identical.
 
 - [ ] T012 [US2] Re-express the old Sim cases (respond, contrary, null, crash on song-03 seed 2, manifest mismatch, control holds, fallback, sealed and missing holdout) as planted recorded files under tests/evidence/entries/e43/planted/ with listings and steps.json
-- [ ] T013 [US2] Add the bounded equivalence step (tests/evidence/entries/equiv_entry.cmake E43 block): oracle export with the old bounded-test line replacements vs new with the same --test-overrides, on D songs (match and one-changed-entry manifests) and the P cases; compare with `mg_evidence equiv compare`
-- [ ] T014 [US2] Add the three failure-path cases (hash-mismatch recorded file, no verified holdout, preflight-stopped not_run) to the equivalence step and assert equal records
+- [ ] T013 [US2] Add the bounded equivalence step (tests/evidence/entries/equiv_entry.cmake E43 block): oracle export with the old bounded-test line replacements vs new with the same --test-overrides, on D songs (match and one-changed-entry manifests) and the P cases; compare with `mg_evidence equiv compare`; assert no stand-in song line and no absolute path appears in any run file (FR-014)
+- [ ] T014 [US2] Add the three failure-path cases (hash-mismatch recorded file, no verified holdout, preflight-stopped not_run) to the equivalence step and assert equal records; add the five recorded-input refusals (no manifest, unlisted, other run, missing, hash mismatch) and a planted extra and a reordered `validity levels` call that the call-log check reports (FR-003, FR-008)
 - [ ] T015 [US2] Point tests/r6/e43/test_e43.py `ANALYSIS =` at the oracle export folder made by a CTest fixture step (load-path-only diff) and keep `research.r6_e43` green
 
 ## Phase 5: User Story 3 - Keep constants and pinned behaviours safe (P2)
