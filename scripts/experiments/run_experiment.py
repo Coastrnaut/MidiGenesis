@@ -59,6 +59,7 @@ SONGS = "out/experiments"  # gitignored; out/experiments/E-NN/<run-utc>/songs/<a
 SONG_EXTS = (".mid", ".midi")
 KEPT_EXTS = SONG_EXTS + (".mgl", ".mgproj")
 SONG_INDEX = ("file", "kind", "experiment", "arm", "unit", "seed", "model", "sha256", "command")
+RECORDED_INDEX = "recorded/index.jsonl"  # row O10 (MG-909): one line per studio call, beside its recorded file
 
 
 # ---------------------------------------------------------------------------------------------------------- helpers
@@ -382,6 +383,7 @@ class Context:
         self.seq = self.calls = self.exclusions = 0
         self.notes = []
         self.last_poll = None  # the poll block of the last studio(..., poll=True) call (E15)
+        self.run_id = Path(songs_dir).parent.name  # MG-909: the run's songs folder name, never reused
 
     def _append(self, rec):
         self.seq += 1
@@ -529,8 +531,38 @@ class Context:
             rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
             rec["poller_start_attempts"] = start["attempts"]  # chore C16: per unit, in the attempt log only
         self._append(rec)
+        self._record(program, config, args, code, stdout)
         self._keep_outputs(config, program, args, request)
         return code, envelope
+
+    def _record(self, program, config, args, code, stdout):
+        """Row O10 (MG-909): the call's stdout bytes, unchanged, in recorded/call-NNNN.json, and one listing line."""
+        rel = f"recorded/call-{self.calls:04d}.json"
+        data = stdout or b""
+        (self.out_dir / "recorded").mkdir(exist_ok=True)
+        (self.out_dir / rel).write_bytes(data)
+        line = {"run_id": self.run_id, "call": self.calls, "seq": self.seq, "path": rel, "sha256": sha256(data),
+                "program": program, "config": config, "argv": [program, "studio", *[self.short(str(a)) for a in args]],
+                "exit": code if code is not None else "timeout"}
+        with (self.out_dir / RECORDED_INDEX).open("ab") as f:
+            f.write((json.dumps(line, sort_keys=True) + "\n").encode("utf-8"))
+
+    def recorded_record(self):
+        """The manifest's recorded block: run id, listing path and sha256, count of recorded files."""
+        index = self.out_dir / RECORDED_INDEX
+        have = index.is_file()
+        return {"run_id": self.run_id, "index": RECORDED_INDEX if have else None,
+                "index_sha256": sha256(index.read_bytes()) if have else None,
+                "count": len(read_listing(index)) if have else 0}
+
+    def recorded(self, path):
+        """A recorded file of this run (bytes), or None with a technical-failure attempt line (read_recorded)."""
+        try:
+            return read_recorded(self.out_dir, path, self.run_id)
+        except RecordedRefusal as r:
+            self._append({"kind": "technical_failure", "source": "recorded_input", "path": str(path),
+                          "reason": r.reason})
+            return None
 
     def workspace_import(self, config, source, into, seed):
         """Create a workspace from an MGL song: `midigenesis_ws import SOURCE --into DIR --format mgl --seed S --json`,
@@ -628,6 +660,149 @@ class Context:
 
 
 # ---------------------------------------------------------------------------------------------------------- result
+# ------------------------------------------------------------------------------------------- shared helpers (MG-909)
+# The migrated experiment scripts import these instead of keeping their own copies. Every number comes from a studio
+# call: this block holds no statistics (research.r7_helpers checks its source).
+
+def clean(x):
+    """Non-finite floats become None (the e02/e43 `clean`)."""
+    if isinstance(x, float) and not math.isfinite(x):
+        return None
+    if isinstance(x, (list, tuple)):
+        return [clean(v) for v in x]
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    return x
+
+
+def write(ctx, name, obj):
+    """A run-folder JSON file, byte for byte as the e02/e43 `write`."""
+    (ctx.out_dir / name).write_text(json.dumps(clean(obj), indent=1, sort_keys=True), encoding="utf-8")
+
+
+def S(ctx, *words, _config="release", _program="midigenesis_ws", _request=None, _timeout=300, **options):
+    """One studio call: words, then --name value per option (True: bare flag; False/None: left out; lists and
+    objects: compact JSON). Returns the envelope's result, or None when the call fails."""
+    args = [str(w) for w in words]
+    for name, value in options.items():
+        if value is None or value is False:
+            continue
+        args.append("--" + name.replace("_", "-"))
+        if value is not True:
+            args.append(json.dumps(value, separators=(",", ":"), sort_keys=True)
+                        if isinstance(value, (list, dict)) else str(value))
+    code, env = ctx.studio(_config, _program, args, request=_request, timeout=_timeout)
+    return env.get("result") if code == 0 and isinstance(env, dict) and env.get("ok") is True else None
+
+
+def _stats(ctx, command, params):
+    """`studio stats <command> --data FILE` on the Qt-free host; the input goes to stats-inputs/ in the run folder."""
+    data = {k: v for k, v in params.items() if v is not None}
+    folder = ctx.out_dir / "stats-inputs"
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{ctx.calls + 1:04d}-{command}.json"
+    path.write_bytes((json.dumps(data, sort_keys=True) + "\n").encode("utf-8"))
+    return S(ctx, "stats", command, data=str(path), _program="midigenesis_studio_core")
+
+
+def paired_test(ctx, diffs, *, clusters=None, alternative=None, hl=True, mde_power=None, tost_margin=None,
+                resamples=None, seed=None, level=None, alpha=None, reps=None):
+    """`studio stats paired`: Wilcoxon, or the sign test when the entry's registered fallback is active. The result
+    names the method it used; None when the call fails."""
+    return _stats(ctx, "paired", {
+        "diffs": None if clusters is not None else list(diffs), "clusters": clusters,
+        "test": "sign" if ctx.fallback_active else "wilcoxon", "alternative": alternative, "hl": hl or None,
+        "mde_power": mde_power, "tost_margin": tost_margin, "resamples": resamples, "seed": seed, "level": level,
+        "alpha": alpha, "reps": reps})
+
+
+def one_sample_test(ctx, values, mu=0.0, **options):
+    """paired_test on the values minus mu."""
+    return paired_test(ctx, [v - mu for v in values], **options)
+
+
+def proportion_test(ctx, **params):
+    """`studio stats proportion`: single (k, n[, p0]), paired (a, b, c, d) or independent (k1, n1, k2, n2)."""
+    return _stats(ctx, "proportion", params)
+
+
+def one_sided_of(r):
+    """The old one_sided: (p_greater, p_less, method)."""
+    return r["p_greater"], r["p_less"], r["method"]
+
+
+def shift_of(r):
+    """The old shift: the Hodges-Lehmann row's estimate, interval, method and zeros."""
+    h = r["hl"]
+    return {"estimate": h["estimate"], "interval": h["interval"], "method": h["method"], "zeros": h["zeros"]}
+
+
+def mde_of(r):
+    """The old mde_at: (value, None) when the power is reached, else (the search bound, the note)."""
+    m = r["mde"]
+    return (m["value"], None) if m["reached"] else (m["bound"], m["note"])
+
+
+def tost_row_of(field, family, r):
+    """The old tost_row."""
+    t = r["tost"]
+    return {"field": field, "family": family, "n": t["n"], "estimate": t["estimate"], "interval90": t["interval90"],
+            "equivalent": t["equivalent"], "outcome": t["outcome"], "raw": t}
+
+
+# ------------------------------------------------------------------------------------- recorded inputs (MG-909, O10)
+class RecordedRefusal(Exception):
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def read_listing(index: Path) -> list:
+    return [json.loads(ln) for ln in index.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def read_recorded(run_dir, path, run_id) -> bytes:
+    """A recorded file's bytes, only when this run folder lists it under run_id with a matching sha256."""
+    run_dir, path = Path(run_dir), str(path)
+    index = run_dir / RECORDED_INDEX
+    if not index.is_file():
+        raise RecordedRefusal("recorded.no_manifest")
+    line = next((ln for ln in read_listing(index) if ln.get("path") == path), None)
+    if line is None:
+        raise RecordedRefusal("recorded.unlisted")
+    if line.get("run_id") != run_id:
+        raise RecordedRefusal("recorded.other_run")
+    f = run_dir / path
+    if not f.is_file():
+        raise RecordedRefusal("recorded.missing")
+    data = f.read_bytes()
+    if sha256(data) != line.get("sha256"):
+        raise RecordedRefusal("recorded.hash_mismatch")
+    return data
+
+
+def call_log_difference(expected, listing):
+    """None when the calls ({program, config, argv}) match the listing in order, else the first difference."""
+    key = ("program", "config", "argv")
+    got = [{k: ln.get(k) for k in key} for ln in listing]
+    want = [{k: c.get(k) for k in key} for c in expected]
+    for i in range(max(len(want), len(got))):
+        w = want[i] if i < len(want) else None
+        g = got[i] if i < len(got) else None
+        if w == g:
+            continue
+        if w is None or (g is not None and w in got[i + 1:] and g not in want[i + 1:]):
+            kind = "extra"  # a call the expected list does not have at this point
+        elif g is None or (g not in got[:i] and g in want[i + 1:] and w not in got[i + 1:]):
+            kind = "missing"  # an expected call that did not happen
+        elif w in got[i + 1:] and g in want[i + 1:]:
+            kind = "reordered"
+        else:
+            kind = "changed"
+        return {"position": i, "kind": kind, "expected": w, "actual": g}
+    return None
+
+
 def is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -1260,6 +1435,7 @@ class Run:
             "claim_table_rules_sha256": self.rules_sha256, "claim_table_rules_frozen": self.rules_frozen,
             "checks": self.checks, "studio_calls": self.ctx.calls, "exclusions": self.ctx.exclusions,
             "songs": self.ctx.songs_record(),
+            "recorded": self.ctx.recorded_record(),
             "started_utc": self.started, "ended_utc": self.a.clock or utc_now(),
             "outcome": outcome, "exit_code": exit_code,
             "reuse_key": ["entry_sha256", "evidence_source_commit", "preset", "compiler", "seeds",
@@ -1398,6 +1574,7 @@ def entry_main(argv) -> int:
 
 
 def main(argv) -> int:
+    sys.modules.setdefault("run_experiment", sys.modules[__name__])  # MG-909: analyses import the running module
     if argv and argv[0] in ("deviations", "deviation-summary"):
         return deviation_main(argv[0], argv[1:])
     if "--entry" in argv:

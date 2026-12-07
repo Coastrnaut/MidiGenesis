@@ -123,6 +123,8 @@ const std::vector<Entry>& realAllowlist() {
             // imports evidence.py and studio.py and goes with them in the Python removal (MG-962..965).
             {"tests/evidence/registry/oracle.py", Kind::Temporary, "MG-962",
              "Python oracle of the mg_evidence registry/selfcheck/transcript ports (removed with that Python)"},
+            // MG-909: tests of the shared helpers and the recording step in scripts/experiments/run_experiment.py.
+            {"tests/r6/r7/", Kind::Permanent, "", "tests of the Round 7 runner helpers in scripts/experiments/"},
             {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},
             {"tests/r6/e48/", Kind::Permanent, "", "tests of the E48 analysis in scripts/experiments/"},
             {"tests/r6/e51/", Kind::Permanent, "", "tests of the E51 analysis in scripts/experiments/"},
