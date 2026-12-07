@@ -15,6 +15,30 @@ docs/lab/paper/v2/equivalence-checklist.md section 1 condition 7. Replaces `chec
 coverage simulation (`sim_cells`, `sim_replication`, `coverage`, `min_validated_clusters`, `summarise_simulation`,
 `run_simulation`), `validated_methods` and `validate_main` of scripts/experiments/stats.py.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: How is a case that throws reported when the C++ cannot reproduce the Python exception message? → A: The case
+  fails with "<case>: <PythonType>: <message>" using the Python type name stats.py would raise (ValueError,
+  ZeroDivisionError, OverflowError, KeyError, TypeError) and the C++ message; the parity test compares status and
+  failure count for such cases, and the full text only for expectation failures (`<key> = <repr>, expected <repr>
+  (tolerance <g>)`), whose formatting is ported exactly. No committed reference case throws.
+- Q: Does a CTest run the full coverage simulation? → A: Yes, `core.r7_stats_validate` runs the reference check and
+  the full simulation (4 threads) and compares the record bytes with the committed one; TIMEOUT 900 (SC-003 keeps it
+  under 5 minutes).
+- Q: What name does the binding record for a C++ function? → A: The qualified C++ name (`mg::xstats::<function>`)
+  in `function`, the command words (`studio stats <command>`) in `command` and the stats.py function name in
+  `oracle` (FR-004).
+- Q: What reason does each deviation entry carry? → A: One fixed text for every id: "MG-905 re-binding (Round 7 Q1
+  option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every
+  parity case (governance.r6_stats_parity); stats.py stays the parity oracle", date 2026-12-07 (FR-004).
+- Q: In which order are the switch and its guards committed? → A: One commit holds the regenerated
+  validated_methods.json, governance.r7_stats_binding and the test_validation.py change, after the commit that adds
+  `studio stats validate` and core.r7_stats_validate (green); no intermediate commit has a partly re-bound file (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-validate every method id against its reference file with the C++ functions (Priority: P1)
@@ -97,9 +121,7 @@ power or multiverse function ported in MG-903/MG-904, has no parity case.
 
 - A reference file whose `function` differs from the binding's stats.py function: "<id>: not a validated id or wrong
   function '<f>'" as stats.py.
-- A case that throws in C++ (stats.py would raise): failure "<case>: <PythonType>: <message>" with the Python exception
-  type name stats.py would print; where the C++ cannot know the Python message, the case still fails and the parity
-  test compares the failure count and type only.
+- A case that throws in C++ (stats.py would raise): failure "<case>: <PythonType>: <message>" (see Clarifications).
 - Zero cases and no failures: "no reference cases".
 - No coverage record: cluster_bootstrap_ci failed with "no simulated cluster count reaches coverage 0.93".
 - The simulation's workers: at most 4 threads (SIM_WORKERS); results do not depend on the thread count.
