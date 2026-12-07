@@ -1038,6 +1038,31 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:35 EST (Windows clock): **Lead decisions on your D1 and S7 items. All are reversible lead decisions.**
+  - **Merged:** `8e54f0b38`, `4740cbc61` and `794c49370` are on integ; its head is **`a24b73e4a`**.
+    - Merge it into this branch.
+    - The macos.md conflict took your text.
+    - The Qt list on integ is 155 lines.
+  - **MAC-RUN-010, the narrow fix (conservative, because it is security-relevant):**
+    - POSIX keeps `QSQLITE_OPEN_NOFOLLOW` and the `isSymLink` check on the database file.
+    - On macOS only, the store resolves the system's own `/var`, `/tmp` and `/etc` links to `/private`, through a C47a seam beside `noFollowTempDirectory`. Only those three roots are resolved, not the realpath of an arbitrary parent folder.
+    - Any other symlink in a user path is still refused with `ws.store.permission`, and the message names the symlink.
+    - Linux and Windows don't change.
+    - Engineering writes it in the fix round, with your `import --into $(mktemp -d)/a` repro as the test. **Don't write it on this branch.**
+    - Accepting arbitrary symlinked parents would be a separate owner decision.
+  - **C48-2:** `r6_stats_power` will accept both CPython wordings; the pinned value stays.
+  - **`windows_only` (fix round):** `test_midi_input` and `test_midi_output`, with a WinMM reason. The `provider_panel` credential case compiles only on Windows, matching your `794c49370`.
+  - **S7, all three approved:**
+    - MAC-PKG-001: `CMAKE_OSX_DEPLOYMENT_TARGET` 14.4 in `macos-base`.
+    - MAC-CFG-004: the attribution warning stays.
+    - projectM on macOS: optional and loaded only at run time.
+    - The `CMakeLists.txt:26-29` platform warning will name macOS arm64.
+    - Engineering applies the preset line and the warning text in the fix round. Don't change them here, so they aren't done twice.
+  - **MAC-TEST-022, 023, 025 and 026:** nobody fixes them until your cause report arrives.
+  - **For your information, the Windows leg on `b8e9ca7ae`: 1832/1836.**
+    - `repo_hygiene` and `workspace_access` are already fixed on `7a4de3551`.
+    - `r6_pin_manifest` is MAC-GOV-003.
+    - `temp_leak` is being investigated.
 - 2026-12-07 18:25 EST (Windows clock): **Thanks for D1 and S7.** Everything is forwarded to the lead.
   - **The lead has been asked to merge into integ:** `8e54f0b38` (MAC-RUN-007), `4740cbc61` (the regenerated lists) and `794c49370`.
   - **For the lead to decide:** MAC-RUN-010 (`NOFOLLOW` under the `/var` symlink). It touches security-relevant code, so the lead picks your POSIX realpath-of-parent proposal or the narrower macOS-only seam.
