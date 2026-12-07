@@ -3,6 +3,7 @@ the gated revision of every ledger predecessor of MG-769 (the full list, never a
 precondition (MG-890, MG-891, MG-894, MG-895); `build-freeze --check-only` refuses open predecessors, a missing later
 id, an undecided parser branch and a commit off main, and the freeze code never names the sealed holdout folder or its
 backup. Planted repositories and ledgers first, then the live check on this repository."""
+import json
 import sys
 from pathlib import Path
 
@@ -102,6 +103,27 @@ def main(argv=None) -> int:
     c.expect(not (r.root / "out").exists() and not (r.root / P.RECORD).exists(), "check-only builds and writes nothing")
     code, _, _, err = r.run("build-freeze", "--commit", "no-such-rev")
     c.expect(code == 2, "unknown --commit is a usage error (exit 2)", f"exit {code} {err.strip()}")
+
+    # --rehearse (lead decision 2026-12-06): reports the preconditions, builds only under out/r6-evidence-rehearsal/,
+    # never writes the record. The planted repository has no CMakePresets.json, so its configure step fails at once.
+    r = planted(scratch, "rehearse", states={P.preds(N)[5]: "pending"})
+    doc = c.outcome(r.run("build-freeze", "--rehearse"), "build_failed", "rehearsal on a planted root without presets",
+                    ["release: configure"])
+    c.expect((doc.get("preconditions") or {}).get("outcome") == "refused_preconditions" and
+             P.preds(N)[5] in json.dumps(doc.get("preconditions")), "rehearsal still reports the preconditions",
+             json.dumps(doc.get("preconditions"))[:300])
+    c.expect(doc.get("record_written") is False and not (r.root / P.RECORD).exists(), "rehearsal writes no record")
+    out = r.root / "out"
+    c.expect(sorted(p.name for p in out.iterdir()) == ["r6-evidence-rehearsal"] if out.is_dir() else False,
+             "rehearsal writes only under out/r6-evidence-rehearsal/", str(list(out.iterdir()) if out.is_dir() else []))
+    c.expect((out / "r6-evidence-rehearsal" / r.head() / "logs" / "release-configure.log").is_file() and
+             not (out / "r6-evidence-rehearsal" / r.head() / "src").exists(),
+             "rehearsal keeps its logs and removes its worktree")
+    code, _, _, err = r.run("build-freeze", "--rehearse", "--check-only")
+    c.expect(code == 2, "--rehearse with --check-only is a usage error (exit 2)", f"exit {code} {err.strip()}")
+    code, _, _, err = r.run("build-freeze", "--rehearse", "--rebuild")
+    c.expect(code == 2, "--rehearse --rebuild without a finished rehearsal is a usage error", f"exit {code} {err.strip()}")
+    c.expect(not (r.root / P.RECORD).exists(), "no record after the refused runs either")
 
     # static scan: the freeze code and these tests never name the sealed holdout folder or its backup
     needles = ("r6-" + "holdout", "holdout-" + "backup")

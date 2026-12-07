@@ -56,7 +56,8 @@ family-table.json; claims table writes claim-table.md and .json: every inventory
 round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
 docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
 
-  python -I scripts/experiments/evidence.py build-freeze [--commit REV] [--check-only] [--rebuild] [--root DIR] (MG-769)
+  python -I scripts/experiments/evidence.py build-freeze [--commit REV] [--check-only | --rehearse] [--rebuild] [--root DIR]
+                                                                                                            (MG-769)
   python -I scripts/experiments/evidence.py build-check record|after-products|configurations [--root DIR]
 
 build-freeze checks the freeze preconditions at the freeze commit (every ledger predecessor of MG-769 and every id of
@@ -65,7 +66,9 @@ or excluded; the commit is main or an ancestor), then builds release, core-relea
 once from a detached worktree into out/r6-evidence/<commit>/ of the main checkout and writes the evidence-build record
 (outcome frozen; refusals refused_preconditions, refused_parser_inputs, refused_commit_not_on_main, already_frozen,
 build_failed, build_inconsistent). --rebuild rebuilds release into <commit>-rebuild-<n> and compares the version fields
-only (rebuild_matches, rebuild_differs). build-check runs the three governance checks (pre_freeze without a record):
+only (rebuild_matches, rebuild_differs). --rehearse runs the same build path without the precondition refusal (it
+reports what the preconditions would say) into out/r6-evidence-rehearsal/<commit>/ only and never writes a record
+(outcome rehearsed or build_failed); --rehearse --rebuild compares a release rebuild with that rehearsal. build-check runs the three governance checks (pre_freeze without a record):
 no build-input change after the freeze commit, every predecessor an ancestor, and the configuration fields.
 Contract: specs/769-*/contracts/evidence-build-cli.md.
 
@@ -3486,6 +3489,7 @@ PARSER_KEYS = ("prompt_key_parser_fix", "prompt_tempo_parser_fix")
 LEDGER = ".autonomy/ledger.json"
 HOLDOUT_HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"   # the committed hash file only, never the sealed set
 EVIDENCE_ROOT = "out/r6-evidence"
+REHEARSAL_ROOT = "out/r6-evidence-rehearsal"   # --rehearse builds here; never a record
 FREEZE_ID = "MG-769"
 SHA_NOTE = ("binary sha256 values are informational only: MSVC binaries embed paths and link timestamps; builds are "
             "matched on source commit, build type, /fp mode, Qt flag and compiler")
@@ -3654,12 +3658,13 @@ def cache_flags(tree: Path) -> str:
     return " ".join(v for v in (vals.get("CMAKE_CXX_FLAGS"), vals.get("CMAKE_CXX_FLAGS_RELEASE")) if v)
 
 
-def config_record(name: str, bin_root: Path, commit: str, tree: Path = None):
+def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel_root=EVIDENCE_ROOT,
+                  dir_name=None):
     """(configuration entry, problems) from the binaries in bin_root/<name> (their own --version --json) and the
     tree's CMakeCache.txt; all paths relative to the main checkout."""
     preset, named_as, extra, clis = FREEZE_CONFIGS[name]
     folder, tree = bin_root / name, tree or bin_root / "trees" / name
-    rel = f"{EVIDENCE_ROOT}/{commit}"
+    rel = f"{rel_root}/{dir_name or commit}"
     docs, sums, problems = {}, {}, []
     for cli in clis:
         p = RX.exe(folder, cli)
@@ -3722,9 +3727,11 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
     the configuration and step."""
     src, logs = base / "src", base / "logs"
     if not src.is_dir():
-        p = git_run(main, "worktree", "add", "--detach", str(src), commit, timeout=1800)
+        # core.longpaths: the bin-root adds out/r6-evidence/<40-hex commit>/src/ before the deepest tracked paths
+        p = git_run(main, "-c", "core.longpaths=true", "worktree", "add", "--detach", str(src), commit, timeout=1800)
         if p.returncode != 0:
-            return {"outcome": "build_failed", "problems": ["worktree: git worktree add failed"]}
+            why = p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or [""]
+            return {"outcome": "build_failed", "problems": [f"worktree: git worktree add failed ({why[0]})"]}
     try:
         for name in names:
             preset, _, extra, clis = FREEZE_CONFIGS[name]
@@ -3753,9 +3760,76 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
                 shutil.rmtree(base / name)
             shutil.copytree(out, base / name)
     finally:
-        git_run(main, "worktree", "remove", "--force", str(src), timeout=1800)
+        git_run(main, "-c", "core.longpaths=true", "worktree", "remove", "--force", str(src), timeout=1800)
         git_run(main, "worktree", "prune")
     return {"outcome": "built", "problems": []}
+
+
+REBUILD_KEYS = ("build_type", "fp_mode", "qt", "compiler", "engine_version")
+
+
+def next_rebuild(folder: Path, commit: str) -> Path:
+    n = 1
+    while (folder / f"{commit}-rebuild-{n}").exists():
+        n += 1
+    return folder / f"{commit}-rebuild-{n}"
+
+
+def rebuild_compare(main: Path, commit: str, want: dict, rel_root: str) -> dict:
+    """Build release once more into <rel_root>/<commit>-rebuild-<n> and compare its version fields (never sha256)."""
+    rb = next_rebuild(main / rel_root, commit)
+    built = freeze_build(main, commit, rb, ["release"])
+    if built["outcome"] != "built":
+        return built
+    entry, problems = config_record("release", rb, commit, rel_root=rel_root, dir_name=rb.name)
+    differs = [f"release {k}: {entry.get(k)!r} != {want.get(k)!r}" for k in REBUILD_KEYS if entry.get(k) != want.get(k)]
+    return {"outcome": "rebuild_differs" if differs or problems else "rebuild_matches", "problems": problems + differs,
+            "rebuild_root": f"{rel_root}/{rb.name}", "compared": {k: entry.get(k) for k in REBUILD_KEYS},
+            "binary_sha256_differs": sorted(c for c, s in entry["binary_sha256"].items()
+                                            if (want.get("binary_sha256") or {}).get(c) != s),
+            "binary_sha256": entry["binary_sha256"]}
+
+
+def split_problems(cfgs: dict) -> list:
+    """The /fp:fast, Qt and compiler splits of the three configurations (as build-check configurations judges them)."""
+    out = [f"{n}: compile_flags {c['compile_flags']!r}, fp_mode {c['fp_mode']!r}" for n, c in sorted(cfgs.items())
+           if (("/fp:fast" in c["compile_flags"] or c["fp_mode"] != "precise") if n != "fp-fast-probe" else
+               ("/fp:fast" not in c["compile_flags"] or c["fp_mode"] != "fast"))]
+    out += [f"{n}: qt {c['qt']!r}" for n, c in sorted(cfgs.items()) if c["qt"] is not (n != "core-release")]
+    if len({c["compiler"] for c in cfgs.values()}) != 1:
+        out.append("compilers differ: " + ", ".join(f"{n} {c['compiler']}" for n, c in sorted(cfgs.items())))
+    return out
+
+
+def rehearse(root: Path, commit: str, pre: dict, a) -> dict:
+    """--rehearse (lead decision 2026-12-06, reversible): the real build path without the precondition refusal, only
+    under out/r6-evidence-rehearsal/<commit>/ of the main checkout; never writes the evidence-build record."""
+    doc = {"schema": "midigenesis.r6.evidence_build_rehearsal.v1", "commit": commit,
+           "preconditions": {"outcome": pre["outcome"], "problems": pre["problems"]}, "record_written": False}
+    main = main_checkout(root)
+    base = main / REHEARSAL_ROOT / commit
+    if a.rebuild:
+        prev = read_json(base / "rehearsal.json")
+        want = ((prev or {}).get("configurations") or {}).get("release")
+        if not isinstance(want, dict):
+            raise Fail(EXIT_USAGE, f"--rehearse --rebuild needs a finished rehearsal in {REHEARSAL_ROOT}/{commit}")
+        res = rebuild_compare(main, commit, want, REHEARSAL_ROOT)
+        return dict(doc, **res, against={k: want.get(k) for k in REBUILD_KEYS})
+    times, configs, problems = {}, {}, []
+    for name in FREEZE_CONFIGS:
+        t0 = time.monotonic()
+        built = freeze_build(main, commit, base, [name])
+        times[name] = round(time.monotonic() - t0, 1)
+        if built["outcome"] != "built":
+            return dict(doc, **built, seconds=times)
+        configs[name], bad = config_record(name, base, commit, rel_root=REHEARSAL_ROOT)
+        problems += bad
+    if not problems:
+        problems = split_problems(configs)
+    doc = dict(doc, outcome="build_failed" if problems else "rehearsed", problems=problems, seconds=times,
+               configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}")
+    (base / "rehearsal.json").write_bytes(dumps(doc).encode("utf-8"))
+    return doc
 
 
 def build_freeze(root: Path, a) -> dict:
@@ -3763,6 +3837,8 @@ def build_freeze(root: Path, a) -> dict:
     if commit is None:
         raise Fail(EXIT_USAGE, f"--commit {a.commit}: not a commit")
     pre = freeze_preconditions(root, commit)
+    if a.rehearse:
+        return rehearse(root, commit, pre, a)
     doc = {"schema": "midigenesis.r6.evidence_build_freeze.v1", "commit": commit, **pre}
     if pre["outcome"] != "preconditions_ok" or a.check_only:
         return doc
@@ -3772,21 +3848,7 @@ def build_freeze(root: Path, a) -> dict:
     if a.rebuild:
         if not isinstance(record, dict) or record.get("source_commit") != commit:
             raise Fail(EXIT_USAGE, "--rebuild needs a committed record for the same commit")
-        n = 1
-        while (main / EVIDENCE_ROOT / f"{commit}-rebuild-{n}").exists():
-            n += 1
-        rb = main / EVIDENCE_ROOT / f"{commit}-rebuild-{n}"
-        built = freeze_build(main, commit, rb, ["release"])
-        if built["outcome"] != "built":
-            return dict(doc, **built)
-        entry, problems = config_record("release", rb, commit)
-        want = record["configurations"]["release"]
-        keys = ("build_type", "fp_mode", "qt", "compiler", "engine_version")
-        differs = [f"release {k}: {entry.get(k)!r} != {want.get(k)!r}" for k in keys if entry.get(k) != want.get(k)]
-        sha_differs = sorted(c for c, s in entry["binary_sha256"].items() if want.get("binary_sha256", {}).get(c) != s)
-        return dict(doc, outcome="rebuild_differs" if differs or problems else "rebuild_matches",
-                    problems=problems + differs, rebuild_root=f"{EVIDENCE_ROOT}/{commit}-rebuild-{n}",
-                    binary_sha256_differs=sha_differs, binary_sha256=entry["binary_sha256"])
+        return dict(doc, **rebuild_compare(main, commit, record["configurations"]["release"], EVIDENCE_ROOT))
     if (base / "record.json").is_file():
         return dict(doc, outcome="already_frozen", problems=[f"{EVIDENCE_ROOT}/{commit} already holds a freeze"])
     built = freeze_build(main, commit, base, list(FREEZE_CONFIGS))
@@ -3949,6 +4011,7 @@ def build_main(argv) -> int:
         ap.add_argument("--commit", default="main")
         ap.add_argument("--check-only", action="store_true")
         ap.add_argument("--rebuild", action="store_true")
+        ap.add_argument("--rehearse", action="store_true")
     ap.add_argument("--root")
     try:
         a = ap.parse_args(argv[1:])
@@ -3962,8 +4025,8 @@ def build_main(argv) -> int:
             if doc["outcome"] in ("ok", "pre_freeze"):
                 print(f"evidence build {a.check}: OK")
             return EXIT_OK
-        if a.check_only and a.rebuild:
-            raise Fail(EXIT_USAGE, "--check-only and --rebuild exclude each other")
+        if a.check_only and (a.rebuild or a.rehearse):
+            raise Fail(EXIT_USAGE, "--check-only excludes --rebuild and --rehearse")
         print(dumps(build_freeze(root, a)), end="")
         return EXIT_OK
     except Fail as f:
