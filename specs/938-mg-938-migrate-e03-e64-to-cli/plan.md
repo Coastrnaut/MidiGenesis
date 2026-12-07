@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E03 and E64 to the CLI with equivalence proofs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-938-939-migration-wave3` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/938-mg-938-migrate-e03-e64-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E03 (302 lines) and E64 (284 lines) split into a Python step list and a C++ entry analysis in mg_evidence. The E03 step
+list sets each parameter with `studio plan set`, keeps the old export calls, dumps each observed realisation with
+`studio smf dump --notes`, writes steps.json and calls `mg_evidence entry analyze --entry E03`. The E64 step list keeps
+the old card, export and analyze calls, calls `entry step` for perturbations.json and the writer decision, writes the
+identity with `studio smf write` and the perturbations with `studio lab perturb`, then calls `entry analyze --entry
+E64`. The C++ reproduces every record byte for byte with mg_core statistics. Equivalence: `mg_evidence equiv` on D/S/P
+planted roots, reports in docs/lab/engineering/rounds/round7/equivalence/e03.md and e64.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset); Python 3.12 step lists (`python -I`)
+**Primary Dependencies**: mg_evidence_lib and the M1 entry common code (entry.cpp, recorded.cpp), mg_core
+experiment_stats (MG-899/901/902), MG-909 recording step, studio `plan set`, `smf dump|write`, `lab perturb`
+(MG-917..919)
+**Storage**: run-folder files only
+**Testing**: CTest `research.r7_equiv_e03`, `research.r7_equiv_e64` (C++ program plus cmake equivalence step);
+`research.r6_e03`, `research.r6_e64` (old tests, load path only)
+**Target Platform**: Windows x64 for runs of record; portable C++
+**Project Type**: CLI tooling plus experiment scripts
+**Performance Goals**: each bounded equivalence run within the 900 s CTest timeout
+**Constraints**: byte-identical run files; Qt-free mg_evidence; offline; never registered inputs or the holdout
+**Scale/Scope**: two step lists of about 90 lines; e03.cpp about 450 lines, e64.cpp about 450 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass: existing presets |
+| II Offline, deterministic core | pass: no network; seeded generators only; mg_core unchanged |
+| III Modular, safe integrations | pass: mg_evidence links mg_core only; Qt-free guard |
+| IV Verified MIDI correctness | pass: SMF read/write stays in src/midi via studio commands |
+| V Test-first, evidence-backed | pass: pinned, refusal, key-presence and equivalence tests with the code |
+| VI Honest quality | pass: S-input estimates never reported; failure paths compared |
+| VII Provenance/licence | pass: synthetic and dev fixtures only |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/938-mg-938-migrate-e03-e64-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entry-e03.md, contracts/entry-e64.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e03.cpp, e64.cpp      # new: constants, steps, analysis
+tools/evidence/entries/entry.cpp             # one registration line per entry (M1 shared table)
+tools/evidence/CMakeLists.txt                # adds e03.cpp, e64.cpp
+scripts/experiments/e03/analysis.py          # step list
+scripts/experiments/e64/analysis.py          # step list
+tests/evidence/entries/m3/                   # test_m3.cpp (shared by MG-938/939), fixtures, equiv_m3.cmake
+tests/r6/e03/test_e03.py, tests/r6/e64/test_e64.py   # load path only
+docs/lab/engineering/rounds/round7/equivalence/e03.md, e64.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: per research J7, new files under tools/evidence/entries and tests/evidence/entries/m3; shared
+files get one-line registrations only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
