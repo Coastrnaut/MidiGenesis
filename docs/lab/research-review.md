@@ -681,6 +681,12 @@ This follow-up narrows outstanding work into concrete, auditable items and provi
     - record the 11 missing hashes after the folder move merges;
     - rerun the stale `sources.json` cache summary.
   - No source has been read in full yet. That is REV-02.
+  - Update: the 22 works are now in MG-doc (MG-doc 329ddc9), and the source folder is a junction to MG-doc (owner decision, 2026-12-07).
+- **2026-12-07, REV-02 (source-level audit), audit done; corrections pending:** [research-review-audit/rev02-source-audit.md](research-review-audit/rev02-source-audit.md), with one row per link in [rev02-link-verdicts.csv](research-review-audit/rev02-link-verdicts.csv).
+  - All 392 counted links were read at the cited source, one AI auditor per claim, plus one lead spot-check per claim (all 20 agreed).
+  - Results: 357 findings accurate and 35 overstated, none inaccurate. 134 support their reason and 258 only in narrower wording; none fails to. 30 locators are partly wrong, 2 numbers are wrong, and 50 directness ratings change.
+  - Reviewer section-3 objections: 85 confirmed, 17 partly, 4 not.
+  - Next: the register corrections, then the reason wording (REV-05/08/09), the engineering handoffs, and REV-17.
 
 ## 11. One-shot for the current research session — complete the full-text adversarial audit
 
