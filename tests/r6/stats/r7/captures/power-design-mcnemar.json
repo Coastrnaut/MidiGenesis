@@ -1,0 +1,17 @@
+{
+  "form" : "design",
+  "mde" : null,
+  "n_for_power" : null,
+  "overrides" : {},
+  "row" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "n" : 26,
+    "p_b" : 0.34999999999999998,
+    "p_c" : 0.050000000000000003,
+    "power" : 0.62673420160534632,
+    "test" : "mcnemar_exact"
+  },
+  "schema" : "mg.stats.power/1",
+  "test" : "mcnemar"
+}

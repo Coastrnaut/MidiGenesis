@@ -3,7 +3,8 @@
 # MG_SIMULATE_HOST=posix) must make msvc_env.cmake a pass-through, the gate's `commands` listing name only linux-gcc
 # presets and agent_slot.cmake report linux-gcc and no exe suffix; the real host must keep today's Windows commands
 # (exact lines) when it is Windows; an invalid simulated host is refused; build_token runs commands directly off
-# Windows; a Windows-only gate step is refused off Windows. Usage:
+# Windows; a Windows-only gate step is refused off Windows; chore C38: the gate's windows-msvc-ninja family resolves to the
+# Ninja presets inside msvc_env while the default family is unchanged. Usage:
 #   cmake -DROOT=<repo> -DWORK=<dir> -P tests/governance/r7/cmake_scripts_portable_test.cmake
 cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED ROOT OR NOT DEFINED WORK)
@@ -133,6 +134,85 @@ if(NOT rc EQUAL 0 AND NOT rc EQUAL 2)
     set(ok ON)
 endif()
 _result(ok "build_token posix: failing command keeps a non-zero exit code")
+
+# 12-15: chore C38, the gate's Ninja family. -DGATE_PRESET_FAMILY=windows-msvc-ninja resolves the six default steps to
+# the Ninja presets, each wrapped in cmake/msvc_env.cmake (the developer environment); install and cpack stay on the
+# Visual Studio family; an explicit windows-msvc family lists exactly the default commands (no wrapper); the Ninja core
+# presets the gate calls exist in CMakePresets.json. Host independent (msvc_env is a pass-through off Windows).
+_run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DGATE_PRESET_FAMILY=windows-msvc-ninja "-DGATE_REPO=${ROOT}"
+     -P "${ROOT}/cmake/gate.cmake")
+string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
+set(_want "configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja
+build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j N
+test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2
+core-configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja-core
+core-build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-core-release -j N
+core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2
+")
+set(ok OFF)
+if(rc EQUAL 0 AND txt STREQUAL _want)
+    set(ok ON)
+else()
+    message("got:\n${txt}")
+endif()
+_result(ok "gate ninja family: Ninja presets, every step inside msvc_env")
+_run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DGATE_PRESET_FAMILY=windows-msvc-ninja -DGATE_STEPS=install,cpack
+     "-DGATE_REPO=${ROOT}" -P "${ROOT}/cmake/gate.cmake")
+set(ok OFF)
+if(rc EQUAL 0 AND txt STREQUAL "install: cmake --build --preset windows-msvc-install
+cpack: cpack --config build/windows-msvc/CPackConfig.cmake -C Release
+")
+    set(ok ON)
+else()
+    message("got:\n${txt}")
+endif()
+_result(ok "gate ninja family: install and cpack stay on the Visual Studio family, no wrapper")
+_run(rc a "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DMG_SIMULATE_HOST=windows "-DGATE_REPO=${ROOT}" -P "${ROOT}/cmake/gate.cmake")
+_run(rc2 b "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DMG_SIMULATE_HOST=windows -DGATE_PRESET_FAMILY=windows-msvc
+     "-DGATE_REPO=${ROOT}" -P "${ROOT}/cmake/gate.cmake")
+set(ok OFF)
+if(rc EQUAL 0 AND rc2 EQUAL 0 AND a STREQUAL b AND a MATCHES "^configure: cmake --preset windows-msvc\n" AND NOT a MATCHES "msvc_env|ninja")
+    set(ok ON)
+else()
+    message("default:\n${a}\nexplicit windows-msvc:\n${b}")
+endif()
+_result(ok "gate default family (Windows host): unchanged, no msvc_env, no ninja; same as an explicit windows-msvc")
+file(READ "${ROOT}/CMakePresets.json" _pj)
+set(ok ON)
+set(_found "")
+foreach(_arr configurePresets buildPresets testPresets)
+    string(JSON _len LENGTH "${_pj}" ${_arr})
+    math(EXPR _last "${_len} - 1")
+    foreach(_i RANGE ${_last})
+        string(JSON _nm GET "${_pj}" ${_arr} ${_i} name)
+        if(_nm MATCHES "^windows-msvc-ninja-core")
+            list(APPEND _found "${_arr}:${_nm}")
+            if(_arr STREQUAL "configurePresets")
+                string(JSON _inh ERROR_VARIABLE _e1 GET "${_pj}" ${_arr} ${_i} inherits)
+                string(JSON _qt ERROR_VARIABLE _e2 GET "${_pj}" ${_arr} ${_i} cacheVariables MIDIGENESIS_BUILD_QT)
+                string(JSON _bd ERROR_VARIABLE _e3 GET "${_pj}" ${_arr} ${_i} binaryDir)
+                if(NOT _inh STREQUAL "windows-msvc-ninja" OR NOT _qt STREQUAL "OFF" OR NOT _bd STREQUAL "\${sourceDir}/build/windows-msvc-ninja-core")
+                    set(ok OFF)
+                    message("configure preset ${_nm}: inherits '${_inh}', Qt '${_qt}', binaryDir '${_bd}'")
+                endif()
+            else()
+                string(JSON _cp GET "${_pj}" ${_arr} ${_i} configurePreset)
+                if(NOT _cp STREQUAL "windows-msvc-ninja-core")
+                    set(ok OFF)
+                    message("${_arr} ${_nm} points at '${_cp}'")
+                endif()
+            endif()
+        endif()
+    endforeach()
+endforeach()
+foreach(_need "configurePresets:windows-msvc-ninja-core" "buildPresets:windows-msvc-ninja-core-release"
+              "testPresets:windows-msvc-ninja-core-release")
+    if(NOT _need IN_LIST _found)
+        set(ok OFF)
+        message("missing preset ${_need}")
+    endif()
+endforeach()
+_result(ok "CMakePresets: windows-msvc-ninja-core (no Qt, own binaryDir) with its build and test presets")
 
 if(_bad GREATER 0)
     message(FATAL_ERROR "r7_cmake_scripts_portable: ${_bad} of ${_n} checks failed")

@@ -1,0 +1,12 @@
+{
+  "form" : "design",
+  "mde" : null,
+  "n_for_power" : null,
+  "overrides" : {},
+  "row" : 
+  {
+    "value" : null
+  },
+  "schema" : "mg.stats.power/1",
+  "test" : "spearman_halfwidth"
+}

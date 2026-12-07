@@ -22,7 +22,19 @@ add_library(mg_evidence_lib STATIC
     equiv_export.cpp
     equiv_run.cpp
     equiv_report.cpp
-    equiv_commands.cpp)
+    equiv_commands.cpp
+    pyfmt.cpp
+    entries.cpp
+    results.cpp
+    cards.cpp
+    results_commands.cpp
+    zipstore.cpp
+    bundle.cpp
+    lineage.cpp
+    bundle_commands.cpp
+    claims.cpp
+    tables.cpp
+    claims_commands.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
