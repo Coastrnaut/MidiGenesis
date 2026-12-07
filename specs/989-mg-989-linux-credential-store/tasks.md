@@ -46,7 +46,7 @@
 ## Phase 7: Polish
 
 - [X] T015 Build (agent-ninja-release through the token) and run the two new tests plus test_credentials, test_credentials_multikey, test_key_file, test_ai_account, test_transcript_dpapi, test_audit_replay, governance.qt_free_core
-- [ ] T016 Full Release ctest after the final `git merge main` (group step) and governance/docs run
+- [X] T016 Full Release ctest after the final `git merge main` (group step) and governance/docs run
 
 ## Dependencies
 

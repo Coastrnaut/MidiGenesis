@@ -31,7 +31,7 @@
 ## Phase 6: Polish
 
 - [X] T011 Build through the token and run qt.r7_linux_services plus the existing lock, FluidSynth, projectM, sandbox and MIDI device tests
-- [ ] T012 Full Release ctest after the final `git merge main` (group step)
+- [X] T012 Full Release ctest after the final `git merge main` (group step)
 
 ## Dependencies
 

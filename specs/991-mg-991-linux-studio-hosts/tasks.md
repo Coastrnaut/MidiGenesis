@@ -22,7 +22,7 @@
 - [X] T006 [P] [US3] Linux branch of selfPath in src/mcp/main.cpp: read_symlink("/proc/self/exe"), else the absolute argv[0] path
 - [X] T007 [P] [US3] Linux branch of binarySha256 in src/cli/studio_script.cpp: SHA-256 of /proc/self/exe
 - [X] T008 [P] [US3] Linux branches in src/cli/studio_bench.cpp: hostJson (cpu from /proc/cpuinfo "model name", logical from sysconf(_SC_NPROCESSORS_ONLN), ram from _SC_PHYS_PAGES * _SC_PAGE_SIZE, os "<sysname> <release>" from uname; "unknown"/0 when unreadable) and peakWorkingSet (getrusage ru_maxrss * 1024)
-- [ ] T009 [US3] After MG-986 is on main (`git merge main`): envText in src/cli_ws/studio_host.cpp through mg::platform::getEnv; link mg_platform to the studio host if the seam needs it; Windows results unchanged
+- [X] T009 [US3] After MG-986 is on main (`git merge main`): envText in src/cli_ws/studio_host.cpp through mg::platform::getEnv; link mg_platform to the studio host if the seam needs it; Windows results unchanged
 - [X] T010 [US3] Linux-only cases in tests/r7/linux_qt/linux_hosts.cmake (MCP print-config path exists, bench host block, `studio keys list` refuses with studio.host.no_key_store); on Windows print `SKIP Linux only: <case>`
 
 ## Phase 5: User Story 4 - offscreen studio window (P2)
@@ -31,8 +31,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Run the targeted tests and the existing CLI/GUI suites touched (`cli.*studio*`, `mcp.*`, `gui.*`) through the build token; record counts in the report
-- [ ] T013 Full Release ctest after the final `git merge main`; governance/docs ctest; checklists 0 unchecked
+- [X] T012 Run the targeted tests and the existing CLI/GUI suites touched (`cli.*studio*`, `mcp.*`, `gui.*`) through the build token; record counts in the report
+- [X] T013 Full Release ctest after the final `git merge main`; governance/docs ctest; checklists 0 unchecked
 
 ## Dependencies
 
