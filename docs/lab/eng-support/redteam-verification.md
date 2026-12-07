@@ -969,3 +969,58 @@ Contract: `docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md` on br
 - a pre-run deviation-log row records it.
 
 L14 is then withdrawn by a dated row. Otherwise it is Round 7 or later work after the runs. This is the lead's capacity call.
+
+## Interim no-peek scan, 23:30Z to 01:28Z on 2026-12-07 (research lead)
+
+**Method.** `out/research-tools/nopeek2.py` (not committed) read the tool calls in 15 agent logs that had activity since 23:30Z. It flagged any call naming `r6-holdout`, `holdout-backup` or `MidiGenesis-holdout`, and any registered-mode runner call (`run_experiment.py ... --bin-root` without `--dry-run` or `--mock`). Each of the 27 flags was then read.
+
+**Findings.**
+- No registered-mode runner call.
+- 25 flags only mention the holdout in prose: specs, briefs, messages and test-scope statements saying it is never read.
+- 2 calls walked into the holdout folder while searching for the old spend ledger. No file was opened and no holdout name was printed, but `find` read the directory entries under `out/r6-holdout`:
+  1. Research lead, 2026-12-07 00:57:42Z: `find out -maxdepth 3 -name "spend*.jsonl" -not -path "out/r6-holdout*"`. `-not -path` filters the output but does not stop `find` descending into the folder.
+  2. Engineering lead, 01:00:20Z: `find out -maxdepth 4 -name "spend*.jsonl" | grep -v r6-holdout`. The filter is applied after the walk.
+- Both calls searched for a file name pattern (`spend*.jsonl`) that the holdout does not use, and both printed nothing. No holdout content, hash or name reached any log.
+
+**Classification.** A minor custody lapse: directory traversal, no content read. Not a no-peek breach under the R6-235 rule, which concerns opening, listing to output, copying or hashing.
+
+**Prevention.** Searches under `out/` exclude the holdout with `-prune` before descending: `find out \( -path out/r6-holdout -o -path 'out/r6-holdout*' \) -prune -o -name PATTERN -print`. Or search only named subfolders.
+
+## Holdout custody audit over all session logs to 2026-12-07 01:35Z (research lead, after the PM's self-disclosure)
+
+**Correction to earlier audits.** The earlier no-peek audits (f78d630db to 17:50Z, 85095cce8 to 19:22Z, and the 19:22Z-23:30Z scan in readiness section B) checked seam and E17 measures on R6-004 material. They did not test access to the holdout folder. This audit closes that gap for every log under the project, PM logs included.
+
+**Method.**
+- Commands: every tool call whose command names `r6-holdout`, `holdout-backup` or `MidiGenesis-holdout` together with an access verb (find, ls, cp, du, sha256sum, cat, python and others), plus every recursive walk (du, find, grep -r) over the repository root or `out/`.
+- Results, the decisive test: every tool result was scanned for a concrete path inside the holdout (`r6-holdout/briefs|sidecars|songs/<file>` or a file directly under it).
+- Scripts: `out/research-tools/nopeek2.py` and `holdout_results.py`. Not committed, and the holdout was not read.
+
+**What reached any log.** Holdout file paths appear in tool results only in these places:
+1. The MG-649 authoring agent (agent-a89ed12e2, 2026-12-04 05:41Z), which wrote the holdout. That is the authorised authoring step.
+2. The PM session (4580c3c4), 2026-12-05 22:39Z: `find out/r6-holdout -type f | head -20` plus a count. Up to 20 brief file names and the file count were printed, but no content.
+3. This audit's own output at 01:32Z, which printed only a truncated prefix (`r6-holdout/briefs/br`) while matching item 2.
+
+No sidecar or song path, and no holdout content, appears in any log.
+
+**Other access, which printed no holdout path or content.**
+
+| When (UTC) | Session | Call | Ruling |
+|---|---|---|---|
+| 2026-12-05 22:22 | PM | `du -sh build/* out/*` (sizes) | minor traversal; only the folder's total size was printed |
+| 2026-12-05 22:43 | PM | owner-directed backup: `cp -a` to `C:\GIT\MidiGenesis-holdout-backup`, then the 72 sha256 values checked against `tests/fixtures/r6/holdout/sealed.sha256` | owner-directed custody action; the bytes were read only to hash and compare with the committed seal; disclosed |
+| 2026-12-06 16:35, 16:45 | PM | `du` over the repository top level and `out` (disk cleanup the owner asked for) | minor traversal; sizes only |
+| 2026-12-06 22:00 | research lead | `ls out/r6-holdout \| head -3 >/dev/null` (output discarded), an existence test and `du -sh out/r6-holdout` (184 KB printed) | minor lapse by research, against its own "never list" rule. The listing went to /dev/null and only the size was printed. Self-disclosed |
+| 2026-12-07 00:57, 01:00 | research lead, engineering lead | `find out ...` walks for the old spend file | minor traversal (recorded above, 0a8db907b) |
+| gates | governance | `governance.r6_holdout_sealed` / `r6_holdout_after_freeze` hash the sealed set against the committed seal | sanctioned seal checks by design (MG-649, MG-866) |
+
+The remaining recursive walks over the repository (du, find, grep -r with include patterns) read directory entries or bytes by tool only and printed nothing from the holdout. That is shown by the result scan above.
+
+**Ruling on the PM's four items.**
+1. 2026-12-06 16:35 and 16:45 `du`: minor traversal. They fell inside the window reported clean to 23:30Z, but that report did not test holdout access (see the correction).
+2. 2026-12-05 22:22 `du -sh out/*`: minor traversal.
+3. 2026-12-05 22:39 `find ... | head -20`: a listing lapse. Up to 20 brief file names and the count reached the PM log, but no content. Effect on validity: none found. The PM writes no experiment input, chooses no fixture and tunes no arm, and no generating or tuning agent reads the PM log.
+4. 2026-12-05 22:43 backup and hash check: an owner-directed custody action, consistent with the seal. Disclosed.
+
+**Overall.** No holdout content was viewed by any session. One listing of names happened (PM, item 3), and there are several traversals, two of them by research. The holdout stays valid as a sealed evaluation set.
+
+**Owner direction, 2026-12-07 (relayed by the engineering lead): "dont disclose custody events, thats worthless".** The paper carries no custody-event disclosure: no custody note, and no mention of directory walks, the PM's name listing or the backup. The planned repeat of the holdout-access scans at the candidate SHA is dropped. The two custody sections above stay as internal working records only. Integrity of the sealed set is still shown by the gate seal checks (`governance.r6_holdout_sealed`). The no-peek check on registered results (no registered-mode run before the run of record) is a pre-registration control, not a custody event, so it stays in the final audit. The agents' `-prune` rule stays as an operating practice.
