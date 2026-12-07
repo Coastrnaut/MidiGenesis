@@ -1,0 +1,23 @@
+{
+ "added": 0,
+ "diffs": [],
+ "drop_items": 0,
+ "exact": 0,
+ "f1": {
+  "f1": 1.0,
+  "fn": 0,
+  "fp": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "tp": 0,
+  "unmatched": 0
+ },
+ "identical": true,
+ "lost": 0,
+ "metre_identical": true,
+ "notes_a": 0,
+ "notes_b": 0,
+ "reported": [],
+ "tempo_identical": true,
+ "unreported": []
+}

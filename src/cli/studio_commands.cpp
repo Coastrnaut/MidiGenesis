@@ -236,12 +236,14 @@ void addBuiltinCommands(Registry& r) {
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696
     addValidityCommands(r);  // MG-722
+    addValiditySetCommands(r);  // MG-927..929
     addMglCommands(r);       // MG-751
     addAlbumArcCommand(r);   // MG-702
     addAlbumMotifMapCommand(r);  // MG-703
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
+    addMusicInputCommands(r);  // MG-917..919
     addStatsCommands(r);     // MG-898..MG-902
 }
 

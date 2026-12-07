@@ -47,6 +47,12 @@
       "id": "cmake-scripts",
       "programs": [
         "authored_replay.cmake",
+        "check_set_cli.cmake",
+        "critique_set_cli.cmake",
+        "key_batch_cli.cmake",
+        "levels_summary_cli.cmake",
+        "paraphrase_audit_cli.cmake",
+        "r7_generator_independence.cmake",
         "auto_album_cli.cmake",
         "auto_cli.cmake",
         "autogen_guard_test.cmake",
@@ -333,6 +339,15 @@
         "transcript.cmake"
       ],
       "reason": "The Round 7 mg_evidence scripts under tests/evidence (MG-906..MG-908) count every check and print `<name>: OK (<n> checks ...)` as their last line only when no check failed; any failed check ends the script with message(FATAL_ERROR) listing the failures before that line is reached, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "r7-music-input-cli",
+      "programs": [
+        "smf_cli.cmake",
+        "plan_cli.cmake",
+        "lab_cli.cmake"
+      ],
+      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     }
   ]
 }
