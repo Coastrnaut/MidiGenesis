@@ -127,7 +127,7 @@ fixtures only, and the run of record stays on Windows. Linux builds are unverifi
 | Tool | Version | Notes |
 |---|---|---|
 | GCC or Clang | as packaged by the distribution (no version pin) | C++20 |
-| CMake | 3.25 or newer | |
+| CMake | 3.29 or newer | The agent, gate and test scripts use `cmake_language(EXIT)`; configure stops below 3.29. Ubuntu 24.04's apt CMake is 3.28: install a newer one yourself (Kitware APT repository or the official release) |
 | Ninja | any | The Linux presets use the Ninja Multi-Config generator |
 | Qt | 6.5 or newer for Linux x64 (`gcc_64`/`linux_gcc_64` kit) | Same modules as on Windows. Older distribution packages (for example Qt 6.4) are too old |
 | Python | 3.10 or newer, optional | Development tests |
