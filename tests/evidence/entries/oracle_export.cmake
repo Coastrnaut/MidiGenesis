@@ -1,0 +1,26 @@
+# B2 oracle export (Round 7 M1, MG-930 D6): the pre-migration copy of an entry's analysis folder at a fixed revision,
+# written fresh on every run (`mg_evidence equiv export` refuses a non-empty --out), then checked against its manifest.
+#   cmake -DEXE=<mg_evidence> -DREV=<sha> -DOUT=<dir> -DPATH=<repo path> -DREPO=<root> -DNAME=<test> -P oracle_export.cmake
+cmake_minimum_required(VERSION 3.25)
+foreach(_v EXE REV OUT PATH REPO NAME)
+    if(NOT DEFINED ${_v})
+        message(FATAL_ERROR "oracle_export: -D${_v}= is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${OUT}")
+execute_process(COMMAND "${EXE}" equiv export --old-rev "${REV}" --out "${OUT}" --path "${PATH}" --root "${REPO}"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "${NAME}: FAIL export exit ${_rc}: ${_err}${_out}")
+endif()
+if(NOT EXISTS "${OUT}/export-manifest.json")
+    message(FATAL_ERROR "${NAME}: FAIL no export-manifest.json")
+endif()
+file(READ "${OUT}/export-manifest.json" _m)
+string(JSON _schema ERROR_VARIABLE _e0 GET "${_m}" schema)
+string(JSON _rev ERROR_VARIABLE _e1 GET "${_m}" rev)
+string(JSON _n ERROR_VARIABLE _e2 LENGTH "${_m}" files)
+if(_e0 OR _e1 OR _e2 OR NOT _schema STREQUAL "mg.evidence.export/1" OR NOT _rev STREQUAL "${REV}" OR _n LESS 1)
+    message(FATAL_ERROR "${NAME}: FAIL export manifest (rev ${_rev}, ${_n} files)")
+endif()
+message(STATUS "${NAME}: OK (${_n} file(s) at ${REV})")

@@ -364,6 +364,12 @@ add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<
 add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
          "-DREPO=${PROJECT_SOURCE_DIR}"
          "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
+# Chore C39 (2026-12-07): `mg_ledger repath` path substitutions accepted by the frozen-spec checks, the registration
+# refusal (owner: the experiment registration is never touched) and `mg_ledger registration-unchanged`, on planted repos.
+add_test(NAME governance.r6_ledger_repath COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/repath" -P "${_mg652}/repath.cmake")
+set_tests_properties(governance.r6_ledger_repath PROPERTIES TIMEOUT 300)
 set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest

@@ -419,6 +419,7 @@ void addKeyOptions(const std::map<std::string, std::string>& opts, Json& params)
     };
     if (const auto* v = get("key-from")) params["key_from"] = *v;
     if (const auto* v = get("ledger")) params["ledger"] = *v;
+    if (const auto* v = get("label-prefix")) params["label_prefix"] = *v;  // chore C34: keys import
     for (const char* k : {"cap-usd", "combined-usd"}) {
         const auto* v = get(k);
         if (!v) continue;

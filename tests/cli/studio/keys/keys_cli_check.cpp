@@ -7,6 +7,11 @@
 //       cli.r6_studio_keys_redaction: planted fake keys through every command and refusal; every stdout, stderr, JSON
 //       envelope, the ledger file and the run log are scanned for each key and each 8-character run of one; a positive
 //       control proves the scanner. Every scratch credential is removed afterwards.
+//   r6_studio_keys_cli_check import <midigenesis_ws> <midigenesis_studio_core> <work dir> <transcript file>
+//       cli.r6_studio_keys_import (chore C34): studio keys import --file on planted key files of fake keys under the
+//       isolated credential prefix: counts (imported, skipped duplicate, refused), refusals by line number only, masked
+//       last 4 at most, duplicates skipped (within the file and against the vault), the ring limit, --dry-run, and the
+//       source file untouched (sha256 and modification time before and after).
 // Fake keys are generated here (never real, never in fixtures). No network. Prints "r6_studio_keys_cli_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -25,6 +30,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "studio_core.h"
 
 #ifdef _WIN32
@@ -283,9 +289,9 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
                    (*k)["credential_present"].asBool(),
                std::string("2: list fields of ") + l);
     }
-    EXPECT(approx(p.env["result"]["combined_cap_usd"].asDouble(), 491.711733) && p.env["result"]["combined_spent_usd"].isNumber() &&
+    EXPECT(approx(p.env["result"]["combined_cap_usd"].asDouble(), 1000.0) && p.env["result"]["combined_spent_usd"].isNumber() &&
                p.env["result"]["combined_remaining_usd"].isNumber() && p.env["result"]["rollovers"].isArray(),
-           "2: combined cap 491.711733 USD, combined spent/remaining and the rollover log");
+           "2: combined cap 1000 USD (chore C32), combined spent/remaining and the rollover log");
     // 3. caps.
     p = runWs({"studio", "keys", "caps", "k1", "--cap-usd", "50", "--json"});
     EXPECT(p.exit == 0 && approx(p.env["result"]["cap_usd"].asDouble(), 50.0), "3: cap 50 USD");
@@ -299,7 +305,7 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
     // 4. combined cap fixed.
     p = runWs({"studio", "keys", "caps", "--combined-usd", "600", "--json"});
     EXPECT(p.exit == 7 && p.code() == "studio.keys.combined_cap_fixed", "4: --combined-usd exits 7");
-    EXPECT(approx(list().env["result"]["combined_cap_usd"].asDouble(), 491.711733), "4: the combined cap stays 491.711733 USD");
+    EXPECT(approx(list().env["result"]["combined_cap_usd"].asDouble(), 1000.0), "4: the combined cap stays 1000 USD");
     // 5. remove k2 with spend.
     {
         auto l = ai::loadKeyRingLedger(ledger);
@@ -471,11 +477,118 @@ int modeRedaction(const std::string& ws, const std::string& core, const fs::path
     return 0;
 }
 
+
+// ---------------- chore C34: keys import ----------------
+int modeImport(const std::string& ws, const std::string& core, const fs::path& transcript) {
+    const std::string ledger = (g_work / "keyring-ledger.json").string();
+    setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
+    auto runWs = [&](std::vector<std::string> args) {
+        Proc p = runProc(ws, args);
+        note(args, p);
+        return p;
+    };
+    std::vector<std::string> keys;
+    for (int i = 0; i < 6; ++i) keys.push_back(fakeKey());
+    const std::string marker = "zzMALFORMEDmarker" + hex(8);
+    // Line numbers: 1 comment, 2 bare key, 3 blank, 4 e-mail line, 5 its key, 6 "email key", 7 duplicate of line 2,
+    // 8 two non-key words (malformed), 9 too short, 10 "email,key" CRLF.
+    const std::string fileText = "# planted fake keys (never real)\n" + keys[0] + "\n\nacct-a@fixture.invalid\n" + keys[1] + "\nacct-b@fixture.invalid " +
+                                 keys[2] + "\n" + keys[0] + "\n" + marker + " " + marker + "x\nshort\r\nacct-c@fixture.invalid," + keys[3] + "\r\n";
+    const fs::path file = g_work / "planted-keys.txt";
+    writeFile(file, fileText);
+    const std::string shaBefore = mg::sha256Hex(readFile(file));
+    std::error_code ec;
+    const auto mtimeBefore = fs::last_write_time(file, ec);
+    std::string captured;
+
+    Proc p = runWs({"studio", "keys", "import", "--file", file.string(), "--json"});
+    captured += p.out + p.err;
+    const Json& r = p.env["result"];
+    EXPECT(p.exit == 0 && p.env["ok"].asBool(), "1: import exits 0");
+    EXPECT(r["counts"]["imported"].asInt() == 4 && r["counts"]["skipped_duplicate"].asInt() == 1 && r["counts"]["refused"].asInt() == 2,
+           "1: counts imported 4, skipped duplicate 1, refused 2");
+    std::vector<std::string> labels;
+    for (const auto& x : r["imported"].asArray()) labels.push_back(x["label"].asString());
+    EXPECT((labels == std::vector<std::string>{"key-1", "key-2", "key-3", "key-4"}), "1: labels key-1..key-4 in file order");
+    for (std::size_t i = 0; i < r["imported"].size() && i < 4; ++i) {
+        const Json& x = r["imported"].asArray()[i];
+        EXPECT(x["masked"].asString() == "..." + keys[i].substr(keys[i].size() - 4), "1: masked shows the last 4 characters only");
+        EXPECT(approx(x["cap_usd"].asDouble(), 200.0), "1: the per-key cap 200 USD");
+        EXPECT(credentialExists(labels[i]), "1: the credential is in secure storage under the scratch target");
+    }
+    EXPECT(r["imported"].size() == 4 && r["imported"].asArray()[0]["line"].asInt() == 2 && r["imported"].asArray()[3]["line"].asInt() == 10,
+           "1: imported lines 2 and 10 named");
+    EXPECT(r["skipped_duplicate"].size() == 1 && r["skipped_duplicate"].asArray()[0]["line"].asInt() == 7 &&
+               r["skipped_duplicate"].asArray()[0]["duplicate_of"].asString() == "key-1",
+           "1: line 7 skipped as a duplicate of key-1");
+    EXPECT(r["refused"].size() == 2 && r["refused"].asArray()[0]["line"].asInt() == 8 &&
+               r["refused"].asArray()[0]["code"].asString() == "keyring.import_malformed_line" && r["refused"].asArray()[1]["line"].asInt() == 9 &&
+               r["refused"].asArray()[1]["code"].asString() == "cred.too_short",
+           "1: lines 8 and 9 refused by line number and code");
+    EXPECT(r["active"].asString() == "key-1", "1: the first imported key is active");
+    EXPECT(captured.find(marker) == std::string::npos && captured.find("fixture.invalid") == std::string::npos,
+           "1: no line content is echoed (malformed text, e-mails)");
+
+    // 2. The same file again: every key is already in the vault.
+    p = runWs({"studio", "keys", "import", "--file", file.string(), "--json"});
+    captured += p.out + p.err;
+    EXPECT(p.exit == 0 && p.env["result"]["counts"]["imported"].asInt() == 0 && p.env["result"]["counts"]["skipped_duplicate"].asInt() == 5 &&
+               p.env["result"]["counts"]["refused"].asInt() == 2 && !p.env["result"]["stored"].asBool(),
+           "2: a second import skips every key as a duplicate (4 against the vault, 1 within the file)");
+    {
+        auto l = ai::loadKeyRingLedger(ledger);
+        EXPECT(l.ok() && l.value().liveKeys() == 4, "2: the ring still has 4 keys");
+    }
+
+    // 3. The ring limit: one more key fits (5 keys at most), the next is refused by its line number.
+    const fs::path file2 = g_work / "planted-keys-2.txt";
+    writeFile(file2, keys[4] + "\n" + keys[5] + "\n");
+    p = runWs({"studio", "keys", "import", "--file", file2.string(), "--label-prefix", "imp", "--dry-run", "--json"});
+    captured += p.out + p.err;
+    EXPECT(p.exit == 0 && p.env["result"]["counts"]["imported"].asInt() == 1 && !p.env["result"]["stored"].asBool() && !credentialExists("imp-1"),
+           "3: --dry-run checks but stores nothing");
+    p = runWs({"studio", "keys", "import", "--file", file2.string(), "--label-prefix", "imp", "--json"});
+    captured += p.out + p.err;
+    EXPECT(p.exit == 0 && p.env["result"]["counts"]["imported"].asInt() == 1 && p.env["result"]["counts"]["refused"].asInt() == 1 &&
+               p.env["result"]["refused"].asArray()[0]["line"].asInt() == 2 &&
+               p.env["result"]["refused"].asArray()[0]["code"].asString() == "keyring.too_many_keys",
+           "3: the fifth key is imported as imp-1, the sixth refused (keyring.too_many_keys, line 2)");
+    EXPECT(credentialExists("imp-1") && !credentialExists("imp-2"), "3: only the fitting key is stored");
+
+    // 4. Refusals before anything is stored.
+    p = runWs({"studio", "keys", "import", "--file", (g_work / "absent.txt").string(), "--json"});
+    EXPECT(p.exit == 3 && p.code() == "studio.io.key_file", "4: a missing file exits 3 studio.io.key_file");
+    p = runWs({"studio", "keys", "import", "--json"});
+    EXPECT(p.exit == 2, "4: no --file is a usage error");
+    p = runWs({"studio", "keys", "import", "--file", file.string(), "--label-prefix", "sk-ant", "--json"});
+    EXPECT(p.exit == 5 && p.code() == "keyring.bad_label", "4: a key-like label prefix is refused");
+    p = runProc(core, {"studio", "keys", "import", "--file", file.string(), "--json"});
+    note({"studio", "keys", "import", "--file", "{work}/planted-keys.txt", "--json"}, p, "(midigenesis_studio_core)");
+    captured += p.out + p.err;
+    EXPECT(p.exit == 7 && p.code() == "studio.host.no_key_store", "4: the Qt-free host refuses with studio.host.no_key_store");
+
+    // 5. The source file is untouched: same bytes (sha256), same modification time, still there.
+    EXPECT(fs::exists(file) && fs::exists(file2), "5: the key files still exist");
+    EXPECT(mg::sha256Hex(readFile(file)) == shaBefore, "5: the key file's sha256 is unchanged");
+    EXPECT(fs::last_write_time(file, ec) == mtimeBefore, "5: the key file's modification time is unchanged");
+
+    // 6. No key material anywhere but the masked last 4: every output and the ledger, 8-character windows.
+    const std::string ledgerText = readFile(ledger);
+    int found = 0;
+    for (const auto& k : keys)
+        for (std::size_t i = 0; i + 8 <= k.size(); ++i) found += (captured.find(k.substr(i, 8)) != std::string::npos) + (ledgerText.find(k.substr(i, 8)) != std::string::npos);
+    EXPECT(found == 0, "6: no planted key text in any output or the ledger");
+    std::ofstream t(transcript, std::ios::binary);
+    t << "# chore C34 cli.r6_studio_keys_import transcript (labels, counts and line numbers only; paths as {work})\n";
+    for (const auto& l : g_transcript) t << l << "\n";
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
     if (argc < 6) {
-        std::fprintf(stderr, "usage: r6_studio_keys_cli_check cli|redaction <midigenesis_ws> <midigenesis_studio_core> <work dir> <out file>\n");
+        std::fprintf(stderr, "usage: r6_studio_keys_cli_check cli|redaction|import <midigenesis_ws> <midigenesis_studio_core> <work dir> <out file>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -488,6 +601,7 @@ MG_TEST_MAIN_ARGS(r6_studio_keys_cli_check, int argc, char** argv) {
     int rc = 2;
     if (mode == "cli") rc = modeCli(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
     else if (mode == "redaction") rc = modeRedaction(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
+    else if (mode == "import") rc = modeImport(argv[2], argv[3], mg::pathFromUtf8(argv[5]));
     removeScratchCredentials();
     EXPECT(scratchCredentialCount() == 0, "every scratch credential removed");
     if (rc != 0 || g_failures) {

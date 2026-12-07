@@ -1,0 +1,650 @@
+{
+ "command": "metrics card",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "cards": [
+   {
+    "card": {
+     "construct": "estimates: more note time inside the declared scale",
+     "evidence_status": "unchecked",
+     "interpretation": "diagnostic, not quality",
+     "known_failure_modes": "none recorded (no validity check)",
+     "reference": "no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "text": "Validity: unchecked. diagnostic, not quality. Construct: estimates: more note time inside the declared scale. Evidence: no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031. Known failure modes: none recorded (no validity check)."
+    },
+    "definition": {
+     "direction": "more note time inside the declared scale",
+     "formula": "sum(duration of pitched notes whose pitch is in the key scale) / sum(duration of all pitched notes); scale = Composition.key (fallback major)",
+     "scope": "song (all pitched tracks)",
+     "source": "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "units": "ratio 0..1 (normalized; raw = value)",
+     "unknown_when": "no pitched notes"
+    },
+    "family": "baseline.harmony",
+    "id": "harmony.scale_alignment",
+    "kind": "conformance",
+    "relations": [
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "compares pitch classes with the key tonic, scale or chord map; transposition moves notes, key, key changes and chords by the same k",
+      "relation": "transpose",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map",
+      "relation": "tempo_scale",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together",
+      "relation": "time_shift:bars",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads pitches, durations, simultaneities or chord overlap only; a sub-beat shift moves every note, control and chord by the same ticks",
+      "relation": "time_shift:ticks",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools tracks or pairs them symmetrically; the track order does not enter the formula",
+      "relation": "track_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it",
+      "relation": "channel_remap",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case)",
+      "relation": "enharmonic_respell",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools per-note pitch, duration or velocity values over the song; reordering sections moves notes by whole bars without changing that multiset (engine-free songs)",
+      "relation": "section_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads",
+      "relation": "velocity_scale",
+      "tolerance": 1e-09
+     }
+    ],
+    "results": {
+     "known_groups": {
+      "verdict": "untested"
+     },
+     "monotonicity": {
+      "verdict": "untested"
+     },
+     "redundancy": {
+      "verdict": "untested"
+     },
+     "relations": {
+      "channel_remap": {
+       "verdict": "untested"
+      },
+      "enharmonic_respell": {
+       "verdict": "untested"
+      },
+      "section_reorder": {
+       "verdict": "untested"
+      },
+      "tempo_scale": {
+       "verdict": "untested"
+      },
+      "time_shift:bars": {
+       "verdict": "untested"
+      },
+      "time_shift:ticks": {
+       "verdict": "untested"
+      },
+      "track_reorder": {
+       "verdict": "untested"
+      },
+      "transpose": {
+       "verdict": "untested"
+      },
+      "velocity_scale": {
+       "verdict": "untested"
+      }
+     }
+    },
+    "schema": "midigenesis.r6.metric_card.v1"
+   },
+   {
+    "card": {
+     "construct": "estimates: more on-beat notes are chord tones",
+     "evidence_status": "checked",
+     "interpretation": "diagnostic, not quality",
+     "known_failure_modes": "construct check only: 24 prose-arm pieces at seed 1, 19 of them progressive_trance",
+     "reference": "docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 24/24)",
+     "text": "Validity: checked. diagnostic, not quality. Construct: estimates: more on-beat notes are chord tones. Evidence: docs/lab/paper/experiments.md X6 (known-groups pass: invariant to tempo, velocity and transposition; pitch shuffle lowered it in 24/24). Known failure modes: construct check only: 24 prose-arm pieces at seed 1, 19 of them progressive_trance."
+    },
+    "definition": {
+     "direction": "more on-beat notes are chord tones",
+     "formula": "on-beat pitched notes (start % beat == 0) inside a chord span whose pitch class belongs to that chord / on-beat pitched notes inside chord spans",
+     "scope": "song (all pitched tracks)",
+     "source": "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "units": "ratio 0..1 (normalized; raw = value)",
+     "unknown_when": "no pitched notes, no chord map, or no on-beat note inside a chord span"
+    },
+    "family": "baseline.harmony",
+    "id": "harmony.chord_tone_ratio",
+    "kind": "conformance",
+    "relations": [
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "compares pitch classes with the key tonic, scale or chord map; transposition moves notes, key, key changes and chords by the same k",
+      "relation": "transpose",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads ticks only, not seconds; MG-287 tested invariance under tempo x1.3 with tolerance 1e-9 (tempo_scale changes only the tempo map)",
+      "relation": "tempo_scale",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together",
+      "relation": "time_shift:bars",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "undeclared",
+      "map": "",
+      "reason": "doubt: reads positions on the beat or sixteenth grid; a sub-beat shift moves notes on and off the grid",
+      "relation": "time_shift:ticks",
+      "tolerance": 0.0
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools tracks or pairs them symmetrically; the track order does not enter the formula",
+      "relation": "track_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it",
+      "relation": "channel_remap",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case)",
+      "relation": "enharmonic_respell",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools per-note fit against the chord sounding at the note; a section's notes and chords move together (engine-free songs)",
+      "relation": "section_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no note velocity; MG-287 tested invariance under velocity x0.82 with tolerance 1e-9",
+      "relation": "velocity_scale",
+      "tolerance": 1e-09
+     }
+    ],
+    "results": {
+     "known_groups": {
+      "verdict": "untested"
+     },
+     "monotonicity": {
+      "verdict": "untested"
+     },
+     "redundancy": {
+      "verdict": "untested"
+     },
+     "relations": {
+      "channel_remap": {
+       "verdict": "untested"
+      },
+      "enharmonic_respell": {
+       "verdict": "untested"
+      },
+      "section_reorder": {
+       "verdict": "untested"
+      },
+      "tempo_scale": {
+       "verdict": "untested"
+      },
+      "time_shift:bars": {
+       "verdict": "untested"
+      },
+      "time_shift:ticks": {
+       "verdict": "untested"
+      },
+      "track_reorder": {
+       "verdict": "untested"
+      },
+      "transpose": {
+       "verdict": "untested"
+      },
+      "velocity_scale": {
+       "verdict": "untested"
+      }
+     }
+    },
+    "schema": "midigenesis.r6.metric_card.v1"
+   },
+   {
+    "card": {
+     "construct": "estimates: more dissonant simultaneities (may be intentional)",
+     "evidence_status": "unchecked",
+     "interpretation": "diagnostic, not quality",
+     "known_failure_modes": "none recorded (no validity check)",
+     "reference": "no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "text": "Validity: unchecked. diagnostic, not quality. Construct: estimates: more dissonant simultaneities (may be intentional). Evidence: no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031. Known failure modes: none recorded (no validity check)."
+    },
+    "definition": {
+     "direction": "more dissonant simultaneities (may be intentional)",
+     "formula": "at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if |a-b| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (0 with confidence 0.2 when there are no pairs)",
+     "scope": "song (all pitched tracks)",
+     "source": "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "units": "ratio 0..1 (normalized; raw = value)",
+     "unknown_when": "no pitched notes"
+    },
+    "family": "baseline.harmony",
+    "id": "harmony.dissonance_rate",
+    "kind": "descriptor",
+    "relations": [
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads only differences between pitches (intervals, spans, distinct-pitch counts); transposition adds k to every pitched note",
+      "relation": "transpose",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map",
+      "relation": "tempo_scale",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together",
+      "relation": "time_shift:bars",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads pitches, durations, simultaneities or chord overlap only; a sub-beat shift moves every note, control and chord by the same ticks",
+      "relation": "time_shift:ticks",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools tracks or pairs them symmetrically; the track order does not enter the formula",
+      "relation": "track_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it",
+      "relation": "channel_remap",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case)",
+      "relation": "enharmonic_respell",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "undeclared",
+      "map": "",
+      "reason": "doubt: notes sustaining across a section boundary sound against different material after reordering",
+      "relation": "section_reorder",
+      "tolerance": 0.0
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads",
+      "relation": "velocity_scale",
+      "tolerance": 1e-09
+     }
+    ],
+    "results": {
+     "known_groups": {
+      "verdict": "untested"
+     },
+     "monotonicity": {
+      "verdict": "untested"
+     },
+     "redundancy": {
+      "verdict": "untested"
+     },
+     "relations": {
+      "channel_remap": {
+       "verdict": "untested"
+      },
+      "enharmonic_respell": {
+       "verdict": "untested"
+      },
+      "section_reorder": {
+       "verdict": "untested"
+      },
+      "tempo_scale": {
+       "verdict": "untested"
+      },
+      "time_shift:bars": {
+       "verdict": "untested"
+      },
+      "time_shift:ticks": {
+       "verdict": "untested"
+      },
+      "track_reorder": {
+       "verdict": "untested"
+      },
+      "transpose": {
+       "verdict": "untested"
+      },
+      "velocity_scale": {
+       "verdict": "untested"
+      }
+     }
+    },
+    "schema": "midigenesis.r6.metric_card.v1"
+   },
+   {
+    "card": {
+     "construct": "estimates: more sections end on a tonic-rooted chord",
+     "evidence_status": "unchecked",
+     "interpretation": "diagnostic, not quality",
+     "known_failure_modes": "none recorded (no validity check)",
+     "reference": "no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "text": "Validity: unchecked. diagnostic, not quality. Construct: estimates: more sections end on a tonic-rooted chord. Evidence: no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031. Known failure modes: none recorded (no validity check)."
+    },
+    "definition": {
+     "direction": "more sections end on a tonic-rooted chord",
+     "formula": "sections whose chord sounding at the section's last tick has root == key tonic / sections ending inside a chord span",
+     "scope": "section",
+     "source": "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "units": "ratio 0..1 (normalized; raw = value)",
+     "unknown_when": "no chord map, or no section ends inside a chord span"
+    },
+    "family": "baseline.harmony",
+    "id": "harmony.cadence_strength",
+    "kind": "conformance",
+    "relations": [
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "compares pitch classes with the key tonic, scale or chord map; transposition moves notes, key, key changes and chords by the same k",
+      "relation": "transpose",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map",
+      "relation": "tempo_scale",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together",
+      "relation": "time_shift:bars",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "undeclared",
+      "map": "",
+      "reason": "doubt: counts notes starting inside each section; section bounds are bars and do not move with a sub-beat shift",
+      "relation": "time_shift:ticks",
+      "tolerance": 0.0
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools tracks or pairs them symmetrically; the track order does not enter the formula",
+      "relation": "track_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it",
+      "relation": "channel_remap",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case)",
+      "relation": "enharmonic_respell",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "averages or collects a per-section value; each section keeps its own material (engine-free songs)",
+      "relation": "section_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads",
+      "relation": "velocity_scale",
+      "tolerance": 1e-09
+     }
+    ],
+    "results": {
+     "known_groups": {
+      "verdict": "untested"
+     },
+     "monotonicity": {
+      "verdict": "untested"
+     },
+     "redundancy": {
+      "verdict": "untested"
+     },
+     "relations": {
+      "channel_remap": {
+       "verdict": "untested"
+      },
+      "enharmonic_respell": {
+       "verdict": "untested"
+      },
+      "section_reorder": {
+       "verdict": "untested"
+      },
+      "tempo_scale": {
+       "verdict": "untested"
+      },
+      "time_shift:bars": {
+       "verdict": "untested"
+      },
+      "time_shift:ticks": {
+       "verdict": "untested"
+      },
+      "track_reorder": {
+       "verdict": "untested"
+      },
+      "transpose": {
+       "verdict": "untested"
+      },
+      "velocity_scale": {
+       "verdict": "untested"
+      }
+     }
+    },
+    "schema": "midigenesis.r6.metric_card.v1"
+   },
+   {
+    "card": {
+     "construct": "estimates: more uniform chord durations",
+     "evidence_status": "unchecked",
+     "interpretation": "diagnostic, not quality",
+     "known_failure_modes": "none recorded (no validity check)",
+     "reference": "no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "text": "Validity: unchecked. diagnostic, not quality. Construct: estimates: more uniform chord durations. Evidence: no validity check recorded; registry source: round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031. Known failure modes: none recorded (no validity check)."
+    },
+    "definition": {
+     "direction": "more uniform chord durations",
+     "formula": "1 - min(1, CV of chord-event durations), CV = population standard deviation / mean",
+     "scope": "song (chord map)",
+     "source": "round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031",
+     "units": "ratio 0..1 (normalized; raw = value)",
+     "unknown_when": "no chord map"
+    },
+    "family": "baseline.harmony",
+    "id": "harmony.harmonic_rhythm_regularity",
+    "kind": "descriptor",
+    "relations": [
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no pitch of a pitched note (timing, velocity, counts, sections, or drum pitches on channel 10, which transposition leaves unchanged)",
+      "relation": "transpose",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads ticks, pitches, velocities and the meter map only; tempo_scale changes only the tempo map",
+      "relation": "tempo_scale",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads positions relative to the bar, sections or onset sets; a whole-bar shift moves every event, chord, section, key and meter change together",
+      "relation": "time_shift:bars",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads pitches, durations, simultaneities or chord overlap only; a sub-beat shift moves every note, control and chord by the same ticks",
+      "relation": "time_shift:ticks",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "pools tracks or pairs them symmetrically; the track order does not enter the formula",
+      "relation": "track_reorder",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads the channel only to find drums (channel 10 or drum role); channel_remap keeps channel 10 fixed and moves no track onto it",
+      "relation": "channel_remap",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "enharmonic respelling changes only MGL note and chord names; the compiled score of record (MIDI numbers) is identical (MG-707 identity case)",
+      "relation": "enharmonic_respell",
+      "tolerance": 1e-09
+     },
+     {
+      "kind": "undeclared",
+      "map": "",
+      "reason": "doubt: reads note, chord or bar sequences across section boundaries; boundaries meet different material after reordering",
+      "relation": "section_reorder",
+      "tolerance": 0.0
+     },
+     {
+      "kind": "invariant",
+      "map": "",
+      "reason": "reads no note velocity; MG-287's velocity scaling x0.82 changes nothing the formula reads",
+      "relation": "velocity_scale",
+      "tolerance": 1e-09
+     }
+    ],
+    "results": {
+     "known_groups": {
+      "verdict": "untested"
+     },
+     "monotonicity": {
+      "verdict": "untested"
+     },
+     "redundancy": {
+      "verdict": "untested"
+     },
+     "relations": {
+      "channel_remap": {
+       "verdict": "untested"
+      },
+      "enharmonic_respell": {
+       "verdict": "untested"
+      },
+      "section_reorder": {
+       "verdict": "untested"
+      },
+      "tempo_scale": {
+       "verdict": "untested"
+      },
+      "time_shift:bars": {
+       "verdict": "untested"
+      },
+      "time_shift:ticks": {
+       "verdict": "untested"
+      },
+      "track_reorder": {
+       "verdict": "untested"
+      },
+      "transpose": {
+       "verdict": "untested"
+      },
+      "velocity_scale": {
+       "verdict": "untested"
+      }
+     }
+    },
+    "schema": "midigenesis.r6.metric_card.v1"
+   }
+  ],
+  "count": 124,
+  "schema": "midigenesis.r6.metric_cards.v1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
