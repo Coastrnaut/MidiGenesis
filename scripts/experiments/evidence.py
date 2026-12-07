@@ -1369,15 +1369,27 @@ def step(steps, name, cmd, cwd=None, timeout=7200) -> bool:
     return code == 0
 
 
+def cleanroom_presets(rel: dict, presets: dict):
+    """(configure preset, build preset) for the record's release configuration (chore C43). The record stores the
+    CONFIGURE preset in `preset` (config_record: "windows-msvc") and the build preset in `named_as`
+    ("windows-msvc-release"); a record holding a build-preset name in `preset` still resolves. (None, None) when no
+    build preset of CMakePresets.json matches."""
+    builds = {b.get("name"): b.get("configurePreset") for b in presets.get("buildPresets", [])}
+    configures = {c.get("name") for c in presets.get("configurePresets", [])}
+    preset, named = rel.get("preset") or "windows-msvc", rel.get("named_as") or "windows-msvc-release"
+    if preset in builds:  # an older record that stored the build preset
+        return builds[preset], preset
+    if preset in configures and builds.get(named) == preset:
+        return preset, named
+    return None, None
+
+
 def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
     """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
     record = read_json(root / EVIDENCE_BUILD) or {}
     rel = (record.get("configurations") or {}).get("release") or {}
-    build_preset = rel.get("preset") or "windows-msvc-release"
     clis = rel.get("clis") or list(DEFAULT_CLIS)
-    presets = read_json(src / "CMakePresets.json") or {}
-    configure = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == build_preset),
-                     None)
+    configure, build_preset = cleanroom_presets(rel, read_json(src / "CMakePresets.json") or {})
     if not configure or not step(steps, "configure", ["cmake", "--preset", configure], cwd=src):
         if not configure:
             steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
