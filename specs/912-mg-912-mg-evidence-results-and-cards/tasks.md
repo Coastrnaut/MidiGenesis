@@ -9,6 +9,8 @@
 - [ ] T001 Add entries.cpp, pyfmt.cpp, results.cpp, results_commands.cpp, cards.cpp and cards_commands.cpp to tools/evidence/CMakeLists.txt; declare resultsCommands() and cardsCommands() in tools/evidence/commands.h and append them in tools/evidence/commands.cpp
 - [ ] T002 [P] Add docs/cli/schema/evidence-results-write.schema.json, evidence-results-check.schema.json, evidence-cards-fold.schema.json and evidence-cards-check.schema.json (data-model.md fields)
 - [ ] T003 [P] Write tests/evidence/results/oracle.py and tests/evidence/cards/oracle.py (python -I, under 80 lines each; import evidence.py; print canonical JSON or `error <exit> <message>`) (research D7)
+- [ ] T003a Allowlist tests/evidence/results/oracle.py and tests/evidence/cards/oracle.py in tools/repo_check/checks/no_python_tooling.cpp as Temporary entries with successor MG-962 (the Python removal), as G1 did for tests/evidence/registry/oracle.py
+- [ ] T003b Register any planted sha256-like literal of the new test scripts as `input` in tests/fixtures/pins-manifest.json when the governance pin check reports it
 
 ## Phase 2: Foundational
 
@@ -34,7 +36,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T017 Regenerate any command catalog or CLI reference that lists mg_evidence commands, if one exists for mg_evidence, with its own tool
+- [ ] T017 Run evidence.r7_skeleton to confirm the help listing still passes with the new commands (it checks presence, not an exact list); no other mg_evidence catalog exists
 - [ ] T018 Run `ctest -R "^(evidence\.r7_results|evidence\.r7_cards)$"` and the full Release suite through the build token; confirm the repository's results, cards and summary are byte-unchanged (SC-004, SC-005)
 
 ## Dependencies

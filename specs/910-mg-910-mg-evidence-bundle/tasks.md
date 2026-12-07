@@ -9,6 +9,8 @@
 - [ ] T001 Add zipstore.cpp, bundle.cpp, bundle_commands.cpp, lineage.cpp and lineage_commands.cpp to tools/evidence/CMakeLists.txt; declare bundleCommands() and lineageCommands() in tools/evidence/commands.h and append them in tools/evidence/commands.cpp
 - [ ] T002 [P] Add docs/cli/schema/evidence-bundle-write.schema.json, evidence-bundle-verify.schema.json, evidence-bundle-compare.schema.json, evidence-lineage-write.schema.json, evidence-lineage-check.schema.json and evidence-lineage-query.schema.json (data-model.md)
 - [ ] T003 [P] Write tests/evidence/bundle/oracle.py and tests/evidence/lineage/oracle.py (python -I; patch platform.node to COMPUTERNAME/HOSTNAME and platform.python_version to None; call bundle, verify, compare_bundles plus the cleanroom_main compare-mode writer, lineage_write, lineage_check, lineage_query; print canonical JSON or `error <exit> <message>`) (research D7)
+- [ ] T003a Allowlist tests/evidence/bundle/oracle.py and tests/evidence/lineage/oracle.py in tools/repo_check/checks/no_python_tooling.cpp as Temporary entries with successor MG-962 (the Python removal), as G1 did for tests/evidence/registry/oracle.py
+- [ ] T003b Register any planted sha256-like literal of the new test scripts as `input` in tests/fixtures/pins-manifest.json when the governance pin check reports it
 
 ## Phase 2: Foundational
 

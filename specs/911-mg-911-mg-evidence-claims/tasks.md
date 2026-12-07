@@ -9,11 +9,13 @@
 - [ ] T001 Add claims.cpp, claims_commands.cpp, tables.cpp and tables_commands.cpp to tools/evidence/CMakeLists.txt; declare claimsCommands() and tablesCommands() in tools/evidence/commands.h and append them in tools/evidence/commands.cpp
 - [ ] T002 [P] Add docs/cli/schema/evidence-claims-holm.schema.json, evidence-claims-table.schema.json, evidence-tables-render.schema.json and evidence-tables-drift.schema.json
 - [ ] T003 [P] Write tests/evidence/claims/oracle.py and tests/evidence/tables/oracle.py (python -I; call claims_main, tables_main, drift_main with explicit paths on a copy; print stdout, exit and the written file list) (research D6)
+- [ ] T003a Allowlist tests/evidence/claims/oracle.py and tests/evidence/tables/oracle.py in tools/repo_check/checks/no_python_tooling.cpp as Temporary entries with successor MG-962 (the Python removal), as G1 did for tests/evidence/registry/oracle.py
+- [ ] T003b Register any planted sha256-like literal of the new test scripts as `input` in tests/fixtures/pins-manifest.json when the governance pin check reports it
 
 ## Phase 2: Foundational
 
 - [ ] T004 Extend tools/evidence/pyfmt.h/.cpp with `%.6g` (Python exponent form), the half-even quantize of the shortest repr at 0..6 places (sign kept, `format(q, "f")`), and `render_value` rules: None or [] -> `-`; interval as `[a, b]`; p_raw/adjusted_p below 0.001 -> `< 0.001`; text whitespace collapsed and `|` escaped (research D3)
-- [ ] T005 [P] Add hand scanners in tools/evidence/claims.cpp and tools/evidence/tables.cpp for HOLM_BOUND, the inventory heading and unescaped-pipe row split, DRIFT_OPEN, DRIFT_NUM, DRIFT_TOKEN, DRIFT_NUMERAL (lookbehind `[\w.\-]`), DRIFT_COMMENT and DRIFT_HEADING, using the Unicode `d`/`w`/`s` class helper of MG-910 T005 (research D4)
+- [ ] T005 [P] Add hand scanners in tools/evidence/claims.cpp and tools/evidence/tables.cpp for HOLM_BOUND, the inventory heading and unescaped-pipe row split, DRIFT_OPEN, DRIFT_NUM, DRIFT_TOKEN, DRIFT_NUMERAL (lookbehind `[\w.\-]`), DRIFT_COMMENT and DRIFT_HEADING, using the Unicode digit/word/space class helper of MG-910 T005 (research D4)
 
 ## Phase 3: User Story 1 - family and claim tables (P1)
 
