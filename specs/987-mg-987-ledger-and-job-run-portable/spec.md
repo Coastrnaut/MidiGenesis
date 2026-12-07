@@ -12,7 +12,8 @@ Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, section "L2
 `include/midigenesis/core/platform.h`, library `mg_platform`; same group branch).
 
 Ordering constraint (lead brief 2026-12-07): chore C23 (slot-4) edits `tools/job_run` and `cmake/build_token.cmake`.
-The tools/job_run part of this feature starts only after C23 is on main and merged into this branch.
+The tools/job_run part of this feature starts only after C23 is on main and merged into this branch. C23 landed on
+main as ab0be97f3 (lead message 2026-12-07 3:05 EST) and was merged into the group branch before the job_run move.
 
 ## Clarifications
 
@@ -23,6 +24,7 @@ Autonomous run: each answer is a reversible lead default.
 - Q: Does runGit keep the narrow C runtime pipe on Windows, or move to the seam's wide pipe? → A: The seam's wide pipe (one code path with runProgram); for ASCII command text the shell receives the same command (cmd strips the added outer quote pair), which the validate and bind case sets confirm.
 - Q: How is "validate output unchanged" proven beyond the case sets? → A: The pre-change mg_ledger binary (copied out of the slot build before the edit) and the new binary run `validate` on the same repository ledger; stdout, stderr and exit code are compared byte for byte and the result is recorded in the report (quickstart step).
 - Q: Where does ledger_cpp.r7_portable live and what does it scan? → A: A cmake -P driver in tests/ledger_cpp, registered in tests/ledger_cpp/CMakeLists.txt; it scans every .cpp/.h of tools/ledger (and tools/job_run once moved, chosen by a list in the driver) for `_WIN32`, `windows.h`, `popen(`, `_popen(` and `_wpopen(` outside comments, and a SELFTEST mode plants a defect in a scratch copy.
+- Q: Where does the job runner's Windows logic go on the seam? → A: A tree-owning runner `mg::platform::runOwnedTree(argc, argv)` in the platform seam: the Windows job-object code of tools/job_run/main.cpp (including C23's console-host and shared sccache server changes) moves unchanged into its own Windows implementation file, the POSIX exec into a POSIX file, and mg_job_run's main only calls it; the Windows command line stays the raw text after the runner's name.
 - Q: If C23 is late, is the feature still recorded? → A: No; US2 stays open and the feature is reported incomplete (the lead decides whether to split the job_run part); nothing in tools/job_run is edited before C23 is on main.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -54,9 +56,11 @@ byte-identical.
 
 ### User Story 2 - The job runner keeps its kill-on-close guarantee and builds on Linux (Priority: P2)
 
-`mg_job_run` (chore C6) keeps a build token wrapper's process tree in one Windows job object and execs the command
-elsewhere. Its Windows logic moves behind the seam (a tree-owning command runner), so the tool source has no `_WIN32`,
-while Windows behaviour is unchanged.
+`mg_job_run` (chore C6, extended by chore C23) keeps a build token wrapper's process tree in one Windows job object
+and execs the command elsewhere. Its Windows logic moves behind the seam (the tree-owning command runner
+`mg::platform::runOwnedTree`), so the tool source has no `_WIN32`, while Windows behaviour is unchanged: kill on close,
+console control handling, error mode set first, shared compiler servers and console hosts spared, the shared sccache
+server pre-started outside the job, and the command's exit code.
 
 **Why this priority**: needed for Linux build tokens (MG-988), but it shares files with chore C23, which must land first.
 
@@ -88,10 +92,12 @@ Windows; the source scan of US1 covers tools/job_run.
 - **FR-002**: `mg_ledger` output (stdout bytes, files written, exit codes) MUST be unchanged on Windows for every
   committed ledger_cpp case and for `validate` on the repository ledger.
 - **FR-003**: The tooling-portable allowlist (`tools/repo_check/checks/tooling_portable.cpp`) MUST stay exact: the
-  `tools/ledger/process.cpp` shell-launch entry is removed once the file no longer starts a shell itself.
+  `tools/ledger/process.cpp` shell-launch entry is removed once the file no longer starts a shell itself, and the
+  `tools/job_run/main.cpp` entry once the runner lives in the seam.
 - **FR-004**: tools/job_run MUST move onto the seam only after chore C23 is merged; its Windows job-object behaviour
-  (kill on close, console control handling, error mode, shared compiler servers spared, exit code) is unchanged.
-- **FR-005**: CTest `ledger_cpp.r7_portable` MUST fail when tools/ledger (and tools/job_run once moved) contains
+  (kill on close, console control handling, error mode, shared compiler servers and console hosts spared, shared sccache
+  server pre-started outside the job, exit code) is unchanged.
+- **FR-005**: CTest `ledger_cpp.r7_portable` MUST fail when tools/ledger or tools/job_run contains
   `_WIN32`, `windows.h` or a direct C runtime pipe call, and MUST prove this with a planted file (self-test).
 - **FR-006**: The tools MUST build on Linux from the same commit without patches (recorded as not run when the host has
   no Linux toolchain, never as a pass).
@@ -104,7 +110,7 @@ Windows; the source scan of US1 covers tools/job_run.
 - **SC-002**: 100% of the ledger_cpp case sets pass with no expected file changed.
 - **SC-003**: old and new `mg_ledger validate` on the repository ledger: identical stdout, stderr and exit code.
 - **SC-004**: `ctest -R "^ledger_cpp\.r7_portable$"` passes, and its planted defect is detected.
-- **SC-005**: tools/job_run: 0 `_WIN32` and unchanged job tests, or the story reported open because C23 had not landed.
+- **SC-005**: tools/job_run: 0 `_WIN32` (was 1 branch with the whole Windows runner) and the 12 job-run cases and the build-token cases pass unchanged.
 
 ## Assumptions
 
