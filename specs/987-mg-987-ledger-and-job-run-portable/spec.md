@@ -14,6 +14,17 @@ Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, section "L2
 Ordering constraint (lead brief 2026-12-07): chore C23 (slot-4) edits `tools/job_run` and `cmake/build_token.cmake`.
 The tools/job_run part of this feature starts only after C23 is on main and merged into this branch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: Does runGit keep the narrow C runtime pipe on Windows, or move to the seam's wide pipe? → A: The seam's wide pipe (one code path with runProgram); for ASCII command text the shell receives the same command (cmd strips the added outer quote pair), which the validate and bind case sets confirm.
+- Q: How is "validate output unchanged" proven beyond the case sets? → A: The pre-change mg_ledger binary (copied out of the slot build before the edit) and the new binary run `validate` on the same repository ledger; stdout, stderr and exit code are compared byte for byte and the result is recorded in the report (quickstart step).
+- Q: Where does ledger_cpp.r7_portable live and what does it scan? → A: A cmake -P driver in tests/ledger_cpp, registered in tests/ledger_cpp/CMakeLists.txt; it scans every .cpp/.h of tools/ledger (and tools/job_run once moved, chosen by a list in the driver) for `_WIN32`, `windows.h`, `popen(`, `_popen(` and `_wpopen(` outside comments, and a SELFTEST mode plants a defect in a scratch copy.
+- Q: If C23 is late, is the feature still recorded? → A: No; US2 stays open and the feature is reported incomplete (the lead decides whether to split the job_run part); nothing in tools/job_run is edited before C23 is on main.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ledger tool has no operating-system branches of its own (Priority: P1)
