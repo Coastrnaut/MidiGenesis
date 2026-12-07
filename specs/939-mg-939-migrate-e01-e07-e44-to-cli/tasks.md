@@ -79,6 +79,11 @@
 ## Added 2026-12-07 (lead rule, no silent defaults)
 
 - [ ] T027 Every studio key read in the entry .cpp files and step lists is required (no defaults, no dropped rows); a
-  missing key gives a technical failure naming key and file; one planted missing-key case per entry in
+  missing required key gives a technical failure with exit 5 naming key and file (fix-and-rerun in a run of record, never an
+  exclusion); optional keys keep the old default exactly; one planted missing-key case per entry in
   tests/evidence/entries/m3/test_m3.cpp (FR-018)
 - [ ] T028 [US3] Port the C29-fixed E44 census and label behaviour once C29 is on main (FR-019), named in equivalence/e44.md
+- [ ] T029 Inventory every silent default in the old scripts of this feature (`.get(..., default)`, `or {}`, `or []`,
+  `or None`); class each key from the product emitter (required: written on every path; optional: src file:line of the
+  omitting path and condition); add optional keys with citations to the contract and list every default with its class
+  in the equivalence reports (condition 10, FR-018)

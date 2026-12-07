@@ -26,7 +26,8 @@ The chain stops at the first unobserved step, as today. Declared: `smf dump --in
   analyze `result.report.metrics[].id|value|unknown`; export `result.files[0].name`; smf dump `result.notes`;
   lab perturb `result.status`, `result.moved`.
 
-## Optional keys (FR-018)
+## Optional keys (FR-018, condition 10)
 
-- analyze `result.report.metrics[].unknown`: optional per the analyze schema (absent = known); `value` is required
-  (null emitted for unknown metrics is kept). Every other key above is required.
+- analyze `result.report.metrics[].unknown` and `.value` are required: src/analysis/registry_report.cpp:47 and :51 write
+  both on every path (value null when unknown). Further optional keys, if any, are added with their emitter citation by
+  task T029.

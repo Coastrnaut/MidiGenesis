@@ -23,6 +23,7 @@ Declared: before the first export of a (param, level) or cross cell one `plan se
 - export: exit code and envelope presence only (the file check stays in the step list as `status` in steps.json).
 - smf dump: `result.ppq`, `result.tracks[].name`, `result.notes`, `result.input.sha256`.
 
-## Optional keys (FR-018)
+## Optional keys (FR-018, condition 10)
 
-- plan set `result.probe_track` is required and may be null (emitted null = no probe). No optional keys otherwise.
+- plan set `result.probe_track` is required (null emitted when no probe is added). Optional keys, if any, are added with
+  their emitter citation by task T029.

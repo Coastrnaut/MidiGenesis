@@ -121,8 +121,8 @@ allowed classes before merge.
   `not_reached`; a writer identity that moves a metric marks all nine cells `writer_moved`.
 - E64 on a build without `studio analyze` or `studio export`: not_estimable with a `no_command` coverage row for
   every planned cell (null and nine perturbation cells per song), as today.
-- A recorded studio result that lacks a required key: technical failure naming the key and the recorded file (no
-  default, no dropped row); an empty value the product emitted (empty list, null, empty string) is kept as is.
+- A recorded studio result that lacks a required key: technical failure (exit 5) naming the key and the recorded file
+  (no default, no dropped row); an optional key (per the emitter citation) keeps the old default; an empty value the product emitted (empty list, null, empty string) is kept as is.
 - No registered entry runs on registered inputs in this feature; the R6-004 songs are not used for E03 (D and S only)
   or E64 (S only).
 
@@ -204,15 +204,15 @@ allowed classes before merge.
 - **FR-017**: CTest MUST register `research.r7_equiv_e03` and `research.r7_equiv_e64` (pinned tests, refusals,
   describe, overrides, key presence, equivalence on the allowed inputs) and keep `research.r6_e03` and
   `research.r6_e64` passing.
-- **FR-018**: Analyses and step lists MUST NOT read studio output with a silent default (no or-default, no fallback to 0,
-  [], null or "", no row dropped when a key is missing): a missing required key is a runner technical failure whose
-  diagnostic names the key and the recorded file; an empty value the product emitted is reported as is. Each entry
-  gets one planted missing-key case that fails (lead rule 2026-12-07, research condition 9).
-  Keys that the product's documented output schema marks optional (for example a metric's `unknown` flag) are read
-  with the schema's stated meaning and listed per entry in the contract; every other key read is required. Where the
-  old script defaulted a missing key, the planted missing-key case is the one intended old/new difference: the
-  equivalence report lists it as rule-driven (old default, new technical failure) and it is excluded from the
-  per-field comparison, which runs only on real-shaped inputs that carry every required key.
+- **FR-018**: Every key the analyses and step lists read from studio output MUST be classed from the product's emitter
+  (equivalence condition 10, research ruling 2026-12-07), never by judgement. Required (the emitter writes it on every
+  path): a missing one is a technical-failure record with exit 5 naming the key and the recorded file, no default and no
+  dropped row; in a run of record it stops the run for a fix and rerun and is never an exclusion. Optional (the emitter
+  can omit it): the contract lists it with the src file:line of the omitting path and the condition, and the new code
+  keeps the old script's default value for it exactly. An empty value the product emitted is reported as is. Each
+  equivalence report lists every old silent default as required (a declared, rule-driven difference seen only on
+  planted missing-key inputs) or optional (default kept, with the emitter citation); the per-field comparison runs on
+  real-shaped inputs that carry every required key. Each entry gets one planted missing-key case on a required key.
 
 ### Key Entities
 

@@ -31,8 +31,11 @@
   `result.skipped`, `result.manifest.metric_registry_size`, `result.engine_family.engine_cells|substituted|
   kept_declared|fallback|authored_cells|own_engine|fallbacks[].refusing_engine|diagnostic|notes_sha256`.
 
-## Optional keys (FR-018, FR-019)
+## Optional keys (FR-018, FR-019, condition 10)
 
-- smf diff `result.first_difference` is required and null when identical. E44 `result.engine_family` is present
-  only with `--engine-family` (absent for recorded plans run without a family, per the MG-897 schema). The E44
-  census and label keys follow the C29-fixed reading once C29 is on main. Every other key above is required.
+- E44 `result.engine_family`: optional; src/cli/studio_validity.cpp:449-450 writes it only when `--engine-family` is given
+  (recorded-plan calls run without a family). The new code keeps the old default exactly (`res.get("engine_family") or
+  {}`, so the counts are null and fallbacks empty).
+- smf diff `result.first_difference` is required for `--what events` (null when identical).
+- The E44 census and label keys follow the C29-fixed reading once C29 is on main. Every other optional key is added
+  with its emitter citation by task T029.

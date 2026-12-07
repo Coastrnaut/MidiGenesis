@@ -82,3 +82,13 @@ B1/B2
   optional-key list, SC-003 without the planted case, and no C29 precondition in the assumptions. Fixes: FR-018
   covers optional keys and the rule-driven difference, there is a new edge case, SC-003 has the planted case, the
   contract lists optional keys and the assumptions name 4b6e6d62c and C29. All 34 items met.
+
+## Condition 10 recheck (2026-12-07)
+
+- [x] CHK035 Is the required/optional class of each key tied to the product emitter (with src file:line for optional keys),
+  with optional keys keeping the old default exactly and required keys failing with exit 5 (fix-and-rerun, never an
+  exclusion), and does each report have to list every old silent default by class? [Consistency, Spec §FR-018, Contracts]
+
+- Recheck notes: the earlier optional-key items were met only by judgement (E64's `unknown` was wrongly called optional;
+  registry_report.cpp:51 emits it on every path). Fixed: FR-018 restated per condition 10, contracts corrected and
+  cited, task T029 inventories every old default with emitter citations. All items met.
