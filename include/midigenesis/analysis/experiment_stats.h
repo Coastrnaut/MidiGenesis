@@ -57,6 +57,7 @@ double plainSum(const std::vector<double>& v);
 // Python repr(float) and format(x, "g").
 std::string pyRepr(double x);
 std::string pyFormatG(double x);
+std::string pyFormatG(double x, int precision);  // format(x, ".<precision>g") (MG-904)
 // True when a JSON value counts as a number for stats.py's `isinstance(x, (int, float))` (bools included).
 bool isPyNumber(const Json& v);
 double pyNumber(const Json& v);  // float(x) of such a value
@@ -72,6 +73,8 @@ public:
     std::uint64_t randbelow(std::uint64_t n);  // _randbelow_with_getrandbits, n > 0
     std::uint64_t randrange(std::uint64_t start, std::uint64_t stop);  // start + randbelow(stop - start)
     double gauss(double mu = 0.0, double sigma = 1.0);
+    double gammavariate(double alpha, double beta);  // MG-905: CPython 3.12 (Cheng; alpha == 1; Ahrens-Dieter GS)
+    double betavariate(double alpha, double beta);   // MG-905: CPython 3.12 (0.0 when the first gamma draw is 0)
     // random.sample(range(n), k): the chosen indices in draw order (k <= n).
     std::vector<std::size_t> sampleIndices(std::size_t n, std::size_t k);
 
@@ -265,5 +268,71 @@ Json adjustFamilies(const Json& registry, const Json& raw);
 // stats.py `bca_ci` (sensitivity only); clusters == nullptr means independent units.
 Json bcaCi(const std::vector<double>& units, const Statistic& stat, int resamples, std::uint64_t seed, double level,
            const std::vector<std::vector<double>>* clusters, const std::string& effect = "statistic");
+
+// ---------------------------------------------------------------- power, MDE and entry sizing (MG-903)
+// stats.py power section (lines "Power and minimum detectable effect" to freeze_problem). Python exceptions surface as
+// std::overflow_error ("int too large to convert to float", math.comb times a float) and std::domain_error ("float
+// division by zero"); callers report them as the oracle error.
+std::int64_t wilcoxonCritical(std::int64_t n, double alpha);  // `_wilcoxon_critical`; -1 where stats.py gives None
+Json powerSign(std::int64_t n, double effect, double alpha = 0.05, int reps = kPowerReps, std::uint64_t seed = kPowerSeed);
+Json powerMcnemar(std::int64_t n, double pB, double pC, double alpha = 0.05, const std::string& alternative = "greater");
+Json powerTost(std::int64_t n, double margin, double effect = 0.0, double sd = 1.0, double alpha = 0.05);
+Json retrodesign(double trueEffect, double se, double alpha = 0.05);  // type_m inf when trueEffect == 0
+double wilsonHalfwidth(std::int64_t n, double p, double z = kWilsonZ);
+double newcombeHalfwidth(std::int64_t n1, double p1, std::int64_t n2, double p2, double z = kWilsonZ);
+double spearmanHalfwidth(std::int64_t n, double rho, double level = 0.95);  // NaN for n <= 3
+double designEffect(double clusterSize, double icc = kDefaultIcc);
+double effectiveN(double units, double clusterSize = 1, double icc = kDefaultIcc);
+// `n_for_power`: smallest n in 2..nMax with power >= target (bisection); nullopt where stats.py gives None.
+std::optional<std::int64_t> nForPower(const std::function<double(std::int64_t)>& powerOfN, double target = kPowerTarget,
+                                      std::int64_t nMax = 5000);
+// `size_entry(units_text, reps, seed, searches)` over the UTF-8 field text; same keys and int/float types.
+Json sizeEntry(const std::string& unitsText, int reps = kPowerReps, std::uint64_t seed = kPowerSeed, bool searches = true);
+std::optional<std::string> freezeProblem(const Json& sizing);  // `freeze_problem`
+// The stats.py main id rule: upper(), lstrip("E"), lstrip("-"), digits -> "E%02d"; nullopt when not E-NN.
+std::optional<std::string> normalizeEntryId(const std::string& given);
+// freeze.py entry_texts + Entry fields: the value of `field` in the `## <id>` section of the experiments file text
+// (CRLF read as LF); nullopt when the entry is missing, "" when the field is.
+std::optional<std::string> entryField(const std::string& fileText, const std::string& id,
+                                      const std::string& field = "Units, sample size and power or precision");
+std::string pyReprString(const std::string& s);  // Python repr() of a str (UTF-8)
+
+// ---------------------------------------------------------------- multiverse / specification curve (MG-904)
+// Python json.dumps(value, sort_keys=True, ensure_ascii=True): indent < 0 gives separators (",", ":"); indent >= 0 the
+// indented form (item separator ",", key separator ": "); floats as repr, NaN/Infinity as Python writes them.
+std::string pyJsonDumps(const Json& value, int indent);
+std::string pyFormatFixed(double x, int digits);   // f"{x:.<digits>f}"
+std::string htmlEscape(const std::string& s);      // html.escape(s, quote=True)
+std::string pyStr(const Json& v);                  // str(x) of a parsed JSON value
+std::string pyReprJson(const Json& v);             // repr(x) of a parsed JSON value
+std::string sha256Text(const std::string& bytes);  // hashlib.sha256(bytes).hexdigest()
+// stats.py `validate_multiverse(decl, rows)`: the problems, empty when valid. Throws std::runtime_error where stats.py
+// would raise (a raw row that is not an object, dimensions that are not a list).
+std::vector<std::string> validateMultiverse(const Json& decl, const Json& rows);
+// stats.py `specification_curve(decl, rows, frozen_estimate, frozen_source)` (mg.multiverse.curve/1).
+Json specificationCurve(const Json& decl, const Json& rows, const Json& frozenEstimate, const std::string& frozenSource = "declaration");
+std::string curveSvg(const Json& curve);           // stats.py `curve_svg(curve)`, byte for byte
+
+// ---------------------------------------------------------------- method validation and re-binding (MG-905)
+// stats.py REFERENCE_CALLS, check_reference, the coverage simulation and validated_methods, with the method ids bound to
+// the C++ functions (Round 7 Q1 option A). stats.py stays the parity oracle.
+struct MethodBinding {
+    std::string id, oracle, cppFunction, command;
+};
+const std::vector<MethodBinding>& methodBindings();      // VALIDATED_METHODS order
+Json referenceCall(const std::string& id, const Json& args);  // REFERENCE_CALLS[id](args); null Json for an unknown id
+std::vector<std::string> checkReference(const Json& doc);     // `check_reference(doc)` failure texts
+struct SimCell {
+    int cell;
+    std::string statistic;
+    double icc;
+    int k;
+};
+std::vector<SimCell> simCells();                               // `sim_cells()`
+std::pair<bool, std::optional<bool>> simReplication(const SimCell& cell, int rep, int resamples = 999);
+Json runSimulation(int workers = 4, int reps = 1000);          // `run_simulation()`: the coverage record
+// `validated_methods(reference_dir, record)` re-bound: function = C++ name, plus command, oracle, deviations, notes.ported.
+// record: the parsed coverage record or null Json.
+Json validatedMethodsDocument(const std::string& referenceDir, const Json& record);
 
 }  // namespace mg::xstats
