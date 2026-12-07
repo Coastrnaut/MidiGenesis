@@ -382,8 +382,22 @@ Result<Json> cmdLevels(Invocation& inv) {
 }
 
 // ---------------- matrix ----------------
+// MG-897: the engine family block, printed only with --engine-family (without it the result is unchanged).
+Json familyJson(const std::string& name, const mgl::FamilyCounts& c) {
+    Json f = Json::object();
+    f["name"] = name;
+    f["engine_cells"] = Json(static_cast<std::uint64_t>(c.engineCells));
+    f["substituted"] = Json(static_cast<std::uint64_t>(c.substituted));
+    f["kept_declared"] = Json(static_cast<std::uint64_t>(c.keptDeclared));
+    f["fallback"] = Json(static_cast<std::uint64_t>(c.fallback));
+    f["authored_cells"] = Json(static_cast<std::uint64_t>(c.authoredCells));
+    return f;
+}
+
 Result<Json> cmdMatrix(Invocation& inv) {
     if (refuseArgs(inv)) return usage("option", "validity matrix takes no positional words; use --metrics");
+    if (inv.params["engine_family"].isString() && !inv.inputEngineFamily)
+        return Result<Json>::fail("studio.usage.engine_family", "--engine-family needs --input with an MGL plan (.mgl or .json)");
     Json skipped = Json::array();
     auto cols = metricColumns(inv, skipped);
     if (!cols.ok()) return Result<Json>(cols.error());
@@ -413,6 +427,7 @@ Result<Json> cmdMatrix(Invocation& inv) {
     j["skipped"] = skipped;
     j["outcome"] = skipped.size() > 0 ? "incomplete" : "pass";
     j["manifest"] = manifest("validity matrix", inv.seed.value_or(pbt::kDefaultSeed), std::nullopt);
+    if (inv.inputEngineFamily) j["engine_family"] = familyJson(*inv.inputEngineFamily, inv.inputFamilyCounts);
     return j;
 }
 
@@ -483,20 +498,26 @@ CatalogInfo levelsCatalog() {
     return c;
 }
 
+const char* kFamilyParam = R"json(,
+    "engine_family": {"type": "string", "minLength": 1, "maxLength": 64, "description": "declared (the plan's engines), primary, alternate or contrast: the engine family the --input MGL plan is realised with (MG-897); another name is refused with studio.usage.engine_family"})json";
+const char* kFamilyOut = R"json("engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, )json";
+
 CatalogInfo matrixCatalog() {
     CatalogInfo c;
-    c.params = schemaOf((std::string(R"json({"type": "object", "additionalProperties": false, "properties": {)json") + kListProps + "}}").c_str());
+    c.params = schemaOf((std::string(R"json({"type": "object", "additionalProperties": false, "properties": {)json") + kListProps + kFamilyParam + "}}").c_str());
     c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "outcome", "song_id", "columns", "pieces", "song", "unknown", "skipped",
         "manifest"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.validity_matrix.v1"]},
         "song_id": {"type": "string"}, "columns": {"type": "array", "items": {"type": "string"}}, "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "reason"], "properties": {"metric": {"type": "string"}, "reason": {"type": "string"}}}},
         "outcome": {"type": "string", "enum": ["pass", "incomplete"]},
         "pieces": {"type": "array", "items": {"type": "object", "required": ["piece", "piece_sha256"], "properties": {"piece": {"type": "string"}, "piece_sha256": {"type": "string"}}}},
-        "song": {"type": "object"}, "unknown": {"type": "integer", "minimum": 0}, )json") + kManifestOut + "}}")
+        "song": {"type": "object"}, "unknown": {"type": "integer", "minimum": 0}, )json") + kFamilyOut + kManifestOut + "}}")
                             .c_str());
     c.outcomes = {"pass", "incomplete"};
     c.sideEffect = "read";
-    c.examples = {{{"studio", "validity", "matrix", "--input", "{song}", "--json"}, 0, "every non-audio registered metric value of the song head"}};
+    c.examples = {{{"studio", "validity", "matrix", "--input", "{song}", "--json"}, 0, "every non-audio registered metric value of the song head"},
+                  {{"studio", "validity", "matrix", "--input", "{song}", "--engine-family", "contrast", "--json"}, 0,
+                   "the metric values of the plan realised with the contrast engine family (MG-897), with its cell counts"}};
     return c;
 }
 

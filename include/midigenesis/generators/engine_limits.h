@@ -59,4 +59,19 @@ std::string describeFallback(const EngineFallback& f, const std::string& track, 
 // Fix hint for an announced fallback: the requested engine's measured limits next to the section's bars and register span.
 std::string fallbackHint(const GeneratorRegistry& reg, const std::string& engine, int sectionBars, int registerSpan);
 
+// MG-897 (E44 engine-family factor; contract docs/lab/engineering/rounds/round6/contracts/engine-families.md): the
+// four engine families an MGL song can be realised with. Declared keeps the plan's engines (the default; output
+// byte-identical to the build before MG-897). Primary and Alternate use fallbackChain(role)[0] and [1]. Contrast uses
+// the first enabled engine, in ascending id order, whose registered roles include the role and that is neither chain
+// engine nor the declared one. Registry facts only: no metric, output feature or listening target is consulted.
+enum class EngineFamily { Declared, Primary, Alternate, Contrast };
+std::string engineFamilyName(EngineFamily f);                                // declared | primary | alternate | contrast
+std::optional<EngineFamily> engineFamilyFromName(const std::string& name);  // nullopt for any other value
+inline constexpr const char* kEngineFamilyValues = "declared|primary|alternate|contrast";
+
+// The engine a cell of a track with `role` and declared engine `declared` is realised with under `family`; nullopt when
+// the cell stays declared (family Declared, the pick equals the declared engine, the chain is too short, the pick is
+// not an enabled registered engine, or no contrast candidate exists).
+std::optional<std::string> familyEngine(const GeneratorRegistry& reg, EngineFamily family, TrackRole role, const std::string& declared);
+
 }  // namespace mg::gen

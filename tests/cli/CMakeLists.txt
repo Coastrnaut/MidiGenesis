@@ -246,6 +246,17 @@ if(TARGET midigenesis AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_engine_mode_transition PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-897 (E44): `--engine-family declared|primary|alternate|contrast` on `studio validity matrix` and `studio reproduce`
+# (midigenesis_ws and midigenesis_studio_core; cmake -P; development song only).
+if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r6_engine_family
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs/theme_lead.mgl" "-DMG=$<TARGET_FILE:midigenesis>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_engine_family"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/engine_family/engine_family_cli.cmake")
+    set_tests_properties(cli.r6_engine_family PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "r6_engine_family_cli: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)

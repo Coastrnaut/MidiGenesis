@@ -79284,12 +79284,12 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-06T13:12:00+00:00",
+      "updated_utc": "2026-12-07T02:28:42+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
-      "divergence": null,
+      "divergence": "amendment specs/801-mg-801-e44-effective-number-of-metrics-on-untouched-rea/amendments/001.md (2026-12-06): MG-897 (owner \"Want 480\", contract docs/lab/engineering/rounds/round6/contracts/engine-families.md) replaces preregistration mismatch 1 and the 120-row design with 480 realisations over 4 engine families; spec.md unchanged",
       "notes": [
         "R6 id: R6-149",
         "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-149",
@@ -87824,7 +87824,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T01:51:41+00:00",
+  "updated_utc": "2026-12-07T02:29:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
