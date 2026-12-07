@@ -11,6 +11,30 @@ the CLI with their equivalence proofs (round7-plan.md MG-941; research equivalen
 conditions 1-10, section 5.5, row O10; shared M1 design D1-D9; M4 decisions W1-W9 in
 specs/940-mg-940-migrate-e51-e48-e49-to-cli/research.md)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
+  the first script rewrite commit (shared with MG-940), exported with `mg_evidence equiv export --old-rev`.
+- Q: Does E42's field comparison run as a new studio call per pair or inside the analysis? → A: inside the analysis,
+  through the same plan-fields core functions that `studio validity plan-fields` wraps (MG-928, parity tested there),
+  reading each listed plan file; no call is added, so row O10's call list stays the old one, and the path-map row for
+  validity.py `plan_fields`/`compare` names both the studio command and the analysis.
+- Q: How are E42's planted parser replies fed to both sides, given that the row lists only class I? → A: the old test's
+  planted replies (plans built from each paraphrase's targets, with the tempo-defect and dropped-section variants) are
+  given to the old side through a test-only context shim and to the new side as planted recorded files of the same bytes
+  with a listing of the same run; no real parse of a registered brief feeds a rate or an outcome. The report flags this
+  P use for research's check at merge; if research rejects it, the result-level fields are a logged deviation
+  (condition 8), never a silent pass.
+- Q: Which bounds do the dry runs use on both sides? → A: E42 RESAMPLES 1000 (the old test's value for planted-defect
+  runs) and 10000 once for the null case; E47 SONGS main-01 and main-02 (development songs under those names) and
+  RESAMPLES 400 (the old test's value); the same overrides on both sides, old scripts unedited.
+- Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
+  with a missing predecessor, compared old and new.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E42 brief paraphrase robustness as a step list (Priority: P1)
