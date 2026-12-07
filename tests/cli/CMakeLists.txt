@@ -302,6 +302,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # Chore C28: lab rank pools (plan x seed list, listed files at their own seeds, compile failures excluded, ties to
+    # the lowest seed, attribute files never read) on development and planted pools only.
+    add_test(NAME cli.r6_studio_lab_rank_pools
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_lab_rank_pools"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_studio_lab_rank_pools.cmake")
+    set_tests_properties(cli.r6_studio_lab_rank_pools PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_rank_pools: OK"
+        TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-747 (R6-159): `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
 # song mode, error exits, byte identity and one `studio run --script` line.

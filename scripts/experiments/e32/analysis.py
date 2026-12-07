@@ -22,6 +22,13 @@ import random
 
 import stats
 
+# Chore C35 (C13 rule, docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1 table;
+# the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered (mixed under M-2).
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "the registered primary (mean per-song recall against 0.8, one-sided cluster-level t test) is a level against a "
+    "fixed value, not a signed paired difference, and no single reference reproduces it"
+)
+
 SONG_DIR = "tests/fixtures/r6/main/songs"
 SONGS = [f"main-{n:02d}" for n in range(1, 25)]
 TYPES = ["exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"]

@@ -671,11 +671,11 @@ experimental research command: run the R6-019 all-voices motif finder or the R6-
 
 ### studio lab rank
 
-experimental research command: rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto|composite|chebyshev|sweep)
+experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `candidates`, `missing_objectives`, `objectives`, `ranker`, `ranking`
+- Answer fields: `candidates`, `missing_objectives`, `objectives`, `pool`, `ranker`, `ranking`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
 
 ### studio lab critic-ablation

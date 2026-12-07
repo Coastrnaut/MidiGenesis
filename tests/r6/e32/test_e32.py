@@ -13,6 +13,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
@@ -321,6 +322,32 @@ def main() -> int:
     autos = [c for c in sim.calls if c[:2] == ["auto", "album"]]
     expect(len(autos) == 24 and all("--guard" in c and "--provider" in c and c[c.index("--provider") + 1] == "offline"
                                     for c in autos), "24 album-loop runs (4 x 2 x 3), offline provider, guard named")
+
+    # ---------------------------------------------------------------- chore C35: declared raw-table reason
+    # The reason is a module constant the runner copies into manifest.json raw_tables; result.json must not move. The
+    # same analysis with the declaration removed (the pre-C35 file) gives byte-identical result.json bytes (the
+    # runner's write_json form) for the support and not_estimable cases.
+    why = getattr(mod, "RAW_TABLE_NOT_REPRESENTABLE", None)
+    expect(isinstance(why, str) and "not a signed paired difference" in why, f"C35 reason declared: {why!r}")
+    tmpd = Path(tempfile.mkdtemp(prefix="r6_e32_c35_"))
+    try:
+        text = ANALYSIS.read_text(encoding="utf-8")
+        start = text.index("RAW_TABLE_NOT_REPRESENTABLE = (")
+        stripped = text[:start] + text[text.index(")\n", start) + 2:]
+        (tmpd / "analysis.py").write_text(stripped, encoding="utf-8")
+        old = load(tmpd / "analysis.py", "e32_pre_c35")
+        old.RESAMPLES = 200
+        expect(not hasattr(old, "RAW_TABLE_NOT_REPRESENTABLE"), "C35 the stripped copy has no declaration")
+
+        def result_bytes(m, **kw):
+            res, _, _ = run(m, pos_support, **kw)
+            return (json.dumps(res, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+        for kw in ({}, {"only_fold_a": True}):
+            expect(result_bytes(mod, **kw) == result_bytes(old, **kw), f"C35 result.json byte-identical {kw or 'support'}")
+        ns = SimpleNamespace(out_dir=tmpd, raw_not_representable=why)
+        expect(RX.Run.raw_tables(ns) == {"not_representable": why}, "C35 manifest raw_tables carries the reason")
+    finally:
+        shutil.rmtree(tmpd)
 
     if fails:
         print(f"r6_e32: FAILED ({len(fails)} of {count} checks)")
