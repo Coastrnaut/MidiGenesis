@@ -5,7 +5,9 @@
 //   mg_repo_check offline-probe selftest
 //   mg_repo_check offline-probe watch [--allow-loopback|--deny-loopback] [--expect-exit N] [--timeout S] -- CMD...
 //   mg_repo_check offline-probe smoke [--origin build-tree|package] [--mcp-origin build-tree|package] --cli EXE
-//                                     --mcp EXE --studio EXE [--qt-bin DIR] [--timeout S] [--out JSON] [--python EXE]
+//                                     --mcp EXE --studio EXE --core-tests EXE [--qt-bin DIR] [--timeout S] [--out JSON]
+//                                     (the MCP step runs `mg_core_tests mcp_end_to_end`, converted from the Python
+//                                     harness by MG-968; --python is still accepted and ignored)
 //   mg_repo_check offline-probe pre-acceptance --studio EXE [--qt-bin DIR] [--timeout S] [--out JSON]
 //   mg_repo_check offline-probe --self-test           (classification, scrub and verdict planted cases)
 //   mg_repo_check offline-probe child seeded|quiet|exit N   /   sink-check N   (helper programs for the tests)
@@ -429,7 +431,7 @@ bool hasOffscreenPlugin(const fs::path& d) {
     return false;
 }
 
-int smoke(const Context& ctx, const Opts& o) {
+int smoke(const Context& /*ctx*/, const Opts& o) {
     const auto opt = [&](const char* k, const char* def = "") {
         auto it = o.values.find(k);
         return it == o.values.end() ? std::string(def) : it->second;
@@ -438,15 +440,16 @@ int smoke(const Context& ctx, const Opts& o) {
     for (const auto& v : {origin, mcpOrigin})
         if (v != "build-tree" && v != "package") throw UsageError("argument --origin: invalid choice: '" + v + "'");
     const double timeout = o.values.count("--timeout") ? toSeconds("--timeout", opt("--timeout")) : 180.0;
-    if (opt("--cli").empty() || opt("--mcp").empty() || opt("--studio").empty()) {
-        std::cout << "offline smoke: FAILED (--cli, --mcp and --studio are required without --package-zip)\n";
+    if (opt("--cli").empty() || opt("--mcp").empty() || opt("--studio").empty() || opt("--core-tests").empty()) {
+        std::cout << "offline smoke: FAILED (--cli, --mcp, --studio and --core-tests are required without --package-zip)\n";
         return kExitError;
     }
     std::error_code ec;
     const fs::path cli = fs::absolute(pathFromUtf8(opt("--cli")), ec).lexically_normal();
     const fs::path mcp = fs::absolute(pathFromUtf8(opt("--mcp")), ec).lexically_normal();
     const fs::path studio = fs::absolute(pathFromUtf8(opt("--studio")), ec).lexically_normal();
-    for (const auto& p : {cli, mcp, studio})
+    const fs::path coreTests = fs::absolute(pathFromUtf8(opt("--core-tests")), ec).lexically_normal();
+    for (const auto& p : {cli, mcp, studio, coreTests})
         if (!fs::is_regular_file(p, ec)) {
             std::cout << "offline smoke: FAILED (missing " << utf8(p.filename()) << ")\n";
             return kExitDefects;
@@ -488,7 +491,7 @@ int smoke(const Context& ctx, const Opts& o) {
             pluginOrigin = "developer-qt";
         }
         const fs::path& w = work.path;
-        const std::string c = nativeUtf8(cli), py = opt("--python", "python");
+        const std::string c = nativeUtf8(cli);
         struct Step {
             std::string label, origin;
             std::vector<std::string> argv;
@@ -501,7 +504,7 @@ int smoke(const Context& ctx, const Opts& o) {
                                       "2026", "--out", nativeUtf8(w / "smoke.mid"), "--project", nativeUtf8(w / "smoke.mgproj")}, &base},
             {"cli.validate", origin, {c, "validate", nativeUtf8(w / "smoke.mid")}, &base},
             {"cli.export", origin, {c, "export", nativeUtf8(w / "smoke.mgproj"), "--dir", nativeUtf8(w), "--name", "Smoke"}, &base},
-            {"mcp.end_to_end", mcpOrigin, {py, "-I", nativeUtf8(ctx.root / "tests" / "scripts" / "mcp_end_to_end.py"), nativeUtf8(mcp)}, &base},
+            {"mcp.end_to_end", mcpOrigin, {nativeUtf8(coreTests), "mcp_end_to_end", nativeUtf8(mcp)}, &base},
             {"studio.smoke_offscreen", origin, {nativeUtf8(studio), "--smoke-test"}, &studioEnv},
         };
         for (const auto& s : plan) {
@@ -705,8 +708,8 @@ int run(const Context& ctx) {
         }
         if (cmd == "pre-acceptance") return preAcceptance(parseOpts(a, 1, {"--studio", "--qt-bin", "--timeout", "--out"}));
         if (cmd == "smoke")
-            return smoke(ctx, parseOpts(a, 1, {"--origin", "--mcp-origin", "--cli", "--mcp", "--studio", "--qt-bin", "--timeout",
-                                               "--out", "--python"}));
+            return smoke(ctx, parseOpts(a, 1, {"--origin", "--mcp-origin", "--cli", "--mcp", "--studio", "--core-tests", "--qt-bin",
+                                               "--timeout", "--out", "--python"}));
         if (cmd == "watch") {
             bool allow = true;
             long long expect = 0;

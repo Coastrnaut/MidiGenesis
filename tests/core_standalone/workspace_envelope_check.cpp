@@ -1,6 +1,6 @@
 // Qt-free canonical revision envelope check (MG-320): links only mg_core and runs in every preset.
 // Usage: workspace_envelope_core_check [dump-dir]   (with a directory, the component blobs of the golden envelope are
-// written as <kind>-<hash>.bin for the independent Python hash oracle tests/scripts/test_workspace_envelope.py).
+// written as <kind>-<hash>.bin for the independent hash oracle tests/scripts/test_workspace_envelope.cpp, MG-967).
 #include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
