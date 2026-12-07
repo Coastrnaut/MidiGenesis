@@ -17,7 +17,8 @@ Chore C19 (research pre-run row 2026-12-07, 6894a4a52): a runner census per fami
 `engine_family` block: cells on the family's own engine (`own_engine`) and fallback cells with the refusing engine and
 its diagnostic (`fallbacks`); duplicate realisations (equal `notes_sha256` to another family's realisation of the same
 song and seed) and the distinct realisations out of 480; a family with no cell on its own engine anywhere is reported as
-"collapsed to fallback", never as an independent family. Fallback cells stay in the registered primary. An exploratory
+"collapsed to fallback" (chore C29: only when its fallback rows account for its cells, otherwise "kept declared (no
+own-engine pick)"), never as an independent family. Fallback cells stay in the registered primary. An exploratory
 sensitivity, labelled as such, recomputes the effective number with duplicate realisations removed (one kept per song,
 seed and note hash) with the same song-cluster bootstrap; it never replaces the primary.
 
@@ -35,7 +36,8 @@ SONGS = "tests/fixtures/r6/main/songs"   # the 24 R6-004 songs
 SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)
 FAMILIES = ("declared", "primary", "alternate", "contrast")   # MG-897 contract, fixed before any E44 run
 FAMILY_COUNTS = ("engine_cells", "substituted", "kept_declared", "fallback", "authored_cells", "own_engine")
-COLLAPSED = "collapsed to fallback"
+COLLAPSED = "collapsed to fallback"   # chore C29: only when the fallback rows account for the family's cells
+KEPT = "kept declared (no own-engine pick)"   # no own-engine cell, and the fallback rows do not account for the cells
 DEDUP_LABEL = "exploratory sensitivity (duplicate realisations removed); never replaces the primary"
 SEED = 20261203
 RESAMPLES = stats.BOOTSTRAP_RESAMPLES
@@ -59,6 +61,15 @@ DEVIATIONS = [
 ]
 
 
+def required(obj, name, where):
+    """Chore C29: a key the studio always writes (src/cli/studio_validity.cpp familyJson: engine_family at 450 with
+    --engine-family, its counts at 393-399 with own_engine at 399, fallbacks at 410, notes_sha256 at 411); a missing
+    one is a runner failure (the analysis raises, run_experiment records not_run), never a default."""
+    if not isinstance(obj, dict) or name not in obj:
+        raise KeyError(f"studio validity matrix {where}: engine_family output has no {name}")
+    return obj[name]
+
+
 def realise(ctx, path, seed, unit, family=None):
     """One realisation row: {unit, seed, family, status, piece_sha256, values, counts, manifest}."""
     extra = ["--engine-family", family] if family else []
@@ -73,10 +84,11 @@ def realise(ctx, path, seed, unit, family=None):
             return dict(row, status="excluded")
         return dict(row, status=f"refused exit {code}")
     piece = res["pieces"][0]
-    fam = res.get("engine_family") or {}
+    fam = required(res, "engine_family", key) if family else {}  # printed only with --engine-family (recorded plans: none)
+    need = (lambda k: required(fam, k, key)) if family else fam.get
     return dict(row, status="observed", piece_sha256=piece.get("piece_sha256"),
-                counts={k: fam.get(k) for k in FAMILY_COUNTS}, fallbacks=fam.get("fallbacks") or [],
-                notes_sha256=fam.get("notes_sha256"),
+                counts={k: need(k) for k in FAMILY_COUNTS}, fallbacks=need("fallbacks") if family else [],
+                notes_sha256=need("notes_sha256"),
                 values=dict(zip(res.get("columns") or [], piece.get("values") or [])),
                 skipped=res.get("skipped") or [], manifest=res.get("manifest") or {})
 
@@ -245,19 +257,24 @@ def census(obs):
         songs = {}
         for r in rows:
             s = songs.setdefault(r["unit"], {"own_engine": 0, "fallback_cells": 0, "refusals": {}, "duplicates": 0})
-            s["own_engine"] += (r.get("counts") or {}).get("own_engine") or 0
-            s["fallback_cells"] += len(r.get("fallbacks") or [])
-            for fb in r.get("fallbacks") or []:
+            s["own_engine"] += r["counts"]["own_engine"]
+            s["fallback_cells"] += len(r["fallbacks"])
+            for fb in r["fallbacks"]:
                 key = f"{fb.get('refusing_engine')} [{fb.get('diagnostic')}]"
                 s["refusals"][key] = s["refusals"].get(key, 0) + 1
             s["duplicates"] += (r["unit"], r["seed"], r.get("notes_sha256")) in dups
         own = sum(s["own_engine"] for s in songs.values())
-        fams[f] = {"own_engine": own, "fallback_cells": sum(s["fallback_cells"] for s in songs.values()),
+        fb_rows = sum(s["fallback_cells"] for s in songs.values())
+        # the family's picks: its engine cells less those it kept declared; collapsed only when fallback rows fill them
+        picks = sum(r["counts"]["engine_cells"] - r["counts"]["kept_declared"] for r in rows)
+        status = "own engine" if not rows or own else COLLAPSED if fb_rows and fb_rows == picks else KEPT
+        fams[f] = {"own_engine": own, "fallback_cells": fb_rows,
                    "duplicate_realisations": sum(s["duplicates"] for s in songs.values()),
                    "no_contrast_songs": sorted(u for u, s in songs.items() if s["own_engine"] == 0),
-                   "status": COLLAPSED if rows and own == 0 else "own engine", "per_song": songs}
+                   "status": status, "per_song": songs}
     hashed = [r for r in obs if r.get("notes_sha256")]
     return {"per_family": fams, "collapsed": [f for f in FAMILIES if fams[f]["status"] == COLLAPSED],
+            "kept_declared": [f for f in FAMILIES if fams[f]["status"] == KEPT],
             "realisations": len(obs), "hashed": len(hashed),
             "distinct": len({(r["unit"], r["seed"], r["notes_sha256"]) for r in hashed}),
             "duplicate_groups": [{"unit": u, "seed": s, "families": sorted(v)} for (u, s, _), v in sorted(dups.items())],
