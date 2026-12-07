@@ -108,3 +108,24 @@ endif()
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
 set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
                      PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")
+
+# MG-916: build check|freeze --check-only against evidence.py on planted git repositories, and the cli.md generator.
+# mg_core_tests (the runner holding r6_studio_catalog_check) is created after this file, by mg_finalize_test_runners.
+set(_mg916_cli "-DCLI=ON" "-DTESTS_EXE=$<TARGET_FILE:mg_core_tests>")
+if(TARGET midigenesis_ws)
+    list(APPEND _mg916_cli "-DWS_EXE=$<TARGET_FILE:midigenesis_ws>")
+endif()
+add_test(NAME evidence.r7_build_record
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
+                 "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
+set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_build_record_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
+                     "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record_parity"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
+    set_tests_properties(governance.r7_build_record_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
+endif()
