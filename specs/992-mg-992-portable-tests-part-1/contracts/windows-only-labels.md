@@ -24,4 +24,4 @@ mg_repo_check windows-only-labels --self-test
 - Appends `<name>\t<reason>\t<present>` to `<build>/windows_only/registry.tsv` (file rewritten at each configure).
 
 # Contract: CTest `governance.r7_windows_only_labels`
-- Labels `governance`; passes on `r7_windows_only_labels: OK`; timeout 300 s; runs on every platform.
+- Labels `governance`; judged by its exit code (no pass expression, so no test-honesty reason is needed); prints `r7_windows_only_labels: OK ...`; timeout 300 s; runs on every platform.

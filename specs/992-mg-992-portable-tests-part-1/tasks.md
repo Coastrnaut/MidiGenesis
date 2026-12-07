@@ -27,7 +27,7 @@
 
 - [ ] T007 [US3] Implement `mg_repo_check windows-only-labels --ctest-json FILE --registry FILE --platform windows|posix` with its self-test (5 planted cases plus one clean listing) in tools/repo_check/checks/windows_only_labels.cpp
 - [ ] T008 [US2] Write the driver tests/governance/r7/windows_only_labels_test.cmake (listing with `ctest --show-only=json-v1`, the check for the build platform, the self-test; prints `r7_windows_only_labels: OK`)
-- [ ] T009 [US2] Register `governance.r7_windows_only_labels` (labels governance, timeout 300, pass expression `r7_windows_only_labels: OK`) in tests/governance/CMakeLists.txt
+- [ ] T009 [US2] Register `governance.r7_windows_only_labels` (labels governance, timeout 300, judged by exit code; prints `r7_windows_only_labels: OK`) in tests/governance/CMakeLists.txt
 - [ ] T010 [US2] Configure and build (agent-ninja-release through the build token); run `ctest -R "^governance\.r7_windows_only_labels$"` and `ctest -L windows_only -N` (3 tests, none disabled on Windows); record the Windows test count before and after in specs/992-mg-992-portable-tests-part-1/evidence.md
 
 ## Phase 5: Polish
