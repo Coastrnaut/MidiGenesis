@@ -106,6 +106,32 @@ def real_fixture(c, mod):
              f"chore C21: non-dominated set from the printed values equals the product's first front: {got} vs {want}")
 
 
+def pool_fixture(c, mod):
+    """Chore C28, research condition 9: `studio lab rank --pool DIR` on a pool.json {plan, seeds} pool (the runner's own
+    pool form) captured from real output of the slot's Release build on a development pool (tests/fixtures/mgl/genres/
+    pop.mgl at seeds 1..32). Every key the runner reads is present for all four rankers, 32 candidates are ranked, and
+    the cells are observed by rank_cell; a fixture that lost a key fails here."""
+    for r in mod.RANKERS:
+        env = json.loads((FIXTURES / f"lab-rank-pool-dev-{r}.json").read_text(encoding="utf-8"))
+        res = env["result"]
+        order = (res.get("ranking") or {}).get("order") or []
+        pool = res.get("pool") or {}
+        c.expect(len(order) == 32 and all("id" in x and "values" in x for x in order) and len(res.get("candidates") or []) == 32
+                 and all({"metric", "sense"} <= set(o) for o in res.get("objectives") or [{}])
+                 and pool.get("mode") == "plan_seeds" and pool.get("source") == "pool.json" and pool.get("compiled") == 32
+                 and pool.get("excluded") == [] and isinstance(res.get("missing_objectives"), list),
+                 f"chore C28 condition 9: real lab rank pool ({r}) keys present, 32 candidates: {sorted(res)} {sorted(pool)}")
+
+        class Ctx:
+            def studio(self, config, program, args, request=None, timeout=300):
+                return 0, env
+
+            def exclude(self, *a):
+                raise AssertionError(a)
+        status, got = mod.rank_cell(Ctx(), {"id": "dev-pool"}, r, "pool")
+        c.expect(status == "observed" and got is not None, f"chore C28: the real {r} pool ranking is observed: {status}")
+
+
 def has_rank(dev_bin) -> bool:
     exe = Path(dev_bin) / "midigenesis_ws.exe"
     if not exe.is_file():
@@ -169,6 +195,7 @@ def main(argv=None) -> int:
     mod.FIGURES = None
 
     real_fixture(c, mod)
+    pool_fixture(c, mod)
 
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.names} | \

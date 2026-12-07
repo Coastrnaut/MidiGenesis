@@ -177,6 +177,30 @@ def main(argv=None) -> int:
         c.expect(res["outcome"] == "not_estimable" and "no primary could be analysed" in res["reason"]
                  and res["coverage"], f"FR-010 nothing analysable -> not_estimable: {res.get('reason')}")
 
+        # Chore C35: E32's runner declares its not-representable raw table. The manifest raw_tables comes from the real
+        # E32 analysis module through the runner's own method; E39 then lists E32 as not covered (mixed) with that
+        # reason. A planted E32 manifest without the reason (a recorded run, no raw table) is not_run, not covered.
+        import run_experiment
+        e32_spec = importlib.util.spec_from_file_location("e32_c35", EP.REPO / "scripts/experiments/e32/analysis.py")
+        e32 = importlib.util.module_from_spec(e32_spec)
+        e32_spec.loader.exec_module(e32)
+        why = e32.RAW_TABLE_NOT_REPRESENTABLE
+        decl = run_experiment.Run.raw_tables(types.SimpleNamespace(out_dir=tmp / "no-raw", raw_not_representable=why))
+        c.expect(isinstance(why, str) and len(why) > 20 and decl == {"not_representable": why},
+                 f"C35 E32 manifest raw_tables declares the reason: {decl}")
+        for declared, name in ((why, "declared"), (None, "undeclared")):
+            r35 = planted_root(tmp / f"c35-{name}")
+            plant_source(r35, "E32", outcome="null", declared=declared)
+            res = mod.analyze(types.SimpleNamespace(root=r35, out_dir=tmp / f"out-c35-{name}"))
+            nr = {r["entry"]: r["reason"] for r in res["not_run"]}
+            cov = {r["entry"]: r for r in res["not_covered"]}
+            if declared:
+                c.expect(nr.get("E32") == f"not representable: {why} ({mod.M2_NOTE})" and cov.get("E32", {}).get("m2")
+                         == "mixed", f"C35 E39 lists E32 with the declared reason, mixed: {nr.get('E32')} {cov.get('E32')}")
+            else:
+                c.expect(nr.get("E32") == "no raw table" and "E32" not in cov,
+                         f"C35 a planted E32 manifest without the reason is not_run (no raw table): {nr.get('E32')}")
+
     import run_experiment  # C13: the manifest's raw_tables (listing, or the runner's declared reason, else no key)
     with tempfile.TemporaryDirectory() as td:
         ns = types.SimpleNamespace(out_dir=Path(td), raw_not_representable="binomial rate (planted)")

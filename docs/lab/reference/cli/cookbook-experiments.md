@@ -46,7 +46,11 @@ midigenesis_ws studio lab rank --pool {work} --ranker pareto --json # exit 5 err
 ```
 
 What to read: `labels.json` says where the change was planted; `lab detect` reports its matches against those labels.
-`lab rank` orders the `.mgl` songs of a folder; a folder with no `.mgl` songs is refused (exit 5).
+`lab rank` orders the `.mgl` songs of a folder; a folder with no `.mgl` songs is refused (exit 5). A pool can also be
+one plan realised at several seeds (`--plan FILE --seeds 1..32`, repeated `--compile-seed`, or a `pool.json` with
+`plan` and `seeds` in the folder) or listed plans each compiled at its own seed (`pool.json` with `candidates`). A plan
+that does not compile is listed under `pool.excluded` and left out; ties go to the lowest seed. `lab rank` reads only
+`pool.json` and the plans it names, never an attribute verdict file such as `prompt_attributes.json`.
 
 ### persistence
 

@@ -9753,7 +9753,7 @@ Output schema (`result`):
 
 ## studio lab rank
 
-experimental research command: rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto|composite|chebyshev|sweep)
+experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -9778,11 +9778,24 @@ Parameter schema:
       "type": "string"
     },
     "compile_seed": {
-      "description": "MGL compile seed (default 20261203)",
+      "description": "MGL compile seed (default 20261203); repeated: one per candidate",
       "maxLength": 18,
       "minLength": 1,
       "pattern": "^[0-9]+$",
       "type": "string"
+    },
+    "compile_seeds": {
+      "description": "the values of a repeated --compile-seed",
+      "items": {
+        "description": "compile seed",
+        "maxLength": 18,
+        "minLength": 1,
+        "pattern": "^[0-9]+$",
+        "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "type": "array"
     },
     "objectives": {
       "description": "id[:more|less][:weight],...",
@@ -9790,8 +9803,14 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "plan": {
+      "description": "one .mgl plan realised at each seed of --seeds or of the repeated --compile-seed",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "pool": {
-      "description": "directory of candidate .mgl songs",
+      "description": "directory of candidate .mgl songs, or holding pool.json {plan, seeds} or {candidates: [{file, seed}]}",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -9800,10 +9819,15 @@ Parameter schema:
       "maxLength": 32,
       "minLength": 1,
       "type": "string"
+    },
+    "seeds": {
+      "description": "compile seeds: N,N,... or a..b (at most 200)",
+      "maxLength": 8000,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
-    "pool",
     "ranker"
   ],
   "type": "object"
@@ -9817,21 +9841,113 @@ Output schema (`result`):
   "properties": {
     "candidates": {
       "items": {
-        "type": "object"
+        "type": "string"
       },
       "type": "array"
     },
     "missing_objectives": {
       "items": {
-        "type": "string"
+        "type": "object"
       },
       "type": "array"
     },
     "objectives": {
       "items": {
-        "type": "string"
+        "type": "object"
       },
       "type": "array"
+    },
+    "pool": {
+      "properties": {
+        "compiled": {
+          "type": "integer"
+        },
+        "excluded": {
+          "items": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "file",
+              "seed",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "file",
+              "seed",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "files",
+            "files_per_seed",
+            "plan_seeds",
+            "listed"
+          ],
+          "type": "string"
+        },
+        "requested": {
+          "type": "integer"
+        },
+        "source": {
+          "enum": [
+            "directory",
+            "pool.json",
+            "--plan"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "source",
+        "requested",
+        "compiled",
+        "members",
+        "excluded"
+      ],
+      "type": "object"
     },
     "ranker": {
       "type": "string"
@@ -9845,7 +9961,8 @@ Output schema (`result`):
     "objectives",
     "candidates",
     "ranking",
-    "missing_objectives"
+    "missing_objectives",
+    "pool"
   ],
   "type": "object"
 }
