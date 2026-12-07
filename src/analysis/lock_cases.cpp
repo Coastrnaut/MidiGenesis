@@ -39,7 +39,7 @@ std::string mainId(int n) {
 Json e06Cases() {
     std::vector<std::string> songIds;
     for (int n = 1; n <= 24; ++n) songIds.push_back(mainId(n));
-    pyrandom::Random rng(std::to_string(kLockCasesSeed) + "|E06");
+    pyrandom::PyRandom rng(std::to_string(kLockCasesSeed) + "|E06");
     Json out = Json::array();
     int n = 0;
     for (const auto& s : e06Sizes()) {
@@ -91,7 +91,7 @@ Json e60Cases(const std::vector<std::string>& songIdsIn, int perClassIn) {
         std::vector<std::string> order;
         for (const auto& c : classes)
             for (int k = 0; k < perClass; ++k) order.push_back(c);
-        pyrandom::Random(std::to_string(kLockCasesSeed) + "|" + song).shuffle(order);
+        pyrandom::PyRandom(std::to_string(kLockCasesSeed) + "|" + song).shuffle(order);
         for (std::size_t i = 0; i < order.size(); ++i) {
             char id[8];
             std::snprintf(id, sizeof id, "%02d", static_cast<int>(i + 1));

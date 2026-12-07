@@ -204,6 +204,9 @@ void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (st
 void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
 void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
+void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set|paraphrase-audit|plan-fields, lab check-set (studio_validity_sets.cpp)
+// MG-929: `validity levels --summary rho --recorded LIST` (studio_validity_sets.cpp); cmdLevels dispatches to it.
+Result<Json> cmdLevelsSummary(Invocation& inv);
 // MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
 void addMusicInputCommands(Registry& r);
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)

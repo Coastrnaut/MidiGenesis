@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 124
+Catalog version: mg.studio.catalog/1 minor 125
 
-Commands: 124. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 125. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -10346,13 +10346,15 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `defined`, `undefined`
+- Outcomes (`result.outcome`): `defined`, `undefined`, `scored`
 
 Examples:
 
 - `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
 - `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
 - `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
+- `studio theory key --batch --inputs {outdir}/list.json --estimator as --json` -> exit 2: the batch refuses the as estimator with key.unknown_option before reading the list
+- `studio theory key --batch --inputs {outdir}/list.json --estimator kk --json` -> exit 3: a batch input list that does not exist is studio.io.key_batch
 
 Parameter schema:
 
@@ -10366,9 +10368,25 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "batch": {
+      "description": "MG-928: estimate every file of --inputs (no --input or --project)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is read (--project)",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "estimator": {
+      "description": "with --batch: kk | temperley (as is refused until MG-876)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "inputs": {
+      "description": "with --batch: {inputs: [{id, file (relative to the list), acceptable?: [{tonic_pc, mode}]}]}",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
@@ -10394,6 +10412,14 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "counts": {
+      "description": "with --batch: inputs, defined, undefined, error, hits, misses",
+      "type": "object"
+    },
+    "estimator": {
+      "description": "with --batch",
+      "type": "string"
+    },
     "key": {
       "description": "the key module's canonical result (MG-736)",
       "type": "object"
@@ -10405,9 +10431,17 @@ Output schema (`result`):
     "outcome": {
       "enum": [
         "defined",
-        "undefined"
+        "undefined",
+        "scored"
       ],
       "type": "string"
+    },
+    "rows": {
+      "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "schema": {
       "enum": [
@@ -10418,8 +10452,6 @@ Output schema (`result`):
   },
   "required": [
     "schema",
-    "options",
-    "key",
     "outcome"
   ],
   "type": "object"
@@ -11855,12 +11887,13 @@ construct planting levels 0..5 of the song with metric values per piece and per 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`, `summarised`, `void`
 
 Examples:
 
 - `studio validity levels --input {song} --construct repetition --json` -> exit 0: the six repetition levels of the song with every non-audio metric value per piece
 - `studio validity levels --input {song} --levels 6 --json` -> exit 2: a level outside 0..5 is refused with studio.usage.level
+- `studio validity levels --summary rho --recorded {outdir}/none.json --json` -> exit 3: MG-929: a recorded list that does not exist is studio.io.levels_summary
 
 Parameter schema:
 
@@ -11899,6 +11932,31 @@ Parameter schema:
       "maxLength": 65536,
       "minLength": 1,
       "type": "string"
+    },
+    "min_clusters": {
+      "description": "MG-929: validated minimum number of song clusters for intervals, integer >= 2 (default 12)",
+      "maxLength": 6,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "MG-929: list of recorded validity levels results {stratum, results [{song, seed, file, status}]}",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "stratum": {
+      "description": "MG-929: stratum label of the summary rows (default the list's, else main)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "description": "MG-929: summarise recorded results (E43 song and metric rows) instead of planting; needs --recorded, no song",
+      "enum": [
+        "rho"
+      ],
+      "type": "string"
     }
   },
   "type": "object"
@@ -11909,10 +11967,17 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "the planting result, or with --summary rho the mg.studio.levels_summary/1 block (stratum, threshold, min_clusters, songs, metrics, controls, verdicts, void)",
   "properties": {
     "columns": {
       "items": {
         "type": "string"
+      },
+      "type": "array"
+    },
+    "controls": {
+      "items": {
+        "type": "object"
       },
       "type": "array"
     },
@@ -11959,11 +12024,23 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "metrics": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "min_clusters": {
+      "minimum": 2,
+      "type": "integer"
+    },
     "outcome": {
       "enum": [
         "pass",
         "violations",
-        "incomplete"
+        "incomplete",
+        "summarised",
+        "void"
       ],
       "type": "string"
     },
@@ -12006,7 +12083,8 @@ Output schema (`result`):
     },
     "schema": {
       "enum": [
-        "midigenesis.r6.validity_levels.v1"
+        "midigenesis.r6.validity_levels.v1",
+        "mg.studio.levels_summary/1"
       ],
       "type": "string"
     },
@@ -12036,20 +12114,32 @@ Output schema (`result`):
     },
     "song_id": {
       "type": "string"
+    },
+    "songs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stratum": {
+      "type": "string"
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "verdicts": {
+      "type": "object"
+    },
+    "void": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
     "schema",
-    "outcome",
-    "seed",
-    "song_id",
-    "input_sha256",
-    "columns",
-    "levels",
-    "pieces",
-    "song",
-    "skipped",
-    "manifest"
+    "outcome"
   ],
   "type": "object"
 }
@@ -12302,6 +12392,698 @@ Output schema (`result`):
     "unknown",
     "skipped",
     "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity critique-set write
+
+regenerate the MG-701 critique validation set (statements.jsonl, README.md, manifest.json) from facts.json and the frozen template list
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `written`
+
+Examples:
+
+- `studio validity critique-set write --facts {outdir}/facts.json --templates {outdir}/templates.json --out {outdir} --json` -> exit 3: a facts file that does not exist is studio.io.critique_set
+- `studio validity critique-set write --facts {outdir}/facts.json --json` -> exit 2: write without --templates and --out is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "facts": {
+      "description": "the MG-701 facts.json (midigenesis.r6.critique_facts.v1)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder for statements.jsonl, README.md and manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace files that exist in the output folder",
+      "type": "boolean"
+    },
+    "templates": {
+      "description": "the frozen template list (scripts/experiments/critique_templates.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "facts",
+    "templates",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "write"
+      ],
+      "type": "string"
+    },
+    "counts": {
+      "description": "{by_label, by_class} of the regenerated statements",
+      "type": "object"
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "written": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "format",
+          "bytes",
+          "sha256",
+          "written"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "written"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.critique_set/1"
+      ],
+      "type": "string"
+    },
+    "set_sha256": {
+      "type": "string"
+    },
+    "statements": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "statements",
+    "counts",
+    "set_sha256",
+    "manifest_sha256",
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity critique-set check
+
+check a critique validation set folder against a fresh regeneration, its manifest hashes and the construction-label rules; outcome matches | differs
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `matches`, `differs`
+
+Examples:
+
+- `studio validity critique-set check --set {outdir} --templates {outdir}/templates.json --json` -> exit 3: a set folder without its files is studio.io.critique_set
+- `studio validity critique-set check --json` -> exit 2: check without --set and --templates is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "set": {
+      "description": "a critique set folder holding facts.json, statements.jsonl, README.md and manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "templates": {
+      "description": "the frozen template list",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "set",
+    "templates"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "statements, counts and set_sha256 are always present and null when the set could not be regenerated",
+  "properties": {
+    "action": {
+      "enum": [
+        "check"
+      ],
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "matches",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "problems": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.critique_set/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "manifest_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity paraphrase-audit
+
+audit the frozen MG-713 brief paraphrase set: explicit mentions, targets and the manifest set sha256; outcome clean | problems
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `clean`, `problems`
+
+Examples:
+
+- `studio validity paraphrase-audit --briefs {outdir} --sidecars {outdir} --paraphrases {outdir}/none --json` -> exit 3: a paraphrase folder that does not exist is studio.io.paraphrase_audit
+- `studio validity paraphrase-audit --json` -> exit 2: the audit without its folders is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "briefs": {
+      "description": "folder of the brief .md files (tests/fixtures/r6/main/briefs)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "paraphrases": {
+      "description": "the frozen paraphrase set folder with manifest.json (tests/r6/metamorphic/briefs)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sidecars": {
+      "description": "folder of the brief target sidecars (tests/fixtures/r6/main/sidecars)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "briefs",
+    "sidecars",
+    "paraphrases"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "briefs": {
+      "items": {
+        "properties": {
+          "brief_id": {
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "brief_id",
+          "problems"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "clean",
+        "problems"
+      ],
+      "type": "string"
+    },
+    "paraphrases": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "every problem in the order of the Python para_target_problems",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rows": {
+      "items": {
+        "properties": {
+          "brief_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "brief_id",
+          "problems"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.paraphrase_audit/1"
+      ],
+      "type": "string"
+    },
+    "set": {
+      "properties": {
+        "files": {
+          "type": "object"
+        },
+        "manifest_set_sha256": {
+          "type": "string"
+        },
+        "problems": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "set_matches": {
+          "type": "boolean"
+        },
+        "set_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "files",
+        "set_sha256",
+        "manifest_set_sha256",
+        "set_matches",
+        "problems"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "paraphrases",
+    "rows",
+    "briefs",
+    "problems",
+    "problem_count",
+    "set"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity plan-fields
+
+the MG-716 fields of two generation plans and their same/flip verdicts, with target checks given --targets and --text
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): `agree`, `differ`
+
+Examples:
+
+- `studio validity plan-fields --a {outdir}/a.mgl --b {outdir}/b.mgl --json` -> exit 3: a plan file that does not exist is studio.io.plan_fields
+- `studio validity plan-fields --a {outdir}/a.mgl --json` -> exit 2: plan-fields without --b is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "description": "plan MGL of the original brief",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "announced": {
+      "description": "comma list of fields whose fallback was announced",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "b": {
+      "description": "plan MGL of the paraphrase",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_a": {
+      "description": "genre used for plan a (result.genre.used)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_b": {
+      "description": "genre used for plan b",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_probe": {
+      "description": "genre used for the probe",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "probe": {
+      "description": "plan MGL of the neutral probe (defaults)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "targets": {
+      "description": "brief target sidecar JSON (with --text)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "text": {
+      "description": "file holding the paraphrase text (with --targets)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "a",
+    "b"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "defaults (an object, or null without --defaults) is always present",
+  "properties": {
+    "a": {
+      "type": "object"
+    },
+    "b": {
+      "type": "object"
+    },
+    "fields": {
+      "description": "per field {original, paraphrase, verdict} plus target, stated and target_check with --targets",
+      "type": "object"
+    },
+    "flips": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "agree",
+        "differ"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.plan_fields/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "a",
+    "b",
+    "fields",
+    "flips"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab check-set
+
+check a frozen set against its regeneration (E06/E60 cases, the MG-717 level set from recorded results or a songs folder); outcome matches | differs | level_set_mismatch | manifest_not_frozen
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `matches`, `differs`, `level_set_mismatch`, `manifest_not_frozen`
+
+Examples:
+
+- `studio lab check-set --manifest {outdir}/none.json --regenerate-from e60-cases --json` -> exit 3: a frozen case set that does not exist is studio.io.check_set
+- `studio lab check-set --regenerate-from e06-cases --json` -> exit 2: check-set without --manifest is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "frozen": {
+      "description": "frozen record of a level manifest (default frozen.json beside it)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "manifest": {
+      "description": "the frozen set: a cases.json (E06, E60) or the MG-717 level manifest",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "list of recorded validity levels results {stratum, results [{song, seed, file, status}]} (level sets)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "regenerate_from": {
+      "description": "e06-cases, e60-cases or levels:DIR (plant every .mgl of DIR in process)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "differing (a count, or null when the frozen record cannot be compared entry by entry) is always present",
+  "properties": {
+    "actual_sha256": {
+      "description": "the manifest file bytes, or the canonical dump of the regenerated cases",
+      "type": "string"
+    },
+    "compared": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "differing_entries": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "expected_sha256": {
+      "description": "frozen record: frozen.json manifest_sha256, or the canonical dump of the frozen cases",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "levels",
+        "e06-cases",
+        "e60-cases"
+      ],
+      "type": "string"
+    },
+    "matches": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "matches",
+        "differs",
+        "level_set_mismatch",
+        "manifest_not_frozen"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "regenerated_entries": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "regenerated_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.check_set/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "outcome",
+    "matches",
+    "expected_sha256",
+    "actual_sha256",
+    "regenerated_sha256",
+    "compared",
+    "differing_entries"
   ],
   "type": "object"
 }
@@ -13720,7 +14502,7 @@ Output schema (`result`):
 
 ## studio auto log
 
-decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
+decision records of autonomous run N with the hash-chain check
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -13730,7 +14512,6 @@ decision records of autonomous run N with the hash-chain check (--trace: the E29
 Examples:
 
 - `studio auto log --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
-- `studio auto log --project {project} --run 1 --trace --json` -> exit 5: the trace of an unknown run number is refused
 
 Parameter schema:
 
@@ -13738,24 +14519,8 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "census_runs": {
-      "description": "comma-separated other runs of the same brief for the seed-sensitivity census; needs --trace",
-      "maxLength": 512,
-      "minLength": 1,
-      "type": "string"
-    },
     "run": {
       "description": "run number (branch auto/run-N)",
-      "type": "integer"
-    },
-    "trace": {
-      "description": "add the E29 trace (mg.auto_trace/1) of the run",
-      "type": "boolean"
-    },
-    "trace_budget": {
-      "description": "evaluations of the best-so-far trace (default 12); needs --trace",
-      "maximum": 64,
-      "minimum": 1,
       "type": "integer"
     }
   },
@@ -13771,10 +14536,6 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "census": {
-      "description": "with --census-runs: runs with their by_construction or contrast label against this run, distinct_shares, seed_sensitive",
-      "type": "object"
-    },
     "chain": {
       "description": "first_bad (always present): the first bad position, null when intact",
       "properties": {
@@ -13799,10 +14560,6 @@ Output schema (`result`):
     },
     "run": {
       "type": "integer"
-    },
-    "trace": {
-      "description": "with --trace (mg.auto_trace/1): evaluations, best-so-far trace with share and stop_rule_fired, anytime_auc, first_full, stop_at, by_construction",
-      "type": "object"
     }
   },
   "required": [
@@ -13981,395 +14738,6 @@ Output schema (`result`):
     "run",
     "stopped",
     "outcome"
-  ],
-  "type": "object"
-}
-```
-
-## studio analyze form-score
-
-notes-only segmentation of a realised SMF and the brief-level form score (--input SONG.mid [--target AABA])
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio analyze form-score --input {song} --target - --json` -> exit 2: a song that is not a Standard MIDI File is refused (studio.usage.input_format)
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "unused: the command reads only --input",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "target": {
-      "description": "section order of the brief: one token per character (AABA), comma-separated tokens (verse,chorus,verse), or - for none",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "required": [],
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "target (canonical integer order), count_ok, order_ok (booleans) and score ((count_ok + order_ok) / 2: 0, 0.5 or 1) are always present besides the typed fields, each null without --target",
-  "properties": {
-    "bars": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "boundaries": {
-      "description": "segment start bars, 0 first (e02 starts)",
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "input": {
-      "description": "file (last path component) and sha256",
-      "type": "object"
-    },
-    "labels": {
-      "description": "recurrence label per segment (e02 labels)",
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    },
-    "labels_text": {
-      "type": "string"
-    },
-    "parameters": {
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.form_score/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "bars",
-    "boundaries",
-    "labels",
-    "labels_text",
-    "parameters",
-    "input"
-  ],
-  "type": "object"
-}
-```
-
-## studio lab attributes
-
-experimental research command: brief attribute verdicts (stated, realised, met), key_met, tempo and metre pass of a realised song (--brief F --score SONG --mode e56|e57|e63)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio lab attributes --score {song} --json` -> exit 2: without --brief and --mode the command is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "branch whose head is judged (--project)",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "brief": {
-      "description": "R6-220 attribute sidecar (prompts list) or row, or a midigenesis.r6.brief_targets.v1 document",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "mode": {
-      "description": "verdict rule of the entry: e56, e57 or e63 (checked by the command)",
-      "maxLength": 16,
-      "minLength": 1,
-      "type": "string"
-    },
-    "plan": {
-      "description": "the song's MGL plan; required by e56, default the neutral plan",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "prompt_id": {
-      "description": "the sidecar prompt to judge (needed when it holds several)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "key_met (corpus.key_met of the notes-only realised key), tempo_pass, metre_pass (booleans), share (met share of the stated attributes: e57 share, e63 score) and prompt_id (string) are always present besides the typed fields, each null when it does not apply; declared_key_met (boolean or null) comes with declared",
-  "properties": {
-    "all_met": {
-      "description": "every stated attribute met (e56 passes)",
-      "type": "boolean"
-    },
-    "attributes": {
-      "items": {
-        "description": "name, stated, realised and met per stated attribute",
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "declared": {
-      "description": "e56 only: verdicts with the declared key",
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "inputs": {
-      "description": "brief and plan {file, sha256} (plan neutral when not given), score file name",
-      "type": "object"
-    },
-    "realised": {
-      "description": "notes-only key, score tempo and metre",
-      "type": "object"
-    },
-    "rule": {
-      "enum": [
-        "e56",
-        "e57",
-        "e63"
-      ],
-      "type": "string"
-    },
-    "schema": {
-      "enum": [
-        "mg.lab_attributes/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "rule",
-    "attributes",
-    "all_met",
-    "realised",
-    "inputs"
-  ],
-  "type": "object"
-}
-```
-
-## studio lab seam-table
-
-experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default|boundary-aware)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio lab seam-table --input {song} --seeds 1 --mode default --json` -> exit 0: the seam rows and realisation checks of an MGL plan at seed 1
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "unused: the command realises --input",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "mode": {
-      "description": "engine mode of the realisation",
-      "enum": [
-        "default",
-        "boundary-aware"
-      ],
-      "type": "string"
-    },
-    "seeds": {
-      "description": "comma-separated seeds to realise (1 to 64)",
-      "maxLength": 1400,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "required": [
-    "seeds",
-    "mode"
-  ],
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "mg766_check": {
-      "description": "C14: no transition-off mode and no transition_counts, so mg766_differs is null",
-      "type": "object"
-    },
-    "mode": {
-      "enum": [
-        "default",
-        "boundary-aware"
-      ],
-      "type": "string"
-    },
-    "plan": {
-      "description": "file (last path component) and sha256",
-      "type": "object"
-    },
-    "records": {
-      "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary",
-      "items": {
-        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.seam_table/1"
-      ],
-      "type": "string"
-    },
-    "seeds": {
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "schema",
-    "plan",
-    "mode",
-    "seeds",
-    "records",
-    "mg766_check"
-  ],
-  "type": "object"
-}
-```
-
-## studio lab lock-cases
-
-experimental research command: the frozen E06 lock or E60 stale-base case set as make_cases() draws it, with cases_sha256 (--mode e06|e60)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio lab lock-cases --mode e60 --json` -> exit 0: the frozen E60 stale-base case set and its sha256
-- `studio lab lock-cases --mode e99 --json` -> exit 2: an unknown experiment is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "unused: the case set depends on no song",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "mode": {
-      "description": "e06 or e60: the experiment whose frozen case set to draw",
-      "maxLength": 16,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "cases": {
-      "description": "the case document exactly as make_cases() returns it (schema, seed, sizes or classes, cases)",
-      "type": "object"
-    },
-    "cases_sha256": {
-      "description": "sha256 of the canonical compact dump of cases",
-      "type": "string"
-    },
-    "count": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "mode": {
-      "enum": [
-        "e06",
-        "e60"
-      ],
-      "type": "string"
-    },
-    "schema": {
-      "enum": [
-        "mg.lock_cases/1"
-      ],
-      "type": "string"
-    },
-    "source": {
-      "description": "the Python make_cases() this case set replaces",
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "mode",
-    "source",
-    "count",
-    "cases_sha256",
-    "cases"
   ],
   "type": "object"
 }

@@ -1379,10 +1379,6 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
-    def analyze_form_score(client, *words, branch: str = None, target: str = None, **host) -> Result:
-        return client.call("analyze form-score", *words, **given(locals()))
-
-    @staticmethod
     def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
 
@@ -1405,8 +1401,7 @@ class api:
         return client.call("auto faults", *words, **given(locals()))
 
     @staticmethod
-    def auto_log(client, *words, census_runs: str = None, run: int = None, trace: bool = None, trace_budget: int = None,
-                 **host) -> Result:
+    def auto_log(client, *words, run: int = None, **host) -> Result:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod
@@ -1557,9 +1552,9 @@ class api:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
-    def lab_attributes(client, *words, branch: str = None, brief: str = None, mode: str = None, plan: str = None,
-                       prompt_id: str = None, **host) -> Result:
-        return client.call("lab attributes", *words, **given(locals()))
+    def lab_check_set(client, *words, frozen: str = None, manifest: str = None, recorded: str = None,
+                      regenerate_from: str = None, **host) -> Result:
+        return client.call("lab check-set", *words, **given(locals()))
 
     @staticmethod
     def lab_control(client, *words, branch: str = None, kind: str = None, like: str = None, out: str = None,
@@ -1581,10 +1576,6 @@ class api:
                    labels: str = None, motif_bar: str = None, motif_bars: str = None, motif_track: str = None,
                    song: str = None, **host) -> Result:
         return client.call("lab detect", *words, **given(locals()))
-
-    @staticmethod
-    def lab_lock_cases(client, *words, branch: str = None, mode: str = None, **host) -> Result:
-        return client.call("lab lock-cases", *words, **given(locals()))
 
     @staticmethod
     def lab_perturb(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
@@ -1611,10 +1602,6 @@ class api:
     def lab_retry(client, *words, automatic: str = None, branch: str = None, max: str = None, script: str = None,
                   **host) -> Result:
         return client.call("lab retry", *words, **given(locals()))
-
-    @staticmethod
-    def lab_seam_table(client, *words, branch: str = None, mode: str = None, seeds: str = None, **host) -> Result:
-        return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
@@ -1869,8 +1856,8 @@ class api:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
-    def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,
-                   **host) -> Result:
+    def theory_key(client, *words, bass_weight: str = None, batch: bool = None, branch: str = None,
+                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None, **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
 
     @staticmethod
@@ -1894,8 +1881,18 @@ class api:
         return client.call("toolsafety propose-only", *words, **given(locals()))
 
     @staticmethod
+    def validity_critique_set_check(client, *words, set: str = None, templates: str = None, **host) -> Result:
+        return client.call("validity critique-set check", *words, **given(locals()))
+
+    @staticmethod
+    def validity_critique_set_write(client, *words, facts: str = None, out: str = None, overwrite: bool = None,
+                                    templates: str = None, **host) -> Result:
+        return client.call("validity critique-set write", *words, **given(locals()))
+
+    @staticmethod
     def validity_levels(client, *words, branch: str = None, construct: str = None, levels: str = None,
-                        metrics: str = None, **host) -> Result:
+                        metrics: str = None, min_clusters: str = None, recorded: str = None, stratum: str = None,
+                        summary: str = None, **host) -> Result:
         return client.call("validity levels", *words, **given(locals()))
 
     @staticmethod
@@ -1908,6 +1905,17 @@ class api:
                              metrics: str = None, out: str = None, overwrite: bool = None, relation: str = None,
                              **host) -> Result:
         return client.call("validity metamorphic", *words, **given(locals()))
+
+    @staticmethod
+    def validity_paraphrase_audit(client, *words, briefs: str = None, paraphrases: str = None, sidecars: str = None,
+                                  **host) -> Result:
+        return client.call("validity paraphrase-audit", *words, **given(locals()))
+
+    @staticmethod
+    def validity_plan_fields(client, *words, a: str = None, announced: str = None, b: str = None, genre_a: str = None,
+                             genre_b: str = None, genre_probe: str = None, probe: str = None, targets: str = None,
+                             text: str = None, **host) -> Result:
+        return client.call("validity plan-fields", *words, **given(locals()))
 # END generated studio api
 
 

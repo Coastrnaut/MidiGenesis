@@ -85,15 +85,17 @@ bool near(const Json& v, double x) { return v.isNumber() && std::fabs(v.asDouble
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_lock_cases_check, int argc, char** argv) {
-    using analysis::pyrandom::Random;
+    using analysis::pyrandom::PyRandom;
     {
-        Random r(std::string("20261203|E06"));
+        PyRandom r(std::string("20261203|E06"));
         expect(r.getrandbits(32) == 1443476113ULL && r.getrandbits(32) == 2974067695ULL && r.getrandbits(32) == 636270456ULL, "string seed getrandbits(32)");
         expect(r.randrange(2147483648LL) == 335945844LL && r.randrange(10) == 3, "randrange after the draws");
-        Random i(42LL);
-        expect(i.getrandbits(32) == 2746317213ULL && i.getrandbits(32) == 478163327ULL && i.getrandbits(64) == 13679192365072849617ULL, "int seed draws");
+        PyRandom i(std::uint64_t{42});
+        expect(i.getrandbits(32) == 2746317213ULL && i.getrandbits(32) == 478163327ULL, "int seed draws");
+        const std::uint64_t lo = i.getrandbits(32), hi = i.getrandbits(32);  // CPython getrandbits(64): low word first
+        expect(((hi << 32) | lo) == 13679192365072849617ULL, "int seed getrandbits(64) as two 32-bit words");
         std::vector<int> x = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-        Random(std::string("abc")).shuffle(x);
+        PyRandom(std::string("abc")).shuffle(x);
         expect(x == std::vector<int>({4, 3, 0, 9, 1, 2, 6, 5, 7, 8}), "shuffle");
     }
     expect(argc >= 3, "usage: r7_lock_cases_check E06_CASES E60_CASES");

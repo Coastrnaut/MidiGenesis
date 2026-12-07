@@ -1316,6 +1316,61 @@
         }
       ]
     },
+    "validity critique-set write": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity_sets.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "validity critique-set check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity_sets.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "validity paraphrase-audit": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity_sets.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "validity plan-fields": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity_sets.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
+    "lab check-set": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_validity_sets.cpp",
+          "calls": [
+            "analysis::"
+          ]
+        }
+      ]
+    },
     "album relations": {
       "kind": "cli_only",
       "cli": [
