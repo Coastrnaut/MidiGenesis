@@ -3732,10 +3732,12 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
         if p.returncode != 0:
             why = p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or [""]
             return {"outcome": "build_failed", "problems": [f"worktree: git worktree add failed ({why[0]})"]}
+    retried = []
     try:
         for name in names:
             preset, _, extra, clis = FREEZE_CONFIGS[name]
             env = {k: v for k, v in os.environ.items() if k.upper() != "CXXFLAGS"}
+            env["MSBUILDDISABLENODEREUSE"] = "1"   # no MSBuild node outlives the step and locks src/ or the trees
             if extra:
                 k, v = extra.split("=", 1)
                 env[k] = v
@@ -3748,7 +3750,12 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "
                      f"{' '.join(clis)} & call exit %^errorlevel%")
             if not freeze_step(base, logs, f"{name}-build", ["cmd", "/c", build], env):
-                return {"outcome": "build_failed", "problems": [f"{name}: build (logs/{name}-build.log)"]}
+                # one incremental retry: under load a child process can fail to start (0xc0000142, seen in the
+                # 2026-12-06 rehearsal); a second failure ends the run
+                retried.append(name)
+                if not freeze_step(base, logs, f"{name}-build-retry", ["cmd", "/c", build], env):
+                    return {"outcome": "build_failed", "retried": retried,
+                            "problems": [f"{name}: build (logs/{name}-build.log, logs/{name}-build-retry.log)"]}
             out = tree / "Release"
             if not RX.exe(out, clis[0]).is_file():
                 found = next((p.parent for p in sorted(tree.rglob(RX.exe(Path(), clis[0]).name))
@@ -3760,9 +3767,16 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
                 shutil.rmtree(base / name)
             shutil.copytree(out, base / name)
     finally:
-        git_run(main, "-c", "core.longpaths=true", "worktree", "remove", "--force", str(src), timeout=1800)
+        for _ in range(3):   # a just-ended build can hold files for a moment
+            if git_run(main, "-c", "core.longpaths=true", "worktree", "remove", "--force", str(src),
+                       timeout=1800).returncode == 0 or not src.exists():
+                break
+            time.sleep(20)
         git_run(main, "worktree", "prune")
-    return {"outcome": "built", "problems": []}
+    if src.exists():
+        return {"outcome": "build_failed", "retried": retried,
+                "problems": [f"worktree: {src.name}/ could not be removed (git worktree remove --force)"]}
+    return {"outcome": "built", "problems": [], "retried": retried}
 
 
 REBUILD_KEYS = ("build_type", "fp_mode", "qt", "compiler", "engine_version")
@@ -3815,18 +3829,19 @@ def rehearse(root: Path, commit: str, pre: dict, a) -> dict:
             raise Fail(EXIT_USAGE, f"--rehearse --rebuild needs a finished rehearsal in {REHEARSAL_ROOT}/{commit}")
         res = rebuild_compare(main, commit, want, REHEARSAL_ROOT)
         return dict(doc, **res, against={k: want.get(k) for k in REBUILD_KEYS})
-    times, configs, problems = {}, {}, []
+    times, configs, problems, retried = {}, {}, [], []
     for name in FREEZE_CONFIGS:
         t0 = time.monotonic()
         built = freeze_build(main, commit, base, [name])
         times[name] = round(time.monotonic() - t0, 1)
+        retried += built.get("retried") or []
         if built["outcome"] != "built":
-            return dict(doc, **built, seconds=times)
+            return dict(doc, **dict(built, retried=retried), seconds=times)
         configs[name], bad = config_record(name, base, commit, rel_root=REHEARSAL_ROOT)
         problems += bad
     if not problems:
         problems = split_problems(configs)
-    doc = dict(doc, outcome="build_failed" if problems else "rehearsed", problems=problems, seconds=times,
+    doc = dict(doc, outcome="build_failed" if problems else "rehearsed", problems=problems, seconds=times, retried=retried,
                configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}")
     (base / "rehearsal.json").write_bytes(dumps(doc).encode("utf-8"))
     return doc
