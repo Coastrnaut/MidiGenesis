@@ -911,3 +911,7 @@ The WSL dev trial ([wsl-trial-2026-12-07.md](wsl-trial-2026-12-07.md), build blo
 - **C48, CI and determinism**: T4 (CMake 3.29 on the Linux job and in the build guide) and T5 (the Linux float pins, under reproduction-rules.md rule 2a and the C42 rule: within tolerance with identical decisions, and C++ and Python bit-equal on the same machine).
 
 After these land, the WSL trial runs again with the same agent pattern, still as an observation and not Track B.
+
+### 11.4 Paper folder move (2026-12-07, note only)
+
+On 2026-12-07, at the owner's direction, research moved four docs/lab/paper folders: `lit` to `evidence/literature`, `peer-review` to `archive/review-wave1`, `review2` to `archive/review-wave2` and `audit` to `archive/reread-audit`. The six root notes and `v2/decision-rules.md` stay where they are. The move lands on main separately, together with chore C39's repath of the ledger, the spec files and the engineering readers (branch chore/paper-moves-eng). This window only records it. Nothing is repathed here, and the paths in this plan and in autocreator.md stay as they are until that change merges. The experiment registration is untouched: frozen.json, the files it pins and the deviation-log registration rows.
