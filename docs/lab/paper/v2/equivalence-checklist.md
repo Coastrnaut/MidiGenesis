@@ -17,6 +17,7 @@ Use: the acceptance list that research checks for each entry when its experiment
 6. **Failure paths.** For each entry: one planted technical failure, one not_estimable case where the entry defines one, and one not_run case give the same records in old and new.
 7. **Statistics.** Each R6-127 method id the entry uses is reproduced by the C++ module on the MG-721 validation fixtures before the entry migrates. Resampling uses the module's own specified generator.
 8. **Unproven means deviation.** An entry that fails any condition is a logged deviation, and M-4 gives "holds".
+9. **Real-shaped inputs (lesson 2026-12-07).** Every field an analysis reads from studio output appears in at least one fixture captured from the real studio on a D or S input, not only in hand-planted envelopes. A key-presence test fails if the analysis reads a key the real output never emits. Lesson: the MG-890 and C14 tests planted `voice_separation`, the key E17 expected, while `studio analyze --all` emits `cadence_voice_separation`, so neither test could catch the mismatch (chore C21).
 
 ## 2. Per entry
 
