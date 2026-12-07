@@ -1,0 +1,5 @@
+exit 0
+ledger changed: 144412 diff lines, sha256 50d0ea76ad7502bd6d5e39c43246bca7f382016f6a06d5c67a2473f80a7aea0d
+--- stdout
+amended round 6: 34 records appended pending (MG-836..MG-869, amendment cpptools); 835 prior records unchanged
+next: mg_ledger evidence; mg_ledger owner-review --write; ctest --preset windows-msvc-release -R governance.round6_migration
