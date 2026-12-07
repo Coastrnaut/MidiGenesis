@@ -791,6 +791,15 @@ mg_apply_flags(r6_stats_parity)
 add_test(NAME core.r6_stats_parity_reference COMMAND mg_core_tests r6_stats_parity reference
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/fixtures/published_examples.json")
 set_tests_properties(core.r6_stats_parity_reference PROPERTIES PASS_REGULAR_EXPRESSION "r6_stats_parity_reference: OK")
+# MG-898..MG-902 (Round 7 G7a): the stats.py C++ port (include/midigenesis/analysis/experiment_stats.h) against oracle
+# pins written by tests/r6/stats/r7/make_pins.py from stats.py and against the MG-721 reference files (Qt-free).
+mg_test_program(mg_core_tests r7_stats_check r6/stats/r7/r7_stats_check.cpp)
+target_link_libraries(r7_stats_check PRIVATE mg_core)
+mg_apply_flags(r7_stats_check)
+foreach(_r7 IN ITEMS portable_math python_rng draw_order)
+    add_test(NAME core.r7_stats_${_r7} COMMAND mg_core_tests r7_stats_check ${_r7} "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins")
+    set_tests_properties(core.r7_stats_${_r7} PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_${_r7}: OK" TIMEOUT 300)
+endforeach()
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
