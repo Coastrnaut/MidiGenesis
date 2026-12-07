@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-992: Portable tests for core, cli, research (tests/r6), governance, repo_check and ledger (tests/ledger_cpp) tests. Path, executable-suffix and process fixes in those test areas; Windows-only tests carry a `windows_only` CTest label and are skipped on Linux with a named reason. Acceptance: the Windows test count and results are unchanged; on Linux every test runs or is skipped with a named reason; `ctest --preset windows-msvc-release -R "^(governance\.r7_windows_only_labels)$"` passes. Dev fixtures only on Linux; the run of record stays on Windows. This host has no Linux compiler, so Linux behaviour is first exercised by the Linux CI job of MG-993."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md: no blocking questions); each answer is the recommended option, a reversible lead decision.
+
+- Q: How should a Windows-only test be skipped on Linux: CTest "Disabled" with a reason property, or a replacement command that exits with a skip code? → A: CTest "Disabled" plus the `MG_SKIP_REASON` property, applied after registration by the one registry, because it needs no change to any existing add_test call and never runs a Windows-only command on Linux.
+- Q: Should the existing non-Windows branches of Windows-only test scripts that print a pass line be changed? → A: Yes, only the non-Windows branch: it prints `SKIPPED (windows_only): <reason>` and no pass line, so a direct run off Windows can never report a pass; the Windows branch stays byte-identical.
+- Q: On which platforms does `governance.r7_windows_only_labels` run? → A: On every platform; it applies the Windows rules (no `windows_only` test disabled, no stale registry name) on Windows and the non-Windows rules (every `windows_only` test disabled) elsewhere.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A Linux test run never fakes a pass for a Windows-only test (Priority: P1)
@@ -114,6 +124,8 @@ named defect).
   portable only where the Windows behaviour stays byte-identical (for example a suffix taken from the platform
   instead of a literal `.exe` in a non-Windows branch); anything that cannot be fixed without a Linux toolchain is
   recorded for the Linux CI run rather than hidden.
+- **FR-008a**: A non-Windows branch of a registered Windows-only test script MUST NOT print that test's pass line;
+  it prints `SKIPPED (windows_only): <reason>` instead. The Windows branch stays byte-identical.
 - **FR-009**: The check MUST be a repository check program subcommand (C++ tooling rule), started by a CMake
   driver, with no Python.
 - **FR-010**: Nothing in this feature reads registered evaluation inputs, out/r6-holdout or its backup; Linux tests use
