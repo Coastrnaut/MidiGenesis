@@ -143,7 +143,7 @@ if(MIDIGENESIS_BUILD_QT)
             list(GET _scale 1 _factor)
             add_test(NAME test_responsive_layout_${_pct} COMMAND mg_studio_tests test_responsive_layout)
             set_tests_properties(test_responsive_layout_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
                 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
         endforeach()
     endif()
@@ -152,7 +152,7 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(test_theme_tokens PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
         add_test(NAME test_theme_tokens_200 COMMAND mg_studio_tests test_theme_tokens)
         set_tests_properties(test_theme_tokens_200 PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:2")
     endif()
 endif()

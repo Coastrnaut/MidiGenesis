@@ -230,7 +230,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_apply_flags(roll_render_bench)
     add_test(NAME perf.roll_render_bench_smoke COMMAND mg_studio_tests roll_render_bench --frames 2 --sizes 2000)
     set_tests_properties(perf.roll_render_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "roll_render_bench: done" TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-530: accessible notes of the layered roll (wording with a literal oracle, view list vs brute-force scan, order,

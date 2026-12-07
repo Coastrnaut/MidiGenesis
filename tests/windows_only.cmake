@@ -11,3 +11,15 @@ mg_windows_only_tests(REASON "Win32 job-object runner (kill-on-close job, error 
     TESTS governance.job_run)
 mg_windows_only_tests(REASON "Windows process start-failure status (0xC0000142 stand-in) of mg_ledger bind"
     TESTS governance.r6_ledger_cpp_bind_start_failure)
+# C47c-1 (T10): Windows package and Windows-only registrations (tests/repo_check/batches/r6-281.cmake, r6-282.cmake,
+# tests/performance.cmake, tests/qt_headless.cmake, tests/qt/CMakeLists.txt).
+mg_windows_only_tests(REASON "Windows ZIP package install check (DLL layout, VC++ runtime, .exe launch paths)"
+    TESTS governance.r6_install_without_python)
+mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
+    TESTS release.offline_pre_acceptance)
+mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"
+    TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
+mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"
+    TESTS governance.qt_tests_headless)
+mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) built only on Windows; the Linux loader path is covered by MG-990 tests"
+    TESTS visualhost.render_missing_package)

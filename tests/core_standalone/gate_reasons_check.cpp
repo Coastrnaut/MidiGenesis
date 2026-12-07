@@ -2,6 +2,7 @@
 // its role and PROGRAM (or names the role default it used), quotes a declared REGISTER, caps per-track range reasons
 // with a summary, and exposes the reasons as JSON for the CLI and export surfaces. Written before the implementation.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -219,6 +220,7 @@ MG_TEST_MAIN(gate_reasons_check) {
     {
         namespace fs = std::filesystem;
         const fs::path root = fs::temp_directory_path() / ("mg618_gate_" + std::to_string(std::random_device{}()));
+        const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         std::error_code mk;
         fs::create_directories(root, mk);
         exporter::BundleOptions bo;

@@ -37,14 +37,28 @@ jobs:
           fetch-depth: 0  # ledger audits resolve recorded gate revisions
       # GCC and CMake come with the runner image (no compiler pin). Ninja and the shared libraries Qt loads for
       # offscreen tests (GL, EGL, xkbcommon with its headers for Qt6::Gui's XKB target, fontconfig, freetype, D-Bus, GLib, xcb-cursor, PulseAudio) come from apt.
+      # libxml2-dev is the test-time dependency of mg_musicxml_xsd, so the MusicXML schema tests run instead of skipping (C48-1).
       - name: Install build tools and Qt runtime libraries (apt, this job only)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
-            libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0
+            libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0 libxml2-dev
           g++ --version
           cmake --version
           ninja --version
+      # C48-1: the agent, gate and test scripts end with cmake_language(EXIT <code>) (CMake 3.29+); below 3.29 the
+      # skip code 77 and the gate's step codes collapse to 1. The runner image's CMake is used as is (nothing installed
+      # or downloaded for CMake); this step only fails early with a clear message if it is too old. CMakeLists.txt
+      # refuses the same off Windows.
+      - name: Require CMake 3.29 or newer
+        run: |
+          cat > "$RUNNER_TEMP/cmake_min.cmake" <<'CMAKE_MIN'
+          if(CMAKE_VERSION VERSION_LESS 3.29)
+            message(FATAL_ERROR "linux-ci needs CMake 3.29 or newer (cmake_language(EXIT)); the runner has ${CMAKE_VERSION}")
+          endif()
+          message(STATUS "CMake ${CMAKE_VERSION} >= 3.29: OK")
+          CMAKE_MIN
+          cmake -P "$RUNNER_TEMP/cmake_min.cmake"
       - name: Install Qt 6.8 (Linux GCC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -74,8 +88,10 @@ jobs:
             echo "::error::cmake --preset linux-gcc: the generate step failed"; exit 1
           fi
           test -f build/linux-gcc/build-Release.ninja
+      # `-k 0` (Ninja): keep compiling after a failed object so one run lists every Linux compile error; the step
+      # still fails if any object fails.
       - name: Build Release
-        run: cmake --build --preset linux-gcc-release -j 4
+        run: cmake --build --preset linux-gcc-release -j 4 -- -k 0
       # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
       # hashes, so a sort tie or a library difference shows up on its own before the full suite.
       - name: Dev-fixture note identity and portable-source scans

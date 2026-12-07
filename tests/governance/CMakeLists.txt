@@ -318,7 +318,7 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_operator_exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_exit_codes: OK")
     set_tests_properties(governance.r6_operator_wrapper_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_schema: OK")
     set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
-        LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-892: `op plan` and `op run` take --clock (pinned sessions identical, wall-clock fields pinned, refusals).
     add_test(NAME governance.r6_operator_clock
              COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
@@ -326,7 +326,7 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_clock" -P "${_mg729}/wrapper_clock.cmake")
     set_tests_properties(governance.r6_operator_clock PROPERTIES LABELS governance TIMEOUT 600
         PASS_REGULAR_EXPRESSION "r6_operator_clock: OK"
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
@@ -546,13 +546,19 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
-# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about ten tests itself; with
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about 18 tests itself; with
 # -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count. Chore C31 (2026-12-07): instead of RUN_SERIAL, one
 # RESOURCE_LOCK per test it reruns (shared with that test), so it never runs beside the same test writing the same
 # build-tree folders, and the rest of the suite runs on (as a serial test it held the suite for 113-153 s).
+# Chore C49 (2026-12-07, temp hygiene): the subset grows to every group seen in %TEMP% after the 2026-12-07 clean-up
+# (about 6900 mg* entries, 5.1 GB): repo_check (all TempTree self-tests), ledger (mg_ledger round trip), mcp (the
+# authoring and workspace checks, the Python end-to-end harness), journeys (Round 5 core and Round 6 CLI/MCP) and the
+# oracle stderr file of core.r6_theory_voice_checkers. A test missing from a build is not run (the core build has few).
 set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
     governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
-    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51
+    governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
+    mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers)
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
 string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"

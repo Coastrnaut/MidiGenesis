@@ -28,9 +28,9 @@ if(TARGET midigenesis_ws AND TARGET mg_repo_check)
     add_test(NAME cli.r6_studio_provider_state_census COMMAND mg_core_tests r6_studio_provider_cli_check census $<TARGET_FILE:midigenesis_ws>
              $<TARGET_FILE:mg_repo_check> "${_mg685_fx}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_provider_census")
     set_tests_properties(cli.r6_studio_provider PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_provider_cli_check: OK cli" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # The census attributes rows by owner pid (the watched process and its children), so parallel tests do not disturb it.
     set_tests_properties(cli.r6_studio_provider_state_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_provider_cli_check: OK census"
         TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

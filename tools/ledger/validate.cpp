@@ -12,6 +12,7 @@
 #include "midigenesis/core/platform.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <random>
 #include <future>
@@ -119,6 +120,27 @@ std::map<std::string, GitAnswer> loadDiskCache(const fs::path& root, const std::
     return out;
 }
 
+// Chore C49 (2026-12-07): one cache file per checkout path, so removed worktrees, slots and gate worktrees left their
+// files behind in %TEMP% (with ledger.py's old mg-ledger-git-*.json). When a checkout writes its cache file for the first
+// time (a new checkout, so this scan is rare), remove cache files and stray .tmp parts of both names in the same folder
+// that were not written for 7 days. Only those names, only that folder; a removed cache only costs time.
+void pruneStaleDiskCaches(const fs::path& dir, const fs::path& keep) {
+    std::error_code ec;
+    const auto now = fs::file_time_type::clock::now();
+    for (auto it = fs::directory_iterator(dir, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        const bool ours = name.rfind("mg-ledger-cpp-git-", 0) == 0 || name.rfind("mg-ledger-git-", 0) == 0;
+        const bool json = name.size() > 5 && (name.compare(name.size() - 5, 5, ".json") == 0 || name.compare(name.size() - 4, 4, ".tmp") == 0);
+        if (!ours || !json || it->path() == keep) continue;
+        std::error_code fe;
+        if (!it->is_regular_file(fe) || fe) continue;
+        const auto when = fs::last_write_time(it->path(), fe);
+        if (fe || now - when < std::chrono::hours(24 * 7)) continue;
+        fs::remove(it->path(), fe);
+    }
+}
+
 void storeDiskCache(const fs::path& root, const std::string& head, const std::map<std::string, GitAnswer>& cache) {
     auto p = diskCachePath(root, head);
     if (!p) return;
@@ -145,9 +167,13 @@ void storeDiskCache(const fs::path& root, const std::string& head, const std::ma
     fs::path tmp = *p;
     tmp += "." + std::to_string(rd()) + ".tmp";
     std::error_code ec;
+    const bool first = !fs::exists(*p, ec);
     if (writeFileBytes(tmp, dumpIndent2(doc))) {
         fs::rename(tmp, *p, ec);
-        if (!ec) return;
+        if (!ec) {
+            if (first) pruneStaleDiskCaches(p->parent_path(), *p);
+            return;
+        }
     }
     fs::remove(tmp, ec);
 }

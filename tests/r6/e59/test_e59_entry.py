@@ -36,13 +36,13 @@ def load_oracle(path):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(RX.exe(Path(dev_bin), "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
 
 def studio(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "studio", *map(str, args), "--json"],
+    r = subprocess.run([str(RX.exe(Path(dev_bin), "midigenesis_ws")), "studio", *map(str, args), "--json"],
                        capture_output=True, timeout=300, env=RX.qt_path_env(Path(dev_bin)))
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 

@@ -4,7 +4,9 @@
 # schema tests are registered as skips with the reason below (SKIP_RETURN_CODE 77), never as passes.
 find_package(LibXml2 QUIET)
 set(_mg860_reason "")
-if(NOT LibXml2_FOUND)
+if(NOT LibXml2_FOUND AND NOT MSVC)
+    set(_mg860_reason "libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install the libxml2 development package, for example libxml2-dev, to run the MusicXML schema validation)")
+elseif(NOT LibXml2_FOUND)
     set(_mg860_reason "libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)")
 elseif(MSVC AND LIBXML2_LIBRARY MATCHES "\.a$")
     set(_mg860_reason "libxml2 found at ${LIBXML2_LIBRARY} is a MinGW build that the MSVC toolchain cannot link (install an MSVC build of libxml2 to run the MusicXML schema validation)")

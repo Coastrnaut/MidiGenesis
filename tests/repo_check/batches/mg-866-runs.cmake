@@ -64,5 +64,5 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ARGS parity ${_mg_866_cli_args}
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK")
     set_tests_properties(cli.r6_studio_core cli.r6_studio_deterministic cli.r6_studio_core_host_parity PROPERTIES
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

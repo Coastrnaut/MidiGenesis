@@ -15,5 +15,5 @@ if(MIDIGENESIS_BUILD_QT AND Python3_EXECUTABLE)
         COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compose_cli_check.py"
                 $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/ws_compose_cli")
     set_tests_properties(workspace.ws_compose_cli PROPERTIES PASS_REGULAR_EXPRESSION "compose_cli_check: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

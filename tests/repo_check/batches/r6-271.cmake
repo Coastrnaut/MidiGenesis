@@ -37,6 +37,6 @@ if(MIDIGENESIS_BUILD_QT)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/r6-271/screenshot_driver.cmake")
     set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
         PASS_REGULAR_EXPRESSION "screenshot plan: OK"
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "ux.screenshot_inventory_plan\tscreenshot-inventory")
 endif()

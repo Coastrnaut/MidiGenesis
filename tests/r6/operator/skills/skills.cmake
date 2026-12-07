@@ -14,6 +14,6 @@ if(Python3_FOUND)
                          -P "${CMAKE_CURRENT_LIST_DIR}/skills_${_c}.cmake")
         set_tests_properties(governance.r6_operator_skills_${_c} PROPERTIES LABELS governance TIMEOUT 300
             PASS_REGULAR_EXPRESSION "r6_operator_skills_${_c}: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()

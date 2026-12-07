@@ -57,7 +57,10 @@ endfunction()
 file(REMOVE_RECURSE "${WORK}")
 set(R "${WORK}/main")
 file(MAKE_DIRECTORY "${R}/cmake" "${R}/build/windows-msvc")
-file(COPY "${GATE}" "${ROOT}/cmake/msvc_flags_guard.cmake" DESTINATION "${R}/cmake")
+file(COPY "${GATE}" "${ROOT}/cmake/msvc_flags_guard.cmake" "${ROOT}/cmake/host_platform.cmake" DESTINATION "${R}/cmake")
+# Cases (1) and (2) compare with the recorded Windows run-gates.ps1 manifest and commands, so they simulate a Windows host
+# (cmake/host_platform.cmake, MG_SIMULATE_HOST); on Windows this equals the real host.
+set(SIM_WIN -DMG_SIMULATE_HOST=windows)
 file(WRITE "${R}/.gitignore" ".claude/worktrees/\n.autonomy/\n")
 file(WRITE "${R}/build/windows-msvc/CMakeCache.txt" "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6\n")
 file(WRITE "${R}/file.txt" "one\n")
@@ -66,7 +69,7 @@ git_in("${R}" add -A)
 git_in("${R}" commit -q -m c1)
 
 # (1) shape against the recorded run-gates.ps1 manifest
-gate("${R}" rc out -DGATE_FEATURE=MG-999 -DGATE_WORKTREE=ON -DGATE_STEPS=pass-probe,pass-probe -DGATE_RUN_ID=20990101T000001Z)
+gate("${R}" rc out ${SIM_WIN} -DGATE_FEATURE=MG-999 -DGATE_WORKTREE=ON -DGATE_STEPS=pass-probe,pass-probe -DGATE_RUN_ID=20990101T000001Z)
 check("rc EQUAL 0" "new runner passes probe steps in worktree mode (${rc})")
 set(NEW1 "${R}/.autonomy/evidence/MG-999/20990101T000001Z/manifest.json")
 check("EXISTS \"${NEW1}\"" "new manifest mirrored into the invoking checkout")
@@ -74,14 +77,14 @@ compare(rc out -DMODE=shape "-DOLD=${FIX}/run-gates-ps1-gate-manifest.json" "-DN
 check("rc EQUAL 0" "same keys and key order as the recorded run-gates.ps1 manifest: ${out}")
 
 # (2) default commands, job limit
-execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=CMAKE_BUILD_PARALLEL_LEVEL "${CMAKE_COMMAND}" -DGATE_ACTION=commands
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=CMAKE_BUILD_PARALLEL_LEVEL "${CMAKE_COMMAND}" ${SIM_WIN} -DGATE_ACTION=commands
                 -P "${GATE}" OUTPUT_VARIABLE o ERROR_VARIABLE e)
 file(READ "${FIX}/default-step-commands.txt" want)
 string(REPLACE "\r\n" "\n" want "${want}")
 string(STRIP "${want}" want)
 string(STRIP "${o}${e}" got)
 check("got STREQUAL want" "default step commands equal run-gates.ps1's:\n${got}")
-execute_process(COMMAND "${CMAKE_COMMAND}" -E env CMAKE_BUILD_PARALLEL_LEVEL=8 "${CMAKE_COMMAND}" -DGATE_ACTION=commands
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env CMAKE_BUILD_PARALLEL_LEVEL=8 "${CMAKE_COMMAND}" ${SIM_WIN} -DGATE_ACTION=commands
                 -DGATE_STEPS=build-release,core-build-release -P "${GATE}" OUTPUT_VARIABLE o ERROR_VARIABLE e)
 string(STRIP "${o}${e}" got)
 check("got MATCHES \"windows-msvc-release -j 8.*windows-msvc-core-release -j 8$\""
