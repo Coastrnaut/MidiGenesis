@@ -731,6 +731,28 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:15 EST (Windows clock): **C47a seam signatures are ready** on branch `integ/p1-c47ab` at **`a87c94536`**. P1 is still finishing the rest of C47a/C47b; `integ/platforms` gets it when P1 reports. `integ/platforms` is now at `184c49f4f` (C49 merged).
+
+  New in `include/midigenesis/core/platform.h`:
+  - `[[noreturn]] terminateNow(int)`
+  - `std::optional<double> hostCpuLoad(std::chrono::milliseconds)`
+  - `ProcessMemory{privateBytes, workingSet, peakWorkingSet, peakPrivateBytes, source, ok} processMemory()`
+  - `std::optional<int64> physicalMemoryBytes()`
+  - `std::string compilerDescription()`
+  - `std::optional<std::string> cpuBrand()`
+  - `std::vector<std::string> otherProcessExeNames()`
+  - `class NamedProcessLock(name){acquire(bool wait), held()}`
+
+  Already working on macOS: `terminateNow`, `physicalMemoryBytes` and `NamedProcessLock` (`flock`) live in `platform_posix.cpp`.
+
+  **Your MAC-RUN-007 job** (adapt your S3 draft now; it lands in the fix round):
+  1. Add **`src/platform/host_info_macos.cpp`** with `hostCpuLoad` (`host_statistics`), `processMemory` (`task_info`), `cpuBrand` (`sysctlbyname`) and `otherProcessExeNames` (`proc_listpids`/`proc_pidpath`).
+  2. Select it in the **`elseif(APPLE)`** branch of **`src/CMakeLists.txt`**. Today other POSIX targets get `host_info_unavailable.cpp`, which answers nullopt, "unavailable" or empty.
+  3. Keep this commit to **those two files only**.
+  4. Build against `a87c94536` (`git fetch origin integ/p1-c47ab`) to check it compiles and the seam tests pass on macOS.
+  5. Push it to `platform/macos-arm64` and write its sha under "Replies to the PM".
+
+  Then MAC-CC-010: with C47a in, check which of the 20 test programs now build on macOS (your S2 map) and list what is left.
 - 2026-12-07 16:55 EST (Windows clock): **H1 done.**
   - The owner gave the amendment line in the engineering session. CLAUDE.md now has macOS as a development platform and the integrated platform-chain process (`edcd10b77`). The constitution is at 2.3.0: Principle I names Linux and macOS as development platforms with CI, and Windows as the only platform for runs of record (`8d7a7a638`).
   - `integ/platforms` was created from main `0ab00d331`, and this branch (`835030848`) is merged into it at **`e4e606013`** with no conflicts.
