@@ -116,10 +116,10 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
 19. **2026-12-03, keyless OpenAlex calls in the C09 and C11 red teams (disclosure; nothing re-run).** The owner rule
     allows OpenAlex only with the bearer key and forbids a keyless fallback after a 429. Both red teams broke it after
     the authenticated quota returned 429. RP-146 (C09) ran its OpenAlex share of every preregistered query anonymously:
-    39 logged calls with source `openalex` in `evidence/literature/search-log-redteam-C09.jsonl`, page 1 only, per-page 10. RP-148
-    (C11) made two anonymous identity calls, logged with reason `verify` in `evidence/literature/search-log-redteam-C11.jsonl`: one
+    39 logged calls with source `openalex` in `lit/search-log-redteam-C09.jsonl`, page 1 only, per-page 10. RP-148
+    (C11) made two anonymous identity calls, logged with reason `verify` in `lit/search-log-redteam-C11.jsonl`: one
     DOI-filter call covering 22 included DOIs and one title lookup. Its base rates come from Crossref and DataCite. The
-    results are disclosed in the `search_note` of `evidence/literature/redteam-C09.json` and `evidence/literature/redteam-C11.json`. The queries will
+    results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
     be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
     replaced if they differ. Update 2026-12-04 (UTC): with the bearer key the 36 unique C09 queries (covering the 39
     logged calls) returned identical totals and no unscreened work, so the C09 base rates stand; the C11 identity
@@ -131,8 +131,8 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     longer matched any cached file. Both XML files were fetched again (sha256 58689e02... and ecbe3947...), cached in
     `docs/pdf/` and re-read; identity (pmcid, doi, title, authors) and every locator and finding of the three links
     are unchanged. The link records carry the new hash, with the old one kept as `cache_sha256_previous`; verdicts and
-    directness are unchanged (`evidence/literature/review-round6-C13.json`, `evidence/literature/review-round8-C14.json`,
-    `evidence/literature/review-round10-C03.json`).
+    directness are unchanged (`lit/review-round6-C13.json`, `lit/review-round8-C14.json`,
+    `lit/review-round10-C03.json`).
     *Note 2026-12-04 (UTC):* the cache folder `docs/pdf/` moved to `docs/lab/pdf/` with the repository cleanup
     (99452318); the files and their hashes are unchanged.
 21. **2026-12-03, latency statement narrowed (wording correction; no result changed).** Section 3.4 said per-call
