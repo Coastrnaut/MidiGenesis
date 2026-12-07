@@ -1,113 +1,56 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: tools/repo_check and the CMake scripts on the platform seam
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-986-988-linux-seams` (group L2) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+1. Checks: performance_gate.cpp (`textNewlines` -> `mg::platform::toTextNewlines`), perf_report.h (folder-open error
+   name by `kWindows`), release_readiness.cpp and screenshot_inventory.cpp and ux_json.cpp and offline_probe.cpp
+   (case-insensitive names by `kCaseInsensitiveFileNames`). mg_repo_check already links mg_core, which links
+   mg_platform PUBLIC.
+2. Offline probe layer: `checks/offline_probe_os.cpp` -> `checks/offline_probe_os_windows.cpp` (body unchanged, outer
+   `#if` removed) and new `checks/offline_probe_os_posix.cpp` (/proc implementation). tools/repo_check/CMakeLists.txt
+   filters both out of the glob and adds the host's one. tooling_portable allowlist renamed.
+3. Scripts: new `cmake/host_platform.cmake` (MG_HOST_WINDOWS, MG_HOST_EXE, MG_HOST_PRESET_FAMILY, test input
+   MG_SIMULATE_HOST). msvc_env.cmake: off Windows run the command directly. agent_slot.cmake: default CONFIGURE_PRESET
+   and mg_ledger candidates by host. gate.cmake: presets `${family}`, `${family}-debug|-release|-core|-core-debug|
+   -core-release|-install`, job runner and `.exe` names by host. build_token.cmake after C23 only.
+4. Tests: `governance.r7_repo_check_portable` (cmake -P scan with planted self-test) and
+   `governance.r7_cmake_scripts_portable` (simulated POSIX host + real-host Windows equality).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; CMake >= 3.25 script mode
+**Primary Dependencies**: mg_platform (via mg_core); POSIX/Linux: `/proc`, `fork`/`execvp`/`pipe`/`waitpid`, BSD sockets
+**Storage**: N/A
+**Testing**: existing governance/repo_check CTests unchanged; 2 new CTests
+**Target Platform**: Windows x64 (record); Linux x64 (compile and self-test left to the first Linux build)
+**Project Type**: repository tooling
+**Performance Goals**: unchanged
+**Constraints**: Windows verdicts, logs and manifests byte-identical; tooling-portable rules (no Windows header outside
+the allowlisted layer; CMake scripts without shell commands except msvc_env's allowlisted vcvars call)
+**Scale/Scope**: 6 check files, 1 OS layer split + ~350 lines POSIX, 4 scripts + 1 include, 2 test drivers
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Result |
+|---|---|
+| I Native Windows primary, Linux by seam, no MinGW | pass |
+| II Offline (probe gains a Linux observer; no network use) | pass |
+| V Evidence (unchanged existing tests + simulated-host tests) | pass |
+| VI Honest claims (Linux runs reported not run) | pass |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/repo_check/checks/{performance_gate,release_readiness,screenshot_inventory,ux_json,offline_probe}.cpp, perf_report.h
+tools/repo_check/checks/offline_probe_os_windows.cpp   (renamed from offline_probe_os.cpp)
+tools/repo_check/checks/offline_probe_os_posix.cpp     (new)
+tools/repo_check/CMakeLists.txt, tools/repo_check/checks/tooling_portable.cpp
+cmake/host_platform.cmake (new), cmake/msvc_env.cmake, cmake/agent_slot.cmake, cmake/gate.cmake, cmake/build_token.cmake (after C23)
+tests/governance/r7/repo_check_portable_test.cmake, tests/governance/r7/cmake_scripts_portable_test.cmake, tests/governance/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
