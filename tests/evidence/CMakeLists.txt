@@ -84,7 +84,7 @@ endif()
 # temporary --bin-root/--dev-bin folders under the test's own work folder (research checklist 5.1). The E15 poller
 # self-test starts its own loopback listener and bound-only socket children.
 find_package(Git QUIET)
-add_executable(mg_evidence_standin_cli runner/standin_cli.cpp)
+add_executable(mg_evidence_standin_cli "${CMAKE_CURRENT_LIST_DIR}/runner/standin_cli.cpp")
 mg_apply_flags(mg_evidence_standin_cli)
 foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|result,deviations")
     string(REPLACE "|" ";" _mg_r7 "${_mg_r7}")
