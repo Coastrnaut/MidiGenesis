@@ -13,6 +13,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
 #include <set>
 #include <sstream>
 #include <string>
@@ -21,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/analysis/plan_fields.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/theory/checkers.h"
@@ -315,7 +317,118 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
     return j;
 }
 
+// MG-928: `theory key --batch --inputs LIST --estimator kk|temperley`: every listed file is estimated by the single
+// `theory key --input FILE` command run in process with the same options, so a row is that call's result. The as
+// profile stays refused (MG-876) before any input is read; the reference key finder (theory_reference/) is not used.
+constexpr const char* kKeyBatchSchema = "mg.studio.theory_key_batch/1";
+constexpr std::size_t kKeyBatchMax = 10000;
+
+Result<Json> cmdTheoryKeyBatch(Invocation& inv) {
+    using R = Result<Json>;
+    if (!inv.inputPath.empty() || !inv.projectDir.empty())
+        return R::fail("studio.usage.key_batch", "--batch reads its files from --inputs; do not give --input or --project");
+    if (inv.params["profile"].isString()) return R::fail("studio.usage.key_batch", "with --batch the profile is --estimator kk | temperley");
+    if (!inv.params["estimator"].isString()) return R::fail("studio.usage.key_batch", "--batch needs --estimator kk | temperley");
+    const std::string est = inv.params["estimator"].asString();
+    if (est == "as") return R::fail("key.unknown_option", "the as profile is not verified (MG-876) and is refused");
+    if (est != "kk" && est != "temperley") return R::fail("key.unknown_option", "unknown estimator '" + est + "'; give kk or temperley");
+    if (!inv.params["inputs"].isString()) return R::fail("studio.usage.key_batch", "--batch needs --inputs LIST.json");
+    const std::string listPath = inv.params["inputs"].asString();
+    auto text = readText(listPath, 64u * 1024u * 1024u);
+    if (!text.ok()) return R::fail("studio.io.key_batch", "cannot read the input list: " + text.error().message);
+    auto list = Json::parse(text.value());
+    if (!list.ok()) return R::fail("studio.parse.key_batch", "the input list is not JSON: " + list.error().message);
+    const Json& inputs = list.value()["inputs"];
+    if (!inputs.isArray() || inputs.size() == 0 || inputs.size() > kKeyBatchMax)
+        return R::fail("studio.usage.key_batch", "the input list needs 1 to 10000 entries under \"inputs\"");
+    std::set<std::string> ids;
+    for (const auto& e : inputs.asArray()) {
+        if (!e["id"].isString() || e["id"].asString().empty() || e["id"].asString().size() > 128 || !e["file"].isString() ||
+            e["file"].asString().empty())
+            return R::fail("studio.parse.key_batch", "each input needs an id (1..128 characters) and a file");
+        if (!ids.insert(e["id"].asString()).second) return R::fail("studio.parse.key_batch", "duplicate input id '" + e["id"].asString() + "'");
+        if (!e["acceptable"].isNull() && !e["acceptable"].isArray()) return R::fail("studio.parse.key_batch", "acceptable must be a list");
+    }
+    const std::string mode = inv.params["mode"].isString() ? inv.params["mode"].asString() : std::string("shipped");
+    Json opts = Json::object();
+    opts["mode"] = mode;
+    opts["profile"] = est;
+    if (inv.params["bass_weight"].isString()) opts["bass_weight"] = inv.params["bass_weight"].asString();
+    const std::filesystem::path base = std::filesystem::path(listPath).parent_path();
+    const Registry& registry = inv.registry ? *inv.registry : builtinRegistry();
+    Host host = inv.host ? *inv.host : Host{};
+    Json rows = Json::array();
+    std::int64_t defined = 0, undefined = 0, errors = 0, hits = 0, misses = 0;
+    for (const auto& e : inputs.asArray()) {
+        std::filesystem::path f(e["file"].asString());
+        if (f.is_relative()) f = base / f;
+        std::vector<std::string> args = {"studio", "theory", "key", "--input", f.string(), "--mode", mode, "--profile", est};
+        if (inv.params["bass_weight"].isString()) {
+            args.push_back("--bass-weight");
+            args.push_back(inv.params["bass_weight"].asString());
+        }
+        args.push_back("--json");
+        std::ostringstream out, err;
+        std::istringstream in;
+        const int code = run(args, host, out, err, in, registry);
+        Json row = Json::object();
+        row["id"] = e["id"].asString();
+        row["file"] = std::filesystem::path(e["file"].asString()).filename().string();
+        row["exit"] = Json(static_cast<std::int64_t>(code));
+        auto env = Json::parse(out.str());
+        const Json result = env.ok() ? env.value()["result"] : Json();
+        if (code == 0 && result.isObject() && result["key"].isObject()) {
+            const Json& k = result["key"];
+            row["outcome"] = result["outcome"];
+            row["key"] = k["key"];
+            row["tied"] = k["tied"];
+            row["tied_keys"] = k["tied_keys"];
+            row["error"] = Json();
+            if (result["outcome"].asString() == "defined") ++defined;
+            else ++undefined;
+            if (e["acceptable"].isArray()) {
+                const bool hit = analysis::planfields::acceptableHit(k["key"], k["tied_keys"], k["tied"].asBool(), e["acceptable"]);
+                row["acceptable_hit"] = hit;
+                ++(hit ? hits : misses);
+            } else {
+                row["acceptable_hit"] = Json();
+            }
+        } else {
+            Json er = Json::object();
+            er["code"] = env.ok() && env.value()["error"]["code"].isString() ? env.value()["error"]["code"] : Json("studio.io.key_batch");
+            er["message"] = env.ok() && env.value()["error"]["message"].isString() ? env.value()["error"]["message"] : Json("no envelope");
+            row["outcome"] = "error";
+            row["key"] = Json();
+            row["tied"] = false;
+            row["tied_keys"] = Json::array();
+            row["acceptable_hit"] = Json();
+            row["error"] = er;
+            ++errors;
+        }
+        rows.push(row);
+    }
+    Json counts = Json::object();
+    counts["inputs"] = Json(static_cast<std::int64_t>(inputs.size()));
+    counts["defined"] = Json(defined);
+    counts["undefined"] = Json(undefined);
+    counts["error"] = Json(errors);
+    counts["hits"] = Json(hits);
+    counts["misses"] = Json(misses);
+    Json j = Json::object();
+    j["schema"] = kKeyBatchSchema;
+    j["estimator"] = est;
+    j["options"] = opts;
+    j["rows"] = rows;
+    j["counts"] = counts;
+    j["outcome"] = "scored";
+    return j;
+}
+
 Result<Json> cmdTheoryKey(Invocation& inv) {
+    if (inv.params["batch"].asBool()) return cmdTheoryKeyBatch(inv);
+    // MG-928: the row is song-optional for --batch; without --batch a song is still required (unchanged message).
+    if (inv.inputPath.empty() && inv.projectDir.empty())
+        return Result<Json>::fail("studio.usage.song", "give --project DIR or --input FILE");
     Json opts = Json::object();
     if (inv.params["mode"].isString()) opts["mode"] = inv.params["mode"].asString();
     if (inv.params["profile"].isString()) opts["profile"] = inv.params["profile"].asString();
@@ -573,13 +686,19 @@ CatalogInfo keyCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 32, "description": "shipped (default) | notes_only"},
         "profile": {"type": "string", "minLength": 1, "maxLength": 32, "description": "kk (default) | temperley (as is refused until MG-876)"},
-        "bass_weight": {"type": "string", "minLength": 1, "maxLength": 32, "description": "multiplier of bass-role notes, a number > 0 (default 2)"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "options", "key", "outcome"], "properties": {
+        "bass_weight": {"type": "string", "minLength": 1, "maxLength": 32, "description": "multiplier of bass-role notes, a number > 0 (default 2)"},
+        "batch": {"type": "boolean", "description": "MG-928: estimate every file of --inputs (no --input or --project)"},
+        "inputs": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "with --batch: {inputs: [{id, file (relative to the list), acceptable?: [{tonic_pc, mode}]}]}"},
+        "estimator": {"type": "string", "minLength": 1, "maxLength": 32, "description": "with --batch: kk | temperley (as is refused until MG-876)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_key/1"]},
         "options": {"type": "object", "description": "the options as given (mode, profile, bass_weight)"},
         "key": {"type": "object", "description": "the key module's canonical result (MG-736)"},
-        "outcome": {"type": "string", "enum": ["defined", "undefined"]}}})json");
-    c.outcomes = {"defined", "undefined"};
+        "outcome": {"type": "string", "enum": ["defined", "undefined", "scored"]},
+        "estimator": {"type": "string", "description": "with --batch"},
+        "rows": {"type": "array", "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error"},
+        "counts": {"type": "object", "description": "with --batch: inputs, defined, undefined, error, hits, misses"}}})json");
+    c.outcomes = {"defined", "undefined", "scored"};
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "theory", "key", "--input", "{song}", "--mode", "notes_only", "--profile", "temperley", "--json"}, 0,
@@ -587,7 +706,11 @@ CatalogInfo keyCatalog() {
                   {{"studio", "theory", "key", "--input", "{song}", "--profile", "as", "--json"}, 2,
                    "the as profile is not verified (MG-876) and is refused with key.unknown_option"},
                   {{"studio", "theory", "key", "--input", "{song}", "--bass-weight", "0", "--json"}, 2,
-                   "a bass weight that is not a number > 0 is refused with key.invalid_option"}};
+                   "a bass weight that is not a number > 0 is refused with key.invalid_option"},
+                  {{"studio", "theory", "key", "--batch", "--inputs", "{outdir}/list.json", "--estimator", "as", "--json"}, 2,
+                   "the batch refuses the as estimator with key.unknown_option before reading the list"},
+                  {{"studio", "theory", "key", "--batch", "--inputs", "{outdir}/list.json", "--estimator", "kk", "--json"}, 3,
+                   "a batch input list that does not exist is studio.io.key_batch"}};
     return c;
 }
 
@@ -637,6 +760,7 @@ void addTheoryCommands(Registry& r) {
     CommandRow key{"theory key", "key estimate with a chosen mode, profile and bass weight (MG-736 key module)", nullptr, false,
                    {0, 1, 2, 3, 4, 5, 7}, cmdTheoryKey};
     key.catalog = keyCatalog();
+    key.songOptional = true;  // MG-928: --batch reads its files from --inputs; without --batch the handler requires a song
     r.add(std::move(key));
     CommandRow ex{"theory export-notes", "the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)", nullptr, false,
                   {0, 1, 2, 3, 4, 5, 7}, cmdTheoryExportNotes};
