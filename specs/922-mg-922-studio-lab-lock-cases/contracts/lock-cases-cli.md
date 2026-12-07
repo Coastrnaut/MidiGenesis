@@ -22,4 +22,4 @@ Existing exits {0, 1, 2, 3, 4, 5, 7}; without `--trace` the result is unchanged.
 | 5 | `--run` or a census run with no autonomous run | `orch.auto.run_unknown` |
 
 Result additions: `trace` (data-model.md "Trace"), `census` with `--census-runs`. Parameters (MCP and `--params`):
-`trace` boolean, `trace_budget` integer 1..64, `census_runs` string.
+`trace` boolean, `trace_budget` integer 1..64 (default 12), `census_runs` string.
