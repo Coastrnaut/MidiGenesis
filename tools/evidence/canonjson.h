@@ -5,6 +5,8 @@
 //   Form::Pretty        json.dumps(v, indent=2, sort_keys=True) + "\n"            (non-ASCII as \uXXXX)
 //   Form::Compact       json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 //   Form::CompactAscii  json.dumps(v, sort_keys=True, separators=(",", ":"))
+//   Form::PrettyUnicode json.dumps(v, indent=2, sort_keys=True, ensure_ascii=False)  (MG-912; no trailing LF)
+//   Form::Indent1       json.dumps(v, indent=1, sort_keys=True)                      (MG-912; no trailing LF)
 //
 // Floats follow Python repr (shortest round trip; fixed notation for decimal exponents -4..15, else d.ddde+XX).
 // A non-finite float throws CanonError (Python's allow_nan=False); invalid UTF-8 in a string throws CanonError.
@@ -19,7 +21,7 @@
 
 namespace mgevidence {
 
-enum class Form { Pretty, Compact, CompactAscii };
+enum class Form { Pretty, Compact, CompactAscii, PrettyUnicode, Indent1 };
 
 struct CanonError : std::runtime_error {
     using std::runtime_error::runtime_error;
