@@ -4,8 +4,8 @@
 // The owner amendment 2026-12-01 replaced "offline is default" with: the studio offers AI generation first, opens no
 // outbound connection before the person accepts, records cloud consent, always announces the offline fallback, never
 // switches providers automatically and never resends uncertain requests. This check requires those statements in the
-// constitution and the privacy, provider operations and AI composer guides, requires the constitution version 2.2.0
-// with its amendment note, and refuses any remaining "offline is/by default" claim in those files.
+// constitution and the privacy, provider operations and AI composer guides, requires the constitution's 2.2.0
+// amendment note (the version line moves on with later amendments: 2.3.0 on 2026-12-07), and refuses any remaining "offline is/by default" claim in those files.
 //   mg_repo_check online-offer-docs [--root DIR]
 // Output: `FAIL: <file>: missing file|missing statement '<s>'|outdated claim '<m>'` per problem, then
 // `online offer docs: FAILED (N problems)` (exit 1) or `online offer docs: OK (F files, S statements, 0 outdated
@@ -28,7 +28,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& required() 
     static const std::vector<std::pair<std::string, std::vector<std::string>>> r = {
         {".specify/memory/constitution.md",
          {kCommon, "before the person accepts", "cloud consent", "always announced", "no automatic switch",
-          "uncertain requests", "**Version**: 2.2.0", "Amendment 2.2.0 (2026-12-01)"}},
+          "uncertain requests", "Amendment 2.2.0 (2026-12-01)"}},
         {"docs/guides/privacy-security.md",
          {kCommon, "before you accept", "always announced", "offline-probe pre-acceptance", "ai/onlineOffer/choice"}},
         // RP-186 (owner 2026-12-05): the provider operations guide moved to the lab reference copy (text unchanged).
