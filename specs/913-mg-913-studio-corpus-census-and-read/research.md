@@ -32,7 +32,7 @@
 - Decision: a CMake -P script that scans code files (*.py, *.cpp, *.h, *.cmake, CMakeLists.txt, *.ps1) under scripts/,
   src/, tools/, tests/ for `corpus_sources.json` and the recorded evidence folder names; allow-list: corpus.py,
   corpus_sources.json, src/analysis/corpus*.cpp, include/midigenesis/analysis/corpus.h, src/cli/studio_corpus.cpp,
-  the check itself, and existing tests and fixtures named in the allow-list file; a planted second reader in WORK
+  the check itself, and the existing Round 6 experiment tests that only skip when the recorded sources are absent, all listed inline in the check (no separate allow-list file); the recorded evidence folder rule applies to scripts/experiments as corpus.py EVIDENCE_RE; a planted second reader in WORK
   must fail it.
 - Alternatives: a repo_check C++ check (heavier; the cmake governance pattern is current for R7 checks).
 
