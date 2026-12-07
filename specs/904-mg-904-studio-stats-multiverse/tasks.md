@@ -1,0 +1,42 @@
+# Tasks: `studio stats multiverse` (MG-904)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/stats-multiverse.md, quickstart.md
+**Tests**: requested by the spec (FR-006..FR-008, FR-010; SC-001..SC-005)
+
+## Phase 1: Setup
+
+- [ ] T001 Declare the MG-904 block in include/midigenesis/analysis/experiment_stats.h: pyJsonDumps(value, indent, compact) (Python json.dumps with sort_keys and ensure_ascii; indent -1 = compact separators), pyFormatFixed(x, digits), pyFormatG3, htmlEscape, multiverseDimensions, validateMultiverse, enumerateSpecifications, sampleSpecifications, failureValue, analyseSpecification, robustnessLabel, specificationCurve(decl, rows, frozen, source), curveSvg(curve)
+
+## Phase 2: Foundational
+
+- [ ] T002 Implement src/analysis/experiment_stats_multiverse.cpp statement by statement after stats.py (research D1 sample, D2 format specs, D3 escape, D4 compact JSON for declaration_sha256, D5 first_seed keys, D6 unit order and Python str of units, D7 influence ranking), add it to the mg_core sources and reconfigure the Ninja preset
+- [ ] T003 [P] Add hand-built tables tests/r6/stats/r7/data/multiverse-baseline-hl.json and multiverse-baseline-mean.json (raw tables plus declarations whose frozen estimate is written by hand from the construction), and mode `multiverse` in tests/r6/stats/r7/r7_stats_check.cpp: every planted case of tests/r6/stats/multiverse_reference.json gives the constructed label, same_sign_share and n; baseline identity on the baseline tables; >512 declaration gives 512 with the preregistered spec; register core.r7_stats_multiverse in tests/core/CMakeLists.txt
+
+## Phase 3: User Story 1 and 2 - curve and SVG (P1)
+
+- [ ] T004 [US1] Add src/cli/studio_stats_multiverse.cpp with `stats multiverse`: params per data-model.md (`declaration` object or `declaration_file` string, "exactly one"; `raw` string required; `manifest`, `result` strings optional; `frozen_estimate` number optional); checks in multiverse_main order with the verbatim refusal texts of data-model.md (exit 2 studio.usage.data); frozen estimate precedence result.json > declaration > param with the conflict refusals; result mg.stats.multiverse/1 {schema, curve, svg, svg_sha256, raw_sha256, overrides}; catalog record (side effect read) with executed examples; register from addStatsCommands in src/cli/studio_stats.cpp; map --declaration, --raw, --manifest, --result in src/cli/studio_core.cpp
+- [ ] T005 [US2] Grow tests/r6/runner/test_stats_parity.py with multiverse: write each planted case (robust, fragile, mixed) and the edge tables (>512 specs, first_seed with missing seeds, cluster_percentile with min_clusters below and above, a no-usable-unit specification, all-equal estimates for the flat SVG range, non-ASCII unit and entry names for escaping and the declaration hash) to a temp folder, run the command and compare curve field by field and the SVG bytes with stats.specification_curve / stats.curve_svg; planted perturbation
+
+## Phase 4: User Story 3 and 4 - refusals (P1/P2)
+
+- [ ] T006 [US3] Add tests/r6/stats/r7/cases/multiverse.txt with data files (data/multiverse-robust-raw.json, -decl.json, -manifest.json, -manifest-missing.json, -manifest-other.json, -result.json, -result-other.json, -decl-bad.json): captured robust run, run with manifest, run with result.json; refusals: raw sha differs from the declaration, manifest without raw_tables, manifest with another sha, schema not raw/1, unknown dimension, preregistered outside options, bad row status, result.json differing frozen estimate, param differing from the declaration, no frozen estimate, both declaration forms; each refusal checks the reason text; write captures (-DWRITE=ON) and add multiverse to the cli.r7_stats_ foreach in tests/cli/CMakeLists.txt
+- [ ] T007 [US3] Make tests/r6/stats/r7/stats_cli.cmake able to require a text in the refusal output (optional fourth field `| expect: <text>`), keeping the existing case files valid
+
+## Phase 5: Polish
+
+- [ ] T008 Regenerate docs/lab/reference/cli/command-catalog.md, the action audit and the scripts/experiments/studio.py client
+- [ ] T009 Write specs/904-mg-904-studio-stats-multiverse/equivalence-log.md (FR-013)
+- [ ] T010 Build Release; run core.r7_stats_multiverse, cli.r7_stats_multiverse, governance.r6_stats_parity and governance.r6_multiverse through the build token; `git diff main -- scripts/experiments/stats.py` empty; time a 512-specification curve (SC-004, under 60 s)
+
+## Dependencies
+
+T001 -> T002 -> T003 and T004 -> T005 -> T007 -> T006 -> T008 -> T009 -> T010.
+
+## Parallel examples
+
+T003 data files beside T004; T007 is independent of the library.
+
+## Implementation strategy
+
+MVP: library + labels/baseline (core test), then the command with curve and SVG parity, then the refusals with their
+reason texts.
