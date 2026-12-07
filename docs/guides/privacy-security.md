@@ -131,6 +131,7 @@ fields written, checked against the code.
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
 | `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call. |
 | `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending` | Wire log result line, only when they apply: tool names (no arguments), the window task label, and for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status. |
+| `kWireNoticeFields` | `event`, `kind`, `text`, `utc` | Wire log, one `key_ring` line when the Round 6 key ring rolls over to the next key or stops, written before the first call on the next key. `text` holds key labels, the reason and amounts only, never key text. |
 
 ## Limitations
 
