@@ -1,5 +1,11 @@
 # Round 6 process rules (MG-652, R6-250)
 
+Status 2026-12-07: the Python tools named below were ported to C++ by the tooling amendment (MG-836..869) and the
+scripts are gone. Read `python -I scripts/ledger.py lint` as `mg_ledger lint`, `scripts/speckit_feature.py MG-NNN` as
+`mg_ledger bind MG-NNN`, `scripts/feature_evidence.py` as `mg_ledger evidence`, `scripts/ledger.py owner-review
+--write` as `mg_ledger owner-review --write`, and `scripts/premerge_check.py order|frozen` as `mg_ledger premerge
+order|frozen`. The rules themselves are unchanged.
+
 Source: research proposal RP-167 (`docs/lab/eng-support/process-friction.md`), proposals P1, P2, P4 and P5. P3 (the
 source registers) is an engineering chore outside MG-652. All tools are standard-library Python run with `python -I`,
 offline, and never write the ledger; exit codes are 0 (no finding), 1 (findings, one line each:

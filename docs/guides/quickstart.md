@@ -154,10 +154,15 @@ silently.
 
 ## Your first song on the command line
 
-`midigenesis` is the command-line tool (a Release build, see the [build guide](build.md)). In PowerShell, point a
-variable at it and call it with `&`, for example `$mg = ".\build\windows-msvc\Release\midigenesis.exe"` and then
-`& $mg generate ...` (`C:\MidiGenesis\bin\midigenesis.exe` when installed). In the sessions below, `...` stands for
-text that differs between runs or machines.
+`midigenesis` is the command-line tool (a Release build, see the [build guide](build.md)). So that PowerShell can
+run it by name, add its folder to your path once per window, from the repository folder:
+
+```powershell
+$env:PATH = "$PWD\build\windows-msvc\Release;$env:PATH"    # installed copy: use C:\MidiGenesis\bin instead
+```
+
+Then type `midigenesis` followed by a command, as in the sessions below. There, `...` stands for text that differs
+between runs or machines.
 
 ```console mg-verify
 $ midigenesis --version
