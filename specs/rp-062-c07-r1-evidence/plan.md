@@ -13,7 +13,7 @@ source. Research data only; no product code.
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only, never printed, logged or put in a URL; on HTTP 429 no keyless call, Crossref/DataCite/arXiv/Europe PMC instead), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches, 60 s on 429)
-**Storage**: `docs/lab/paper/lit/C07.json`, `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C07.json`, `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C07-R1 has >= 3 counted full-text links, >= 1 direct; merged item has revision 3, merged_from, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
@@ -43,9 +43,9 @@ specs/rp-062-c07-r1-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C07.json              reason C07-R1 only (contrary, argument_note, note if needed)
-docs/lab/paper/lit/search-log-C07.jsonl  verification queries appended
-docs/lab/paper/lit/screening-C07.csv     one row per screened candidate
+docs/lab/paper/evidence/literature/C07.json              reason C07-R1 only (contrary, argument_note, note if needed)
+docs/lab/paper/evidence/literature/search-log-C07.jsonl  verification queries appended
+docs/lab/paper/evidence/literature/screening-C07.csv     one row per screened candidate
 docs/pdf/arxiv-1402.2237.pdf             cached PDF (gitignored, already present)
 ```
 **Structure Decision**: edit only C07-R1 inside the shared per-claim file; R2-R4 belong to RP-063..RP-065 and are

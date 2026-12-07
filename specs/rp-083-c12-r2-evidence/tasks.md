@@ -5,7 +5,7 @@
 **Tests**: none beyond the quickstart checks (research feature).
 
 **Gate**: Phase B only, after the lead's "proceed" and after RP-082 has finished its edit of
-`docs/lab/paper/lit/C12.json` (serial order R1 → R2 → R3 → R4).
+`docs/lab/paper/evidence/literature/C12.json` (serial order R1 → R2 → R3 → R4).
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-083-c12-r2-evidence`
 and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch (backups only) in
@@ -15,12 +15,12 @@ audit trace in `specs/rp-083-c12-r2-evidence/verification.md`.
 ## Phase 1: Setup
 
 - [X] T001 Back up the three C12 lit files to `sk-c12/backup-rp083/` and record their sha256
-- [X] T002 Re-read the C12-R2 object in `docs/lab/paper/lit/C12.json` and list existing `work_key`s in `sk-c12/rp083-existing.txt`
+- [X] T002 Re-read the C12-R2 object in `docs/lab/paper/evidence/literature/C12.json` and list existing `work_key`s in `sk-c12/rp083-existing.txt`
 - [X] T003 Create `specs/rp-083-c12-r2-evidence/verification.md` with the audit-trace table header
 
 ## Phase 2: Foundational
 
-- [X] T004 Load the 3 candidates from `docs/lab/paper/lit/candidates/scout-sys/C12-R2.json`; skip duplicates and log skips in `lit/screening-C12.csv`
+- [X] T004 Load the 3 candidates from `docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R2.json`; skip duplicates and log skips in `lit/screening-C12.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
@@ -30,28 +30,28 @@ audit trace in `specs/rp-083-c12-r2-evidence/verification.md`.
 - [X] T005 [US1] Verify identity of arxiv:2609.18112, arxiv:2611.23558 and arxiv:2603.00356 via OpenAlex (bearer header, never printed); record in `verification.md`; log queries in `lit/search-log-C12.jsonl` with notes `RP-083 verify`
 - [X] T006 [US1] Recompute sha256 of each file in `docs/pdf/` against `cache_sha256` (planning pre-check: 3/3 match); re-fetch once from arXiv if needed; record in `verification.md`
 - [X] T007 [US1] Read each locator yourself; confirm or correct each finding naming its setting (real system, simulator, trace replay, testbed) and separating measured results from motivation (research D3, spec FR-011); record corrections in `verification.md`
-- [X] T008 [US1] Merge verified candidates into C12-R2 `links` in `docs/lab/paper/lit/C12.json` with all scout fields, `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness`, `verification`, `"review_status": "awaiting re-review"`; state in `limitations` that latency, not spend shares, was measured where applicable (research D4)
-- [X] T009 [US1] Add any verified contrary finding (for example request-count limits ignoring per-request cost) to C12-R2 `contrary` in `docs/lab/paper/lit/C12.json`
-- [X] T010 [US1] Append one row per decision to `docs/lab/paper/lit/screening-C12.csv` with `claim_reason` C12-R2
+- [X] T008 [US1] Merge verified candidates into C12-R2 `links` in `docs/lab/paper/evidence/literature/C12.json` with all scout fields, `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness`, `verification`, `"review_status": "awaiting re-review"`; state in `limitations` that latency, not spend shares, was measured where applicable (research D4)
+- [X] T009 [US1] Add any verified contrary finding (for example request-count limits ignoring per-request cost) to C12-R2 `contrary` in `docs/lab/paper/evidence/literature/C12.json`
+- [X] T010 [US1] Append one row per decision to `docs/lab/paper/evidence/literature/screening-C12.csv` with `claim_reason` C12-R2
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows from counted or merged links and concedes benign-user throttling.
 **Independent test**: quickstart step 4.
 
-- [X] T011 [US2] Rewrite C12-R2 `argument_note` in `docs/lab/paper/lit/C12.json` in at most 4 sentences per research D7; increment `argument_note_revision`
+- [X] T011 [US2] Rewrite C12-R2 `argument_note` in `docs/lab/paper/evidence/literature/C12.json` in at most 4 sentences per research D7; increment `argument_note_revision`
 
 ## Phase 5: User Story 3 - Directness and closure stated (P2)
 
 **Goal**: honest counts and a direct link or a `no_direct_search` string.
 **Independent test**: quickstart steps 1 and 5.
 
-- [X] T012 [US3] If no merged item verified as direct, run >= 6 queries over OpenAlex and Crossref per research D6, log them in `lit/search-log-C12.jsonl` with notes `RP-083 no-direct`, and add a one-line `no_direct_search` to C12-R2 in `docs/lab/paper/lit/C12.json`; otherwise record "direct pending re-review" in `verification.md`
+- [X] T012 [US3] If no merged item verified as direct, run >= 6 queries over OpenAlex and Crossref per research D6, log them in `lit/search-log-C12.jsonl` with notes `RP-083 no-direct`, and add a one-line `no_direct_search` to C12-R2 in `docs/lab/paper/evidence/literature/C12.json`; otherwise record "direct pending re-review" in `verification.md`
 - [X] T013 [US3] Record counted 2 + merged N, and that closure (3 counted) waits for the lead's re-review, in `specs/rp-083-c12-r2-evidence/verification.md`
 
 ## Phase 6: Polish
 
-- [X] T014 Validate `docs/lab/paper/lit/C12.json` parses and run all quickstart checks in `specs/rp-083-c12-r2-evidence/quickstart.md`; hand the file to RP-084
+- [X] T014 Validate `docs/lab/paper/evidence/literature/C12.json` parses and run all quickstart checks in `specs/rp-083-c12-r2-evidence/quickstart.md`; hand the file to RP-084
 - [X] T015 Record status "implemented, awaiting re-review" in `verification.md`; leave `checklists/evidence.md` open for the reviewer
 
 ## Dependencies

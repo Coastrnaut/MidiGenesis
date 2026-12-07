@@ -14,7 +14,7 @@ found. Writes only lit/C14.json, search-log-C14.jsonl, screening-C14.csv; merged
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C14.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C14.json`
 (after 560379dd): C14-R4 status `supported`, revised text "same". Counted links in `claim-evidence-matrix.csv`: Le
 Digabel and Wild 2023 (Optimization and Engineering, hidden constraints taxonomy, indirect), Sterne et al. 2009 (BMJ,
 complete-case analysis is biased unless data are missing completely at random, indirect), Gelbart et al. 2014 (arXiv

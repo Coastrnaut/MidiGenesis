@@ -7,7 +7,7 @@ Looks up every work of sources.json in OpenAlex through tools/oa.py (--pass revi
 batch lookups by index id and DOI (0.0001 USD per 50 works), one newest-first citing page per counted work
 (0.0001 USD), and one title search (0.001 USD) per register preprint whose record shows no published location, until
 --max-vor-searches or the --vor-budget spend of the shared bucket is reached. Raw results are cached in
-out/rp180/health-cache.json (gitignored) so a rerun spends nothing. Writes review2/citation-health.json and .md
+out/rp180/health-cache.json (gitignored) so a rerun spends nothing. Writes archive/review-wave2/citation-health.json and .md
 (specs/rp-180-review-wave-fact-audit, contracts/citation-health.md).
 """
 import json
@@ -22,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAPER = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(PAPER, "..", "..", ".."))
 CACHE = os.path.join(ROOT, "out", "rp180", "health-cache.json")
-OUT_JSON = os.path.join(PAPER, "review2", "citation-health.json")
-OUT_MD = os.path.join(PAPER, "review2", "citation-health.md")
+OUT_JSON = os.path.join(PAPER, "archive", "review-wave2", "citation-health.json")
+OUT_MD = os.path.join(PAPER, "archive", "review-wave2", "citation-health.md")
 RECENT_YEAR = 2025
 RECENT_MAX = 5
 

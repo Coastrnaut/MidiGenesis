@@ -17,7 +17,7 @@ reviews, argument node and counterarguments against the red-team corpus and give
 **Language/Version**: Python 3 stdlib only (run with `-I`), curl for downloads; no C++/CMake changes
 **Primary Dependencies**: Crossref/DataCite REST (User-Agent `MidiGenesis-research/0.1`), OpenAlex (bearer header only,
 currently budget-exhausted), arxiv.org/pdf and OA publisher PDFs
-**Storage**: JSON / JSONL / CSV under docs/lab/paper/lit; PDFs in gitignored docs/pdf
+**Storage**: JSON / JSONL / CSV under docs/lab/paper/evidence/literature; PDFs in gitignored docs/pdf
 **Testing**: JSON parse, JSONL line parse, CSV column check, quote-length (<15 words) check, sha256 recomputation
 **Target Platform**: Windows 11, Git Bash
 **Project Type**: research / literature review (documentation-only)
@@ -51,9 +51,9 @@ specs/rp-153-c16-redteam/
 ### Outputs
 
 ```text
-docs/lab/paper/lit/redteam-C16.json
-docs/lab/paper/lit/search-log-redteam-C16.jsonl
-docs/lab/paper/lit/screening-redteam-C16.csv
+docs/lab/paper/evidence/literature/redteam-C16.json
+docs/lab/paper/evidence/literature/search-log-redteam-C16.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv
 docs/pdf/<arxiv-id or key>.pdf   (gitignored cache)
 ```
 

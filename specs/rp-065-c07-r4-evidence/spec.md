@@ -16,7 +16,7 @@ listed twice); writes only lit/C07.json, lit/search-log-C07.jsonl, lit/screening
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/lit/C07.json` (after 560379dd): C07-R4 status
+Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/evidence/literature/C07.json` (after 560379dd): C07-R4 status
 `narrowed` (original "Because rejection preserves previous state" was judged near-tautological). Matrix rows: Kung and
 Robinson 1981 (indirect, counted), Haerder and Reuter 1983 (indirect, partial, not counted), Berenson et al. 1995
 (indirect, partial, not counted), Bernstein, Hadzilacos and Goodman 1987 Ch. 6 (indirect, counted: intentions lists and

@@ -1,0 +1,806 @@
+{
+ "claim": "C18",
+ "rp": "RP-155",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C18.json: claim_text, revised_claim, reasons[].text, reasons[].revised_text",
+  "docs/lab/paper/scope.md"
+ ],
+ "blindness_note": "Before Phase 2 the agent listed the shared PDF cache (C:/GIT/MidiGenesis/docs/pdf) to avoid duplicate downloads; its file names (e.g. kim2006-album-effect, smc2009-flexer-album-artist-effects, vall2019-ijmir-order, baker2017-fpsyg-leitmotives, savage2015-ismir-tunefamily, ismir2015-janssen, yin2022-originality-report, epjds2025-playlist-coherence) hinted at likely C18 sources. Several were read in Phase 1 and are used as citation-chased evidence, flagged in found_by and excluded from the base rates. The links, contrary entries, notes, argument node and review files were not opened until the blind case (negations, opposing arguments, evidence) was drafted.",
+ "source_deviation": "OpenAlex answered HTTP 429 daily_budget at the start (one probe; no funds added). All 36 preregistered queries ran on Crossref (query.bibliographic, two pages of 10) and DataCite (query, page size 15). DataCite free-text queries returned 0 hits for 23 of 36 queries (it requires all terms), so Crossref supplied the >=15 screened hits per query. Identity checks used Crossref and DataCite; the OpenAlex rerun and OpenAlex ids remain open as tasks.md T016. Resolved 2026-12-03: the OpenAlex rerun (T016) ran; see search_note.",
+ "preregistered_queries": {
+  "R1": [
+   "album effect artist identification timbre",
+   "producer effect music similarity audio features",
+   "timbre similarity glass ceiling music",
+   "within album timbral consistency audio features",
+   "artist similarity timbre features evaluation limitations",
+   "album coherence perception listeners",
+   "instrumentation consistency multitrack symbolic music generation",
+   "music style consistency measurement failure",
+   "timbre dissimilarity perception listeners replication"
+  ],
+  "R2": [
+   "discovery of repeated themes and sections MIREX evaluation",
+   "pattern discovery symbolic music evaluation limitations",
+   "tune family classification folk songs accuracy",
+   "melodic similarity annotator agreement ground truth",
+   "perception of large-scale musical structure listeners insensitivity",
+   "leitmotif recognition listeners memory",
+   "recognition of transformed melodic variation listeners",
+   "long-term structure motif repetition symbolic music generation evaluation",
+   "musical pattern discovery algorithms comparison survey"
+  ],
+  "R3": [
+   "song order playlist continuation importance",
+   "track order album sequencing listeners",
+   "shuffle playback listener experience",
+   "playlist transitions coherence evaluation",
+   "playlist generation sequence order does not matter",
+   "album track position popularity",
+   "automatic playlist generation survey",
+   "music sequence contrast perception listeners",
+   "playlist coherence measure user study"
+  ],
+  "R4": [
+   "plagiarism detection symbolic music similarity evaluation",
+   "memorization symbolic music generation training data copying",
+   "music similarity metrics human judgement agreement",
+   "diversity metrics generative models human judgement validity",
+   "near-duplicate detection threshold false positives",
+   "self-BLEU diversity metric limitations",
+   "melodic similarity measures comparison ground truth",
+   "originality novelty evaluation music generation metrics",
+   "Vendi score diversity evaluation"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 360,
+   "opposes": 5,
+   "supports": 3,
+   "mixed": 7
+  },
+  "R2": {
+   "screened": 369,
+   "opposes": 8,
+   "supports": 11,
+   "mixed": 19
+  },
+  "R3": {
+   "screened": 292,
+   "opposes": 3,
+   "supports": 7,
+   "mixed": 11
+  },
+  "R4": {
+   "screened": 374,
+   "opposes": 6,
+   "supports": 12,
+   "mixed": 25
+  }
+ },
+ "base_rate_note": "Counts are unique records per reason from the logged search calls (Crossref + DataCite), deduplicated on work_key within a reason; 'screened' includes off-topic relevance noise, which dominated Crossref results (on-topic records: R1 7, R2 17, R3 9, R4 21). Citation-chased evidence is not counted. Superseded 2026-12-03: base_rate now covers Crossref + DataCite + OpenAlex rows (see search_note); the earlier counts are base_rate_crossref_datacite.",
+ "reasons": [
+  {
+   "reason": "C18-R1",
+   "negation": "A shared palette does not define consistency: the within-album timbral consistency measured from audio is largely a recording, mixing and mastering imprint (album/producer effect) that vanishes in more abstract musical representations, audio timbre features generalise poorly to listeners' sound-similarity judgements, and a MIDI program-number palette does not even contain the sound that the audio studies measured.",
+   "opposing_argument": "Why should a shared palette not count as evidence of consistency? Because the audio evidence attributes the within-album signal to production. Kim et al. (2006) argue the album effect arises from post-production equalisation and dynamics, so classifiers learn album sound rather than music; Flexer and Schnitzer (2009, 254,398 excerpts) find the album effect is larger than the artist effect for MFCC timbre models (27.9% of first neighbours from the same album) but absent for the more abstract fluctuation-pattern representation, and attribute it to production and mastering. Because MidiGenesis writes symbolic MIDI, the only palette it controls is a list of General MIDI program numbers; the mastering chain that produces the measured album effect is not in the plan. And even where timbre features are measured, Siedenburg and Mullensiefen (2017; 137,339 + 648 listeners) found the best timbre model explains R2 = 0.14 to 0.16 of similarity judgements on unseen clips, with genre and release date adding far more. So the literature shows that collections are measurably consistent in production-dependent audio features, not that a composed instrument palette defines perceived consistency.",
+   "evidence": [
+    {
+     "work_key": "doi:10.3389/fpsyg.2017.00639",
+     "title": "Modeling Timbre Similarity of Short Music Clips",
+     "authors": "Kai Siedenburg; Daniel Mullensiefen",
+     "year": 2017,
+     "venue": "Frontiers in Psychology 8:639",
+     "doi": "10.3389/fpsyg.2017.00639",
+     "arxiv": "",
+     "openalex": "W2609421907",
+     "openalex_status": "openalex verified 2026-12-04: W2609421907 (title, year 2017 and DOI agree)",
+     "url": "https://doi.org/10.3389/fpsyg.2017.00639",
+     "pdf_path": "docs/lab/pdf/siedenburg2017-fpsyg-timbre-similarity.pdf",
+     "cache_sha256": "5314e45e4348d9769d60792deb1fe5eed4eafe1b5be6efbc0827eaa60443cfdd",
+     "locator": "Abstract; Sec 3.1 and Table 1 (full models); Sec 3.2 and Table 2 (sparse models); Sec 3.3 (genre and date predictors); Sec 4 Discussion",
+     "method": "Sorting-task similarity data for 16 popular-music clips from Sample I (137,339 online participants, 400 ms) and Sample II (648 lab participants, 800 ms), modelled with Timbre Toolbox and MFCC distances in partial least-squares regression, trained on one sample and tested on the other.",
+     "finding": "Full timbre models generalised to unseen data in only 4 of 30 tests (MFCC-only models in none); the best sparse model reached R2 = 0.29 on training and 0.14 on novel data (up to 0.16); adding two meta predictors, genre and release date, raised R2 to about 0.52, and genre explained most of the variance.",
+     "quote": "all models considered at this point generalize rather poorly to unseen data",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Short clips (0.4-0.8 s), not whole tracks; sorting paradigm; audio. Bears on whether measured audio timbral consistency tracks what listeners hear as similar sound, not on album structure directly.",
+     "found_by": "search (R1 query 'timbre similarity glass ceiling music', Crossref)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.1415722",
+     "title": "Towards Quantifying the \"Album Effect\" in Artist Identification",
+     "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
+     "year": 2006,
+     "venue": "Proc. 7th ISMIR (Zenodo record)",
+     "doi": "10.5281/zenodo.1415722",
+     "arxiv": "",
+     "openalex": "W1608523847",
+     "openalex_status": "openalex mismatch 2026-12-04: W1608523847 title and year 2006 agree; OpenAlex DOI 10.5281/zenodo.1415721 vs recorded DOI 10.5281/zenodo.1415722 (Zenodo record of the same paper with an adjacent number (concept vs version record)); recorded entry kept",
+     "url": "https://zenodo.org/record/1415722",
+     "pdf_path": "docs/lab/pdf/kim2006-album-effect-zenodo1415722.pdf",
+     "cache_sha256": "bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44",
+     "locator": "Abstract; Sec 1-2 (production stages); Sec 4 (remastering example, Fig. 4)",
+     "method": "Two-page position paper: reviews the album effect in artist identification and compares average MFCC spectra of an original recording and its remaster.",
+     "finding": "Argues that artist classifiers partly learn album-level production (equalisation, dynamic compression, stereo image, effects applied in post-production) rather than the music; one remastered recording shows a different average spectrum from the original. No quantitative test.",
+     "quote": "classification results of these systems are based not entirely on the music itself",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Hypothesis with one example; no sample statistics. Already a C18-R1 contrary entry.",
+     "found_by": "citation chase (shared cache; also a C18 contrary entry, confirmed after unblinding)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.849593",
+     "title": "Album and Artist Effects for Audio Similarity at the Scale of the Web",
+     "authors": "Arthur Flexer; Dominik Schnitzer",
+     "year": 2009,
+     "venue": "Proc. 6th Sound and Music Computing Conference (SMC 2009), Porto",
+     "doi": "10.5281/zenodo.849593",
+     "arxiv": "",
+     "openalex": "W2170096380",
+     "openalex_status": "openalex mismatch 2026-12-04: W2170096380 title and year 2009 agree; OpenAlex DOI 10.5281/zenodo.849592 vs recorded DOI 10.5281/zenodo.849593 (Zenodo record of the same paper with an adjacent number (concept vs version record)); recorded entry kept",
+     "url": "https://zenodo.org/record/849593",
+     "pdf_path": "docs/lab/pdf/smc2009-flexer-album-artist-effects.pdf",
+     "cache_sha256": "3fb51fc5790cce02411a85c43336f8126418fba7fcd1c8590ae8492367294e22",
+     "locator": "Sec 3 (MFCC G1 vs fluctuation patterns FP); Sec 4.1 and Table 4; Sec 4.2 and Table 5; Sec 5 Conclusion",
+     "method": "Nearest-neighbour analysis of 254,398 30-second previews (18,386 albums, 1,700 artists) with an MFCC single-Gaussian timbre model and a fluctuation-pattern model; album and artist filters in genre classification.",
+     "finding": "With MFCC timbre 27.87% of first neighbours came from the same album (album precision 13.86% vs artist 8.14%); with fluctuation patterns only 2.24% did (no album effect). An album filter cut MFCC genre accuracy from 70.69% to 58.49%; the authors attribute the MFCC album effect to production and mastering.",
+     "quote": "the direct representation of the spectral information is sensitive to production and mastering effects",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Correlational; preview clips; audio only. Shows within-album spectral similarity but locates it in production-sensitive features. Also a C18-R1 link.",
+     "found_by": "citation chase (shared cache; also a C18 link, confirmed after unblinding)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.40392",
+     "title": "A Framework for Analysis of Music Similarity Measures",
+     "authors": "Jesper Højvang Jensen; Mads G. Christensen; Søren Holdt Jensen",
+     "year": 2007,
+     "venue": "Proceedings of the 15th European Signal Processing Conference (EUSIPCO 2007), Poznan",
+     "doi": "10.5281/zenodo.40392",
+     "arxiv": "",
+     "openalex": "W1506810019",
+     "url": "https://vbn.aau.dk/ws/files/12795037/jensen07eusipco.pdf",
+     "pdf_path": "docs/lab/pdf/jensen2007.pdf",
+     "cache_sha256": "993b8c5c611a1cd7169fbd3d054785870476a5e1e79739330a944fc702607ece",
+     "locator": "Sec 2.1 (instrumentation versus notes); Sec 2.3 (112 MIDI songs made with Microsoft Music Producer, 112 non-percussive General MIDI instruments, ten random 30 x 30 subsets, TiMidity++ with Fluid R3 and SGM-180 SoundFonts); Sec 4 and Fig. 1 (instrument and melody classification accuracy); Sec 5",
+     "method": "Ten random subsets of 30 of 112 auto-generated MIDI songs x 30 of 112 non-percussive General MIDI programs; each song played entirely by one program and rendered with TiMidity++ through two SoundFonts; nearest-neighbour instrument and melody classification with Marsyas, MA-toolbox and ISP features, query and target from the same or different SoundFonts.",
+     "finding": "With query and target from the same SoundFont, the best timbral measures identified the instrument in 83-92% of cases (others 55-79%); with different SoundFonts, average instrument accuracy never exceeded 30%, while the three melody-sensitive measures (51%, 78%, 62%) were practically independent of the SoundFont.",
+     "quote": "the average instrument classification accuracy never exceeds 30%",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes R1 (supports its concession): a General MIDI program palette does not fix a timbral palette; the same program rendered by another SoundFont is mostly not matched as the same instrument, so palette consistency is a property of program numbers plus a fixed renderer, not of the plan.",
+     "limitations": "Synthesised single-instrument renders of auto-generated MIDI; 2007-era features; nearest-neighbour classification among 30 instruments, not listener judgements (the authors note the SoundFont difference is clearly audible); no album or collection.",
+     "found_by": "OpenAlex rerun (T016), preregistered query 'producer effect music similarity audio features'",
+     "openalex_status": "openalex verified 2026-12-04: W1506810019 (title, year 2007 and DOI agree)",
+     "review_status": "reviewed (review-round7-C18)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.3389/fpsyg.2017.00639",
+      "locator": "Sec 3.2 Table 2; Sec 4",
+      "why": "The best timbre-feature model explains R2 0.14-0.16 of listeners' sound-similarity judgements on unseen clips; genre and date add far more. R1 never shows that the measured spectral consistency is what listeners hear as a shared palette."
+     }
+    ],
+    "cherry_picking": [
+     "Flexer and Schnitzer 2009 is counted as support for 'a shared sound palette shows up as timbral consistency', but its own conclusion locates the album effect in production and mastering and finds none in fluctuation patterns; the link's entailment ('share a measurable timbral palette') turns a production artefact into a palette.",
+     "Flexer 2007's entailment says 'a shared palette produces consistency' (causal) from an artist-filter accuracy drop the author explains by production or style; the causal reading is not in the source."
+    ],
+    "overstated_links": [
+     "ismir:2007-341 entailment (causal 'produces').",
+     "doi:10.5281/zenodo.849592 entailment ('timbral palette' for MFCC/production similarity).",
+     "Revised reason text: 'a shared sound palette shows up as' presumes the cause; the evidence shows within-album spectral similarity of contested cause."
+    ],
+    "directness_disputes": [
+     "The lead's rule makes audio studies direct for R1 only because R1 is worded about audio. That keeps R1 true but disconnects it from the claim, which is about a MIDI plan: for the claim, R1 has 0 direct links. (Mandel, Nasrullah and Flexer-Schnitzer are labelled 'directness: direct' in C18.json; most R1 links also lack a music_domain field.)"
+    ],
+    "base_rate_comment": "Of 197 unique R1 records screened, 7 were on topic: 1 opposes, 3 support (paywalled isolated-tone or method studies: Toiviainen et al. 1995 doi:10.1080/09298219508570686, 1998 doi:10.2307/40285788; Levy and Sandler 2006), 3 mixed. The paper's 5 supporting links vs 1 contrary is plausible for the narrow audio wording, but every supporting link measures production-sensitive spectral features and none measures perception or symbolic instrumentation, so the support is homogeneous rather than broad.",
+    "openalex_rerun": "OpenAlex rerun (T016): one new verified contrary, Jensen et al. 2007 (EUSIPCO): the same General MIDI program rendered by two SoundFonts is matched as the same instrument by timbre measures in at most 30% of cases (83-92% within one SoundFont). Leads not read: Jensen et al. 2009 (journal extension), production-effect features (2011), Aucouturier-Pachet 2004 (closed)."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because real albums show measurable within-album spectral (MFCC) similarity in audio, larger than the artist effect, which the authors attribute largely to production and mastering and which disappears in rhythm-level features; no study shows that a symbolic instrument palette produces this consistency or that listeners perceive it as a shared sound, so a MIDI palette constraint is a stated design setting, not an empirically grounded coherence device.",
+   "must_answer": "Why does the paper count production-driven spectral similarity in commercial audio as evidence for a MIDI program palette, when the sources attribute it to mastering and the best timbre models explain only about 15% of listeners' sound-similarity judgements on new material (Siedenburg and Mullensiefen 2017)?"
+  },
+  {
+   "reason": "C18-R2",
+   "negation": "Transformed motif recurrence is neither reliably detected nor shown to link separate tracks for listeners: pattern-discovery algorithms disagree with each other and with annotators, motif discovery F1 stays low, cross-piece occurrence finding works only within curated tune families at an annotator ceiling, and the perception evidence is expertise-bound and within a single work.",
+   "opposing_argument": "Why is detectable motif reuse not yet a cross-track link? Because detection is weak and its validation is narrow. Ren et al. (2017) fused ten state-of-the-art pattern discovery algorithms and found they lack consensus, produce orders of magnitude more patterns than annotators, and reach mean boundary F1 of about 0.15 to 0.48 on MIREX pieces. Wang et al. (2025) report best three-layer F1 of 0.276 on BPS-Motif (0.400 even with perfect motif-note identification) while SIATEC returns 13,365.5 candidate motifs per movement against 8.2 annotated. Cross-piece occurrence finding (Janssen et al. 2015) reaches about annotator level, F1 around 0.75, only inside expert-defined tune families of Dutch folk song, and Savage and Atkinson (2015) tuned parameters on the same 26 tunes they evaluated. On perception, Baker and Mullensiefen (2017; N = 131) found leitmotive memory after a 10-minute excerpt depends on Wagner-specific expertise and the model predicted 68% of responses; no study we found shows that listeners link transformed motifs across separate tracks of an album. Detection with large error inside one piece or one tune family does not establish that a plan-level motif constraint links tracks.",
+   "evidence": [
+    {
+     "work_key": "doi:10.5281/zenodo.1417105",
+     "title": "In Search of the Consensus Among Musical Pattern Discovery Algorithms",
+     "authors": "Iris Yuping Ren; Hendrik Vincent Koops; Anja Volk; Wouter Swierstra",
+     "year": 2017,
+     "venue": "Proc. 18th ISMIR, Suzhou (Zenodo record)",
+     "doi": "10.5281/zenodo.1417105",
+     "arxiv": "",
+     "openalex": "W2769788077",
+     "openalex_status": "openalex mismatch 2026-12-04: W2769788077 title and year 2017 agree; OpenAlex DOI 10.5281/zenodo.1417104 vs recorded DOI 10.5281/zenodo.1417105 (Zenodo record of the same paper with an adjacent number (concept vs version record)); recorded entry kept",
+     "url": "https://zenodo.org/record/1417105",
+     "pdf_path": "docs/lab/pdf/zenodo-1417105.pdf",
+     "cache_sha256": "8e4c7c82efd248a1e5f04c22dbc4f97cf5f184b993592ccde879e89259bca2e7",
+     "locator": "Abstract; Sec 1; Sec 4 Table 1 (MIREX boundary P/R/F1); Fig. 6",
+     "method": "Meta-analysis of ten symbolic pattern discovery algorithms on the MIREX Discovery of Repeated Themes set and the MTC-ANN folk corpus (360 songs), with two fusion methods evaluated against human-annotated patterns.",
+     "finding": "Algorithms produced orders of magnitude more patterns than annotators and disagreed with each other; mean boundary F1 of individual algorithms on MIREX ranged from 0.149 to 0.483 (average 0.355), and the best fusion reached F1 0.360, fifth of ten.",
+     "quote": "algorithms lack a consensus with each other",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Within-piece pattern discovery, not cross-track linking; small MIREX subset (three pieces in this analysis).",
+     "found_by": "citation chase (DataCite fielded title search while following up R2 query 'discovery of repeated themes and sections MIREX evaluation')"
+    },
+    {
+     "work_key": "doi:10.5334/tismir.250",
+     "title": "Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification",
+     "authors": "Jun-You Wang; Yu-Chia Kuo; Li Su",
+     "year": 2025,
+     "venue": "Transactions of the International Society for Music Information Retrieval 8(1):353-371",
+     "doi": "10.5334/tismir.250",
+     "arxiv": "",
+     "openalex": "W4414334851",
+     "openalex_status": "openalex verified 2026-12-04: W4414334851 (title, year 2025 and DOI agree)",
+     "url": "https://doi.org/10.5334/tismir.250",
+     "pdf_path": "docs/lab/pdf/wang2025-tismir-motif-discovery.pdf",
+     "cache_sha256": "654b585c8bd8b501627bd62959d4ce77be3cf5aa8a944ff32e2b58b5cabd8295",
+     "locator": "Abstract; Sec 5.3 Table 4 (BPS-Motif); Sec 5.4 Table 5 (JKU-PDD); Sec 5.5 Table 6 (number of motifs)",
+     "method": "Motif discovery on Beethoven's 32 sonata first movements (BPS-Motif) and JKU-PDD, combining a learned motif-note identifier with SIATEC/CSA repeated-pattern discovery; establishment, occurrence and three-layer P/R/F1.",
+     "finding": "Best proposed system reached establishment/occurrence/three-layer F1 of 0.676/0.372/0.276 on BPS-Motif; even with perfect motif-note identification three-layer F1 was 0.400. SIATEC returned on average 13,365.5 distinct motifs per piece against 8.2 annotated.",
+     "quote": "Motif discovery in polyphonic symbolic music data is an important yet challenging task",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Within-piece motifs; single-composer corpus; an improvement paper, so it also shows progress.",
+     "found_by": "search (R2 query 'pattern discovery symbolic music evaluation limitations', Crossref)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.1418356",
+     "title": "A Comparison of Symbolic Similarity Measures for Finding Occurrences of Melodic Segments",
+     "authors": "Berit Janssen; Peter van Kranenburg; Anja Volk",
+     "year": 2015,
+     "venue": "Proc. 16th ISMIR, Malaga (Zenodo record)",
+     "doi": "10.5281/zenodo.1418356",
+     "arxiv": "",
+     "openalex": "W2106922619",
+     "openalex_status": "openalex verified 2026-12-04: W2106922619 (title, year 2015 and DOI agree)",
+     "url": "https://zenodo.org/record/1418356",
+     "pdf_path": "docs/lab/pdf/ismir2015-janssen.pdf",
+     "cache_sha256": "7e733aca5e38629e92607c57b5181948ed289fe761d371d8b9a87725d204d621",
+     "locator": "Abstract; Sec 2 (annotations; Fleiss kappa 0.73 for labels, 0.51 for occurrences); Table 2 (annotator F1); Sec 5 results",
+     "method": "Eight symbolic similarity measures retrieve occurrences of phrases in 213 Dutch folk melodies of 16 tune families, evaluated against three expert annotators (1,084 phrase labels; 14,714 occurrence judgements).",
+     "finding": "Annotators agreed on occurrences only moderately (kappa 0.51; pairwise F1 0.75-0.78); the best measures (local alignment, SIAM) performed at about annotator level.",
+     "quote": "local alignment and SIAM perform on an almost equal level to human annotators",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Within expert-defined tune families of orally transmitted variants; 'almost identical' occurrences only; the ceiling is itself moderate agreement. Also a C18-R2 link.",
+     "found_by": "citation chase (shared cache; also a C18 link, confirmed after unblinding)"
+    },
+    {
+     "work_key": "doi:10.3389/fpsyg.2017.00662",
+     "title": "Perception of Leitmotives in Richard Wagner's Der Ring des Nibelungen",
+     "authors": "David J. Baker; Daniel Mullensiefen",
+     "year": 2017,
+     "venue": "Frontiers in Psychology 8:662",
+     "doi": "10.3389/fpsyg.2017.00662",
+     "arxiv": "",
+     "openalex": "W2610638948",
+     "openalex_status": "openalex verified 2026-12-04: W2610638948 (title, year 2017 and DOI agree)",
+     "url": "https://doi.org/10.3389/fpsyg.2017.00662",
+     "pdf_path": "docs/lab/pdf/baker2017-fpsyg-leitmotives.pdf",
+     "cache_sha256": "e251e29217f22d4a4df1e0e7b1b1778eb3d846457856076acf99cd5bc10a24a7",
+     "locator": "Abstract; Sec 2 (Exp. I N=100, Exp. II N=31); Sec 3.2 (old-item model, predictive accuracy 68.12%); Sec 4",
+     "method": "Two listening experiments: a 10-minute Ring excerpt followed by a surprise memory test on 20 leitmotive probes; mixed models with expertise, training and structural complexity.",
+     "finding": "Wagner-specific expertise, not generic musical training, predicted leitmotive recognition; structural melodic complexity lowered it; the old-item model predicted responses with 68.12% accuracy.",
+     "quote": "specific expertise with Wagner's music can account for a greater portion of the variance",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Within one work and one listening session; recorded audio; recognition of the probe, not of a link across separate tracks. Also a C18-R2 link.",
+     "found_by": "citation chase (shared cache; also a C18 link, confirmed after unblinding)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.5281/zenodo.1417105",
+      "locator": "Abstract; Table 1",
+      "why": "Ten pattern discovery algorithms lack consensus; boundary F1 0.15-0.48 on MIREX. Quantifies 'nontrivial error' in symbolic detection and shows it is algorithm-dependent."
+     },
+     {
+      "work_key": "doi:10.5334/tismir.250",
+      "locator": "Tables 4-6",
+      "why": "Symbolic motif discovery three-layer F1 0.276 (0.400 with an oracle); 13,365.5 candidate motifs per piece vs 8.2 annotated. A motif-reuse checker will flag far more 'reuse' than a musician would."
+     },
+     {
+      "work_key": "doi:10.2307/40285801 (Marvin and Brinkman 1999); doi:10.1558/jfm.33075 (Orosz 2026); doi:10.1111/j.1540-594x.2004.00153.x (Tillmann and Bigand 2004)",
+      "locator": "not read (paywalled; no bypass)",
+      "why": "Perception literature on limited sensitivity to large-scale structure and limits of memory for reprises; unverified here, but the paper should answer it or state it was not read."
+     }
+    ],
+    "cherry_picking": [
+     "Baker and Mullensiefen is used as evidence that 'recurring motifs are a recognisable link for listeners', but recognition was within one excerpt and only work-specific expertise predicted it; generic listeners are not shown to recognise the link.",
+     "Meredith 2023's 0.61 to 0.69 gain is a single run with no test (the paper says so) and the same paper's compression result is null; it is a weak basis for 'measurably link related pieces'."
+    ],
+    "overstated_links": [
+     "doi:10.3389/fpsyg.2017.00662 entailment ('a recognisable link for listeners').",
+     "doi:10.1007/978-3-031-34732-0_24 entailment ('measurably link related pieces') from one untested run."
+    ],
+    "directness_disputes": [
+     "Savage and Atkinson is labelled direct, but its best settings were chosen on the same 26 tunes; it is an in-sample fit, not a detection error rate.",
+     "Folk tune-family variants are products of oral transmission, not designed cross-track links; 'direct' for a claim about planned motif reuse across album tracks is generous."
+    ],
+    "base_rate_comment": "Of 206 unique R2 records screened, 17 were on topic: 3 oppose, 6 support, 8 mixed. Detection methods are common and mostly report progress, so a supports-leaning selection is representative of the detection literature; missing are the evaluation studies that quantify disagreement (Ren 2017, Wang 2025) and any perception evidence across separate pieces, for which no supporting study was found.",
+    "openalex_rerun": "OpenAlex rerun (T016): no new verified contrary; algorithm-disagreement studies by the group of the cited consensus paper (Ren et al. 2018, 2020; Ren 2024 thesis) and Marsden 2012 (melodic similarity as interpretation) corroborate existing contraries; supports screened: Volk and van Kranenburg 2012, Boot et al. 2016."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because transformed recurrence across related pieces (folk tune-family variants, operatic leitmotifs) is an annotated musical relation that symbolic methods detect at about annotator level inside known tune families (F1 about 0.73 against annotator F1 0.75-0.78), with low agreement in open motif discovery (three-layer F1 0.28-0.40; algorithms disagree); listener recognition has been shown only within one work and depends on work-specific expertise, and no study shows that motif reuse across separate album tracks is heard as a link.",
+   "must_answer": "How large is the false-positive rate of the motif-reuse checker on independently composed tracks, given that symbolic pattern discovery returns thousands of candidate motifs per piece against single-digit annotated ones (Wang et al. 2025) and algorithms do not agree with each other (Ren et al. 2017)?"
+  },
+  {
+   "reason": "C18-R3",
+   "negation": "Sequence constraints do not define contrast and track order carries little measurable signal: order-agnostic models match order-aware ones, shuffled playlists are predicted as well as original ones, top large-scale systems ignore order, users rank order below set composition, and position effects are weak or not significant.",
+   "opposing_argument": "Why is a sequence constraint weak evidence of designed contrast? Because the largest studies find order adds little. Vall et al. (2019; AotM-2011 and 8tracks) show an RNN performs comparably on original and shuffled test playlists and an order-blind RNN matches it, concluding song order is not crucial. In the RecSys Challenge 2018 (Zamani et al. 2019; one million Spotify playlists, 113 teams, 1,228 runs) the winning systems were order-agnostic ensembles of matrix factorisation and neighbourhood methods, and systems did best when given randomly selected rather than sequential seed tracks. Kamehkhosh et al. (2019; N = 270) found users rank order fourth and transitions sixth of seven playlist quality criteria, well below homogeneity and artist diversity, although one third reordered tracks. A 2026 user study (Tang and Chiu, abstract only, paywalled) reports that ordering tracks from less to more preferred did not raise satisfaction and that position-weighted models did not beat average liking after correction. Contrast and arc constraints can be stated and checked, but checking them is not evidence that they matter.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1007/s13735-019-00169-8",
+     "title": "Order, context and popularity bias in next-song recommendations",
+     "authors": "Andreu Vall; Massimo Quadrana; Markus Schedl; Gerhard Widmer",
+     "year": 2019,
+     "venue": "International Journal of Multimedia Information Retrieval 8:101-113",
+     "doi": "10.1007/s13735-019-00169-8",
+     "arxiv": "",
+     "openalex": "W2927093386",
+     "openalex_status": "openalex verified 2026-12-04: W2927093386 (title, year 2019 and DOI agree)",
+     "url": "https://doi.org/10.1007/s13735-019-00169-8",
+     "pdf_path": "docs/lab/pdf/vall2019-ijmir-order.pdf",
+     "cache_sha256": "5e8407ee27fb69c2156e77e72e270fe7946c93679e4f825ceee3d2a34f664325",
+     "locator": "Abstract; Sec 6 (song order experiments, Fig. 6; synthetic order datasets, Fig. 7); Sec 7 Conclusion",
+     "method": "RNN playlist-continuation models trained and tested on original and shuffled hand-curated playlists (AotM-2011, 8tracks), with synthetic control datasets that have a known order.",
+     "finding": "An RNN performed comparably on original and shuffled test playlists and matched an RNN trained only on shuffled playlists; on synthetic data with a true order the RNN did detect it, so the null on real playlists is not a model blind spot.",
+     "quote": "our experiments suggest that the song order is not crucial",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "User playlists, not artist-sequenced albums; offline next-song prediction, not listening experience. Already a C18-R3 contrary entry.",
+     "found_by": "citation chase (shared cache; also a C18 contrary entry, confirmed after unblinding)"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.1810.01520",
+     "title": "An Analysis of Approaches Taken in the ACM RecSys Challenge 2018 for Automatic Music Playlist Continuation",
+     "authors": "Hamed Zamani; Markus Schedl; Paul Lamere; Ching-Wei Chen",
+     "year": 2019,
+     "venue": "ACM Transactions on Intelligent Systems and Technology (arXiv v2 read)",
+     "doi": "10.48550/arXiv.1810.01520",
+     "arxiv": "1810.01520",
+     "openalex": "W2974397365",
+     "openalex_status": "openalex mismatch 2026-12-04: W2974397365 title and year 2019 agree; OpenAlex DOI 10.1145/3344257 vs recorded DOI 10.48550/arXiv.1810.01520 (OpenAlex merges the arXiv preprint into the ACM journal version); recorded entry kept",
+     "url": "https://arxiv.org/abs/1810.01520",
+     "pdf_path": "docs/lab/pdf/arxiv-1810.01520.pdf",
+     "cache_sha256": "f3398ea3062e2c2392959e733ed26b63e28deec89b73f62002ddd0d472d93b2e",
+     "locator": "Abstract; Sec 6 (results by seed type); Sec 7 Key findings",
+     "method": "Analysis of 1,228 main-track runs by 113 teams on the Million Playlist Dataset (one million Spotify playlists); performance by seed condition (first tracks vs randomly selected tracks).",
+     "finding": "Winning systems were ensembles of matrix factorisation, neighbourhood collaborative filtering and learning to rank (best R-precision 0.2241); models worked best when seed tracks were randomly selected from the playlist rather than taken in sequence from the start.",
+     "quote": "randomly selected from the playlist (as opposed to the sequential order",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Set-completion task with order-invariant R-precision, so order-agnostic methods are favoured by design; playlists, not albums.",
+     "found_by": "citation chase (from screened record doi:10.1145/3240323.3240342, R3 query 'song order playlist continuation importance')"
+    },
+    {
+     "work_key": "doi:10.1007/s11257-019-09237-4",
+     "title": "Effects of recommendations on the playlist creation behavior of users",
+     "authors": "Iman Kamehkhosh; Geoffray Bonnin; Dietmar Jannach",
+     "year": 2019,
+     "venue": "User Modeling and User-Adapted Interaction 30:285-322",
+     "doi": "10.1007/s11257-019-09237-4",
+     "arxiv": "",
+     "openalex": "W2945438668",
+     "openalex_status": "openalex verified 2026-12-04: W2945438668 (title, year 2019 and DOI agree)",
+     "url": "https://doi.org/10.1007/s11257-019-09237-4",
+     "pdf_path": "docs/lab/pdf/kamehkhosh2019-umuai-playlist-creation.pdf",
+     "cache_sha256": "ee14739d6185cab258b3fb2ec7f0fcc22f87828291f3cbd5b7cce1e2698ea572",
+     "locator": "Sec 5 (N = 270); Table 4 (modified Borda count of quality criteria); Sec 7 discussion of order",
+     "method": "User study: 270 participants created playlists with or without recommendations, then ranked seven playlist quality criteria by drag and drop.",
+     "finding": "Homogeneity of musical features (Borda 449) and artist diversity (329) ranked far above order (158, fourth) and transitions (147, sixth of seven); one third of participants reordered tracks at least once.",
+     "quote": "the lyrics aspect was ranked third, i.e., before the order and the popularity",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Stated importance, not measured listening outcome; mostly German students; playlists, not albums. Named in the C18 gaps field as not used.",
+     "found_by": "search (R3 query 'automatic playlist generation survey', Crossref)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.48550/arxiv.1810.01520",
+      "locator": "Abstract; Sec 7",
+      "why": "At the largest scale (one million playlists, 1,228 runs) order-agnostic ensembles won and randomly selected seeds beat sequential seeds."
+     },
+     {
+      "work_key": "doi:10.1007/s11257-019-09237-4",
+      "locator": "Table 4",
+      "why": "270 users ranked order 4th and transitions 6th of 7 criteria, far below homogeneity and artist diversity; the C18 gaps field lists it as not used."
+     },
+     {
+      "work_key": "doi:10.1007/s11257-026-09458-4 (Tang and Chiu 2026)",
+      "locator": "abstract only (paywalled; no bypass)",
+      "why": "Ordering tracks from less to more preferred did not raise satisfaction; position-weighted models did not beat average liking after correction. Not verified in full text."
+     }
+    ],
+    "cherry_picking": [
+     "Neto et al. 2025 is a link for non-random positions, but the position effect size is .018 (quadratic R2 .018) on 5-track sets; the argument note calls positions 'measurable regularities' without the size.",
+     "Neto et al. 2024's sequencer recovered 17% of sequences vs 9% random; framed as regularity, it also means most album orders are not predicted."
+    ],
+    "overstated_links": [
+     "doi:10.1371/journal.pone.0316963 entailment ('Position profiles (arcs) are measurable sequencing constraints') given a 1.8% variance effect.",
+     "doi:10.1140/epjds/s13688-025-00531-3 defines a statistic; it is evidence that order can be measured, not that real orders follow a profile."
+    ],
+    "directness_disputes": [
+     "All R3 evidence uses audio descriptors or playlist behaviour; C18.json correctly labels all four R3 links indirect, which means R3 has no direct link for a symbolic plan; the argument note does not say so."
+    ],
+    "base_rate_comment": "Of 166 unique R3 records screened, 9 were on topic: 2 oppose, 5 support, 2 mixed. The supporting records are mostly transition-recommender systems, which assume rather than test that order matters. Studies that test order directly (Vall 2019, Zamani 2019, Tang and Chiu 2026, the Neto 2025 consecutive-pair null) lean against strong order effects; the paper's 4 links vs 3 contrary entries is roughly balanced, but the two large-sample nulls on order importance (Zamani, Kamehkhosh) are missing.",
+    "openalex_rerun": "OpenAlex rerun (T016): no new contrary; Vall et al. 2018 arXiv is the preprint of the cited 2019 article; the Neto 2026 dissertation compiles the cited studies (full-text download empty)."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because track order in real albums and playlists shows small but measurable position and transition regularities against shuffled baselines (for example a position effect size of .018 on 5-track sets), while order-blind models predict playlists as well as order-aware ones at scale and users rank order below set composition, order profiles can be stated and checked as user-chosen settings; neither contrast between neighbours nor any arc shape is an empirically validated target.",
+   "must_answer": "If order-agnostic models win the largest playlist benchmark and predict shuffled playlists as well as ordered ones (Zamani et al. 2019; Vall et al. 2019), what evidence shows that checking an order profile adds anything a listener would notice?"
+  },
+  {
+   "reason": "C18-R4",
+   "negation": "Diversity screening does not reliably detect duplication: music similarity has a low human agreement ceiling, automated similarity correlates weakly with human similarity, symbolic copy detectors miss transformed copies and flag stylistic commonplaces, and diversity metrics track surface form rather than content.",
+   "opposing_argument": "Why should a passing diversity screen not be read as 'no duplication'? Because the yardsticks are weak. Human raters themselves agree only at Pearson r = 0.37 to 0.43 on MIREX audio similarity (14 to 18% shared variance), an upper bound algorithms reached by 2009 (Flexer 2014); curating stimuli raised agreement to r = 0.73 to 0.75 but genre drove judgements (Flexer and Lallai 2019). Automated similarity correlated with human ratings at r < 0.2 in a global sample (Daikoku et al. 2020). In symbolic music, Yin et al. (2022) show the cardinality score misses copies with subtle timing variation and ignores distinctiveness, and that human Classical composers' own baseline originality is only 0.699, so a fixed threshold either flags idiom or misses transformed copying. In text, n-gram diversity metrics correlate with human content-diversity labels at rho = 0.33 to 0.57 against 0.63 to 0.85 for humans (Tevet and Berant 2021). So a screen built on such similarity scores detects near-verbatim duplication at best; it cannot certify that tracks are not redundant, and it must be calibrated against a corpus baseline.",
+   "evidence": [
+    {
+     "work_key": "doi:10.5281/zenodo.1416970",
+     "title": "On Inter-Rater Agreement in Audio Music Similarity",
+     "authors": "Arthur Flexer",
+     "year": 2014,
+     "venue": "Proc. 15th ISMIR, Taipei (Zenodo record)",
+     "doi": "10.5281/zenodo.1416970",
+     "arxiv": "",
+     "openalex": "W2293132876",
+     "openalex_status": "openalex mismatch 2026-12-04: W2293132876 title and year 2014 agree; OpenAlex DOI 10.5281/zenodo.1416969 vs recorded DOI 10.5281/zenodo.1416970 (Zenodo record of the same paper with an adjacent number (concept vs version record)); recorded entry kept",
+     "url": "https://zenodo.org/record/1416970",
+     "pdf_path": "docs/lab/pdf/zenodo-1416970-flexer14.pdf",
+     "cache_sha256": "5ecdcd59571b9d011a7a6737b54736af49b023c1104430cf7163608af346195a",
+     "locator": "Abstract; Sec 4.1 Table 1 (grader correlations); Sec 4.2 Fig. 2 (upper bound vs best systems 2007-2013)",
+     "method": "Meta-analysis of MIREX Audio Music Similarity tasks 2006-2013; inter-rater agreement from the 2006 edition, where three graders rated each query/candidate pair.",
+     "finding": "Pairwise grader correlations of FINE scores were r = 0.37-0.43 (14-18% shared variance); the resulting upper bound (average FINE 6.54 vs best system 4.30 in 2006) was reached by algorithms in 2009 and not surpassed afterwards.",
+     "quote": "this upper bound has already been achieved by participating algorithms in 2009",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Audio general similarity, not symbolic near-duplicate detection; old MIREX protocol.",
+     "found_by": "citation chase (from screened record doi:10.1080/09298215.2016.1200631, R4 query 'music similarity metrics human judgement agreement')"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.3527852",
+     "title": "Can We Increase Inter- and Intra-Rater Agreement in Modeling General Music Similarity?",
+     "authors": "Arthur Flexer; Taric Lallai",
+     "year": 2019,
+     "venue": "Proc. 20th ISMIR, Delft (Zenodo record)",
+     "doi": "10.5281/zenodo.3527852",
+     "arxiv": "",
+     "openalex": "W2989673982",
+     "openalex_status": "openalex mismatch 2026-12-04: W2989673982 title and year 2019 agree; OpenAlex DOI 10.5281/zenodo.3527851 vs recorded DOI 10.5281/zenodo.3527852 (Zenodo record of the same paper with an adjacent number (concept vs version record)); recorded entry kept",
+     "url": "https://zenodo.org/record/3527852",
+     "pdf_path": "docs/lab/pdf/zenodo-3527852.pdf",
+     "cache_sha256": "20c938a4a7c74af1a328767e7e172a711fd9caa0153c06b1cc977eaab49fba38",
+     "locator": "Abstract; Sec 4 and Tables 1-3 (inter-rater r at t1/t2; intra-rater r)",
+     "method": "Pilot with six controlled raters and curated songs from five genres (75 query/candidate pairs), repeated after two weeks.",
+     "finding": "Curation raised inter-rater correlation to 0.73-0.75 (MIREX: 0.40) and intra-rater correlation was 0.80, but results and interviews showed genre drove the similarity judgements.",
+     "quote": "intra-rater agreement is higher than inter-rater agreement",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Six raters; general similarity; agreement rose only by narrowing the material.",
+     "found_by": "citation chase (DataCite fielded title search while following up the R4 inter-rater record)"
+    },
+    {
+     "work_key": "doi:10.31234/osf.io/76fmq",
+     "title": "Agreement among human and automated estimates of similarity in a global music sample",
+     "authors": "Hideo Daikoku; Shenghao Ding; Emmanouil Benetos; Anna Lomax Chairetakis Wood; Taiki Shimozono; Ujwal Sriharsha Sanne; Shinya Fujii; Patrick E. Savage",
+     "year": 2020,
+     "venue": "PsyArXiv preprint",
+     "doi": "10.31234/osf.io/76fmq",
+     "arxiv": "",
+     "openalex": "W3160765307",
+     "openalex_status": "openalex verified 2026-12-04: W3160765307 (title, year 2020 and DOI agree)",
+     "url": "https://doi.org/10.31234/osf.io/76fmq",
+     "pdf_path": "docs/lab/pdf/daikoku2020-psyarxiv-similarity-agreement.pdf",
+     "cache_sha256": "1e1b6dc022aeadd091acbea7e838ba0f3e9f8275648aa4b4c1dec342a18000d6",
+     "locator": "Abstract; Sec 4.1 and Fig. 2 (Mantel distance-matrix correlations); Sec 4.2 (kappa); Sec 6",
+     "method": "62 Japanese participants rated similarity among 30 traditional songs from a global sample with three methods; compared with expert Cantometrics codings and two audio similarity algorithms via Mantel tests.",
+     "finding": "Human methods agreed moderately (mean pairwise kappa 0.29; r = 0.25-0.93 between human matrices), but every human-versus-automated correlation was weak (r < 0.2).",
+     "quote": "agreement between human and automated methods is always low",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Preprint; audio algorithms; cross-cultural sample of 30 songs; not symbolic duplicate detection.",
+     "found_by": "search (R4 query 'music similarity metrics human judgement agreement', Crossref)"
+    },
+    {
+     "work_key": "doi:10.1007/s42979-022-01220-y",
+     "title": "Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing",
+     "authors": "Zongyu Yin; Federico Reuben; Susan Stepney; Tom Collins",
+     "year": 2022,
+     "venue": "SN Computer Science 3:340",
+     "doi": "10.1007/s42979-022-01220-y",
+     "arxiv": "",
+     "openalex": "W4283077020",
+     "openalex_status": "openalex verified 2026-12-04: W4283077020 (title, year 2022 and DOI agree)",
+     "url": "https://doi.org/10.1007/s42979-022-01220-y",
+     "pdf_path": "docs/lab/pdf/yin2022-originality-report.pdf",
+     "cache_sha256": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+     "locator": "Section 'Determining the Baseline Level of Originality Within a Corpus' (mean 0.699, CI 0.672-0.725); Limitations section",
+     "method": "Originality reports with cardinality score and geometric-hashing fingerprints on Classical string quartets (N = 50 baseline excerpts) and MAESTRO, comparing MAIA Markov and Music Transformer outputs.",
+     "finding": "Human composers' own excerpts were only 69.9% original against the corpus (CI 0.672-0.725), so shared idiom is the baseline; the authors state that subtle timing variation defeats the cardinality score, that it ignores distinctiveness, and that fingerprinting needs parameter tuning.",
+     "quote": "subtle variations along some musical dimension destroy any translational equivalence",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "mixed",
+     "limitations": "Detects copying from a training corpus; also a C18-R4 link, whose limitations section is the contrary part used here.",
+     "found_by": "citation chase (shared cache; also a C18 link, confirmed after unblinding)"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2021.eacl-main.25",
+     "title": "Evaluating the Evaluation of Diversity in Natural Language Generation",
+     "authors": "Guy Tevet; Jonathan Berant",
+     "year": 2021,
+     "venue": "Proc. 16th EACL, pp. 326-346",
+     "doi": "10.18653/v1/2021.eacl-main.25",
+     "arxiv": "",
+     "openalex": "W3015962271",
+     "openalex_status": "openalex verified 2026-12-04: W3015962271 (title, year 2021 and DOI agree)",
+     "url": "https://doi.org/10.18653/v1/2021.eacl-main.25",
+     "pdf_path": "docs/lab/pdf/tevet2021-eacl-diversity-eval.pdf",
+     "cache_sha256": "6c0818edf622bb60ef46396daf1c8fd23ba10caf9ffead4ec704ea26ccdf31f3",
+     "locator": "Abstract; Sec 5 conTest and Table 4 (Spearman rho and OCA)",
+     "method": "Framework correlating diversity metrics with a controlled diversity parameter; conTest uses 200 crowd-written response sets per task with high or low content diversity at matched form diversity.",
+     "finding": "The n-gram metric distinct-n correlated with the content-diversity class at rho 0.57/0.34/0.33 across three tasks and neural metrics up to 0.77, while human absolute scores reached 0.85/0.63/0.78; decoding-temperature changes mostly altered form, not content.",
+     "quote": "humans substantially outperform automatic metrics in estimating content diversity",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Text generation, not music; included only for the generic validity of surface-similarity diversity metrics.",
+     "found_by": "citation chase (from screened diversity-metric records, R4 query 'self-BLEU diversity metric limitations')"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2609.00987",
+     "title": "On the Human and Computer Alignment of Attribute-Based Music Matches",
+     "authors": "Roser Batlle-Roca; Woosung Choi; Joan Serrà; Fabio Morreale; Wei-Hsiang Liao; Xavier Serra; Emilia Gómez; Yuki Mitsufuji",
+     "year": 2026,
+     "venue": "arXiv preprint 2609.00987 (cs.SD), Sep 2026",
+     "doi": "10.48550/arxiv.2609.00987",
+     "arxiv": "2609.00987",
+     "openalex": "W7206193159",
+     "url": "https://arxiv.org/pdf/2609.00987",
+     "pdf_path": "docs/lab/pdf/arxiv-2609.00987.pdf",
+     "cache_sha256": "b5f306cc1251f0fc57cecfbd8ada14c10c51d42d61626540e91c4b5c0ad4e796",
+     "locator": "Abstract; Sec 4.2 and Fig. 1 (inter-annotator agreement per attribute); Sec 4.3 and Fig. 2 (Kendall tau, metrics vs participants); Sec 5",
+     "method": "Triplet forced-choice task on 300 cases (human plagiarism, human versions, two AI-generated sets) judged for melody, harmony, rhythm, voice and timbre by 83 expert participants (1,105 judgements); Kendall tau between aggregated judgements and CoverID, DEfNet, CLAP and KL-divergence similarity.",
+     "finding": "Case-level agreement ranged 50-100% (mean 77.3%); melody was most reliable (agreement >85%, Fleiss kappa at least 0.60) and harmony and timbre lower; the AI-SAO subset was near chance (kappa about 0.19); metric alignment was partial and attribute-specific (CoverID with melody and harmony, embeddings with rhythm, timbre and voice).",
+     "quote": "No single metric aligns with all attributes",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "Mixed for R4: experts agree substantially on melody matches, but agreement depends on attribute and source (harmony most contested; one AI subset near chance) and global ratings were not compared in the study; no audio similarity metric tracks all attributes, so a duplication screen is valid only for the attribute it measures.",
+     "limitations": "Audio excerpts and audio metrics, not symbolic screens; expert participants; preprint; AI-subset generation artefacts acknowledged; metric alignment on the 270 non-AI-SAO cases; plagiarism, version and AI-matched stimuli, not generated album tracks.",
+     "found_by": "OpenAlex rerun (T016), preregistered query 'music similarity metrics human judgement agreement'",
+     "openalex_status": "openalex verified 2026-12-04: W7206193159 (title, year 2026 and DOI agree)",
+     "review_status": "reviewed (review-round7-C18: direct -> false under the C18 audio rule)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.4245363",
+     "title": "Perceptual vs. Automated Judgements of Music Copyright Infringement",
+     "authors": "Yuchen Yuan; Sho Oishi; Charles Cronin; Daniel Müllensiefen; Quentin Atkinson; Shinya Fujii; Patrick E. Savage",
+     "year": 2020,
+     "venue": "Proceedings of ISMIR 2020",
+     "doi": "10.5281/zenodo.4245363",
+     "arxiv": "",
+     "openalex": "W3102384023",
+     "url": "https://zenodo.org/record/4245364",
+     "pdf_path": "docs/lab/pdf/yuan2020.pdf",
+     "cache_sha256": "2c17a6cfb9e08d30bff79543f0d4237c18142cd157cc74bac30fc0694f3c0c3a",
+     "locator": "Abstract; Table 1 (17 cases with perceptual and algorithmic results); Sec 4 Results; Discussion",
+     "method": "20 participants rated 17 adjudicated US and Japanese copyright cases in full-audio, melody-only and lyrics-only versions; a melodic and an audio similarity algorithm were scored against the court decisions.",
+     "finding": "Participants matched past decisions in 50-60% of cases in all three conditions; both algorithms matched 71% (12/17 cases).",
+     "quote": "both algorithms were able to match past decisions with identical accuracy of 71%",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "Mixed for R4: on adjudicated cases neither listeners nor algorithms reproduce legal similarity outcomes reliably, and algorithms were not worse than listeners; it bounds, rather than calibrates, any duplication threshold.",
+     "limitations": "17 cases and 20 participants; legal outcomes as ground truth; same group as the already-cited osf.io/76fmq study.",
+     "found_by": "OpenAlex rerun (T016), preregistered query 'music similarity metrics human judgement agreement'",
+     "openalex_status": "openalex verified 2026-12-04: W3102384023 (title, year 2020 and DOI agree)",
+     "review_status": "reviewed (review-round7-C18: identity ok, numbers ok; redteam item only, not merged into C18.json)"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2505.20979",
+     "title": "MelodySim: Measuring Melody-aware Music Similarity for Plagiarism Detection",
+     "authors": "Tongyu Lu; Charlotta-Marlena Geist; Jan Melechovsky; Abhinaba Roy; Dorien Herremans",
+     "year": 2025,
+     "venue": "arXiv preprint 2505.20979v2 (cs.SD), Nov 2025",
+     "doi": "10.48550/arxiv.2505.20979",
+     "arxiv": "2505.20979",
+     "openalex": "W4415036566",
+     "url": "https://arxiv.org/pdf/2505.20979",
+     "pdf_path": "docs/lab/pdf/arxiv-2505.20979.pdf",
+     "cache_sha256": "f71cb6eb85a16603023800f1b50b54c15488f94754dc38b4dc4294f1a853d34f",
+     "locator": "Abstract; Sec 6.1 Tables 1-4 (MelodySim test split, MCIC); Table 5 (listening study)",
+     "method": "Melody-preserving variants of Slakh2100 MIDI (note splitting, arpeggiation, track dropout, re-instrumentation) rendered to audio train a segment-level similarity model; evaluated on its test split and on MCIC real plagiarism cases against DTW baselines; small listening study.",
+     "finding": "Song-level weighted F1 0.98 on its own synthetic test split; on MCIC real cases precision 0.62, recall 0.87, F1 0.73 (DTW baselines 0.68-0.72); listeners rated positive pairs 4.23 vs 2.00 for negative pairs.",
+     "quote": "with most errors due to false positives",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "Mixed for R4: a melody-aware detector catches transformed (re-instrumented, arpeggiated) copies in synthetic data, but on real cases precision falls to 0.62, so transformed-copy screens exist and their thresholds remain uncalibrated for intended reuse.",
+     "limitations": "Audio model trained on rendered MIDI; synthetic positives; MCIC small; preprint.",
+     "found_by": "OpenAlex rerun (T016), preregistered query 'plagiarism detection symbolic music similarity evaluation'",
+     "openalex_status": "openalex verified 2026-12-04: W4415036566 (title, year 2025 and DOI agree)",
+     "review_status": "reviewed (review-round7-C18: identity ok, numbers ok; redteam item only, not merged into C18.json)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.5281/zenodo.1416970",
+      "locator": "Table 1; Sec 4.2",
+      "why": "Human music-similarity agreement r = 0.37-0.43 sets a low ceiling on any similarity-based screen's validity."
+     },
+     {
+      "work_key": "doi:10.31234/osf.io/76fmq",
+      "locator": "Sec 4.1 Fig. 2",
+      "why": "Automated vs human similarity r < 0.2 in a global sample."
+     },
+     {
+      "work_key": "doi:10.18653/v1/2021.eacl-main.25",
+      "locator": "Table 4",
+      "why": "Surface (n-gram) diversity metrics track form rather than content; humans clearly outperform them (indirect, text)."
+     },
+     {
+      "work_key": "doi:10.1007/s42979-022-01220-y (limitations section)",
+      "locator": "Limitations",
+      "why": "The paper links Yin et al. as support but not its own stated failure modes: subtle variation defeats the cardinality score and common idioms are not discounted."
+     },
+     {
+      "work_key": "doi:10.1080/09298215.2016.1200631 (Flexer and Grill 2016)",
+      "locator": "not read (paywalled; no bypass)",
+      "why": "Journal treatment of the inter-rater ceiling; should be cited with the ISMIR 2014 version."
+     }
+    ],
+    "cherry_picking": [
+     "Choi et al. 2025 is described as 'does detect substantial duplication', but at precision about 0.9 the best detector recalled about 34% and the union about 41% of known duplicates, so most duplicates were missed.",
+     "Sturm and Maruri-Aguilar is a link, yet its finding (no copy caught by every judge; copies transposed with a mode change) shows duplication screening is inconsistent, which bears against 'detects'."
+    ],
+    "overstated_links": [
+     "Reason status 'supported' with the reason text unchanged ('diversity screening detects duplication') while the note concedes the links concern corpus-to-output copying, not within-album duplication.",
+     "arxiv:2509.16662 entailment ('does detect substantial duplication') given recall 0.34-0.41.",
+     "doi:10.5920/jcms.950 entailment ('does catch copies') when the same result shows judges disagreed on every copy."
+    ],
+    "directness_disputes": [
+     "Batlle-Roca et al. (audio, exact copies only) is labelled 'directness: direct' in C18.json; under the C18 rule audio is indirect unless the reason is about audio, and R4 is not."
+    ],
+    "base_rate_comment": "Of 212 unique R4 records screened, 21 were on topic: 2 oppose, 8 support, 11 mixed. Detection-method papers dominate and support feasibility; validity studies (agreement ceilings, human-automated agreement, diversity-metric validity) are fewer but uniformly negative and absent from the paper. The paper's 5 links vs 2 contrary leans on method papers and omits the validity literature.",
+    "openalex_rerun": "OpenAlex rerun (T016): three new mixed works read: Batlle-Roca et al. 2026 (experts agree per attribute, metrics align only partly), Yuan et al. 2020 (listeners 50-60%, algorithms 71% agreement with 17 court decisions), MelodySim 2025 (transformed copies detected; real-case precision 0.62). They narrow, not reverse, the low-agreement contrary: global similarity agreement is low; attribute-level expert agreement is substantial for melody but depends on attribute and source."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because similarity screens detect exact or near-exact copying with measured, method-dependent floors (for example recall 0.34-0.41 at precision about 0.9 for duplicate MIDI versions, bar-level replication in piano rolls, 5-10% exact copying in audio), while they miss transformed duplicates and rest on similarity measures whose agreement with listeners is low; a passing screen therefore bounds near-verbatim duplication only and does not certify that album tracks are diverse.",
+   "must_answer": "How will the duplication threshold be calibrated so that intended motif reuse and a shared palette are not flagged while transformed redundancy is caught, given that human composers' own work is only about 70% original against their corpus (Yin et al. 2022) and human-automated similarity agreement is weak (Flexer 2014; Daikoku et al. 2020)?"
+  }
+ ],
+ "claim_verdict": "narrow",
+ "strongest_counterargument": "The claim's two halves pull against each other, and neither has been shown to coordinate anything. Palette and motif-reuse constraints deliberately raise cross-track similarity, while the diversity half rests on similarity screens that catch only near-verbatim copies and whose agreement with listeners is low (r = 0.37-0.43 between human raters; r < 0.2 human versus automated), so a screen cannot tell intended coherence from redundancy. The evidence for each constraint is only that a counterpart is measurable in real collections: mostly audio production imprint, folk and opera recurrence detected at or below annotator agreement, and order effects of about 2% of variance. No MidiGenesis album plan has been run (RQ18, RQ19 blocked). 'Coordinate while retaining diversity' is therefore a design description, not a supported capability.",
+ "proposed_claim_wording": "MidiGenesis's typed plan can state album-level constraints (an instrument-program palette, transformed motif reuse, user-chosen order profiles and duplication thresholds) and check each with a deterministic metric whose error is reported. The literature shows only that counterparts of these properties are measurable in real collections: within-album spectral similarity in audio that its authors attribute largely to production, recurrence in folk tune families and opera detected at about or below annotator agreement, small order and position effects, and similarity screens that catch near-verbatim copies with method-dependent and often low recall. It does not show that satisfying the constraints yields perceived coherence, that motif reuse across separate tracks is heard as a link, or that passing a duplication screen certifies diversity; no album plan has been run (RQ18, RQ19 blocked).",
+ "base_rate_crossref_datacite": {
+  "R1": {
+   "screened": 197,
+   "opposes": 1,
+   "supports": 3,
+   "mixed": 3
+  },
+  "R2": {
+   "screened": 206,
+   "opposes": 3,
+   "supports": 6,
+   "mixed": 8
+  },
+  "R3": {
+   "screened": 166,
+   "opposes": 2,
+   "supports": 5,
+   "mixed": 2
+  },
+  "R4": {
+   "screened": 212,
+   "opposes": 2,
+   "supports": 8,
+   "mixed": 11
+  }
+ },
+ "base_rate_openalex_only": {
+  "R1": {
+   "screened": 167,
+   "opposes": 5,
+   "supports": 0,
+   "mixed": 4
+  },
+  "R2": {
+   "screened": 167,
+   "opposes": 6,
+   "supports": 5,
+   "mixed": 12
+  },
+  "R3": {
+   "screened": 139,
+   "opposes": 1,
+   "supports": 3,
+   "mixed": 11
+  },
+  "R4": {
+   "screened": 172,
+   "opposes": 4,
+   "supports": 6,
+   "mixed": 17
+  }
+ },
+ "search_note": "OpenAlex rerun 2026-12-03 (RP-155 T016): all 36 preregistered queries were rerun on OpenAlex works search (bearer key header only, per-page 10, pages 1-2, 72 calls, about 1.2 s apart, every call HTTP 200, no 429) and logged with source \"openalex\". 606 OpenAlex records not already screened for the same reason were title/abstract screened into the CSV; records already screened keep their earlier stance. base_rate now counts all screened rows across Crossref, DataCite and OpenAlex (it replaces the Crossref/DataCite-only figures, kept as base_rate_crossref_datacite because they differ); base_rate_openalex_only counts the unique OpenAlex records per reason, including re-found ones with their earlier stance. OpenAlex ranking was far more on-topic than Crossref, so the opposing and supporting counts rose while the irrelevant share stayed dominant. Included works were resolved in OpenAlex (33 identity lookups, all HTTP 200; ids in the evidence openalex fields). New evidence was read in open-access full text only (arXiv, Zenodo, institutional repository); PDFs and their sha256 are in the scratch download directory named in pdf_path. OpenAlex rerun 2026-12-04 (T016 redo via the shared rate-limited client): the same 36 queries, per-page 10, pages 1-2 (72 calls, all HTTP 200, no 429; log specs/rp-155-c18-redteam/openalex-rerun-2026-12-04.jsonl with paths and work ids). Every query's total count grew slightly (0.15-2.0 percent); the returned top-20 sets were nearly identical (unique records per reason 167/167/139/172, as on 2026-12-03); 8 records not screened before were title/abstract screened (7 irrelevant, 1 mixed: R4 Distributional discrepancy, Knowledge-Based Systems 2021, indirect text-metric work), none included. base_rate changes only in screened (R1 357->360, R2 368->369, R3 291->292, R4 371->374) and R4 mixed (24->25); opposes and supports unchanged; previous values in base_rate_before_2026_12_04. No verdict changes. Identity lookups of the 19 included works (one batched call): 13 verified, 6 DOI mismatches recorded in openalex_status (Zenodo concept/version records and one arXiv-to-ACM merge; titles and years agree).",
+ "base_rate_before_2026_12_04": {
+  "R1": {
+   "screened": 357,
+   "opposes": 5,
+   "supports": 3,
+   "mixed": 7
+  },
+  "R2": {
+   "screened": 368,
+   "opposes": 8,
+   "supports": 11,
+   "mixed": 19
+  },
+  "R3": {
+   "screened": 291,
+   "opposes": 3,
+   "supports": 7,
+   "mixed": 11
+  },
+  "R4": {
+   "screened": 371,
+   "opposes": 6,
+   "supports": 12,
+   "mixed": 24
+  }
+ },
+ "base_rate_openalex_only_2026_12_04": {
+  "R1": {
+   "screened": 167,
+   "opposes": 5,
+   "supports": 0,
+   "mixed": 4
+  },
+  "R2": {
+   "screened": 167,
+   "opposes": 6,
+   "supports": 5,
+   "mixed": 12
+  },
+  "R3": {
+   "screened": 139,
+   "opposes": 1,
+   "supports": 3,
+   "mixed": 11
+  },
+  "R4": {
+   "screened": 172,
+   "opposes": 4,
+   "supports": 6,
+   "mixed": 18
+  }
+ }
+}

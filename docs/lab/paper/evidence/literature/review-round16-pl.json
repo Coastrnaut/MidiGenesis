@@ -1,0 +1,237 @@
+{
+ "reviewer": "independent-review-round16-pl",
+ "date": "2026-12-05",
+ "scope": "RP-180 second review wave, task T018: independent verification of the 8 candidate works proposed by the pl referee (docs/lab/paper/archive/review-wave2/pl.json; 6 support-side, 2 contrary-side), the objections that cite them, and the code and data statements of the major objections pl-01, pl-02, pl-03, pl-04 and pl-07 at pin f30c9b8d (minor pl-06 and pl-09 checked in passing).",
+ "method": "Identity via OpenAlex get (5 DOI lookups, free, --pass review2 --who verifier-d) and the PDF first pages for arXiv ids. Full texts downloaded into out/rp180/verify/pl/ (arXiv requests at least 3 s apart; one university author copy; one IJCAI proceedings PDF), extracted with pdftotext -layout and read at the cited locators; every number in each finding checked against the text. No keyword searches. Code statements checked with git show f30c9b8d:<path> from the worktree root; data statements recounted with short python -I scripts over .autonomy/evidence/MG-286/*/cells.jsonl, wire.jsonl and the 183 accepted plans in */mgl/*.mgl. Verdicts, directness and objection checks are my own.",
+ "full_text": [
+  {
+   "work_key": "doi:10.1145/3729274",
+   "source_url": "https://arxiv.org/pdf/2504.09246",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-2504.09246.pdf",
+   "sha256": "95199969e4bee37868d5ed8258b546ff1087f798591d0ab7290f264c6fa27cdc",
+   "pages": 38,
+   "read": "Abstract, Sec 1 (pp.1-3), Sec 5 incl. Table 2 and surrounding text (pp.16-17); arXiv v2"
+  },
+  {
+   "work_key": "arxiv:2305.19234",
+   "source_url": "https://arxiv.org/pdf/2305.19234",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-2305.19234.pdf",
+   "sha256": "1252369aa37f9314dc417172874444d55c119d8afb31df4f7d98fceca9217738",
+   "pages": 26,
+   "read": "Abstract, Sec 3-4, Table 1 (p.6) and Table 2; appendix table of decoding variants; arXiv v3"
+  },
+  {
+   "work_key": "arxiv:2501.10868",
+   "source_url": "https://arxiv.org/pdf/2501.10868",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-2501.10868.pdf",
+   "sha256": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e",
+   "pages": 32,
+   "read": "Sec 5 incl. Table 4 (pp.8-9), Sec 5.3.1 and Table 5 (p.9); arXiv v3"
+  },
+  {
+   "work_key": "arxiv:2609.23742",
+   "source_url": "https://arxiv.org/pdf/2609.23742",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-2609.23742.pdf",
+   "sha256": "4d1918187483bc336efc436eaf324f8b1d02a66b75c1dd96d3708940911eac07",
+   "pages": 6,
+   "read": "whole paper (6 pp.): Abstract, Sec 1-6, Tables 1-5; arXiv v1"
+  },
+  {
+   "work_key": "doi:10.1145/3689728",
+   "source_url": "https://arxiv.org/pdf/2409.00921",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-2409.00921.pdf",
+   "sha256": "4e5602e399f70350ccfabaf06706552504b905a869ee27b4f02232cc33d9cb0d",
+   "pages": 31,
+   "read": "Abstract, Sec 1, Sec 2.7-2.9 incl. Fig. 8-10 (pp.15-17), Sec 3 TypeScript incl. Fig. 18 (pp.20-21); arXiv v1"
+  },
+  {
+   "work_key": "doi:10.1145/3276535",
+   "source_url": "https://arxiv.org/pdf/1802.06551",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/arxiv-1802.06551.pdf",
+   "sha256": "f1000ee180d0e025a37b24eafaa158622821d47145eb13f3cd029e27f3267c87",
+   "pages": 18,
+   "read": "Abstract, Sec 1, Sec 7-8 incl. Tables 1-2 (pp.9-10); arXiv v1 'Verifying Semantic Conflict-Freedom in Three-Way Program Merges'"
+  },
+  {
+   "work_key": "doi:10.1145/1411204.1411257",
+   "source_url": "https://www.cis.upenn.edu/~bcpierce/papers/quotient-lenses.pdf",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/quotient-lenses.pdf",
+   "sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9",
+   "pages": 13,
+   "read": "Abstract and Sec 1 (pp.1-2: GETPUT, PUTGET, CREATEGET, canonizers, Fig. 1); author copy from cis.upenn.edu"
+  },
+  {
+   "work_key": "doi:10.24963/ijcai.2026/614",
+   "source_url": "https://www.ijcai.org/proceedings/2026/0614.pdf",
+   "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp180/verify/pl/ijcai2026-0614.pdf",
+   "sha256": "d103542fda99d2e06c67423161dff61822b86bbd34529a9b24eae5763f28e00f",
+   "pages": 9,
+   "read": "Sec 3-4 incl. Sec 4.1 setup, Sec 4.2 Fig. 2, Sec 4.3 Table 4 (pp.5-6); IJCAI-26 proceedings PDF"
+  }
+ ],
+ "links": [
+  {
+   "reason": "C01-R2",
+   "work_key": "doi:10.1145/3729274",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok (OpenAlex W4411267925: 'Type-Constrained Code Generation with Language Models', Mundler, He, Wang, Sen, Song, Vechev, PACMPL 2025, article; arXiv 2504.09246 v2 read; PDF header 'Proc. ACM Program. Lang.' matches)",
+   "locator_checked": "yes (Sec 1 p.2: syntax errors on average 6% of compile errors, 94% from failing type checks; Table 2 caption p.17: 74.8% and 56.0% vs 9.0% and 4.8% for synthesis)",
+   "finding_accurate": "yes (numbers as stated; Table 2 caption numbers are synthesis only, the text gives 75.3% and 52.1% for synthesis and translation combined; models Gemma 2 2B to CodeLlama 34B)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "TypeScript code, open models 2B-34B, HumanEval/MBPP. Supports the reason's statement that decoding-time constraints prevent errors, but shows grammar-only (syntax) constraining prevents only a small share of compile errors in that language; most need type-level constraints. So it qualifies, not confirms, the grammar-constrained-decoding comparator in C01-R2. No music, no DSL, no plan language.",
+   "objection_check": "holds (pl-01 and pl-02 cite it correctly: 94% type-check failures and type constraints removing more than half of compile errors against single-digit gains for syntax-only constraining)"
+  },
+  {
+   "reason": "C01-R2",
+   "work_key": "arxiv:2609.23742",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok (arXiv 2609.23742 v1, 20 Sep 2026, single author Akash Chavan; title as recorded; preprint, 6 pages)",
+   "locator_checked": "yes (Abstract p.1; Sec 4.1-4.3 with Table 4 failure archetypes and schema-validity table)",
+   "finding_accurate": "partly (Qwen3-4B was already at 100% schema validity unconstrained; the 78.6-92.9% range covers the other four models)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "Single-author preprint, 5 models of 0.6-4B on 14 tasks (210 evaluations): constrained decoding (Outlines, XGrammar) brought schema validity to 100% for all models, from 78.6-92.9% for the four models below 100% unconstrained; type coercions were rescued, instruction-semantic failures such as a missing second function call remained.",
+   "note": "JSON/function-calling tasks with small open models; very small task set; preprint, reports, does not establish. Supports that decoding-time constraints remove structural errors but not semantic ones.",
+   "objection_check": "holds (pl-02 uses it only for 'constrained decoding fixes structure, not semantics', which the paper states)"
+  },
+  {
+   "reason": "C05-R1",
+   "work_key": "doi:10.1145/3689728",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok (OpenAlex W4402954209: 'Statically Contextualizing Large Language Models with Typed Holes', Blinn, Li, Kim, Omar, PACMPL 2024 (OOPSLA2, Article 288); arXiv 2409.00921 v1 read)",
+   "locator_checked": "yes (Sec 2.9 text after Fig. 8, pp.15-16; Sec 3.2 and Fig. 18, pp.20-21)",
+   "finding_accurate": "yes (no-context GPT-4 hallucinated types and syntax; types necessary; headers with types threefold; error rounds alone ineffective on hallucinated types and functions, then multiplicative: factor 4 for types without headers, 1.5 with headers; with/without error rounds about 2 in Hazel, 1.2 in TypeScript)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "One model (GPT-4), one benchmark (MVUBench, 20 trials per configuration), low-resource language Hazel plus a smaller TypeScript port. Static retrieval from a language server replacing guessed definitions matches C05-R1's mechanism only by analogy; no music.",
+   "objection_check": "overstated (pl-07 rests on the code difference, which holds; Blinn et al. vary static context, not the content of repair feedback, so they do not show that codes-only diagnostics repair worse than messages with hints)"
+  },
+  {
+   "reason": "C04-R4",
+   "work_key": "doi:10.1145/3276535",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok with title note (OpenAlex W2898097209: 'Verified three-way program merge', Sousa, Dillig, Lahiri, PACMPL 2018; read as arXiv 1802.06551 v1 titled 'Verifying Semantic Conflict-Freedom in Three-Way Program Merges', a pre-publication version)",
+   "locator_checked": "yes (Sec 8, Tables 1-2, pp.9-10)",
+   "finding_accurate": "partly (39 verified, 13 warnings, 11 actual semantic conflicts on manual inspection, all correct; of the 5 merges kdiff3 merged without textual conflict but SafeMerge could not verify, 2 were SafeMerge false positives, leaving 3 actual semantic conflicts)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "On 52 real-world Java merges, SafeMerge verified semantic conflict-freedom for 39 and warned on 13, of which manual inspection found 11 actual semantic conflicts. In 5 merges the textual tool kdiff3 reported no conflict but SafeMerge warned; 3 of these were actual semantic conflicts and 2 false positives. Numbers from the arXiv v1 preprint.",
+   "note": "Program merges in Java, not concurrent agents or music; shows that a textual/syntactic conflict check misses semantic conflicts, which is the concession in C04-R4. Numbers from the preprint, not checked against the published version.",
+   "objection_check": "holds (pl-08's wording 'cases where semantic conflict-freedom could not be verified (5 merges)' is accurate; it should add that 3 of the 5 were confirmed)"
+  },
+  {
+   "reason": "C08-R4",
+   "work_key": "doi:10.1145/1411204.1411257",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok (OpenAlex W4253929418: 'Quotient lenses', Foster, Pilkiewicz, Pierce, ICFP 2008, conference paper; author copy matches title and authors)",
+   "locator_checked": "yes (Abstract and Sec 1 p.1-2: GETPUT, PUTGET, CREATEGET laws; laws wanted only up to equivalence; canonizers; equivalences tracked in the lens type)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "A theory and language paper (Boomerang string lenses); no music and no measurement. It supplies vocabulary for round-trip laws modulo equivalence, not evidence that canonical forms make diff counts possible, so it bears on C08-R4 only as framing.",
+   "objection_check": "holds (pl-04 uses it only for vocabulary; the code basis of pl-04 is confirmed, see argument_notes)"
+  },
+  {
+   "reason": "C01-R1",
+   "work_key": "doi:10.24963/ijcai.2026/614",
+   "reviewer": "independent-review-round16-pl",
+   "identity": "ok (OpenAlex W7213429028: 'Music Atelier: Exploring the Knowing-Doing Gap in LLM Creativity via Symbolic Music Composition', Hu, Liu, Zhang, Fontaine, Chen, IJCAI 2026, conference paper; PDF header IJCAI-26)",
+   "locator_checked": "yes (Table 4 and Sec 4.3; Sec 4.1 setup: 15 experts, 10 per sample, 4,500 ratings, ICC > 0.8; Sec 4.2 Fig. 2 method-expert agreement)",
+   "finding_accurate": "partly (Table 4 numbers correct: I-I 80.3-93.8, I-A 16.8-50.3, I-I-A 12.4-41.9, Claude-sonnet-4 highest I-A; but ICC > 0.8 is the experts' inter-rater reliability, and the analysis method's agreement with experts is reported as Pearson 0.64-0.77 and MAE 0.10-0.13)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "corrected_finding": "Across 15 LLMs writing ABC, ideas in the reasoning matched the intent at 80.3-93.8% (I-I) but were realised in the score at 16.8-50.3% (I-A; Claude-sonnet-4 highest) and intent-aligned ideas at 12.4-41.9% (I-I-A). Measured with the Mutelier analysis method, whose agreement with expert ratings was Pearson 0.64-0.77 (MAE 0.10-0.13); expert ratings (10 per sample, 4,500 total) had ICC > 0.8.",
+   "note": "Direct ABC writing, three tasks; measured by an automated analysis validated against experts, not by experts directly. Supports C01-R1's premise that LLMs realise stated musical intentions poorly when writing notes directly.",
+   "objection_check": "overstated (pl-03 uses it by analogy: Music Atelier measures realisation in direct ABC, not values that a language's semantics erases; the data part of pl-03 holds on its own)"
+  }
+ ],
+ "not_added": [],
+ "contrary_reviews": [
+  {
+   "scope": "C01-R2",
+   "work_key": "arxiv:2305.19234",
+   "identity": "ok (arXiv 2305.19234 v3; Wang, Wang, Wang, Cao, Saurous, Kim; NeurIPS 2023 per the PDF footer)",
+   "locator_checked": "yes (Table 1 p.6; Table 2; appendix table with decoding-cost factors)",
+   "finding_accurate": "yes (60.7 to 61.1, 46.4 to 49.2, 29.3 to 29.3 for full-grammar constrained decoding; 67.1, 50.8, 34.8 for grammar prompting; 69.6, 52.4, 37.6 with grammar and program constraint; Codex, 32/16 in-context examples)",
+   "verdict": "partial",
+   "corrected_finding": "",
+   "note": "Confirms the contrary finding as stated, but it measures program accuracy, not well-formedness: constrained decoding still guarantees grammatical output. So it weakens a claimed accuracy benefit of grammar-constrained decoding, not C01-R2's statement that such constraints prevent malformed output. One model (Codex), semantic parsing DSLs.",
+   "objection_check": "holds (pl-02's numbers match Table 1)"
+  },
+  {
+   "scope": "C01-R2",
+   "work_key": "arxiv:2501.10868",
+   "identity": "ok (arXiv 2501.10868 v3, 27 Feb 2025; Geng, Cooper, Moskal, Jenkins, Berman, Ranchin, West, Horvitz, Nori; preprint)",
+   "locator_checked": "yes (Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9)",
+   "finding_accurate": "partly (GitHub Hard declared coverage 0.13 OpenAI and 0.47-0.69 for Outlines, Llamacpp, Guidance, XGrammar, correct; Llamacpp and XGrammar full coverage on one category, correct; omits that Guidance had full coverage on 13 categories and moderate on 21)",
+   "verdict": "partial",
+   "corrected_finding": "Constrained-decoding frameworks support only part of JSON Schema: on GitHub Hard declared coverage was 0.13 for OpenAI and 0.47-0.69 for the open engines; in the test suite Guidance fully covered 13 categories, Llamacpp and XGrammar one each, Outlines none. Open engines were run with Llama 3.2-1B. Preprint.",
+   "note": "Bears on the practicality of a schema-constrained arm for a complex schema, not on whether constraints prevent malformed output when supported. Coverage varies strongly by engine.",
+   "objection_check": "holds (pl-02 uses it for provider schema subsets; the MGL schema at the pin has 82 $ref uses and 2 lookahead patterns, so the concern is concrete)"
+  }
+ ],
+ "missed_contrary": [],
+ "reasons": [],
+ "argument_notes": [
+  {
+   "objection": "pl-01",
+   "code_check": "holds",
+   "evidence": "include/midigenesis/generators/math.h:14@f30c9b8d; src/generators/catalog.cpp:181,244@f30c9b8d; src/mgl/compiler.cpp:75,267-272,282@f30c9b8d; src/generators/rhythm_arrangement.cpp:200@f30c9b8d",
+   "note": "ParamSpec is {name, double min, double max, double def, description} (the objection abridges it); PARAM density is 1..4 'notes per beat' cast with static_cast<int> at :244; track DENSITY thins notes (thinByDensity :75, applied :282). The bass octave precondition is in the generator (rhythm_arrangement.cpp:200) and no check for it exists in src/mgl; P019 seed 2026 claude-direct-mgl failed with mgl.compile.engine_failed after validation (cells.jsonl). 229 = 56+55+59+59 recorded LLM cells. Grammar-contract count (32 of 53) not rechecked."
+  },
+  {
+   "objection": "pl-02",
+   "code_check": "holds",
+   "evidence": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/cells.jsonl; .autonomy/evidence/MG-286/real-claude-20261201T2103Z/cells.jsonl; src/evolution/comparative_benchmark.cpp:567-578@f30c9b8d",
+   "note": "Recounted the final-turn error of every failed cell: Qwen direct 13 = 6 'no MGL document found' (all turns truncated), 4 parse errors (RISE, B, B, end of input after a length stop), 3 unknown names (music_box, clavinet, comp_block 'rest'); Qwen tools 31 = 18 response.truncated, 12 tool.loop_limit, 1 real.uncertain; Claude direct 2 = 1 mgl.compile.engine_failed, 1 mgl.patch.overlap. Total 46. Qwen P001 reasoning 22,708 of 23,960 output tokens. Claude direct accepted plans: 12 with 1 repair, 42 with 2, 0 with none; Claude tools 14 of 55 with 0 repairs. wire.jsonl events carry token, cost and failure fields only, no diagnostics; console.log has no mgl diagnostic codes. Note that the 4 parse failures all followed truncated earlier turns, so even they are partly budget-driven."
+  },
+  {
+   "objection": "pl-03",
+   "code_check": "holds",
+   "evidence": "src/generators/rhythm_arrangement.cpp:112-131@f30c9b8d; src/generators/catalog.cpp:361-364@f30c9b8d; src/mgl/compiler.cpp:264-266@f30c9b8d; docs/mgl/model-reference.md:38-39@f30c9b8d",
+   "note": "generateDrums uses energy only in strict comparisons > 0.5, > 0.6, > 0.8, so 0..0.5 is one output class for all six styles (one generator). Section ENERGY start feeds the drum energy parameter when no PARAM energy is given at compiler.cpp:264-266 (the objection cites :261-263, a 3-line locator slip). Recount over the 183 accepted plans in .autonomy/evidence/MG-286/*/mgl: 21 PARAM energy values, all on drum tracks, 6 at 0.4 or 0.5; 899 section ENERGY start values, 468 <= 0.5 (970 and 520 if TO end values are counted); 114 plans use a drums_ engine; local-llm-tools_P020_2026 writes 0.6, 0.8 (section B) and 0.4 (OUTRO). Model reference example has ENERGY 0.4 and 0.7 and does not state the drum thresholds."
+  },
+  {
+   "objection": "pl-04",
+   "code_check": "holds",
+   "evidence": "src/mgl/decompiler.cpp:2-3,50,347-445@f30c9b8d",
+   "note": "Header comment: engine-less tracks and one exact-note PATCH per track; note mgl.decompile.engine 'recorded engine(s) are not re-run; their notes are kept exactly' at :50; the track/PATCH loop is at :347-445. The decompiler therefore cannot return the original engine plan."
+  },
+  {
+   "objection": "pl-07",
+   "code_check": "holds",
+   "evidence": "src/orchestration/llm_song_plan.cpp:155-166@f30c9b8d; include/midigenesis/orchestration/llm_song_plan.h:63-66@f30c9b8d; src/evolution/comparative_benchmark.cpp:567-574@f30c9b8d",
+   "note": "Product repair request is rebuilt as one user turn from the brief plus 'Your previous reply was rejected:' and, per reason, only x.code and ' at ' + x.where; PlanReason also carries message (<= 300 bytes) which is not sent; the rejected reply is not included. The harness appends the assistant reply to the transcript and a user turn listing each full diagnostic string (location, code, message, hint). Product limit kMaxLlmPlanRepairTurns, one repair turn (llm_song_plan.cpp:363-364)."
+  },
+  {
+   "objection": "pl-06",
+   "code_check": "holds",
+   "evidence": "src/mgl/compiler.cpp:252,267@f30c9b8d; src/core/random.cpp:32-36@f30c9b8d",
+   "note": "Minor objection, checked in passing: substream key 'mgl/<track>/<section>' hashed with FNV-1a and mixed with the seed; in.startBar = score bar of the section. Frame property and renaming effect are implied by the code, untested."
+  },
+  {
+   "objection": "pl-09",
+   "code_check": "holds",
+   "evidence": "src/ai/model_parameters.cpp:242-246@f30c9b8d",
+   "note": "Minor objection, checked in passing: unreported structured output and tool use default to true with 'assumed; turn off if the server rejects schemas/tools' for non-Claude providers."
+  }
+ ],
+ "claims": [],
+ "totals": {
+  "links_reviewed": 6,
+  "supports": 4,
+  "partial": 2,
+  "irrelevant": 0,
+  "contradicts": 0,
+  "added": 0,
+  "contrary_entries_reviewed": 2,
+  "false_statements_found": 3,
+  "locator_fixes": 1,
+  "openalex_requests": 5
+ },
+ "totals_note": "false_statements_found counts partly wrong findings corrected: Sousa (5 unverifiable merges include 2 false positives), Music Atelier (ICC is expert inter-rater, not judge-expert agreement), JSONSchemaBench (omits Guidance's 13 full-coverage categories); Chavan's range wording is a minor precision fix not counted. locator_fixes: pl-03 compiler.cpp:261-263 should be :264-266. Contrary verdicts: 2 partial."
+}

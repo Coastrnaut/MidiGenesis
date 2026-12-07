@@ -730,7 +730,7 @@ them major. Separate agent verifiers re-read every cited work; a work entered th
 "supports" verdict, and they caught 14 false or overstated referee statements. We answered 5 objections with verified
 counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim, 20 by concession, and recorded 2 as
 already answered; none was dropped. Thirteen supporting links and 30 contrary or context entries were added.
-The record is in `docs/lab/paper/peer-review/` (reports, verifications, decisions, and a claim-strength register
+The record is in `docs/lab/paper/archive/review-wave1/` (reports, verifications, decisions, and a claim-strength register
 graded before and after). The first wave's major objections and where they changed the paper:
 
 - **Novelty of the pattern** (agents). A model writing a formal artefact that a deterministic program executes is
@@ -777,7 +777,7 @@ behind counted links, the newest citing works seeded the second wave.
 **Fact audit.** Five agents checked 586 statements of the manuscript, every number, every finding attributed to a
 cited work and every statement about the code, against the committed result files, the code at the pin and the
 verified findings: 531 were verified, 30 were wrong and 5 could not be verified. The wrong and unverifiable statements were
-fixed or softened, and one was kept with a stated reason (`review2/fact-fixes.md`);
+fixed or softened, and one was kept with a stated reason (`archive/review-wave2/fact-fixes.md`);
 none changed a measured X1-X8 result. They were stale post-pin counts, author lists, section cross-references and
 descriptive statements, for example the description of X4's edits and the number of fixed audit items.
 
@@ -787,7 +787,7 @@ practice), each reading 8 claims so that every claim had two readers. They raise
 verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
 verified evidence, 32 by narrowing and 14 by concession; seven counted links and 31 contrary or context entries were
 added. The record is in
-`docs/lab/paper/review2/`. The major objections and where they changed the paper:
+`docs/lab/paper/archive/review-wave2/`. The major objections and where they changed the paper:
 
 - **"Typed" and "roundtrip"** (programming languages). MGL is now called schema- and range-validated, with what is
   checked stated (Section 3.2); the roundtrip is note serialisation into an engine-free plan, not recovery of the plan
@@ -808,7 +808,7 @@ added. The record is in
 
 After the second wave the rubric, now counting a claim-level concession like a conceded reason, gives 0 claims at A,
 15 at B, 5 at C and none at D: C06, C15 and C16 fell to B because each now states an unmeasured weakness of its own
-mechanism (`peer-review/claim-strength.md`, Round 2). Simulated waves do not replace review by people with standing in
+mechanism (`archive/review-wave1/claim-strength.md`, Round 2). Simulated waves do not replace review by people with standing in
 these fields; they can miss what such people would see and agree with themselves more than independent referees
 would.
 
@@ -2480,7 +2480,7 @@ Status: RP-036 final-audit draft with integrated citations, revised after the ad
 `final-audit.md`. Not submitted. Every literature citation is author-year
 and is taken only from the counted (independently verified) links of the matching reason in
 `claim-evidence-matrix.csv`; "but see" marks contrary evidence from `counterarguments.md`. Sentences that rest on the
-literature follow the revised reason wording in `lit/C01.json`..`lit/C20.json`.
+literature follow the revised reason wording in `evidence/literature/C01.json`..`evidence/literature/C20.json`.
 Authors, affiliations, repository URL and the venue-required statement on AI assistance are left as placeholders.
 
 ### J.2 Argument-node tags by passage
@@ -2523,23 +2523,23 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
   systems of Section 2 and Table 1, which are cited as objects of comparison. Further exceptions: Allmendinger et
   al. (2022) is listed in `counterarguments.md` as contrary evidence to C14-R2, not a counted link, and is cited in
   Appendix G.7 for the point it supports; Hudak (2012) is cited in Section 2.6 as related work only (reviewed in
-  `lit/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Six works are cited only for the limit or qualification they set and are contrary evidence, not counted links (all
+  `evidence/literature/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Six works are cited only for the limit or qualification they set and are contrary evidence, not counted links (all
   listed in `counterarguments.md`): Atil et al. (2025) and Ouyang et al. (2025), C20-R1 contrary entries in
-  `lit/C20.json` (Atil also C03-R4 and C11-R4; reviewed in `lit/review-round4-C20.json`, `lit/review-round5-C03.json`
-  and `lit/review-round7-C11.json`), cited in Section 5.1 and Appendix G.1; Du et al. (2024), a C06-R3 contrary entry in
-  `lit/C06.json`, removed as a C04-R3 link by red team RP-141 (`lit/C04.json`, `lit/review-round4-C04.json`), cited in
+  `evidence/literature/C20.json` (Atil also C03-R4 and C11-R4; reviewed in `evidence/literature/review-round4-C20.json`, `evidence/literature/review-round5-C03.json`
+  and `evidence/literature/review-round7-C11.json`), cited in Section 5.1 and Appendix G.1; Du et al. (2024), a C06-R3 contrary entry in
+  `evidence/literature/C06.json`, removed as a C04-R3 link by red team RP-141 (`evidence/literature/C04.json`, `evidence/literature/review-round4-C04.json`), cited in
   Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
-  contrary entry in `lit/C10.json` (`lit/review-round12-C10.json`), cited in Appendices C.3 and E.4; Smyth et al. (2026)
-  and Yang et al. (2026), C12-R4 contrary entries in `lit/C12.json` (`lit/review-round12-C12.json`), cited in Appendix
+  contrary entry in `evidence/literature/C10.json` (`evidence/literature/review-round12-C10.json`), cited in Appendices C.3 and E.4; Smyth et al. (2026)
+  and Yang et al. (2026), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Appendix
   C.3. Anders (2007), Keller and
-  Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,
-  `lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
+  Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `evidence/literature/C03.json`,
+  `evidence/literature/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
   manuscript read). The compared systems' identifiers come from `novelty-matrix.md` and Allmendinger's
   from `counterarguments.md`; these are not in `bibliography.bib`. Provenance notes (which version was read, where venue
-  details came from) are kept in `lit/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
+  details came from) are kept in `evidence/literature/*.json`, not in the reference entries. The 2021 ISMIR paper by S. Dai, Jin, Gomes and Dannenberg was removed from the list in
   pass 3 because no passage cites it.
 
-- 2.2 Roles and multiple agents: bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are lit/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
+- 2.2 Roles and multiple agents: bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are evidence/literature/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
 - 5.8 Earlier negative results: verified at pin f30c9b8d (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
 
 ### J.4 Pass-2 placement of X8

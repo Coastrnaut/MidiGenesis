@@ -173,17 +173,22 @@ None of these reasons lacks support, but each states more than its links carry:
 
 ## What follows
 
-1. **Register corrections** (research; next step):
-   - narrow the 35 findings;
-   - correct the 30 locators and 2 numbers;
-   - add the missed limitations recorded in the CSV;
-   - apply the 50 directness changes;
-   - recount the indicators.
-
-   Each change cites its REV-02 row.
-2. **Reason and claim wording** (REV-05, REV-08, REV-09): narrow the reasons listed above, or add genuine sources where a gap is real. No padding.
-3. **Engineering handoffs**: where a gap can be closed by MidiGenesis evidence rather than literature, a task goes to engineering through the PM with an acceptance test:
-   - C10-R1: offline traffic measurement;
-   - C12-R3: the studio never resends a request automatically;
-   - C03-R4: replay from a recorded plan and seed.
+1. **Register corrections (done, 2026-12-07).**
+   - Five fixer agents applied the corrections to `docs/lab/paper/evidence/literature/C01.json` to `C20.json`, logging each change in the claim's `wording_log` and in `rev02-fixes-C01.md` to `rev02-fixes-C20.md`:
+     - narrowed findings, entailments and locators;
+     - the two corrected numbers;
+     - the missed limitations and contrary results;
+     - the directness changes.
+   - The lead made two corrections by hand: link 116's stale directness sentence, and link 213's counterevidence, which miscast the paper.
+   - Nine entailments (links 180, 181, 184, 216, 217, 230, 233, 280, 296) already stated the narrowing their audit note asks for, so they stay as written. Link 50's locator stays, because the note confirms its pages; its overstatement was fixed in the finding. Each is recorded with its reason under `exemptions` in the review round.
+   - `docs/lab/paper/evidence/literature/review-round17-rev02.json` records the REV-02 verdicts for all 392 links. It was written only after a check that every flagged link's wording had changed or is an exemption. The verdict `supports` applies to the wording as narrowed.
+   - Regenerated with `tools/integrate.py`:
+     - the counted set is unchanged (392 links), and all 80 reasons still have at least two counted links;
+     - indirect counted links rose from 179 to 196.
+   - Eight reasons now have no direct counted link: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2, C12-R3, C18-R3 and C19-R1. Thirteen have exactly one. The reason wording step must say so.
+2. **Reason and claim wording** (REV-05, REV-08, REV-09): narrow the reasons listed above, starting with those eight, or add genuine sources where a gap is real. No padding. Each fixes file lists its claim's narrowings under "Reason wording for the lead".
+3. **Engineering: no new tasks.** All three gaps were checked against main:
+   - C12-R3 (Qt resending a POST on HTTP/1.1): fixed after the pin at 185e8261b and recorded in manuscript Table A1 and `docs/lab/round6/paper-code-mismatches.md` item 26.
+   - C10-R1 (traffic): covered by the registered E15 canary egress experiment (MG-779, after MG-769). OS packet capture stays an optional owner step.
+   - C03-R4 (replay): a research wording fix, citing the existing determinism tests (`cli.mgl_compile_deterministic_midi`, `core.regression_library`).
 4. **REV-17**: after the text changes, rerun the citation, locator and number checks. The original objection and its actual disposition are kept.

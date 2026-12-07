@@ -16,7 +16,7 @@ for support), conceding obsolescence and capture-completeness. Run and log >= 6 
 **Primary Dependencies**: Crossref (DOIs of all three), OpenAlex (bearer header from key file), cached PDFs in
 `docs/pdf/` (`repro-annotated-corpus-scidata2025.pdf`, `repro-timetorewire-os2006.pdf`,
 `repro-gesturefollowing-cmj2012.pdf`); `pdftotext` or equivalent
-**Storage**: `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv`
 **Testing**: [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis`
 **Project Type**: research documentation feature (no native build)
@@ -43,9 +43,9 @@ specs/rp-073-c09-r4-evidence/
 ├── contracts/merge-record.md
 ├── checklists/requirements.md
 └── tasks.md
-docs/lab/paper/lit/C09.json              reason C09-R4: links, contrary, argument_note, (no_direct_search)
-docs/lab/paper/lit/search-log-C09.jsonl  appended queries (tag RP-073)
-docs/lab/paper/lit/screening-C09.csv     appended decisions
+docs/lab/paper/evidence/literature/C09.json              reason C09-R4: links, contrary, argument_note, (no_direct_search)
+docs/lab/paper/evidence/literature/search-log-C09.jsonl  appended queries (tag RP-073)
+docs/lab/paper/evidence/literature/screening-C09.csv     appended decisions
 ```
 **Structure Decision**: edit only the C09-R4 object; last of the four serial writers.
 

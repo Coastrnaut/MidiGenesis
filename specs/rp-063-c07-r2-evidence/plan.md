@@ -13,7 +13,7 @@ minimally revise the argument note so it states the in-memory limit. Research da
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`); JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only, never printed, logged or put in a URL; on HTTP 429 no keyless call, Crossref/DataCite/arXiv/Europe PMC instead, `select=`, `per-page<=10`), Crossref (`User-Agent: MidiGenesis-research/0.1`), WebSearch; arXiv PDFs only via known IDs (>= 3 s, 60 s on 429)
-**Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R2), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C07.json` (reason C07-R2), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C07-R2 >= 3 counted full-text links, >= 1 direct; >= 6 new R2-tagged log lines across >= 2 sources; `no_direct_search` present if no direct crash study; argument_note <= 4 sentences
 **Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
@@ -43,9 +43,9 @@ specs/rp-063-c07-r2-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C07.json              reason C07-R2 only (note, argument_note, no_direct_search, any new link)
-docs/lab/paper/lit/search-log-C07.jsonl  bounded crash-search queries appended (notes tag "C07-R2")
-docs/lab/paper/lit/screening-C07.csv     one row per screened hit
+docs/lab/paper/evidence/literature/C07.json              reason C07-R2 only (note, argument_note, no_direct_search, any new link)
+docs/lab/paper/evidence/literature/search-log-C07.jsonl  bounded crash-search queries appended (notes tag "C07-R2")
+docs/lab/paper/evidence/literature/screening-C07.csv     one row per screened hit
 ```
 **Structure Decision**: edit only C07-R2; other reasons are edited sequentially by the same worker.
 

@@ -8,26 +8,26 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Snapshot `docs/lab/paper/lit/C07.json` to the scratchpad `sk-c07/C07.before-rp065.json`, confirm it parses, and re-derive the C07-R4 baseline (6 links; matrix: Kung-Robinson, Bernstein et al., SeraEdit, IteraSong counted; Haerder-Reuter, Berenson partial; 4 contrary entries)
+- [X] T001 Snapshot `docs/lab/paper/evidence/literature/C07.json` to the scratchpad `sk-c07/C07.before-rp065.json`, confirm it parses, and re-derive the C07-R4 baseline (6 links; matrix: Kung-Robinson, Bernstein et al., SeraEdit, IteraSong counted; Haerder-Reuter, Berenson partial; 4 contrary entries)
 
 ## Phase 2: Foundational
 
-- [X] T002 Extract the round-2 C07-R4 comment ("accept with note") and the claim-level SeraEdit contrary check from `docs/lab/paper/lit/review-round2-C07-C08-C09-C20.json` as the compliance test (derivative of R1/R2; 183-fingerprint measurement shared with R2; IteraSong pre-mutation; 34/110 and 73 vs 105 cost, -8.18 points [-21.10, 5.50] for balance)
+- [X] T002 Extract the round-2 C07-R4 comment ("accept with note") and the claim-level SeraEdit contrary check from `docs/lab/paper/evidence/literature/review-round2-C07-C08-C09-C20.json` as the compliance test (derivative of R1/R2; 183-fingerprint measurement shared with R2; IteraSong pre-mutation; 34/110 and 73 vs 105 cost, -8.18 points [-21.10, 5.50] for balance)
 
 ## Phase 3: User Story 1 - Target met honestly (P1)
 
 **Goal**: >= 3 counted, >= 1 direct, derivative status stated. **Independent test**: quickstart steps 1-2.
 
-- [X] T003 [US1] Check the 6 C07-R4 links in `docs/lab/paper/lit/C07.json` against `docs/lab/paper/claim-evidence-matrix.csv`; keep Haerder-Reuter and Berenson as partial links ("MUST stay recorded as partial and MUST NOT be cited in the argument note"); change no link field
+- [X] T003 [US1] Check the 6 C07-R4 links in `docs/lab/paper/evidence/literature/C07.json` against `docs/lab/paper/claim-evidence-matrix.csv`; keep Haerder-Reuter and Berenson as partial links ("MUST stay recorded as partial and MUST NOT be cited in the argument note"); change no link field
 - [X] T004 [US1] Compare C07-R4 `argument_note` sentence by sentence with the T002 test and the counted links; keep if compliant (<= 4 sentences, names derivative status, shared SeraEdit measurement, IteraSong pre-mutation checks, completion cost), otherwise minimally edit
 
 ## Phase 4: User Story 2 - Contrary list clean (P2)
 
 **Goal**: no true duplicates; decision recorded. **Independent test**: quickstart step 1 (second line `True`).
 
-- [X] T005 [US2] Apply the duplicate rule (an entry is a duplicate iff work_key, locator and finding coincide) to C07-R4 `contrary` in `docs/lab/paper/lit/C07.json`; expected: no duplicates (Gray TR p. 2 vs TR pp. 9-10 differ), so no entry is removed
-- [X] T006 [US2] Append to C07-R4 `note` in `docs/lab/paper/lit/C07.json` one dated sentence: the two Gray 1981 contrary entries are distinct findings (side effects outside the store; waits are aborts) and both stay
-- [X] T007 [US2] Append a file-check line to `docs/lab/paper/lit/search-log-C07.jsonl` (source "file", notes starting "C07-R4", outcome of T004-T005)
+- [X] T005 [US2] Apply the duplicate rule (an entry is a duplicate iff work_key, locator and finding coincide) to C07-R4 `contrary` in `docs/lab/paper/evidence/literature/C07.json`; expected: no duplicates (Gray TR p. 2 vs TR pp. 9-10 differ), so no entry is removed
+- [X] T006 [US2] Append to C07-R4 `note` in `docs/lab/paper/evidence/literature/C07.json` one dated sentence: the two Gray 1981 contrary entries are distinct findings (side effects outside the store; waits are aborts) and both stay
+- [X] T007 [US2] Append a file-check line to `docs/lab/paper/evidence/literature/search-log-C07.jsonl` (source "file", notes starting "C07-R4", outcome of T004-T005)
 
 ## Phase 5: Polish
 
@@ -45,12 +45,12 @@ MVP = US1 (count and derivative status). US2 is record hygiene.
 
 ## Phase 6: Convergence
 
-- [X] T010 Lead: independent re-review of the dated C07-R4 note sentence (two distinct Gray 1981 contrary entries kept) in `docs/lab/paper/lit/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead) — done: lit/review-round3-C07.json (dated C07-R4 note sentence; the two Gray 1981 contrary entries are distinct findings)
-- [X] T011 Lead: review the claim-level edits made under the lead's Phase B instruction (rewritten `gaps` with round-2 direct counts R1 1, R2 1, R3 2, R4 2; `closest_work` SeraEdit entry now full text from the author R1 manuscript; new `wording_log` line) in `docs/lab/paper/lit/C07.json`; outside this feature's spec scope per FR-006 (unrequested; owned by the lead) — done: lit/review-round3-C07.json claim_level_review (gaps counts R1 1, R2 1, R3 2, R4 2, closest_work, wording_log)
+- [X] T010 Lead: independent re-review of the dated C07-R4 note sentence (two distinct Gray 1981 contrary entries kept) in `docs/lab/paper/evidence/literature/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-007 (missing; owned by the lead) — done: lit/review-round3-C07.json (dated C07-R4 note sentence; the two Gray 1981 contrary entries are distinct findings)
+- [X] T011 Lead: review the claim-level edits made under the lead's Phase B instruction (rewritten `gaps` with round-2 direct counts R1 1, R2 1, R3 2, R4 2; `closest_work` SeraEdit entry now full text from the author R1 manuscript; new `wording_log` line) in `docs/lab/paper/evidence/literature/C07.json`; outside this feature's spec scope per FR-006 (unrequested; owned by the lead) — done: lit/review-round3-C07.json claim_level_review (gaps counts R1 1, R2 1, R3 2, R4 2, closest_work, wording_log)
 
 ## Phase 7: Convergence
 
-- [X] T012 Correct the SeraEdit `closest_work` entry in `docs/lab/paper/lit/C07.json`: Zenodo deposit rights are MIT (DataCite), CC BY 4.0 is the SoftwareX version of record, which is gold OA and returned 403 to automated retrieval (not "not reachable lawfully"), per review-round3-C07.json claim_level_review.closest_work (contradicts)
+- [X] T012 Correct the SeraEdit `closest_work` entry in `docs/lab/paper/evidence/literature/C07.json`: Zenodo deposit rights are MIT (DataCite), CC BY 4.0 is the SoftwareX version of record, which is gold OA and returned 403 to automated retrieval (not "not reachable lawfully"), per review-round3-C07.json claim_level_review.closest_work (contradicts)
 - [X] T013 Rewrite the garbled first sentence of claim-level `gaps` and add that stale refusal is whole-score granularity in SeraEdit and X4, so refusals of stale but disjoint, mergeable proposals (Bailis et al., by analogy) are unmeasured, per review-round3-C07.json claim_level_review.gaps (partial)
 - [X] T014 Add to the C07-R4 Agrawal et al. 1987 contrary `bearing` the balance point that optimistic control did best at low, interactive load (Sec 7), with a `lead_fix` marker, per review-round3-C07.json contrary_reviews[1] (partial)
 - [X] T015 Append a `wording_log` line recording the round-3 fixes, including that the earlier closest_work edit misattributed CC BY 4.0 to the Zenodo deposit, per review-round3-C07.json claim_level_review.wording_log (missing)
@@ -58,7 +58,7 @@ MVP = US1 (count and derivative status). US2 is record hygiene.
 
 ## Phase 7: Convergence
 
-- [X] T017 Concede red team RP-144 R4 verdict (concede/merge into R2): move the former C07-R4 (text, revised_text, links, contrary, note, argument_note) to a `displaced_reasons` entry of docs/lab/paper/lit/C07.json with status "merged into C07-R2 as a corollary" and its `redteam_response`, per redteam-C07 R4 verdict and must_answer (contradicts)
+- [X] T017 Concede red team RP-144 R4 verdict (concede/merge into R2): move the former C07-R4 (text, revised_text, links, contrary, note, argument_note) to a `displaced_reasons` entry of docs/lab/paper/evidence/literature/C07.json with status "merged into C07-R2 as a corollary" and its `redteam_response`, per redteam-C07 R4 verdict and must_answer (contradicts)
 - [X] T018 Answer R4 cherry_picking (IteraSong 40/40 are pre-mutation input checks) and overstated_links (SeraEdit 183 fingerprints reused from R2) in the displaced entry's `redteam_response`, per redteam-C07 R4 cherry_picking and overstated_links (missing)
 - [X] T019 Answer R4 missed_contrary (Hapuarachchi 2026, Madan and Tiwari 2026, Gomez Ferro and Yabandeh 2012) by pointing to their verified merges under C07-R2 and C07-R1, and the base-rate and directness comments, per redteam-C07 R4 audit (missing)
 - [X] T020 Replace the R4 slot with a reason that passes the "why?" and "because" tests: the edit-locality candidate from lit/C01.json displaced_reasons (C01-R4 proposed_wording), adapted to C07 (typed region-scoped edits and a declared-scope check keep non-target accepted material unchanged; locality is not fit), with `because_test`, per lead rule (keep 4 reasons) (missing)

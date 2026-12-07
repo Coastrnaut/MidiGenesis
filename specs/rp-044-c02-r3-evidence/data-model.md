@@ -1,6 +1,6 @@
 # Data model: Evidence C02-R3
 
-Base: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
+Base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
 
 - **Reason C02-R3** (`reasons[2]` in `lit/C02.json`): links[], contrary[], argument_note (4 sentences or fewer);
   revised_text unchanged.

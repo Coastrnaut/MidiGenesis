@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Written before any R2 query was run (T016, FR-001).
 
-Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/lit/C16.json` only `claim_text`, `revised_claim`
+Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/evidence/literature/C16.json` only `claim_text`, `revised_claim`
 and C16-R2 `text` / `revised_text`. Not read until Phase 2: R2 links, contrary, note, argument_note, the C16 argument
 node, review files and the first-round `redteam-C16.json`.
 

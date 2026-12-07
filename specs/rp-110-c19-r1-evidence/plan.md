@@ -23,7 +23,7 @@ in the scratch directory `.../scratchpad/sk-c19/`.
 **Primary Dependencies**: OpenAlex (bearer key read from `openalex_key` at call time, never printed); Crossref for DOIs;
 arXiv records for preprints (found via OpenAlex); `pdftotext` for reading cached PDFs.
 
-**Storage**: `docs/lab/paper/lit/C19.json` (reason C19-R1 object only), `lit/search-log-C19.jsonl`,
+**Storage**: `docs/lab/paper/evidence/literature/C19.json` (reason C19-R1 object only), `lit/search-log-C19.jsonl`,
 `lit/screening-C19.csv`. PDFs in `docs/pdf/` (gitignored); both candidates present with matching sha256 (research R1).
 Per-candidate verification table: `specs/rp-110-c19-r1-evidence/verification.md` (audit trace kept in the feature
 directory).
@@ -78,11 +78,11 @@ specs/rp-110-c19-r1-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C19.json              reason C19-R1: links[], argument_note(+revision), no_direct_search
-docs/lab/paper/lit/search-log-C19.jsonl  appended query and lookup lines tagged RP-110
-docs/lab/paper/lit/screening-C19.csv     appended screening rows (reason starts "RP-110:")
+docs/lab/paper/evidence/literature/C19.json              reason C19-R1: links[], argument_note(+revision), no_direct_search
+docs/lab/paper/evidence/literature/search-log-C19.jsonl  appended query and lookup lines tagged RP-110
+docs/lab/paper/evidence/literature/screening-C19.csv     appended screening rows (reason starts "RP-110:")
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-eval/C19-R1.json   input (read only)
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R1.json   input (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

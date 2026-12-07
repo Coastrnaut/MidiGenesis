@@ -15,7 +15,7 @@ argument node and counterarguments against the red-team corpus and gives verdict
 
 **Language/Version**: Python 3 stdlib only (run with `-I`), bash/curl for downloads; no C++/CMake changes
 **Primary Dependencies**: OpenAlex works API (bearer key header only), Crossref REST API (User-Agent `MidiGenesis-research/0.1`), arxiv.org/pdf for full text
-**Storage**: JSON / JSONL / CSV under docs/lab/paper/lit; PDFs in gitignored docs/pdf
+**Storage**: JSON / JSONL / CSV under docs/lab/paper/evidence/literature; PDFs in gitignored docs/pdf
 **Testing**: JSON parse, JSONL line parse, CSV column check, quote-length (<15 words) check, sha256 recomputation
 **Target Platform**: Windows 11, Git Bash
 **Project Type**: research / literature review (documentation-only)
@@ -46,9 +46,9 @@ specs/rp-141-c04-redteam/
 ### Outputs
 
 ```text
-docs/lab/paper/lit/redteam-C04.json
-docs/lab/paper/lit/search-log-redteam-C04.jsonl
-docs/lab/paper/lit/screening-redteam-C04.csv
+docs/lab/paper/evidence/literature/redteam-C04.json
+docs/lab/paper/evidence/literature/search-log-redteam-C04.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C04.csv
 docs/pdf/<arxiv-id or key>.pdf   (gitignored cache)
 ```
 

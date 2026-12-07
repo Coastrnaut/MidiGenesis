@@ -14,7 +14,7 @@ constraints as RP-058.
 **Language/Version**: Python 3 stdlib (`python -I`); Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer header), Crossref (ACM DOIs), arXiv direct PDF; open-access ACM copies only
 (ACM OA or author copies; no paywall bypass)
-**Storage**: `docs/lab/paper/lit/C06.json`, `search-log-C06.jsonl`, `screening-C06.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C06.json`, `search-log-C06.jsonl`, `screening-C06.csv`; PDFs in `docs/pdf/`
 **Testing**: contract [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared
 checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03); PDFs stay in the shared
@@ -47,9 +47,9 @@ specs/rp-061-c06-r4-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C06.json              reason C06-R4 only
-docs/lab/paper/lit/search-log-C06.jsonl  appended
-docs/lab/paper/lit/screening-C06.csv     appended
+docs/lab/paper/evidence/literature/C06.json              reason C06-R4 only
+docs/lab/paper/evidence/literature/search-log-C06.jsonl  appended
+docs/lab/paper/evidence/literature/screening-C06.csv     appended
 docs/pdf/                                cached PDFs (gitignored)
 ```
 **Structure Decision**: single writer, serial after RP-058..RP-060.

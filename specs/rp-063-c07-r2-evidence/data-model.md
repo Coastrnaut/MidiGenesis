@@ -1,6 +1,6 @@
 # Data model: Evidence C07-R2
 
-Schema base: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
+Schema base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
 
 - **Reason C07-R2** (`reasons[1]` in `lit/C07.json`): id, text, revised_text, status (`narrowed`), links[], contrary[],
   note (+ C09 clause), argument_note (<= 4 sentences), `no_direct_search` (new, only if no direct crash study).

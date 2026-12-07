@@ -16,7 +16,7 @@ after verification; writes only lit/C07.json, lit/search-log-C07.jsonl, lit/scre
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C07.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C07.json`
 (after the review-fix commit 560379dd): C07-R1 status `narrowed`, revised text "commit-time validation against the
 state a proposal was based on detects proposals invalidated by intervening commits (lost updates), but only at the
 granularity of what is checked". Counted links in `claim-evidence-matrix.csv`: Kung and Robinson 1981 (TODS,

@@ -18,7 +18,7 @@ and record `no_direct_search`. Rewrite the C05-R2 `argument_note`, keeping the a
 **Primary Dependencies**: `pdftotext`; OpenAlex (bearer key header only) and Crossref for identity and no-direct
 searches
 
-**Storage**: `docs/lab/paper/lit/C05.json` (reasons[1]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
+**Storage**: `docs/lab/paper/evidence/literature/C05.json` (reasons[1]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
 reading copies in `docs/pdf/`
 
 **Testing**: JSON parse; sha256 recomputation; note sentence count; query count in `no_direct_search`; umbrella
@@ -67,9 +67,9 @@ specs/rp-055-c05-r2-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C05.json             reasons[1] (C05-R2): links, contrary (arxiv id on Cheng et al.), argument_note, no_direct_search
-docs/lab/paper/lit/search-log-C05.jsonl identity lookups and >= 6 no-direct queries
-docs/lab/paper/lit/screening-C05.csv    2 candidate rows + any lead-candidate rows from the search
+docs/lab/paper/evidence/literature/C05.json             reasons[1] (C05-R2): links, contrary (arxiv id on Cheng et al.), argument_note, no_direct_search
+docs/lab/paper/evidence/literature/search-log-C05.jsonl identity lookups and >= 6 no-direct queries
+docs/lab/paper/evidence/literature/screening-C05.csv    2 candidate rows + any lead-candidate rows from the search
 ```
 
 **Structure Decision**: umbrella schema and contract unchanged; merge fields per the brief.

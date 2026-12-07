@@ -46,6 +46,12 @@ void suppressErrorDialogs();
 // True when every flag above is set (always true on POSIX).
 bool errorDialogsSuppressed();
 
+// ---- math runtime (chore C42) -----------------------------------------------------------------------------------
+// The C runtime that evaluates erfc, exp and log for this process, as "<library> <version>": Windows "ucrtbase
+// <file version>" of the loaded ucrtbase.dll (a Debug build reports "ucrtbased <version>"); glibc "glibc <version>";
+// "<library> unknown" when the version cannot be read. The stats parity pins record the value they were made with.
+std::string mathRuntime();
+
 // ---- time ----------------------------------------------------------------------------------------------------------
 // UTC calendar time of t (gmtime_s / gmtime_r).
 std::tm utcCalendar(std::time_t t);

@@ -15,7 +15,7 @@ lit/C07.json, lit/search-log-C07.jsonl, lit/screening-C07.csv."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C07.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C07.json`
 (after 560379dd): C07-R2 status `narrowed` (the proviso "when correctly implemented on the actual storage stack" was
 added because Pillai et al. show atomic-update protocols failing on real file systems). Counted links in
 `claim-evidence-matrix.csv`: Gray 1981 (indirect, definitional), Haerder and Reuter 1983 (ACM CSUR, indirect,

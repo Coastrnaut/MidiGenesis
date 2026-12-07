@@ -17,7 +17,7 @@ Research only; no product code, no native build.
 **Language/Version**: Python 3 stdlib (`python -I`) for JSON edits and sha256; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: Crossref REST (plain User-Agent), OpenAlex (bearer header from `openalex_key`, never printed),
 cached PDFs in `docs/pdf/` (gitignored); text extraction of the cached PDF to read the locator
-**Storage**: `docs/lab/paper/lit/C01.json`, `lit/search-log-C01.jsonl`, `lit/screening-C01.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C01.json`, `lit/search-log-C01.jsonl`, `lit/screening-C01.csv` (only files written)
 **Testing**: JSON parses; schema fields present on the merged item; sentence count of the note <= 4; hash recomputed
 equals recorded; `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected (no specs/MG governance
 files touched beyond this directory)
@@ -58,9 +58,9 @@ specs/rp-038-c01-r1-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C01.json              C01-R1.contrary (+NotaGen), C01-R1.argument_note
-docs/lab/paper/lit/search-log-C01.jsonl  verification queries
-docs/lab/paper/lit/screening-C01.csv     candidate decision
+docs/lab/paper/evidence/literature/C01.json              C01-R1.contrary (+NotaGen), C01-R1.argument_note
+docs/lab/paper/evidence/literature/search-log-C01.jsonl  verification queries
+docs/lab/paper/evidence/literature/screening-C01.csv     candidate decision
 docs/pdf/arxiv-2502.18008.pdf            read only (hash check)
 ```
 
