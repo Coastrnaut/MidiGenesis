@@ -122,5 +122,9 @@ MG-942..944.
 
 - Decision: unchanged. The old E32 script declares no RAW_TABLE_NOT_REPRESENTABLE and writes no raw.json; the C++
   describe table does not add one (adding it would change the E32 manifest and E39's coverage text). Observation for
-  the lead: E39 still lists E32 through NOT_REPRESENTABLE_PENDING only while E32 has no recorded run; a declared reason
-  would be a separate, registered change, not part of this migration.
+  the lead (finding, not fixed here): E39 lists E32 through NOT_REPRESENTABLE_PENDING only while E32 has no recorded
+  run (`res is None or man is None`). Once E32 has run without declaring raw_tables {"not_representable": ...}, E39
+  would report E32 as not_run "no raw table" instead of not covered/mixed, breaking the 8-of-17 coverage that the C13
+  contract expects ("a declaration in E32's own manifest takes precedence once it runs"). The fix (E32 declaring
+  RAW_TABLE_NOT_REPRESENTABLE with the pending reason text) changes E32's manifest and needs its own id (a reserved
+  freeze-critical MG-994..999 or a chore) before E32's run of record; this migration keeps old behaviour exactly.

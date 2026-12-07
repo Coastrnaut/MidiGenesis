@@ -178,8 +178,9 @@ failing-verdict cases.
   writes the not_run result ("route_missing: ...") so the step list stops; otherwise the full analysis runs once after
   the last call (D2's per-step call, used because the next calls depend on this verdict).
 - Q: Is there a run-time budget for the analysis? → A: No new budget: the analysis is a pure function of recorded files
-  and must finish within the converted test's CTest timeout (at most 900 s); bootstrap draws come only from the stats
-  port's specified generators.
+  and each test must finish within the existing CTest timeout of its entry (research.r6_e39 1800 s, research.r6_e32
+  600 s; the new research.r7_equiv_e39/e32 use the same values); bootstrap draws come only from the stats port's
+  specified generators.
 
 ## Requirements *(mandatory)*
 
@@ -194,11 +195,17 @@ failing-verdict cases.
   curves/<name>.json and .svg, frozen-beside.json and result.json with the old content.
 - **FR-003**: E39 MUST accept a source's raw table only when raw.json exists, is listed in the source manifest's
   raw_tables with the same sha256 and has schema mg.multiverse.raw/1; each other case MUST give not_run with the old
-  reason text, and a declared not_representable source MUST be listed in not_covered as mixed under M-2 (C13).
+  reason text (a source with a run but no raw table: "no raw table"), and a declared not_representable source (or the
+  pending E32) MUST be listed in not_covered as mixed under M-2 (C13); the T3 assertion "a missing raw table gives
+  mixed" is the old test's pair of conditions on these two cases, copied exactly.
 - **FR-004**: E39 MUST compute the specification curve, its validation and its SVG with the C++ multiverse of the stats
   port (MG-904) in process: the six frozen dimensions and levels, 1999 resamples, the 216-or-512 specification rule
-  (above 512 a stratified sample of 512, seed 20261203), the same-sign label thresholds (robust >= 0.9, fragile < 0.5)
-  and the 8-of-17 coverage of the C13 mapping.
+  (the frozen levels give 3 x 2 x 2 x 3 x 3 x 2 = 216 specifications, all enumerated; a declaration with more than 512
+  is reduced to a stratified sample of 512 with seed 20261203), the same-sign label thresholds (robust >= 0.9,
+  fragile < 0.5) and the 8-of-17 coverage of the C13 mapping (docs/lab/engineering/rounds/round6/contracts/
+  e39-raw-tables.md: of the 17 confirmatory primaries, 8 have raw tables and are labelled (E02, E10, E17, E29, E31, E43,
+  E47, E50); 9 are not covered and listed with their reason, mixed under M-2: the 8 declared not representable by their
+  runners and E32 through the pending reason while it has no recorded run).
 - **FR-005**: E39 MUST count zero_differences per primary before the sign-zero branch (C20), equal to the count of units
   whose preregistered value is exactly zero, and its new test MUST assert that count on a planted table (C29).
 - **FR-006**: E39 MUST never write a p-value or adjusted value into result.json; the Holm-adjusted p MUST be copied
@@ -209,8 +216,9 @@ failing-verdict cases.
   limit p and sign-test fallback as before), the t interval, the Wilson rates, the reference and fingerprint detector
   McNemar secondaries, the RT-C18-1 Mann-Whitney AUC, the guard-off/on Wilcoxon and Hodges-Lehmann secondary, the MDE
   and the outcome with the old reason and notes text.
-- **FR-008**: Every R6-127 method E32 and E39 use MUST come from the C++ stats port, called in process (D4); the only
-  numeric routine written in the entry is E32's t-interval bisection, ported unchanged from the oracle.
+- **FR-008**: Every R6-127 method E32 and E39 use MUST come from the C++ stats port, called in process (D4), and MUST
+  have passed its stats feature on the MG-721 fixtures before this migration (condition 7; predecessors MG-899..905);
+  the only numeric routine written in the entry is E32's t-interval bisection, ported unchanged from the oracle.
 - **FR-009**: E32 MUST never treat a related_by_construction pair or a pair outside the 24 songs as a negative.
 - **FR-010**: Every E32 studio call MUST go through the runner's recording step (MG-909) with the old argv, order and
   count per unit; the analysis MUST read only listed recorded files of the same run whose sha256 matches, refusing the
@@ -227,16 +235,21 @@ failing-verdict cases.
   exported by `mg_evidence equiv export --old-rev` with a diff that changes only the load path (B2).
 - **FR-015**: The equivalence comparison MUST be mechanical (`mg_evidence equiv`) and use only the classes the rows
   allow (E39: S; E32: D, P; I only for intermediates with no statistic); never registered entries on registered inputs,
-  never out/r6-holdout, its backup or the sealed briefs; estimates on S inputs never written into a summary or report.
+  never out/r6-holdout, its backup or the sealed briefs, and any find or grep under out/ or the repository root prunes
+  out/r6-holdout first; estimates on S inputs never written into a summary or report.
 - **FR-016**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e39.md and e32.md (inputs and
   classes, per-field verdicts, constants census, old-silent-default census, failure-path records, path-map row
-  proposals), which research checks at merge.
+  proposals), which research checks at merge; a field or condition not proven is reported as a deviation and the
+  group is returned before merge (condition 8).
 - **FR-017**: CTest MUST register new-code tests for each pinned behaviour of the E39 and E32 rows and each of the 19
   E39 T3 assertions; any CTest that runs an mg_evidence verdict MUST print OK only on an ok outcome or check the verdict
   with FAIL_REGULAR_EXPRESSION, and MUST include a planted failing-verdict case.
 - **FR-018**: Entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows MUST
   stay byte-unchanged and `freeze --check` MUST pass; no provider or paid call; mg_core stays Qt-free; no attribution
   lines and no user home paths in committed files.
+- **FR-019**: Every key the E32 analysis reads from studio output MUST appear in at least one fixture captured from the
+  real studio on a D input (D9 captures with a sha256 manifest), and a key-presence test MUST fail if the analysis reads
+  a key no real capture contains (condition 9).
 
 ### Key Entities
 
@@ -261,7 +274,7 @@ failing-verdict cases.
   cases (registered-mode refusal, result check rejection) refuse.
 - **SC-005**: Each pinned behaviour of both rows and each of the 19 E39 T3 assertions has its own passing new-code
   test; each verdict test fails on its planted failing verdict.
-- **SC-006**: 100% of keys read are classed required or optional with a citation; each planted missing required key
+- **SC-006**: 100% of keys read appear in a real capture (E32) and are classed required or optional with a citation; each planted missing required key
   gives exit 5 naming the key and file.
 
 ## Assumptions
