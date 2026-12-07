@@ -162,7 +162,8 @@ describe.
 - **FR-007**: tests/r6/e29/test_e29.py MUST point at the oracle export of `mg_evidence equiv export --old-rev` with a
   load-path-only diff and keep its assertions unchanged.
 - **FR-008**: Equivalence MUST be mechanical (`mg_evidence equiv run|compare`) on development plans (at most 3 briefs
-  x 2 development seeds per dry run) and synthetic briefs from non-registered seeds, plus planted cases; never
+  x 2 development seeds per dry run) and synthetic briefs from non-registered seeds (the E29 row's classes D and S),
+  plus planted cases used only for the failure paths and refusals that section 1 requires; never
   registered mode, the R6-004 briefs as run inputs, the holdout, its backup or the sealed briefs; estimates on these
   inputs are not written to a report or message beyond the comparator's per-field verdict; numbers differ only within
   reproduction-rules.md Track B tolerances where floating-point order differs.
