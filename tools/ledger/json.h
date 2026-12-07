@@ -34,7 +34,7 @@ struct Value {
     Value* find(std::string_view key);
     void set(std::string_view key, Value v);         // replace in place or append
 
-    static Value null() { return Value{}; }
+    static Value null();  // defined after Member: libc++ needs Member complete for ~vector<Member>
     static Value boolean(bool v);
     static Value str(std::string s);
     static Value integer(long long v);
@@ -44,6 +44,8 @@ struct Member {
     std::string key;
     Value value;
 };
+
+inline Value Value::null() { return Value{}; }
 
 struct ParseError : std::runtime_error {
     using std::runtime_error::runtime_error;

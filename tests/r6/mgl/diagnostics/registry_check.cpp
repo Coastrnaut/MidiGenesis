@@ -57,7 +57,7 @@ MG_TEST_MAIN_ARGS(r6_mgl_diag_registry, int argc, char** argv) {
     // 1. Source scan.
     std::set<std::string> scanned;
     std::size_t files = 0;
-    for (const fs::path dir : {root / "src" / "mgl", root / "include" / "midigenesis" / "mgl"}) {
+    for (const fs::path& dir : {root / "src" / "mgl", root / "include" / "midigenesis" / "mgl"}) {
         if (!fs::is_directory(dir)) {
             fail("missing directory " + dir.generic_string());
             continue;

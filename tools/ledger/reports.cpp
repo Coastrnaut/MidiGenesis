@@ -253,7 +253,7 @@ std::string rvState(const Value& feature) {
     return st ? pyStr(*st) : std::string("not_applicable");
 }
 
-bool rvStateIs(const Value& feature, const char* want) {
+[[maybe_unused]] bool rvStateIs(const Value& feature, const char* want) {
     const Value* rv = rvOf(feature);
     if (!rv) return std::string(want) == "not_applicable";
     const Value* st = pyGet(*rv, "state");

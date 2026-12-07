@@ -222,7 +222,7 @@ int cursorlessAndRefusals() {
 int lockedAndRandom() {
     Lcg rng{0x420};
     int completed = 0, cancelled = 0, refused = 0, raceRefused = 0, applied = 0;
-    for (int song = 0; completed + cancelled + refused < 3200; ++song) {
+    while (completed + cancelled + refused < 3200) {
         Composition c;
         for (const char* n : {"A", "B", "C"}) fxTrack(c, n);
         for (auto& t : c.tracks) {

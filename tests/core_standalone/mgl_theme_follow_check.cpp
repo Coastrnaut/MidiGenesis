@@ -42,7 +42,7 @@ std::string readFile(const fs::path& p) {
     std::ostringstream ss;
     ss << in.rdbuf();
     std::string s = ss.str();
-    std::erase(s, '');  // CRLF checkouts compare equal (as test_mgl_corpus)
+    std::erase(s, '\r');  // CRLF checkouts compare equal (as test_mgl_corpus)
     return s;
 }
 

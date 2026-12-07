@@ -75,7 +75,7 @@ std::optional<MetricValue> get(const std::vector<MetricValue>& v, const std::str
         if (m.id == id) return m;
     return std::nullopt;
 }
-const TrackChordFit* fitOf(const std::vector<TrackChordFit>& v, const std::string& name) {
+[[maybe_unused]] const TrackChordFit* fitOf(const std::vector<TrackChordFit>& v, const std::string& name) {
     for (const auto& f : v)
         if (f.track == name) return &f;
     return nullptr;

@@ -384,8 +384,8 @@ public:
         raise(ErrorKind::Key, "'" + std::string(key) + "'");
     }
     // d.get(key, default): AttributeError (modelled as TypeError) when not a dict.
-    // Two overloads instead of a default argument: GCC rejects `Value def = Value()` inside class Value while the
-    // class is still incomplete for its default member initializers (CWG 1397). MSVC accepted it (chore C45, B1).
+    // No default argument: a default argument of the enclosing class's own type needs its default member
+    // initializers before the class is complete, which Clang refuses (CWG 1397).
     Value get(std::string_view key) const { return get(key, Value()); }
     Value get(std::string_view key, Value def) const {
         if (t_ != Type::Obj) raise(ErrorKind::Type, "'" + typeName() + "' object has no attribute 'get'");

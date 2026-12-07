@@ -164,7 +164,7 @@ private:
     void reset();  // ends any gesture state without restoring the selection (completed gestures)
     DragPreview preview_;
     EditKind pressKind_ = EditKind::Move;
-    bool additive_ = false;
+    [[maybe_unused]] bool additive_ = false;
     StableId pressNote_ = 0;
     std::int64_t pressX_ = 0, pressY_ = 0;
     std::vector<PickEntry> picks_;
