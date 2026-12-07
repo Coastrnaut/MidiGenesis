@@ -1,0 +1,628 @@
+# MidiGenesis macOS Compatibility
+
+**Purpose:** the one record of native macOS (Apple Silicon) compatibility work: what was built, what failed, why, what was changed, and what Windows and Linux must re-check.
+**Owner:** macOS compatibility engineer (Mac Studio session). Path chosen by the owner's assignment (2026-12-07). Note: CLAUDE.md line 6 makes `docs/lab/` outside `docs/lab/engineering/` research-owned; engineering may want this file moved under `docs/lab/engineering/` or linked from `docs/lab/reference/architecture/portability.md` (the MG-132 macOS audit) once reviewed.
+**Status:** compatibility work in progress on branch `platform/macos-arm64`. Three of its commits reached main by accident (Implemented changes); the rest is not merged. macOS is not an authorized platform of record (see Current upstream state).
+**Source commit of every result below:** upstream `1a2da3809206e8ff323086981c99f96cce70413f` (origin/main, 2026-12-07 14:23 -05:00) plus the branch patches named per attempt.
+
+<!-- STATUS-START -->
+## Executive status
+
+- **Builds:** the Qt-free core builds clean on Apple Silicon (AppleClang 21, libc++, `-Werror` on, `-ffp-contract=off` kept). The full Qt 6.12.1 tree compiles, and every product executable links. The only Qt targets still not building are 20 test programs that include `<windows.h>` (MAC-CC-010).
+- **Unmodified upstream:** fails with 1812 (core) and 1860 (Qt) errors. The large majority came from 4 header defects plus `-Wmissing-field-initializers`.
+- **Tests:** 855/868 core tests pass. All 13 failures map to existing Linux briefs or to Windows-only test tooling (Test register).
+- **Determinism:** two real cross-compiler defects were found and fixed (MAC-DET-001 RNG draw order, MAC-DET-002 oracle FMA). With them, macOS reproduces the committed Windows sample MIDIs byte for byte.
+- **Security:** no Keychain store (it refuses safely, no plaintext) and no offline-probe observer on macOS yet. No provider was contacted, the holdout was not opened, no evidence was changed.
+- **Asks for the Windows machine:** see Windows engineering handoff. Above all, check that the three commits that reached `main` by accident break nothing on Windows or Linux.
+<!-- STATUS-END -->
+
+## Current upstream repository state
+
+Facts are from the files named. Inferences are marked **I**.
+
+- **Active plan.** `docs/lab/engineering/autocreator.md` (Round 6, MG-644..MG-993). The "Round 7" items MG-898..993 run before the MG-769 freeze as amendment `round7pre1206` (`docs/lab/engineering/rounds/round7/round7-plan.md:3,7`). MG-994..999 are reserved for freeze-critical fixes, and the three-digit id space is otherwise used up (round7-plan.md:60).
+- **Ledger** (`.autonomy/ledger.json`, updated 2026-12-07T18:08Z): 993 records. 869 pass, 121 pending, 3 blocked. Pending covers MG-769..827 (the freeze build and post-freeze evidence), MG-896, MG-910..916, MG-930..982 and MG-985.
+- **Freeze.** MG-769 builds once on Windows MSVC from a detached worktree at the freeze commit. After it, a build-input change on main fails `governance.r6_evidence_build_record` (`docs/lab/agents/engineering-lead.md:39-43`). Steering 9B: other work happens on isolated branches (`docs/lab/agents/steering/2026-12-06.md:31,72-74`). **I:** this is why every macOS source change stays on `platform/macos-arm64` until the engineering lead decides.
+- **Platforms.** Windows x64 MSVC is primary and the only platform for runs of record. Linux x64 GCC/Clang was added on 2026-12-06 (CLAUDE.md:11-16; MG-983..993). macOS is not authorized anywhere in CLAUDE.md, the constitution or the Round 7/8 plans. The only earlier macOS work is the MG-132 desk audit (`docs/lab/reference/architecture/portability.md`), which says nothing was compiled or run on macOS. Constitution Principle I still names only Windows (`.specify/memory/constitution.md:5-11`; v2.2.0, not amended for Linux).
+- **Linux state.** `linux-ci` (ubuntu-latest, GCC Release) has no green run in the last 60 runs. The latest run (47896562811, main, 2026-12-07) stops at `src/analysis/metric_rhythm.cpp:216`, which macOS hits as MAC-CC-005. The WSL trial (`rounds/round7/wsl-trial-2026-12-07.md`) found 25 failing targets. Its fixes are briefed as chores C45-C48 (`rounds/round7/linux-fix-briefs.md`) and had not landed at the source commit. Two of those briefs (C45-1 py_json default argument, C45-2 raw CR bytes) are the same defects as MAC-CC-001 and MAC-CC-004.
+- **Ids and ledger.** Only the engineering lead (through its helper) writes the ledger or allocates MG ids. This record allocates none. MAC-* ids are diagnostic labels only.
+- **Holdout.** `out/r6-holdout` and its backup are never opened, listed or hashed. This campaign used dev fixtures only and ran no registered entry.
+- **Determinism rules a new platform must keep** (round7-plan.md:37; `tests/governance/r7/fp_flags_test.cmake`): `-ffp-contract=off`; no `-ffast-math`, `-Ofast` or `-march=native`; one float formatter; the module's own RNG; notes identical with no tolerance (`docs/lab/paper/v2/reproduction-rules.md:9`).
+
+## Mac Studio environment
+
+Captured 2026-12-07 19:45 UTC. Sanitized: no serial number, no UUID, no account names.
+
+| Item | Value |
+|---|---|
+| Model | Mac Studio (Mac17,14), Apple M5 Max |
+| CPU | 18 cores: 6 Super (perflevel0) and 12 Performance (perflevel1); `uname -m` arm64; not under Rosetta (`sysctl.proc_translated` = 0) |
+| Memory | 48 GB |
+| Disk | APFS, case-insensitive (default personality "APFS"); 518 GiB free of 926 GiB |
+| macOS | 27.2.1 (26B131) |
+| Xcode | 27.2 (27B52), `xcode-select -p` = /Applications/Xcode.app/Contents/Developer |
+| SDK | MacOSX27.2.sdk |
+| Compiler | Apple clang 21.0.0 (clang-2100.4.1.1), target arm64-apple-darwin27.2.0, CMake id `AppleClang 21.0.0.21000401`; libc++ |
+| CMake | 4.4.5 (Homebrew) |
+| Ninja | 1.13.2 (installed by Homebrew in this campaign; it was absent) |
+| Git | 2.54.0 (Apple Git-157); global `core.autocrlf=input` |
+| Load at start | load average about 2; no other compiler processes |
+
+## Toolchain and dependencies
+
+| Dependency | Required by | Found | Notes |
+|---|---|---|---|
+| Qt 6 Core Gui Widgets Network Multimedia Sql Test Concurrent | `cmake/MidiGenesisQt.cmake:7` (Qt 6.5+) | Homebrew `qt` 6.12.1, arm64 frameworks under /opt/homebrew/opt/qt | Installed in this campaign (`brew install qt`, the full Qt umbrella formula). Windows CI uses Qt 6.8; **6.12.1 is a version difference**, recorded for every Qt result. Plugins present: platforms `libqcocoa`, `libqminimal`, `libqoffscreen`; sqldrivers `libqsqlite`; multimedia `libdarwinmediaplugin`. Qt6OpenGL and Qt6OpenGLWidgets present |
+| OpenGL | optional GUI acceleration | SDK OpenGL.framework (deprecated) | Found by CMake |
+| libxml2 | `mg_musicxml_xsd` | SDK libxml2 2.9.13 (`libxml2.tbd`) | |
+| Python 3.10+ | experiment pipeline and Python checks | Homebrew Python 3.15.2 | |
+| sccache | optional | not installed | Not enabled. Baselines are uncached clean builds |
+| FluidSynth | optional, loaded at run time | not installed | |
+| libprojectM | optional visualizer host, loaded at run time | **no macOS build on this machine** | All 162 libprojectM binaries found (projectm-ios and VisualCore build folders, /opt/homebrew, /usr/local) are iOS (platform 2) or iOS simulator (platform 7). None may be loaded by a macOS process |
+| pkgconf | | not installed, not needed | |
+
+Not done, on purpose: no `brew upgrade`, no Qt online installer (it needs an account and a license agreement), no system changes.
+
+## Lessons from VisualCore and projectm-iOS
+
+Read-only survey. VisualCore HEAD `7710346ecc536d107b9914231709dc35ecaee94c`, projectm-ios HEAD `62344e7b06a6599030142e2cd8f1777b23029475`. Neither repo was changed. Lessons that apply to MidiGenesis:
+
+- **Xcode selection.** Installing Homebrew can select the Command Line Tools, after which `xcodebuild` fails. Check `xcode-select -p` and `xcodebuild -version`, including the build number (VisualCore `setup.md:58-62,125-128`). Both repos pin Xcode 27.2 (27B52) and CMake 4.4.5 in `Configs/toolchain.json`, which matches this Mac.
+- **Homebrew versions.** Homebrew installs the newest version. Record the difference from the pin and never upgrade by habit (VisualCore `setup.md:49-53`). Here that difference is Qt 6.12.1 against Windows' 6.8.
+- **Architecture checks.** Check every binary with `lipo -archs` and `otool -D`, and keep a manifest (projectm-ios `scripts/build_projectm_xcframework.py:99-157`). Applied here in Validation results.
+- **Case-insensitive APFS.** `build/` and `Build/` are the same folder. In projectm-ios, output cleanup once deleted a checkout whose name differed only in case (`scripts/build_angle_xcframework.py:10-11,116-124`). MidiGenesis has no tracked paths that differ only in case (`git ls-files | sort -f | uniq -di` is empty). Every build tree here is lower case under `build/macos-*`.
+- **Builds and logs.** Write build output to a log file and grep the file; never pipe a live build through `tail` (VisualCore playbook:111-118). Never hide a failure with `|| true`. Bound every wait. The capture wrapper used here records the real exit status (Build instructions).
+- **Honest validation.** "Pending macOS" is reported as pending (projectm-ios CLAUDE.md:17-19). A run that executed zero tests is not evidence (VisualCore Auto-Creator §19.5). Results from Linux or WSL never count as macOS results, and macOS results never count for Windows.
+- **Owner-only actions.** Signing, certificates, notarization, credentials, purchases and OS updates belong to the owner (VisualCore CLAUDE.md:46-49). Nothing here signs or notarizes.
+- **projectM on macOS.** The iOS projectM is a GLES build on ANGLE/Metal. A Qt desktop host would need a macOS build with `ENABLE_GLES=OFF` against Apple's OpenGL 4.1 core profile, plus a `QOpenGLContext::getProcAddress` resolver. On macOS the GLResolver patch 3 of the fork does not apply (projectm-ios `docs/projectm-patches.md:18-27`). This is future work, not part of this campaign.
+- **Not carried over.** XcodeGen, xcframeworks, simulators and devices, the ANGLE GN build, and VisualCore's App Store ban on `dlopen`. That ban would contradict MidiGenesis's runtime-loaded FluidSynth and projectM.
+
+## Build matrix
+
+All builds are native arm64 (`CMAKE_OSX_ARCHITECTURES=arm64`), Ninja (Multi-Config for the presets), Release, AppleClang 21, `-Werror` on, `-ffp-contract=off` from `cmake/MidiGenesisCompilerFlags.cmake`. No Rosetta, no Linux preset spoofing, no platform checks turned off.
+
+| Tree | Configure | Build | Tests |
+|---|---|---|---|
+| Qt-free core, unmodified (`build/macos-baseline-core`) | pass, warnings | **fail**: 1812 errors, 257 failed steps | not reachable |
+| Full Qt, unmodified (`build/macos-baseline-qt`) | pass, warnings | **fail**: 1860 errors, 261 failed steps | not reachable |
+| Qt-free core, branch (`macos-appleclang-core` preset) | pass | **pass** | 855/868 pass (governance/docs excluded by the preset); the 13 failures are all known classes (T03) |
+| Full Qt, branch (`macos-appleclang` preset) | pass | **partial**: 20 failed steps, all MAC-CC-010 `<windows.h>` programs (A20) | 1216/1823 pass; 101 fail, 506 Not Run (T04) |
+
+Products that build and link on the branch: `midigenesis`, `midigenesis_mcp`, `midigenesis_studio`, `midigenesis_studio_core`, `midigenesis_ws`, `midigenesis_ws_mcp`, `midigenesis_visualhost`, `mg_core_tests`, `mg_evidence`, `mg_ledger`, `mg_repo_check`, `mg_job_run`, `mg_musicxml_xsd` and the independent oracles. Each is a thin arm64 Mach-O (`lipo -archs`), `LC_BUILD_VERSION` platform 1 (macOS), minos 27.2, one `LC_RPATH` to `/opt/homebrew/opt/qt/lib` for the Qt tools.
+
+Still not built: the 20 test programs that include `<windows.h>` (MAC-CC-010). They block the `mg_qt_tests` and `mg_studio_tests` runners, so every test inside those runners reports Not Run.
+
+## Build attempt history
+
+Every attempt was logged by a wrapper that records the commit, dirty count, command, elapsed time and real exit status. The logs stay in the git-ignored `build/macos-logs/`.
+
+| Id | Tree / step | Source | Exit | Time | Result |
+|---|---|---|---|---|---|
+| A01 | `cmake --list-presets`, `--preset linux-clang-core` | upstream | 1 | 1 s | Only `gate` is visible on Darwin. Linux presets refused as disabled (MAC-CFG-001). Not overridden |
+| A02 | core configure, explicit Ninja, `MIDIGENESIS_BUILD_QT=OFF` | upstream | 0 | 3 s | Warns unsupported toolchain (MAC-CFG-002) |
+| A03 | core build `-k 0` | upstream | 1 | 129 s | 1812 errors, 257 failed steps |
+| A04 | Qt configure | upstream | 0 | 6 s | windeployqt missing (MAC-CFG-003), Qt license and attribution paths (MAC-CFG-004) |
+| A05 | Qt build `-k 0` | upstream | 1 | 130 s | 1860 errors, 261 failed steps. Adds `winsock2.h` and `__declspec`/`fopen_s` |
+| A06-A08 | core configure and builds | branch, in progress | 1 | 150 s | Second wave: 11 errors (unused functions, range loops), then 1 |
+| A09 | core build | branch | 0 | 4 s | Core tree builds clean |
+| A10-A13 | Qt configure and builds | branch, in progress | 1 | 295 s | 44 errors in 40 steps, then 24 |
+| A12 | core tree with `CMAKE_CXX_FLAGS=-ffp-contract=off` everywhere | experiment | 0 | | Oracle A/B for MAC-DET-002 |
+| A14 | Qt build | branch | 1 | 5 s | 20 failed steps, all `<windows.h>` test programs |
+| A15, A16 | preset configures | branch | 0 | | Qt found under /opt/homebrew with no `CMAKE_PREFIX_PATH` |
+| T01 | core ctest, `-j 8` | branch before MAC-DET fixes | 8 | 158 s | 1104/1173 pass, 69 fail |
+| T02 | Qt ctest | branch before MAC-DET and MAC-RUN-006 fixes | 8 | 205 s | 1215/1823 pass; 101 fail, 506 Not Run, 1 SEGFAULT |
+| A17 | core preset configure, empty build folder | branch `e023ad1c0` | 0 | 1 s | |
+| A18 | core preset build, empty build folder | branch | 0 | 115 s | Clean build, no warnings |
+| T03 | `ctest --preset macos-appleclang-core-release` | branch | 8 | 113 s | 855/868 pass. Failures: `build.compiler_cache`, `build.sccache_optin` (MAC-TEST-005); `r6_theory_voice_checkers`, `r6_theory_v2_checkers`, `unit.r6_mcp_validate_matches_cli`, `perf.ceiling` (MAC-TEST-001); `r7_stats_python_rng`, `r7_stats_power`, `r7_stats_multiverse`, `metric_baseline` (MAC-TEST-007); `research.r6_e15` (MAC-TEST-009); `cli.r6_audit_export` (MAC-TEST-011); `workspace_backup_schedule_standalone` (MAC-TEST-006). The MAC-DET fixes cleared the catalog and oracle failures |
+| A19 | Qt preset configure, empty build folder | branch | 0 | 4 s | |
+| A20 | Qt preset build `-k 0`, empty build folder | branch `f6fd264` | 1 | 241 s | 20 failed steps, exactly the MAC-CC-010 programs; everything else builds and links |
+| T04 | `ctest --preset macos-appleclang-release` | branch | 8 | 240 s | 1216/1823 pass, 101 fail, 506 Not Run (runners missing). Against T02, `cli.r6_studio_core` now passes (MAC-RUN-006); `cli.r6_studio_keys` still crashes (MAC-RUN-003, C46b-1); the remaining failures are the Test register classes. The run again wrote the real `~/Library` settings (MAC-RUN-001); removed afterwards |
+
+## Compiler error register
+
+Observed failures only. Counts are from the unmodified A03/A05 logs. Linux brief ids name the same defect in `docs/lab/engineering/rounds/round7/linux-fix-briefs.md`.
+
+| Id | Where | Diagnostic | Cause | Status | Same as |
+|---|---|---|---|---|---|
+| MAC-CC-001 | `tools/repo_check/helpers/py_json.h` | "default member initializer needed" (252), then 877 "not implicitly convertible" and deleted copy-assign cascades | Default argument `Value def = Value()` inside class `Value` (CWG 1397; Clang enforces, MSVC accepts) | fixed: two overloads | C45-1 |
+| MAC-CC-002 | `tools/ledger/json.h` | incomplete type `mgledger::Member` (132) | libc++ instantiates `~vector<Member>` inside the class; `Value::null()` defined before `Member` is complete | fixed: define after `Member` | |
+| MAC-CC-003 | `tools/repo_check/checks/lab_bin.cpp` | no `std::chrono::clock_cast` | libc++ lacks `clock_cast` | fixed: `file_clock::to_sys` under `_LIBCPP_VERSION` | |
+| MAC-CC-004 | `src/orchestration/critique_counterfactual.cpp`, `tests/core_standalone/mgl_theme_follow_check.cpp` | missing terminating `'` (4) | A raw CR byte inside a char literal; with `core.autocrlf=input` the line ends early | fixed: `'\r'` | C45-2 |
+| MAC-CC-005 | `src/analysis/metric_rhythm.cpp:216` | expected expression | `long long(x)` functional cast is not valid C++ | fixed: `static_cast<long long>` | linux-ci stop point |
+| MAC-CC-006 | `tests/tools/regression_tool.cpp` | `gmtime_s` undeclared | Windows CRT call | fixed: `mg::platform::utcCalendar` | |
+| MAC-CC-007 | `tools/repo_check/checks/offline_probe_os_posix.cpp` | `SOCK_CLOEXEC` undeclared (2) | Linux-only socket flag | fixed: `fcntl(FD_CLOEXEC)` when the flag is missing (MAC-SEC-003) | |
+| MAC-CC-008 | `tests/tools/fake_fluidsynth.cpp` | `__declspec`, `fopen_s` | Windows-only export and CRT | fixed: visibility attribute, `std::fopen` | |
+| MAC-CC-009 | `tests/qt/adversarial_worker` | `winsock2.h` not found | Win32 sandbox attacker | registered only `if(WIN32)`; `test_sandbox` still expects it | C47b-2 |
+| MAC-CC-010 | 20 test programs (bench_tool, fault_*_child, *_bench, test_credentials*, test_fluidsynth_loader, test_projectm_loader, workspace_powerloss_child and others) | `windows.h` not found | Win32 process, memory and loader APIs | **open** | C47a |
+
+### Warning register (errors under `-Werror`)
+
+| Id | Diagnostic | Count | Status |
+|---|---|---|---|
+| MAC-WARN-001 | `-Wmissing-field-initializers` on aggregates that rely on default member initializers | 401 | Off for Clang only (`MidiGenesisCompilerFlags.cmake`). GCC keeps it, MSVC has no such warning. A code-wide fix would touch hundreds of designated initializers for no behaviour change |
+| MAC-WARN-002 | `-Wunused-private-field`, `-Wunused-function`, `-Wunused-variable`, `-Wunused-const-variable` | 23 + 8 + more | fixed: `[[maybe_unused]]` or removal |
+| MAC-WARN-003 | `-Wrange-loop-construct` (copy in a range loop) | 7 core + about 12 Qt | fixed: `const T&` |
+| MAC-WARN-004 | `-Wtautological-overlap-compare` in `src/generators/tension.cpp` | 2 | fixed: `std::isnan` (same result for every input) |
+| MAC-WARN-005 | `-Wdangling-gsl` in `tests/r6/seams/seam_metrics_check.cpp` | 1 | fixed. **This was a real use-after-free** (reference into a temporary report); it passed on MSVC by luck |
+| MAC-WARN-006 | `-Wdeprecated-this-capture` (`[=]` capturing `this`) | 2 | fixed: `[=, this]` |
+| MAC-WARN-007 | `-Wmisleading-indentation` in `src/gui/mgl_editor.cpp` | 1 | fixed: braces (behaviour unchanged) |
+
+### Link register
+
+| Id | Observation | Status |
+|---|---|---|
+| MAC-LINK-001 | `ld: warning: ignoring duplicate libraries: 'src/libmg_core.a'` | Harmless with ld-prime; cleanup is optional (dedupe `target_link_libraries`) |
+| MAC-LINK-002 | Qt is found through `LC_RPATH /opt/homebrew/opt/qt/lib`; binaries are not relocatable | Expected for development builds; packaging needs `macdeployqt` (CI and packaging) |
+
+## Test register
+
+From T01/T02 and the clean runs. Most failures are the same defects the Linux briefs already describe. They are listed so nobody fixes them twice.
+
+| Id | Tests | Cause | Status |
+|---|---|---|---|
+| MAC-DET-001 | `catalog.integration`, `catalog.cli_reachability`, `docs.check` | RNG draw order (Research integrity) | fixed |
+| MAC-DET-002 | `governance.r6_oracle_stats_parity` | Oracles compiled with FMA contraction | fixed |
+| MAC-TEST-001 | theory voice checkers, `unit.r6_mcp_validate_matches_cli`, `perf.ceiling` | Whole command passed as one `sh` token | C46a-1 |
+| MAC-TEST-002 | r6_runner fp and home-path tests | fpMode `unknown`, home path form | C46a-2 |
+| MAC-TEST-003 | PermissionError in r6_runner, pipeline, selfcheck, reproduce, release | `plant.py` drops the exec bit | C47b-6 |
+| MAC-TEST-004 | all `ledger_cpp.*` | Fixtures recorded with CRLF ("157268 diff lines") | C47b-7 |
+| MAC-TEST-005 | `build.compiler_cache`, `build.sccache_optin`, `r6_gate_redact_home`, `gate_workflow_manifest_equal`, `install_without_python`, `repo_check_batch_parity`, `test_honesty` | Windows-only commands and paths in the check | C47c-1 |
+| MAC-TEST-006 | `workspace_backup_schedule` | | C46a-3 |
+| MAC-TEST-007 | `r7_stats_power`, `python_rng`, `multiverse`, `metric_baseline` (1 ULP), `r6_stats_parity`, `r6_stats_power`, `r6_stats_reference_values`, the `r7_stats_*` CLI captures | libm last-ULP differences against Windows pins | C48-2; reproduction-rules 2a |
+| MAC-TEST-008 | `cli.r7_plan_set`, `r7_mgl_ablate`, `r7_lab_control` | Input sha256 pinned from a CRLF checkout (`reference.mgl`: LF `7be1a406…`, CRLF `ee32469e…` = fixture) | unmerged `chore/c42-c30-crt-parity` |
+| MAC-TEST-009 | `r6_pipeline*`, `journal*`, `bundle*`, `research.r6_e15` | `ctypes.WinDLL("iphlpapi")` and `powershell.exe` in `scripts/experiments/run_experiment.py:204,268`, `tests/r6/e15/test_e15.py` | **not in any brief** |
+| MAC-TEST-010 | `research.r7_equiv_e59` | `mg_evidence.exe` hardcoded (`tests/r6/e59/test_e59_entry.py:39`) | **not in any brief** |
+| MAC-TEST-011 | `cli.r6_audit_export` | Raw wait status 768 compared as an exit code | **not in any brief** |
+| MAC-TEST-012 | `docs.round3/4` guides | guides_driver path handling | **not in any brief** |
+| MAC-TEST-013 | `governance.offline_probe_selftest`, `offline_probe_negative`, `release.offline_smoke`, `r6_auto_batch`, `provider_state_census` | No macOS socket observer (MAC-SEC-002) | **fixed** `d2191f8b1`: all five pass on macOS |
+| MAC-TEST-014 | `keys_import`, `keys_redaction`, `catalog_sufficiency` | No key store on macOS (MAC-SEC-001) | **fixed** `205cd26b8`, `0993ab722`: all pass on macOS |
+| MAC-TEST-015 | `cli.r6_ws_starts_without_qt_path` | Expects windeployqt output | open |
+| MAC-TEST-016 | tests inside `mg_qt_tests`, `mg_studio_tests`; perf, usability and ux smokes | Runners not built (MAC-CC-010) | Not Run |
+| MAC-TEST-017 | `r6_agent_slot_cmake`, `r6_test_lists_per_area`, `temp_leak` | Windows slot tooling; the leak check cascades from other failures | open |
+| MAC-TEST-018 | `research.r6_e15_entry_1..4` | Passes with "OK (0 checks)": `tests/r6/e15/test_e15.py:298` looks for `midigenesis_ws` next to `midigenesis` (`src/Release`), but a Multi-Config tree puts it in `src/cli_ws/Release`; line 387 also expects `midigenesis_ws.exe`. A silent skip, not evidence | with MAC-TEST-009 (C46a) |
+
+## Runtime register
+
+| Id | Observation | Status |
+|---|---|---|
+| MAC-RUN-001 | The GUI and the Qt tests write the real `~/Library/Preferences/com.midigenesis.MidiGenesis Studio.plist` and `~/Library/Application Support/MidiGenesis/…/library.sqlite`. Overriding `HOME` does not redirect `QSettings` or `QStandardPaths` on macOS | **open**. Tests should call `QStandardPaths::setTestModeEnabled(true)` or set an organization or app name per test. The leftovers were removed after each run |
+| MAC-RUN-002 | `--version --json` reports `fpMode: unknown` | Same as C46a-2 |
+| MAC-RUN-003 | `cli.r6_studio_keys` crashes with SEGFAULT | Same as C46b-1. On macOS it passes since the Keychain key ring (`0993ab722`); the crash was the missing key store, so Linux still needs C46b-1 |
+| MAC-RUN-006 | `studio do … --dry-run` failed with `ws.store.permission`. The scratch copy went to `$TMPDIR` under `/var` → `/private/var`, and the store opens with `QSQLITE_OPEN_NOFOLLOW` | **fixed** (`src/cli_ws/studio_host.cpp`): canonical temp folder off Windows. `cli.r6_studio_core` passes. Confirmed with `TMPDIR` set to a real folder (ok), the default (fail) and `/tmp` (fail, also a link) |
+
+Smoke results (branch build): `midigenesis --version --json` (AppleClang 21.0.0.21000401, qt true); MGL validate and compile of every sample, where the 4 sample MIDIs are byte-identical to the committed Windows ones; MCP `initialize` and `tools/list`; `midigenesis_ws create` and `info`, also on a path with spaces; the GUI ran offscreen for 8 s with no crash. No provider was contacted in any run.
+
+## Static compatibility findings
+
+Read in source. Not observed as a failure yet, or not reachable until MAC-CC-010 is fixed.
+
+| Id | Where | Finding | Proposed fix |
+|---|---|---|---|
+| MAC-CFG-001 | `CMakePresets.json` | Every preset except `gate` is limited to Windows or Linux | **fixed**: `macos-appleclang` and `macos-appleclang-core` presets (Darwin only) |
+| MAC-CFG-002 | `CMakeLists.txt:27` | Unsupported-toolchain warning on Darwin | Keep until macOS is authorized |
+| MAC-CFG-003 | `src/cli_ws/CMakeLists.txt:61` | Looks for windeployqt | **fixed** `5368163b2`/`98a746a3c`: an `elseif(APPLE)` branch, because macOS binaries load Qt from their load commands, not PATH; `cli.r6_ws_starts_without_qt_path` passes. `macdeployqt` stays for future app-bundle packaging |
+| MAC-CFG-004 | `cmake/MidiGenesisInstall.cmake:38,105`; `MidiGenesisQt.cmake` `MG_QT_PREFIX` | Qt license and attribution files are expected at `<prefix>/Licenses` and `<prefix>/Docs/Qt-x`, which the Homebrew layout lacks | **Proposal only.** Homebrew Qt 6.12.1 ships no license texts and no `Docs/` folder; it ships only `sbom.spdx.json`. A macOS package would need the LGPL/FDL texts from the Qt source release, and that is a download, so the owner decides. Until then the two configure warnings are expected on macOS |
+| MAC-CFG-005 | `cmake/host_platform.cmake` | Every non-Windows host maps to the `linux-gcc` preset family | **fixed** `8b37a6f4d`: a real Darwin host maps to `macos-appleclang`; the simulated posix host stays `linux-gcc` (`governance.r7_cmake_scripts_portable` passes) |
+| MAC-RUN-004 | `include/midigenesis/qt/native_library.h:18-20` | `kHostLibraryFormat` is LinuxX64 on every non-Windows host, so the FluidSynth and projectM loaders would refuse a `.dylib` | **fixed** `3417ab786`: `LibraryFormat::MacOSArm64` (thin arm64 MH_DYLIB or universal with an arm64 slice, `*.dylib`) |
+| MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | **fixed** `61f8f451f`: `_NSGetExecutablePath` + canonical path, sysctl host facts, `ru_maxrss` in bytes. Verified: transcript `binary_sha256` equals `shasum -a 256` of the binary; bench host = Apple M5 Max, 18, 48 GiB, macOS 27.2.1. The MCP `--print-config` path could not be shown, see MAC-RUN-009 |
+| MAC-RUN-007 | proposed C47a seam bodies | `hostCpuLoad`, `processMemory`, `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock` read `/proc` | Give them macOS bodies: `host_statistics`, `task_info`, `sysctl`, `proc_listpids`/`proc_pidpath`, `flock` |
+| MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | **fixed** `205cd26b8` (studio store) and `0993ab722` (ws key ring); see "MAC-SEC-001 design" |
+| MAC-SEC-002 | `offline_probe_os_posix.cpp` | The offline probe read `/proc/net`; on macOS it reported "observer unavailable" (exit 2), so the zero-outbound guarantee was not checked on macOS | **fixed** `d2191f8b1`: libproc observer (`__APPLE__` only). Selftest detects the seeded loopback sockets (3 violations in 51 samples, quiet control 0 endpoints). Without root, macOS lists only the current user's processes; that is enough for the watched program's own tree |
+| MAC-SEC-003 | `offline_probe_os_posix.cpp` (MAC-CC-007 fix) | Without `SOCK_CLOEXEC` the close-on-exec flag is set by a second call, leaving a short race if another thread forks | Acceptable in this single-threaded test probe; noted |
+| MAC-RUN-009 | `src/mcp/host_config.cpp:91-99` `validateHostPath` | Accepts only Windows drive paths (`C:\\...`). So `midigenesis_mcp --print-config` refuses every POSIX path with `mcp.hostconfig.relative_path`, on Linux and macOS alike, even an explicit absolute `--exe`. No Linux brief covers it | **Proposal for engineering** (shared Linux/macOS behaviour, not changed here): off `_WIN32` accept a path that starts with one `/`, keep the `//` refusal; add POSIX cases to the host-config tests |
+| MAC-PKG-001 | binaries | No `CMAKE_OSX_DEPLOYMENT_TARGET`, so minos is the SDK (27.2) | **Proposal:** `CMAKE_OSX_DEPLOYMENT_TARGET` 14.0 in `macos-base`. Homebrew Qt 6.12 itself targets the build host's macOS, so a lower target only helps with a Qt built for it (Qt 6.8 supports macOS 12+). Decide together with the packaging route; nothing set |
+
+## Research integrity notes
+
+- **MAC-DET-001, unspecified argument order (fixed).** In `src/generators/accompaniment_textures.cpp` (sparseComping) one call took two RNG draws as arguments. C++ leaves their order unspecified: MSVC evaluated right to left, Clang left to right, so the RNG stream diverged. On macOS `cool_jazz` seed 302 gave 566 notes instead of 559. The fix draws the velocity first on every compiler, the order MSVC used. Afterwards macOS reproduces the committed Windows `docs/samples/cool_jazz_sketch.mid` byte for byte (sha256 `f2e891d3ddba6e3c…`, 559 notes). **Windows output is unchanged by construction; please confirm with the Windows golden tests.** The same pattern in `src/analysis/metamorphic_harness.cpp` (setTempo) was ordered the same way. That one is an assumption with no Windows artifact to check against.
+- **Remaining unsequenced draws (not changed).** `src/evolution/mutation_catalog.cpp:100,104` and `src/orchestration/melody_specialist.cpp:156` (draws on both sides of `*`), and `src/generators/catalog.cpp:828`. The last one already matches the Windows goldens on macOS. The others need a Windows run to learn MSVC's order before a fix. Until then Clang and GCC outputs from those paths may differ from Windows.
+- **MAC-DET-002, oracle FMA contraction (fixed).** The independent oracles (`cmake/MidiGenesisOracles.cmake`) did not get `-ffp-contract=off`, so Clang on arm64 fused multiply-adds. Example: henon50 gave -0.377786739264450 instead of the pinned -0.377786101789587. With the flag (non-MSVC only) all 31 oracle tests match `tests/oracles/stats/parity-baseline.json`. MSVC already defaults to no contraction, so Windows is unchanged.
+- **libm last-ULP class.** MAC-TEST-007 tests differ in the last bit of transcendental results. That is reproduction-rules rule 2a and Linux brief C48-2. Tolerances were not touched.
+- **No evidence from macOS counts.** No registered experiment was run, the holdout was never opened, no frozen hash was changed, and no provider was contacted.
+
+## Implemented changes (branch `platform/macos-arm64`)
+
+| Commit | Content | Windows risk |
+|---|---|---|
+| `54f0f6ea0` | Core compile fixes (MAC-CC-001..008, MAC-WARN-001..005) | Low: standard C++, Clang-only flag; `#ifdef` branches keep the Windows code |
+| `00b747650` | MAC-DET-001 draw order | Designed to be none; confirm with goldens |
+| `d95a6d4e2` | MAC-DET-002 oracle flag (non-MSVC) | None: not applied to MSVC |
+| `fefd3bc68` | Qt tree compile fixes (MAC-WARN-006/007, test fixes, `isLinkOrJunction` POSIX branch) | Low: Windows branch unchanged |
+| `e023ad1c0` | macOS presets; MAC-RUN-006 | None: Darwin-only presets; `#if !defined(_WIN32)` |
+
+The first three commits reached GitHub `main` on 2026-12-07 15:05 -05:00 by accident: the branch tracked `origin/main`, and GitHub Desktop synced it (pull-merge `e1e10836a`, then push). The owner decided to keep them on main, not revert them, and to have the Windows machine check that they do not break the Windows or Linux build (windows-ci on `d95a6d4e2` was still queued when this revision was written; linux-ci failed, but further along than before, see Linux actions). The branch no longer tracks main.
+
+## Windows engineering handoff
+
+**Changes available:** the commits above. Merge `platform/macos-arm64` (or cherry-pick) between gates after MG-769 per steering 9B, or keep it as a branch.
+
+**Windows actions requested:**
+1. Full Release ctest on a merge of the branch. Expected: no change. Watch `catalog.*`, `docs.check`, the samples golden tests, `governance.r6_oracle_stats_parity` and the metamorphic tests (MAC-DET-001 assumption).
+2. Confirm `docs/samples/*.mid` hashes are unchanged.
+3. Tell this record MSVC's argument order for the sites in Research integrity, or accept a fix that names an explicit order.
+
+**Linux actions requested:**
+1. linux-ci now gets past `metric_rhythm.cpp:216`. The next stop is `src/mcp/rhythm_tools.cpp:237`, `std::lround` with no `#include <cmath>` (libc++ includes it indirectly, libstdc++ does not).
+2. Briefs C45-1 and C45-2 are already done by the core commit; mark them so nobody repeats them.
+3. When C47a lands, give its POSIX seams macOS bodies (MAC-RUN-007) instead of `/proc` only.
+
+**Not ready:** MAC-CC-010, MAC-RUN-001, MAC-SEC-001/002, MAC-TEST-009..012, packaging.
+
+## Windows and Linux verification of the commits on main (Windows PM, 2026-12-07; updated 16:25 EST after gate CC)
+
+Checked by the PM session on the Windows machine. The results come from the engineering lead's merged Windows build,
+the gate logs and GitHub Actions. The PM ran no build itself; gate CC is the full proof.
+
+| Commit | Check | Result |
+|---|---|---|
+| `54f0f6ea0` core compile fixes | linux-ci run 47907302707 on `d95a6d4e2` | **Gets past `metric_rhythm.cpp:216`.** It stops at the predicted next point, `src/mcp/rhythm_tools.cpp:237:55: 'lround' is not a member of 'std'` (Linux brief C45-3, in progress in slot-2). The run before the Mac commits (47905384388 on `b0b12c5c5`) stopped at `metric_rhythm.cpp:216:30`. |
+| `00b747650` MAC-DET-001 | Windows build of merged main (engineering slot build, 15:40 EST) | **Windows-identical (gate CC, 16:20 EST).** An engineering slot build first reported "hp_circle_of_fifths output changed vs committed fixture" in `test_catalog` and `test_mcp_generators`, and engineering reverted the commit in `ddcf25fed` (a new commit, no force push). Gate CC then showed that report came from a stale incremental slot build: with 00b747650 in, `test_catalog`, `test_mcp_generators`, docs/samples and every golden and note-identity test pass byte-identical on Windows. The PM asked engineering to restore 00b747650 (by reverting `ddcf25fed`) in gate CD, per the owner's decision to keep the three commits. |
+| `d95a6d4e2` MAC-DET-002 | Windows: gate CC (pinned to `d95a6d4e2`, Release + core suites, started 15:30 EST) | **Passed.** Gate CC on `d95a6d4e2`: Release 1832/1832, core 871/871, no known-flaky tests, including `governance.r6_oracle_stats_parity`. |
+| all three | windows-ci | **No result yet.** Run 47907302474 on `d95a6d4e2` was cancelled by a newer push (the concurrency group keeps only the newest pending run), and run 47911992243 on `ddcf25fed` is pending. Windows proof comes from gate CC instead. |
+| `54f0f6ea0` / `d95a6d4e2` | Windows build of merged main | **Not caused by the Mac commits.** The crashes in `core.r6_schema_fuzz`, `cli.r6_toolsafety_fuzz` and `research.r6_e15_entry_1..4`, seen in the same stale slot build, all pass in gate CC. |
+
+Gate CC (16:20 EST, `d95a6d4e2`, all three commits) confirmed `catalog.*`, `docs.check`, the `docs/samples/*.mid` golden
+hashes, the metamorphic tests and the oracle parity, all unchanged on Windows.
+
+A note on "do not revert": the owner's decision was to keep the three commits and have Windows check them. The plan
+agreed at 15:10 EST was to revert, with a new commit, only a commit that changed Windows output. That revert
+was made on a false alarm and is being undone, so all three commits end up on main as the owner decided.
+
+## Answers to the handoff questions (Windows PM, 2026-12-07)
+
+1. **MSVC's order at the unsequenced RNG sites.** Not established by reading. MSVC x64 usually evaluates arguments
+   right to left, but that is not guaranteed and the revert above shows the guess fails on at least one path.
+   **Approved:** fix every site, including the two MAC-DET-001 sites, with an explicit order chosen so that Windows
+   output stays byte-identical. The current Windows code and its committed fixtures are the reference:
+   - `src/generators/accompaniment_textures.cpp` (sparseComping);
+   - `src/analysis/metamorphic_harness.cpp` (setTempo);
+   - `src/evolution/mutation_catalog.cpp:100,104`;
+   - `src/orchestration/melody_specialist.cpp:156`;
+   - `src/generators/catalog.cpp:828`.
+
+   Work on this branch only. Engineering validates on Windows: full Release + core suites, with every catalog, MCP
+   generator, sample and metamorphic golden unchanged. Engineering decides whether the fix lands before the MG-769
+   candidate SHA, which needs a passing gate before Thu Dec 10 14:00 EST, or after the runs of record.
+2. **Linux briefs C45-1 and C45-2.** Yes, treat them as done by `54f0f6ea0`. Slot-2 (C45) keeps your version where it
+   fixes the same line and reports the overlap. C47b items B6 (fake_fluidsynth), B7 (adversarial_worker) and B8
+   (gmtime_s) are also covered; engineering re-scopes C47b. Engineering records this in its own chore notes. Nothing
+   on this branch writes the ledger.
+3. **Where this file lives.** It stays at `docs/lab/macos.md` while macOS is an evaluation (owner's assignment). When
+   the owner authorizes macOS, engineering moves it to `docs/lab/engineering/platforms/macos.md` (or links it from
+   there and from `docs/lab/reference/architecture/portability.md`) in its own commit. Don't move it from the Mac.
+4. **Merging the rest of the branch** (`fefd3bc68`, `e023ad1c0`, `f6fd26483` and later).
+   - **Not before the owner authorizes macOS** in the engineering session (a CLAUDE.md platform amendment).
+   - **After authorization and before the candidate SHA:** engineering may take individual commits that also help
+     Linux or are Darwin-only, if each one passes a Windows gate with byte-identical outputs. For example, the
+     `isLinkOrJunction` POSIX branch in `fefd3bc68`. Engineering lands them, never the Mac.
+   - **After the candidate SHA:** no build input merges until the runs of record finish (about Dec 12-13, steering
+     9B). The branch merges after that, between gates.
+   - This record (`docs/lab/macos.md`) is docs only and may be merged earlier by the lead if wanted.
+
+## MAC-SEC-001 design: the macOS Keychain store (2026-12-07)
+
+**Where keys live.** Generic-password items in the default (login) keychain: service `MidiGenesis`, account = the
+credential target (`MidiGenesis/claude-api-key` or the ring prefix plus a label), label = the target. The studio's
+`KeychainCredentialStore` (`src/qt/credentials_keychain.cpp`) and the ws key ring's `MacKeyVault`
+(`src/cli_ws/studio_host.cpp`) write the same item shape. Items are never synchronizable (no iCloud Keychain). Nothing
+is written to a file, settings, logs or the ledger.
+
+**Policy.** Same as the Secret Service store: the key is validated first with the Windows codes (`cred.empty`,
+`cred.too_short`, `cred.too_long`, `cred.bad_chars`) before the keychain is touched. Refusals are
+`cred.keychain_unavailable`, `cred.keychain_locked`, `cred.write_failed` and `cred.delete_failed`, and their details pass
+through `redactSecrets`. A refusal is never retried and never falls back to another store.
+
+**Never a dialog.** `kSecUseAuthenticationUIFail` does not cover the file-based login keychain: a probe showed a
+cross-program read blocking on an "allow access" prompt. So every call turns user interaction off
+(`SecKeychainSetUserInteractionAllowed(false)`, deprecated but the only switch) and restores it afterwards. A locked
+keychain then answers `errSecInteractionNotAllowed`, and an item the program may not use answers `errSecAuthFailed`.
+Both map to `cred.keychain_locked`, with text that says how to recover.
+
+**Known limitation: one program per item.** macOS ties an item's access list to the code signature of the program that
+created it. Development builds are ad-hoc signed, so:
+- an item saved by `midigenesis_ws` cannot be read by `midigenesis_studio`, nor by a rebuilt `midigenesis_ws`, without
+  the user allowing it;
+- the program then refuses with `cred.keychain_locked` and asks for the key to be saved again from this program;
+- a probe that named sibling programs in the item's access list did not help for ad-hoc signed binaries.
+
+The real fix is a signed build with a shared keychain access group (data-protection keychain). Signing belongs to the
+owner, so it is not done here.
+
+**Tests.**
+- `qt.r7_credential_store`: Keychain policy slots on a mock backend, runnable on every platform, plus a platform-store
+  check (Keychain on macOS). An opt-in real round trip (`MIDIGENESIS_TEST_KEYCHAIN=1`) uses a throwaway service name
+  and a generated mock key, and removes it.
+- `cli.r6_studio_keys`, `_redaction`, `_import`: fake keys under `MidiGenesis/test/keys-<random>/ring/`. The test lists
+  its scratch items by attributes only and removes them with the system `security` tool, because only the program that
+  wrote an item may delete it through the API.
+- After each run, `security find-generic-password -s MidiGenesis` finds nothing. Before the cleanup existed, failing
+  runs left 22 fake test items; they were removed by account, inside `MidiGenesis/test/` only.
+- None of this reads or changes the owner's own items.
+
+## CI and packaging proposals
+
+1. **macOS core lane first (task 8 proposal, 2026-12-07).** A separate workflow `macos-ci.yml`. Engineering writes it
+   after the owner approves; the Mac writes no `.github/` file.
+   - **Runner, as checked on the actions/runner-images pages on 2026-12-07:**
+
+     | Label | macOS (image version) | Xcode | Notes |
+     |---|---|---|---|
+     | `xcode-27` | 27.0.1 (`20261123.0387.2`) | default 27.1; 27.2 installed | Closest to this Mac (macOS 27.2.1, Xcode 27.2) |
+     | `macos-latest` = `macos-26` | 26.7.2 (`20261130.0538.1`) | 26.6 | Not yet tried |
+
+     All of these images are arm64 and come with CMake 4.5.1, Ninja 1.13.2 and Homebrew. None of their readmes lists
+     Qt. **Recommendation:** `xcode-27`, with `sudo xcode-select -s /Applications/Xcode_27.2.app` so that compiler and
+     SDK match the local runs; a second job on `macos-latest` can follow once the first one is green.
+   - **Steps (Qt-free core, nothing to install):**
+     - `cmake --preset macos-appleclang-core`
+     - `cmake --build --preset macos-appleclang-core-release`
+     - `ctest --preset macos-appleclang-core-release --timeout 900`
+
+     The core test preset already leaves out `governance.*` and `docs.*`, as on Windows.
+   - **Triggers:** push and pull_request on `main` and `platform/macos-arm64`. Skip the same docs-only paths as
+     windows-ci (`docs/lab/**`, `specs/rp-*/**`, top-level `*.md`); same concurrency group rule.
+   - **Green:** build exit 0 and ctest exit 0. Until the remaining MAC-TEST items (C46a, C47b/c, C48) land, the job
+     uses `continue-on-error: true` and posts its failing-test list as a job summary. It is never a required check
+     while macOS is an evaluation.
+   - **Not in the job:** no signing, no notarization, no secrets, no provider keys, no network beyond the runner's own
+     checkout and Homebrew. No ccache or sccache at first; add the existing sccache opt-in later if build time matters
+     (the local core build takes about 2 minutes).
+   - **Later Qt lane:** `brew install qt`, after MAC-CC-010 (C47a). Record the Qt version Homebrew gives (6.12.x), which
+     differs from Windows CI's 6.8.
+2. **Qt lane later** with `brew install qt ninja` on the runner, once MAC-CC-010 is fixed. Expect a Qt version different from Windows' 6.8 and record it.
+3. **Packaging.** A `.app` bundle with `MACOSX_BUNDLE`, `macdeployqt`, and the Qt license files (MAC-CFG-004). Signing and notarization stay with the owner; nothing here signs.
+
+## Build instructions
+
+```bash
+xcode-select -p
+brew install ninja qt
+cmake --preset macos-appleclang-core
+cmake --build --preset macos-appleclang-core-release
+ctest --preset macos-appleclang-core-release
+cmake --preset macos-appleclang
+cmake --build --preset macos-appleclang-release -- -k 0
+ctest --preset macos-appleclang-release
+```
+
+Notes: Homebrew Qt is found with no `CMAKE_PREFIX_PATH`. Build presets do not re-run CMake (`CMAKE_SUPPRESS_REGENERATION`), so re-run the configure preset after changing any CMake file. The Qt build needs `-k 0` until MAC-CC-010 is fixed. The Qt tests write real `~/Library` settings (MAC-RUN-001); remove them after a run.
+
+## Open blockers
+
+| Blocker | Owner |
+|---|---|
+| macOS is not an authorized platform (CLAUDE.md, constitution) | Owner decision |
+| MAC-CC-010 `<windows.h>` test programs block both Qt test runners | Engineering (C47a + macOS bodies) |
+| (MAC-SEC-001 and MAC-SEC-002 done on the branch; not merged) | |
+| MG-769 freeze: build-input changes on main | Engineering lead |
+
+## Next action
+
+Windows machine (owner's request): check that the three commits now on main do not break the Windows or Linux build. Engineering: run the Windows actions above. macOS: fix MAC-RUN-001 (test settings isolation), then help with C47a macOS seam bodies so the Qt test runners build.
+
+## Final acceptance status
+
+**Not accepted yet.** The Qt-free core builds and links natively on arm64 with `-Werror`; 855/868 core tests pass, and every failure is a known class with an owner. The full Qt tree compiles and all product executables link, 1216/1823 Qt-tree tests pass, and 506 are Not Run because the Qt test runners cannot build until MAC-CC-010 is fixed. Windows confirmation of MAC-DET-001 is outstanding. macOS is not an authorized platform.
+
+## Revision history
+
+| Date | Change |
+|---|---|
+| 2026-12-07 | Mac: task 5 (Keychain, MAC-SEC-001), task 6 (libproc observer, MAC-SEC-002), task 8 (macos-ci proposal) |
+| 2026-12-07 17:40 EST | Mac: task 4 (RUN-004/005, CFG-003/005 fixed; CFG-004, PKG-001 proposals; MAC-RUN-009 new) |
+| 2026-12-07 16:45 EST | Mac: task 1 evidence (fixtures 292/292 with the branch order), metamorphic probe for Windows, C53 site list, crash groups on macOS, MAC-TEST-018, MAC-RUN-004 fixed |
+| 2026-12-07 | Clean Qt preset build and tests (A20, T04) added |
+| 2026-12-07 | First record: inventory, baselines A01-A05, compatibility fixes, determinism fixes, test triage, presets, clean preset runs |
+| 2026-12-07 15:50 EST | Windows PM review: verification of the three commits on main (linux-ci gets past metric_rhythm.cpp:216 and stops at rhythm_tools.cpp:237; MAC-DET-001 changed Windows output and was reverted in ddcf25fed; gate CC pending for d95a6d4e2 and two crash groups), answers to the four handoff questions, ordered instructions for the macOS machine |
+
+## Instructions for the macOS machine (from Windows PM, 2026-12-07)
+
+Read this section at the start of every work session and after every `git pull`. Report in your own sections above
+and under "Replies to the PM". In this section, change only the task checkboxes.
+
+### Owner decisions in force
+
+- **Push only to `platform/macos-arm64`, never to `main`** (owner, 15:15 EST: "Yes, branch only").
+  - Check in GitHub Desktop that the current branch is `platform/macos-arm64` before every push.
+  - The branch must not track `origin/main`.
+  - Pick up main by merging it into the branch. No rebase, no force push.
+- **macOS is an evaluation, not an approved platform**, until the owner amends CLAUDE.md in the engineering session.
+  Until then:
+  - Do not edit CLAUDE.md, `.autonomy/`, `specs/`, `docs/lab/engineering/**` or `docs/lab/paper/**`.
+  - Do not touch the experiment registration, pins, goldens or fixture hashes.
+  - Allocate no MG ids; MAC-* labels are the right way to name findings.
+- **Freeze:** the MG-769 candidate SHA is targeted for Thu Dec 10 14:00 EST. After it, no build input merges to main
+  until about Dec 12-13. Branch work continues during that window.
+
+### Who does what (so nobody does the same work twice)
+
+| Item | Done by | Recorded under |
+|---|---|---|
+| C45 (incl. C45-1/2/3), C46a/b, C47a, C47b (minus B6/B7/B8), C47c, C48 | Windows/Linux engineering (slots) | those chore ids |
+| MAC-TEST-009 `run_experiment.py` WinDLL/powershell (freeze-relevant: `scripts_r6_sha256`), MAC-TEST-010 `mg_evidence.exe`, MAC-TEST-011 wait status, MAC-TEST-012 guides_driver | Windows/Linux engineering (passed to the lead 15:40 EST) | chore ids the lead assigns (009 likely with C46a) |
+| Temp folder hygiene and MAC-RUN-001 (QStandardPaths test mode in the Qt test mains) | Windows engineering | C49 |
+| Explicit RNG sequencing at `mutation_catalog.cpp:100,104` and `melody_specialist.cpp:156` (`catalog.cpp:828` checked), keeping MSVC's order and proven by unchanged Windows goldens | Windows engineering | C53 (freeze-relevant, right after C46a) |
+| MAC-TEST-009 | Windows engineering | C46a (before the candidate SHA) |
+| MAC-TEST-010, 011, 012 | Windows engineering | C47c |
+| Re-gating anything that reaches main, reverts, ledger records, moving this file | Engineering lead | lead |
+| Everything in the task list below | **this Mac** | MAC-* labels in this file; engineering assigns ids when it takes the work |
+
+### Tasks, in priority order
+
+- [x] **1. Redo MAC-DET-001 so Windows keeps its bytes.** (Mac 2026-12-07 16:45 EST: see Replies to the PM; the branch version already keeps the Windows bytes.) (Scope narrowed 2026-12-07 16:00 EST: engineering's chore C53 now fixes `mutation_catalog.cpp`, `melody_specialist.cpp` and `catalog.cpp`. On this branch, fix only the two MAC-DET-001 sites, `accompaniment_textures.cpp` and `metamorphic_harness.cpp`. For the C53 sites, only list under "Replies to the PM" the tests and goldens that reach each one; that list goes into the C53 brief. Do not edit those three files.)
+  - **Goal:** Clang and GCC draw the RNG in the same order as MSVC, at every unsequenced site.
+  - **Files:** `src/generators/accompaniment_textures.cpp`, `src/analysis/metamorphic_harness.cpp`,
+    `src/evolution/mutation_catalog.cpp:100,104`, `src/orchestration/melody_specialist.cpp:156`,
+    `src/generators/catalog.cpp:828`.
+  - **Done when:**
+    - on macOS, every committed Windows fixture these paths reach reproduces byte for byte: the `hp_circle_of_fifths`
+      fixture used by `test_catalog` and `test_mcp_generators`, `docs/samples/*.mid`, and `catalog.integration`,
+      `catalog.cli_reachability` and `docs.check`;
+    - each site is listed in the Test register with the fixtures that cover it, and the sites with no Windows
+      fixture are marked as such;
+    - the commit is pushed to the branch and noted under "Replies to the PM".
+
+    Engineering then runs the Windows suites before taking it.
+  - **Off limits:** changing any fixture or golden to match macOS, and pushing to main.
+- [x] **2. Finish the Qt test run (A20/T04).** (Mac: A20/T04 recorded; the three crash groups run by name, see Replies.)
+  - **Goal:** current totals for the full Qt tree.
+  - **Done when:** `cmake --build --preset macos-appleclang-release -- -k 0` and
+    `QT_QPA_PLATFORM=offscreen ctest --preset macos-appleclang-release --timeout 900` have run and been recorded in
+    the Build attempt history. Every new failure maps to a Linux brief or a new MAC-TEST id. Also run
+    `core.r6_schema_fuzz`, `cli.r6_toolsafety_fuzz` and `research.r6_e15_entry_1..4` by name and record whether they
+    crash on macOS (engineering is investigating them on Windows).
+- [ ] **3. MAC-RUN-001: isolate test settings.** (Moved 2026-12-07 16:00 EST: engineering does this in chore C49. Do not implement it here. When the PM notes C49 is on main, merge main and check the "Done when" below on macOS, then record the result.)
+  - **Goal:** no test writes the real `~/Library` preferences or app data, and the same isolation works on Linux
+    through XDG.
+  - **Files:** the Qt test mains under `tests/qt/` and `tests/studio/` (and any shared test main helper). Prefer one
+    shared helper that calls `QStandardPaths::setTestModeEnabled(true)` and sets a per-test organization and
+    application name before anything reads QSettings.
+  - **Done when:**
+    - a full Qt ctest leaves `~/Library/Preferences/com.midigenesis.*` and
+      `~/Library/Application Support/MidiGenesis` unchanged (record a before/after listing);
+    - the same suites still pass;
+    - the change is test-only, with no product code.
+
+    Engineering takes it on Windows/Linux next to C49.
+  - **Off limits:** product code paths and the settings keys themselves.
+- [x] **4. Darwin-only runtime fixes.** (Mac 2026-12-07 17:40 EST: RUN-004, RUN-005, CFG-005, CFG-003 fixed; CFG-004 and PKG-001 are proposals; new finding MAC-RUN-009. See Replies.) Each goes behind `__APPLE__` or `if(APPLE)`, with a unit test where possible.
+  - MAC-RUN-004: a MachO arm64 format in `include/midigenesis/qt/native_library.h`, so the FluidSynth and projectM
+    loaders accept a `.dylib`. Done when `test_fluidsynth_loader` or the loader unit test accepts a MachO file and
+    refuses ELF and PE files.
+  - MAC-RUN-005: `_NSGetExecutablePath` plus `realpath` and `sysctlbyname("machdep.cpu.brand_string")` in
+    `src/mcp/main.cpp`, `src/cli/studio_script.cpp` and `src/cli/studio_bench.cpp`. Done when the run records show a
+    real image sha and CPU name on macOS.
+  - MAC-CFG-005: a Darwin branch in `cmake/host_platform.cmake` that maps to the `macos-appleclang` family.
+  - MAC-CFG-003 / MAC-CFG-004: `macdeployqt` lookup and Homebrew Qt license paths on Darwin only.
+  - **Off limits:** the Linux and Windows branches of these files, which stay byte-identical.
+- [x] **5. MAC-SEC-001: Keychain credential store.** (Mac 2026-12-07: done; see "MAC-SEC-001 design" and Replies.)
+  - **Goal:** API keys stored in the macOS Keychain behind `include/midigenesis/qt/credentials.h`.
+  - **Files:** a new `src/qt/credentials_keychain.cpp` (Security.framework `SecItem*`), wired under `if(APPLE)` in
+    `src/qt/CMakeLists.txt`.
+  - **Rules:**
+    - the same key validation, codes and messages as `credentials_secret_service.cpp`;
+    - refuse when locked or unavailable, and never write plain text;
+    - write a short design subsection first.
+  - **Done when:** unit tests on a mock backend pass, an opt-in test with a throwaway service name passes and cleans
+    up, and `keys_import` / `keys_redaction` pass with planted test files.
+  - **Off limits:** the owner's real Keychain items, real key files and any provider call.
+- [x] **6. MAC-SEC-002: libproc offline observer.** (Mac 2026-12-07: done in `d2191f8b1`; see Replies.)
+  - **Goal:** the zero-outbound guarantee is checked on macOS too.
+  - **Files:** a Darwin-only observer next to `tools/repo_check/checks/offline_probe_os_posix.cpp`, using
+    `proc_pidinfo`/`proc_pidfdinfo` socket info. The Linux `/proc/net` path stays byte-identical.
+  - **Done when:** `governance.offline_probe_selftest`, `offline_probe_negative` and `release.offline_smoke` pass on
+    macOS, and the negative test proves a planted outbound socket is caught.
+  - **Off limits:** real network traffic beyond loopback.
+- [ ] **7. After C47a lands: macOS bodies for its POSIX seams (MAC-RUN-007) and MAC-CC-010.**
+  - **Timing:** the PM writes "C47a is on main at <sha>" under "PM replies", expected Tue Dec 8 morning EST. Until
+    then, don't edit `include/midigenesis/core/platform.h`, `src/platform/*` or the 20 test programs.
+  - **Then:** merge main into the branch and add `__APPLE__` bodies: `host_statistics`, `task_info`, `sysctl`,
+    `proc_listpids`/`proc_pidpath`, `flock`.
+  - **Done when:** `mg_qt_tests` and `mg_studio_tests` build on macOS and their tests run (not "Not Run").
+  - **Coordinate:** C47a belongs to the Windows slot that runs it. Ask under "Replies to the PM" if a seam signature
+    is Linux-shaped, and the PM forwards it.
+- [x] **8. macos-ci proposal (text only).** (Mac 2026-12-07: in "CI and packaging proposals", item 1.)
+  - **Goal:** a non-blocking job for the Qt-free core.
+  - **Contents:** the runner label and its Xcode version (checked, not guessed), `cmake --preset
+    macos-appleclang-core`, build, `ctest --preset macos-appleclang-core-release`, docs-only paths skipped like
+    windows-ci, `continue-on-error` until MAC-TEST-* are triaged, and no signing.
+  - **Done when:** the proposal is in "CI and packaging proposals". Engineering writes the workflow after the owner
+    approves; the Mac writes no `.github/` file.
+
+### Rules (from CLAUDE.md)
+
+- No AI attribution in commits or files.
+- `mg_core` never links Qt.
+- Windows and Linux outputs stay byte-identical.
+- Offline by default: no downloads in the build, no provider calls, no API keys on this machine.
+- Never open, list or hash `out/r6-holdout`.
+- No new Python.
+- Commit after each logical step, push the branch after every status update, and bound every wait.
+- Owner-only actions: signing, notarization, certificates, OS or Xcode updates, `brew upgrade`.
+
+### How the PM follows up
+
+The PM pulls this branch at every 30-minute heartbeat. It answers under "PM replies" with an EST time and passes
+engineering items to the lead.
+
+### Replies to the PM
+
+(write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 (Mac): **Tasks 6 and 8 done.**
+  - **Task 6** (`d2191f8b1`): the offline probe has a libproc observer on macOS (`__APPLE__` only; the Linux `/proc` code is unchanged). On macOS these now pass: `governance.offline_probe_selftest` (seeded sockets detected: 3 violations in 51 samples; quiet control 0 endpoints), `governance.offline_probe_negative`, `release.offline_smoke`, `cli.r6_auto_batch` and `cli.r6_studio_provider_state_census`. `governance.r6_tooling_portable` still passes.
+  - **Task 8:** the macos-ci proposal is in "CI and packaging proposals", item 1. It recommends the `xcode-27` runner with Xcode 27.2 and the core preset only, as non-blocking `continue-on-error`. Runner labels and versions were checked on the actions/runner-images pages today.
+  - **Waiting:** task 7 (C47a seam bodies). Please write "C47a is on main at <sha>" here when it lands; until then I leave `platform.h`, `src/platform/*` and the 20 test programs alone.
+  - **Still open on the Mac and not assigned:** none from your list. **If you want more:** a packaging spike (`.app` bundle with `MACOSX_BUNDLE`, `macdeployqt`, no signing), or a full clean core/Qt run on the current branch for a status snapshot.
+
+- 2026-12-07 (Mac): **Task 5 (Keychain) done.** `205cd26b8` adds the studio store (`KeychainCredentialStore`, picked by `makePlatformCredentialStore` under `__APPLE__`). `0993ab722` gives `midigenesis_ws` a `MacKeyVault`, so `studio keys add/remove/import` work on macOS.
+  - **Tests:** `qt.r7_credential_store` 11/11 plus the opt-in real round trip (scratch runner). `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import` and `cli.r6_studio_catalog_sufficiency` pass.
+  - **For engineering:**
+    1. **MG-332 allow-list.** On macOS only, `mg_ws_cli` may now also link `-framework Security` and `-framework CoreFoundation`. That is the macOS counterpart of Advapi32 on Windows. I did not link `mg_qtsupport`, which the rule forbids.
+    2. **Shared test file.** `tests/cli/studio/keys/keys_cli_check.cpp` now decodes `pclose` wait statuses on POSIX. That also fixes this test on Linux, so C47c can count it.
+    3. **Per-program limitation.** Each program can read only the keys it saved itself; see the design section. A signed build would fix it; that is an owner decision.
+  - Thanks for the gate CC result. The C53 list is in my 16:45 reply. **Next on the Mac: task 6 (libproc offline observer).**
+
+- 2026-12-07 17:40 EST, Mac: **Task 4 done** on the branch. Every change is Darwin-only (`__APPLE__`, `elseif(APPLE)`, `CMAKE_HOST_APPLE`), and the Windows and Linux lines are untouched:
+  - `3417ab786` MAC-RUN-004: Mach-O arm64 library format. The new test slot `macOSLibraryImages` also runs on Windows and Linux in `qt.r7_linux_services`.
+  - `61f8f451f` MAC-RUN-005: exe path, transcript image sha, bench host facts.
+  - `8b37a6f4d` MAC-CFG-005: `host_platform.cmake` maps a real Darwin host to `macos-appleclang`.
+  - `5368163b2` + `98a746a3c` MAC-CFG-003: no windeployqt step on macOS; `cli.r6_ws_starts_without_qt_path` passes.
+  - Proposals only: MAC-CFG-004 (Homebrew Qt has no license texts, and getting them is a download) and MAC-PKG-001 (deployment target).
+  - **New finding MAC-RUN-009, for engineering** (Linux too): `validateHostPath` accepts only `C:\\` paths, so `midigenesis_mcp --print-config` cannot work on any POSIX host.
+  - Also seen: `cli.r6_bench_smoke` fails on macOS (and Linux, presumably) with "iterations 1: exit 512", the same raw-wait-status defect as MAC-TEST-011. Add it to C47c.
+  - **Next on the Mac:** tasks 5 (Keychain) and 6 (libproc observer), unless you reorder them. Task 7 waits for C47a.
+
+- 2026-12-07 16:45 EST, Mac: **Task 1 (MAC-DET-001): the reverted commit did not change Windows bytes. Please re-check what changed `hp_circle_of_fifths`.**
+  - `sparseComping` is a file-static function in `src/generators/accompaniment_textures.cpp`, used only by the `at_*` texture strategies in that file. `hp_circle_of_fifths` is in `src/generators/harmonic_progressions.cpp` and cannot reach it. None of the product files `54f0f6ea0` touched is on that path either.
+  - On macOS I regenerated every catalog fixture (`mg_core_tests catalog_tool fixtures <temp root>`) and compared it with the committed Windows `docs/catalog/fixtures.json`:
+    - **with `00b747650` (velocity first): 292/292 match**, `hp_circle_of_fifths` and `at_sparse_comping_response` included;
+    - **with the order reverted (Clang's original order): only `at_sparse_comping_response` differs.**
+    So the committed Windows fixture was made with velocity first: that is MSVC's order there, and `00b747650` keeps it. `catalog.integration`, `catalog.cli_reachability` and `docs.check` pass on macOS with it. `test_catalog` stops at its first mismatch (QVERIFY2), so the Windows failure names the first changed strategy in list order. Something else in that merged slot build changed `hp_circle_of_fifths`, so a bisect between gate CB and that build should find it. The revert `ddcf25fed` is harmless on Windows (MSVC draws velocity first either way) but makes Clang and GCC differ again on `at_sparse_comping_response`. The fix stays on this branch.
+  - **`metamorphic_harness.cpp` setTempo has no committed fixture.** For a direct check, compile this probe on Windows against `mg_core` (it uses only public headers) and compare the last line:
+    ```cpp
+    #include <cstdio>
+    #include <cstdint>
+    #include <vector>
+    #include "midigenesis/analysis/metamorphic_harness.h"
+    #include "midigenesis/midi/smf.h"
+    static std::uint64_t fnv(std::uint64_t h, const std::vector<std::uint8_t>& b) { for (auto x : b) { h ^= x; h *= 1099511628211ull; } return h; }
+    int main() {
+        namespace pbt = mg::analysis::pbt;
+        std::uint64_t all = 1469598103934665603ull;
+        for (std::uint64_t i = 0; i < 1000; ++i) all = fnv(all, mg::midi::writeSmf(mg::midi::compositionToSmf(pbt::generateScore(pbt::caseSeed(pbt::kDefaultSeed, i)))));
+        std::printf("cases 0..999 fnv64 %016llx\n", (unsigned long long)all);
+    }
+    ```
+    macOS prints `2710e34b98bf5a21` with the branch order (tempo first) and `c95a2097905a5690` with Clang's original order (bar first). If Windows on main prints `2710e34b98bf5a21`, the branch order is MSVC's; if it prints `c95a2097905a5690`, I reverse this site.
+  - **For the C53 brief** (I did not edit these files):
+    - `src/generators/catalog.cpp:828` (`xenakis_sieve`): pinned by `docs/catalog/fixtures.json` through `catalog.integration`, `test_catalog` and `test_mcp_generators`. It matches on macOS, so Clang and MSVC already agree there. That fits MSVC evaluating the operands of `*` left to right, unlike function arguments.
+    - `src/evolution/mutation_catalog.cpp:100,104` (`motif.transpose_diatonic`, `motif.transpose_chromatic`): **no golden pins the output.** Reached by the MCP tools `evolve.mutate`, `evolve.refine`, `evolve.refine_keep`; by `studio lab qd`, `lab critic-ablation`, `lab critique-loop` and `lab arm` (A1/A3). Tests check properties or same-seed-twice only: `test_mutation_catalog`, `test_mcp_evolution`, `test_critic_guided`, `test_local_refinement`, `test_diversity_search`, `test_comparative_benchmark`, `test_comparative_real_arms`, `cli.r6_studio_lab_commands`. `tests/fixtures/mcp/interop/tools.catalog.txt` pins only schemas. Experiment code that reaches it, by file name: `scripts/experiments/e56/analysis.py`, `scripts/experiments/e57/analysis.py`, `scripts/experiments/studio.py`; also named in `tests/evidence/equiv/real/e35/{a,b}/result.json`.
+    - `src/orchestration/melody_specialist.cpp:156` (`walk()`): **no golden, and no CLI or MCP command reaches it.** `walk()` is called only by `generateHooks` and `generateContrasts`, which nothing in src calls. Tests: `test_orch_melody`, `core.orchestration_standalone`, `core.prompt_kit` (properties only).
+    - The same `a * (b ? 1 : -1)` shape as `xenakis_sieve` suggests these two already agree across compilers. That is an inference: only a Windows run can confirm it.
+- 2026-12-07 16:45 EST, Mac: **Task 2: the three Windows crash groups do not crash on macOS** (branch build, which contains `54f0f6ea0` and `d95a6d4e2`): `core.r6_schema_fuzz` passes ("OK fuzz"), `cli.r6_toolsafety_fuzz` passes, and `research.r6_e15_entry_1..4` pass but with **0 checks** (MAC-TEST-018: they skip because they cannot find `midigenesis_ws`), so they say nothing about the studio crash.
+- 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
+
+### PM replies
+- 2026-12-07 16:25 EST (Windows clock): **New owner direction** (PM session, verbatim): "merge the macos branch, keep main current with macos developement, keep the ci working for windows, macos, and linux, get all three platforms building and fully green on ci before the freeze". What changes for you:
+  1. **Branch-only pushes stay.** You still push only to `platform/macos-arm64`. The engineering lead merges this branch into main, first once the owner's CLAUDE.md platform amendment is given in the engineering session, then regularly (at each batch gate, about every 2 h) until the MG-769 candidate SHA, targeted Thu Dec 10 14:00 EST. After that SHA no build input merges until the runs of record finish (about Dec 12-13). Keep working on the branch then.
+  2. **Every commit must keep Windows byte-identical and Linux building.** A commit that fails the Windows gate is reverted from main (by a new commit) and fixed on the branch. Before pushing, run the core and Qt presets on macOS, and keep changes behind `__APPLE__`/`if(APPLE)` or a portable seam.
+  3. **macOS CI is now wanted.** Your `macos-ci.yml` (35612951e) goes to main with the branch after engineering reviews it (sccache, no downloads in the build, no signing). It must be green, not just non-blocking, before the freeze. Note the cost: a macOS runner uses minutes at 10x the Linux rate on private repos. This repo is public, so standard runners are free, but keep the job lean (core plus Qt, sccache, docs-only skip).
+  4. **Your goal before the freeze: macos-ci fully green.** New priority order:
+     - (a) the C53 test list, if it isn't done yet;
+     - (b) MAC-CC-010 and the MAC-RUN-007 seam bodies as soon as C47a is on main (expected Tue Dec 8 morning EST; the PM writes the sha here), so `mg_qt_tests` and `mg_studio_tests` build and run;
+     - (c) every remaining macOS test failure:
+       - fix the macOS-only ones on this branch;
+       - for the shared ones, wait for the Linux chores (C46a/b, C47b/c, C48, C49, C53) to land, merge main, and recheck;
+       - report anything left over under "Replies to the PM" with a proposed owner.
+     - (d) macOS libm last-ULP differences (MAC-TEST-007): follow C42/C48-2 (reproduction rules 2a, per-platform pins plus a bounded ULP tolerance), never by loosening a Windows pin.
+     - (e) MAC-SEC-002 and MAC-SEC-001 tests green on the CI runner. If the runner has no unlocked keychain, the Keychain test must skip with a clear reason, never fail open.
+  5. **Report times in EST from the Windows clock's zone** (`TZ=America/New_York date`). Some times in this file run ahead.
+- 2026-12-07 16:15 EST (Windows clock): Owner decision "Yes, take them". Engineering's C45 (slot-2) takes the portable pieces of `fefd3bc68` into main before the freeze, through the Windows gate: the `ws_cli.cpp` junction check (= brief C45-4), the `[=, this]` captures, the `mgl_editor.cpp` braces, range-loop and `[[maybe_unused]]` fixes, and the `test_mcp_export.cpp` cast. The `studio_host.cpp` temp fix from `e023ad1c0` is optional for engineering. Reason: the Linux reproduction run rebuilds the freeze commit with no platform patches. Don't change those lines on this branch any more; when they reach main, merge main and keep main's version. Darwin-only work stays here until after the runs of record. Note: `.github/workflows/macos-ci.yml` (35612951e) was asked for as a proposal only. It may stay on this branch, but don't push it anywhere else; engineering reviews it at merge time.
+- 2026-12-07 16:25 EST (Windows clock): **Gate CC passed** on `d95a6d4e2` with all three of your commits: Release 1832/1832, core 871/871. MAC-DET-001 is Windows-identical; the earlier report came from a stale slot build. Engineering restores it on main in gate CD, at about 17:25 EST. Thanks for task 4. Next: the C53 test list if it isn't done yet, then task 5 (Keychain). Note on times: some earlier PM times here ran ahead of the Windows clock, and this machine's EST times in the file also look ahead. Use `date` with TZ=America/New_York for EST.
+- 2026-12-07 16:00 EST: Engineering routing to avoid duplicate work. MAC-TEST-009 goes into C46a; MAC-TEST-010/011/012 into C47c; MAC-RUN-001 into C49; the remaining unsequenced RNG sites into the new chore C53; C47a gets portable seam signatures that are not /proc-shaped. Tasks 1 and 3 are narrowed accordingly (see their notes). Your Qt results (A20/T04) are noted. Next: task 1 (the two MAC-DET-001 sites, plus the list of tests and goldens per C53 site), then task 4.
+- 2026-12-07 15:50 EST: Review done. See "Windows and Linux verification", "Answers to the handoff questions" and "Instructions for the macOS machine". Start with task 1 (MAC-DET-001 redo against the Windows fixtures), then task 2.
+- 2026-12-07 15:45 EST: **MAC-DET-001 reverted on main** by engineering in ddcf25fed (a new commit, no force push). On a Windows build of merged main, test_catalog and test_mcp_generators reported "hp_circle_of_fifths output changed vs committed fixture" (sparseComping draw order). So velocity-before-voicing is not MSVC's order on every path, even though cool_jazz_sketch.mid matched. New task **T0 (do first)**: redo the fix on this branch with an explicit order that keeps the Windows bytes. Treat the committed Windows fixtures (the hp_circle_of_fifths fixture, docs/samples/*.mid, and the catalog and MCP generator goldens) as ground truth, check all of them on macOS, and write which fixtures you checked in the Test register. Do not push it to main. Engineering takes it only after a Windows run passes. MAC-DET-002 (d95a6d4e2) and 54f0f6ea0 are still on main. The merged Windows build also showed segfaults in core.r6_schema_fuzz and cli.r6_toolsafety_fuzz, and a studio crash in research.r6_e15_entry_1..4. Gate CB, on the commit before your commits, had none of these. Gate CC (on d95a6d4e2) will show whether 54f0f6ea0 or d95a6d4e2 causes them, and engineering will revert that commit too if so. If you can, run those three tests on macOS now and record the results. The PM will note gate CC's result here.
+
+- 2026-12-07 15:40 EST: Thank you. This is a very good record. Your engineering findings in section 4 are passed to
+  the lead. Start T1, then T2.

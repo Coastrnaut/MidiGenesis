@@ -30,6 +30,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/theory/theory.h"
 
@@ -135,28 +136,17 @@ struct OracleResult {
     Json json;
 };
 
-OracleResult runReference(const std::string& python, const std::string& script, const fs::path& notes, const fs::path& errFile) {
+OracleResult runReference(const std::string& python, const std::string& script, const fs::path& notes) {
     OracleResult r;
-    const std::string cmd = "\"\"" + python + "\" -I \"" + script + "\" check \"" + notes.string() + "\" 2> \"" + errFile.string() + "\"\"";
-#ifdef _WIN32
-    FILE* pipe = _popen(cmd.c_str(), "r");
-#else
-    FILE* pipe = popen(cmd.c_str(), "r");
-#endif
-    if (!pipe) { r.exit = -1; return r; }
-    std::string out;
-    char buf[4096];
-    std::size_t n;
-    while ((n = std::fread(buf, 1, sizeof buf, pipe)) > 0) out.append(buf, n);
-#ifdef _WIN32
-    r.exit = _pclose(pipe);
-#else
-    r.exit = pclose(pipe);
-#endif
-    r.err = readText(errFile);
+    const std::vector<std::string> args{"-I", script, "check", notes.string()};
+    // C46a-1: one argument vector through the platform seam (cmd and sh quoting, exit code decoded on POSIX).
+    const auto res = mg::platform::runCommand(python, args);
+    if (res.exitCode == -1) { r.exit = -1; return r; }
+    r.exit = res.exitCode;
+    r.err = res.err;
     r.ran = true;
     if (r.exit == 0) {
-        auto j = Json::parse(out);
+        auto j = Json::parse(res.out);
         if (j.ok()) r.json = j.value();
         else r.exit = -2;
     }
@@ -489,8 +479,6 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
 
     std::size_t nFindings = 0, labelDefects = 0, oracleDefects = 0, oracleCompared = 0;
     std::map<std::string, std::size_t> perKind;
-    const fs::path errFile = fs::temp_directory_path() / ("mg742_oracle_stderr_" + std::to_string(reinterpret_cast<std::uintptr_t>(&items)) + "_" +
-                                                           std::to_string(static_cast<long long>(std::time(nullptr))) + ".txt");
     for (const auto& it : items) {
         ++perKind[it.kind];
         auto nl = Json::parse(readText(it.notes));
@@ -536,7 +524,7 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
         }
 
         if (oracle) {
-            auto o = runReference(python, script, it.notes, errFile);
+            auto o = runReference(python, script, it.notes);
             if (!o.ran || o.exit != 0) {
                 fail(it.id + ": oracle failure, exit " + std::to_string(o.exit) + ": " + o.err.substr(0, 300));
                 continue;
@@ -573,8 +561,6 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
             EXPECT(t.find(n1) == std::string::npos && t.find(n2) == std::string::npos, std::string("independence scan: reference path in ") + f);
         }
     }
-    std::error_code ec;
-    fs::remove(errFile, ec);
     if (!oracle) {
         std::printf("r6_theory_voice_checkers_check: oracle=skipped (no --python/--reference or script missing)\n");
         ++failures;

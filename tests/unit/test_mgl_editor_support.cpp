@@ -98,7 +98,7 @@ void TestMglEditorSupport::blockCommentSpansLines() {
 }
 
 void TestMglEditorSupport::highlightNeverFailsOnBadInput() {
-    for (const std::string line : {std::string("$$$ TRACK"), std::string("\"unterminated"), std::string("12abc TEMPO"), std::string("\xff\xfe KEY"),
+    for (const std::string& line : {std::string("$$$ TRACK"), std::string("\"unterminated"), std::string("12abc TEMPO"), std::string("\xff\xfe KEY"),
                                    std::string(5000, 'A'), std::string()}) {
         auto h = mgl::highlightLine(line);
         std::size_t end = 0;
@@ -170,7 +170,7 @@ void TestMglEditorSupport::completesDeclaredNames() {
 }
 
 void TestMglEditorSupport::noCompletionInDeclarationsStringsComments() {
-    for (const std::string t : {std::string("MGL 1\nTRACK Ne"), std::string("MGL 1\nSECTION X"), std::string("MGL 1\nCOMPOSITION \"TR"),
+    for (const std::string& t : {std::string("MGL 1\nTRACK Ne"), std::string("MGL 1\nSECTION X"), std::string("MGL 1\nCOMPOSITION \"TR"),
                                 std::string("MGL 1\n// TR"), std::string("MGL 1\n/* TR")}) {
         auto r = at(t);
         QCOMPARE(QString::fromStdString(r.context), QString("none"));

@@ -825,7 +825,8 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<int> set; for (int p = in.low; p <= in.high; ++p) if (p % 3 == 1 || p % 4 == 2 || p % 5 == 0) set.push_back(p);
             std::vector<int> p; int idx = static_cast<int>(set.size()) / 2;
-            for (int i = 0; i < 64; ++i) { idx = std::clamp(idx + (rng.chance(0.5) ? 1 : -1) * rng.range(1, 2), 0, static_cast<int>(set.size()) - 1); p.push_back(set[static_cast<std::size_t>(idx)]); }
+            // Sign drawn before the step size, as MSVC evaluated it (C53: two draws in one expression are unsequenced).
+            for (int i = 0; i < 64; ++i) { const int sign = rng.chance(0.5) ? 1 : -1; idx = std::clamp(idx + sign * rng.range(1, 2), 0, static_cast<int>(set.size()) - 1); p.push_back(set[static_cast<std::size_t>(idx)]); }
             return fromPitches(in, p, 240);
         });
     add(r, S("shepard_ascent", "Shepard-style ascent", "spectral", kLead, "Octave-spaced ascending scale lines with bell-shaped velocity by register, suggesting endless rise.", "Shepard tones (1964) adapted to MIDI; original implementation"),

@@ -168,7 +168,7 @@ void TestProviderSettings::limitsValidation() {
 void TestProviderSettings::workspaceIdValidation() {
     QCOMPARE(validateWorkspaceId("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").value(), QString("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"));
     QCOMPARE(validateWorkspaceId(" wrkspc_abc ").value(), QString("wrkspc_abc"));
-    for (const QString bad : {QString("workspace-1"), QString("wrkspc_"), QString("wrkspc_a b"), QString("wrkspc_x\r\nx"),
+    for (const QString& bad : {QString("workspace-1"), QString("wrkspc_"), QString("wrkspc_a b"), QString("wrkspc_x\r\nx"),
                               QString("WRKSPC_abc"), QString("wrkspc_a-b"), "wrkspc_" + QString(65, 'a'), QString()})
         QVERIFY2(!validateWorkspaceId(bad).ok(), qPrintable(bad));
     QVERIFY(validateWorkspaceId("wrkspc_" + QString(64, 'a')).ok());

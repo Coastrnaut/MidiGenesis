@@ -34,6 +34,10 @@
 #include <unistd.h>
 
 #include <fstream>
+#elif defined(__APPLE__)
+#include <sys/resource.h>
+#include <sys/sysctl.h>
+#include <sys/utsname.h>
 #endif
 
 #include "studio_core.h"
@@ -320,6 +324,28 @@ Json hostJson() {
     if (pages > 0 && pageSize > 0) ram = static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
     struct utsname u {};
     if (uname(&u) == 0) os = std::string(u.sysname) + " " + u.release;
+#elif defined(__APPLE__)
+    // MAC-RUN-005: the same four facts from sysctl; an unreadable fact stays "unknown" or 0.
+    auto sysctlText = [](const char* name) {
+        std::size_t n = 0;
+        if (sysctlbyname(name, nullptr, &n, nullptr, 0) != 0 || n == 0) return std::string();
+        std::string v(n, '\0');
+        if (sysctlbyname(name, v.data(), &n, nullptr, 0) != 0) return std::string();
+        return std::string(v.c_str());
+    };
+    cpu = trim(sysctlText("machdep.cpu.brand_string"));
+    int ncpu = 0;
+    std::size_t len = sizeof ncpu;
+    if (sysctlbyname("hw.logicalcpu", &ncpu, &len, nullptr, 0) == 0 && ncpu > 0) logical = ncpu;
+    std::uint64_t mem = 0;
+    len = sizeof mem;
+    if (sysctlbyname("hw.memsize", &mem, &len, nullptr, 0) == 0) ram = static_cast<std::int64_t>(mem);
+    if (const std::string v = sysctlText("kern.osproductversion"); !v.empty()) {
+        os = "macOS " + v;
+    } else {
+        struct utsname u {};
+        if (uname(&u) == 0) os = std::string(u.sysname) + " " + u.release;
+    }
 #endif
     h["cpu"] = cpu.empty() ? std::string("unknown") : cpu;
     h["logical_processors"] = Json(logical);
@@ -337,6 +363,10 @@ std::int64_t peakWorkingSet() {
     // MG-991: peak resident set; Linux reports ru_maxrss in kilobytes.
     struct rusage ru {};
     if (getrusage(RUSAGE_SELF, &ru) == 0 && ru.ru_maxrss > 0) return static_cast<std::int64_t>(ru.ru_maxrss) * 1024;
+#elif defined(__APPLE__)
+    // MAC-RUN-005: macOS reports ru_maxrss in bytes.
+    struct rusage ru {};
+    if (getrusage(RUSAGE_SELF, &ru) == 0 && ru.ru_maxrss > 0) return static_cast<std::int64_t>(ru.ru_maxrss);
 #endif
     return 0;
 }

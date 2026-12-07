@@ -127,11 +127,12 @@ fixtures only, and the run of record stays on Windows. Linux builds are unverifi
 | Tool | Version | Notes |
 |---|---|---|
 | GCC or Clang | as packaged by the distribution (no version pin) | C++20 |
-| CMake | 3.25 or newer | |
+| CMake | 3.29 or newer | The agent, gate and test scripts use `cmake_language(EXIT)`; configure stops below 3.29. Ubuntu 24.04's apt CMake is 3.28: install a newer one yourself (Kitware APT repository or the official release) |
 | Ninja | any | The Linux presets use the Ninja Multi-Config generator |
 | Qt | 6.5 or newer for Linux x64 (`gcc_64`/`linux_gcc_64` kit) | Same modules as on Windows. Older distribution packages (for example Qt 6.4) are too old |
 | Python | 3.10 or newer, optional | Development tests |
 | xkbcommon headers | `libxkbcommon-dev` (Debian/Ubuntu) | Qt 6 Gui needs the XKB development files at configure time; the other libraries Qt loads are listed in `.github/workflows/linux-ci.yml` |
+| OpenGL headers | `libgl1-mesa-dev` (Debian/Ubuntu) | Qt6::OpenGL and Qt6::OpenGLWidgets (optional GPU piano roll) are found only with the GL development files; without them Qt may print a configure warning and the studio has only the software path |
 
 Configure finds Qt through `CMAKE_PREFIX_PATH` or `Qt6_DIR`, the `QTDIR` or `MIDIGENESIS_QT_DIR` environment variable,
 or a system Qt. Nothing is downloaded.
@@ -141,6 +142,10 @@ cmake --preset linux-gcc                       # or linux-clang
 cmake --build --preset linux-gcc-release
 QT_QPA_PLATFORM=offscreen ctest --preset linux-gcc-release
 ```
+
+`cmake --preset` can exit 0 even when its generate step failed. Check that the output has no `CMake Generate step
+failed` line and that `build/linux-gcc/build-Release.ninja` exists before building (the `linux-ci` workflow fails its
+configure step on either).
 
 The Qt-free core builds with `cmake --preset linux-gcc-core` and the `linux-gcc-core-release` build and test presets
 (also `linux-clang-core`). Tests that check a Windows-only facility (for example Windows data protection or the Windows
