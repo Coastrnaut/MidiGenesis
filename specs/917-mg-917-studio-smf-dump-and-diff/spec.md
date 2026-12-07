@@ -39,6 +39,12 @@ Answers from the round plan, research's equivalence checklist and the lead's bri
   a key-presence test fails if a key the migrations will read is missing from the real output (FR-012).
 - Q: Where do the write layouts come from? -> A: events (a dumped song, smf.write), events with `--like SONG` (notes
   rebuilt into a song, the E64 rebuild), voices (validity.py smf_bytes) and control (e59 write_smf) (FR-006).
+- Q: What size of file must the commands handle? -> A: Anything within the core reader's limits (64 MiB, 256 tracks,
+  4 million events); larger files are refused with a validation error, as every other studio command does (FR-009).
+- Q: What happens when `--like` notes name a track the song lacks? -> A: Refused with
+  `studio.validation.smf.doc.notes` (exit 5), where e64 raised IndexError; nothing is written (FR-006, Edge Cases).
+- Q: Do the commands log anything besides the envelope? -> A: No; diagnostics only on error, no telemetry, no clock
+  (FR-010).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,6 +134,8 @@ Python's.
 - Two files with different ppq: events are compared raw (header difference first); notes and maps scale the second
   file by ppq_a / ppq_b with exact fractions, as E07 does with Fraction.
 - `--what events` with `--drop-report`: usage error (exit 2).
+- `--like` notes naming a track the song lacks: refused with `studio.validation.smf.doc.notes` (exit 5).
+- A file beyond the reader limits (64 MiB, 256 tracks, 4 million events): refused (exit 5).
 
 ## Requirements *(mandatory)*
 
