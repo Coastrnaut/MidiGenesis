@@ -3,7 +3,8 @@
 Command shape, envelope, exits and refusal codes as the shared M1 contract and the MG-940 contract
 (specs/940-mg-940-migrate-e51-e48-e49-to-cli/contracts/entries-e51-e48-e49.md): `entry describe --entry E42|E47`,
 `entry analyze --entry Exx --run DIR [--test-overrides FILE]`; exits 0, 2, 3, 5 (including `entry.validation.missing_key`),
-7 (`recorded.*`, `entry.refused.overrides_registered`).
+7 (`recorded.*`, `entry.refused.overrides_registered`). `entry step --entry E42 --step pair-fields --run DIR` writes
+`<run>/pair-fields.json` (pair rows with fields and statuses, no rate, no result) for the class I comparison only.
 
 ## Run files written (byte-identical to the old scripts)
 

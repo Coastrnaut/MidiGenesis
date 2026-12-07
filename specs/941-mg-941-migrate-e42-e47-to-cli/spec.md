@@ -183,7 +183,9 @@ merge.
 - **FR-011**: The equivalence comparison MUST be mechanical (`mg_evidence equiv`), with the same overrides on both
   sides (new `--test-overrides`, old a test-only shim, old scripts unedited), the merge-base oracle and the runner's
   missing-predecessor not_run case, only on the classes the rows allow: E42 class I (parse records of the registered
-  briefs: plan fields and statuses per pair, no rate, interval or outcome) plus P (planted parser replies, as the old
+  briefs: plan fields and statuses per pair, no rate, interval or outcome; neither side's `analyze` runs on them: the
+  old side through a test shim that calls only the old `plan` and `validity.compare` per cell, the new side through
+  `mg_evidence entry step --entry E42 --step pair-fields`, which writes pair fields only) plus P (planted parser replies, as the old
   test plants them); E47 D (two development MGL songs from tests/fixtures/mgl/genres placed as `main-01` and `main-02` on a planted root) plus P (faults planted on those
   non-R6-004 songs, planted failing calls); never registered mode, the holdout, its backup or the sealed briefs.
 - **FR-012**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e42.md and e47.md: inputs and
