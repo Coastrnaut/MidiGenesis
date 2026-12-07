@@ -64,7 +64,7 @@ Entries loadEntries(const fs::path& root) {
     const auto text = readTextLf(root / kExperimentsFile);
     if (!text) throw EvidenceError(kExitIo, "evidence.io.experiments", std::string("cannot read ") + kExperimentsFile);
     Entries out;
-    static const std::regex indexRow("^\| \[(E[0-9]+)\]\(#e[0-9]+\) \|.*\| `([0-9a-f]{64})` \|[ \t\r\f\v]*$");
+    static const std::regex indexRow(R"re(^\| \[(E[0-9]+)\]\(#e[0-9]+\) \|.*\| `([0-9a-f]{64})` \|[ \t\r\f\v]*$)re");
     const auto lines = splitLf(*text);
     for (const auto& l : lines) {
         std::smatch m;

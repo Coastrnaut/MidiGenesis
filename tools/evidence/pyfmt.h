@@ -4,6 +4,7 @@
 
 #include "midigenesis/core/json.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -42,5 +43,12 @@ const mg::Json& pyGet(const mg::Json& d, const char* key);           // d.get(ke
 const mg::Json& pyItem(const mg::Json& d, const std::string& key);   // d[key]; KeyError / TypeError
 mg::Json pyIndex(const mg::Json& v, std::size_t i);                  // seq[i]; IndexError / TypeError
 void hashable(const mg::Json& v);                                    // TypeError "unhashable type" for list/dict
+
+// Python re character classes of str patterns, per code point: \d (Unicode Nd), \s (str.isspace), \w (alphanumeric
+// or underscore; non-ASCII letters by block tables).
+bool pyIsDigitCp(std::uint32_t c);
+bool pyIsSpaceCp(std::uint32_t c);
+bool pyIsWordCp(std::uint32_t c);
+std::vector<std::uint32_t> utf8CodePoints(const std::string& s, std::vector<std::size_t>* offsets = nullptr);
 
 }  // namespace mgevidence

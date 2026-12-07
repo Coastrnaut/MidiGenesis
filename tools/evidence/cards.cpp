@@ -23,7 +23,8 @@
 #include <utility>
 
 #if defined(_WIN32)
-#include <process.h>
+// The CRT's <process.h> is shadowed by tools/ledger/process.h on the include path; declare the one function needed.
+extern "C" int __cdecl _getpid(void);
 #define MG_GETPID _getpid
 #else
 #include <unistd.h>

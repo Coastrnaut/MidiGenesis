@@ -356,4 +356,54 @@ void hashable(const mg::Json& v) {
     if (v.isArray() || v.isObject()) raise("TypeError", "unhashable type: '" + pyTypeName(v) + "'");
 }
 
+bool pyIsDigitCp(std::uint32_t c) {  // Unicode Nd: blocks of ten from these zeros
+    static const std::uint32_t zeros[] = {
+        0x30,    0x660,   0x6F0,   0x7C0,   0x966,   0x9E6,   0xA66,   0xAE6,   0xB66,   0xBE6,   0xC66,   0xCE6,
+        0xD66,   0xDE6,   0xE50,   0xED0,   0xF20,   0x1040,  0x1090,  0x17E0,  0x1810,  0x1946,  0x19D0,  0x1A80,
+        0x1A90,  0x1B50,  0x1BB0,  0x1C40,  0x1C50,  0xA620,  0xA8D0,  0xA900,  0xA9D0,  0xA9F0,  0xAA50,  0xABF0,
+        0xFF10,  0x104A0, 0x10D30, 0x11066, 0x110F0, 0x11136, 0x111D0, 0x112F0, 0x11450, 0x114D0, 0x11650, 0x116C0,
+        0x11730, 0x118E0, 0x11950, 0x11C50, 0x11D50, 0x11DA0, 0x11F50, 0x16A60, 0x16AC0, 0x16B50, 0x1D7CE, 0x1D7D8,
+        0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E4F0, 0x1E950, 0x1FBF0};
+    for (auto z : zeros)
+        if (c >= z && c < z + 10) return true;
+    return false;
+}
+
+bool pyIsSpaceCp(std::uint32_t c) {
+    return (c >= 0x09 && c <= 0x0D) || (c >= 0x1C && c <= 0x20) || c == 0x85 || c == 0xA0 || c == 0x1680 ||
+           (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000;
+}
+
+bool pyIsWordCp(std::uint32_t c) {
+    if (c < 0x80) return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+    if (pyIsSpaceCp(c) || pyIsDigitCp(c)) return !pyIsSpaceCp(c);
+    // Latin-1 punctuation and symbols (letters and the ordinal/superscript/fraction digits are word characters)
+    if (c >= 0xA1 && c <= 0xBF)
+        return c == 0xAA || c == 0xB2 || c == 0xB3 || c == 0xB5 || c == 0xB9 || c == 0xBA || (c >= 0xBC && c <= 0xBE);
+    if (c == 0xD7 || c == 0xF7) return false;
+    if ((c >= 0x2000 && c <= 0x206F) || (c >= 0x20A0 && c <= 0x20CF) || (c >= 0x2100 && c <= 0x214F && c != 0x2102 &&
+         c != 0x2107 && !(c >= 0x210A && c <= 0x2113) && c != 0x2115 && !(c >= 0x2119 && c <= 0x211D) && c != 0x2124 &&
+         c != 0x2126 && c != 0x2128 && !(c >= 0x212A && c <= 0x212D) && !(c >= 0x212F && c <= 0x2139)))
+        return false;
+    if ((c >= 0x2190 && c <= 0x245F) || (c >= 0x2500 && c <= 0x2775) || (c >= 0x2794 && c <= 0x2BFF) ||
+        (c >= 0x2E00 && c <= 0x2E7F) || (c >= 0x3000 && c <= 0x3004) || (c >= 0x3008 && c <= 0x3020) ||
+        (c >= 0xFE30 && c <= 0xFE4F) || (c >= 0xFF01 && c <= 0xFF0F) || (c >= 0xFF1A && c <= 0xFF20) ||
+        (c >= 0xFF3B && c <= 0xFF40 && c != 0xFF3F) || (c >= 0xFF5B && c <= 0xFF65) || (c >= 0x1F000 && c <= 0x1FAFF))
+        return false;
+    if (c >= 0x0300 && c <= 0x036F) return false;  // combining marks are not alphanumeric in Python
+    return true;
+}
+
+std::vector<std::uint32_t> utf8CodePoints(const std::string& s, std::vector<std::size_t>* offsets) {
+    std::vector<std::uint32_t> out;
+    for (std::size_t i = 0; i < s.size();) {
+        std::size_t n = 1;
+        out.push_back(codePoint(s, i, n));
+        if (offsets) offsets->push_back(i);
+        i += n;
+    }
+    if (offsets) offsets->push_back(s.size());
+    return out;
+}
+
 }  // namespace mgevidence

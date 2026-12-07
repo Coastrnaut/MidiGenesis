@@ -9,6 +9,7 @@ std::vector<Command> builtinCommands() {
     for (auto& c : registryCommands()) all.push_back(std::move(c));
     for (auto& c : resultsCommands()) all.push_back(std::move(c));
     for (auto& c : bundleCommands()) all.push_back(std::move(c));
+    for (auto& c : claimsCommands()) all.push_back(std::move(c));
     return all;
 }
 
