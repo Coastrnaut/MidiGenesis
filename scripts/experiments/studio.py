@@ -1368,6 +1368,10 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
+    def analyze_form_score(client, *words, branch: str = None, target: str = None, **host) -> Result:
+        return client.call("analyze form-score", *words, **given(locals()))
+
+    @staticmethod
     def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
 
@@ -1390,7 +1394,8 @@ class api:
         return client.call("auto faults", *words, **given(locals()))
 
     @staticmethod
-    def auto_log(client, *words, run: int = None, **host) -> Result:
+    def auto_log(client, *words, census_runs: str = None, run: int = None, trace: bool = None, trace_budget: int = None,
+                 **host) -> Result:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod
@@ -1541,6 +1546,11 @@ class api:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
+    def lab_attributes(client, *words, branch: str = None, brief: str = None, mode: str = None, plan: str = None,
+                       prompt_id: str = None, **host) -> Result:
+        return client.call("lab attributes", *words, **given(locals()))
+
+    @staticmethod
     def lab_critic_ablation(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
                             seeds: str = None, song: str = None, **host) -> Result:
         return client.call("lab critic-ablation", *words, **given(locals()))
@@ -1555,6 +1565,10 @@ class api:
                    labels: str = None, motif_bar: str = None, motif_bars: str = None, motif_track: str = None,
                    song: str = None, **host) -> Result:
         return client.call("lab detect", *words, **given(locals()))
+
+    @staticmethod
+    def lab_lock_cases(client, *words, branch: str = None, mode: str = None, **host) -> Result:
+        return client.call("lab lock-cases", *words, **given(locals()))
 
     @staticmethod
     def lab_plant(client, *words, branch: str = None, compile_seed: str = None, labels_out: str = None,
@@ -1576,6 +1590,10 @@ class api:
     def lab_retry(client, *words, automatic: str = None, branch: str = None, max: str = None, script: str = None,
                   **host) -> Result:
         return client.call("lab retry", *words, **given(locals()))
+
+    @staticmethod
+    def lab_seam_table(client, *words, branch: str = None, mode: str = None, seeds: str = None, **host) -> Result:
+        return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
