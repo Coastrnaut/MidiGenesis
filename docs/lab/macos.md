@@ -174,7 +174,7 @@ From T01/T02 and the clean runs. Most failures are the same defects the Linux br
 | MAC-TEST-010 | `research.r7_equiv_e59` | `mg_evidence.exe` hardcoded (`tests/r6/e59/test_e59_entry.py:39`) | **not in any brief** |
 | MAC-TEST-011 | `cli.r6_audit_export` | Raw wait status 768 compared as an exit code | **not in any brief** |
 | MAC-TEST-012 | `docs.round3/4` guides | guides_driver path handling | **not in any brief** |
-| MAC-TEST-013 | `governance.offline_probe_selftest`, `offline_probe_negative`, `release.offline_smoke`, `r6_auto_batch`, `provider_state_census` | No macOS socket observer (MAC-SEC-002) | open |
+| MAC-TEST-013 | `governance.offline_probe_selftest`, `offline_probe_negative`, `release.offline_smoke`, `r6_auto_batch`, `provider_state_census` | No macOS socket observer (MAC-SEC-002) | **fixed** `d2191f8b1`: all five pass on macOS |
 | MAC-TEST-014 | `keys_import`, `keys_redaction`, `catalog_sufficiency` | No key store on macOS (MAC-SEC-001) | **fixed** `205cd26b8`, `0993ab722`: all pass on macOS |
 | MAC-TEST-015 | `cli.r6_ws_starts_without_qt_path` | Expects windeployqt output | open |
 | MAC-TEST-016 | tests inside `mg_qt_tests`, `mg_studio_tests`; perf, usability and ux smokes | Runners not built (MAC-CC-010) | Not Run |
@@ -207,7 +207,7 @@ Read in source. Not observed as a failure yet, or not reachable until MAC-CC-010
 | MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | **fixed** `61f8f451f`: `_NSGetExecutablePath` + canonical path, sysctl host facts, `ru_maxrss` in bytes. Verified: transcript `binary_sha256` equals `shasum -a 256` of the binary; bench host = Apple M5 Max, 18, 48 GiB, macOS 27.2.1. The MCP `--print-config` path could not be shown, see MAC-RUN-009 |
 | MAC-RUN-007 | proposed C47a seam bodies | `hostCpuLoad`, `processMemory`, `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock` read `/proc` | Give them macOS bodies: `host_statistics`, `task_info`, `sysctl`, `proc_listpids`/`proc_pidpath`, `flock` |
 | MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | **fixed** `205cd26b8` (studio store) and `0993ab722` (ws key ring); see "MAC-SEC-001 design" |
-| MAC-SEC-002 | `offline_probe_os_posix.cpp` | The offline probe reads `/proc/net`; on macOS it reports "observer unavailable" (exit 2), so the zero-outbound guarantee is not verified on macOS | A libproc (`proc_pidfdinfo` socket info) observer |
+| MAC-SEC-002 | `offline_probe_os_posix.cpp` | The offline probe read `/proc/net`; on macOS it reported "observer unavailable" (exit 2), so the zero-outbound guarantee was not checked on macOS | **fixed** `d2191f8b1`: libproc observer (`__APPLE__` only). Selftest detects the seeded loopback sockets (3 violations in 51 samples, quiet control 0 endpoints). Without root, macOS lists only the current user's processes; that is enough for the watched program's own tree |
 | MAC-SEC-003 | `offline_probe_os_posix.cpp` (MAC-CC-007 fix) | Without `SOCK_CLOEXEC` the close-on-exec flag is set by a second call, leaving a short race if another thread forks | Acceptable in this single-threaded test probe; noted |
 | MAC-RUN-009 | `src/mcp/host_config.cpp:91-99` `validateHostPath` | Accepts only Windows drive paths (`C:\\...`). So `midigenesis_mcp --print-config` refuses every POSIX path with `mcp.hostconfig.relative_path`, on Linux and macOS alike, even an explicit absolute `--exe`. No Linux brief covers it | **Proposal for engineering** (shared Linux/macOS behaviour, not changed here): off `_WIN32` accept a path that starts with one `/`, keep the `//` refusal; add POSIX cases to the host-config tests |
 | MAC-PKG-001 | binaries | No `CMAKE_OSX_DEPLOYMENT_TARGET`, so minos is the SDK (27.2) | **Proposal:** `CMAKE_OSX_DEPLOYMENT_TARGET` 14.0 in `macos-base`. Homebrew Qt 6.12 itself targets the build host's macOS, so a lower target only helps with a Qt built for it (Qt 6.8 supports macOS 12+). Decide together with the packaging route; nothing set |
@@ -341,7 +341,34 @@ owner, so it is not done here.
 
 ## CI and packaging proposals
 
-1. **macOS core lane first.** A `macos-ci` job on GitHub's arm64 macOS runner: `cmake --preset macos-appleclang-core`, build, `ctest --preset macos-appleclang-core-release`, docs-only paths skipped like windows-ci. Start as non-blocking until MAC-TEST-* are triaged. Check the current runner label and its Xcode version before writing the job.
+1. **macOS core lane first (task 8 proposal, 2026-12-07).** A separate workflow `macos-ci.yml`. Engineering writes it
+   after the owner approves; the Mac writes no `.github/` file.
+   - **Runner, as checked on the actions/runner-images pages on 2026-12-07:**
+
+     | Label | macOS (image version) | Xcode | Notes |
+     |---|---|---|---|
+     | `xcode-27` | 27.0.1 (`20261123.0387.2`) | default 27.1; 27.2 installed | Closest to this Mac (macOS 27.2.1, Xcode 27.2) |
+     | `macos-latest` = `macos-26` | 26.7.2 (`20261130.0538.1`) | 26.6 | Not yet tried |
+
+     All of these images are arm64 and come with CMake 4.5.1, Ninja 1.13.2 and Homebrew. None of their readmes lists
+     Qt. **Recommendation:** `xcode-27`, with `sudo xcode-select -s /Applications/Xcode_27.2.app` so that compiler and
+     SDK match the local runs; a second job on `macos-latest` can follow once the first one is green.
+   - **Steps (Qt-free core, nothing to install):**
+     - `cmake --preset macos-appleclang-core`
+     - `cmake --build --preset macos-appleclang-core-release`
+     - `ctest --preset macos-appleclang-core-release --timeout 900`
+
+     The core test preset already leaves out `governance.*` and `docs.*`, as on Windows.
+   - **Triggers:** push and pull_request on `main` and `platform/macos-arm64`. Skip the same docs-only paths as
+     windows-ci (`docs/lab/**`, `specs/rp-*/**`, top-level `*.md`); same concurrency group rule.
+   - **Green:** build exit 0 and ctest exit 0. Until the remaining MAC-TEST items (C46a, C47b/c, C48) land, the job
+     uses `continue-on-error: true` and posts its failing-test list as a job summary. It is never a required check
+     while macOS is an evaluation.
+   - **Not in the job:** no signing, no notarization, no secrets, no provider keys, no network beyond the runner's own
+     checkout and Homebrew. No ccache or sccache at first; add the existing sccache opt-in later if build time matters
+     (the local core build takes about 2 minutes).
+   - **Later Qt lane:** `brew install qt`, after MAC-CC-010 (C47a). Record the Qt version Homebrew gives (6.12.x), which
+     differs from Windows CI's 6.8.
 2. **Qt lane later** with `brew install qt ninja` on the runner, once MAC-CC-010 is fixed. Expect a Qt version different from Windows' 6.8 and record it.
 3. **Packaging.** A `.app` bundle with `MACOSX_BUNDLE`, `macdeployqt`, and the Qt license files (MAC-CFG-004). Signing and notarization stay with the owner; nothing here signs.
 
@@ -366,7 +393,7 @@ Notes: Homebrew Qt is found with no `CMAKE_PREFIX_PATH`. Build presets do not re
 |---|---|
 | macOS is not an authorized platform (CLAUDE.md, constitution) | Owner decision |
 | MAC-CC-010 `<windows.h>` test programs block both Qt test runners | Engineering (C47a + macOS bodies) |
-| MAC-SEC-002: no offline observer, so the zero-outbound guarantee is untested on macOS (MAC-SEC-001 done) | Mac (task 6) |
+| (MAC-SEC-001 and MAC-SEC-002 done on the branch; not merged) | |
 | MG-769 freeze: build-input changes on main | Engineering lead |
 
 ## Next action
@@ -381,6 +408,7 @@ Windows machine (owner's request): check that the three commits now on main do n
 
 | Date | Change |
 |---|---|
+| 2026-12-07 | Mac: task 5 (Keychain, MAC-SEC-001), task 6 (libproc observer, MAC-SEC-002), task 8 (macos-ci proposal) |
 | 2026-12-07 17:40 EST | Mac: task 4 (RUN-004/005, CFG-003/005 fixed; CFG-004, PKG-001 proposals; MAC-RUN-009 new) |
 | 2026-12-07 16:45 EST | Mac: task 1 evidence (fixtures 292/292 with the branch order), metamorphic probe for Windows, C53 site list, crash groups on macOS, MAC-TEST-018, MAC-RUN-004 fixed |
 | 2026-12-07 | Clean Qt preset build and tests (A20, T04) added |
@@ -478,7 +506,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
   - **Done when:** unit tests on a mock backend pass, an opt-in test with a throwaway service name passes and cleans
     up, and `keys_import` / `keys_redaction` pass with planted test files.
   - **Off limits:** the owner's real Keychain items, real key files and any provider call.
-- [ ] **6. MAC-SEC-002: libproc offline observer.**
+- [x] **6. MAC-SEC-002: libproc offline observer.** (Mac 2026-12-07: done in `d2191f8b1`; see Replies.)
   - **Goal:** the zero-outbound guarantee is checked on macOS too.
   - **Files:** a Darwin-only observer next to `tools/repo_check/checks/offline_probe_os_posix.cpp`, using
     `proc_pidinfo`/`proc_pidfdinfo` socket info. The Linux `/proc/net` path stays byte-identical.
@@ -493,7 +521,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
   - **Done when:** `mg_qt_tests` and `mg_studio_tests` build on macOS and their tests run (not "Not Run").
   - **Coordinate:** C47a belongs to the Windows slot that runs it. Ask under "Replies to the PM" if a seam signature
     is Linux-shaped, and the PM forwards it.
-- [ ] **8. macos-ci proposal (text only).**
+- [x] **8. macos-ci proposal (text only).** (Mac 2026-12-07: in "CI and packaging proposals", item 1.)
   - **Goal:** a non-blocking job for the Qt-free core.
   - **Contents:** the runner label and its Xcode version (checked, not guessed), `cmake --preset
     macos-appleclang-core`, build, `ctest --preset macos-appleclang-core-release`, docs-only paths skipped like
@@ -520,6 +548,12 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 (Mac): **Tasks 6 and 8 done.**
+  - **Task 6** (`d2191f8b1`): the offline probe has a libproc observer on macOS (`__APPLE__` only; the Linux `/proc` code is unchanged). On macOS these now pass: `governance.offline_probe_selftest` (seeded sockets detected: 3 violations in 51 samples; quiet control 0 endpoints), `governance.offline_probe_negative`, `release.offline_smoke`, `cli.r6_auto_batch` and `cli.r6_studio_provider_state_census`. `governance.r6_tooling_portable` still passes.
+  - **Task 8:** the macos-ci proposal is in "CI and packaging proposals", item 1. It recommends the `xcode-27` runner with Xcode 27.2 and the core preset only, as non-blocking `continue-on-error`. Runner labels and versions were checked on the actions/runner-images pages today.
+  - **Waiting:** task 7 (C47a seam bodies). Please write "C47a is on main at <sha>" here when it lands; until then I leave `platform.h`, `src/platform/*` and the 20 test programs alone.
+  - **Still open on the Mac and not assigned:** none from your list. **If you want more:** a packaging spike (`.app` bundle with `MACOSX_BUNDLE`, `macdeployqt`, no signing), or a full clean core/Qt run on the current branch for a status snapshot.
 
 - 2026-12-07 (Mac): **Task 5 (Keychain) done.** `205cd26b8` adds the studio store (`KeychainCredentialStore`, picked by `makePlatformCredentialStore` under `__APPLE__`). `0993ab722` gives `midigenesis_ws` a `MacKeyVault`, so `studio keys add/remove/import` work on macOS.
   - **Tests:** `qt.r7_credential_store` 11/11 plus the opt-in real round trip (scratch runner). `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import` and `cli.r6_studio_catalog_sufficiency` pass.
