@@ -674,6 +674,157 @@ def adjust_bootstrap_checks(exe):
     return bad, n
 
 
+# ---- MG-903: `studio stats power` against stats.py, field by field ----
+DESIGN_FUNCS = {"wilcoxon": "power_wilcoxon", "sign": "power_sign", "mcnemar": "power_mcnemar", "tost": "power_tost",
+                "binomial_less": "power_binomial_less", "binomial_mde": "binomial_mde", "wilson_halfwidth": "wilson_halfwidth",
+                "newcombe_halfwidth": "newcombe_halfwidth", "spearman_halfwidth": "spearman_halfwidth",
+                "retrodesign": "retrodesign", "design_effect": "design_effect", "effective_n": "effective_n"}
+
+
+def power_expected(a):
+    """What `studio stats power` must return for params a (contracts/stats-power.md); raises what stats.py raises."""
+    reps, seed = a.get("reps", S.POWER_REPS), a.get("seed", S.POWER_SEED)
+    r = {"schema": "mg.stats.power/1"}
+    if "design" in a:
+        d = dict(a["design"])
+        test, search = d.pop("test"), d.pop("search", False)
+        fn = getattr(S, DESIGN_FUNCS[test])
+        if test in ("wilcoxon", "sign"):
+            row = fn(d["n"], d["effect"], d.get("alpha", 0.05), reps=reps, seed=seed)
+        else:
+            row = fn(**d)
+        r.update(form="design", test=test, row=row if isinstance(row, dict) else {"value": row}, n_for_power=None, mde=None)
+        if search:
+            alpha = d.get("alpha", 0.05)
+            if test == "mcnemar":
+                f = lambda k: S.power_mcnemar(k, d["p_b"], d["p_c"], alpha, d.get("alternative", "greater"))["power"]
+                r["n_for_power"] = S.n_for_power(f, n_max=2000)
+            else:
+                small = max(1000, reps // 5)
+                r["n_for_power"] = S.n_for_power(lambda k: fn(k, d["effect"], alpha, reps=small, seed=seed)["power"], n_max=1000)
+                r["mde"] = S.mde(lambda e: fn(d["n"], e, alpha, reps=small, seed=seed)["power"])
+    else:
+        if "entry" in a:
+            import freeze  # scripts/experiments, on sys.path
+            entries, _ = freeze.load(ROOT)
+            eid = "E%02d" % int(a["entry"].upper().lstrip("E").lstrip("-"))
+            text = entries[eid].fields.get(freeze.UNITS_FIELD, "")
+            r.update(form="entry", entry=eid)
+        else:
+            text = a["units_text"]
+            r["form"] = "units"
+        r["sizing"] = S.size_entry(text, reps, seed, a.get("searches", True))
+        r["freeze_problem"] = S.freeze_problem(r["sizing"])
+    over = {}
+    for key, name, reg in (("reps", "POWER_REPS", S.POWER_REPS), ("seed", "POWER_SEED", S.POWER_SEED)):
+        if key in a and a[key] != reg:
+            over[name] = {"registered": reg, "given": a[key]}
+    r["overrides"] = over
+    return clean(r)
+
+
+def power_cases():
+    """(name, params): power_reference.json cases, synthetic designs of every test (edge values included), searches on
+    for one wilcoxon and one mcnemar design, hand-built units texts and every entry of the experiments file."""
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "power_reference.json").read_text(encoding="utf-8"))
+    cases = []
+    for i, c in enumerate(ref["cases"]):
+        k = c["kind"]
+        if k in ("wilcoxon", "sign"):
+            d = {"test": k, "n": c["n"], "effect": c["effect"], "alpha": c["alpha"]}
+            cases.append((f"reference/{i}/{k}", {"design": d, "reps": 2000}))
+        elif k == "mcnemar":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "p_b": c["p_b"], "p_c": c["p_c"], "alpha": c["alpha"]}}))
+        elif k == "wilson_halfwidth":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "p": c["p"]}}))
+        elif k == "tost":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "margin": c["margin"], "effect": c["effect"], "alpha": c["alpha"]}}))
+        elif k == "retrodesign":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "true_effect": c["true_effect"], "se": c["se"], "alpha": c["alpha"]}}))
+    syn = [
+        {"design": {"test": "wilcoxon", "n": 8, "effect": 0}, "reps": 500},
+        {"design": {"test": "wilcoxon", "n": 4, "effect": 1.2}, "reps": 300, "seed": 3},
+        {"design": {"test": "wilcoxon", "n": 10, "effect": 0.9, "search": True}, "reps": 1000},
+        {"design": {"test": "sign", "n": 15, "effect": 0.5, "alpha": 0.1}, "reps": 700},
+        {"design": {"test": "mcnemar", "n": 22, "p_b": 0.0, "p_c": 0.0}},
+        {"design": {"test": "mcnemar", "n": 26, "p_b": 0.35, "p_c": 0.05, "alternative": "two-sided"}},
+        {"design": {"test": "mcnemar", "n": 14, "p_b": 0.1, "p_c": 0.4, "alternative": "less", "alpha": 0.1}},
+        {"design": {"test": "tost", "n": 30, "margin": 0.4, "effect": 0.1, "sd": 1.5}},
+        {"design": {"test": "tost", "n": 3, "margin": 1}},
+        {"design": {"test": "binomial_less", "n": 50, "p1": 0.05, "p0": 0.2}},
+        {"design": {"test": "binomial_mde", "n": 0, "p0": 0.2}},
+        {"design": {"test": "binomial_mde", "n": 60, "p0": 0.25, "power": 0.9}},
+        {"design": {"test": "wilson_halfwidth", "n": 17, "p": 0}},
+        {"design": {"test": "newcombe_halfwidth", "n1": 40, "p1": 0.3, "n2": 35, "p2": 0.2}},
+        {"design": {"test": "newcombe_halfwidth", "n1": 9, "p1": 1, "n2": 9, "p2": 0, "z": 2.5}},
+        {"design": {"test": "spearman_halfwidth", "n": 3, "rho": 0.4}},
+        {"design": {"test": "spearman_halfwidth", "n": 25, "rho": -1, "level": 0.9}},
+        {"design": {"test": "retrodesign", "true_effect": 0, "se": 0.3}},
+        {"design": {"test": "retrodesign", "true_effect": -0.4, "se": 0.2}},
+        {"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0.1}},
+        {"design": {"test": "design_effect", "cluster_size": 17, "icc": 0.3}},
+        {"design": {"test": "design_effect", "cluster_size": 4}},
+        {"design": {"test": "effective_n", "units": 50, "cluster_size": 17, "icc": 0.3}},
+        {"design": {"test": "effective_n", "units": 40}},
+    ]
+    cases += [(f"synthetic/{i}/{c['design']['test']}", c) for i, c in enumerate(syn)]
+    texts = [
+        "precision-only, half-width <= 0.08, n = 40",
+        "precision-only, half-width of .1",
+        "Precision-only label; n = 40, Wilcoxon signed-rank, d 0.3",
+        "Descriptive census of all songs, no inferential test",
+        "Wilcoxon signed-rank, d 0.5",
+        "n = 24 songs, Wilcoxon signed-rank, d 0.6",
+        "n = 51 songs in 3 albums, cluster size m = 17, ICC 0.2, Wilcoxon signed-rank, one-sided alpha 0.0125, d 0.5",
+        "n = 51, cluster size 17, sign test, d 0.5",
+        "n = 30 pairs, McNemar, p_b 0.3, one-sided alpha 0.05",
+        "n = 30 pairs, McNemar, p_b 0.3, p_c 0.1",
+        "n = 20, Wilcoxon signed-rank",
+        "\u00e9n = 20, Wilcoxon signed-rank, d 0.4",
+        "caf\u00e9 d 0.4, n = 12, sign test",
+    ]
+    cases += [(f"units/{i}", {"units_text": t, "searches": False, "reps": 2000}) for i, t in enumerate(texts)]
+    import freeze
+    entries, _ = freeze.load(ROOT)
+    for eid in sorted(entries):
+        cases.append((f"entry/{eid}", {"entry": eid, "experiments": str(ROOT / freeze.EXPERIMENTS), "searches": False}))
+    sized = [e for e in sorted(entries) if S.size_entry(entries[e].fields.get(freeze.UNITS_FIELD, ""), 2000, searches=False)["kind"]
+             in ("wilcoxon_signed_rank", "sign")][:2]
+    for eid in sized:
+        cases.append((f"entry/{eid}/searches", {"entry": eid.replace("E", "e-"), "experiments": str(ROOT / freeze.EXPERIMENTS), "reps": 5000}))
+    return cases
+
+
+def power_checks(exe):
+    bad, n = [], 0
+    for name, a in power_cases():
+        try:
+            want = power_expected(a)
+        except (OverflowError, ZeroDivisionError) as e:
+            code, env = studio(exe, "stats", "power", "--params", json.dumps(a))
+            if code != 1 or (env.get("error") or {}).get("code") != "studio.stats.oracle_error" or str(e) not in (env.get("error") or {}).get("message", ""):
+                bad.append(f"{name}: stats.py raises {e!r}; command exit {code} {env.get('error')}")
+            n += 1
+            continue
+        code, env = stats_call(exe, "power", a)
+        if code != 0 or not env.get("ok"):
+            bad.append(f"{name}: exit {code} {env.get('error')}")
+            continue
+        diffs = []
+        exact_diff(name, env["result"], want, diffs)
+        bad += diffs
+        n += sum(1 for _ in _leaves(want))
+    # planted perturbation: one changed stats.py value must be reported
+    a = {"design": {"test": "retrodesign", "true_effect": 0.3, "se": 0.2}}
+    code, env = studio(exe, "stats", "power", "--params", json.dumps(a))
+    planted, caught = power_expected(a), []
+    planted["row"]["type_s"] += 1e-15
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted power perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -713,9 +864,10 @@ def main():
         q_bad, q_n = proportion_checks(a.studio_core)
         s_bad, s_n = association_checks(a.studio_core)
         b_bad, b_n = adjust_bootstrap_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad]
+        w_bad, w_n = power_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad + w_bad]
         r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
-                   f"{s_n} stats association values and {b_n} stats adjust/bootstrap values equal to stats.py; "
+                   f"{s_n} stats association values, {b_n} stats adjust/bootstrap values and {w_n} stats power values equal to stats.py; "
                    f"{len(DATA_ROUTED)} cases outside the inline schema subset given as --data")
     for f in failures:
         print("error:", f)

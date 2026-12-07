@@ -1,0 +1,28 @@
+# MG-903 `studio stats power`: hand-built entries (data/power-entries.md), units texts and designs only. Fields: capture | exit | words.
+power-entry | 0 | stats power --entry e-2 --experiments {here}/data/power-entries.md --params '{"searches": false}' --reps 2000
+power-entry-census | 0 | stats power --entry E7 --experiments {here}/data/power-entries.md
+power-units | 0 | stats power --params '{"units_text": "n = 12 pairs; sign test, d 0.5", "searches": false, "reps": 1000, "seed": 5}'
+power-units-precision | 0 | stats power --params '{"units_text": "precision-only, half-width <= 0.08, n = 40"}'
+power-design-retrodesign | 0 | stats power --params '{"design": {"test": "retrodesign", "true_effect": 0, "se": 0.3}}'
+power-design-wilcoxon-search | 0 | stats power --params '{"design": {"test": "wilcoxon", "n": 10, "effect": 0.9, "search": true}}' --reps 1000
+power-design-mcnemar | 0 | stats power --params '{"design": {"test": "mcnemar", "n": 26, "p_b": 0.35, "p_c": 0.05, "alternative": "two-sided"}}'
+power-design-spearman | 0 | stats power --params '{"design": {"test": "spearman_halfwidth", "n": 3, "rho": 0.4}}'
+power-design-effective-n | 0 | stats power --params '{"design": {"test": "effective_n", "units": 50, "cluster_size": 17}}'
+- | 1 | stats power --params '{"design": {"test": "mcnemar", "n": 20, "p_b": 0.3, "p_c": 0.1, "search": true}}'
+- | 1 | stats power --params '{"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0}}'
+- | 2 | stats power
+- | 2 | stats power --params '{"units_text": "n = 5", "design": {"test": "design_effect", "cluster_size": 3}}'
+- | 2 | stats power --params '{"design": {"test": "ttest", "n": 3}}'
+- | 2 | stats power --params '{"design": {"test": "wilcoxon", "n": 1.5, "effect": 0.3}}'
+- | 2 | stats power --params '{"design": {"test": "sign", "n": 10}}'
+- | 2 | stats power --params '{"design": {"test": "tost", "n": 10, "margin": 0.5, "p": 0.3}}'
+- | 2 | stats power --params '{"design": {"test": "wilcoxon", "n": 10, "effect": 0.3}, "reps": 0}'
+- | 2 | stats power --params '{"design": {"test": "wilcoxon", "n": 10, "effect": 0.3}, "seed": -1}'
+- | 2 | stats power --params '{"design": {"test": "tost", "n": 10, "margin": 0.5, "search": true}}'
+- | 2 | stats power --params '{"design": {"test": "tost", "n": 10, "margin": 0.5}, "reps": 100}'
+- | 2 | stats power --params '{"design": {"test": "mcnemar", "n": 10, "p_b": 0.3, "p_c": 0.1, "alternative": "both"}}'
+- | 2 | stats power --params '{"units_text": "n = 5", "unknown": 1}'
+- | 2 | stats power --entry E-x --experiments {here}/data/power-entries.md
+- | 2 | stats power --entry E99 --experiments {here}/data/power-entries.md
+- | 2 | stats power --entry E02 --experiments {here}/data/no-such-experiments.md
+- | 2 | stats power --params '{"units_text": "n = 5"}' --experiments {here}/data/power-entries.md

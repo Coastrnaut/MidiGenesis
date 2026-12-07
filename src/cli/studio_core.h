@@ -196,6 +196,9 @@ void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistenc
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
+void addStatsPowerCommand(Registry& r);      // MG-903: stats power (studio_stats_power.cpp), called by addStatsCommands
+void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio_stats_multiverse.cpp)
+void addStatsValidateCommand(Registry& r);   // MG-905: stats validate (studio_stats_validate.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

@@ -824,6 +824,11 @@ add_test(NAME core.r7_stats_adjust COMMAND mg_core_tests r7_stats_check adjust "
 set_tests_properties(core.r7_stats_adjust PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_adjust: OK" TIMEOUT 300)
 add_test(NAME core.r7_stats_bootstrap COMMAND mg_core_tests r7_stats_check bootstrap "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
 set_tests_properties(core.r7_stats_bootstrap PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_bootstrap: OK" TIMEOUT 300)
+# MG-903: power, MDE, design analysis and entry sizing against stats.py pins (tests/r6/stats/r7/pins/power.json) and the
+# power_reference.json cases under the test_power.py tolerances
+add_test(NAME core.r7_stats_power COMMAND mg_core_tests r7_stats_check power "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/power_reference.json")
+set_tests_properties(core.r7_stats_power PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_power: OK" TIMEOUT 600)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).

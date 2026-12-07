@@ -266,4 +266,32 @@ Json adjustFamilies(const Json& registry, const Json& raw);
 Json bcaCi(const std::vector<double>& units, const Statistic& stat, int resamples, std::uint64_t seed, double level,
            const std::vector<std::vector<double>>* clusters, const std::string& effect = "statistic");
 
+// ---------------------------------------------------------------- power, MDE and entry sizing (MG-903)
+// stats.py power section (lines "Power and minimum detectable effect" to freeze_problem). Python exceptions surface as
+// std::overflow_error ("int too large to convert to float", math.comb times a float) and std::domain_error ("float
+// division by zero"); callers report them as the oracle error.
+std::int64_t wilcoxonCritical(std::int64_t n, double alpha);  // `_wilcoxon_critical`; -1 where stats.py gives None
+Json powerSign(std::int64_t n, double effect, double alpha = 0.05, int reps = kPowerReps, std::uint64_t seed = kPowerSeed);
+Json powerMcnemar(std::int64_t n, double pB, double pC, double alpha = 0.05, const std::string& alternative = "greater");
+Json powerTost(std::int64_t n, double margin, double effect = 0.0, double sd = 1.0, double alpha = 0.05);
+Json retrodesign(double trueEffect, double se, double alpha = 0.05);  // type_m inf when trueEffect == 0
+double wilsonHalfwidth(std::int64_t n, double p, double z = kWilsonZ);
+double newcombeHalfwidth(std::int64_t n1, double p1, std::int64_t n2, double p2, double z = kWilsonZ);
+double spearmanHalfwidth(std::int64_t n, double rho, double level = 0.95);  // NaN for n <= 3
+double designEffect(double clusterSize, double icc = kDefaultIcc);
+double effectiveN(double units, double clusterSize = 1, double icc = kDefaultIcc);
+// `n_for_power`: smallest n in 2..nMax with power >= target (bisection); nullopt where stats.py gives None.
+std::optional<std::int64_t> nForPower(const std::function<double(std::int64_t)>& powerOfN, double target = kPowerTarget,
+                                      std::int64_t nMax = 5000);
+// `size_entry(units_text, reps, seed, searches)` over the UTF-8 field text; same keys and int/float types.
+Json sizeEntry(const std::string& unitsText, int reps = kPowerReps, std::uint64_t seed = kPowerSeed, bool searches = true);
+std::optional<std::string> freezeProblem(const Json& sizing);  // `freeze_problem`
+// The stats.py main id rule: upper(), lstrip("E"), lstrip("-"), digits -> "E%02d"; nullopt when not E-NN.
+std::optional<std::string> normalizeEntryId(const std::string& given);
+// freeze.py entry_texts + Entry fields: the value of `field` in the `## <id>` section of the experiments file text
+// (CRLF read as LF); nullopt when the entry is missing, "" when the field is.
+std::optional<std::string> entryField(const std::string& fileText, const std::string& id,
+                                      const std::string& field = "Units, sample size and power or precision");
+std::string pyReprString(const std::string& s);  // Python repr() of a str (UTF-8)
+
 }  // namespace mg::xstats

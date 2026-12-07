@@ -6,8 +6,10 @@
 //   r7_stats_check draw_order <pins dir>      core.r7_stats_draw_order
 //   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
 //   r7_stats_check proportion <reference dir> core.r7_stats_proportion (MG-900; plus Python-integer rounding cases)
+//   r7_stats_check power <pins dir> <power_reference.json>   core.r7_stats_power (MG-903)
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -460,6 +462,155 @@ int referenceFiles(const std::string& dir, std::initializer_list<const char*> id
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-903 power, MDE and entry sizing
+// Exact JSON equality with the stats.py pin: same keys, same int/float types, same float bits; "nan"/"inf"/"-inf"
+// strings in the pin stand for the non-finite floats the C++ side returns.
+bool sameJson(const mg::Json& got, const mg::Json& want, std::string& where, const std::string& path = "") {
+    if (want.isString() && (want.asString() == "nan" || want.asString() == "inf" || want.asString() == "-inf") && got.isNumber() && !got.isInt()) {
+        const double g = got.asDouble();
+        const bool ok = want.asString() == "nan" ? std::isnan(g) : (std::isinf(g) && ((g > 0) == (want.asString() == "inf")));
+        if (!ok) where = path + ": " + got.dump() + " vs " + want.asString();
+        return ok;
+    }
+    if (want.isObject()) {
+        if (!got.isObject() || got.size() != want.size()) {
+            where = path + ": keys " + got.dump() + " vs " + want.dump();
+            return false;
+        }
+        for (const auto& [k, v] : want.asObject()) {
+            if (!got.contains(k)) {
+                where = path + "." + k + ": missing";
+                return false;
+            }
+            if (!sameJson(got[k], v, where, path + "." + k)) return false;
+        }
+        return true;
+    }
+    if (want.isArray()) {
+        if (!got.isArray() || got.size() != want.size()) {
+            where = path + ": length";
+            return false;
+        }
+        for (std::size_t i = 0; i < want.size(); ++i)
+            if (!sameJson(got.asArray()[i], want.asArray()[i], where, path + "[" + std::to_string(i) + "]")) return false;
+        return true;
+    }
+    bool ok;
+    if (want.isInt()) ok = got.isInt() && got.asInt() == want.asInt();
+    else if (want.isDouble()) ok = got.isDouble() && bitsOf(got.asDouble()) == bitsOf(want.asDouble());
+    else ok = got.dump() == want.dump();
+    if (!ok) where = path + ": C++ " + got.dump() + " vs stats.py " + want.dump();
+    return ok;
+}
+
+mg::Json powerCall(const std::string& fn, const mg::Json& a) {
+    using namespace mg::xstats;
+    const auto& v = a.asArray();
+    auto d = [&](std::size_t i, double def) { return i < v.size() ? pyNumber(v[i]) : def; };
+    auto value = [](double x) { return mg::Json(x); };
+    if (fn == "retrodesign") return retrodesign(d(0, 0), d(1, 0), d(2, 0.05));
+    if (fn == "power_tost") return powerTost(v[0].asInt(), d(1, 0), d(2, 0.0), d(3, 1.0), d(4, 0.05));
+    if (fn == "wilson_halfwidth") return value(wilsonHalfwidth(v[0].asInt(), d(1, 0), d(2, kWilsonZ)));
+    if (fn == "newcombe_halfwidth") return value(newcombeHalfwidth(v[0].asInt(), d(1, 0), v[2].asInt(), d(3, 0), d(4, kWilsonZ)));
+    if (fn == "spearman_halfwidth") return value(spearmanHalfwidth(v[0].asInt(), d(1, 0), d(2, 0.95)));
+    if (fn == "design_effect") return value(designEffect(d(0, 0), d(1, kDefaultIcc)));
+    if (fn == "effective_n") return value(effectiveN(d(0, 0), d(1, 1), d(2, kDefaultIcc)));
+    if (fn == "power_binomial_less") return value(powerBinomialLess(v[0].asInt(), d(1, 0), d(2, 0), d(3, 0.05)));
+    if (fn == "binomial_mde") {
+        const double x = binomialMde(v[0].asInt(), d(1, 0), d(2, 0.05), d(3, kPowerTarget));
+        return std::isnan(x) ? mg::Json() : mg::Json(x);
+    }
+    if (fn == "power_mcnemar") return powerMcnemar(v[0].asInt(), d(1, 0), d(2, 0), d(3, 0.05), v.size() > 4 ? v[4].asString() : "greater");
+    if (fn == "_wilcoxon_critical") {
+        const auto c = wilcoxonCritical(v[0].asInt(), d(1, 0.05));
+        return c < 0 ? mg::Json() : mg::Json(c);
+    }
+    auto reps = [&](std::size_t i) { return i < v.size() ? static_cast<int>(v[i].asInt()) : kPowerReps; };
+    auto seed = [&](std::size_t i) { return i < v.size() ? static_cast<std::uint64_t>(v[i].asInt()) : kPowerSeed; };
+    if (fn == "power_wilcoxon") return powerWilcoxon(v[0].asInt(), d(1, 0), d(2, 0.05), reps(3), seed(4));
+    if (fn == "power_sign") return powerSign(v[0].asInt(), d(1, 0), d(2, 0.05), reps(3), seed(4));
+    if (fn == "size_entry") {
+        mg::Json o = mg::Json::object();
+        o["sizing"] = sizeEntry(v[0].asString(), reps(1), seed(2), v.size() > 3 ? v[3].asBool() : true);
+        const auto problem = freezeProblem(o["sizing"]);
+        o["freeze_problem"] = problem ? mg::Json(*problem) : mg::Json();
+        return o;
+    }
+    throw std::logic_error("no C++ port bound for " + fn);
+}
+
+int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
+    mg::Json pins, ref;
+    if (!loadJson(pinsDir + "/power.json", pins) || !loadJson(referencePath, ref)) {
+        std::fprintf(stderr, "r7_stats_power: cannot read %s/power.json or %s\n", pinsDir.c_str(), referencePath.c_str());
+        return 1;
+    }
+    int calls = 0;
+    for (const auto& c : pins["calls"].asArray()) {
+        ++calls;
+        const std::string fn = c["function"].asString();
+        const std::string what = fn + c["args"].dump();
+        try {
+            const mg::Json got = powerCall(fn, c["args"]);
+            std::string where;
+            expect(!c.contains("error") && sameJson(got, c["result"], where), what + (c.contains("error") ? ": expected " + c["error"].asString() : where));
+        } catch (const std::logic_error& e) {
+            expect(false, what + ": " + e.what());
+        } catch (const std::exception& e) {
+            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
+        }
+    }
+    // power_reference.json (test_power.py rules): exact cases within 0.01 or their own tolerance, simulated cases within
+    // three combined Monte Carlo SEs, and the critical W+ of every Wilcoxon case
+    int cases = 0;
+    for (const auto& c : ref["cases"].asArray()) {
+        ++cases;
+        using namespace mg::xstats;
+        const std::string k = c["kind"].asString();
+        const double tol = c.contains("tolerance") ? c["tolerance"].asDouble() : 0.01;
+        const std::string what = "power_reference " + c.dump();
+        if (k == "wilcoxon") {
+            const mg::Json r = powerWilcoxon(c["n"].asInt(), c["effect"].asDouble(), c["alpha"].asDouble());
+            const double t = 3 * std::sqrt(std::pow(r["mc_se"].asDouble(), 2) + std::pow(c["mc_se"].asDouble(), 2));
+            expect(std::fabs(r["power"].asDouble() - c["power"].asDouble()) <= t, what + ": power " + r["power"].dump());
+            expect(wilcoxonCritical(c["n"].asInt(), c["alpha"].asDouble()) == c["critical"].asInt(), what + ": critical W+");
+        } else if (k == "sign") {
+            const mg::Json r = powerSign(c["n"].asInt(), c["effect"].asDouble(), c["alpha"].asDouble());
+            expect(std::fabs(r["power"].asDouble() - c["power"].asDouble()) <= std::max(0.01, 3 * r["mc_se"].asDouble()), what + ": power " + r["power"].dump());
+        } else if (k == "mcnemar") {
+            const double g = powerMcnemar(c["n"].asInt(), c["p_b"].asDouble(), c["p_c"].asDouble(), c["alpha"].asDouble())["power"].asDouble();
+            expect(std::fabs(g - c["power"].asDouble()) <= tol, what);
+        } else if (k == "wilson_halfwidth") {
+            expect(std::fabs(wilsonHalfwidth(c["n"].asInt(), c["p"].asDouble()) - c["value"].asDouble()) <= tol, what);
+        } else if (k == "tost") {
+            const double g = powerTost(c["n"].asInt(), c["margin"].asDouble(), c["effect"].asDouble(), 1.0, c["alpha"].asDouble())["power"].asDouble();
+            expect(std::fabs(g - c["power"].asDouble()) <= tol, what);
+        } else if (k == "retrodesign") {
+            const mg::Json r = retrodesign(c["true_effect"].asDouble(), c["se"].asDouble(), c["alpha"].asDouble());
+            for (const char* f : {"power", "type_s", "type_m"}) expect(std::fabs(r[f].asDouble() - c[f].asDouble()) <= tol, what + ": " + f);
+        } else {
+            expect(false, what + ": unknown kind");
+        }
+    }
+    // entry ids and the entry text reader (stats.py main and freeze.py entry_texts)
+    using mg::xstats::normalizeEntryId;
+    expect(normalizeEntryId("E2").value_or("") == "E02" && normalizeEntryId("e-02").value_or("") == "E02" &&
+               normalizeEntryId("EE--007").value_or("") == "E07" && normalizeEntryId("E123").value_or("") == "E123",
+           "entry id normalization");
+    expect(!normalizeEntryId("E-x") && !normalizeEntryId("E") && !normalizeEntryId("2a"), "entry id refusals");
+    const std::string file = "# t\r\n## E02\r\n- **Units, sample size and power or precision**: n = 9, d 0.4 \r\n- **Other**: x\r\n## E03 \nno fields\n## E02x\n- **Units, sample size and power or precision**: wrong\n";
+    expect(mg::xstats::entryField(file, "E02").value_or("?") == "n = 9, d 0.4", "entry field read with CRLF and strip");
+    expect(mg::xstats::entryField(file, "E03").value_or("?").empty(), "entry without the field reads as empty");
+    expect(!mg::xstats::entryField(file, "E04"), "missing entry");
+    expect(mg::xstats::pyReprString("E-x") == "'E-x'" && mg::xstats::pyReprString("it's") == "\"it's\"", "Python repr of the id");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_power: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_power: OK (%d stats.py pins, %d power_reference cases, %d checks)\n", calls, cases, checked);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
@@ -478,10 +629,12 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return referenceFiles(argv[2], {"holm", "bh_fdr"}, "r7_stats_adjust");
         if (mode == "bootstrap")  // MG-902
             return referenceFiles(argv[2], {"percentile_bootstrap_ci", "cluster_bootstrap_ci"}, "r7_stats_bootstrap");
+        if (mode == "power" && argc >= 4)  // MG-903: <pins dir> <power_reference.json>
+            return powerChecks(argv[2], argv[3]);
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir>\n");
+    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir> | power <pins dir> <power_reference.json>\n");
     return 2;
 }

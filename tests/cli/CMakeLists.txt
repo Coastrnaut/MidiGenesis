@@ -257,10 +257,10 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
     set_tests_properties(cli.r6_engine_family PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "r6_engine_family_cli: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
-# MG-898..MG-902 (Round 7 G7a): `studio stats` commands on both studio hosts against committed real captures, with the
+# MG-898..MG-903 (Round 7 G7a, G7b): `studio stats` commands on both studio hosts against committed real captures, with the
 # key-presence check of equivalence-checklist condition 9 (cmake -P; development and synthetic data only).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
-    foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap)
+    foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap power)
         add_test(NAME cli.r7_stats_${_r7}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" -DGROUP=${_r7}
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_${_r7}" -P "${PROJECT_SOURCE_DIR}/tests/r6/stats/r7/stats_cli.cmake")
