@@ -2,7 +2,8 @@
 # Qt is acquired explicitly from the official Qt archives by install-qt-action (pinned version) and cached.
 name: windows-ci
 # Owner 2026-12-04 (speed-up B): docs-only pushes (research docs, research specs, top-level *.md) do not start the
-# 2-hour run; any other file in the push still runs it. Manual runs stay available.
+# 2-hour run; any other file in the push still runs it. Manual runs stay available. Owner 2026-12-07 (build speed-up
+# item 3): ledger/record-only pushes (.autonomy/**; the regenerated reports already sit under docs/lab/**) are skipped too.
 on:
   push:
     branches: [main]
@@ -10,11 +11,13 @@ on:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'
   pull_request:
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,9 +31,12 @@ jobs:
   build-debug:
     runs-on: windows-2022
     timeout-minutes: 120
+    # Build speed-up item 3 (2026-12-07): no compiler cache here. The repository's 10 GB Actions cache was 9.35 GB full
+    # and the large /Z7 Debug objects evicted the Release entries (27% Release hits, a 95-min build); the whole quota
+    # now serves the Release build-and-test job, the critical path. This check took about 42 min uncached.
     env:
-      MIDIGENESIS_SCCACHE: 'ON'
-      SCCACHE_GHA_ENABLED: 'true'
+      MIDIGENESIS_SCCACHE: 'OFF'
+      SCCACHE_GHA_ENABLED: 'false'
       SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
       SCCACHE_VERSION: v0.20.1
       SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
@@ -185,7 +191,7 @@ jobs:
         shell: pwsh
         run: sccache --show-stats
       - name: Test Release (headless)
-        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4
+        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh

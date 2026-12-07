@@ -181,6 +181,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
+# Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake")
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
@@ -205,3 +207,6 @@ if(_mg_all_tests)
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
+
+# MG-992 (Round 7 L4): Windows-only registry; keep last (it marks tests registered above).
+include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")
