@@ -144,7 +144,9 @@ compares planted JSON, including a planted failing assertion that must suppress 
 - A retained Python script run as a subprocess (T4): the script path is an argument from the CMake entry, not an
   include; the allow-list does not apply to it, and the T4 rule is recorded per converted file in its group's spec.
 - A test that is skipped (honesty reason, for example a missing executable): the property comparison includes the skip
-  condition (SKIP_RETURN_CODE or SKIP_REGULAR_EXPRESSION) and the CMake guard text, so a skip cannot become a pass.
+  condition (SKIP_RETURN_CODE or SKIP_REGULAR_EXPRESSION); the CMake guard around the old and the new registration (for example
+  `if(Python3_EXECUTABLE)`) is recorded in the assertion-map header and checked by the map lint, so a skip cannot become
+  a pass.
 - The mutation driver started on a case whose command cannot run (missing old harness after removal): it reports
   `not_run` for that side and fails; removal happens only in the same change after the run is logged.
 - A chore (C31) changes RUN_SERIAL or a timeout on main while a group is open: the snapshot is retaken from main after
@@ -178,10 +180,13 @@ compares planted JSON, including a planted failing assertion that must suppress 
   failures.
 - **FR-005**: The tests/harness/ helpers MUST include no product header (nothing under include/midigenesis/ or src/)
   and link no product library; the allow-list check MUST treat tests/harness/ as always allowed and MUST itself verify
-  that tests/harness/ includes no product header.
+  that tests/harness/ includes no product header. The planted inputs under tests/harness/planted/ include subject
+  headers on purpose; they are left out of this scan and of the real registration scan and are read only by the
+  self-tests.
 - **FR-006**: The project MUST define the assertion-map format (one row per old assertion: old file, old line, old
   assertion message or condition, new file, new assertion id, kind exact/equivalent) and a map lint that fails when the
-  row count is below the declared old assertion count, when an old line or message is listed twice, or when a new
+  row count is below the declared old assertion count, when the header lacks the `guard:` line naming the old and new
+  CMake guard, when an old line or message is listed twice, or when a new
   assertion id is not found in the new source. Each row also names its assertion group: the old assertions that check
   one behaviour of the subject (one section of the map, named by the converting group); the mutation case file has at
   least one inverted-condition case per group.

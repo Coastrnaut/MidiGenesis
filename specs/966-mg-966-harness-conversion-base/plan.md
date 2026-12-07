@@ -10,7 +10,9 @@ equivalence-checklist.md section 6, and converts nothing itself (FR-013).
 1. **Registration helper** `mg_r7_converted_test()` in `tests/harness/harness.cmake`: declares a converted test's
    subject, allowed includes, allowed links and fixture folders in the text of the call (contract
    [registration.md](contracts/registration.md)). For a C++ program it also calls `mg_test_program` and links exactly
-   `mg_test_harness` plus `ALLOW_LINKS`. `add_test` and `set_tests_properties` stay explicit beside it, so T2 property
+   `mg_test_harness` plus `ALLOW_LINKS` (the runner finalizer carries the program's link libraries into its runner, as
+   for every mg_test_program; implement confirms this in mg_finalize_test_runners and adds mg_test_harness to the
+   runner otherwise). `add_test` and `set_tests_properties` stay explicit beside it, so T2 property
    text stays reviewable line by line.
 2. **Product-free helpers** in `tests/harness/` built as the static library `mg_test_harness` (links nothing):
    subprocess (Win32 `CreateProcessW` with pipes and job object; POSIX `posix_spawn`), planted run folders, test-only

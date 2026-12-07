@@ -2,6 +2,7 @@
 
 ```text
 old: tests/scripts/<file>.py assertions: <n> new: tests/<area>/<file>.cpp
+guard: old=<if() condition or none> new=<if() condition or none>
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
 | 42 | "ws_cli_check: export missing" | export | WSCLI-001 | exact |
