@@ -256,6 +256,12 @@ jobs:
           ctest --test-dir build/core-names -N | sed -nE 's/^ *Test +#[0-9]+: (.*)$/\1/p' | grep -vE '^(governance|docs)\.' > "$RUNNER_TEMP/exclude.txt"
           echo "In the core job: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') tests"
           grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-qt.txt | sed 's/[[:space:]]*#.*//' >> "$RUNNER_TEMP/exclude.txt"
+          # A test whose program was not built has no command in ctest's JSON. The build step already failed the job
+          # unless every failed target is in known-build-failures.txt, so these come only from listed targets.
+          ctest --test-dir build/ci -C Release --show-only=json-v1 | jq -r '.tests[] | select(.command == null) | .name' \
+            > "$RUNNER_TEMP/unbuilt.txt"
+          echo "Program not built (a target in known-build-failures.txt): $(wc -l < "$RUNNER_TEMP/unbuilt.txt" | tr -d ' ') tests not run"
+          cat "$RUNNER_TEMP/unbuilt.txt" >> "$RUNNER_TEMP/exclude.txt"
           ctest --test-dir build/ci -C Release -N --exclude-from-file "$RUNNER_TEMP/exclude.txt" | tail -1
           ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
             --exclude-from-file "$RUNNER_TEMP/exclude.txt"
