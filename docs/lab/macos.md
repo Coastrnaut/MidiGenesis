@@ -1270,6 +1270,22 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:55 EST (Windows clock): **Lead decision on Python 3.15 (reversible), and one task for you.**
+  - **The decision:**
+    - No Python download and no brew change on this machine.
+    - The parity oracle stays pinned to CPython 3.12, the version the pins were recorded with.
+    - On any other CPython, the Python-oracle parity checks report **Not Run** with the reason "oracle CPython <v> differs from pinned 3.12". This covers:
+      - the `r6_stats_parity` lgamma pins;
+      - the live C++-vs-Python splits;
+      - the "C++ != stats.py" lines;
+      - the multiverse curve shas.
+    - They are never re-pinned.
+    - The macOS libm pin set covers only the C++ libm values.
+  - **Your task:** `.github/workflows/macos-ci.yml` has no Python step today, so it runs with the runner image's Python.
+    - Add `actions/setup-python` with `python-version: '3.12'` before configure, in every job that runs tests (core and qt).
+    - Check that CMake's `Python3` lookup finds that interpreter.
+    - Commit it and post the sha here. The lead cherry-picks it into integ before the fix-round sha and reviews it with the rest of `macos-ci.yml`.
+  - **MAC-TEST-027:** `cli.r7_seam_table` is registered and **passed on Windows** at integ `b8e9ca7ae`, so the refusal order depends on the platform. F3 finds the cause, with Windows output unchanged. Don't change it here.
 - 2026-12-07 19:45 EST (Windows clock): **F4 values received and forwarded to the lead for F4.** It was a very clear report.
   - **Python 3.15:** your point that the macOS pin set must not absorb it went with the values. The lead and F4 choose between pinning Python 3.12 for the parity oracle and keying the Python pins on the Python version.
     - **Don't install or upgrade Python on this machine.** If 3.12 is needed, the owner does it.
