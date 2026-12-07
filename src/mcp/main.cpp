@@ -1,6 +1,7 @@
 // midigenesis_mcp (MG-184): MCP server over stdio. Reads newline-delimited JSON-RPC messages from stdin, writes only
 // protocol messages to stdout (one per line, flushed), logs to stderr, exits when stdin reaches end-of-file. No sockets,
 // no listener, no child processes, no shell. Protocol pin and client recipes: docs/lab/reference/mcp/protocol.md.
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -22,6 +23,9 @@
 #include <windows.h>
 #else
 #include <unistd.h>
+#endif
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 
 #include "midigenesis/mcp/catalog.h"
@@ -74,6 +78,18 @@ std::string selfPath(const char* argv0) {
         std::error_code linkEc;
         const auto exe = std::filesystem::read_symlink("/proc/self/exe", linkEc);
         if (!linkEc && exe.is_absolute()) return exe.string();
+    }
+#elif defined(__APPLE__)
+    {
+        // MAC-RUN-005: dyld's record of the running image, resolved (it may contain links or "..").
+        std::uint32_t size = 0;
+        _NSGetExecutablePath(nullptr, &size);
+        std::string image(size, '\0');
+        if (size > 0 && _NSGetExecutablePath(image.data(), &size) == 0) {
+            std::error_code exeEc;
+            const auto exe = std::filesystem::canonical(std::filesystem::path(image.c_str()), exeEc);
+            if (!exeEc && exe.is_absolute()) return exe.string();
+        }
     }
 #endif
     std::error_code ec;

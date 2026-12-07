@@ -35,6 +35,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 
 namespace mg::studio {
@@ -74,6 +76,17 @@ Json binarySha256() {
 #elif defined(__linux__)
     // MG-991: /proc/self/exe opens the running image itself.
     std::ifstream f("/proc/self/exe", std::ios::binary);
+    if (!f) return Json();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return Json(sha256Hex(ss.str()));
+#elif defined(__APPLE__)
+    // MAC-RUN-005: dyld's path of the running image.
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string image(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(image.data(), &size) != 0) return Json();
+    std::ifstream f(std::filesystem::path(image.c_str()), std::ios::binary);
     if (!f) return Json();
     std::ostringstream ss;
     ss << f.rdbuf();

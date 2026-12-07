@@ -45,7 +45,7 @@ struct Deterministic {
                         return true;
                     }};
     WorkspaceService::Clock clock() {
-        return [this] { return UtcTime{kEpochMs + 1000000}; };
+        return [] { return UtcTime{kEpochMs + 1000000}; };
     }
 };
 

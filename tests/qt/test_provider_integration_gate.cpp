@@ -300,7 +300,7 @@ Json proposeInput(const std::string& token, const Composition& score, const std:
     return p;
 }
 
-std::size_t auditRowsFor(ws::WorkspaceStore& store, const std::string& label) {
+[[maybe_unused]] std::size_t auditRowsFor(ws::WorkspaceStore& store, const std::string& label) {
     return std::move(store.read()).take()->providerAuditForSession(label).value().size();
 }
 

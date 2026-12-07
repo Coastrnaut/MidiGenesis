@@ -8,6 +8,7 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
+#include <initializer_list>
 
 #include "midigenesis/qt/fluidsynth_loader.h"
 #include "midigenesis/qt/midi_devices.h"
@@ -45,6 +46,25 @@ QByteArray elfHeader(int cls = 2, int data = 1, int type = 3, int machine = 62) 
     b[19] = char((machine >> 8) & 0xff);
     return b;
 }
+// MAC-RUN-004: a Mach-O 64-bit header (little-endian magic, cputype, filetype) and a universal header (big-endian
+// slice table with the given cpu types).
+QByteArray machOHeader(quint32 cpu = 0x0100000c, quint32 fileType = 6) {
+    QByteArray b(512, '\0');
+    auto put = [&b](int at, quint32 v) { for (int i = 0; i < 4; ++i) b[at + i] = char((v >> (8 * i)) & 0xff); };
+    put(0, 0xfeedfacf);
+    put(4, cpu);
+    put(12, fileType);
+    return b;
+}
+QByteArray fatHeader(std::initializer_list<quint32> cpus) {
+    QByteArray b(512, '\0');
+    auto put = [&b](int at, quint32 v) { for (int i = 0; i < 4; ++i) b[at + i] = char((v >> (8 * (3 - i))) & 0xff); };
+    put(0, 0xcafebabe);
+    put(4, quint32(cpus.size()));
+    int at = 8;
+    for (quint32 c : cpus) { put(at, c); at += 20; }
+    return b;
+}
 // The other platform's library image and name, written to dir.
 QString foreignLibrary(const QDir& dir, const QString& stem) {
 #ifdef _WIN32
@@ -61,6 +81,8 @@ QString foreignLibrary(const QDir& dir, const QString& stem) {
 QString hostNamedTextFile(const QDir& dir, const QString& stem) {
 #ifdef _WIN32
     const QString path = dir.filePath(stem + ".dll");
+#elif defined(__APPLE__)
+    const QString path = dir.filePath("lib" + stem + ".dylib");
 #else
     const QString path = dir.filePath("lib" + stem + ".so");
 #endif
@@ -104,6 +126,27 @@ private slots:
         QVERIFY(!nl::libraryImageProblem(QByteArray(), nl::LibraryFormat::WindowsX64).isEmpty());
     }
 
+    void macOSLibraryImages() {
+        // MAC-RUN-004: names and Mach-O images; checked on every platform with hand-built headers.
+        QVERIFY(nl::hasLibraryFileName("libfluidsynth.3.dylib", nl::LibraryFormat::MacOSArm64));
+        QVERIFY(nl::hasLibraryFileName("libprojectM-4.DYLIB", nl::LibraryFormat::MacOSArm64));
+        QVERIFY(!nl::hasLibraryFileName(".dylib", nl::LibraryFormat::MacOSArm64));
+        QVERIFY(!nl::hasLibraryFileName("libfluidsynth.so.3", nl::LibraryFormat::MacOSArm64));
+        QVERIFY(!nl::hasLibraryFileName("libfluidsynth.dylib", nl::LibraryFormat::LinuxX64));
+        QVERIFY(!nl::hasLibraryFileName("libfluidsynth.dylib", nl::LibraryFormat::WindowsX64));
+        QCOMPARE(nl::libraryImageProblem(machOHeader(), nl::LibraryFormat::MacOSArm64), QString());
+        QCOMPARE(nl::libraryImageProblem(machOHeader(0x01000007), nl::LibraryFormat::MacOSArm64), QStringLiteral("not an arm64 library"));
+        QVERIFY(nl::libraryImageProblem(machOHeader(0x0100000c, 2), nl::LibraryFormat::MacOSArm64).contains("not a dynamic library"));
+        QCOMPARE(nl::libraryImageProblem(fatHeader({0x01000007, 0x0100000c}), nl::LibraryFormat::MacOSArm64), QString());
+        QVERIFY(nl::libraryImageProblem(fatHeader({0x01000007}), nl::LibraryFormat::MacOSArm64).contains("without an arm64 slice"));
+        QVERIFY(nl::libraryImageProblem(fatHeader({}), nl::LibraryFormat::MacOSArm64).contains("bad universal header"));
+        QVERIFY(nl::libraryImageProblem(elfHeader(), nl::LibraryFormat::MacOSArm64).contains("no Mach-O header"));
+        QVERIFY(nl::libraryImageProblem(peHeader(), nl::LibraryFormat::MacOSArm64).contains("no Mach-O header"));
+        QVERIFY(!nl::libraryImageProblem(QByteArray("short"), nl::LibraryFormat::MacOSArm64).isEmpty());
+        QVERIFY(!nl::libraryImageProblem(machOHeader(), nl::LibraryFormat::LinuxX64).isEmpty());
+        QVERIFY(!nl::libraryImageProblem(machOHeader(), nl::LibraryFormat::WindowsX64).isEmpty());
+    }
+
     // ---------------- loaders on the host platform ----------------
     void fluidSynthRefusals() {
         QTemporaryDir tmp;
@@ -125,6 +168,11 @@ private slots:
         QFile f(renamed);
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write(elfHeader());
+#elif defined(__APPLE__)
+        const QString renamed = dir.filePath("libpeimage.dylib");
+        QFile f(renamed);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(peHeader());
 #else
         const QString renamed = dir.filePath("libpeimage.so");
         QFile f(renamed);

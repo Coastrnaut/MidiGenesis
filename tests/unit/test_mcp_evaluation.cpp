@@ -175,7 +175,7 @@ void TestMcpEvaluation::metricVectorMatchesLibrary() {
     const auto o = f.open("trio.mgl");
     const auto& score = f.ws()->session(o.session)->open.at(o.project).project.score;
     const auto lib = analysis::computeSymbolicMetrics(score);
-    std::int64_t total = -1, seen = 0, unknown = 0;
+    [[maybe_unused]] std::int64_t total = -1, seen = 0, unknown = 0;
     for (std::int64_t off = 0; total < 0 || off < total; off += 200) {
         auto r = f.call("evaluate.metrics", with(target(o), {{"offset", Json(off)}, {"limit", Json(200)}}));
         expectAssessment(r);

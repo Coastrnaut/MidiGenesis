@@ -307,7 +307,9 @@ bool MglEditorPanel::check() {
     }
     applyBtn_->setEnabled(lastOk_);
     if (lastOk_) setStatus(tr("Plan is valid (%1 warning(s), %2 note(s)).").arg(warnings).arg(notes));
-    else setStatus(tr("%1 error(s), %2 warning(s).").arg(errors).arg(warnings));
+    else {
+        setStatus(tr("%1 error(s), %2 warning(s).").arg(errors).arg(warnings));
+    }
     emit checked(lastOk_);
     return lastOk_;
 }

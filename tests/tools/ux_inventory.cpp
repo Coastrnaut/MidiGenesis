@@ -446,7 +446,7 @@ MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
                 shots.append(m);
                 return true;
             };
-            for (const QString theme : {QStringLiteral("light"), QStringLiteral("dark"), QStringLiteral("high-contrast")}) {
+            for (const QString& theme : {QStringLiteral("light"), QStringLiteral("dark"), QStringLiteral("high-contrast")}) {
                 mw.applyTheme(theme);
                 if (!save(&mw, QStringLiteral("window"), theme, QStringLiteral("window-%1").arg(theme)))
                     return fail(QStringLiteral("cannot capture the main window (%1)").arg(theme));

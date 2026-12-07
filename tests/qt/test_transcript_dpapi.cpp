@@ -21,7 +21,7 @@ using mg::qt::DpapiTranscriptCipher;
 namespace {
 const std::string kMarker = "DPAPI-TRANSCRIPT-MARKER-6c0e";
 
-QByteArray allBytes(const QString& dir) {
+[[maybe_unused]] QByteArray allBytes(const QString& dir) {
     QByteArray out;
     for (const auto& name : QDir(dir).entryList(QDir::Files)) {
         QFile f(QDir(dir).filePath(name));
