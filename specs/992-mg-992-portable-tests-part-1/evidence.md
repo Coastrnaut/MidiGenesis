@@ -9,3 +9,11 @@
   defect per windows_only test (3 defects, exit 1), the state a Linux listing would have if the registry did not
   disable them.
 - Linux: not run (no Linux toolchain on this host). First measured by the MG-993 `linux-ci` job on main.
+
+## T011 final (after the group merge of main 871e2faac)
+
+- Full Release ctest (agent-ninja-release, -j 8, --timeout 900, through the build token): 100% passed, 1796 tests, 4079 s.
+- `ctest -R "^(governance|docs)\."`: 100% passed, 325 tests.
+- windows-ci.yml: zero changed bytes on this branch against its merge base with main.
+- Checklists: 0 unchecked items.
+- Linux: not run on this host; unverified until the linux-ci job runs on main.

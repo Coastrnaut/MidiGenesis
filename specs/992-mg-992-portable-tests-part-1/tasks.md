@@ -32,7 +32,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Run `ctest -R "^(governance|docs)\."` and the full Release ctest after the group's final `git merge main`; record counts in specs/992-mg-992-portable-tests-part-1/evidence.md
+- [X] T011 Run `ctest -R "^(governance|docs)\."` and the full Release ctest after the group's final `git merge main`; record counts in specs/992-mg-992-portable-tests-part-1/evidence.md
 
 ## Dependencies
 

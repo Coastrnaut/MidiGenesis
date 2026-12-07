@@ -34,7 +34,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Reconfigure, build agent-ninja-release through the token, run `ctest -R "^(governance\.r7_linux_dev_only|docs\.r7_track_b_runbook)$"` and the `^(governance|docs)\.` suite; record in specs/993-mg-993-linux-ci-job/evidence.md
-- [ ] T011 After the group's final `git merge main`: full Release ctest (-j 8, timeout 900) and `ctest -R "^(governance|docs)\."`; windows-ci.yml diff against main empty; record counts in evidence.md
+- [X] T011 After the group's final `git merge main`: full Release ctest (-j 8, timeout 900) and `ctest -R "^(governance|docs)\."`; windows-ci.yml diff against main empty; record counts in evidence.md
 
 ## Dependencies
 

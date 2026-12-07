@@ -19,3 +19,11 @@
 - `mg_repo_check track-b-runbook --root .`: `OK requirements=8`; self-test `OK (5 cases)`.
 - Mutation: a line naming the sealed evaluation set appended to linux-ci.yml is refused
   (one DEFECT at linux-ci.yml:92 naming the sealed evaluation set, exit 1); the file was restored with git checkout.
+
+## T011 final (after the group merge of main 871e2faac)
+
+- Full Release ctest (agent-ninja-release, -j 8, --timeout 900, through the build token): 100% passed, 1796 tests, 4079 s.
+- `ctest -R "^(governance|docs)\."`: 100% passed, 325 tests.
+- windows-ci.yml: zero changed bytes on this branch against its merge base with main.
+- Checklists: 0 unchecked items.
+- Linux: not run on this host; unverified until the linux-ci job runs on main.
