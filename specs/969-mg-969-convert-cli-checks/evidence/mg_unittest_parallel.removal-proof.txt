@@ -53,4 +53,6 @@ new:
 command: ctest --preset agent-ninja-release --show-only=json-v1 > <scratch>/tests.json; then search tests.json for
          mg_unittest_parallel (cmake -E cat / findstr, or a string(FIND) in a cmake -P script)
 expected hits: 0
-result: (to be recorded by the slot agent)
+result (2026-12-07, slot-8 HEAD 1bd2a28d4 after `cmake --preset windows-msvc-ninja`): 0 hits in the 6,447,056-byte
+        json-v1 test list (grep -c mg_unittest_parallel). Source search (a) re-run on the same HEAD after the comment
+        rewording: only the file itself and its pending-list entry remain, both removed in this commit.
