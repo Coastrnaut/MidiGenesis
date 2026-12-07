@@ -1,7 +1,8 @@
 # Contract: `studio mgl ablate` and `studio plan set` (MG-918)
 
 Studio family `mg.studio.cli/1`; both hosts. Songless (`--input` is the plan file). Side effect `read` (writes only
-`--out`). Base revision `none`. Exit codes 0, 1, 2 (usage), 3 (io), 4 (parse), 5 (validation), 7 (output exists).
+`--out`). Base revision `none`. Exit codes 0, 1, 2 (usage), 3 (io), 4 (parse: the plan is not valid UTF-8, `studio.parse.input`), 5 (validation),
+7 (output exists).
 
 ## mgl ablate
 

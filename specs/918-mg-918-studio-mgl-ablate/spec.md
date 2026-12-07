@@ -119,6 +119,7 @@ studio hosts, and get the same canonical JSON envelope.
 - A plan with no SECTION: flat and looped are `not_applicable`.
 - `plan set` on a plan with no carrier of the parameter (and no probe): the text is unchanged and `changed` is empty;
   the file is still written, as edit_plan returns the text.
+- A plan file that is not valid UTF-8: refused with a parse error (exit 4), where Python's text read raised.
 - Non-ASCII text in comments or names is kept byte for byte (patterns match ASCII whitespace and word characters).
 
 ## Requirements *(mandatory)*
@@ -130,19 +131,21 @@ studio hosts, and get the same canonical JSON envelope.
   balance), section detection, track clause filtering, and the flat, looped, no-theme and no-register rules.
 - **FR-002**: The result MUST report `status` (`ablated` or `not_applicable`), `kind`, `sections_before`,
   `sections_after`, the input name and sha256, and when ablated the output name, sha256 and byte count. A kind other
-  than full whose rewrite leaves the statements unchanged MUST be `not_applicable` and MUST NOT write a file.
+  than full whose rewrite leaves the statement list unchanged (compared item by item, as E02 compares `new == stmts`) MUST be `not_applicable` and MUST NOT write a file.
 - **FR-003**: The written plan MUST be the rewritten statements joined with LF plus a final LF, encoded as the input
   bytes (UTF-8), byte-identical to the file E02 writes.
 - **FR-004**: `no-theme` MUST remove THEME statements and THEME clauses (also inside `IN section { }` blocks, dropping a
   block left empty) and MUST NOT remove FOLLOW HARMONY or any other clause.
 - **FR-005**: `flat` MUST print the bar-weighted mean energy with two decimals (Python `:.2f`, round half to even on the
-  binary value); `looped` MUST repeat the first VERSE section (else the first) round(total / bars) times, at least once.
+  binary value); `looped` MUST repeat the first VERSE section (else the first) round(total / bars) times (Python round, half
+  to even), at least once.
 - **FR-006**: `studio plan set --input PLAN --param density|energy|tension|velocity|swing --value V [--energy E]
   [--section S] [--probe] --out F` MUST edit the plan as e03 edit_plan does for the same param, value and energy; with
   `--probe` the output MUST equal edit_plan's text byte for byte and the result MUST name the probe track (`E03_SWING`,
   `E03_DRUMS` or null) exactly when edit_plan's probe flag is true.
 - **FR-007**: Values MUST print as Python `f"{v:g}"`; the output MUST use LF line breaks and end with LF.
-- **FR-008**: The `plan set` result MUST list each changed line (1-based line number, before, after), the param, value,
+- **FR-008**: The `plan set` result MUST list each changed line (1-based line number counted over the input's lines as
+  Python `str.splitlines()` splits them, before, after), the param, value,
   energy, section, probe track, input and output names and sha256.
 - **FR-009**: Both commands MUST be songless (`--input` is the plan file itself, never opened as a project), registered
   on both studio hosts with the mg.studio.cli/1 envelope, parameter schema, exit codes {0, 1, 2, 3, 4, 5, 7} and
