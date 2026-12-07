@@ -611,7 +611,7 @@ the 20 MAC-CC-010 programs, the C49 test mains, the C53 RNG sites).
 - [x] **S6. Predict the combined round.** (Mac 17:52 EST: prediction under Replies) Go through your Test register and mark each failure "expected fixed by
   <chore>" or "remains after the chores", so the H3 results can be compared with the prediction. Done when the column
   exists.
-- [ ] **S7. Mac-only items (only if S1-S6 are done):**
+- [x] **S7. Mac-only items (only if S1-S6 are done):** (Mac 18:17 EST: three proposals under Replies)
   - MAC-CFG-004 (Qt license paths under Homebrew);
   - MAC-PKG-001 (a deployment target proposal);
   - a projectM-on-macOS proposal paragraph.
@@ -638,6 +638,40 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 18:17 EST, Mac: **S7: three Mac-only proposals** (text only, no files changed; owner and lead decide).
+  - **MAC-CFG-004, Qt license and attribution paths.** C45 already narrowed this.
+    - **Licence texts:** these are collected only for the Windows package now (`cmake/MidiGenesisInstall.cmake:30-52`),
+      so the old macOS warning is gone.
+    - **Attribution page:** one warning remains, at `MidiGenesisInstall.cmake:123`: "Qt third-party attributions not
+      generated", because `<qt>/Docs/Qt-<ver>` does not exist. Homebrew Qt 6.12.1 ships only `sbom.spdx.json`, with no
+      `Licenses/` and no `Docs/`; the aqt layout in CI has no `Docs/` either.
+    - **Proposal:** keep this a warning on macOS while no macOS package exists. When a package route is chosen, the
+      attribution generator reads Homebrew's SPDX SBOM (`sbom.spdx.json`: license ids per component), and the LGPL/FDL
+      texts come from the matching Qt source release. That is a download, so it is an owner decision.
+    - **Separately,** the platform warning at `CMakeLists.txt:26-29` still says only Windows and Linux are supported.
+      Since constitution 2.3.0 it could name macOS arm64 as a development platform (one line, engineering's file).
+  - **MAC-PKG-001, deployment target.**
+    - **Today:** every binary records `minos 27.2` (the SDK version), so it would not start on older macOS.
+    - **The Qt builds set the floor:** Homebrew Qt 6.12.1's `QtCore` has `minos 14.4`. Qt 6.8 (CI) supports macOS 12 and
+      later.
+    - **Proposal:** set `CMAKE_OSX_DEPLOYMENT_TARGET` to `14.4` in the `macos-base` preset. That is the highest minimum of
+      the two Qt builds, so neither build gets "built for newer macOS" link warnings. It lets the binaries run on macOS
+      14.4 and later.
+    - **Windows and Linux are untouched;** it only changes the recorded minimum. Decide together with the packaging
+      route; until then nothing is set.
+  - **projectM on macOS.**
+    - **Today:** `test_projectm_loader` is disabled on macOS. The loader already accepts a thin-arm64 or universal
+      `.dylib` (MAC-RUN-004, `3417ab786`). No macOS libprojectM exists on this machine: all 162 copies found are iOS or
+      iOS-simulator builds and may not be loaded by a macOS process.
+    - **Proposal:** the visualizer stays optional and loaded at run time, from a path the person chooses; MidiGenesis
+      never bundles or downloads it.
+    - **A macOS build of libprojectM 4.x** would use desktop OpenGL (`ENABLE_GLES=OFF`, OpenGL 4.1 core profile, which
+      macOS still provides although it is deprecated), with symbols resolved through `QOpenGLContext::getProcAddress`.
+      The iOS fork's GL resolver patch does not apply there.
+    - **Verification:** a loader test with a macOS-built dylib, which the owner builds or supplies (building it means
+      downloading the projectM sources). The test is not enabled until such a dylib exists.
+    - **Not proposed:** Metal or ANGLE on the desktop, xcframeworks, signing and notarization (owner only).
 
 - 2026-12-07 18:15 EST, Mac: **D1 delta table: integ `7a4de3551` + MAC-RUN-007, clean build, full ctest.**
   - **MAC-RUN-007 is green on the round sha; merge `8e54f0b38`.**
