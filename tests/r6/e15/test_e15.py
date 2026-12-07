@@ -95,6 +95,82 @@ def poller_checks(c):
     c.expect(code == 0 and poll["endpoints"] == [] and poll["samples"] >= 2, f"a quiet child owns nothing: {poll}")
 
 
+
+class FailingStarts:
+    """Chore C16: the next `fails` PowerShell starts fail (alternately a start OSError and exit 0xC0000142, as in the
+    machine-wide start-failure bursts); every other process call goes through unchanged. `failed` keeps the -Command
+    text of each failed start (it names the pid the cmdlet was asked about)."""
+
+    def __init__(self, fails):
+        self.fails, self.real, self.failed = fails, RX.subprocess.run, []
+
+    def __enter__(self):
+        RX.subprocess.run = self.run
+        return self
+
+    def __exit__(self, *exc):
+        RX.subprocess.run = self.real
+
+    def run(self, cmd, *a, **kw):
+        if cmd and cmd[0] == "powershell.exe" and self.fails > 0:
+            self.fails -= 1
+            self.failed.append(cmd[-1])
+            if self.fails % 2:
+                raise OSError("[WinError 1114] planted start failure")
+            return subprocess.CompletedProcess(cmd, 0xC0000142, "", "")
+        return self.real(cmd, *a, **kw)
+
+
+def start_retry_checks(c, mod):
+    """Chore C16: a failed poller start is retried (3 tries) before the measured process is launched; the rows equal a
+    run without failures, and three failures in a row still make the unit poller_unavailable."""
+    import os
+    tries, wait = RX.POLLER_START_TRIES, RX.POLLER_RETRY_WAIT_S
+    child = subprocess.Popen([sys.executable, "-I", "-c", BOUND_CHILD.format(hold=60)], stdout=subprocess.PIPE)
+    try:
+        port = int(child.stdout.readline().split()[0])
+        clean = RX.bound_rows(child.pid, tries, wait)
+        for fails in (1, 2):
+            retries = []
+            with FailingStarts(fails):
+                rows = RX.bound_rows(child.pid, tries, wait, retries)
+            c.expect(rows == clean and len(retries) == fails and any(e["local"] == f"127.0.0.1:{port}" for e in rows),
+                     f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}")
+        with FailingStarts(3):
+            try:
+                RX.bound_rows(child.pid, tries, wait)
+                c.expect(False, "C16 three failed starts raise OSError")
+            except OSError as e:
+                c.expect("bound sweep" in str(e), f"C16 three failed starts raise OSError: {e}")
+    finally:
+        child.kill()
+        child.wait()
+
+    class Ctx:  # run_unit through the real poller on a quiet child
+        last_poll = None
+
+        def studio(self, *a, **kw):
+            code, out, self.last_poll = RX.poll_process([sys.executable, "-I", "-c", "import time; time.sleep(1)"],
+                                                        None, 60, None)
+            return code, {"ok": True, "result": {}}
+
+        def exclude(self, *a):
+            pass
+    with tempfile.TemporaryDirectory() as td:
+        for fails, want in ((0, "observed"), (1, "observed"), (3, "poller_unavailable")):
+            ctx = Ctx()
+            with FailingStarts(fails) as fs:
+                row = mod.run_unit(ctx, "catalog:info|planted", [], "MGCANARYPLANTED", Path(td))
+            st = ctx.last_poll["poller_start"]
+            c.expect(row.get("status") == want and st["attempts"] == min(fails + 1, tries)
+                     and all(f"-OwningProcess {os.getpid()} " in f for f in fs.failed)
+                     and st["ready_at"] <= st["launched_at"]
+                     and (fails == 3) == ctx.last_poll.get("error", "").startswith("poller start"),
+                     f"C16 {fails} failed start(s): unit {row.get('status')}, attempts {st['attempts']}, the failed "
+                     f"starts were the start check before launch, poller ready before the CLI launch "
+                     f"({st['ready_at']:.3f} <= {st['launched_at']:.3f})")
+
+
 class Sim:
     """A simulated studio CLI with planted endpoints, canaries and mock categories (no process is started)."""
 
@@ -239,6 +315,7 @@ def main(argv=None) -> int:
     c = EP.Checks("r6_e15")
     poller_checks(c)
     mod = load()
+    start_retry_checks(c, mod)
     analysis_checks(c, mod)
     if not has_ws(a.dev_bin):  # the core-only build has no midigenesis_ws: the planted checks above still ran
         print("skip: AC3 real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")

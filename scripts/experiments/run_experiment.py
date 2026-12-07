@@ -252,22 +252,30 @@ BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorActi
             "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
 
 
-def bound_rows(pid):
+POLLER_START_TRIES, POLLER_RETRY_WAIT_S = 3, 2  # chore C16: machine-wide 0xC0000142 start-failure bursts
+
+
+def bound_rows(pid, tries=2, wait_s=0, retries=None):
     """[endpoint] for every bound-only TCP socket of `pid` (Get-NetTCPConnection -State Bound; no administrator
-    rights). Raises OSError when the cmdlet cannot run twice in a row (one retry: PowerShell can start slowly when the
-    machine is loaded; each try may take BOUND_TIMEOUT_S)."""
-    for attempt in (1, 2):
+    rights). A PowerShell that gave no measurement (it did not start, timed out or exited non-zero, such as
+    0xC0000142) is started again, up to `tries` times with `wait_s` between; each retry is appended to `retries`. A
+    completed sweep is never retried. Raises OSError when every try fails. The default (2 tries, no wait) is the
+    in-run sweep of MG-779; chore C16 uses 3 tries 2 s apart for the start check before the measured process."""
+    import time
+    for attempt in range(1, tries + 1):
         try:
             r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
                                 BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+            failure = None if r.returncode == 0 else f"exit {r.returncode}: {r.stderr.strip()[:200]}"
         except (OSError, subprocess.TimeoutExpired) as e:
-            if attempt == 2:
-                raise OSError(f"bound sweep: {e}") from e
-            continue
-        if r.returncode == 0:
+            failure = str(e)
+        if failure is None:
             break
-        if attempt == 2:
-            raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
+        if attempt == tries:
+            raise OSError(f"bound sweep: {failure}")
+        if retries is not None:
+            retries.append(f"try {attempt}: {failure}")
+        time.sleep(wait_s)
     out = []
     for line in r.stdout.splitlines():
         addr, _, port = line.strip().rpartition("|")
@@ -284,9 +292,19 @@ def poll_process(cmd, data, timeout, env, on_start=None):
     Connections shorter than the interval can be missed; a process that ends before the first sample is unsampled."""
     import threading
     import time
+    # Chore C16: the poller must start before the measured process does, so a retry never shortens the observation
+    # window. The Bound cmdlet runs once on this runner's own process (3 tries, 2 s apart); if it never starts, the
+    # unit is poller_unavailable as before (the process still runs, unobserved by the Bound sweep).
+    retries, error = [], []
+    try:
+        bound_rows(os.getpid(), POLLER_START_TRIES, POLLER_RETRY_WAIT_S, retries)
+    except OSError as e:
+        error.append(f"poller start: {e}")
+    ready_at = time.monotonic()
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE if data is not None else None, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, env=env)
-    seen, stamps, error, stop = {}, [], [], threading.Event()
+    launched_at = time.monotonic()
+    seen, stamps, stop = {}, [], threading.Event()
 
     def loop():
         while True:
@@ -344,6 +362,9 @@ def poll_process(cmd, data, timeout, env, on_start=None):
             "endpoints": [seen[k] for k in sorted(seen)]}
     if error:
         poll["error"] = error[0]
+    # chore C16: how the poller started; the caller moves it to the attempt log, it is not part of the measurement
+    poll["poller_start"] = {"attempts": len(retries) + 1,
+                            "retries": retries, "ready_at": ready_at, "launched_at": launched_at}
     return code, stdout, poll
 
 
@@ -481,6 +502,10 @@ class Context:
             run_env = dict(run_env, **{str(k): str(v) for k, v in env.items()})
         if poll:
             code, stdout, polled = poll_process(cmd, data, timeout, run_env)
+            start = polled.pop("poller_start")
+            if start["retries"]:  # chore C16: noted in deviations.md, never in the result
+                self.log(f"poller start retried in studio call {self.calls} ({program} "
+                         f"{' '.join(self.short(str(a)) for a in args[:2])}): " + "; ".join(start["retries"]))
             self.last_poll = polled
         else:
             try:
@@ -502,6 +527,7 @@ class Context:
         if polled is not None:
             rec["endpoints"] = polled["endpoints"]
             rec["poll"] = {k: v for k, v in polled.items() if k not in ("endpoints", "method", "bound_method")}
+            rec["poller_start_attempts"] = start["attempts"]  # chore C16: per unit, in the attempt log only
         self._append(rec)
         self._keep_outputs(config, program, args, request)
         return code, envelope

@@ -32,6 +32,14 @@
 // (that request fails and its window or cell is recorded as failed with real.uncertain; the rest of the run continues).
 // The cap is clamped to kHardCapUsd whatever --cap says; the spend check and the dispatch line are written under a
 // cross-process lock so that concurrent runs cannot both pass the check.
+// Round 6 (chore C15): a real Claude run needs --share research|engineering (exit 3 without it; the Round 5 route is
+// closed) and then charges the MG-871 key ring: the studio's key-ring ledger and Credential Manager keys (labels only;
+// --key-file is not read), the combined cap 491.711733 USD including the recorded opening balance, the share's sub-cap
+// (research 40, engineering 160; --cap is clamped to it; the 200 USD reserve is owner-only and never selectable) and an
+// announced rollover (a key_ring line in the wire log and on stdout before the first call on the next key). A request
+// whose worst case does not fit the share or the combined cap is refused before sending. `spend-total` prints the
+// opening balance, each share and the combined totals, read-only and without key material. --mock yes runs may give
+// --key-ring-ledger FILE (mock keys only); real runs always use the studio's ledger.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QDateTime>
@@ -98,6 +106,8 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
@@ -129,6 +139,11 @@ constexpr const char* kApproval =
     "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10); 2026-12-03 MG-642 and the Round 5 prompt A/Bs: "
     "\"i approve another 20 spend cap\", raise the total cap to 91.71 (hard total cap 91.711733 USD = 71.711733 + 20)";
 using mgrv::kHardCapUsd;  // 91.711733 USD (owner, 2026-12-03), tests/tools/real_validation.h
+using mgrv::kShareResearchUsd;
+using mgrv::kShareEngineeringUsd;
+using mgrv::kShareReserveUsd;
+using mgrv::kOpeningSeedUsd;
+using mgrv::kOpeningSeedSource;
 
 struct Price {
     double in = 0, out = 0, cacheWrite = 0, cacheRead = 0;  // USD per million tokens
@@ -223,6 +238,117 @@ struct WireState {
     std::function<void(int)> beforeSend;  // kill hook (send index, 1-based)
 };
 
+// ---------------- Round 6 shares and the key ring (chore C15) ----------------
+struct ShareConfig {
+    bool ring = false;       // --share given: the key-ring route
+    bool mock = false;
+    std::string share;       // research | engineering
+    double shareCapUsd = 0;
+    QString ledgerPath;      // MG-871 key-ring ledger
+    QString balanceFile;     // r6-opening-balance.jsonl beside the ledger
+    QString spendFile;       // legacy --spend-file, or the share's spend file beside the ledger
+    double cap = kHardCapUsd;
+};
+ShareConfig g_share;
+std::shared_ptr<ai::KeyRingSession> g_ring;
+std::weak_ptr<WireState> g_ringWire;  // the Claude wire whose log receives key_ring notice lines
+double g_openingUsd = 0;
+
+struct OpeningBalance {
+    double amountUsd = kOpeningSeedUsd;
+    std::string source = kOpeningSeedSource, date, note;
+    int entries = 0;
+    bool recorded = false;  // false: no file yet (the seed applies and is written on the first key-ring run)
+    std::string error;
+};
+
+// Append-only entries {"amount_usd","source","date","note"}; the last one counts. Every entry needs a non-negative
+// amount within the combined cap and a non-empty source, date and note; entries after the first need a source other
+// than the seed text (a replacement quotes the owner). Any defect is an error and blocks key-ring runs.
+OpeningBalance readOpeningBalance(const QString& path) {
+    OpeningBalance b;
+    QFile f(path);
+    if (!f.exists()) return b;
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        b.error = "opening balance file unreadable";
+        return b;
+    }
+    b.recorded = true;
+    int lineNo = 0;
+    while (!f.atEnd()) {
+        const QByteArray line = f.readLine().trimmed();
+        ++lineNo;
+        if (line.isEmpty()) continue;
+        auto j = Json::parse(line.toStdString());
+        const Json o = j.ok() ? j.value() : Json();
+        const bool shape = o.isObject() && o["amount_usd"].isNumber() && o["source"].isString() && o["date"].isString() && o["note"].isString();
+        const double amount = shape ? o["amount_usd"].asDouble() : -1;
+        if (!shape || amount < 0 || amount * 1e6 > static_cast<double>(ai::kCombinedCapMicros) || o["source"].asString().empty() ||
+            o["date"].asString().empty() || o["note"].asString().empty() || (b.entries > 0 && o["source"].asString() == kOpeningSeedSource)) {
+            b.error = "opening balance entry on line " + std::to_string(lineNo) + " is malformed";
+            return b;
+        }
+        b.amountUsd = amount;
+        b.source = o["source"].asString();
+        b.date = o["date"].asString();
+        b.note = o["note"].asString();
+        ++b.entries;
+    }
+    if (b.entries == 0) b.error = "opening balance file has no entry";
+    return b;
+}
+
+bool seedOpeningBalance(const QString& path) {
+    Json e = Json::object();
+    e["amount_usd"] = kOpeningSeedUsd;
+    e["source"] = std::string(kOpeningSeedSource);
+    e["date"] = nowUtc().substr(0, 10);
+    e["note"] = std::string("the full Round 5 cap counted as spent until the owner records a measured figure (append a new entry, never edit this one)");
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    appendLine(path, e);
+    return QFileInfo::exists(path);
+}
+
+// The key ring of this run: the ledger, the opening balance (seeded when missing) and a session whose notices go to
+// stdout and to the Claude wire log as key_ring lines. Created by the first Claude chain of a key-ring run.
+bool ensureRing(std::string& error) {
+    if (g_ring) return true;
+    OpeningBalance b = readOpeningBalance(g_share.balanceFile);
+    if (b.error.empty() && !b.recorded) {
+        if (!seedOpeningBalance(g_share.balanceFile)) {
+            error = "could not record the opening balance";
+            return false;
+        }
+        b = readOpeningBalance(g_share.balanceFile);
+    }
+    if (!b.error.empty()) {
+        error = b.error;
+        return false;
+    }
+    g_openingUsd = b.amountUsd;
+    auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+    if (!l.ok()) {
+        error = "key ring: " + l.error().code;
+        return false;
+    }
+    const std::string path = g_share.ledgerPath.toStdString();
+    g_ring = std::make_shared<ai::KeyRingSession>(
+        l.value(), [path](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(path, x); }, ai::KeyRingSession::JournalSink{},
+        [](const ai::KeyRingNotice& n) {
+            std::printf("real_validation: key ring %s: %s\n", n.kind.c_str(), n.text.c_str());
+            std::fflush(stdout);
+            if (auto w = g_ringWire.lock()) {
+                Json j = Json::object();
+                j["event"] = "key_ring";
+                j["kind"] = n.kind;
+                j["text"] = n.text;
+                j["utc"] = nowUtc();
+                appendLine(w->wireLog, j);
+            }
+        });
+    return true;
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -263,6 +389,28 @@ public:
                     appendLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.cap",
                                                                      "the worst case would exceed the total Claude spend cap; nothing was sent"));
+                }
+                // Key-ring route: the opening balance plus the ring's spent and reserved amounts (this request's worst case
+                // was reserved by the key_ring layer just outside) must stay within the combined cap.
+                if (g_share.ring && g_ring) {
+                    const ai::KeyRingLedger l = g_ring->snapshot();
+                    const double combined = g_openingUsd + static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
+                    const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
+                    if (combined > combinedCap + 1e-9) {
+                        s_->halted = true;
+                        s_->haltReason = "combined_cap";
+                        Json r = Json::object();
+                        r["event"] = "refused";
+                        r["target"] = s_->target;
+                        r["worst_usd"] = worst;
+                        r["committed_usd"] = combined;
+                        r["inflight_usd"] = s_->inflight;
+                        r["cap_usd"] = combinedCap;
+                        r["utc"] = nowUtc();
+                        appendLine(s_->wireLog, r);
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.combined_cap",
+                                                                         "the worst case would exceed the combined Round 6 cap (opening balance included); nothing was sent"));
+                    }
                 }
                 s_->inflight += worst;
             }
@@ -758,25 +906,47 @@ struct ChainBuilder {
             error = "no confirmed official price for " + model;
             return false;
         }
-        auto kf = qt::loadKeyFile(keyFile);
-        if (!kf) {
-            error = "key file: " + kf.error().code;
-            return false;
+        if (g_share.ring) {
+            // Round 6 key ring (chore C15): labels and Credential Manager keys; --key-file is never read.
+            if (!ensureRing(error)) return false;
+            if (g_share.mock) {
+                g_ring->setCredentialCheck([](const std::string&) { return true; });
+                credential = []() -> std::optional<QString> {  // MOCK key (never a real credential): the adapter is scripted
+                    const std::string label = g_ring ? g_ring->activeLabel() : std::string();
+                    if (label.empty()) return std::nullopt;
+                    return QString::fromStdString("sk-ant-mock-c15-" + label + std::string(24, '0'));
+                };
+            } else {
+                auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                credential = qt::makeKeyRingCredentialSource(vault, g_ring);
+            }
+            g_ringWire = wire;
+        } else {
+            if (!g_share.mock) {
+                error = "a real Claude run charges a Round 6 share: give --share research|engineering (chore C15); nothing was sent";
+                return false;
+            }
+            auto kf = qt::loadKeyFile(keyFile);
+            if (!kf) {
+                error = "key file: " + kf.error().code;
+                return false;
+            }
+            auto accounts = kf.value().accounts;
+            for (const auto& a : accounts) {
+                ai::registerSessionSecret(a.key);
+                ai::registerSessionSecret(a.email);
+            }
+            if (accounts.empty()) {
+                error = "key file has no usable account";
+                return false;
+            }
+            accounts.resize(1);  // the first account only (no failover to other accounts)
+            pool = std::make_shared<ai::AccountPool>();
+            pool->setAccounts(std::move(accounts));
+            pool->selectIndex(0);
+            credential = qt::makeAccountCredentialSource(pool, std::make_shared<NoCredentialStore>(), qt::CredentialPolicy{});
         }
-        auto accounts = kf.value().accounts;
-        for (const auto& a : accounts) {
-            ai::registerSessionSecret(a.key);
-            ai::registerSessionSecret(a.email);
-        }
-        if (accounts.empty()) {
-            error = "key file has no usable account";
-            return false;
-        }
-        accounts.resize(1);  // the first account only (no failover to other accounts)
-        pool = std::make_shared<ai::AccountPool>();
-        pool->setAccounts(std::move(accounts));
-        pool->selectIndex(0);
-        credential = qt::makeAccountCredentialSource(pool, std::make_shared<NoCredentialStore>(), qt::CredentialPolicy{});
         qt::ProviderSettings ps;
         ps.provider = qt::ProviderChoice::Claude;
         ps.claudeModel = QString::fromStdString(model);
@@ -835,6 +1005,7 @@ struct ChainBuilder {
         o.budget = lim;
         o.prices = prices();
         o.privacy = qt::defaultPrivacyPolicy();
+        if (provider == "claude" && g_share.ring) o.keyRing = g_ring;  // MG-871 layer: per-key caps and announced rollover
         auto w = wire;
         o.innerGuard = [w](ai::ModelProvider& adapter) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<WireGuard>(adapter, w); };
         if (store) {
@@ -861,8 +1032,9 @@ std::shared_ptr<WireState> makeWire(const Args& a, const std::string& provider, 
     w->model = model;
     w->target = a.get("target", "run").toStdString();
     w->wireLog = QDir(outDir).filePath("wire.jsonl");
-    w->spendFile = a.get("spend-file");
-    w->cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
+    (void)a;
+    w->spendFile = g_share.spendFile;  // chore C15: the share's spend file on the key-ring route
+    w->cap = g_share.cap;              // clamped to the share (key ring) or to kHardCapUsd (legacy mock runs)
     if (provider == "claude") w->price = claudePrice(model);
     return w;
 }
@@ -922,7 +1094,7 @@ int cmdResume(const Args& a) {
         tx.reset();
         task = tr.id;
         ws::BudgetLimitValues lim;
-        lim.maxCostMicros = static_cast<std::int64_t>(std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd) * 1e6);
+        lim.maxCostMicros = static_cast<std::int64_t>(g_share.cap * 1e6);
         if (!ws::ProviderBudgetLedger(*store, ids).openSession(kResumeBudget, lim).ok()) return 4;
         Json j = Json::object();
         j["task"] = task.str();
@@ -3541,8 +3713,8 @@ int cmdProduction(const Args& a) {
     st.outDir = outDir;
     if (st.brief.empty() || st.brief.size() > orch::kMaxCampaignBriefBytes) return 2;
     const std::string label = a.get("label", "mg642-song").toStdString();
-    const QString spendFile = a.get("spend-file");
-    const double cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
+    const QString spendFile = g_share.spendFile;  // chore C15: the share's spend file on the key-ring route
+    const double cap = g_share.cap;
     const double budget = std::max(0.0, a.dbl("budget", kDefaultBudgetUsd));
     const bool albumRequested = a.get("album", "auto") != "no";
     state->targetPrefix = std::string("MG-642/production") + (mock ? "/mock" : "");
@@ -3877,12 +4049,183 @@ int cmdProduction(const Args& a) {
     return finishSummary(done ? 0 : 3);
 }
 
+// ---------------- Round 6 shares: argument resolution, run lock, spend-total (chore C15) ----------------
+// The studio's key-ring ledger (organisation MidiGenesis, application MidiGenesis Studio; src/cli_ws/studio_host.cpp).
+QString studioLedgerPath() {
+    const QString base = qEnvironmentVariable("LOCALAPPDATA");
+    return base.isEmpty() ? QString() : QDir(base).filePath("MidiGenesis/MidiGenesis Studio/keyring-ledger.json");
+}
+QString shareFileFor(const QString& ledger, const std::string& share) {
+    return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("r6-share-" + share + ".jsonl"));
+}
+QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl"); }
+double shareCapOf(const std::string& share) { return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : 0.0; }
+
+// 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
+int resolveShare(const Args& a) {
+    g_share = ShareConfig{};
+    g_ring.reset();
+    g_ringWire.reset();
+    g_openingUsd = 0;
+    g_share.mock = a.get("mock") == "yes";
+    g_share.spendFile = a.get("spend-file");
+    g_share.cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
+    const std::string share = a.get("share").toStdString();
+    if (share.empty()) return 0;
+    if (share == "reserve") {
+        std::fprintf(stderr, "usage: the 200 USD reserve is owner-only and is never selected by a flag; give --share research|engineering\n");
+        return 2;
+    }
+    if (share != "research" && share != "engineering") {
+        std::fprintf(stderr, "usage: --share research|engineering\n");
+        return 2;
+    }
+    if (!g_share.spendFile.isEmpty()) {
+        std::fprintf(stderr, "usage: --share keeps its spend beside the key-ring ledger; --spend-file is not used with it\n");
+        return 2;
+    }
+    QString ledger = a.get("key-ring-ledger");
+    if (!g_share.mock && !ledger.isEmpty()) {
+        std::fprintf(stderr, "usage: a real run always charges the studio's key-ring ledger; --key-ring-ledger is for --mock yes runs\n");
+        return 2;
+    }
+    if (g_share.mock && ledger.isEmpty()) {
+        std::fprintf(stderr, "usage: a mock key-ring run needs --key-ring-ledger FILE (never the studio's)\n");
+        return 2;
+    }
+    if (ledger.isEmpty()) ledger = studioLedgerPath();
+    if (ledger.isEmpty()) {
+        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        return 2;
+    }
+    g_share.ring = true;
+    g_share.share = share;
+    g_share.shareCapUsd = shareCapOf(share);
+    g_share.ledgerPath = ledger;
+    g_share.balanceFile = balanceFileFor(ledger);
+    g_share.spendFile = shareFileFor(ledger, share);
+    g_share.cap = std::min(a.dbl("cap", g_share.shareCapUsd), g_share.shareCapUsd);
+    return 0;
+}
+
+// One real key-ring run at a time on this machine: the ledger is read once and saved after every change.
+class RingRunLock {
+public:
+    RingRunLock() = default;
+    ~RingRunLock() {
+        if (h_) {
+            ::ReleaseMutex(h_);
+            ::CloseHandle(h_);
+        }
+    }
+    RingRunLock(const RingRunLock&) = delete;
+    RingRunLock& operator=(const RingRunLock&) = delete;
+    bool acquire() {
+        h_ = ::CreateMutexW(nullptr, FALSE, L"Local\\MidiGenesisRealKeyRingRun");
+        if (!h_) return false;
+        const DWORD w = ::WaitForSingleObject(h_, 0);
+        if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) return true;
+        ::CloseHandle(h_);
+        h_ = nullptr;
+        return false;
+    }
+
+private:
+    HANDLE h_ = nullptr;
+};
+
+std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
+
+// Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
+// and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
+int cmdSpendTotal(const Args& a) {
+    QString ledger = a.get("key-ring-ledger");
+    if (ledger.isEmpty()) ledger = studioLedgerPath();
+    if (ledger.isEmpty()) {
+        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        return 3;
+    }
+    const OpeningBalance b = readOpeningBalance(balanceFileFor(ledger));
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    Json out = Json::object();
+    out["schema"] = "mg.real.spend_total/1";
+    Json lines = Json::array();
+    auto line = [&](const std::string& t) {
+        std::printf("%s\n", t.c_str());
+        lines.push(Json(t));
+    };
+    Json ob = Json::object();
+    ob["amount_usd"] = b.amountUsd;
+    ob["source"] = b.source;
+    ob["date"] = b.date;
+    ob["note"] = b.note;
+    ob["entries"] = b.entries;
+    ob["recorded"] = b.recorded;
+    if (!b.error.empty()) ob["error"] = b.error;
+    out["opening_balance"] = ob;
+    line("opening balance: " + ai::formatMicrosUsd(usdMicros(b.amountUsd)) + " (" + b.source + (b.date.empty() ? "" : ", " + b.date) +
+         (b.recorded ? ", recorded in " + std::to_string(b.entries) + " entr" + (b.entries == 1 ? "y" : "ies") : ", not yet recorded: seeded on the first key-ring run") +
+         (b.error.empty() ? "" : "; ERROR: " + b.error) + ")");
+    Json shares = Json::object();
+    double sharesSpent = 0;
+    for (const std::string share : {"research", "engineering"}) {
+        const double spent = spendTotal(shareFileFor(ledger, share));
+        const double cap = shareCapOf(share);
+        sharesSpent += spent;
+        Json sj = Json::object();
+        sj["cap_usd"] = cap;
+        sj["spent_usd"] = spent;
+        sj["remaining_usd"] = std::max(0.0, cap - spent);
+        shares[share] = sj;
+        line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
+             ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))));
+    }
+    Json rj = Json::object();
+    rj["cap_usd"] = kShareReserveUsd;
+    rj["selectable"] = false;
+    shares["reserve"] = rj;
+    out["shares"] = shares;
+    line("share reserve: " + ai::formatMicrosUsd(usdMicros(kShareReserveUsd)) + " (owner-only; no flag selects it)");
+    const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
+    Json cj = Json::object();
+    cj["cap_usd"] = combinedCap;
+    cj["opening_usd"] = b.amountUsd;
+    if (l.ok()) {
+        const double spent = static_cast<double>(l.value().combinedSpentMicros()) / 1e6;
+        const double reserved = static_cast<double>(l.value().combinedReservedMicros()) / 1e6;
+        Json kj = Json::object();
+        kj["keys"] = static_cast<std::int64_t>(l.value().liveKeys());
+        kj["active"] = l.value().active;
+        kj["spent_usd"] = spent;
+        kj["reserved_usd"] = reserved;
+        kj["rollovers"] = static_cast<std::int64_t>(l.value().rollovers.size());
+        out["key_ring"] = kj;
+        line("key ring: " + std::to_string(l.value().liveKeys()) + " live key(s), active '" + l.value().active + "', spent " +
+             ai::formatMicrosUsd(usdMicros(spent)) + ", reserved " + ai::formatMicrosUsd(usdMicros(reserved)));
+        const double total = b.amountUsd + spent + reserved;
+        cj["ring_spent_usd"] = spent;
+        cj["ring_reserved_usd"] = reserved;
+        cj["total_usd"] = total;
+        cj["remaining_usd"] = std::max(0.0, combinedCap - total);
+        line("combined: " + ai::formatMicrosUsd(usdMicros(total)) + " of " + ai::formatMicrosUsd(usdMicros(combinedCap)) +
+             " (opening balance + key ring), remaining " + ai::formatMicrosUsd(usdMicros(std::max(0.0, combinedCap - total))));
+    } else {
+        cj["error"] = l.error().code;
+        line("key ring: unreadable (" + l.error().code + ")");
+    }
+    cj["shares_spent_usd"] = sharesSpent;
+    out["combined"] = cj;
+    out["lines"] = lines;
+    if (!a.get("out").isEmpty()) writeFile(a.get("out"), out.dump());
+    return b.error.empty() && l.ok() ? 0 : 3;
+}
+
 }  // namespace
 
 namespace mgrv {
 int run(const QStringList& args) {
     if (args.size() < 2) {
-        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production --key value ...\n");
+        std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
         return 2;
     }
     Args a;
@@ -3891,6 +4234,13 @@ int run(const QStringList& args) {
         a.v[args[i].mid(2).toStdString()] = args[i + 1];
     }
     const QString cmd = args[1];
+    if (cmd == "spend-total") return cmdSpendTotal(a);
+    if (const int code = resolveShare(a); code != 0) return code;
+    RingRunLock ringLock;
+    if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
+        std::fprintf(stderr, "blocked: another key-ring run of real_validation is active (one at a time); nothing was sent\n");
+        return 3;
+    }
     g_songs.begin(a, cmd);
     if (cmd == "resume") return cmdResume(a);
     if (cmd == "resolve") return cmdResolve(a);

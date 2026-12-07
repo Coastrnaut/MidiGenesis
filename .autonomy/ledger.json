@@ -87806,15 +87806,78 @@
       "spec_path": "specs/897-mg-897-e44-engine-family-factor-engine-family-on",
       "scope": "E44's registered design is 24 R6-004 songs x 5 seeds x 4 engine families = 480 untouched realisations, but no studio command selects an engine family when an MGL song is realised (MG-801 preregistration mismatch 1 ran 120). The registration does not define the four families, so they are fixed here (lead decision 2026-12-06, approved by the lead, reversible, recorded in the spec): `declared` (the plan's own ENGINE per cell; the default), `primary` and `alternate` (every ENGINE cell's engine replaced by the first or second engine of its track role's MG-636 fallback chain) and `contrast` (the first enabled registry engine, in ascending id order, whose registered roles include the track role and that is neither chain engine nor the declared one; rules over registry facts only, contract docs/lab/engineering/rounds/round6/contracts/engine-families.md, fixed before any E44 run); a cell whose pick equals its declared engine or has no candidate stays declared and is counted; theme and phrase cells are untouched, a substitute engine keeps only the cell parameters it declares (as the MG-636 fallback does) and an engine failure still falls back per section with the announced warning. `--engine-family declared|primary|alternate|contrast` is added to `studio validity matrix` (the E44 realisation source) and `studio reproduce`, the family is named in the result and in the seams block where one is printed, and the E44 runner (tests/r6/e44) loops over the four families so its dry run reports 480 realisations in 24 song clusters. With no option, or `declared`, every output is byte-identical to the build before this feature. No seam code-map file (tests/r6/seams/seam_contract_frozen.cmake) is touched and no engine or compiler source refers to a held-out measure. Fixtures are hand-built MGL and existing CLI test fixtures; the tests never read out/r6-holdout. It changes the frozen build, so it lands before MG-769 (MG-769's next_action names it). Qt-free core",
       "acceptance": "for one song and seed each of the four families gives a distinct realisation that is byte-identical on repeat; the output without the option and with `declared` is byte-identical to the pre-feature output (pinned hash); an unknown family exits 2; the E44 dry run on development fixtures asserts 24 x 5 x 4 = 480 realisations and 24 clusters; the command catalog, CLI reference and parity map name the option; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "75a0f0e67449e1fe591a436c2dc11ceb2d82db21",
+      "started_utc": "2026-12-07T00:07:07+00:00",
+      "updated_utc": "2026-12-07T03:31:30+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/configure.log",
+          "log_sha256": "54309a0d973e20ea218241cd9e8a75b171d78292d5101a27576435df1a70d466",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/build-release.log",
+          "log_sha256": "bb00e6c60d3d24ce67c3c5f4cf5f8126b2f355b7ae9051e9d921355dfeef050f",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/test-release.log",
+          "log_sha256": "d62646f07410e7ed0f32b570f7148f0c14c9fa0e74fe021acde3b084e71ee7e1",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/core-configure.log",
+          "log_sha256": "5432659a5707d038233db734213c4b400dc96b93d600261e66271a77cd0b94a4",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/core-build-release.log",
+          "log_sha256": "b9f44add554951b02590d0e916ad55be1c984db5c28281a9e15e8289138c1f17",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-897/20261207T023712Z/core-test-release.log",
+          "log_sha256": "8e5665b39f6a1ed4449bede7dfebd2a8b0e58da0c03baa273c3ae3bffdbda7c2",
+          "kind": "native-windows",
+          "run_id": "20261207T023712Z",
+          "tests": "^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-897/20261207T023712Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "MG-801 is the E44 experiment run, which needs the MG-769 frozen build; MG-897 is the engine-family factor that run uses and must land before MG-769 (amendment e44family1206). The edge to MG-801 means uses-with, not built-on: MG-897's code and tests depend only on passed MG-722/760/651/652, and gate BN (MG-897/20261207T023712Z) covers it on dev fixtures. MG-801 still runs after the freeze.",
       "notes": [
         "R6 amendment e44family1206: owner decision 2026-12-06 evening (\"Want 480\", via the PM): the E44 engine-family factor (MG-897), so E44 realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-item amendment, lands before MG-769; engineering-only, no research id"
       ],
@@ -90775,7 +90838,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T02:36:36+00:00",
+  "updated_utc": "2026-12-07T03:31:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
