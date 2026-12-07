@@ -14,7 +14,7 @@
 
 ## Phase 3: User Story 1 and 2 - curve and SVG (P1)
 
-- [ ] T004 [US1] Add src/cli/studio_stats_multiverse.cpp with `stats multiverse`: params per data-model.md (`declaration` object or `declaration_file` string, "exactly one"; `raw` string required; `manifest`, `result` strings optional; `frozen_estimate` number optional); checks in multiverse_main order with the verbatim refusal texts of data-model.md (exit 2 studio.usage.data); frozen estimate precedence result.json > declaration > param with the conflict refusals; result mg.stats.multiverse/1 {schema, curve, svg, svg_sha256, raw_sha256, overrides}; catalog record (side effect read) with executed examples; register from addStatsCommands in src/cli/studio_stats.cpp; map --declaration, --raw, --manifest, --result in src/cli/studio_core.cpp
+- [ ] T004 [US1] Add src/cli/studio_stats_multiverse.cpp with `stats multiverse`: params per data-model.md (`declaration` object or `declaration_file` string, "exactly one"; `raw` string required; `manifest`, `result` strings optional; `frozen_estimate` number optional); checks in multiverse_main order with the verbatim refusal texts of data-model.md (exit 2 studio.usage.data); frozen estimate precedence result.json > declaration > param with the conflict refusals; result mg.stats.multiverse/1 {schema, curve, svg, svg_sha256, raw_sha256, overrides} (nullable curve keys named in the output schema description under "Keys outside the schema subset", G7a single-type schema rule); catalog record (side effect read) with executed examples; register from addStatsCommands in src/cli/studio_stats.cpp; map --declaration, --raw, --manifest, --result in src/cli/studio_core.cpp
 - [ ] T005 [US2] Grow tests/r6/runner/test_stats_parity.py with multiverse: write each planted case (robust, fragile, mixed) and the edge tables (>512 specs, first_seed with missing seeds, cluster_percentile with min_clusters below and above, a no-usable-unit specification, all-equal estimates for the flat SVG range, non-ASCII unit and entry names for escaping and the declaration hash) to a temp folder, run the command and compare curve field by field and the SVG bytes with stats.specification_curve / stats.curve_svg; planted perturbation
 
 ## Phase 4: User Story 3 and 4 - refusals (P1/P2)
@@ -40,3 +40,16 @@ T003 data files beside T004; T007 is independent of the library.
 
 MVP: library + labels/baseline (core test), then the command with curve and SVG parity, then the refusals with their
 reason texts.
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| A1 | MEDIUM | G7a's single-type schema rule (main 3b357b5b3): the curve holds nullable keys (frozen estimate of a no-usable-unit spec, percentile ranks) that T004 did not place | T004 names them in the output schema description under "Keys outside the schema subset" |
+| A2 | LOW | T007 extends tests/r6/stats/r7/stats_cli.cmake, a G7a file now on main | additive optional field only; the six G7a case files stay valid (T010 reruns cli.r7_stats_*) |
+| A3 | LOW | spec.md lists FR-013 before FR-012 | left as is (ids unchanged) |
+
+Coverage: FR-001 T004; FR-002 T004, T006; FR-003 T002-T003, T005; FR-004 T002, T005; FR-005 T002, T005; FR-006 T003;
+FR-007 T005; FR-008 T003; FR-009 T006-T007; FR-010 T004, T006, T008; FR-011 T010; FR-012 T004, T006; FR-013 T009;
+SC-001 T003, T005; SC-002 T005; SC-003 T006; SC-004 T010; SC-005 T010. No constitution conflict, no duplication, no
+unresolved placeholder. 13 requirements, 5 success criteria, 10 tasks, coverage 100%, critical issues 0.
