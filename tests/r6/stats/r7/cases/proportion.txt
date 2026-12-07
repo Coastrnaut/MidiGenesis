@@ -1,0 +1,23 @@
+# MG-900 `studio stats proportion`: synthetic counts only (no registered input). Fields: capture | exit | words.
+proportion-single | 0 | stats proportion --params '{"k": 3, "n": 20}'
+proportion-single-mde | 0 | stats proportion --params '{"k": 0, "n": 50}' --p0 0.1 --mde-power 0.8 --alternative less
+proportion-single-mde-none | 0 | stats proportion --params '{"k": 2, "n": 5, "p0": 0.05}' --mde-power 0.9
+proportion-single-empty | 0 | stats proportion --params '{"k": 0, "n": 0}'
+proportion-single-large | 0 | stats proportion --params '{"k": 37, "n": 200, "p0": 0.25}' --level 0.9 --alternative greater
+proportion-paired | 0 | stats proportion --params '{"a": 10, "b": 7, "c": 2, "d": 11}'
+proportion-paired-c0 | 0 | stats proportion --params '{"a": 4, "b": 5, "c": 0, "d": 3}' --alternative greater --level 0.9
+proportion-paired-empty | 0 | stats proportion --params '{"a": 0, "b": 0, "c": 0, "d": 0}'
+proportion-independent | 0 | stats proportion --params '{"k1": 12, "n1": 20, "k2": 5, "n2": 20}'
+proportion-independent-empty | 0 | stats proportion --data {here}/data/proportion-empty-arm.json --alternative less
+- | 1 | stats proportion --params '{"k": 10, "n": 1100}'
+- | 2 | stats proportion --params '{"k": 5, "n": 3}'
+- | 2 | stats proportion --params '{"a": 1, "b": -1, "c": 0, "d": 2}'
+- | 2 | stats proportion --params '{"k": true, "n": 3}'
+- | 2 | stats proportion --params '{"k": 3.0, "n": 5}'
+- | 2 | stats proportion --params '{"k": 1, "n": 5, "a": 1, "b": 1, "c": 1, "d": 1}'
+- | 2 | stats proportion
+- | 2 | stats proportion --params '{"k": 3}'
+- | 2 | stats proportion --params '{"a": 1, "b": 1, "c": 1, "d": 1, "p0": 0.3}'
+- | 2 | stats proportion --params '{"k": 1, "n": 5, "x": 1}'
+- | 2 | stats proportion --params '{"k": 1, "n": 10001}'
+- | 2 | stats proportion --params '{"k": 1, "n": 5}' --alternative sideways

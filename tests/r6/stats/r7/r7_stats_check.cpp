@@ -5,6 +5,7 @@
 //   r7_stats_check python_rng <pins dir>      core.r7_stats_python_rng
 //   r7_stats_check draw_order <pins dir>      core.r7_stats_draw_order
 //   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
+//   r7_stats_check proportion <reference dir> core.r7_stats_proportion (MG-900; plus Python-integer rounding cases)
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -14,6 +15,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -268,7 +270,75 @@ mg::Json referenceCall(const std::string& id, const mg::Json& a) {
         o["p_two_sided"] = permutationTest(numbers(a["diffs"]))["p_two_sided"];
         return o;
     }
+    if (id == "exact_mcnemar") {
+        mg::Json o = mg::Json::object();
+        o["p"] = mcnemarExact(a["b"].asInt(), a["c"].asInt(), a.contains("alternative") ? a["alternative"].asString() : "two-sided");
+        return o;
+    }
+    if (id == "exact_binomial") return fields(binomialExact(a["k"].asInt(), a["n"].asInt(), pyNumber(a["p0"])), {"p_two_sided", "p_greater", "p_less"});
+    if (id == "fisher_exact") {
+        const auto& t = a["table"].asArray();
+        return fields(fisherExact(t[0].asInt(), t[1].asInt(), t[2].asInt(), t[3].asInt()), {"p_two_sided", "p_greater", "p_less"});
+    }
+    if (id == "wilson_ci") {
+        const auto w = wilson(a["k"].asInt(), a["n"].asInt());
+        mg::Json o = mg::Json::object();
+        o["low"] = w.first;
+        o["high"] = w.second;
+        return o;
+    }
+    if (id == "rule_of_three") {
+        mg::Json o = mg::Json::object();
+        o["upper"] = ruleOfThree(a["events"].asInt(), a["n"].asInt())["upper"];
+        return o;
+    }
     return mg::Json();
+}
+
+// Python-integer conversions against values fixed by IEEE 754 and exact arithmetic (not by the code under test).
+void pyIntCases() {
+    using mg::xstats::PyInt;
+    expect(PyInt::comb(100, 50).toString() == "100891344545564193334812497256", "comb(100, 50) = " + PyInt::comb(100, 50).toString());
+    expect(PyInt::comb(5, 7).isZero(), "comb(5, 7) = 0");
+    PyInt t = PyInt::pow2(53);
+    t += PyInt(1);
+    expect(t.toDouble() == 9007199254740992.0, "float(2**53 + 1) rounds half to even");
+    PyInt u = PyInt::pow2(53);
+    u += PyInt(3);
+    expect(u.toDouble() == 9007199254740996.0, "float(2**53 + 3) rounds half to even (up)");
+    const PyInt big = PyInt::pow2(100);
+    PyInt three = PyInt::pow2(100);
+    three.mulSmall(3);
+    expect(PyInt::trueDivide(big, three) == 1.0 / 3.0, "2**100 / (3 * 2**100) correctly rounded");
+    PyInt seven = PyInt::pow2(90);
+    seven.mulSmall(7);
+    expect(PyInt::trueDivide(seven, three) == 7.0 / 3.0 / 1024.0, "7 * 2**90 / (3 * 2**100) correctly rounded");
+    expect(PyInt::trueDivide(PyInt(1), PyInt::pow2(1074)) == std::ldexp(1.0, -1074), "1 / 2**1074 is the smallest subnormal");
+    expect(PyInt::trueDivide(PyInt(1), PyInt::pow2(1075)) == 0.0, "1 / 2**1075 ties to even (0)");
+    expect(PyInt::trueDivide(PyInt(3), PyInt::pow2(1076)) == std::ldexp(1.0, -1074), "3 / 2**1076 rounds up to the smallest subnormal");
+    PyInt maxish = PyInt::pow2(1024);
+    maxish -= PyInt::pow2(970);
+    PyInt below = maxish;
+    below -= PyInt(1);
+    expect(below.toDouble() == std::ldexp(9007199254740991.0, 971), "float(2**1024 - 2**970 - 1) is the largest double");
+    bool raised = false;
+    try {
+        (void)maxish.toDouble();
+    } catch (const std::overflow_error&) {
+        raised = true;
+    }
+    expect(raised, "float(2**1024 - 2**970) raises OverflowError (rounds to 2**1024)");
+    raised = false;
+    try {
+        (void)PyInt::comb(1100, 550).toDouble();
+    } catch (const std::overflow_error& e) {
+        raised = std::string(e.what()) == "int too large to convert to float";
+    }
+    expect(raised, "float(comb(1100, 550)) raises 'int too large to convert to float'");
+    // round(x, 6) values as CPython 3.12 prints them (the binary value decides, not the decimal literal)
+    expect(mg::xstats::pyRound6(0.1234565) == 0.123456, "round(0.1234565, 6) = 0.123456");
+    expect(mg::xstats::pyRound6(2.675e-6) == 3e-06, "round(2.675e-06, 6) = 3e-06");
+    expect(mg::xstats::pyRound6(5e-07) == 0.0, "round(5e-07, 6) = 0.0 (5e-07 lies below the decimal tie in binary)");
 }
 
 int referenceFiles(const std::string& dir, std::initializer_list<const char*> ids, const char* label) {
@@ -313,6 +383,10 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
         if (mode == "draw_order") return drawOrder(argv[2]);
         if (mode == "paired")  // MG-899
             return referenceFiles(argv[2], {"wilcoxon_signed_rank_exact", "sign_test", "permutation_test", "hodges_lehmann", "tost"}, "r7_stats_paired");
+        if (mode == "proportion") {  // MG-900
+            pyIntCases();
+            return referenceFiles(argv[2], {"exact_mcnemar", "exact_binomial", "fisher_exact", "rule_of_three", "wilson_ci"}, "r7_stats_proportion");
+        }
     }
     std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired <reference dir>\n");
     return 2;

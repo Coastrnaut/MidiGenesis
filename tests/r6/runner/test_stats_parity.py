@@ -315,6 +315,112 @@ def paired_checks(exe):
     return bad, n
 
 
+def proportion_expected(a):
+    """What `studio stats proportion` must return for params a, assembled from stats.py (contracts/stats-proportion.md)."""
+    alt, level = a.get("alternative", "two-sided"), a.get("level", 0.95)
+    pick = {"two-sided": "p_two_sided", "greater": "p_greater", "less": "p_less"}[alt]
+    r = {"schema": "mg.stats.proportion/1", "alternative": alt, "level": level, "overrides": {}}
+    if "k" in a:
+        k, n, p0 = a["k"], a["n"], float(a.get("p0", 0.5))
+        z = 1.959963984540054 if level == 0.95 else S._z(level)
+        b = S.binomial_exact(k, n, p0)
+        r.update(form="single", k=k, n=n, p0=p0, estimate=k / n if n > 0 else None, wilson=S.wilson(k, n, z),
+                 clopper_pearson=S.clopper_pearson(k, n, level), binomial=b, rule_of_three=S.rule_of_three(k, n),
+                 p=b[pick], estimable=n > 0, reason=None if n > 0 else "no trials")
+        if "mde_power" in a:
+            power, alpha = a["mde_power"], a.get("alpha", 0.05)
+            v = S.binomial_mde(n, p0, alpha, power)
+            r["mde"] = {"value": v, "power": power, "alpha": alpha, "p0": p0, "n": n,
+                        "note": None if v is not None else "no test of size n can reject at this power"}
+            if power != S.POWER_TARGET:
+                r["overrides"]["POWER_TARGET"] = {"registered": S.POWER_TARGET, "given": power}
+    elif "a" in a:
+        pa, pb, pc, pd = a["a"], a["b"], a["c"], a["d"]
+        m = {"p_two_sided": S.mcnemar_exact(pb, pc, "two-sided"), "p_greater": S.mcnemar_exact(pb, pc, "greater"),
+             "p_less": S.mcnemar_exact(pb, pc, "less"), "b": pb, "c": pc, "n_discordant": pb + pc}
+        m["p"] = m[pick]
+        tot = pa + pb + pc + pd
+        r.update(form="paired", a=pa, b=pb, c=pc, d=pd, mcnemar=m,
+                 risk_difference=S.paired_risk_difference(pa, pb, pc, pd, level),
+                 odds_ratio=S.mcnemar_odds_ratio(pb, pc, level), p=m["p"], estimable=tot > 0,
+                 reason=None if tot > 0 else "no pairs")
+    else:
+        k1, n1, k2, n2 = a["k1"], a["n1"], a["k2"], a["n2"]
+        f = S.fisher_exact(k1, n1 - k1, k2, n2 - k2)
+        ok = n1 > 0 and n2 > 0
+        r.update(form="independent", k1=k1, n1=n1, k2=k2, n2=n2, risk_difference=S.risk_difference(k1, n1, k2, n2, level),
+                 fisher=f, p=f[pick], estimable=ok, reason=None if ok else "an arm is empty")
+    return clean(r)
+
+
+def proportion_cases():
+    """(name, params) for every reference case of the five proportion methods plus synthetic cases."""
+    ref = ROOT / "tests" / "r6" / "stats" / "reference"
+    cases = []
+    for c in json.loads((ref / "exact_mcnemar.json").read_text(encoding="utf-8"))["cases"]:
+        g = c["args"]
+        cases.append((f"exact_mcnemar/{c['name']}", {"a": 3, "b": g["b"], "c": g["c"], "d": 4,
+                                                     "alternative": g.get("alternative", "two-sided")}))
+    for c in json.loads((ref / "exact_binomial.json").read_text(encoding="utf-8"))["cases"]:
+        cases.append((f"exact_binomial/{c['name']}", {"k": c["args"]["k"], "n": c["args"]["n"], "p0": c["args"]["p0"]}))
+    for c in json.loads((ref / "fisher_exact.json").read_text(encoding="utf-8"))["cases"]:
+        ta, tb, tc, td = c["args"]["table"]
+        cases.append((f"fisher_exact/{c['name']}", {"k1": ta, "n1": ta + tb, "k2": tc, "n2": tc + td}))
+    for c in json.loads((ref / "rule_of_three.json").read_text(encoding="utf-8"))["cases"]:
+        cases.append((f"rule_of_three/{c['name']}", {"k": c["args"]["events"], "n": c["args"]["n"]}))
+    for c in json.loads((ref / "wilson_ci.json").read_text(encoding="utf-8"))["cases"]:
+        cases.append((f"wilson_ci/{c['name']}", {"k": c["args"]["k"], "n": c["args"]["n"]}))
+    cases += [
+        ("synthetic/n0", {"k": 0, "n": 0, "mde_power": 0.8}),
+        ("synthetic/k0_mde", {"k": 0, "n": 50, "p0": 0.1, "mde_power": 0.8}),
+        ("synthetic/k_eq_n", {"k": 20, "n": 20, "alternative": "less"}),
+        ("synthetic/p0_zero", {"k": 0, "n": 12, "p0": 0}),
+        ("synthetic/p0_one", {"k": 12, "n": 12, "p0": 1, "alternative": "greater"}),
+        ("synthetic/n200_big_coefficients", {"k": 37, "n": 200, "p0": 0.25, "level": 0.9, "mde_power": 0.9}),
+        ("synthetic/n1000", {"k": 480, "n": 1000, "alternative": "less"}),
+        ("synthetic/mde_not_reached", {"k": 2, "n": 5, "p0": 0.05, "mde_power": 0.9}),
+        ("synthetic/mde_alpha", {"k": 1, "n": 80, "p0": 0.2, "mde_power": 0.8, "alpha": 0.01}),
+        ("synthetic/paired", {"a": 10, "b": 7, "c": 2, "d": 11}),
+        ("synthetic/paired_b0_c0", {"a": 5, "b": 0, "c": 0, "d": 6}),
+        ("synthetic/paired_c0", {"a": 4, "b": 5, "c": 0, "d": 3, "level": 0.9, "alternative": "greater"}),
+        ("synthetic/paired_empty", {"a": 0, "b": 0, "c": 0, "d": 0}),
+        ("synthetic/paired_large", {"a": 900, "b": 260, "c": 205, "d": 1100}),
+        ("synthetic/independent", {"k1": 12, "n1": 20, "k2": 5, "n2": 20}),
+        ("synthetic/independent_empty_arm", {"k1": 0, "n1": 0, "k2": 3, "n2": 9, "alternative": "less"}),
+        ("synthetic/independent_large", {"k1": 1300, "n1": 4000, "k2": 1180, "n2": 4100, "level": 0.99}),
+    ]
+    return cases
+
+
+def proportion_checks(exe):
+    bad, n = [], 0
+    for name, a in proportion_cases():
+        code, env = studio(exe, "stats", "proportion", "--params", json.dumps(a))
+        if code != 0 or not env.get("ok"):
+            bad.append(f"{name}: exit {code} {env.get('error')}")
+            continue
+        want, diffs = proportion_expected(a), []
+        exact_diff(name, env["result"], want, diffs)
+        bad += diffs
+        n += sum(1 for _ in _leaves(want))
+    # stats.py raises OverflowError in binomial_exact above n of about 1,030; the command reports it, never a value
+    try:
+        S.binomial_exact(10, 1100)
+        bad.append("stats.py binomial_exact no longer overflows at n = 1100; update the oracle_error case")
+    except OverflowError:
+        code, env = studio(exe, "stats", "proportion", "--params", json.dumps({"k": 10, "n": 1100}))
+        if code != 1 or (env.get("error") or {}).get("code") != "studio.stats.oracle_error":
+            bad.append(f"binomial overflow at n = 1100: exit {code}, expected 1 studio.stats.oracle_error")
+    a = {"k1": 12, "n1": 20, "k2": 5, "n2": 20}
+    code, env = studio(exe, "stats", "proportion", "--params", json.dumps(a))
+    planted, caught = proportion_expected(a), []
+    planted["fisher"]["p_less"] += 1e-12
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted proportion perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -351,8 +457,10 @@ def main():
     if a.studio_core:
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad]
-        r7_note = f", {r7_n} studio stats describe values and {p_n} stats paired values equal to stats.py"
+        q_bad, q_n = proportion_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad]
+        r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values and {q_n} stats proportion values "
+                   "equal to stats.py")
     for f in failures:
         print("error:", f)
     if failures:
