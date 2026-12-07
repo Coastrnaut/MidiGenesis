@@ -1,0 +1,72 @@
+# Tasks: Migrate E01, E07 and E44 to the CLI with equivalence proofs (MG-939)
+
+**Input**: Design documents from `specs/939-mg-939-migrate-e01-e07-e44-to-cli/`
+**Prerequisites**: plan.md, spec.md, research.md (K1-K7), data-model.md, contracts/entries-e01-e07-e44.md
+**Gate before Phase 2**: MG-907, MG-909 and the M1 entry common code on main and merged (shared with MG-938 T001).
+**Tests**: required by the spec (FR-012, FR-015, FR-017). Shares tests/evidence/entries/m3/ with MG-938 (J7).
+
+## Phase 1: Setup
+
+- [ ] T001 Reuse MG-938 T001-T003 (merge, reconfigure, oracle sha, M3 test folder); note the oracle sha in docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md and e44.md
+- [ ] T002 Check whether a C++ corpus selection command (G6, MG-913) is on main; record the choice of research K5 in each step list's comment and in the e07/e44 reports
+
+## Phase 2: Foundational
+
+- [ ] T003 Add e01.cpp, e07.cpp and e44.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp
+- [ ] T004 Capture real studio outputs on D inputs for condition 9: `snapshot --out .mid` (output.sha256), `smf diff --what events` (identical and different), `reproduce` (build), `metrics --seeds`, `export --format package`, `smf diff --what notes --drop-report`, `validity matrix --engine-family` (each family) and without the option, with a sha256 manifest in tests/evidence/entries/m3/captures/
+
+## Phase 3: User Story 1 - E01 (P1)
+
+**Independent test**: `research.r7_equiv_e01`.
+
+- [ ] T005 [US1] Implement E01 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, N_SEEDS, COMMANDS, ARMS, DECISIVE, PERTURBATIONS; overridable ENGINE_DIRS, SONG_IDS, N_SEEDS) in tools/evidence/entries/e01.cpp
+- [ ] T006 [US1] Implement E01 analysis from steps.json and recorded files: realisation status rules (timeout, crash exit 1 or non-zero without envelope excluded; refused; observed), hash tables with build-label headers, mismatch rows from `smf diff` (engine = first_difference.track_name), rates, by-engine counts, RT-C20-1, metric identity, outcome and reason text, writing hashes-<config>.tsv and mismatches.json in tools/evidence/entries/e01.cpp
+- [ ] T007 [US1] Rewrite scripts/experiments/e01/analysis.py as a step list (binaries and catalog checks, labels, four arms, five perturbations with env/cwd/spaced copy, one `smf diff --what events` per compared pair, metrics calls, steps.json, `entry analyze --entry E01`)
+- [ ] T008 [US1] Point tests/r6/e01/test_e01.py at the exported oracle (load path only)
+- [ ] T009 [P] [US1] Tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals, overrides, snapshot output.sha256 equals the file sha256 (pinned), identity census across runs and configurations (pinned), key presence
+- [ ] T010 [US1] Equivalence step in tests/evidence/entries/m3/equiv_m3.cmake: D (one engine dir, 2 dev songs under main-NN names, 1 seed), P (planted core-release difference, crash), not_estimable (no core-release binaries), not_run (missing predecessor), class I (R6-004 snapshot hashes only); register `research.r7_equiv_e01`
+
+## Phase 4: User Story 2 - E07 (P1)
+
+**Independent test**: `research.r7_equiv_e07`.
+
+- [ ] T011 [US2] Implement E07 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, SEED, COMMANDS, X8, DEVIATIONS, RT_C19_2_REASON; overridable ENGINE_DIRS, SONG_IDS) in tools/evidence/entries/e07.cpp
+- [ ] T012 [US2] Implement E07 analysis: rows from recorded export/reimport status and `smf diff --what notes` fields, census, recorded-path rows from the steps.json selection, path counts per provider, X8 rows, decompile path from the catalog, RT-C08-2, RT-C19-2, MusicXML deviation, units.json, roundtrip-paths.json, outcome in tools/evidence/entries/e07.cpp
+- [ ] T013 [US2] Rewrite scripts/experiments/e07/analysis.py as a step list (catalog, per unit export package and snapshot re-import, `smf diff --what notes [--drop-report]`, recorded-plan selection per K5 into steps.json, `entry analyze --entry E07`)
+- [ ] T014 [US2] Point tests/r6/e07/test_e07.py at the exported oracle (load path only)
+- [ ] T015 [P] [US2] Tests: describe census, refusals, overrides, export roundtrip census pinned, missing drop report counts all differences unreported, key presence in tests/evidence/entries/m3/test_m3.cpp
+- [ ] T016 [US2] Equivalence step for E07: D (2 dev songs, one engine dir), P (planted re-import losing a note with and without a covering drop-report item, crash), recorded sources absent (not_estimable path), not_run; register `research.r7_equiv_e07`
+
+## Phase 5: User Story 3 - E44 (P1)
+
+**Independent test**: `research.r7_equiv_e44`.
+
+- [ ] T017 [US3] Implement E44 constants and `describe` (SONGS, SEEDS, FAMILIES, FAMILY_COUNTS, COLLAPSED, DEDUP_LABEL, SEED, RESAMPLES, NULL_SHUFFLES, PLAN_SEED, CONTROL, TIMEOUT, DEVIATIONS; overridable SEEDS, RESAMPLES, NULL_SHUFFLES) in tools/evidence/entries/e44.cpp
+- [ ] T018 [US3] Implement E44 analysis: realisation rows, realisations.json, matrix.json, control and void branch, fast_ratio (summation order kept), cluster bootstrap, block (eigen profile, components 80/90 with 1e-12 slack, Kaiser, clusters, partners), shuffle null with RandomStream Fisher-Yates, stability and rand_index, recorded-plan stratum, family report, C19 census, dedup sensitivity, primary and outcome in tools/evidence/entries/e44.cpp
+- [ ] T019 [US3] Rewrite scripts/experiments/e44/analysis.py as a step list (binaries, catalog, per song/seed/family `validity matrix` with timeout 300, recorded plans per K5, steps.json, `entry analyze --entry E44`)
+- [ ] T020 [US3] Point tests/r6/e44/test_e44.py at the exported oracle (load path only)
+- [ ] T021 [P] [US3] Tests (T3 exact): four MG-897 families give 480 rows in 24 clusters on dev songs; default family byte-identical without the option; kept-declared cells counted; fast ratio equals the toolkit; describe, refusals, overrides, key presence in tests/evidence/entries/m3/test_m3.cpp
+- [ ] T022 [US3] Equivalence step for E44: D (dev songs under the 24 names, RESAMPLES 200, NULL_SHUFFLES 50), P (void control, fewer than 2 songs, crash), class I (realisation hashes), not_run; register `research.r7_equiv_e44`
+
+## Phase 6: User Story 4 - Evidence (P2)
+
+- [ ] T023 [US4] Write docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md, e44.md (oracle sha, inputs/classes, per-field verdicts, failure paths, constants census, code-identity fields, proposed path-map rows)
+- [ ] T024 [US4] `freeze --check` OK and frozen texts byte-unchanged
+
+## Phase 7: Polish
+
+- [ ] T025 Source check: three scripts 50-120 lines with no SMF/statistics/census functions (planted case fails)
+- [ ] T026 Final merge of main, one full Release ctest through the token, governance/docs ctest, checklists 0 unchecked (shared with MG-938 T026)
+
+## Dependencies
+
+- Phase 1-2 after the predecessor gate; US1, US2 and US3 independent (separate .cpp files; test_m3.cpp edits serialize);
+  US4 after them; Phase 7 last.
+
+## Parallel examples
+
+- T005-T006 (e01.cpp) alongside T011-T012 (e07.cpp) and T017-T018 (e44.cpp).
+
+## Implementation strategy
+
+- E44 first (largest, T3 assertions), then E01 and E07; commit after each task.
