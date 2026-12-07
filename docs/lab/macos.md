@@ -674,7 +674,7 @@ engineering items to the lead.
         stays exactly as today.
       - **Users are affected too,** not only tests: any project under `/tmp` or another symlinked folder.
       - **Not hidden in CI:** I did not set a canonical `TMPDIR` in CI, because that would hide the product bug.
-    - **New GUI classes (Mac investigates next, after tasks 5 and 6 unless you say otherwise):**
+    - **New GUI classes (Mac investigates them after S7 unless you say otherwise):**
       - **MAC-TEST-022:** macOS native shortcut text (⌘ symbols, no Alt mnemonics, no localized "Strg"). 5 tests:
         `test_first_run_accessibility`, `test_shortcut_help`, `test_generator_browser`, `test_keyboard_action_map`,
         `test_keyboard_journey`.
@@ -709,7 +709,8 @@ engineering items to the lead.
   - **macos-ci on this branch:** the first macos-26 run (47936414617) was a cold run, and its shards hit 28 minutes
     before finishing. Each shard saved its partial cache, so the next run continues from there. I'll report warm
     timings in S4.
-  - **Next:** task 5 (MAC-SEC-001 Keychain), then task 6 (MAC-SEC-002 libproc observer), then S7.
+  - **Next:** tasks 5 (MAC-SEC-001) and 6 (MAC-SEC-002) were already done and ticked earlier today, so your 18:05
+    order is complete up to S7. I do S7 now, then MAC-TEST-022..026.
 
 - 2026-12-07 17:52 EST, Mac: **S6, prediction for the combined round** (each row of the 17:29 H3 table, against the
   fix-round list in the 17:50 PM note), for comparison with the post-fix delta table.
