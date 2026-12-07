@@ -13,6 +13,30 @@ docs/lab/paper/v2/equivalence-checklist.md section 1 conditions 1-9, row O10, se
 section 6.3 (T3: E63 pinned behaviour, 29 assertions of tests/r6/e63/test_e63.py); research plan-v3 review B1 and B2.
 Shared design: specs/930-mg-930-migrate-e02-to-cli/research.md D1-D9 and the MG-935 in-process decision.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does the step list spawn `studio lab attributes` per realisation, or does the analysis apply the same rule in
+  process to the recorded adherence documents? → A: In process (reversible lead decision, as MG-935): the analysis calls
+  the MG-923 core rule (the code behind `studio lab attributes --mode e57|e63`) on the recorded `adherence` documents,
+  so the old calls stay exactly as they are (row O10) and one realisation can be judged against its own, a deranged and
+  every prompt's attributes; a test proves the in-process verdicts equal `studio lab attributes` on the same files.
+- Q: The realised songs and plans live in a temporary folder whose path appears in argv; how is argv compared? → A: The
+  step list keeps the old temporary-folder layout and file names (`NNN-SEED.mid`, `check-NNN.mid`, `neutral.mgl`, E57's
+  `NNNNN.mid`, `ARM-PROMPT-SEED.mid`, `random-SEED-NNNN.mgl`) and the call-log comparison uses the MG-909 shortened argv,
+  so the temporary root is not part of the comparison.
+- Q: May the steps file carry the sealed brief text E63 passes to `lab arm`? → A: No. steps.json, prompts.json,
+  derangement.json and result.json name sealed briefs by id only; the text appears only where the old run already put it
+  (the `lab arm` argv in the attempts log and listing), so no new file holds sealed text.
+- Q: Which inputs does the slot use for E57, whose row allows only I? → A: S and P only: the old test's synthetic
+  recorded cells and plans (fixture providers, never real model output) and planted variants; no run on the recorded
+  LLM cells in the slot. A class I comparison of realisation intermediates on the recorded cells is proposed to research
+  (reversible lead decision; it needs MG-907's class I rules and research's go-ahead).
+- Q: How is the old E63 `realise` helper's dependence on E57's script handled for the equivalence oracle? → A: The
+  oracle export includes both old scripts (scripts/experiments/e63 and e57 at the oracle commit), so the old E63 keeps
+  loading the old E57 helpers; the new E63 uses only the shared C++ rule and derangement.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read and run E63 as a short list of steps (Priority: P1)
@@ -155,6 +179,8 @@ paths, and the pinned behaviours of both rows.
 - **FR-012**: Comparisons MUST use only D, S and P inputs; never the sealed briefs, out/r6-holdout or its backup, a
   registered run, or a provider call; E57's LLM arms come only from recorded or synthetic cells and mocks never count as
   real models.
+- **FR-013**: The steps file and the analysis' own files MUST name sealed briefs by id only; no new file in the run
+  folder may hold sealed brief text.
 
 ### Key Entities
 
