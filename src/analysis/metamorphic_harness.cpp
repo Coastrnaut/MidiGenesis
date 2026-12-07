@@ -87,12 +87,7 @@ Composition generateScore(std::uint64_t seed, const GenSize& sizeIn) {
     if (bars > 2 && rng.chance(0.25)) c.timeMap.setMeter(rng.range(1, bars - 1), num0 == 4 ? 3 : 4, 4);
     c.timeMap.setTempo(0, static_cast<double>(rng.range(60, 180)));
     const int tempoChanges = bars > 1 ? rng.range(0, 2) : 0;
-    // Two draws in one call have no defined order in C++; the tempo is drawn first, as MSVC evaluated it
-    // (docs/lab/macos.md MAC-DET-001; Clang drew the bar first).
-    for (int i = 0; i < tempoChanges; ++i) {
-        const double bpm = static_cast<double>(rng.range(60, 180));
-        c.timeMap.setTempo(c.timeMap.barToTick(rng.range(1, bars - 1)), bpm);
-    }
+    for (int i = 0; i < tempoChanges; ++i) c.timeMap.setTempo(c.timeMap.barToTick(rng.range(1, bars - 1)), static_cast<double>(rng.range(60, 180)));
     c.key.tonic = rng.range(0, 11);
     c.key.scale = rng.chance(0.5) ? "major" : "minor";
     const int ppq = c.timeMap.ppq();

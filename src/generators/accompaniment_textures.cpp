@@ -196,10 +196,7 @@ V sparseComping(const Grid& g, RandomStream& rng) {
         std::sort(s.begin(), s.end());
         for (Tick off : s) {
             Tick t = g.barStart(b) + off;
-            // Two draws in one call have no defined order in C++; MSVC drew the velocity first, so it is drawn
-            // first here on every compiler (Windows output unchanged; Clang drew the voicing first).
-            const int vel = 66 + pick(rng, 12);
-            emit(out, t, g.H, voicing(g, t, rng, true), vel);
+            emit(out, t, g.H, voicing(g, t, rng, true), 66 + pick(rng, 12));
         }
     }
     return out;
