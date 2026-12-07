@@ -18,7 +18,7 @@
 #   cmake -DMODE=map-lint -DMAP=<map.md> [-DNEW_SOURCE=<file>[;<file>...]] [-DSRC=<repo root>] [-DCASES=<file>] -P ...
 #       `assertion map: OK rows=<n> declared=<m>` or one `ERROR ...` line per defect and a non-zero exit.
 #
-#   cmake -DMODE=props-snapshot -DBUILD_DIR=<configured tree> -DREGEX=<test name regex> -DOUT=<file> [-DSRC=<root>] -P ...
+#   cmake -DMODE=props-snapshot -DBUILD_DIR=<tree> -DREGEX=<names> -DOUT=<file> [-DSRC=<root>] [-DCONFIG=Release] -P ...
 #       Sorted lines `<test>\t<property>\t<value>` for the T2 properties; build and source folders replaced by @BIN@ and
 #       @SRC@; ';' inside a value written <SEMI>. The command line is not part of the snapshot.
 #
@@ -379,7 +379,10 @@ if(MODE STREQUAL "props-snapshot")
     if(NOT _ctest)
         find_program(_ctest NAMES ctest)
     endif()
-    execute_process(COMMAND "${_ctest}" --show-only=json-v1 --test-dir "${BUILD_DIR}" -R "${REGEX}"
+    if(NOT CONFIG)
+        set(CONFIG Release)
+    endif()
+    execute_process(COMMAND "${_ctest}" --show-only=json-v1 --test-dir "${BUILD_DIR}" -C "${CONFIG}" -R "${REGEX}"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _json ERROR_VARIABLE _err)
     if(NOT _rc EQUAL 0)
         message(FATAL_ERROR "mutation_driver props-snapshot: ctest --show-only failed (${_rc}): ${_err}")
@@ -421,6 +424,23 @@ if(MODE STREQUAL "props-snapshot")
                         math(EXPR _alast "${_na} - 1")
                         foreach(_k RANGE ${_alast})
                             string(JSON _it GET "${_pval}" ${_k})
+                            if(_pname STREQUAL "ENVIRONMENT")
+                                # Keep the key; a value naming a machine path outside the build and source folders
+                                # (PATH, QT_PLUGIN_PATH) is written <abs-path>, so no user path enters a snapshot.
+                                string(REPLACE "\\" "/" _it "${_it}")
+                                string(REPLACE "${_bin}" "@BIN@" _it "${_it}")
+                                if(_src)
+                                    string(REPLACE "${_src}" "@SRC@" _it "${_it}")
+                                endif()
+                                # An item without KEY= is the rest of a value that held ';' (a PATH list): dropped.
+                                if(NOT _it MATCHES "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
+                                    continue()
+                                endif()
+                                set(_ek "${CMAKE_MATCH_1}")
+                                if(CMAKE_MATCH_2 MATCHES "(^|[;,])([A-Za-z]:/|/)")
+                                    set(_it "${_ek}=<abs-path>")
+                                endif()
+                            endif()
                             string(REPLACE ";" "<SEMI>" _it "${_it}")
                             list(APPEND _items "${_it}")
                         endforeach()
