@@ -20,14 +20,18 @@ core presets (B6). Commit after every phase.
 - [ ] T004 [P] Implement tests/harness/report.h (`mgh::Report`: check, equal, finish printing `FAIL <id>: <message>` lines and `<name>: OK checks=<n>` only on zero failures; returns 0/1)
 - [ ] T005 [P] Implement tests/harness/files.h/.cpp (PlantedFolder refusing absolute and `..` names; readBytes/writeBytes; test-only FIPS 180-4 sha256Hex/sha256File)
 - [ ] T006 [P] Implement tests/harness/json_canon.h/.cpp (test-only reader keeping number spelling, canonical writer with sorted keys and no whitespace, firstDifference returning a JSON pointer and both values; JsonError with offset)
-- [ ] T007 [P] Implement tests/harness/subprocess.h/.cpp (RunSpec/RunResult per contracts/helpers.md; Win32 CreateProcessW with MSVC argv quoting, two pipe reader threads, job object kill on timeout; POSIX posix_spawn + poll; start failure 0xC0000142/0xC000012D with empty output retried, at most 3 starts)
+- [ ] T007 [P] Implement tests/harness/subprocess.h/.cpp (RunSpec/RunResult per contracts/helpers.md; Win32 CreateProcessW with MSVC argv quoting, two pipe reader threads, job object kill on timeout; POSIX posix_spawn + poll; start failure 0xC0000142/0xC000012D with empty output retried, at most 3 starts; plus the interactive `Session`
+  per contracts/helpers.md: open stdin kept open, readLine with timeout, closeStdin, wait with timeout, kill in the
+  destructor)
 
 ## Phase 3: User Story 4 - product-free helpers that never pass silently (P2, foundation for the others' self-tests)
 
 **Independent test**: `core.r7_harness_helpers` passes, and its planted failed check suppresses the OK line.
 
-- [ ] T008 [US4] Add tests/harness/selftest/harness_child.cpp (program `r7_harness_child` on mg_core_tests: echo args, print env value, write to stderr, exit with given code, sleep for timeout case, run a Report with one failing check in `planted-fail` mode)
-- [ ] T009 [US4] Add tests/harness/selftest/harness_selftest.cpp (program `r7_harness_selftest`): exact exit/stdout/stderr capture, env entry, timeout reported, start failure on a missing program, sha256 of "" and "abc" equal to the NIST vectors, canonical JSON equality under key order and whitespace, first difference on changed value, changed number spelling and missing key, and the `planted-fail` child run asserting non-zero exit and no `: OK` line; ends with `r7_harness_helpers: OK`
+- [ ] T008 [US4] Add tests/harness/selftest/harness_child.cpp (program `r7_harness_child` on mg_core_tests: `echo-lines` mode answering each stdin line until EOF, echo args, print env value, write to stderr, exit with given code, sleep for timeout case, run a Report with one failing check in `planted-fail` mode)
+- [ ] T009 [US4] Add tests/harness/selftest/harness_selftest.cpp (program `r7_harness_selftest`): exact exit/stdout/stderr capture, env entry, timeout reported, an interactive Session with the child in `echo-lines`
+  mode (two request/reply round trips with stdin open, then closeStdin and exit 0; a readLine timeout reported; the
+  destructor stops a child left running), start failure on a missing program, sha256 of "" and "abc" equal to the NIST vectors, canonical JSON equality under key order and whitespace, first difference on changed value, changed number spelling and missing key, and the `planted-fail` child run asserting non-zero exit and no `: OK` line; ends with `r7_harness_helpers: OK`
 - [ ] T010 [US4] Register both programs through `mg_r7_converted_test` (empty subject, ALLOW_LINKS empty) and `add_test(NAME core.r7_harness_helpers COMMAND mg_core_tests r7_harness_selftest $<TARGET_FILE:mg_core_tests>)` with PASS_REGULAR_EXPRESSION `r7_harness_helpers: OK`, LABELS core, TIMEOUT 120 in tests/harness/harness.cmake
 
 ## Phase 4: User Story 1 - oracle allow-list (P1)

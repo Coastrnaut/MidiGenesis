@@ -174,7 +174,9 @@ compares planted JSON, including a planted failing assertion that must suppress 
 - **FR-004**: tests/harness/ MUST provide C++ helpers for: running a program or script as a subprocess (arguments,
   added environment entries, working directory, timeout; returns exit code, standard output and standard error;
   distinguishes timed out and start failure; retries a Windows start failure that printed nothing, at most 3 starts,
-  as the existing journeys runner does), building a planted run folder from listed files, sha256 of a file, canonical
+  as the existing journeys runner does), an interactive session with a child kept running (write a line to its open
+  stdin, read one stdout line with a timeout, close stdin, wait for exit with a timeout, stop it on scope exit; needed
+  by the MCP stdio checks of MG-968 and the lock holder of MG-967), building a planted run folder from listed files, sha256 of a file, canonical
   JSON comparison reporting the first differing JSON path (with its own test-only JSON reader, never the product JSON
   code), and a report function that prints the OK line only on zero
   failures.
