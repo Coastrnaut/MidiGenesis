@@ -43,6 +43,10 @@ Write `docs/lab/paper/v2/reproduction-rules.md` and commit it before the first r
 - **Mismatches.** Every mismatch is listed with the first differing event or value and a cause from a list fixed in the rules file. "Unexplained" is a valid cause, and the reproduction then fails for that entry. Tolerances, seeds and code are never changed after outputs have been seen.
 - **Run of record.** It is never overwritten. Reproduction outputs live in their own folder (Track A and Track B separately) in the private MidiGenesis-out repository, with hashes committed in this repository.
 
+## Track C: the Round 7 Python simplification (owner direction, 2026-12-06)
+
+The owner directed, through the PM: "the python experiments are too complex to follow, add more c++ code to simplify the python scripting ... if that means adding more cli then do it". Timing: "After runs of record (Recommended)". Each simplified experiment is re-run through its new CLI commands on the frozen evidence-build inputs. It must reproduce the run-of-record result under the comparison rules below before any old Python is removed. Run-of-record outputs are never overwritten. The input list is in `docs/lab/round7/python-simplification-input.md`.
+
 ## Order and owners
 
 1. **Research:** write and commit the comparison rules file after MG-769 and before any reproduction build.
