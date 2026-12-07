@@ -98,10 +98,11 @@ def poller_checks(c):
 
 class FailingStarts:
     """Chore C16: the next `fails` PowerShell starts fail (alternately a start OSError and exit 0xC0000142, as in the
-    machine-wide start-failure bursts); every other process call goes through unchanged."""
+    machine-wide start-failure bursts); every other process call goes through unchanged. `failed` keeps the -Command
+    text of each failed start (it names the pid the cmdlet was asked about)."""
 
     def __init__(self, fails):
-        self.fails, self.real = fails, RX.subprocess.run
+        self.fails, self.real, self.failed = fails, RX.subprocess.run, []
 
     def __enter__(self):
         RX.subprocess.run = self.run
@@ -113,6 +114,7 @@ class FailingStarts:
     def run(self, cmd, *a, **kw):
         if cmd and cmd[0] == "powershell.exe" and self.fails > 0:
             self.fails -= 1
+            self.failed.append(cmd[-1])
             if self.fails % 2:
                 raise OSError("[WinError 1114] planted start failure")
             return subprocess.CompletedProcess(cmd, 0xC0000142, "", "")
@@ -120,21 +122,23 @@ class FailingStarts:
 
 
 def start_retry_checks(c, mod):
-    """Chore C16: a failed PowerShell start is retried (3 tries); the rows equal a run without failures, and three
-    failures in a row still make the unit poller_unavailable."""
+    """Chore C16: a failed poller start is retried (3 tries) before the measured process is launched; the rows equal a
+    run without failures, and three failures in a row still make the unit poller_unavailable."""
+    import os
+    tries, wait = RX.POLLER_START_TRIES, RX.POLLER_RETRY_WAIT_S
     child = subprocess.Popen([sys.executable, "-I", "-c", BOUND_CHILD.format(hold=60)], stdout=subprocess.PIPE)
     try:
         port = int(child.stdout.readline().split()[0])
-        clean = RX.bound_rows(child.pid)
+        clean = RX.bound_rows(child.pid, tries, wait)
         for fails in (1, 2):
             retries = []
             with FailingStarts(fails):
-                rows = RX.bound_rows(child.pid, retries)
+                rows = RX.bound_rows(child.pid, tries, wait, retries)
             c.expect(rows == clean and len(retries) == fails and any(e["local"] == f"127.0.0.1:{port}" for e in rows),
                      f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}")
         with FailingStarts(3):
             try:
-                RX.bound_rows(child.pid)
+                RX.bound_rows(child.pid, tries, wait)
                 c.expect(False, "C16 three failed starts raise OSError")
             except OSError as e:
                 c.expect("bound sweep" in str(e), f"C16 three failed starts raise OSError: {e}")
@@ -153,13 +157,18 @@ def start_retry_checks(c, mod):
         def exclude(self, *a):
             pass
     with tempfile.TemporaryDirectory() as td:
-        for fails, want in ((1, "observed"), (3, "poller_unavailable")):
+        for fails, want in ((0, "observed"), (1, "observed"), (3, "poller_unavailable")):
             ctx = Ctx()
-            with FailingStarts(fails):
+            with FailingStarts(fails) as fs:
                 row = mod.run_unit(ctx, "catalog:info|planted", [], "MGCANARYPLANTED", Path(td))
-            retried = len(ctx.last_poll.get("start_retries", []))
-            c.expect(row.get("status") == want and (fails == 3 or retried == 1),
-                     f"C16 {fails} failed start(s): unit {row.get('status')}, retries noted {retried}")
+            st = ctx.last_poll["poller_start"]
+            c.expect(row.get("status") == want and st["attempts"] == min(fails + 1, tries)
+                     and all(f"-OwningProcess {os.getpid()} " in f for f in fs.failed)
+                     and st["ready_at"] <= st["launched_at"]
+                     and (fails == 3) == ctx.last_poll.get("error", "").startswith("poller start"),
+                     f"C16 {fails} failed start(s): unit {row.get('status')}, attempts {st['attempts']}, the failed "
+                     f"starts were the start check before launch, poller ready before the CLI launch "
+                     f"({st['ready_at']:.3f} <= {st['launched_at']:.3f})")
 
 
 class Sim:
