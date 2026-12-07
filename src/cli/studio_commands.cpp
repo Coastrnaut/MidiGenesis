@@ -243,6 +243,7 @@ void addBuiltinCommands(Registry& r) {
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
     addLabAttributesCommand(r);  // MG-923
+    addLabSeamTableCommand(r);  // MG-921
 }
 
 }  // namespace mg::studio
