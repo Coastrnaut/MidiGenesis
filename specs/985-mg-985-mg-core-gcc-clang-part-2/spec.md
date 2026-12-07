@@ -96,7 +96,8 @@ hashes and compares them with the pins; a planted one-note change fails.
   `git merge main`, and new findings are fixed in this feature with include lines only.
 - A new merged file changes a pinned cell on Windows: that is not a portability matter; the pins stay those of the
   base build, and the change is reported to the lead as a byte-identity regression of the merged feature.
-- A song that fails to parse or compile: a failure naming the song, never a skipped cell.
+- A song that fails to parse or compile: a failure naming the song, never a skipped cell. A missing or unreadable
+  fixture song: a usage/input failure (exit 2), never a pass.
 - A result that depends on library behaviour (for example the order of equal keys under an unstable sort) and differs
   between platforms: the test fails naming the cell (it cannot tell the cause itself); the fix feature (MG-994..MG-999)
   classifies the cell library_unspecified (not reproduced) until the comparator is fixed, never a pass.
