@@ -1,0 +1,22 @@
+# Build targets that fail on macOS today: test programs that include <windows.h> (MAC-CC-010, docs/lab/macos.md,
+# attempt A24, waiting for the C47a seam bodies). macos-ci.yml lets only these fail; remove a line when it builds.
+bench_tool
+fault_approval_child
+fault_candidate_child
+fault_dispatch_child
+fault_edit_child
+frame_budget_bench
+interaction_latency_bench
+memory_budget_bench
+mg_real_validation
+r6_studio_script_kill_census
+startup_resume_bench
+studio_baseline
+task_success_harness
+test_credentials
+test_credentials_multikey
+test_fault_disk_access
+test_fluidsynth_loader
+test_projectm_loader
+workspace_powerloss_child
+workspace_scale_bench

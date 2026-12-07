@@ -1,0 +1,16 @@
+# Core tests that fail on macOS today (docs/lab/macos.md, test failure register MAC-TEST-*, attempt T05: 855/868).
+# One exact ctest name per line; text after # is a comment. macos-ci.yml does not run these; any other failure fails
+# the job. Remove a line when its fix lands.
+build.compiler_cache
+build.sccache_optin
+core.r6_theory_voice_checkers
+core.r6_theory_v2_checkers
+core.r7_stats_python_rng
+core.r7_stats_power
+core.r7_stats_multiverse
+unit.r6_mcp_validate_matches_cli
+research.r6_e15
+core.metric_baseline
+cli.r6_audit_export
+perf.ceiling
+core.workspace_backup_schedule_standalone
