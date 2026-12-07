@@ -1,0 +1,5173 @@
+{
+ "ablate": [
+  {
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "full",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "15ff70e3f14f1fc1a1ca6fb007dee96aaafbea1494653c7f23cc70ae147645ec",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Original Study\"\nTEMPO 128\nKEY D_MINOR\nMETER 4/4\nSECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nSECTION THEME 16 BARS { TYPE chorus; ENERGY 0.8 }\nHARMONY { Dm | Bb | F | C }\nTHEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }\nTRACK HOOK { ROLE lead; THEME MAIN; SECTIONS INTRO }\nPATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 2,
+   "sha256": "a541fa1f89c471decd8b16454009d8bd3176b71d55fd8f1804ceed1edf3ea0dd",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Original Study\"\nTEMPO 128\nKEY D_MINOR\nMETER 4/4\nSECTION FLAT 24 BARS { TYPE VERSE; ENERGY 0.63 }\nHARMONY { Dm | Bb | F | C }\nTHEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35 }\nTRACK HOOK { ROLE lead; THEME MAIN }\nPATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "looped",
+   "sections_after": 3,
+   "sections_before": 2,
+   "sha256": "97a73504b1db41dfc2a0017d8da068021c59df0ca58e1807083bbc4fd02d1747",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Original Study\"\nTEMPO 128\nKEY D_MINOR\nMETER 4/4\nSECTION LOOP_1 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nSECTION LOOP_2 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nSECTION LOOP_3 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nHARMONY { Dm | Bb | F | C }\nTHEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35 }\nTRACK HOOK { ROLE lead; THEME MAIN }\nPATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "no-theme",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "f8b33981ac76ce083f91e8881c5c986a967a869ff17d3ac8495f1dfe99fd407b",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Original Study\"\nTEMPO 128\nKEY D_MINOR\nMETER 4/4\nSECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nSECTION THEME 16 BARS { TYPE chorus; ENERGY 0.8 }\nHARMONY { Dm | Bb | F | C }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }\nTRACK HOOK { ROLE lead; SECTIONS INTRO }\nPATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "no-register",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "e71f5f954a1ecd25b9895f2ccae3b349a056251174f3a9355fd7587eee45ab78",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Original Study\"\nTEMPO 128\nKEY D_MINOR\nMETER 4/4\nSECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }\nSECTION THEME 16 BARS { TYPE chorus; ENERGY 0.8 }\nHARMONY { Dm | Bb | F | C }\nTHEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }\nTRACK HOOK { ROLE lead; THEME MAIN; SECTIONS INTRO }\nPATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "full",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": "13172f7a24432a12630619ec83529a1bbe590a13f0827f6b5fa0aab4e768ce6f",
+   "status": "ablated",
+   "text": "MGL 1\nKEY C_MAJOR\nMETER 4/4\nMETER 7/8 AT BAR 3\nMETER 3/4 AT BAR 5\nSECTION A 6 BARS\nHARMONY main { I | F G | vi | Dm G7 | [ V7 | i ] ; MODULATE A_MINOR AT BAR 5; LOCK BARS 2..3; LOCK BAR 3; CADENCE AUTHENTIC AT BAR 6; VOICING DROP2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": "35eeef9fbf54a3911e1a13d45b968693ffb82d2fcdb216b09a805825f66ed1b8",
+   "status": "ablated",
+   "text": "MGL 1\nKEY C_MAJOR\nMETER 4/4\nMETER 7/8 AT BAR 3\nMETER 3/4 AT BAR 5\nSECTION FLAT 6 BARS { TYPE VERSE; ENERGY 0.50 }\nHARMONY main { I | F G | vi | Dm G7 | [ V7 | i ] ; MODULATE A_MINOR AT BAR 5; LOCK BARS 2..3; LOCK BAR 3; CADENCE AUTHENTIC AT BAR 6; VOICING DROP2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "looped",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": "ca6b59368704d6f3017654fd1ee6677c7ff5188b2c05663d8f18d471b499eb5c",
+   "status": "ablated",
+   "text": "MGL 1\nKEY C_MAJOR\nMETER 4/4\nMETER 7/8 AT BAR 3\nMETER 3/4 AT BAR 5\nSECTION LOOP_1 6 BARS\nHARMONY main { I | F G | vi | Dm G7 | [ V7 | i ] ; MODULATE A_MINOR AT BAR 5; LOCK BARS 2..3; LOCK BAR 3; CADENCE AUTHENTIC AT BAR 6; VOICING DROP2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "no-theme",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "no-register",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "full",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "b2c680dd4aba6e73aa684940a91722ed25fe19bc3fcb6fdcb6ca6e88a8db9c7e",
+   "status": "ablated",
+   "text": "MGL 1\nPICKUP 1/8\nKEY G_MAJOR\nMETER 6/8\nSECTION A 4 BARS\nSECTION B 2 BARS { HARMONY tail }\nHARMONY main { I | V7/V | V ; LOCK BAR 1; CADENCE HALF }\nHARMONY tail { IV | I ; CADENCE PLAGAL }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 2,
+   "sha256": "8b99abf07d070859f9f0b24121138f04979419d68a9a24b75f9505d16f9a869d",
+   "status": "ablated",
+   "text": "MGL 1\nPICKUP 1/8\nKEY G_MAJOR\nMETER 6/8\nSECTION FLAT 6 BARS { TYPE VERSE; ENERGY 0.50 }\nHARMONY main { I | V7/V | V ; LOCK BAR 1; CADENCE HALF }\nHARMONY tail { IV | I ; CADENCE PLAGAL }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "looped",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "46fb9e337291b63d5f84fc77f2410628e69aa6a2fc8eb63bac9b5281f849d9df",
+   "status": "ablated",
+   "text": "MGL 1\nPICKUP 1/8\nKEY G_MAJOR\nMETER 6/8\nSECTION LOOP_1 4 BARS\nSECTION LOOP_2 4 BARS\nHARMONY main { I | V7/V | V ; LOCK BAR 1; CADENCE HALF }\nHARMONY tail { IV | I ; CADENCE PLAGAL }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "no-theme",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "no-register",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "full",
+   "sections_after": 7,
+   "sections_before": 7,
+   "sha256": "e13d92a10403487e62bc89f701d64433ac2fdaf0e6f4d38b4e0a397c9529c9cd",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Five minute reference\"\nPPQ 480\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION INTRO 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION VERSE_A 32 BARS { TYPE verse; ENERGY 0.5; TENSION 0.4 }\nSECTION CHORUS_A 24 BARS { TYPE chorus; ENERGY 0.8; TENSION 0.6 }\nSECTION BRIDGE 16 BARS { TYPE bridge; ENERGY 0.4 TO 0.9; TENSION 0.8 }\nSECTION VERSE_B 32 BARS { TYPE verse; ENERGY 0.6 }\nSECTION CHORUS_B 24 BARS { TYPE chorus; ENERGY 0.9 }\nSECTION OUTRO 14 BARS { TYPE outro; ENERGY 0.5 TO 0.1 }\nHARMONY main { i | VI | III | VII }\nTRACK DRUMS { ROLE drums; ENGINE drums_rock; DENSITY 0.6 IN INTRO { MUTE } IN CHORUS_A { DENSITY 0.9 } IN CHORUS_B { DENSITY 0.95 } }\nTRACK BASS { ROLE bass; ENGINE bass_octave; INSTRUMENT electric_bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK PIANO { ROLE piano; ENGINE comp_block; INSTRUMENT acoustic_piano; SECTIONS VERSE_A, BRIDGE, VERSE_B, OUTRO }\nTRACK LEAD { ROLE lead; ENGINE contour_arch; INSTRUMENT synth_lead; DENSITY 0.5; PARAM rest = 0.2 SECTIONS VERSE_A, CHORUS_A, VERSE_B, CHORUS_B IN CHORUS_A { DENSITY 0.9; PARAM density = 3 } IN CHORUS_B { DENSITY 0.9; VARIATION 0.4; ENGINE contour_wave } }\nTRACK PAD { ROLE pad; ENGINE pad_voice_led; INSTRUMENT synth_pad }\nTRACK STRINGS { ROLE strings; INSTRUMENT cello; CHANNEL 12; PROGRAM 48 }\nTRACK ARP { ROLE arpeggio; ENGINE arp_up; SECTIONS CHORUS_A, BRIDGE, CHORUS_B }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 7,
+   "sha256": "f466598039ac2ba9fe374d97aab82ddd4bca92f19dcb0585ae011ccdbcfa4ae8",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Five minute reference\"\nPPQ 480\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION FLAT 150 BARS { TYPE VERSE; ENERGY 0.61 }\nHARMONY main { i | VI | III | VII }\nTRACK DRUMS { ROLE drums; ENGINE drums_rock; DENSITY 0.6 IN INTRO { MUTE } IN CHORUS_A { DENSITY 0.9 } IN CHORUS_B { DENSITY 0.95 } }\nTRACK BASS { ROLE bass; ENGINE bass_octave; INSTRUMENT electric_bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK PIANO { ROLE piano; ENGINE comp_block; INSTRUMENT acoustic_piano }\nTRACK LEAD { ROLE lead; ENGINE contour_arch; INSTRUMENT synth_lead; DENSITY 0.5; PARAM rest = 0.2 SECTIONS VERSE_A, CHORUS_A, VERSE_B, CHORUS_B IN CHORUS_A { DENSITY 0.9; PARAM density = 3 } IN CHORUS_B { DENSITY 0.9; VARIATION 0.4; ENGINE contour_wave } }\nTRACK PAD { ROLE pad; ENGINE pad_voice_led; INSTRUMENT synth_pad }\nTRACK STRINGS { ROLE strings; INSTRUMENT cello; CHANNEL 12; PROGRAM 48 }\nTRACK ARP { ROLE arpeggio; ENGINE arp_up }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "looped",
+   "sections_after": 19,
+   "sections_before": 7,
+   "sha256": "bf8b33ac34cb284e7e40421a36d6aea4c5bd556b8bb1812e61b4e1892ee229d6",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Five minute reference\"\nPPQ 480\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION LOOP_1 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_2 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_3 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_4 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_5 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_6 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_7 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_8 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_9 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_10 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_11 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_12 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_13 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_14 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_15 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_16 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_17 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_18 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION LOOP_19 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nHARMONY main { i | VI | III | VII }\nTRACK DRUMS { ROLE drums; ENGINE drums_rock; DENSITY 0.6 IN INTRO { MUTE } IN CHORUS_A { DENSITY 0.9 } IN CHORUS_B { DENSITY 0.95 } }\nTRACK BASS { ROLE bass; ENGINE bass_octave; INSTRUMENT electric_bass; FOLLOW HARMONY; REGISTER D2..D3 }\nTRACK PIANO { ROLE piano; ENGINE comp_block; INSTRUMENT acoustic_piano }\nTRACK LEAD { ROLE lead; ENGINE contour_arch; INSTRUMENT synth_lead; DENSITY 0.5; PARAM rest = 0.2 SECTIONS VERSE_A, CHORUS_A, VERSE_B, CHORUS_B IN CHORUS_A { DENSITY 0.9; PARAM density = 3 } IN CHORUS_B { DENSITY 0.9; VARIATION 0.4; ENGINE contour_wave } }\nTRACK PAD { ROLE pad; ENGINE pad_voice_led; INSTRUMENT synth_pad }\nTRACK STRINGS { ROLE strings; INSTRUMENT cello; CHANNEL 12; PROGRAM 48 }\nTRACK ARP { ROLE arpeggio; ENGINE arp_up }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "no-theme",
+   "sections_after": 7,
+   "sections_before": 7,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "no-register",
+   "sections_after": 7,
+   "sections_before": 7,
+   "sha256": "2347a3288d382e669c1dd1fac4589e77ee44a04737d80070a3d354b2b7978e03",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Five minute reference\"\nPPQ 480\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION INTRO 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }\nSECTION VERSE_A 32 BARS { TYPE verse; ENERGY 0.5; TENSION 0.4 }\nSECTION CHORUS_A 24 BARS { TYPE chorus; ENERGY 0.8; TENSION 0.6 }\nSECTION BRIDGE 16 BARS { TYPE bridge; ENERGY 0.4 TO 0.9; TENSION 0.8 }\nSECTION VERSE_B 32 BARS { TYPE verse; ENERGY 0.6 }\nSECTION CHORUS_B 24 BARS { TYPE chorus; ENERGY 0.9 }\nSECTION OUTRO 14 BARS { TYPE outro; ENERGY 0.5 TO 0.1 }\nHARMONY main { i | VI | III | VII }\nTRACK DRUMS { ROLE drums; ENGINE drums_rock; DENSITY 0.6 IN INTRO { MUTE } IN CHORUS_A { DENSITY 0.9 } IN CHORUS_B { DENSITY 0.95 } }\nTRACK BASS { ROLE bass; ENGINE bass_octave; INSTRUMENT electric_bass; FOLLOW HARMONY }\nTRACK PIANO { ROLE piano; ENGINE comp_block; INSTRUMENT acoustic_piano; SECTIONS VERSE_A, BRIDGE, VERSE_B, OUTRO }\nTRACK LEAD { ROLE lead; ENGINE contour_arch; INSTRUMENT synth_lead; DENSITY 0.5; PARAM rest = 0.2 SECTIONS VERSE_A, CHORUS_A, VERSE_B, CHORUS_B IN CHORUS_A { DENSITY 0.9; PARAM density = 3 } IN CHORUS_B { DENSITY 0.9; VARIATION 0.4; ENGINE contour_wave } }\nTRACK PAD { ROLE pad; ENGINE pad_voice_led; INSTRUMENT synth_pad }\nTRACK STRINGS { ROLE strings; INSTRUMENT cello; CHANNEL 12; PROGRAM 48 }\nTRACK ARP { ROLE arpeggio; ENGINE arp_up; SECTIONS CHORUS_A, BRIDGE, CHORUS_B }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "kind": "full",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Tab\\there \\\"q\\\" \\\\ \u00e9\"\nPPQ 960\nPICKUP 1/8\nKEY F#_DORIAN\nTEMPO 90\nTEMPO 96.5 AT BAR 9 BEAT 5/2\nMETER 3/4\nMETER 7/8 AT BAR 9\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.2 TO 0.6; TENSION 0.25; HARMONY verse_prog }\nSECTION B 8 BARS\nHARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3; VOICING DROP2; CADENCE HALF AT BAR 2; MODULATE A_MINOR AT BAR 3; LOCK BARS 2..3; LOCK BAR 1 }\nTHEME BASE { INTERVALS F#4 2 R -3; RHYTHM 1/8t3:2 1/8t3:2 1/8t3:2 1/4.; TRANSFORM TRANSPOSE -2; TRANSFORM AUGMENT 3/2 }\nTHEME VAR FROM BASE { DEVELOPMENT RETROGRADE_INVERSION; TRANSFORM INVERT F#4; TRANSFORM FRAGMENT 1..2 }\nPHRASE P { BASE; REST 1/4; VAR TRANSPOSE 12 RETROGRADE }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY verse_prog; REGISTER F#1..F#3; SECTIONS A, B; CHANNEL 2; PROGRAM 33; INSTRUMENT electric_bass; DENSITY 0.5; IN B { ENGINE bass_walking; DENSITY 0.75; PARAM swing = 0.5; VARIATION 0.1; MUTE } }\nTRACK ECHO { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK BASS; THEME VAR; VARIATION 0.1; PARAM density = 2.5; PARAM rest = 0.2 }\nPATCH TRACK ECHO BARS 2..3 { CLEAR ALL; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION STACCATO; VELOCITY 70; ARTICULATION LEGATO; CC 64 = 127 AT BAR 3; BEND -200 AT BAR 3 BEAT 2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 2,
+   "sha256": "a9bbcd0c7475d64d7e3a785a0cc9a91574efde8d061bef311457e1905c3e05e3",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Tab\\there \\\"q\\\" \\\\ \u00e9\"\nPPQ 960\nPICKUP 1/8\nKEY F#_DORIAN\nTEMPO 90\nTEMPO 96.5 AT BAR 9 BEAT 5/2\nMETER 3/4\nMETER 7/8 AT BAR 9\nSECTION FLAT 16 BARS { TYPE VERSE; ENERGY 0.35 }\nHARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3; VOICING DROP2; CADENCE HALF AT BAR 2; MODULATE A_MINOR AT BAR 3; LOCK BARS 2..3; LOCK BAR 1 }\nTHEME BASE { INTERVALS F#4 2 R -3; RHYTHM 1/8t3:2 1/8t3:2 1/8t3:2 1/4.; TRANSFORM TRANSPOSE -2; TRANSFORM AUGMENT 3/2 }\nTHEME VAR FROM BASE { DEVELOPMENT RETROGRADE_INVERSION; TRANSFORM INVERT F#4; TRANSFORM FRAGMENT 1..2 }\nPHRASE P { BASE; REST 1/4; VAR TRANSPOSE 12 RETROGRADE }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY verse_prog; REGISTER F#1..F#3; CHANNEL 2; PROGRAM 33; INSTRUMENT electric_bass; DENSITY 0.5 }\nTRACK ECHO { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK BASS; THEME VAR; VARIATION 0.1; PARAM density = 2.5; PARAM rest = 0.2 }\nPATCH TRACK ECHO BARS 2..3 { CLEAR ALL; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION STACCATO; VELOCITY 70; ARTICULATION LEGATO; CC 64 = 127 AT BAR 3; BEND -200 AT BAR 3 BEAT 2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "kind": "looped",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "b9c0b8e437d3ce01c1f4a87f990dcf60c9f1074e9f47b63b2c7fbb478ac2f5fd",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Tab\\there \\\"q\\\" \\\\ \u00e9\"\nPPQ 960\nPICKUP 1/8\nKEY F#_DORIAN\nTEMPO 90\nTEMPO 96.5 AT BAR 9 BEAT 5/2\nMETER 3/4\nMETER 7/8 AT BAR 9\nSECTION LOOP_1 8 BARS { TYPE VERSE; ENERGY 0.2 TO 0.6; TENSION 0.25; HARMONY verse_prog }\nSECTION LOOP_2 8 BARS { TYPE VERSE; ENERGY 0.2 TO 0.6; TENSION 0.25; HARMONY verse_prog }\nHARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3; VOICING DROP2; CADENCE HALF AT BAR 2; MODULATE A_MINOR AT BAR 3; LOCK BARS 2..3; LOCK BAR 1 }\nTHEME BASE { INTERVALS F#4 2 R -3; RHYTHM 1/8t3:2 1/8t3:2 1/8t3:2 1/4.; TRANSFORM TRANSPOSE -2; TRANSFORM AUGMENT 3/2 }\nTHEME VAR FROM BASE { DEVELOPMENT RETROGRADE_INVERSION; TRANSFORM INVERT F#4; TRANSFORM FRAGMENT 1..2 }\nPHRASE P { BASE; REST 1/4; VAR TRANSPOSE 12 RETROGRADE }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY verse_prog; REGISTER F#1..F#3; CHANNEL 2; PROGRAM 33; INSTRUMENT electric_bass; DENSITY 0.5 }\nTRACK ECHO { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK BASS; THEME VAR; VARIATION 0.1; PARAM density = 2.5; PARAM rest = 0.2 }\nPATCH TRACK ECHO BARS 2..3 { CLEAR ALL; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION STACCATO; VELOCITY 70; ARTICULATION LEGATO; CC 64 = 127 AT BAR 3; BEND -200 AT BAR 3 BEAT 2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "kind": "no-theme",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "aec26084bfa58c17c3f638627b1dfcbc548410f16334b408145bfe501732a5c3",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Tab\\there \\\"q\\\" \\\\ \u00e9\"\nPPQ 960\nPICKUP 1/8\nKEY F#_DORIAN\nTEMPO 90\nTEMPO 96.5 AT BAR 9 BEAT 5/2\nMETER 3/4\nMETER 7/8 AT BAR 9\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.2 TO 0.6; TENSION 0.25; HARMONY verse_prog }\nSECTION B 8 BARS\nHARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3; VOICING DROP2; CADENCE HALF AT BAR 2; MODULATE A_MINOR AT BAR 3; LOCK BARS 2..3; LOCK BAR 1 }\nPHRASE P { BASE; REST 1/4; VAR TRANSPOSE 12 RETROGRADE }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY verse_prog; REGISTER F#1..F#3; SECTIONS A, B; CHANNEL 2; PROGRAM 33; INSTRUMENT electric_bass; DENSITY 0.5; IN B { ENGINE bass_walking; DENSITY 0.75; PARAM swing = 0.5; VARIATION 0.1; MUTE } }\nTRACK ECHO { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK BASS; VARIATION 0.1; PARAM density = 2.5; PARAM rest = 0.2 }\nPATCH TRACK ECHO BARS 2..3 { CLEAR ALL; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION STACCATO; VELOCITY 70; ARTICULATION LEGATO; CC 64 = 127 AT BAR 3; BEND -200 AT BAR 3 BEAT 2 }\n"
+  },
+  {
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "kind": "no-register",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "a5e9dc7401f08a5c2ac536aaf08bc73533c8fbd4e84e18466c970414b78013bb",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Tab\\there \\\"q\\\" \\\\ \u00e9\"\nPPQ 960\nPICKUP 1/8\nKEY F#_DORIAN\nTEMPO 90\nTEMPO 96.5 AT BAR 9 BEAT 5/2\nMETER 3/4\nMETER 7/8 AT BAR 9\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.2 TO 0.6; TENSION 0.25; HARMONY verse_prog }\nSECTION B 8 BARS\nHARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3; VOICING DROP2; CADENCE HALF AT BAR 2; MODULATE A_MINOR AT BAR 3; LOCK BARS 2..3; LOCK BAR 1 }\nTHEME BASE { INTERVALS F#4 2 R -3; RHYTHM 1/8t3:2 1/8t3:2 1/8t3:2 1/4.; TRANSFORM TRANSPOSE -2; TRANSFORM AUGMENT 3/2 }\nTHEME VAR FROM BASE { DEVELOPMENT RETROGRADE_INVERSION; TRANSFORM INVERT F#4; TRANSFORM FRAGMENT 1..2 }\nPHRASE P { BASE; REST 1/4; VAR TRANSPOSE 12 RETROGRADE }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY verse_prog; SECTIONS A, B; CHANNEL 2; PROGRAM 33; INSTRUMENT electric_bass; DENSITY 0.5; IN B { ENGINE bass_walking; DENSITY 0.75; PARAM swing = 0.5; VARIATION 0.1; MUTE } }\nTRACK ECHO { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK BASS; THEME VAR; VARIATION 0.1; PARAM density = 2.5; PARAM rest = 0.2 }\nPATCH TRACK ECHO BARS 2..3 { CLEAR ALL; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION STACCATO; VELOCITY 70; ARTICULATION LEGATO; CC 64 = 127 AT BAR 3; BEND -200 AT BAR 3 BEAT 2 }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "kind": "full",
+   "sections_after": 4,
+   "sections_before": 4,
+   "sha256": "c60ea1e00472d9e300350eb9d9c453d4c82ae1e65d78076038b1babcbae857f9",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic One\"\nTEMPO 100\nKEY C_MAJOR\nMETER 3/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.25 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.4..0.9; TENSION 0.3 }\nSECTION C 6 BARS\nSECTION D 4 BARS { TYPE VERSE }\nHARMONY { C | Am | F | G }\nTHEME HOOK { MOTIF C5 E5 G5; RHYTHM 1/4 1/4 1/2 }\nTRACK KEYS { ENGINE chords_block; ROLE pad; FOLLOW HARMONY; REGISTER C3..C5; DENSITY 0.4 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; THEME HOOK; IN B { THEME HOOK; ENGINE contour_wave }; IN C { THEME HOOK } }\nTRACK BEAT { ENGINE drums_rock; ROLE drums; PARAM velocity = 0.8; PARAM fill = 0.2 }\nTRACK BASS { ENGINE bass_root; ROLE bass; SECTIONS A B; IN D { DENSITY 0.9 } }\n"
+  },
+  {
+   "error": "ValueError",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "kind": "flat",
+   "status": "error"
+  },
+  {
+   "error": "ValueError",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "kind": "looped",
+   "status": "error"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "kind": "no-theme",
+   "sections_after": 4,
+   "sections_before": 4,
+   "sha256": "9c9ff68b43e02db38644000b3ba62437c013898e1bbcf9ecdaac63be3e3f4a2e",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic One\"\nTEMPO 100\nKEY C_MAJOR\nMETER 3/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.25 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.4..0.9; TENSION 0.3 }\nSECTION C 6 BARS\nSECTION D 4 BARS { TYPE VERSE }\nHARMONY { C | Am | F | G }\nTRACK KEYS { ENGINE chords_block; ROLE pad; FOLLOW HARMONY; REGISTER C3..C5; DENSITY 0.4 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; IN B { ENGINE contour_wave } }\nTRACK BEAT { ENGINE drums_rock; ROLE drums; PARAM velocity = 0.8; PARAM fill = 0.2 }\nTRACK BASS { ENGINE bass_root; ROLE bass; SECTIONS A B; IN D { DENSITY 0.9 } }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "kind": "no-register",
+   "sections_after": 4,
+   "sections_before": 4,
+   "sha256": "03f2a90907c8a4014c7ed879350bd89df41df9a2943a3209c6c4f96cb08d5dba",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic One\"\nTEMPO 100\nKEY C_MAJOR\nMETER 3/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY 0.25 }\nSECTION B 4 BARS { TYPE CHORUS; ENERGY 0.4..0.9; TENSION 0.3 }\nSECTION C 6 BARS\nSECTION D 4 BARS { TYPE VERSE }\nHARMONY { C | Am | F | G }\nTHEME HOOK { MOTIF C5 E5 G5; RHYTHM 1/4 1/4 1/2 }\nTRACK KEYS { ENGINE chords_block; ROLE pad; FOLLOW HARMONY; DENSITY 0.4 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; THEME HOOK; IN B { THEME HOOK; ENGINE contour_wave }; IN C { THEME HOOK } }\nTRACK BEAT { ENGINE drums_rock; ROLE drums; PARAM velocity = 0.8; PARAM fill = 0.2 }\nTRACK BASS { ENGINE bass_root; ROLE bass; SECTIONS A B; IN D { DENSITY 0.9 } }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "kind": "full",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": "a9341ddbda55dd819d4c8cc8e3081424a5f422e65fa95aec32aa2e5c4ffefda6",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Two\"\nTEMPO 90\nKEY A_MINOR\nMETER 4/4\nSECTION INTRO 2 BARS { TYPE intro; ENERGY 0.2 }\nSECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION OUTRO 3 BARS { TYPE outro }\nHARMONY { Am | Dm | E }\nTRACK PAD { ENGINE pad_sustain; ROLE pad; FOLLOW HARMONY }\nTRACK ARP { ENGINE arp_up; ROLE lead; REGISTER A3..A5 }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 3,
+   "sha256": "85100fa040b1c2d52c3f1ff3d1db97e552f07a41022de817494511131abbd711",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Two\"\nTEMPO 90\nKEY A_MINOR\nMETER 4/4\nSECTION FLAT 13 BARS { TYPE VERSE; ENERGY 0.45 }\nHARMONY { Am | Dm | E }\nTRACK PAD { ENGINE pad_sustain; ROLE pad; FOLLOW HARMONY }\nTRACK ARP { ENGINE arp_up; ROLE lead; REGISTER A3..A5 }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "kind": "looped",
+   "sections_after": 2,
+   "sections_before": 3,
+   "sha256": "29fee51313ccb37a10d6e02e003f99449d22e9b0186d99e84ad4aca98e38df8a",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Two\"\nTEMPO 90\nKEY A_MINOR\nMETER 4/4\nSECTION LOOP_1 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION LOOP_2 8 BARS { TYPE VERSE; ENERGY 0.5 }\nHARMONY { Am | Dm | E }\nTRACK PAD { ENGINE pad_sustain; ROLE pad; FOLLOW HARMONY }\nTRACK ARP { ENGINE arp_up; ROLE lead; REGISTER A3..A5 }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "kind": "no-theme",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "kind": "no-register",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": "9a918368126406f8162f52e2509ab35982d091bb04f2beec663b00830a27c191",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Two\"\nTEMPO 90\nKEY A_MINOR\nMETER 4/4\nSECTION INTRO 2 BARS { TYPE intro; ENERGY 0.2 }\nSECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION OUTRO 3 BARS { TYPE outro }\nHARMONY { Am | Dm | E }\nTRACK PAD { ENGINE pad_sustain; ROLE pad; FOLLOW HARMONY }\nTRACK ARP { ENGINE arp_up; ROLE lead }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "kind": "full",
+   "sections_after": 0,
+   "sections_before": 0,
+   "sha256": "a641ba8ab0500a582e3630dc7e2a1a1c0c5d56a21c11ff1c17a4cae5d6d37fa8",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Three\"\nTEMPO 120\nKEY G_MAJOR\nMETER 4/4\nHARMONY { G | C | D }\nTRACK PAD { ENGINE pad_sustain; ROLE pad }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "kind": "flat",
+   "sections_after": 0,
+   "sections_before": 0,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "kind": "looped",
+   "sections_after": 0,
+   "sections_before": 0,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "kind": "no-theme",
+   "sections_after": 0,
+   "sections_before": 0,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "kind": "no-register",
+   "sections_after": 0,
+   "sections_before": 0,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "kind": "full",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": "f5cca61d53edda56c85c10e57514e85abc47eef86cdbe6d334b6343a691f8eb4",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Four\"\nTEMPO 110\nMETER 4/4\nSECTION A 2 BARS { TYPE VERSE; ENERGY 0.1 }\nSECTION B 2 BARS { TYPE CHORUS; ENERGY 0.15 }\nSECTION C 1 BAR { TYPE BRIDGE; ENERGY 0.125 }\nTHEME T { MOTIF C5 D5 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; THEME T; SECTIONS A B; IN C { THEME T } }\nTRACK BEAT { ENGINE drums_rock; ROLE drums }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 3,
+   "sha256": "4228f6db38c27a647b0bad83da140526535edb9ef5b8d02af41cc37e2251e56d",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Four\"\nTEMPO 110\nMETER 4/4\nSECTION FLAT 5 BARS { TYPE VERSE; ENERGY 0.12 }\nTHEME T { MOTIF C5 D5 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; THEME T }\nTRACK BEAT { ENGINE drums_rock; ROLE drums }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "kind": "looped",
+   "sections_after": 2,
+   "sections_before": 3,
+   "sha256": "310f4a1601e14340102111c18ca3f546bf0d97c954a161b90d919e769718d96a",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Four\"\nTEMPO 110\nMETER 4/4\nSECTION LOOP_1 2 BARS { TYPE VERSE; ENERGY 0.1 }\nSECTION LOOP_2 2 BARS { TYPE VERSE; ENERGY 0.1 }\nTHEME T { MOTIF C5 D5 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; THEME T }\nTRACK BEAT { ENGINE drums_rock; ROLE drums }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "kind": "no-theme",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": "a8f7184e5438c44a39ac2e2e22b84e783f17de277656d2a8c2ba51755f895bec",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Synthetic Four\"\nTEMPO 110\nMETER 4/4\nSECTION A 2 BARS { TYPE VERSE; ENERGY 0.1 }\nSECTION B 2 BARS { TYPE CHORUS; ENERGY 0.15 }\nSECTION C 1 BAR { TYPE BRIDGE; ENERGY 0.125 }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; SECTIONS A B }\nTRACK BEAT { ENGINE drums_rock; ROLE drums }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "kind": "no-register",
+   "sections_after": 3,
+   "sections_before": 3,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "kind": "full",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": "3e25d999930690bcc43235e960044e4327764d9f4f8e224056087f8d59e93216",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Planted One\"\nTEMPO 120\nMETER 4/4\nSECTION V 0 BARS { TYPE VERSE }\nSECTION W 4 BARS { TYPE CHORUS }\nTRACK PAD { ENGINE pad_sustain; ROLE pad }\n"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "kind": "flat",
+   "sections_after": 1,
+   "sections_before": 2,
+   "sha256": "d1eba8f1710398d2c722af2c9b8e2df572f2ec0247c4b05238faaddc806c2a71",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Planted One\"\nTEMPO 120\nMETER 4/4\nSECTION FLAT 4 BARS { TYPE VERSE; ENERGY 0.50 }\nTRACK PAD { ENGINE pad_sustain; ROLE pad }\n"
+  },
+  {
+   "error": "ZeroDivisionError",
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "kind": "looped",
+   "status": "error"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "kind": "no-theme",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "kind": "no-register",
+   "sections_after": 2,
+   "sections_before": 2,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "kind": "full",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": "e2215701fba681dc51e32e8d6b09a5c3d6c7d3f7fa9b7c76c5d609846879ffe3",
+   "status": "ablated",
+   "text": "MGL 1\nCOMPOSITION \"Planted Two\"\nTEMPO 120\nMETER 4/4\nSECTION V 4 BARS { TYPE VERSE; ENERGY 0.5.5 }\nTRACK PAD { ENGINE pad_sustain; ROLE pad }\n"
+  },
+  {
+   "error": "ValueError",
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "kind": "flat",
+   "status": "error"
+  },
+  {
+   "error": "ValueError",
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "kind": "looped",
+   "status": "error"
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "kind": "no-theme",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  },
+  {
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "kind": "no-register",
+   "sections_after": 1,
+   "sections_before": 1,
+   "sha256": null,
+   "status": "not_applicable",
+   "text": null
+  }
+ ],
+ "format_2f": {
+  "0.005": "0.01",
+  "0.015": "0.01",
+  "0.125": "0.12",
+  "0.375": "0.38",
+  "0.545": "0.55",
+  "0.625": "0.62",
+  "0.6666666666666666": "0.67"
+ },
+ "format_g": {
+  "0.0": "0",
+  "0.3": "0.3",
+  "0.30000000000000004": "0.3",
+  "0.375": "0.375",
+  "1.0": "1",
+  "1.5": "1.5",
+  "100000.0": "100000",
+  "1000000.0": "1e+06",
+  "123456789.0": "1.23457e+08",
+  "1e-05": "1e-05",
+  "2.5e-07": "2.5e-07"
+ },
+ "plan_set": [
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "6a476c066b54af863792571dfee3b755ebf8dc544ea5bc263ab77beb1581fb63",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "6b9d022c0ae20d5b82dbf2273f9a5efcdbb9c6a6f593d15fa2f7faf3d654a9b8",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "158594dcc4650e0da80173ee8aa890a3c1ee05c909d73b627f7e48fc7379b19c",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "1e0c92283bc425008ea09224157c53457d92b192cfbaa01c98ec8be91e259656",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "c296d63d8036d7f20caf10b641f4b7a48137ca9c8af557473dfaf54e8cd97918",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "5521798e308e3269bbb27ea990a0a98becfe5661fda32e86e93bb1701fd8c95b",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "5feb41bc1a8e7bdfa492abaa7991a078c55dac5750893ed698e99b7b16353b67",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "7ac98b9a170846b9864d8a324567db3371068e7c3798545a2fa65560a64a5f51",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "4248938ede0d2a998a9774077dcb3dc81cefcdd00289ced7a8abbb82721f9913",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "602ee2f8c90d727a5d6adce8bdbc17f97577b207a8e6722b0fe26d1d485f3d0d",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0d6c4740f4ef9ee8215f3cf394632e940ae7b11675a5d8c3567b477586d05e9f",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "7b1bc0391fd5cc2c2cc23252208bc17206ec87d1bd5524dfe7360b610417d7c7",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ea719313fef7a7e05f5895a2296f5c03ce2a7dcbcaff2a88a8104d482e344337",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "d717104c8ba7447a28b9d81c170762ec068167800effaa9e6063029fe1155c87",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "5f2ac3e9d28cfadb4b1e17accf600f86868954461b10e32d368a9cd96d531ac9",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "e4395c1c97793330e1232834aef5be5104b202bb060c76bdad3d73d0803de08e",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "155e736c9c4b06f73d85c5f2a7f21425ffb05f326696bb08ae44e3567d27fec0",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "8b543ade4270069490acfd04f1ec1c6b178750d50d094e02107d76cc8253da3c",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "02678790f0437d7a75c2c7a595ac73963444c24cea26181d11fec20ae6dbb9b9",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "1271e63bc9cc8f8e6a84480ffdaa0820bc52ac3e6e966b821784d8ca77ebd4cc",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c244a21e4ba70e00b9e0cbf8c2798595677ea3c40db81b215d62789a37f1555f",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "08f2ee06e1bb6aebb931adeccdc75da37fe0adf625c858144996d2c10cabccd8",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "b2bdbc5047fd8d843ab2aa304e550aa0e603774deac0cc924a67ab879ab36092",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "03bb00d805548223ab8c1e17812ae679a8aae792804a70c062dde9d31a0673de",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "2eefe781db0b2a510147d098a8f8c45d229d3a04ad5aa26d5920d46576e331d6",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "95491290ebe905c61924fab02f90d2e1d98c10f91ed3cae1043d5486a73708a3",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "a4ac040e794b34da4f4c406f60dcbc9aaaa634fdf2d3227e105af172115411db",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "bbfac03daafa691b548da8699b0134dd96f92999cc165b5e7ed33138e65db6de",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "de4d5e074abb9652abca0d3c4a86956bb8c51a24a709bf1ef0691c9ad4bbdb87",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "018ab4919e7481683fe193ecba2b53e5cc726b286c8c8b2d15ec2bb08ab61caf",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "b73e8d03e0fb9601f19524f3b3a995e80ff751ab9c07dc288d099bfbf60e74e7",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "c57f0374649411357f54745761a6b7a79a9125409d170d6fcfbd8948848b9d9e",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "321bec67f836323cf39542ac358d354b9dd1a35775f9109c0f8342c8845b06a4",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "47cfdfd437a69098439777f91a1a4913b1af6c5eaa69332bb291d6d4769e2c10",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "2379b50e684a678b3ddd421109c9f8db185db5d2ac8f8dda33f4c9f6411e87e2",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "e6dbe8efd7806220675ce203517ee3f6a6fa008eb0c6d53ed265b931ed5b868e",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b7804a0fa5ee024a89b1eb6d0ed25030e66f575648d29dd23c933cfed7189f74",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "636f55fb74007c97d689dfa37ac782421bd50bf9d5912b6a04e8a4e00b700362",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "7c113ee35afecd4cd97ec53cafa1a96379e03fd24d44042395856ac03b592c4a",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "451f925cd633fa94c56a5553281aa56531de1ee66ef29b3ffa28c78635a8e3a1",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "a71f9c1a6619c382c689926a9df4afa678144d81dc04530f2fff89df5c5c22ff",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "9b6d98fa73a0445b944606fd02de1dee4925069e3fbf8a8f7752b12c5cbabd8c",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "14b03035bcdd219c7071cd39a72fe32cf4e4775a706144a0936758a02fc1b042",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "2277fbd62aeff77cebcad769c1eaea355d68779421b39f5ab11f4897589297a5",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "5fcc5c77b7662090b87d242697d014fc317ffd3d4ebed30971a1c34a7b80c0fe",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f8ef307eceb58eed4dd642bcd975922c32a075b048c4e82803c8fda84b518ee7",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9a2e3f70634f913ae30c1a11b5bd2da6784c29ce2a6d0f037dc880d49eba1d36",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a98f1f3bd2296bf95788f8c93e244b11355f00305a64edaf2b4701973b7436e4",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "419a2d051b3bb831513f7b183f75263c3917a9ba553a7366120c0c1851b16634",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "6ce75e1337b205c0ca06bb9c310991258694796d577edf15b05d95393a2b6e37",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "68599dcc2b2f33a63b11c5a444e648106912bac1e04f792bfc24aba343fe7800",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "8943d2c2cbb0763084716411aa16e96fa32aa54c13e7d2ee3f75710ad1b37a6d",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "445a0546a4c5048dd3ca8e6b5536b83f0dbfd3f116ba7458c27353e195b13610",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d8ac6d334a67f786d5fb3aaefd688aa6ec0da2072e81132a7e3894ba0c7506bc",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "98af6d8eacf83924bd310ac01a0906fdb9394d439f12d1dd699e0ab91b61259b",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1ef4cb59d14ad85f1b0a81b3323a21c4857305f221c56e55ee8f949db9c1e8ce",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "53f44b227fbff22009b09318c074a7ebcce91cfbb8ad77f213392b13b7b0bf29",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "30039c90659c1f1a327f2cb33ecfd0908820f3d54413db0dee1c4349f5626d30",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "88ff85a46f5bb1a22a14863e3e6bbb56e1a7cf87f1cece3bbc602f453e46c1e5",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "709f96852c150fb3b2940a7cf3693e55eda3a9aa9fc5522aae97abaf92767e5d",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2080b8ce50fad072822259d34796061d485c5208e7ef0874f0ccafa5f6c43d1a",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ab1fec486b306e86bce0dac08ba734e53e0c3e92b183479a4f036397579bae0f",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "50a78729674d8483783e017ca4ef72d3431b631abcd8a2df57f98809e757ec67",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9b99f345d0fab9e767cb635939d11c18f1534dda1d287fa9f9b96c6496dae0ad",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e5c5d69084a10895d78c5e5af18ea6e5c174e8674230d24456eb44ed6283406",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "73d5fcf1fe70a6c1aef91afa8146f52d19b277917d10529fa024efc80a79d8da",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "8d9301e524e69968515944547ba4797fd25c53a513ffb45e085c07bc0033d93c",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a15fffb97129b0202910b5d7f3e5be78cfcfd1c25311c26d443d0efa07a86bd8",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "e7f354de168a5c945c357711c324e036f4c18612a5dc0deb7c8e243f29a60064",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "807989277c7e49014d78265c663807b6625ff8713435779b61846f0294d13b4f",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "6db8d5d4badf9580b2253bef98d8436b006b962c73c4cb61fa8f171b41c52cdc",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "b9d55f565061e6f4e1c373f2379f740072d3705cdc6c9e3d74ede7172e94bfaa",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "daa739cbfb024b1720e189ab948f670c1a70e24b41b6bf3efa77748780b7c67b",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "7b88f16b1f7adc786901585e4057e82f54c7132870eccc7c001144163a671db2",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "05ca171816bf69a051662241b605c39279bfd1164a2b4062098670c38eb81436",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "78f5c74a691c5331dd3f126edd8e64cba1ecf7149a0823feefa3ad49ddae20dd",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "708f68672af552c53ce07b0f90093e24d896368cebf6f218d9f1b90ffd2bcca1",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "730a1f8f0eb4580ae3b5bba69d992f616cbf178ca5c7824744b6214c13af7322",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "8570c4882f2da52e1e19f7ddfdd44ff210a257442c1976f5cf1ac572e70f67fb",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "38770d98230f97dd5fd19fcf27fa868df61eab444f1cef9f28c95540c13ff1ce",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "2135ebb5b77cc96cf3207deafb2d1db9edc34f77eababf0d399ff977460a9f2f",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "db6fb977014d978148338a68ec25effa9feb9c5d7324f2c3794e32d6dcfdffa1",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "760663fb1c27ec9f3a5c59140ebe2baeb266ca528e39e4063ce5ac48785eca9b",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "19eba83e3b7fbec15bc501f324a449602cc5e80eed27e900b006b30f26de307e",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "cbfda152cf109ee99da19da6c503f9e84653406143cd1a1754434236df45a4f6",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "1edad73f96470770698a3c8699126f539946af5510b3f16713deb8e8e05f7b26",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "4157cdedf60591936f7f3757c328071a3b70b0390526da639cd05cca6e7648b6",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "801915959859d0ba537b11cc1c0c38e2fc2f237ecd201fb2ac3c487263a36f90",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "8f6478a781579a1e52b1e768db0361520c26030305f4582fb3382c7dcc213bf0",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "4a184157b5ec3d1f3e671a1d8c8b60dd531a119d824ba33e319503b6b6a0008c",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "fad53c4bdc924eaea7dba261c1632c4e0440841dfc876349c3deb65de095dc39",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "5f5206d11827a37dc876b158a5f939248b069273a27ccea14271780f4b4027d1",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "4f9c7a1a72a730a57ff9f842c917858d437ec574ecd017015ddb63e0cf87fad1",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "fdff11584896ad75c9bfbd075e93e5a1a61bd01887249ab7fb829d580820c42f",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "56747078e712e0a25281c5b88eba51237bd225c0cf28380f3c4656d12a86df9d",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d6f940c42eebcabed093edd770acb7ec94e5ae4110800a07d30cefb8cd0585c8",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b3d49ca1dc58d96c28ac4841d6ed8d0d522e7222a740de8c3a21b7dddaa8b9c3",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "8fb1f6c74edaaecf5c8f38dfb23e098c6c395ca6e8a83b711db21830326b95c9",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "fa89a0e859b05a2e6fdb8a52308dbb7ae856ce3514859b4c1dff5d52e81778ca",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "6e3384fad6c3d3002bf6ba1c9e444b67d37b33ed1c3c69d67448d00e212e7617",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "8c09c3ba48aabfb57b5dedf904b6fd872c055c5e9af8964924f3b8c99b05c26d",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3d036e6dc445477d0b919ea97ccf54f62c959b9185abf454a491523488b01c12",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "440a2d150ecff6d94a42d4368621167b40f90d46ec6e5c629ebdf8df65a3bb48",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1de1bfe5e34cfa38e0709bedc4fba121744cb2f3ee736db1ced8cb8aec54025e",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3abb263d2ea4873bde9ac4b543a813b33e9c671b890203962c24bc424196e471",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "766ed29b6a63e3064591ae83ee2c17046d923591a95c760bafcf8d57429d241a",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "32a81d0abaf7ef7276590adf42fd6c60abf48da471031873090f98e1cf003a69",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "0ae417b679fdd612a146aed806e7bfb7170543db6ddc3cdfeebff836f7f79833",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9bafe5914b20e8ad5375ba08aaee146ebabce33db154bf9efacd89c1ae0a1ee3",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "cc6334f9f70ad02b67efa37f9cbd0f120c42bdb92b8b0194b49c84fb14b91092",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "fc07a728674f91efda20e2ba122e3a702ad1a443187a0adc9e9ad75df6849151",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "333ec9c72f256311e741c72429b726aa236af0936e0cc4ed88cf750de2007c80",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "93c6944e74d239b945267a433195942ffc85ce8714601a5aec87485b027d3a0e",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "32ca3540f36a628080fbf9afb1ac9eab2dd5590f92fd890beedbeb858aae1e89",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9bf876eb79427cdc5f590183f5a83a5b4fe091e2d0cfb20449b7b6ada8b98171",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2d272d99f7a837e3a0467c66e95d194020459619131d134e9f61c19687030d9b",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "0884171f4d642dfeadb55f20533ba395a63aa058657c2877cb1a71e0239b499e",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f5d7ffa4d2bf0bb2b06f9fe8b61c8c1eda594a98c2559869efd68832f2f0ca52",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8a0fff52fadc5cc80fca93ad8c7fa83a34704f7e6f5fb44e08041bba7ffd4930",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "927c8faab4a7040ccaa9523c868d5992be4132540c0e8ff94211ab9367db41b0",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "d577b2f13fc8ce03c224ea14664e7b9bf261eb0c1d42a2c3c4cb3e8506bfb1cd",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "b1f8595d00238d2e6bb2c13b3b54add18c904445f0c1c2c56ceb04cc366242f1",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "f50724c77703fb39fdc79640194509620e92295017b418b59c02089288bc0314",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "2a590e746369f40623554c5e977c8d1e7ed695cc99c770ab9f8e31ac2205e905",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "dd358ad87851d5cc3f542e0d247991aa0de7f41a0714cecf8af3e8a502ca525f",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ad5c8d46f95747c15152a535c006ef13ba5323aeebfd401bf0d7616a6aa58121",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "f27decd1900321e4962aecd3768c97e4374a6f78a78ca928f91b3318061f3ea7",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "0235a27dbed8e2bb752e500d3f7d86085388a8794bbaf0e85fb1b1bf6967e5e5",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ad96292499875587cde9baa67fe7fd6863207d96bb7b99f9c1db92e5cd92df8c",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c08cb4ab9f0332cdf18bd10d6840457050c924f171791af06f30ca488e582472",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "515d7c173ef2f75f9632cdb5b00ad3557852075effc360da6cffe364574b16aa",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "7e38beae411cbc98b0f92f2fb01c1d697dfed201b9c9add90a5e9afcc361adcc",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "1c6268af86570c1b1d9070f3bd0149236be92f0350f1cef3cc66007435799fa8",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "bbed0f81fd561d432ee66dfb54d17b5e1f8c082058d8b2c1ac8fe4af61482557",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "62b5b81f9fafdc94de38878ab612e01360a372fa36cf77ac04f8496f72a986c4",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "243f67882443bb79556494eb99e0a92903d8e29f8f9c7974bc16de822ca00083",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "37689ecfcedb701b6a205cf70795264b90582b7312bf8a6528a2c3b6eb647c61",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "bc6bdd4562b33cc3785eb03f4c0e52b6470504a402fc04a9dfb6d4c02eff99bc",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "977e7cdfebac6ad49910c8d247ee18ed451315665eb0b2203618fe345b640cd3",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d8676ae2f2e1676021451aa7c6abca64e7308e6f2de48161dc8d7d488fdb62f6",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "0f815f192ffbdaf8be49ac5de427e980fd974d089f369a659a47b936bf5a2681",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "70a28b425269ab37e9d711a007d70bfdb844c72f3ce3a35d6fe3cec2826aee69",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "ac9441d547411f555e13a76d201a13ac00d082a3715cf7a6a40f2f48019a6b41",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "3783c05bf65d54481f492314be0fa41c6288369c62421f4dcc9fdea1932fe0d0",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "e340a430230b081f585c236c44525b98fb558d1cee53d8fcc78a84d55c627c90",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "461a910a06e5c9e156dc423e7707d66925f16fcbd3d1cf3c225fb7d637b91c41",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b73bbefe2f30e405ca135218f0fe0cee21d24d4285b06a494c9ae4d5526bd2d1",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "156e76df6cf46b3573d60f485e3b5a62e1cd835c35411d12962bae7a0025150c",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b031e3cafcc48700f544723d6c5dfaee5b80413f94a34c2a3b530e018b47e0f0",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d22bf7dd288e50bb408e80bd5e74fd9815f1079e38e8e46bc09c60e9c09d51b6",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "9cab4a08dc42780cd2c360dd3dd6f6d9261a02a49165d376912d86be100cd886",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "eeaac4673d3dfc0f82c8c22b1ca2f79a25a34cc95d4a6bfa7d51e12fa4fda919",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "58850f5d9ca85496df1b0faf5503ffe750897a0500e25f3cfd50c6fac3bf182c",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "614bf762e066cd72c7d6601f52bb64618763eebd75a5c7a63df0c6ea4dc7b916",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "149f93f8792dfbbaa47b2b93ebe5fabf464d47df9f935f0b7592036e755eaeb0",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9ea566fcf6880ad436b744aadb68084be8c54e2739c40d552d81e3cc9c279e0e",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "b6351725baccc923c0b370d1cec034de092cf59cfe3019cc900e6d395e00e46f",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "0693773706d4b908600d3a3a9bf4828a5756454b9758d6eb752585f68fd6a3f1",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a79d99e51418720bb22fd09893b46dc57339c75735d522f9fb4e1c9879e9ff62",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "471a5868488796de7de7e82f2fb2f31529f59f35407bd6864715824490c4f084",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "e04e498c6407fbc3505a0081eb2bb2900b442213640dc905ce0e54f0fdc22b84",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "b079e18c7fc7227a36581aeb56533e334c9f36a0fe98516b50afd478bac319c0",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "368688a4c99bffeb9d24ae11b17c64313a4c90d61624ca46361d9cae513c8ea3",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ef6213532e0fe61bdbee2c023741ec1f394c618d38f823e3330232ab44162c7e",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a24e15a17c333dc5f6f1fc851f75ec14c2480ae6aaaa0f3c907c111dcddccf22",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "063ae4e75fa074c55c750bbdcf29c8ccff0922461244baeacee3a633f24021a1",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "aaa9302940d79a45904cfb5325efaefd74560b88a0673c59410cb457773a9078",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "56345ddbbb233a4c545f0581bc58a8c83de129fccf19d652c395335d04e777a5",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d52a468cd7f51ae35288c83879f372db0c1e9866cd2bf566f2003f50110f227e",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "05aff16af26004b93d5ccb6f793ef2655e6d7dcf64d481a83c8831f40d0a8ae1",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "8a891be3b0887b36e187f8049a9f94064d72156c5c99e418da47b1778fa13a18",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d66069f2d400156046c26d2b32191a2643a0b56b1a4762f352b2c0f9e3d6578d",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "84d9d822491c3def88ef0b698f9f4d12b7e3baeaac2f2641d3979ba79bfbbe37",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9acb5b5df89ac3f71877ebcbf677a693f8f30799a7e62bee2c672b9bd5027c60",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0d9e22ee4f3b9f9a86732051d5a1e9b9eb767c9c5b3a0679d4d857b1329823f4",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "f5763285a21e38a214ac8726c9b29f03e588311c6273c8130475b28d467a4097",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "8831be070fc332b5ba9097d3f98f66b4a2274fc32561dfe435cd97c85f74eff9",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "04a7f68dbabb64c95ad4dfe51a7bc9916a8fb470b8ea73e55f0c1e1f85eb8ffb",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "1fc2a10865e7a1a2df9d2be8034b3a1863e7365ba8e252fd757124d3ba160def",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "6573010f4db33609b2eeacaba6a6256c43e874cb30f4a7d5dfac5a56f85c0db4",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "5b6f0d546a35f54c10d590c8b63065c3ed0095eeca82afa17382236503685198",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "12512f8eb7fe1f80dad70b22ffcbf58b5c7f9c8e4e32c7b8edac591ed524455d",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "4849c6baa25edf47e7ba2adf4b720df7e3bb3937b01cc45b5239cc5d4d5bde3a",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c381f536f4b6013245ce90e9d44b76bf4bc79e8ae24398184909ffd98cac3a01",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a523b21af4a84d9df0aa3019fa5b1525669c828c085115dc682163548bd1a168",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "43beb37afce9955d21b60d43177681c61ae73b517149ecde7d425364b76ecd2e",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "55bb93d2bf6afa25ca9a5faf97de81c24f1b1de15820d5ffef23c7c7f7523f18",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ae77c470773c2a61885d9ba52cb7ccc41b7d695b4a95da7ad34cf357bf85c7eb",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "fce2a1c1ada3099f088c916f64168bcb0f49c47269055a91862f9c2ed951b837",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "f4ae3820b20d5212479d6947b4f08bb34c9fad46622603df5cb9689789f459ae",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3c62c2b1098877318593565f5f31b7e0e812df45ade7f0d8e413b449495ecfb5",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "861d8eb3987f8079a65f20e5d29645fa735bc258e5307a420b8e797448b6d411",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "8a5fa1c2c7b2f568569d41cbe1a4b7d93ff209a8a2c4b9e4b2fbadc95837b773",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "9e0ea98fb1f10c3c1a925ca9b7d2361f0c3ee63093e3f58ded67f3faadc46094",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "81cda8dbf9b5fd3bd0b66f5723fe541b607891499ebda4537a1e3adcffd79e21",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "78db9603ded5a56602bdd943c8f9ed82f6c4eb1a0fe6404326d601aea64b7ff1",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d7a84155c3728bec29473d27aba9a36e7300b303a91a8d7ec227f8ca2d1568cb",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d76e88879e9e30c402843c6bef79d76c98cbb03df32752dcfc0c4c46c674b256",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "490a789c7989957887cc8434e4e7df9bd4c76e471e5cd8f549280c73afb0ec6e",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d42512f7bfde0f7263c8f53960463e49f6ad8fca00b30d40f79dc32c46b2489f",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "51155c01a168a912900f9e7fd27c0971131ac6e574fac448588663b4323dac74",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "b9e934d104a6d8cba3ed3ff7222bae37d002805e11c4e5e01b1db2bde1315de7",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d5171a0b8907ea4f7921048c5d53d09ce6412ae6b92b6d25079c122214897230",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "8eff88bc8bf4f6b48c0de56fa6f4b924ff34381d648b9a60c361a3f73617e0d1",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "a0a54f0ad1cd982134ce35a1e64fef3d4d499a2a42cd16499124178c424b68e0",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "6fc6b63329a4dfe41707e3615918217115a6c71255520a3537809b69d15ca6a6",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "3887afa3b002cb4f5c36d06737c6d3a28731ab642bd53a58561323f3ed2222a8",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "09851009addad69e33d9021b1b862b57b42b047f5ec24d47a0032c6da9d511be",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "4291936c8a4e2d2e424654a0205953ac8529a9858938551d22725a9aae40c02d",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "ff1528e9b247349b517d31b64db054a0e92f8898010089657d3df4adfc24f049",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "0863ea777479e4d2f316bb4f1d7b0a260e609c356ceb978cb5158549eb357f08",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "6458484319b87733428b0e307f5af9a0c5467dd75ba00c5cc2fbbace3dd0e7c8",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "65bf68aff445fd5620178dd06d249c4b4cc62ae398e0ad8c9dd538aa0f571812",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "0453a75646e98d612376c899874a415de488d92446373b9f0700ed52aa02c182",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "dac71775ae5b1a69722be8233859af0ebc89bb35b2ac8ff8ca5f7ae4f7b8e4a9",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "c3e5abd02575a2c53567d1dde94976ca4d6e9646430f5b21ea1422e4a0d4b31b",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "24e7b46fee17f4b8d6dc96fd138dc18d4f9d6f716e0dc5e9250123ba5de2b0c6",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f8bd909f9a4de59ce45b2bc2ec3ac1e490ac0f5616c41e63e80de54d49845075",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "7b5dd4323f3d556db7ac4dd13f9cb99233baa6b7171b0ec71d4068bfff34336f",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9f0a1e2dbb6a09adc0a63bffa712bb66f020c3bb12653034caa0c004131d2a0c",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "e277a9d255877a0fc3052271cfe739861513afc2ea5734d34ea36912196ec6a4",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "387f970a8e69b6514aed1ff751c8d7d2032cfec8412ff97db23280567e8a5582",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a97ecb205e8cdeadabeff7cf92878c63fe026de680e0da85de88beccba9bd732",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "56d4c176935e54acf41400dadf060d4425275676c11c9141062d976f54dd8584",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "cf5a2444024f295f1f8684b5cad20049dc5b00fef7a6b4b45134b0e2b679a110",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "25d1a87e4996ed88da6432962aa34fa02dfc282822321b093d4466233cbb920b",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d2be9a0f752b6de976c0d5fc4b90a36c2537159d7e6b6cd1015b6ecbefea457f",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "10d98c11c03f72565bd00a56dfed315714bcf7539d409950e5c3a2f3252ff35a",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "eab6fa26b5266f966297c65dd3a282358fcc6fd7033e2b18d312b18c574c4836",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "06118b273d3aae3ef2fe5b1652fcb14051639dc616c35da7c120cfa183324a7d",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "186373b9f3ae225373a8e94d15becf335bd6755d7c77b8f347dd9fb443d5a475",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ce01ca0f975cea8027b8208dfbfdbb21ad9de23b34cdba3a9f213467f68085ea",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "617ad5130c2c6f315b216a1c7838c2ed04b347ee4a5efe74df784db0913aebf3",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "12bddf3ab2ff1210dfaa83dc59015dd6ff984caf6f26517598179f2b07ef5657",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9ff1787d38d444b6088c438030ded83ecb965b2811a78f355781ffd98ecd0ac9",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "6fc65f42e1a0ef9ccf38652c73f5d917922a455887c8f42d06d86771050f5e5a",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "5ae9851fb38d9bc32ebd353c0af093e4ec3ed6659232c1f9b0299e81ac5fcd41",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "b0f900c3d7051be17db75cc4357cd0bbfd52986ce6a5b116356222e8ca373f00",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "95c3fb4097b7ef4e995633388e190d5c7b151797d884556527853f7b8a65772e",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "f3164a161d643a88bfd8c696879d8f5db278a45be42d1c192297498a24088e5a",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "93d86560278a5bec410f0c524d8320d67f058bf95e298e4478d191f6ce40e8cc",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "20a373ac20b082f06440f8f22deee6262d590772ed75d011e2d5dc6d199d5428",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9f5540e01205d722259cdff85107937c31859963a23da977a2b5446301b87e89",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "bba3016b4ccdebed89fcd2bf4586ef10e2a62fd0cb057a4a5f5db33af0194576",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "fe299a8dddda0bdfc6f9d6f15b7b94737778479d5e6393c42b85d05a02b9b941",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "1a9e9011a71e6b3193e512249fa0495cdcc79f2a07beeab25e3836bbeef9204f",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "3bf2d5fa871dbe6f4113601b60b79c39236ff9e19658010dda1de5fb579b3a68",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c3f86843ad8488bfdd910f9d6421325cc103dbcaeaba9ef714bb92b62b9ec6b4",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a03e60e26c56fa9301daf6a56c1637bb0deabcfe83164af1149dd8f631b30447",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "478dd9e295afb1f5d3fe3ecac189c3a45e39bdb977c9c32d9bbf75e1bfed9c0c",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "5f9b2d8439d73cf5748a647a1a2781815d7b6ae6da576b79d498788ae2027c9f",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ac3c12db82e11a3f4ac64f50ebf2f25bf960e100a3c344eefc5d05ff82b96cda",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "4834fe0f858b150bd43542853a1619f0223e7214350c80d8802016ee19c10420",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "366a62ca515837ebc16aecc3e31b9d790b520942d3de148fe39db1debe3eb350",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "4e8bfe2c45f83d860b0243123662ae1678bfe3025c4523b7c73c6023fb260b63",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "034dbcad1b9c8ab43ec30bf931be423a0589a7f74a57fe058eae64ec39589671",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "eb37d7aefec0ae249c2c16c550dc3cb096cc9bbaf1a2eaa8632d0e51dc38f798",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "ce486ed16aba7cfa81e125a431961d15ff58e554386a58bdae8547d5c3da273a",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "fb928a8ff084d6105f950208182a476b8584a574ef44efdb0542eed0bb026ad6",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "7d9d0c682a93e2b532df379559e7582dccfa3722c31e64284bff1a3313492476",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "103508c8031313386e591d7e2ad64ec8c740e5cc574c32631230fd2da7e234d2",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "21a7857e12822b09f47cd0272378ebaceee1eda6c155f0719ae5b0cdc860b22e",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "ff7ff8cbc2cfbccf032c6d8bfb4213550e0e8163eb39d564a41815cfff8fcae8",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "9055ead59f6a44b665e7e58dfefd8d306acd4876704dc3430d58750134d17706",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "cc793c8c13b2f0e527d1eb4ab7c26b3ebe964486478ef74e6577b2408403b2a4",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "be3658e533f3105d3dea95b49d6757003f51b6a75a92a46f8dc870c11524f33b",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "baf160a3db4e218253790e1b0b30c95decd3329ff61b8b67d3462e6a3b5cb8ed",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "913c68c6d305e5b245d7210fddc54fcaecaba4b55e7ae0a0a7f99861e80dd22b",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "c930878cac372923897bf88181dbed246d825785e273ecab6bb77a39a9817e31",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "8fc7d090051857971346819b0976ac77c5a7ac020358168db164a64cef8f56a3",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "9a31087bde792a95a018db1fb965d4cef0cae2fc765d4aabbc91242c316771ea",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "856c67c164b72de6570ae4e7ab1a87b57e4a584fdc20c264d875405650c5bb8e",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "2bc266f9062d2a59e7bade9e000d15aaf3849b4dff43d832ae71f1ffe668e8e8",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "5043e0b8ff51bd7cb354fa67012065b7f5b7864c0b93a357afff4300ab32d9d1",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "01c9efb43692977d0b0221bf62259f9573681341679de16ec7fc51a4e42ee61c",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d0ba30936cbbda3ccc021041f3880bc6024b84f6dfd60019163c0cd1c34fd0c6",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "2ba8263303f51d7bf24fca7ec3c51dcf45857377ae5792b1ee33021b5b0a8e7d",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "a8e1c7ab915b9b0a25d29a93699b76380859748ac43f51fa44bc5f08b4228ccb",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d3828612aa255128b752e2d107659ff698675936e271ef24dd73a85e077bd592",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "1ba4510d4e724460130fae65cc073238b8344f6b73df7295f382140bdd3c74e6",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1cb15decd52a2179d3ef8f7a8cc2a213444b11f77e89d798ed66330790b35659",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ed172eba82ece5efec5c51bd7199831030813fb22da28a60e5f374a4104af8a4",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ec227bdacf881f74b52b73fa589aca249357731c9c6fddf548fbdfd579ab7240",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "8800ad25ad58afaf9b9eddeb0fdec82c6c34ee870bd466895b89e1dfbde62a66",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1a9d18342746318c1c85d1e85ae783eee41f8192ec346aff1daa0dbb81846ebb",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ce67c877ec3698e37abad54ad90e4e6fb7dae08f944e73058885b80ba921e315",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2ee192349bee9cbedca238314ee255560673c99a30aae9c3d5ffdd59514f2b8e",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "73b3c399224ca14d072a36acbc5dec0303a31433c390c06d7a9f87b66eb850e0",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f1b91db038dc0291e4b30030b339eb1e97808b0df8fa433cf23399361ba96912",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "e00689110c831de692653c58bf81a82f90b9a03381fb8b628bc7ad0dc6eb7cd1",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "daf58b67e451a284e8ecff240079d6694fdc74b242d8fc0d01bc07e1d2ddc6d8",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "39f6af2b9d7803632d20bd3aa1854491b43d44db7ff08319ac3041db8dd187dd",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c5c87f794be31593132a91ee1c6eb4787dbc19f6c1c9597f6a6251475b6f2b90",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ad650925a8cb2198e79d5dbfc2bbbea3dccde06c6e14deefd8f9f33dcb4234ea",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "ee920fd3c2901fa47af700c3b07ac5fbaf1ec49690d77a8ca18a3dd55db8bdb8",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f51d0d83124534e1d5a33d549eae090d90090e7134e0c0b80cad29376853f458",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "370ac1e70df62b2737afdc9a198bdd0abaeef3b7bb27d191a047a0d4d0abf4b5",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "7e923076e7059bb78c2d9a894f5506c4d10eacb836a3a0ee3286336e6354b58b",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "4c93076ab9ad178feadd7693fab100d893c34c5d3beb16ad263b40d90a3eb5e0",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "14cb5e00729e09c618da5d4947682ffd4741dcf8f5e1baa3e7e3f62874b6b754",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "56745e5c8569cf10577f3a6ba9902489a56bad404927490ba43244d84b487759",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "702055800e9d755087aff36ccf9090809233ba7f5fa47fada931c9fa1a4ebc90",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "d1d8c07aa3b8900be8992b4dc51b7d408114024bfa6490b38fe8736f9e3879fd",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "31125646b56151f3a18e690df8492c8da3b6e49ecf3d5b6ef4ee953641e40565",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "589814a64811295f1ba01ca9b575ed292ac3423bfdcfb6e975ec06fb3db0f78b",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "3f0b05fc96c6313bd9d5189a2216d689158ba8de44ff740212b79abb7544ddd5",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "76b35f7e9c7e5e16e8163f907ebb78c76ebe2d30c06d57be7c448241d79177a7",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0b16a649780bee8a733cb8b5cc7d7fa2e2a18425fec8928735037108a95e99c9",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "615898c7ed1bd2ff57f575a8e882262de7b9427ada72578d0b670eac96b00efc",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9fba3a80ea997a4fba8b222033095ba7ebb18aabb9d2f0cd9606d776ec34938b",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "1e6967b9e68de3ec4eef4988b33c7888ec60ec5fd99cfc2607c22dbbcc1db059",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "404280fbdeeb0efbb5075fe407cfd5aae00b4c533602fd5ea6751dc5b9b072a9",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c3a17c54385d4bf783fd850b19e848c29e3590764c7b8ecf8b6a0e9ae6cc49d9",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "33069e1ff0d8e3af3642b1e609db320441ec8fd23bd90b60f9e594cfc07c69ac",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "4bb45a8fa011074de18f49e4a893df7cdbda2e4158714e86e9255dc4ff96d5aa",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c45205f2a7d237a2caa317b207fd0702bc5de3ec73c523996ab1678da6d6c693",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a063deb99ca8a53d40cee064b96d31bd1d69ae8eb89405aa80b8c11d43b8b5f6",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a17819c6da88a0d8fa7ddadc2d055d15e7292ea39e2a056aa852dc98309e0794",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "87f31246579a6fc5317e569956f77a43ba318833d17fc54001e936b0a6dd4093",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "8c34ce1b9f4931c931b06f1e9eb120b248c5c213779d4bd3fe659cefcad30b2b",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "14d61ce35fafb0055bc0d58960410d0fa3dbb99e884392f1298df3392a6108f8",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "6bc86f39af27dba2a25add771a5d43eb36d3f00f3f05b7593795f1f80501ec85",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "284de9691dad2ed7142cb21c03a2b5da9d7b2ff7034d5c758c5239d87e36733e",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "053ae010b71721e5f0dcf02f48fc5b502eac3840bc592ceb75d12252b8941cb6",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d9cb0cf9c3b0c225636cabf1750d5a217c0baf2140f2382a1ec73c65c8770565",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "1642cb9590340c83e7a3e308942afc236e38008c583a51dd9450e19fb6845257",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "9cb01365f12b5b8749dc84e5043c36dab122f210598f6132323adb739c5119a9",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "a9e114bdd56bee94d42df0c848b5be01a204cb8a2013f4958b030d40ad917a04",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "e31ac241ab2b072790dd1f17e823f8841095df3e8cacf13074b7a0e101138187",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "eea68ab8c15b3c419fc18b5287a7286258b1053a459e0933f18fdde96a484028",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "0bf7ad88a468585d1c49062bdebe7fd18097be8b0fbeeec329b122cc3a1594fb",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "aae7f42f8e8488935e17d6110c98abe4f047bfbd9a714eb37bce4f4e1075c770",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "12a685d3a6d7829d86f83ef3f2b957ff459d3a4d86055c5f2a003dbe30ceaf5b",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "9efb755b5617610ee9a7fc2048df58845520773e9e9736cca2219a7942c00446",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "071413026c8fa87184246649391dfb304988d8ae652456e47e8950c88a5ec2d7",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "b8a732175cd7a67c198526463b78ffd8fb37c87d60834a9859b855877e2ab9ae",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "d0f0b61b6dcc6a34ca1fcb32b1b4be4e334afb9a2db13530745ea23c868946a8",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "5f1e42af69b878b4adaa708478a696b871da70c26418fdb0731ef257ce3aafca",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "13c3b67a7546e505719374fb55aa10c9161b2081dd66a6ea5dec35f055e465ed",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "783e3c82d8ca323f644df92045edbdbe48fec2ad5bc830802627c9d98608008b",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "b64682188a92c75ed1e89d0b19f3a2cde27e51e8bf3af931dfb1a5e60d219e01",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "55e0b6186c27275c3be97639698aaf313318afaffb0bb3542668d21bda52b497",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "ac48781940c69d25a567861b02f76317585f8100404a26068e746dd1acf554d9",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "14ecddc22ec8ae5845b94303f2ec89d03d8133ede403e8089bac5c826eb776de",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d15acb1f4a1b6b0950fec3e424df13c73c91ed185284323541c3f7424fe93140",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "722e1ee2961fbf805d689028c4bc29ab974c0166966f4cb5ffd9def8b284d36d",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2bf0621c279e998c537c3d68d2e0314c7f55832dea836c6c723c6135bcf339f5",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "811ba85ca5fd0f2ed03350c218dcab8f6bea7aa9bb691010dfe2bcccd8249e87",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2717a353965ee85f7f49847b4062720b7589b304434e4c7b5d1c6b3a9911cdc9",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "479f25bd48684bfc2ed694795c46ec3c811722801c1b1226d5ebda93ce1cc4bc",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "6e8f13f8105019617348d0e58b65b392aa00cd018f4e57a9dd77b9a0f528a649",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "27634ae85a8dc5e1a4efd59e08d1aa509a95f65345fd6d9727f0a3a8c21d6e3e",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d9b6f6284dc5aec7cc8b8bdccf8c0117b1bf4d4eaaef9bfe33d56ed016b3fdec",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "53d16775e166377aae81e7d2d21e3de31d007bd69e6b09b4330500b420800e6b",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d869658a35e65772c474e2a0db7bc18d047cd84ebe328b76daaf1510d02d593b",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "68cb977be2fd2c8340c92c71cd9767e40e4c0056b36f2d67b9af4b411ab50a8d",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "78f81d3e405028f7e4de7cc1c927016454efa70338851a5d6413a01f5aba4f85",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9e682813c61b54f1325b0a3bbadcbfc422f5aec6b0f87fb5e6e39cb3e1f3b545",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2221c11191246649712e0528f79ebb234316ea0fbe0ff4738400d03659b2f7db",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c8a1a3c7a134d18963702c595b06368cbd3e3cbafea4088662bd45ba2fb56f79",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "4ad3f42f7a5fd6a3f2b77353305045bf548281812b65847a3c426a9c54592c31",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1ba3a0d14dcb2c2026df7f01bab71a79d4cc83238f2ab3ec6e88574a82c96a87",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "45c974574100370939e0b64780429767f78793bbf83a1e7eaf0b8d64b81ca9e6",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "2878eaf061e327af143570b4de6efd10d8516268237009392fcf8fbd29111dbb",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "6142cf1789b79d2158d3e5c0a56c9468c6c81153f9729796b78248c29b6a2730",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "ff1d3aea081a9ab2dbc99570431e88e4cc2f5694449269f59c04126223574136",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "b5c83b4bc8ac7abc6cbb0b1adee656d2821ffb0f2fc7407e3dd995b399df8096",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "d5f039b48083c53454f85783de3504800ca0e506b13fc4d11dc93eaefddf2a8c",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "100aef6087276588a1bd2b08b30a8fd76f8e3f6cde289f5f5dbfd24b346e65d3",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "e7124eb33eef62dcdacba511799a42b541ae51181cd243de3445d28e29726aef",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0fe5044968851e6b9a44695bf204e086bd47329f064d68384bcb9ce725b0dd9f",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "c4a8bb18eae11e737cda1dc02f617fd58b6b6577b135c4fac0ec0802ba536e09",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "98b87da2db1e0ca8a9f5ca8b33ae1dfee9093f900abb9b6e5f448a489334b874",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "9e86aab8cf60808aea5fbd4a6ef5a6de53c94323578fa85655674d8c75a09a36",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "50e25ed561709a7c7e9871cc0de3b39106b09e98a0d86c586984db9e36d784b2",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "918732498f27d59e65a75d0080316d1981dfeb83b1583d8050ce33412b1483c5",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "851c78de828c65260284e242a504153f5ee259f750a337e75ab4b86377a8b82f",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "5b95a485c7726a54fcde129ad77a0f9b12c15e9295501f260b70b12dde46a7b7",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "557d5976b2687beafc96747a6b8a90857f8211358ac66faa8efbcf1b4fef6329",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "eb6624ee4262ae3b4ca7e44afda672b88832d1ada0523c028031d7c7c9dd37e3",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "b0cdaafc1e4c6474af1ffa303558775bede1720505df1bbfe64ce436ab71d3d1",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "93408195552562ff08a7fc13171de60feb0fb97683fa2328bf1d575c95661d1f",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c652511ff404e382abcd24ce5b47bbce048aadf50259393b9e62267fa695ecf7",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "99c3647b35d5e934bc8f98e33b11634a674f85069f4da17bdb4d4fdcd7c4404c",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "49353da34d298281343c7fca5fa2559805c8199eac25ed1a935435dc29cc833d",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c8070d65a9473ccba2c157de92f454e0c68b5b7e113cadcb17e80f1898ee21b2",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "548090e00a6a0e58d56ab7acca1bf3b2b4a2517cae510d2efdba2bcb65c752ea",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "9fe14f58a6aa68e3a2a54daa7ecafff65da77e0e4195c0326d54e96d39fbd18e",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "222d990ba264ec485c43e62e9ec8e7911acde698c864097f28892525af7cb738",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "1d8dd096fe1f02b7ea1bb4f4f0d2d651668e18d67b63c5f8ef14ac006d7db020",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "195fc9ee352682dc586b196c75afc9ef5fefb90c3c921ef3bd001aeee8ba23f0",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "9973b3ad0f38a35e0a870fcdb43250f0b1aaea94603cdc565b43b793e6c98b7f",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "30c5b173c89a7156fd999ee9a7e8023d5236b7d183b8631bf44a1ed4c90c7bc2",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "81c9c9e8b104d7a6940681549aa86f522588f82fbd41301207fdb9d2eed63c2a",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "f21bed565e2cdbb385be0034aafd355823cccd6aaebdfa6553e266b53aab55a4",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "74e4833618f6d45ed1403aa508659870c6ede02c7d3b15d6dfb3e7d2b180b4ff",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "06c30c18af642aaf8ebbec610f0a089f2393cf6a4d798d0ee147e06d0ec896e8",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "644a9aa6e324a83b880f1cd6af3b5132185f32af421470e3f6446e406fd657ba",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "53854d2d3cf589b8c5b4d2eb41cffa0fdd545b9d9b5f39a94d03c55f08f29ae9",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "c4d45d714a590380f9e0f25d2dc1c18a24579c1def2795375fa3753703d7b7bd",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d6bda4ca589088a5466e21334335fd27fdd8e75bee62d516cee7c6675300667d",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b6fa3457fc286e22f75c208bdb680bef0c1db2d3c545df3d19268bb725b26247",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "ddda15b82213ff3f61f93130f30cfd567de08739e46aedcc04e62eb961061982",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "d2956b2f8b446001dc066bfffa58a3cc1f87fc3b520c8475086130751e27ef15",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "6c14d47cdc6bcb5b121426f5db8697e5338b01bff793d558853fe88b2e262127",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "8b37124a23523841cfe008a4a0a8c18a68913e759a5fa3c07860989f314759e6",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "e7e685d1585da6cbaa76b020c5acf9b8f8e11f6db930cbc6880ec1ea5b7ce2a4",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "fd690f1feb34b23f39f69886ecf3fbd541d892eaa0bfab9b87c4a5d384d252d3",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "e52155c6beb37b43a9da3246daacec05c4d378b220ad2f1157d73d5dd00b5106",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1df9a0695206a5e494fd88e88d274297a79243940fec2c40421d39ef4f0d0e00",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c397373acbcf49dff8f4790f6b0027353f91e7cdaf591e034d27d06d98b6a924",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "8b4f378686f864d3e55a0396659a25c6fbe90867ebdecefd989c0acc5444419a",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "86719cb0ec7a268c7964ab4a571f28309d800248a2d84149d0c33b6fa077a7a1",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "21dc95ddf760594df211b7502e95801ea2386cc09908661bf1e90302dc3ef6ef",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "aa316256726c3183f20eedec834778e925cd6ab5f077e5902a0b2adc2de8d21c",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "fd5fdd058d198137e1f26903a59bb9c2b735136c1b5bcabfb8ae396be0366464",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "93a8a48169a41d5ff2315e9b1ca9fa0294c526c32bb4f2bfe7cf6cf31b30b771",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "fa082460c38e7b7dacb93e2131a5b58fe6a753b65584c58df47f362c7e619418",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "fa4e84b90687100dd26edaebd9b8ebc8d0f09bd1e087d1e8a11565b349436dde",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a645f84dc60ed08bd00f5f563ff39e5a6a367d070417c300d282d67010bd910e",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "bc9e8f0acd79e6df00928982a102910405eb0d78f3b4b88c44d2eac090278e95",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f835321ed4fed14c65b981bdc0043ee0b2d905ccef358311652bba751f4a07c0",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f3aece637b95db7087d4d2ed2b4c677d8406b2928bd7793a473b708e7b010259",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "13dcfd4fa44c8f0fd29f6e5f53c3c2536ba7cb15b19222ca9041d1f1fa80b5c4",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c5a9a0d4e180787b74a0578c4649ff5840cde2f8024fa5f1f5f499556db22809",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "d224830f982e949571f90a23da081daa14017da344c2e5e870d6ef0eb2b781dc",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c3eab478bb4097d14f040a03fcba67b6177e71b03bb8337579a7a2378e88b44f",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9bac670e20df7f48e7b7093c12640df87d0948d7063574bfcf24b7d2a57a7d24",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "98999fad18b588644fea871fe8c75dd5de888527549fc5c7173c8f47091528a7",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "85e0a462f0186fee36fb86e1ddbfab9f7dc60758565cb29d6159102b1790089c",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "74897b5999449611852f0a3ce7b2d4e8e730693982020a41ee51551285024657",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "f9130a2e4bb1f01d09c70d48add3e94317049bf8562f18861d0ad790d1fb8f5a",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "4fc677a1e5a7505c1d96c366e07f0c8758928f2a2464b321e164d4b5adf9a086",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "94496415ce81d8e3ea151d7f19a5b4c080f2b4a4ecbed58cbde5778c1e870885",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0a23ddeb500a0cf2e57de517f2e6ebc329704510323337dfe1c86b6fd66e5913",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "62072ab9d937c87791002cce8c2bb358f8e499d0f64ddcd580d8060ca96011f2",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "bc1764bda006aa9057d51c7c3503a16639635e3b270eebda59d21ca773328bcb",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "4afe70af0320ef69d1fa0e47acf41e045caa255d440640ddf0e9d2c07b8fd9c8",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "01c9515b07f5a3982f7bb4a3d44dcccd45d40d330e797e685af78b43a21d0074",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "b23857c3bbb3ede4553315c3ae357a8650017a0d6e323d5407064cf073332268",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "4b4734cc2d7adea82f26b08858978dcfeecdaa71d05c7c7debc802979ce22ba0",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "70333623e3aac9ac01713bf3caa0d1a23e260d0a5480588a65e65c4c47a4f268",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "9f79a0a56280982c0b6bb551fd533e00a9b9b2c5db2cbab01642edb7e8b348c8",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "0e680aafbb4dd475ab09187f6b38f9a6790d5116e4ad4b4097091a8f5937f76d",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "f2cce9cb0362f017fe6b08274042eb0e446877a374b8da15952b5b3f40a33c87",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "e554776fdca7ee2aad259ed1fb34e1cee2f5cc9393f22831879b59e43900fd75",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "c0db3fc1c8e4a6d620bfe8c1c53b4d419c84cfe5d74da0ac5f01297d8426e641",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "3030640733ea581fa58fa1a1b04f90776173b746f188ee53ee03f1cc36de1967",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "4a14be1995754a4d57d010bd730f9f1a15f27953c79c0bef6d0650e16c5266c9",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "857bffdf0168148c6ad068ea2cc491d20ce3e334ce1597c13a852f24e3d478f9",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "09f538c0b89963021ad5fb5d08951b4210a720cd4ccf3014fe26d6d82084cdf5",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "998ed9f706bed33312d2324765e33456bedd434d6e4e1231599975252d420f6a",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "2074edcafdbec34bc3f87727fd26c79e0057eb77ea31d06152ab898ea1fca61a",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "e7e2ca88ad965ad94beb2ace3ee937eaf0e27267e488d02df8c27d72820a0c27",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "68bec63039ffa3b04473f4fbf89cc22ae7ad0e7e6f2ce5864741c6d5f672afcd",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "e08be082444aaa6933edbfb08d0677564e90ea423a0f4d4011eaa22c2970baec",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "068b857f70e1a825179c27ff4dd9e047a747c33c82d0bd5dec3085a3d61d2199",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "41d782d0f0c66d0bb12187c76ba53d00f3561c55b1cff3d1bde353accb5f5004",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "b69f190e4cfbd32a8b679c240af4178750b2f0be8faa48e108678b83cd1087d2",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "7a636e93f93a3e71f15e24633fa55f09d2c3b0639835df78d0bfe7b793dadec8",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "velocity",
+   "probe": true,
+   "sha256": "654e708dd3198fc61145c37f0601a9c31d0bc68cc7714e2c15927836ba23f642",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "110ada8c522934f5d79f236914beb15b3972205678f62d3717c26d7ecf52054d",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "75057957e50534b7e0465e618f8bfb18295e146dc9ee6a171ff045935955f13c",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "ff37784e323313a9996bd2c8fec7949b6c982d623ef6e7e1a548ac666cea61f0",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "f6d40cdca8ac31e67961a928c4f0b9b94f69b963c392a27e6edabbc6c1511400",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "0f728f831563904ee2a6affa6c094996ada5c7c16ee712305cb9bbc8058a28f4",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "3cfcab0da6a3cbab1720c174e9737e7ee7a36fcd44e358242166903028947838",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "1698568516ddcacb62629e64dfaa9f7ceda22a0ee43010a11da19ffadb88d1de",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "24b64bf3b83c9b5bfabc06ecdd87cd042aaaa333434763511ca9924c7c279e2b",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "841c92da6abed6ef1a3bcc6161f55ea48fb594e1b2633ddfd61f250183cb3eb3",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "906137bd875f3b4977d93a0b439f970bbb2874600f6faac1580f2d833f47ba7e",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "density",
+   "probe": false,
+   "sha256": "a38c208ac8c69fa2fcecc7a8a8979ee3d219b1bedbeaa73cf3b67b53c4a7d641",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "dd04448fda6e872ba56b4da4a43a90dede03dcd40a196bd5dd4c13a5bc8bf843",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "2a0315d242fc5a98dd67142154bbad48dc96f58ee140ab067040a09445dbecca",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "b548cb1abf3a4168947877502cf6c2e60c8d090046d574a4985cff50e7f4ecd1",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "edef300ac410572e8afab45b69706ff2d08c1b316e9719acaa7ca545ba436378",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "a41905baf0de4d1de1f1ee068133ac5ccf0cc2d20e8867dd44f2ced75a1d47fa",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "06fab6953657c35fc9c59483b385a9a4fbb461a752bfe94283cf8229e1380e8a",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "93586fd0190f2d781545e5b093876cc78bfa81b2a7c6272caaa552c611f5b5da",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "c121c69222b8354b10fe2719982b656d408d0b252b2adb7d6788d94314256096",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "4274433f351d1617926bc1ddac1c08ff3a2d86504fc5af8ff57f55ff9f302aeb",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "84630fcbda1d3bba9467981278659429e753cc75a1b1bb5a1fe244505e745aa1",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "energy",
+   "probe": false,
+   "sha256": "67996087292d8116b428a017418b34ca3f4215035b2d43dc6b941f92a1f49cf9",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "83f416b090b61b8588cfb80721f4f02fa9c1a7e502f0e218a5c100958f82c734",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "d4217d45139ae499854aca4082a9e0f9213b4cb29ab6340ab42441ca5216cfd1",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "bad9c290f36cf13013d7308f7ee775ee4322f115a86ad1b91ea99590193938b3",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "4f0e5087d5b94a639d3a15a75edf8de76e1fa316899a6a151f26e51d1be091de",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "c9a253b37c0abc798b616054a4f5a99e47b2cd680297a8db3c4fabb9ca06f2c3",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "5357cb92154de3634f9e42a0b920c3d6adf9349ac00bb46602caf60c02a7dc7a",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "6daea0854181a156dd5953330ac15f42347a0495bb62058ea3e5f5720fb8d7f5",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "5c6c23f5e79f7393c71ba204af32efdcd0ce84fd607eb25663b1e9fafc61267c",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "c771caf38460b66c1309eb36be09c3a744a5f5576f3b0e3da98ea65c5a64ea45",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "db5386c38a67949d670465f442238ccf5e2a2cb0f605e4ea4fd727344a8fb0fd",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "swing",
+   "probe": true,
+   "sha256": "71e0e1a228a52a5ecbead8352e6ae70cc2338eb423ec8cd3ae79f273eec8b772",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "40ad00a37db6d2761374af036ce9c0d34bb169251e1641b8bc0325e587306b77",
+   "value": "0.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "730cda563cf898520f705763002fa63836a846227fc4ac1eeeadcfd1371c33c9",
+   "value": "0.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "2f787763a2c737cb4e98ea49e9b0c21ae2103287427d6a618888415bec7844d0",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "0344742020e0f6ccf62f6412a064f788c0a6834d7b5f83a612ed98ed73f50456",
+   "value": "0.625"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "b7b561e43349b236bbe370f2031f10c2a890753e02bbebc5d1e201fc8ab0d9bd",
+   "value": "0.75"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "5fb2e8e4a4d95e363d7337026981facb96bcb428c07f7c0119c5b80d0b47ecf5",
+   "value": "0.875"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "a0b885d928b0ac768998d56e40aba49eac0abe61382b880cf91f799ba9977dfe",
+   "value": "1.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "85589ea16e5767c90bd8b328b1e21d17588cd4a700402c3751ac98ea97c35c17",
+   "value": "1.125"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "284f9edab6cff900574215bf491e01aa5cc2b258faa459753cb973d0e93e8119",
+   "value": "1.25"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "155d6b7746ff0709cec1f41ecb300b1a59d9709a7bf532ed6e7ada2fff3b723d",
+   "value": "1.375"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "velocity",
+   "probe": false,
+   "sha256": "1c2f73a46205a3f6c203e56326a50dd59976f1cfb78af83f90d31a5195cbf27f",
+   "value": "1.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "7c4f6129cd3b5c738bf9d502113f8cbee9ddc1c27e6da252e9cdfd9e3283267d",
+   "value": "0.0"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "47a650d4035de7e128bebf4587497e5f89f58d6f171cfae488ddf34a566d880a",
+   "value": "0.1"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "a1ae9f8c5760dfae213fda07bab0a03d53465aa5c75378bba2aa89825d480db2",
+   "value": "0.2"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "c87686621380df76995569f5d426b209aa05dda885d44b4ec7195e42cb9259ce",
+   "value": "0.3"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "7031326c041754e852e5dba25b35ead1624812a5b3641fd3928e5c3b4d3b0dd7",
+   "value": "0.4"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "4a97c51e783c83d4f14d27c6eb090adc67d5a4c6e2ca0ddf20cb776b130b77a0",
+   "value": "0.5"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "6c947602fcf2a14dc7435a7f4fd90cde2791724ac811ead4dcca952d374a85cb",
+   "value": "0.6"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "b0a18f779b2f28dbc040f43601c24cc06d94c3bebb61805217c75cf953505eeb",
+   "value": "0.7"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "58a3867b0bc23be792330ad6b858939a32af3c8532e2c68900ae45953f79f035",
+   "value": "0.8"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "9743ec52ce7e9bc757892ad39a52515f33871105114da43f8da201023e73f845",
+   "value": "0.9"
+  },
+  {
+   "energy": null,
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "603a81a768e511fe3fa5c2a578128f8382ee8c65a05fb9cdd5dde7b9a8b7800e",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "7cac305a961612ece4005e3b8fb3155fcfb8cf78fa6fa23940fac2c97b8cdbfe",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "001874a7e135c9868c50a84161279a86f335fb7101badcfbe0c776f6d2092a97",
+   "value": "0.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "f02d31574820f46dd2902b822cfb97c6fa5e0fce25c9d2621f7ec534425fb044",
+   "value": "0.0"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "27d77aa3d81db637252efac158a3f8318ab37dc3468efe5d19a08265391dcbce",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "00f54dadf5bbb131b7bf16522d324849fa4cb4d58d06837a637d23f9060998d7",
+   "value": "0.5"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "adf4b1c4aaa923c5fede2c53d1935f1b3651a8fad925965b465b661fffe87378",
+   "value": "0.5"
+  },
+  {
+   "energy": "0.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "67eaeb8d1ce8ea33a42e91da80b6a8f08f218cbc5c16229773e638315584ca48",
+   "value": "1.0"
+  },
+  {
+   "energy": "0.5",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "367a53167018254e9415a39e82b7de2e33352dff7f8915f755f2e70f4b619cd3",
+   "value": "1.0"
+  },
+  {
+   "energy": "1.0",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "param": "tension",
+   "probe": false,
+   "sha256": "1ec161694ca11382d9c43fbbb4f27510c1ca7d60c042491e7407724988515ee0",
+   "value": "1.0"
+  }
+ ],
+ "plans": [
+  {
+   "class": "D",
+   "file": "tests/fixtures/mgl/compile/reference.mgl",
+   "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+  },
+  {
+   "class": "D",
+   "file": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "sha256": "e7fe2c6d9b059603b8e4f92d231776c189dfde179853b765f9cf4282fe8a325c"
+  },
+  {
+   "class": "D",
+   "file": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "sha256": "e5c1de3724eed50d1be07a65cd2db0eb36398cacba9d0be0370e7065c2579fba"
+  },
+  {
+   "class": "D",
+   "file": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "sha256": "ba3f95059c08a49cb9ec4552b6fd899f8dead0616a7bc93b3ba47905d09c633f"
+  },
+  {
+   "class": "D",
+   "file": "tests/fixtures/mgl/format/extended.canonical.mgl",
+   "sha256": "a9962c5b3eb0e2e3efea2e52cb49eca9918fd077fac861fe174b288770356ec0"
+  },
+  {
+   "class": "S",
+   "file": "tests/fixtures/r7/plan/s1_themes.mgl",
+   "sha256": "94c4d0227c014c70a22b5e52464723c18beebad29fd20f7709cad19ee1bb62d3"
+  },
+  {
+   "class": "S",
+   "file": "tests/fixtures/r7/plan/s2_crlf.mgl",
+   "sha256": "e5901899e777f4a790d5dbe050e1d987a31bf81de61d17a582827f76c2470796"
+  },
+  {
+   "class": "S",
+   "file": "tests/fixtures/r7/plan/s3_nosection.mgl",
+   "sha256": "3386d0ea6afd82573a670dbb8c1ecefd245c0644f868dab342b52cb48bb9610d"
+  },
+  {
+   "class": "S",
+   "file": "tests/fixtures/r7/plan/s4_rounding.mgl",
+   "sha256": "a5c64daee940f3a5572efc53252df4d14f9cb44ca37f6664d28bd5e3deae8fd4"
+  },
+  {
+   "class": "P",
+   "file": "tests/fixtures/r7/plan/p1_zero_bars.mgl",
+   "sha256": "de541214abbd3e0afc63d4921d0f636b174220e6db60914fb4aa4faebaec36b5"
+  },
+  {
+   "class": "P",
+   "file": "tests/fixtures/r7/plan/p2_bad_energy.mgl",
+   "sha256": "c64834f76a30f5382f79c139c2a25ab4e4863a89e61e27979034c0a21dd1b021"
+  }
+ ]
+}
