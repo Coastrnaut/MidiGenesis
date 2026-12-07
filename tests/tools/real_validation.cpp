@@ -1913,6 +1913,27 @@ private:
     ai::ModelProvider& p_;
 };
 
+// chore C33: the bench cells send requests without a model id; the MG-871 key-ring layer prices each request by its
+// model and refuses an unpriced one (keyring.unreservable). On the key-ring route the bench fills in the run's model.
+class ModelFillProvider : public ai::ModelProvider {
+public:
+    ModelFillProvider(ai::ModelProvider& p, std::string model) : p_(p), model_(std::move(model)) {}
+    std::string name() const override { return p_.name(); }
+    bool isMock() const override { return p_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return p_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (!req.model.empty()) return p_.send(req);
+        ai::StructuredRequest r = req;
+        r.model = model_;
+        return p_.send(r);
+    }
+    void cancel() override { p_.cancel(); }
+
+private:
+    ai::ModelProvider& p_;
+    std::string model_;
+};
+
 // A chain (owned) behind the optional checkpoint replay layer.
 class ChainWithReplay : public ai::ModelProvider {
 public:
@@ -2325,7 +2346,9 @@ int cmdBench(const Args& a) {
     std::string currentKey;
     std::unique_ptr<ReplayProvider> replay;
     if (checkpoint) replay = std::make_unique<ReplayProvider>(*chain, checkpoint, cb.wire, [&currentKey](const ai::StructuredRequest&) { return currentKey; });
-    ai::ModelProvider& p = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
+    ai::ModelProvider& inner = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
+    ModelFillProvider filled(inner, model);
+    ai::ModelProvider& p = g_share.ring ? static_cast<ai::ModelProvider&>(filled) : inner;  // legacy route unchanged
     const auto price = claudePrice(model);
 
     // finished cells (durable): a restarted run skips them
@@ -2721,7 +2744,7 @@ Json metricsSummary(const Composition& c) {
 // chore C33: --seed N (the coordinator seed; decimal digits, 0..2^53-1; default 1), --brief-id ID (letters, digits, '_' and
 // '-', at most 64; without --brief it names a prompt of the bench tuning set, whose text becomes the brief; the kept song
 // is named <ID>_s<seed>), --hints yes|no (default no; yes needs a tuning-set brief and fills the brief's genre and tempo
-// from the prompt's bench hints, the genre only when it is a known preset, as the bench cells do).
+// from the prompt's bench hints, the genre only when it is a known genre profile, as the brief requires).
 struct AiSongOptions {
     std::uint64_t seed = 1;
     std::string briefId;
@@ -2798,7 +2821,9 @@ int cmdAiSong(const Args& a) {
                                                      : a.get("brief", "A short, bright pop song with a warm bass line, a simple drum groove and a singable melody.").toStdString();
     brief.durationSeconds = a.dbl("duration", 60.0);
     if (opt.hints) {
-        if (opt.prompt->genreHint && gen::findPreset(*opt.prompt->genreHint).ok()) brief.genre = *opt.prompt->genreHint;
+        if (opt.prompt->genreHint)  // only a known genre profile (the brief's own rule, composer.brief.genre otherwise)
+            for (const auto& g : gen::genrePresets())
+                if (QString::fromStdString(g.id).compare(QString::fromStdString(*opt.prompt->genreHint), Qt::CaseInsensitive) == 0) brief.genre = g.id;
         if (opt.prompt->tempoHint) brief.tempo = *opt.prompt->tempoHint;
     }
     const int maxTokensOpt = a.num("max-tokens", provider == "local" ? ai::kLocalMaxRequestOutputTokens : 8192);

@@ -779,7 +779,9 @@ void TestRealValidationConnect::c33AisongSeedBriefIdAndHints() {
     QCOMPARE(QString::fromStdString(r["brief"]["id"].asString()), QString("P002"));
     QCOMPARE(QString::fromStdString(r["brief"]["prompt"].asString()), QString("Bright pop chorus energy in G major with a punchy bass"));
     QCOMPARE(r["brief"]["hints"]["tempo"].asDouble(), 112.0);
-    QCOMPARE(r["brief"]["hints"].contains("genre"), gen::findPreset("pop").ok());  // a genre hint only when it is a preset, as bench
+    bool popProfile = false;  // a genre hint only when it is a known genre profile (the brief's rule)
+    for (const auto& g : gen::genrePresets()) popProfile = popProfile || QString::fromStdString(g.id).compare("pop", Qt::CaseInsensitive) == 0;
+    QCOMPARE(r["brief"]["hints"].contains("genre"), popProfile);
     const QString songs = QDir(songsRoot).filePath(QString::fromStdString(r["final"]["songs_folder"].asString()));
     QVERIFY2(QFileInfo::exists(QDir(songs).filePath("local/P002_s5.mid")), qPrintable(songs));  // the brief id names the kept song
     QVERIFY(readLines(QDir(songs).filePath("index.csv")).filter("local/P002_s5.mid,midi,c33,local,P002,5,").size() == 1);
