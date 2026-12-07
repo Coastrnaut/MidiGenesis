@@ -209,7 +209,7 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
     }
 
     // ---- US1.5 unavailable or retired pin: no other model is chosen ----
-    for (const std::string pin : {std::string("claude-opus-not-listed"), std::string("claude-opus-fixture-retired")}) {
+    for (const std::string& pin : {std::string("claude-opus-not-listed"), std::string("claude-opus-fixture-retired")}) {
         const auto r = connectWith(models, pin);
         check(!r.connected && r.error.code == "connect.pinned_unavailable", "US1.5 unavailable pin refused: " + pin);
         check(r.model.id.empty() && r.selection.model.empty(), "US1.5 no other model chosen: " + pin);

@@ -438,7 +438,8 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         Composition c = ex;
         for (auto& n : c.tracks[0].notes)
             if (n.pitch == 81) n.pitch = 96;
-        const auto& v = seamReport(c).song.at("seam.pitch_jump");
+        const auto report = seamReport(c);
+        const auto& v = report.song.at("seam.pitch_jump");
         EXPECT(!v.unknown && near(v.raw, 24) && near(v.value, 1), "pitch jump cap: raw 24, value 1");
     }
     // no_melody_after and no_harmony_after: melody and harmony stop at the boundary, a pad note returns in bar 4

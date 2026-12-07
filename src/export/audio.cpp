@@ -65,7 +65,6 @@ Result<std::size_t> renderFrames(const Composition& c, const RenderOptions& opt)
 // note contributes to a sample from its own start (a pure function of the absolute sample index), tracks and notes
 // are summed in the same order, and the limiter is applied per sample.
 Result<Buffer> renderRegion(const Composition& c, const RenderOptions& opt, std::size_t first, std::size_t count) {
-    using R = Result<Buffer>;
     auto totalFrames = renderFrames(c, opt);
     if (!totalFrames) return totalFrames.error();
     const std::size_t frames = totalFrames.value();

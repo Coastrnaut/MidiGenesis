@@ -24,7 +24,7 @@ namespace {
 using mg::Json;
 using Entries = std::map<std::string, std::string>;
 
-const Json kNull;
+[[maybe_unused]] const Json kNull;
 
 [[noreturn]] void internal(const std::string& what) { throw EvidenceError(kExitInternal, "evidence.internal.lineage", what); }
 
@@ -71,7 +71,7 @@ struct Facts {
 
 // run_facts: the facts of one entry folder, or the missing bundle path.
 std::pair<std::optional<Facts>, std::string> runFacts(const Entries& e, const std::string& folder) {
-    for (const std::string rel : {folder + "/result.json", folder + "/manifest.json"})
+    for (const std::string& rel : {folder + "/result.json", folder + "/manifest.json"})
         if (!e.count("content/" + rel)) return {std::nullopt, rel};
     try {
         const Json man = *bundleJson(e, folder + "/manifest.json", false);
@@ -92,7 +92,7 @@ std::pair<std::optional<Facts>, std::string> runFacts(const Entries& e, const st
             }
         }
         std::string att;
-        for (const std::string k : {"environment/raw/" + folder + "/attempts.jsonl", "content/" + folder + "/attempts.jsonl"}) {
+        for (const std::string& k : {"environment/raw/" + folder + "/attempts.jsonl", "content/" + folder + "/attempts.jsonl"}) {
             auto it = e.find(k);
             if (it != e.end() && !it->second.empty()) {
                 att = it->second;
