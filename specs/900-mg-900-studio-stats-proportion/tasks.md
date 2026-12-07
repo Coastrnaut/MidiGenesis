@@ -66,3 +66,8 @@ SC-003 T009; SC-004 T011; SC-005 T011). No constitution conflict, no duplication
 
 Task validation (speckit-tasks 2026-12-07): all 11 tasks carry checkbox, sequential id, story label in story phases
 only and a file path; US2-before-US1 order stated; condition 9 named in T009.
+
+Re-run (speckit-analyze skill, 2026-12-07, after the speckit-tasks validation): no new finding. FR-009 (integral
+floats refused) and FR-001 (unknown `clusters` exits 2) are named in T006/T009; SC-003's key-presence check is the
+stats_cli.cmake schema-key pass over the T009 captures. 13 requirements, 5 success criteria, 11 tasks, coverage 100%,
+ambiguity 0, duplication 0, critical 0.
