@@ -13689,8 +13689,6 @@ Output schema (`result`):
 
 experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default|boundary-aware)
 
-**Incomplete catalog record**: missing or invalid output_schema
-
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
@@ -13738,7 +13736,54 @@ Parameter schema:
 Output schema (`result`):
 
 ```json
-null
+{
+  "properties": {
+    "mg766_check": {
+      "description": "C14: no transition-off mode and no transition_counts, so mg766_differs is null",
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "default",
+        "boundary-aware"
+      ],
+      "type": "string"
+    },
+    "plan": {
+      "description": "file (last path component) and sha256",
+      "type": "object"
+    },
+    "records": {
+      "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary",
+      "items": {
+        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.seam_table/1"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "plan",
+    "mode",
+    "seeds",
+    "records",
+    "mg766_check"
+  ],
+  "type": "object"
+}
 ```
 
 ## studio lab lock-cases
