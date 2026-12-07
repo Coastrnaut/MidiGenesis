@@ -30,6 +30,13 @@ The only allowed source of difference is floating-point evaluation order and mat
 
 A value outside its tolerance, or any difference in notes, counts, categories or signs, is a **mismatch**.
 
+### 2a. Math-library rounding in the statistics module (ruling 2026-12-07, after CI run 47843315940)
+
+On the GitHub Windows runner, `erfc` from the C++ statistics base differed from Python's `math.erfc` by 1-2 ULP, while both agree bit for bit on the owner's machine. That pattern is consistent with rounding in a different Windows C runtime (ucrtbase).
+- **Machine of record.** The runs of record use the C++ statistics module on the owner's Windows machine. Their values are the record. On that machine, bit-exact parity between the C++ module and the Python oracle stays the acceptance, with the machine's `ucrtbase.dll` and Python versions written into the parity log.
+- **Every other machine** (the CI runner, Track A, Track B Linux): `erfc`, `exp`, `log` and `lgamma` results may differ by at most 4 ULP. Values computed from them (normal-approximation p values, `prob_positive`, the BCa bootstrap adjustment) may differ by at most 1e-12, relative. Every derived decision must be identical: outcome category, Holm rejections, and interval-against-margin verdicts. A decision that differs is a mismatch. When it comes from a value within these tolerances, its cause is `float_order`, and the threshold rule of the pre-run note of 2026-12-07 applies.
+- **Engineering's fix** (lead's choice): a C++ `erfc` that is truly free of the C runtime and gives the same bits everywhere (preferred: the record then depends on the code alone), or per-runtime pins that name the `ucrtbase` version. Either way, the parity test names the machine and runtime it was pinned on.
+
 ## 3. Mismatch causes (closed list)
 
 Each mismatch is reported with the first differing event or value and exactly one cause:
