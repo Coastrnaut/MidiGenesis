@@ -18,6 +18,25 @@ canonical JSON; no clock, host or absolute path outside an environment block; se
 Authority: docs/lab/engineering/rounds/round7/round7-plan.md section "G5a — Theory fixtures" (MG-924) and its common
 conditions (a), (b), (e), (f) I1; research's equivalence checklist (docs/lab/paper/v2/equivalence-checklist.md).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Resolved by the group agent with documented, reversible defaults (autonomous run rule):
+
+- Q: Where does the generator get the definitions sha256 that every label carries? → A: From the definitions file
+  itself, as validity.py does: `--definitions FILE` (default `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`
+  relative to the working directory); a missing file is exit 3 (`studio.io.definitions`). The result reports the
+  sha256, never the path.
+- Q: What does `--overwrite` do to files already in `DIR/<split>/`? → A: Same-named files are replaced and other files
+  are left alone (validity.py writes over without deleting); without `--overwrite` a non-empty `DIR/<split>/` is
+  refused with exit 7.
+- Q: Does the result list every file? → A: No: groups (files and sha256 per group), the set hash and the file count;
+  the files themselves are on disk.
+- Q: May the generator run items in parallel? → A: Yes, at most 4 worker threads (repository helper limit), each item
+  with its own seeded stream, assembled in plan order, so the bytes do not depend on the thread count (as validity.py
+  with its 4 processes).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Regenerate the development split from the studio (Priority: P1)
@@ -133,6 +152,10 @@ the command through the host with `--json` and checks the envelope and usage err
   value, host name or absolute path.
 - **FR-008**: The command MUST be registered for both hosts with the mg.studio.cli/1 envelope, exit codes 0, 1, 2, 3,
   7, a closed parameter schema, examples, the regenerated catalog docs and the generated client wrapper.
+- **FR-011**: `--definitions FILE` names the frozen definitions file whose sha256 the labels carry (default the
+  repository path relative to the working directory); missing or unreadable is exit 3 (`studio.io.definitions`).
+- **FR-012**: Items MAY be built by at most 4 worker threads; the output MUST be assembled in plan order and be
+  byte-identical for any thread count.
 - **FR-009**: Usage errors (missing or unknown split, missing --out) MUST exit 2 before anything is written; a missing
   output parent folder exits 3; an existing non-empty `DIR/<split>/` without `--overwrite` exits 7.
 - **FR-010**: Tests MUST use only the committed MG-725 fixtures and manifest (dev), regeneration of the test split into
@@ -160,8 +183,8 @@ the command through the host with `--json` and checks the envelope and usage err
 ## Assumptions
 
 - The committed MG-725 dev fixtures and manifest are the reference; validity.py stays in place (removal is MG-963..965).
-- The labels carry the definitions sha256 recorded in the manifest (`definitions.sha256`); the generator reads the
-  definitions file to compute it and refuses (exit 3) when the file is missing. The check of that value against the
+- The labels carry the sha256 of the definitions file (`--definitions`), which equals the manifest's
+  `definitions.sha256` while the frozen file is unchanged. The check of that value against the
   manifest belongs to MG-926.
 - The SMF and MGL writers are the fixture generator's own frozen writers (fixed layout, as in validity.py), not the
   product exporter, because the bytes must equal the committed files.
