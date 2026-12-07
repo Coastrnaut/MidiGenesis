@@ -1,113 +1,59 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E06 edit contracts to the CLI with its equivalence proof
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-930-934-migration-wave1` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/931-mg-931-migrate-e06-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E06's 565-line analysis.py becomes a step list of about 110 lines. Per pair (frozen case set from `studio lab
+lock-cases --mode e06`) the Python keeps the adaptive control flow (import, snapshot, lock add/remove, concurrent
+change by the other principal, the case principal's proposal through `edit apply` or the MCP host, final snapshot) and
+asks `mg_evidence entry step --entry E06 --step plan|propose|row` for every decision the old Python computed from song
+data. The final `mg_evidence entry analyze --entry E06` writes cases-result.json and returns the result. The shared
+entry command, recorded reader, overrides mode and run-file writer come from MG-930 (research D1-D9); E06 adds the
+step mode and step files (research E1-E2 below).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC), Python 3.12 step list
+**Primary Dependencies**: shared entry command (MG-930), mg_core statistics (binomial exact, Wilson, binomial MDE:
+MG-900), `studio lab lock-cases` (MG-922), MG-909 recording, MG-907 equiv
+**Storage**: run folder (listing, recorded stdout, steps/ step files, steps.json, cases.json, cases-result.json)
+**Testing**: `research.r7_equiv_e06` (C++ test program + cmake -P equivalence), `research.r6_e06` (load path only)
+**Target Platform**: Windows x64; portable C++
+**Project Type**: CLI tooling plus experiment script
+**Performance Goals**: an 8-pair dry run within the 900 s CTest timeout
+**Constraints**: S and P inputs only (synthetic songs on a planted root); byte-identical outputs; no Qt; offline
+**Scale/Scope**: about 110 Python lines, about 500 C++ lines (e06.cpp)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchain | pass |
+| II Offline, deterministic | pass: geometry and classification are pure functions of recorded files |
+| III Modular | pass: mg_evidence links mg_core only; MCP calls stay through the runner's MCP path |
+| IV MIDI correctness | pass: song data read from the studio's snapshot JSON, no new MIDI reader |
+| V Evidence | pass: pinned, refusal and equivalence tests with the code; report e06.md |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/entries/e06.cpp                 # E06 constants, step plan|propose|row, final analysis
+tools/evidence/entries/entry.cpp               # + `entry step` mode and step-file checks (shared, E1-E2)
+scripts/experiments/e06/analysis.py            # step list
+tests/evidence/entries/e06/                    # synthetic songs generator inputs, real captures, planted files
+tests/evidence/entries/test_entries.cpp        # E06 cases
+tests/r6/e06/test_e06.py                       # load path only
+docs/lab/engineering/rounds/round7/equivalence/e06.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: as MG-930; one new entry file plus the shared step mode.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
 | Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+|---|---|---|
+| Per-pair analysis calls (3 per pair) | E06 decides its next studio call from the song data | computing all pair plans up front is impossible: the plan depends on the snapshot of a freshly imported workspace |
