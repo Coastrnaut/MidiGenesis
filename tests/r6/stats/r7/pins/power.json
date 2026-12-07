@@ -1,0 +1,852 @@
+{
+ "calls": [
+  {
+   "args": [
+    0.2,
+    0.1
+   ],
+   "function": "retrodesign",
+   "result": {
+    "alpha": 0.05,
+    "power": 0.5160052739761747,
+    "se": 0.1,
+    "true_effect": 0.2,
+    "type_m": 1.3862651465671014,
+    "type_s": 7.263595109056917e-05
+   }
+  },
+  {
+   "args": [
+    0.0,
+    0.25
+   ],
+   "function": "retrodesign",
+   "result": {
+    "alpha": 0.05,
+    "power": 0.050000000000000135,
+    "se": 0.25,
+    "true_effect": 0.0,
+    "type_m": "inf",
+    "type_s": 0.49999999999999867
+   }
+  },
+  {
+   "args": [
+    -0.3,
+    0.2,
+    0.1
+   ],
+   "function": "retrodesign",
+   "result": {
+    "alpha": 0.1,
+    "power": 0.44324406998734156,
+    "se": 0.2,
+    "true_effect": -0.3,
+    "type_m": 1.5942942149520165,
+    "type_s": 0.0018744745693755973
+   }
+  },
+  {
+   "args": [
+    1,
+    2
+   ],
+   "function": "retrodesign",
+   "result": {
+    "alpha": 0.05,
+    "power": 0.07909753416059646,
+    "se": 2,
+    "true_effect": 1,
+    "type_m": 4.788593676570789,
+    "type_s": 0.08783520268293504
+   }
+  },
+  {
+   "args": [
+    0.2,
+    0.0
+   ],
+   "error": "float division by zero",
+   "function": "retrodesign"
+  },
+  {
+   "args": [
+    20,
+    0.5
+   ],
+   "function": "power_tost",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.0,
+    "margin": 0.5,
+    "n": 20,
+    "power": 0.44562319137840367,
+    "test": "tost"
+   }
+  },
+  {
+   "args": [
+    24,
+    0.5,
+    0.1,
+    1.2,
+    0.1
+   ],
+   "function": "power_tost",
+   "result": {
+    "alpha": 0.1,
+    "effect": 0.1,
+    "margin": 0.5,
+    "n": 24,
+    "power": 0.5159556080521164,
+    "test": "tost"
+   }
+  },
+  {
+   "args": [
+    5,
+    0.1
+   ],
+   "function": "power_tost",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.0,
+    "margin": 0.1,
+    "n": 5,
+    "power": 0.0,
+    "test": "tost"
+   }
+  },
+  {
+   "args": [
+    10,
+    0.5,
+    0.0,
+    0.0
+   ],
+   "error": "float division by zero",
+   "function": "power_tost"
+  },
+  {
+   "args": [
+    30,
+    0.5
+   ],
+   "function": "wilson_halfwidth",
+   "result": 0.1684587435946623
+  },
+  {
+   "args": [
+    263,
+    0.30798479087452474
+   ],
+   "function": "wilson_halfwidth",
+   "result": 0.05546052855226291
+  },
+  {
+   "args": [
+    10,
+    0
+   ],
+   "function": "wilson_halfwidth",
+   "result": 0.1387663999314446
+  },
+  {
+   "args": [
+    7,
+    1.0,
+    2.5
+   ],
+   "function": "wilson_halfwidth",
+   "result": 0.2358490566037736
+  },
+  {
+   "args": [
+    40,
+    0.3,
+    35,
+    0.2
+   ],
+   "function": "newcombe_halfwidth",
+   "result": 0.1911621727164381
+  },
+  {
+   "args": [
+    12,
+    0.0,
+    9,
+    1.0,
+    1.644853626951472
+   ],
+   "function": "newcombe_halfwidth",
+   "result": 0.14770899073333799
+  },
+  {
+   "args": [
+    3,
+    0.4
+   ],
+   "function": "spearman_halfwidth",
+   "result": "nan"
+  },
+  {
+   "args": [
+    4,
+    0.4
+   ],
+   "function": "spearman_halfwidth",
+   "result": 0.9545771514956385
+  },
+  {
+   "args": [
+    30,
+    1.0
+   ],
+   "function": "spearman_halfwidth",
+   "result": 1.0611152458928075e-06
+  },
+  {
+   "args": [
+    50,
+    -0.35,
+    0.9
+   ],
+   "function": "spearman_halfwidth",
+   "result": 0.21411540223137465
+  },
+  {
+   "args": [
+    17,
+    0.3
+   ],
+   "function": "design_effect",
+   "result": 5.8
+  },
+  {
+   "args": [
+    1
+   ],
+   "function": "design_effect",
+   "result": 1.0
+  },
+  {
+   "args": [
+    50,
+    17,
+    0.3
+   ],
+   "function": "effective_n",
+   "result": 8.620689655172415
+  },
+  {
+   "args": [
+    40
+   ],
+   "function": "effective_n",
+   "result": 40.0
+  },
+  {
+   "args": [
+    10,
+    3,
+    -0.5
+   ],
+   "error": "float division by zero",
+   "function": "effective_n"
+  },
+  {
+   "args": [
+    40,
+    0.05,
+    0.2
+   ],
+   "function": "power_binomial_less",
+   "result": 0.8618502244989205
+  },
+  {
+   "args": [
+    40,
+    0.2
+   ],
+   "function": "binomial_mde",
+   "result": 0.142053
+  },
+  {
+   "args": [
+    0,
+    0.2
+   ],
+   "function": "binomial_mde",
+   "result": null
+  },
+  {
+   "args": [
+    30,
+    0.3,
+    0.1
+   ],
+   "function": "power_mcnemar",
+   "result": {
+    "alpha": 0.05,
+    "n": 30,
+    "p_b": 0.3,
+    "p_c": 0.1,
+    "power": 0.43310299687640524,
+    "test": "mcnemar_exact"
+   }
+  },
+  {
+   "args": [
+    25,
+    0.0,
+    0.0
+   ],
+   "function": "power_mcnemar",
+   "result": {
+    "alpha": 0.05,
+    "n": 25,
+    "p_b": 0.0,
+    "p_c": 0.0,
+    "power": 0.0,
+    "test": "mcnemar_exact"
+   }
+  },
+  {
+   "args": [
+    18,
+    0.25,
+    0.1,
+    0.1,
+    "two-sided"
+   ],
+   "function": "power_mcnemar",
+   "result": {
+    "alpha": 0.1,
+    "n": 18,
+    "p_b": 0.25,
+    "p_c": 0.1,
+    "power": 0.143691334879536,
+    "test": "mcnemar_exact"
+   }
+  },
+  {
+   "args": [
+    16,
+    0.1,
+    0.3,
+    0.05,
+    "less"
+   ],
+   "function": "power_mcnemar",
+   "result": {
+    "alpha": 0.05,
+    "n": 16,
+    "p_b": 0.1,
+    "p_c": 0.3,
+    "power": 0.19436864149363411,
+    "test": "mcnemar_exact"
+   }
+  },
+  {
+   "args": [
+    1100,
+    0.2,
+    0.1
+   ],
+   "error": "int too large to convert to float",
+   "function": "power_mcnemar"
+  },
+  {
+   "args": [
+    5,
+    0.05
+   ],
+   "function": "_wilcoxon_critical",
+   "result": 15
+  },
+  {
+   "args": [
+    10,
+    0.05
+   ],
+   "function": "_wilcoxon_critical",
+   "result": 45
+  },
+  {
+   "args": [
+    3,
+    0.05
+   ],
+   "function": "_wilcoxon_critical",
+   "result": null
+  },
+  {
+   "args": [
+    24,
+    0.01
+   ],
+   "function": "_wilcoxon_critical",
+   "result": 231
+  },
+  {
+   "args": [
+    10,
+    0.5,
+    0.05,
+    500
+   ],
+   "function": "power_wilcoxon",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.5,
+    "mc_se": 0.02102855201862458,
+    "n": 10,
+    "power": 0.33,
+    "prob_positive": 0.691462461274013,
+    "reps": 500,
+    "seed": 20261203,
+    "test": "wilcoxon_signed_rank"
+   }
+  },
+  {
+   "args": [
+    3,
+    0.8,
+    0.05,
+    200
+   ],
+   "function": "power_wilcoxon",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.8,
+    "mc_se": 0.0,
+    "n": 3,
+    "power": 0.0,
+    "prob_positive": 0.7881446014166033,
+    "reps": 200,
+    "seed": 20261203,
+    "test": "wilcoxon_signed_rank"
+   }
+  },
+  {
+   "args": [
+    14,
+    0.0,
+    0.1,
+    300,
+    7
+   ],
+   "function": "power_wilcoxon",
+   "result": {
+    "alpha": 0.1,
+    "effect": 0.0,
+    "mc_se": 0.01782216680512304,
+    "n": 14,
+    "power": 0.10666666666666667,
+    "prob_positive": 0.5,
+    "reps": 300,
+    "seed": 7,
+    "test": "wilcoxon_signed_rank"
+   }
+  },
+  {
+   "args": [
+    12,
+    0.4,
+    0.05,
+    500
+   ],
+   "function": "power_sign",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.4,
+    "mc_se": 0.015609996796924718,
+    "n": 12,
+    "power": 0.142,
+    "prob_positive": 0.6554217416103242,
+    "reps": 500,
+    "seed": 20261203,
+    "test": "sign"
+   }
+  },
+  {
+   "args": [
+    9,
+    0.0,
+    0.05,
+    300,
+    11
+   ],
+   "function": "power_sign",
+   "result": {
+    "alpha": 0.05,
+    "effect": 0.0,
+    "mc_se": 0.0046983054470813275,
+    "n": 9,
+    "power": 0.006666666666666667,
+    "prob_positive": 0.5,
+    "reps": 300,
+    "seed": 11,
+    "test": "sign"
+   }
+  },
+  {
+   "args": [
+    "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.0125, d 0.6",
+    600,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.698 < 0.8 at n = 24: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.0125,
+     "effect": 0.6,
+     "kind": "wilcoxon_signed_rank",
+     "mc_se": 0.018737835560210293,
+     "mde": null,
+     "n": 24,
+     "n_for_power": null,
+     "power": 0.6983333333333334,
+     "prob_positive": 0.7257468822499265,
+     "reps": 600,
+     "seed": 20261203,
+     "target_power": 0.8,
+     "text": "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.0125, d 0.6"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 12 pairs; sign test, d 0.5",
+    400,
+    5,
+    true
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.230 < 0.8 at n = 12: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "effect": 0.5,
+     "kind": "sign",
+     "mc_se": 0.021041625412500813,
+     "mde": 1.142578125,
+     "n": 12,
+     "n_for_power": 47,
+     "power": 0.23,
+     "prob_positive": 0.691462461274013,
+     "reps": 400,
+     "search_reps": 1000,
+     "seed": 5,
+     "target_power": 0.8,
+     "text": "n = 12 pairs; sign test, d 0.5"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 30 pairs, McNemar, p_b 0.3, p_c 0.1, one-sided alpha 0.05",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.433 < 0.8 at n = 30: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "kind": "mcnemar_exact",
+     "mde": null,
+     "n": 30,
+     "n_for_power": null,
+     "p_b": 0.3,
+     "p_c": 0.1,
+     "power": 0.43310299687640524,
+     "target_power": 0.8,
+     "text": "n = 30 pairs, McNemar, p_b 0.3, p_c 0.1, one-sided alpha 0.05"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 30 pairs, McNemar, p_b 0.3, one-sided alpha 0.05",
+    10000,
+    20261203,
+    true
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "alpha": 0.05,
+     "kind": "not_sized",
+     "n": 30,
+     "problem": "McNemar without p_b and p_c",
+     "target_power": 0.8,
+     "text": "n = 30 pairs, McNemar, p_b 0.3, one-sided alpha 0.05"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 30 pairs, McNemar, p_b 0.3, p_c 0.1",
+    10000,
+    20261203,
+    true
+   ],
+   "error": "int too large to convert to float",
+   "function": "size_entry"
+  },
+  {
+   "args": [
+    "precision-only, half-width <= 0.08, n = 40",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "half_width": 0.08,
+     "kind": "precision-only",
+     "target_power": 0.8,
+     "text": "precision-only, half-width <= 0.08, n = 40"
+    }
+   }
+  },
+  {
+   "args": [
+    "Precision-only label; n = 40, Wilcoxon signed-rank, d 0.3",
+    300,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.583 < 0.8 at n = 40 (precision-only without a target half-width): label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "effect": 0.3,
+     "half_width": null,
+     "kind": "wilcoxon_signed_rank",
+     "label_problem": "precision-only without a target half-width",
+     "mc_se": 0.02846375212766555,
+     "mde": null,
+     "n": 40,
+     "n_for_power": null,
+     "power": 0.5833333333333334,
+     "prob_positive": 0.6179114221889526,
+     "reps": 300,
+     "seed": 20261203,
+     "target_power": 0.8,
+     "text": "Precision-only label; n = 40, Wilcoxon signed-rank, d 0.3"
+    }
+   }
+  },
+  {
+   "args": [
+    "Descriptive census of all songs, no inferential test",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "kind": "census",
+     "target_power": 0.8,
+     "text": "Descriptive census of all songs, no inferential test"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 51 songs in 3 albums, cluster size m = 17, ICC 0.2, Wilcoxon signed-rank, d 0.5",
+    300,
+    1,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.497 < 0.8 at n = 51: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "cluster_size": 17,
+     "effect": 0.5,
+     "effective_n": 12,
+     "icc": 0.2,
+     "kind": "wilcoxon_signed_rank",
+     "mc_se": 0.02886687195205425,
+     "mde": null,
+     "n": 51,
+     "n_for_power": null,
+     "power": 0.49666666666666665,
+     "prob_positive": 0.691462461274013,
+     "reps": 300,
+     "seed": 1,
+     "target_power": 0.8,
+     "text": "n = 51 songs in 3 albums, cluster size m = 17, ICC 0.2, Wilcoxon signed-rank, d 0.5"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 51, cluster size 17, Wilcoxon signed-rank, d 0.5, m = 4",
+    300,
+    1,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.290 < 0.8 at n = 51: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "cluster_size": 17,
+     "effect": 0.5,
+     "effective_n": 8,
+     "icc": 0.3,
+     "kind": "wilcoxon_signed_rank",
+     "mc_se": 0.026197964297504744,
+     "mde": null,
+     "n": 51,
+     "n_for_power": null,
+     "power": 0.29,
+     "prob_positive": 0.691462461274013,
+     "reps": 300,
+     "seed": 1,
+     "target_power": 0.8,
+     "text": "n = 51, cluster size 17, Wilcoxon signed-rank, d 0.5, m = 4"
+    }
+   }
+  },
+  {
+   "args": [
+    "Wilcoxon signed-rank, d 0.5",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "kind": "not_sized",
+     "problem": "no n found",
+     "target_power": 0.8,
+     "text": "Wilcoxon signed-rank, d 0.5"
+    }
+   }
+  },
+  {
+   "args": [
+    "n = 20, Wilcoxon signed-rank",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "kind": "not_sized",
+     "n": 20,
+     "problem": "no effect of interest (d) found",
+     "target_power": 0.8,
+     "text": "n = 20, Wilcoxon signed-rank"
+    }
+   }
+  },
+  {
+   "args": [
+    "\u00e9n = 20, Wilcoxon signed-rank, d 0.4; and = 9",
+    200,
+    3,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "kind": "not_sized",
+     "problem": "no n found",
+     "target_power": 0.8,
+     "text": "\u00e9n = 20, Wilcoxon signed-rank, d 0.4; and = 9"
+    }
+   }
+  },
+  {
+   "args": [
+    "  n = 20,\tsign   test,\n d .45  \u00a0",
+    200,
+    3,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": "power 0.330 < 0.8 at n = 20: label the entry precision-only with a target half-width, or raise n",
+    "sizing": {
+     "alpha": 0.05,
+     "alpha_default": true,
+     "effect": 0.45,
+     "kind": "sign",
+     "mc_se": 0.0332490601370926,
+     "mde": null,
+     "n": 20,
+     "n_for_power": null,
+     "power": 0.33,
+     "prob_positive": 0.6736447797120799,
+     "reps": 200,
+     "seed": 3,
+     "target_power": 0.8,
+     "text": "n = 20, sign test, d .45"
+    }
+   }
+  },
+  {
+   "args": [
+    "a t-test with n = 20",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "kind": "not_sized",
+     "target_power": 0.8,
+     "text": "a t-test with n = 20"
+    }
+   }
+  },
+  {
+   "args": [
+    "",
+    10000,
+    20261203,
+    false
+   ],
+   "function": "size_entry",
+   "result": {
+    "freeze_problem": null,
+    "sizing": {
+     "kind": "not_sized",
+     "target_power": 0.8,
+     "text": ""
+    }
+   }
+  }
+ ],
+ "generator": "tests/r6/stats/r7/make_pins.py",
+ "schema": "mg.stats.r7.pins.power/1"
+}

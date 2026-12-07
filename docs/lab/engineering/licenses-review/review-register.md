@@ -5,6 +5,10 @@ Review date: 2026-11-29. Scope: the Windows x64 package produced by `cmake/MidiG
 This register records license facts and obligations. **It is not legal advice.**
 Release decisions stay with the owner (and counsel where noted).
 
+Status 2026-12-07: `scripts/sbom.py` and its harness were ported to `mg_repo_check sbom` (same options, byte-identical
+output; MG-856), still run by CTest `governance.sbom`. The commands below are recorded as they were run on the review
+date.
+
 ## Method and evidence
 
 | Step | Evidence |

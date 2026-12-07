@@ -30,6 +30,17 @@ The only allowed source of difference is floating-point evaluation order and mat
 
 A value outside its tolerance, or any difference in notes, counts, categories or signs, is a **mismatch**.
 
+### 2a. Math-library rounding in the statistics module (ruling 2026-12-07, after CI run 47843315940)
+
+On the GitHub Windows runner, `erfc` from the C++ statistics base differed from Python's `math.erfc` by 1-2 ULP, while both agree bit for bit on the owner's machine. That pattern is consistent with rounding in a different Windows C runtime (ucrtbase).
+- **Machine of record.** The runs of record use the C++ statistics module on the owner's Windows machine. Their values are the record. On that machine, bit-exact parity between the C++ module and the Python oracle stays the acceptance, with the machine's `ucrtbase.dll` and Python versions written into the parity log.
+- **Every other machine** (the CI runner, Track A, Track B Linux): `erfc`, `exp`, `log` and `lgamma` results may differ by at most 4 ULP. Values computed from them (normal-approximation p values, `prob_positive`, the BCa bootstrap adjustment) may differ by at most 1e-12, relative. Every derived decision must be identical: outcome category, Holm rejections, and interval-against-margin verdicts. A decision that differs is a mismatch. When it comes from a value within these tolerances, its cause is `float_order`, and the threshold rule of the pre-run note of 2026-12-07 applies.
+- **Engineering's fix: chore C42, confirmed by research on 2026-12-07.** The C++ module calls the C runtime's `std::erfc`, as CPython does. A C++ `erfc` that does not use the runtime could not equal CPython (MG-898 D1), so the rule is:
+  - the pins record their `ucrtbase.dll` version;
+  - on the pinned runtime, the C++ module and Python must equal the pins bit for bit;
+  - on any other runtime, the C++ module must equal the live Python on the same machine bit for bit (this is the parity claim). It is compared with the pins at 4 ULP or less (relative 1e-12 for derived values), not at the absolute 1e-7 log/exp tolerance, which says nothing about very small `erfc` values. The check reports "CRT differs from pins: X vs Y".
+- **Runs of record.** The machine of record runs on the runtime version the pins name. Certificate B records the machine's `ucrtbase.dll` version at the candidate commit and at each run of record. If a Windows update changes it during the evidence window, the run is not stopped: the change and both versions are disclosed, and the values are compared with the pins at the tolerance above.
+
 ## 3. Mismatch causes (closed list)
 
 Each mismatch is reported with the first differing event or value and exactly one cause:

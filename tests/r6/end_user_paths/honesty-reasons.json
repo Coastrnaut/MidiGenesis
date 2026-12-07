@@ -64,6 +64,7 @@
         "build_token_test.cmake",
         "no_std_distributions.cmake",
         "stats_cli.cmake",
+        "binding.cmake",
         "job_run_test.cmake",
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",
@@ -346,6 +347,16 @@
         "transcript.cmake"
       ],
       "reason": "The Round 7 mg_evidence scripts under tests/evidence (MG-906..MG-908) count every check and print `<name>: OK (<n> checks ...)` as their last line only when no check failed; any failed check ends the script with message(FATAL_ERROR) listing the failures before that line is reached, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-oracles",
+      "programs": [
+        "bundle.cmake",
+        "cards.cmake",
+        "claims.cmake",
+        "results.cmake"
+      ],
+      "reason": "The MG-910..MG-912 equivalence scripts under tests/evidence run oracle.py, which compares exit code, stdout, stderr and every written file of evidence.py and mg_evidence step by step; a verdict reported with exit 0 (failed, stale, broken, bundle_mismatch, lineage_broken, drift) is part of the compared stdout and each planted failing-verdict step also asserts its expected verdict text, so a wrong or silently passing verdict is a FAIL line. The script prints `<name>: OK` only when the oracle exits 0 and reports `failures 0`; otherwise it ends with message(FATAL_ERROR), and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line."
     },
     {
       "id": "r7-music-input-cli",

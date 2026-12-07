@@ -1,0 +1,27 @@
+{
+  "form" : "design",
+  "mde" : 0.9033203125,
+  "n_for_power" : 10,
+  "overrides" : 
+  {
+    "POWER_REPS" : 
+    {
+      "given" : 1000,
+      "registered" : 10000
+    }
+  },
+  "row" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "effect" : 0.90000000000000002,
+    "mc_se" : 0.012601428490452976,
+    "n" : 10,
+    "power" : 0.80200000000000005,
+    "prob_positive" : 0.81593987465324047,
+    "reps" : 1000,
+    "seed" : 20261203,
+    "test" : "wilcoxon_signed_rank"
+  },
+  "schema" : "mg.stats.power/1",
+  "test" : "wilcoxon"
+}

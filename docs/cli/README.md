@@ -409,6 +409,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats association` | rank correlations, ICC, AUC, Cliff's delta, kappa, cluster t, correlation matrix and MTMM equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-association) |
 | `studio stats adjust` | Holm and BH adjustment of a p list, or of every family of a multiplicity registry (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-adjust) |
 | `studio stats bootstrap` | percentile, cluster and BCa bootstrap intervals with the registered seed and draw order | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-bootstrap) |
+| `studio stats power` | power, MDE, design analysis and entry sizing equal to stats.py size_entry and freeze_problem (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-power) |
+| `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-multiverse) |
+| `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-validate) |
 
 ## Campaigns
 

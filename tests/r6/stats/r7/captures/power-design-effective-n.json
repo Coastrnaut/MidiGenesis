@@ -1,0 +1,12 @@
+{
+  "form" : "design",
+  "mde" : null,
+  "n_for_power" : null,
+  "overrides" : {},
+  "row" : 
+  {
+    "value" : 8.6206896551724146
+  },
+  "schema" : "mg.stats.power/1",
+  "test" : "effective_n"
+}

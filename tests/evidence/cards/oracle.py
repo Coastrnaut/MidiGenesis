@@ -1,0 +1,128 @@
+"""MG-912 oracle: `mg_evidence cards fold|check` against evidence.py validity write|check|summary-check (MG-807).
+
+    python -I oracle.py EXE STUDIO WORK
+Copies the experiments file and the metric cards into two temporary roots, then for each step changes both roots the
+same way (validity_plant), runs evidence.py validity_main on one and mg_evidence on the other with the same studio,
+and compares exit code, stdout and every written file. Prints FAIL lines, then a count.
+"""
+import contextlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import evidence as EV  # noqa: E402
+import freeze  # noqa: E402
+
+EXE, STUDIO, WORK = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+PY, CPP = WORK / "py", WORK / "cpp"
+VERBS = {"fold": ("write", ["cards", "fold"]), "check": ("check", ["cards", "check"]),
+         "summary": ("summary-check", ["cards", "check", "--summary-only"])}
+fails, steps = [], 0
+
+
+def files(root):
+    out = {}
+    for base in (EV.VALIDITY_DIR, EV.METRIC_CARDS):
+        for p in sorted((root / base).rglob("*")):
+            if p.is_file():
+                out[p.relative_to(root).as_posix()] = p.read_bytes().replace(b"\r\n", b"\n")
+    s = root / EV.VALIDITY_SUMMARY
+    out["summary"] = s.read_bytes() if s.is_file() else None
+    out["tmp"] = sorted(p.name for p in (root / "out").glob("validity-check-*")) if (root / "out").is_dir() else []
+    return out
+
+
+def step(name, verb, change=None, expect=None, studio=True, code_only=False):
+    global steps
+    steps += 1
+    for root in (PY, CPP):
+        if change:
+            change(root)
+    action, words = VERBS[verb]
+    extra = ["--studio", STUDIO if studio is True else studio] if studio else []
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        prc = EV.validity_main([action, "--root", str(PY), *extra])
+    pout = out.getvalue()
+    pout = pout[:pout.rfind("}\n") + 2] if prc == 0 else ""
+    r = subprocess.run([EXE, *words, "--root", str(CPP), *extra], capture_output=True, timeout=900)
+    cout, cerr = r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
+    same_err = code_only or prc == 0 or err.getvalue() == cerr
+    if prc != r.returncode or pout != cout or not same_err:
+        fails.append(f"{name}: exit {r.returncode} vs {prc}\n--- python\n{pout}{err.getvalue()}--- mg_evidence\n{cout}{cerr}")
+    elif files(PY) != files(CPP):
+        a, b = files(PY), files(CPP)
+        fails.append(f"{name}: files differ: {sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))}")
+    elif expect and expect not in pout + cerr:
+        fails.append(f"{name}: '{expect}' not in {pout}{cerr}")
+
+
+def plant(eid, outcome, side, **kw):
+    return lambda root: EV.validity_plant(root, eid, outcome, side, **kw)
+
+
+def edit(rel, old, new):
+    def change(root):
+        p = root / rel
+        p.write_bytes(p.read_bytes().replace(old, new, 1))
+    return change
+
+
+shutil.rmtree(WORK, ignore_errors=True)
+for root in (PY, CPP):
+    (root / freeze.EXPERIMENTS).parent.mkdir(parents=True)
+    shutil.copyfile(REPO / freeze.EXPERIMENTS, root / freeze.EXPERIMENTS)
+    shutil.copytree(REPO / EV.METRIC_CARDS, root / EV.METRIC_CARDS)
+ids = [c["id"] for c in EV.card_render(PY, Path(STUDIO))["cards"]]
+a, b, c3, d4, e5 = ids[:5]
+step("needs studio", "fold", studio=None, expect="needs --studio")
+step("studio missing", "fold", studio=str(WORK / "no-such-studio.exe"), expect="missing")
+step("check without index", "check", expect="index.json missing")
+step("summary missing", "summary", studio=None, expect="missing")
+step("no results", "fold", expect='"not_run"')
+step("summary no results", "summary", studio=None, expect='"ok"')
+step("check no results", "check", expect='"outcome": "ok"')
+step("planted fold", "fold", lambda r: [
+    plant("E41", "contrary", [{"metric": a, "relation": "transpose", "state": "held"},
+                              {"metric": a, "relation": "tempo_scale", "state": "violated"},
+                              {"metric": b, "relation": "transpose", "state": "unchecked"},
+                              {"metric": b, "relation": "track_reorder", "state": "violated"}], reason="planted | contrary")(r),
+    plant("E43", "support", [
+        {"metric": c3, "stratum": "H", "verdict": "holds", "median_song_rho": 0.41, "median_interval": [0.2, 0.6],
+         "auc": {"estimate": 0.7, "interval": [0.55, 0.81]}},
+        {"metric": c3, "stratum": "H", "verdict": "fails", "auc": {"estimate": 0.4, "interval": [0.3, 0.5]}},
+        {"metric": d4, "stratum": "H", "verdict": "other", "auc": {"interval": [0.45, 0.6]}},
+        {"metric": e5, "stratum": "L", "verdict": "holds"}, {"metric": a, "stratum": "H", "control": True}])(r),
+    plant("E44", "support", {"metrics": [a, d4, e5, b], "n": 24, "rho": [
+        [1, 0.95, 0.1, None], [0.95, 1, 0.2, 0.1], [0.1, 0.2, 1, 0.8123456789], [None, 0.1, 0.8123456789, 1]]},
+        primary={"estimate": 2.4, "interval": [2.1, 2.7]})(r)], '"folded"')
+step("check planted", "check", expect='"outcome": "ok"')
+step("summary planted", "summary", studio=None, expect='"ok"')
+step("edited result", "check", edit(f"{EV.RESULTS}/E-41/result.json", b"planted | contrary", b"edited by hand"), '"broken"')
+step("restored result", "check", edit(f"{EV.RESULTS}/E-41/result.json", b"edited by hand", b"planted | contrary"), '"ok"')
+step("edited page", "check", edit(f"{EV.METRIC_CARDS}/{a}.md", b"| holds |", b"| fails |"), '"stale"')
+step("restored page", "check", edit(f"{EV.METRIC_CARDS}/{a}.md", b"| fails |", b"| holds |"), '"ok"')
+step("extra page", "check", lambda r: (r / EV.METRIC_CARDS / "zz-extra.md").write_text("x\n"), "not a rendered page")
+step("extra page removed", "check", lambda r: (r / EV.METRIC_CARDS / "zz-extra.md").unlink(), '"ok"')
+step("changed side", "check", edit(f"{EV.RESULTS}/E-44/matrix.json", b"24", b"25"), "changed since the fold")
+step("edited card-results", "check", edit(f"{EV.VALIDITY_DIR}/E-41.json", b"holds", b"fails"), "differs from the index")
+step("stale summary", "summary", edit(EV.VALIDITY_SUMMARY, b"Counts: failing ", b"Counts: failing 9"), '"stale"', studio=None)
+step("refold", "fold", plant("E43", "not_estimable", None, reason="planted", secondary={"construct_map": {"x": [[c3, 1], [e5, 2]]}}))
+step("null E41", "fold", plant("E41", "null", [{"metric": a, "relation": "transpose", "state": "held"}], reason="planted null"))
+step("malformed matrix", "fold", plant("E44", "support", {"metrics": [a, d4], "rho": "not a matrix"},
+                                       primary={"estimate": 2.4, "interval": [2.1, 2.7]}), "matrix.json malformed")
+step("missing rho", "fold", plant("E44", "support", {"metrics": [a, d4]}), "KeyError")
+step("bad cell", "fold", plant("E44", "support", {"metrics": [a, d4], "rho": [[1, "x"], ["x", 1]]}), "TypeError")
+step("bad E41 row", "fold", plant("E41", "support", ["x"]), "AttributeError")
+step("unknown metric", "fold", plant("E41", "support", [{"metric": "no.such_metric", "relation": "transpose", "state": "held"}]),
+     "no.such_metric")
+step("check refused state", "check", expect='"ok"')
+for f in fails:
+    print(f"FAIL {f}")
+print(f"r7_cards steps {steps}, failures {len(fails)}")
+sys.exit(1 if fails else 0)

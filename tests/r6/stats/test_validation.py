@@ -5,7 +5,8 @@
 reference (governance.r6_stats_reference_values): every VALIDATED_METHODS id passes its reference file
 (tests/r6/stats/reference/<id>.json) within tolerance; the reference files are what stats_reference.py writes, and
 that script imports nothing from scripts/experiments; a planted wrong reference value is caught and marks the id
-failed; scripts/experiments/validated_methods.json equals a fresh `validate` and its ids equal VALIDATED_METHODS;
+failed; scripts/experiments/validated_methods.json (written by `studio stats validate`, MG-905) agrees per id with a
+fresh stats.py `validate` and its ids equal VALIDATED_METHODS;
 the MG-705 power references and the MG-714 specification-curve labels are re-checked by their own tests.
 
 simulation (governance.r6_stats_cluster_bootstrap_sim): the committed coverage record
@@ -84,9 +85,15 @@ def part_reference():
         notes["planted_failure"] = doc["methods"]["fisher_exact"]["failures"][:1]
     # the generated methods file
     fresh = S.validated_methods(REF_DIR, load(RECORD) if RECORD.is_file() else None)
-    text = json.dumps(fresh, indent=2, sort_keys=True) + "\n"
-    check(METHODS.is_file() and METHODS.read_bytes() == text.encode("utf-8"),
-          "scripts/experiments/validated_methods.json differs from `stats.py validate` (it is generated, never edited)")
+    # MG-905: the file is written by `studio stats validate` (C++ functions; governance.r7_stats_binding checks its
+    # bytes); the stats.py oracle must agree with it per id on status, cases, failures, reference and min_clusters.
+    written = load(METHODS) if METHODS.is_file() else {"methods": {}}
+    for mid, row in fresh["methods"].items():
+        got = written["methods"].get(mid, {})
+        for key in ("status", "cases", "failures", "reference", "min_clusters"):
+            check(got.get(key) == row.get(key), f"validated_methods.json {mid}.{key} = {got.get(key)!r}, "
+                                                f"stats.py oracle {row.get(key)!r}")
+        check(got.get("oracle") == row["function"], f"validated_methods.json {mid}.oracle is not {row['function']}")
     check(set(fresh["methods"]) == set(S.VALIDATED_METHODS), "methods file ids differ from VALIDATED_METHODS")
     check(all(r["status"] == "validated" for r in fresh["methods"].values()),
           f"not validated: {[m for m, r in fresh['methods'].items() if r['status'] != 'validated']}")
