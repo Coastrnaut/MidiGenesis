@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Linux CI job, no-registered-inputs guard, Linux build docs and Track B runbook
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-992-993-linux-ci` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/993-mg-993-linux-ci-job/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new workflow `.github/workflows/linux-ci.yml` (windows-ci.yml untouched) runs one job on GitHub-hosted
+`ubuntu-latest`: checkout (full history), apt packages inside the job, Qt 6.8.3 `linux_gcc_64` through
+`jurplel/install-qt-action@v4` (cached), compiler cache only when `sccache` is already on PATH, configure
+`linux-gcc`, build `linux-gcc-release`, a determinism step (`core.r7_note_identity` and the two portable-source scans),
+a windows_only skip report (the MG-992 registry file and `ctest -N -L windows_only`), the rest of the Release suite
+offscreen, and the test logs as an artifact. Two new mg_repo_check subcommands with CMake drivers: `linux-dev-only`
+(CTest `governance.r7_linux_dev_only`) and `track-b-runbook` (CTest `docs.r7_track_b_runbook`), each with planted
+self-test cases. Docs: a Linux section in docs/guides/build.md and the new
+docs/lab/engineering/rounds/round7/track-b-runbook.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_repo_check), CMake 3.25+ script mode, GitHub Actions YAML
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_repo_check helpers (file walk, markdown links, reporter); on CI: ubuntu-latest, apt,
+jurplel/install-qt-action@v4, actions/checkout@v4, actions/upload-artifact@v4 (the actions windows-ci already uses)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; planted self-tests; full Release suite on Windows; the Linux job on GitHub after merge
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (checks verified here); Linux x64 GCC on ubuntu-latest (job first run after merge)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CI and repository tooling of a native desktop application
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each new CTest test under 30 s on the development host; the Linux job within 180 minutes
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: windows-ci.yml byte-unchanged; no paid or self-hosted runner, no secrets; no download in the build
+itself; Python not used by the new checks or the job steps; the guard never walks out/ (the file walk prunes build,
+out and .claude below the root); the runbook links reproduction-rules.md without editing it
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 1 workflow, 2 subcommands, 2 drivers, 2 CTest tests, 2 docs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: Windows remains the record platform; the Linux job is additive (owner amendment
+  2026-12-06). PASS
+- II Offline default: the product build downloads nothing; CI-side installation happens only in the hosted job. PASS
+- V Evidence-backed: planted negatives for both checks; the Linux job's result is evidence after merge. PASS
+- VI Honest quality: no continue-on-error; Linux unverified until the lead confirms the first run. PASS
+- VII Provenance/privacy: no secrets; the guard keeps registered inputs and the private results repository out of CI. PASS
+- Tooling rule: C++ subcommands and CMake drivers. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/993-mg-993-linux-ci-job/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/linux-dev-only.md, contracts/track-b-runbook.md, contracts/linux-ci-job.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+.github/workflows/linux-ci.yml                           # new
+tools/repo_check/checks/linux_dev_only.cpp               # new subcommand linux-dev-only
+tools/repo_check/checks/track_b_runbook.cpp              # new subcommand track-b-runbook
+tests/governance/r7/linux_dev_only_test.cmake            # driver
+tests/governance/r7/track_b_runbook_test.cmake           # driver
+tests/governance/CMakeLists.txt                          # registers both tests
+docs/guides/build.md                                     # Linux section
+docs/lab/engineering/rounds/round7/track-b-runbook.md    # new runbook
 ```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
