@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio lab control` and `studio lab perturb`
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-917-919-music-inputs` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/919-mg-919-studio-lab-control-and-perturb/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two songless studio commands over two new Qt-free core modules: `lab control` (E59 shape, triad, make_control over the
+core RandomStream, written by MG-917's writeControl) and `lab perturb` (E64 perturb with an exact port of Python's
+random.Random, rebuilt and written by MG-917's rebuild/write; and E02's section swap with red_team_swap's pair rule over
+MG-918's plan sections). Equivalence is proven on songs realised by the real studio from development plans, plus
+synthetic and planted songs, against sha256 values produced once by the Python functions themselves.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Python 3.12 only for the one-off oracle run recorded in equivalence.md
+**Primary Dependencies**: mg_core (`midi/smf_doc.h` from MG-917, `mgl/plan_rewrite.h` from MG-918, the core
+RandomStream used by E59 through stats.RandomStream, `core/project.h` sha256Hex), mg_studio_cli
+**Storage**: files named on the command line; fixtures under tests/fixtures/r7/lab (expected sha256) and MG-917's
+real-studio SMF fixtures under tests/fixtures/r7/smf
+**Testing**: mg_core_tests case `r7_lab_check` (CTest core.r7_lab_control, core.r7_lab_perturb); cmake -P script
+tests/r7/lab/lab_cli.cmake (CTest cli.r7_lab_control, covering both commands on both hosts)
+**Target Platform**: Windows x64 (primary); portable integer and IEEE double arithmetic only
+**Project Type**: CLI command family in a native desktop application
+**Performance Goals**: none beyond interactive use
+**Constraints**: Qt-free core; deterministic seeded draws only; Python semantics (round half to even, floor division,
+random.sample's set-size rule) reproduced; never registered inputs
+**Scale/Scope**: songs within the SMF reader limits
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++/CMake; the oracle run is recorded evidence |
+| II Offline, deterministic core | pass: seeded draws only, no clock or network; modules Qt-free |
+| III Modular engines | pass: no engine touched |
+| IV Verified MIDI correctness | pass: written through MG-917's writers, byte-pinned against the Python writers |
+| V Test-first, evidence | pass: three CTests, a draw test of the random port, pinned sha256 values |
+| VI Honest quality claims | pass: name mapping and the private random port listed as known differences |
+| VII Provenance, privacy | pass: file names and sha256 only |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/919-mg-919-studio-lab-control-and-perturb/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/lab-inputs-cli.md
+├── equivalence.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/generators/lab_controls.h, src/generators/lab_controls.cpp   # E59 shape and controls
+include/midigenesis/analysis/lab_perturb.h, src/analysis/lab_perturb.cpp         # E64 perturb, PyRandom, E02 swap
+src/cli/studio_music_inputs.cpp                                                  # lab control and lab perturb handlers
+tests/r7/lab/lab_check.cpp                                                       # core.r7_lab_control, core.r7_lab_perturb
+tests/r7/lab/lab_cli.cmake                                                       # cli.r7_lab_control
+tests/fixtures/r7/lab/                                                           # synthetic songs, expected oracle values, real CLI outputs
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: controls are generators (they make music), perturbations are analysis instruments; both reuse
+MG-917's event model and MG-918's plan sections; handlers share the G3 command file.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Private PyRandom | E64's perturbations come from Python's random.Random; the shared port (MG-898) is not yet on main | waiting for MG-898 would block the group; the private copy is replaced when it lands |
