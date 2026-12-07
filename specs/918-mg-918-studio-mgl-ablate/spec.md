@@ -155,7 +155,8 @@ studio hosts, and get the same canonical JSON envelope.
   synthetic and planted plans), never on registered inputs, out/r6-holdout or its backup.
 - **FR-011**: Committed fixtures MUST hold real studio outputs of both commands on development plans, regenerated and
   compared by a test, with a key-presence check that fails when any output key the E02 or E03 migration reads is absent.
-- **FR-012**: scripts/experiments MUST be unchanged by this feature.
+- **FR-012**: The experiment Python under scripts/experiments (E02, E03 and every other analysis or runner) MUST be unchanged by
+  this feature; the only change there is the generated client api block of studio.py written by the catalog generator.
 
 ### Key Entities
 

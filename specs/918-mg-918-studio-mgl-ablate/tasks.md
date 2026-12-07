@@ -32,7 +32,7 @@ Draft code already in the working tree covers T002 (uncommitted at task generati
 - [x] T009 Capture the real CLI outputs (both commands, development plans) into tests/fixtures/r7/plan/real/ with a manifest
 - [x] T010 Regenerate the command catalog, studio action audit and the studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
 - [ ] T011 Release build and `ctest -R "^(core\.r7_mgl_ablate|cli\.r7_mgl_ablate|core\.r7_plan_set|cli\.r7_plan_set)$"` through the build token
-- [ ] T012 Group merge of main and full Release ctest (with MG-917 and MG-919); confirm `git diff main -- scripts/experiments` is empty (FR-012)
+- [ ] T012 Group merge of main and full Release ctest (with MG-917 and MG-919); confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-012)
 
 ## Dependencies
 
@@ -49,3 +49,7 @@ Coverage: FR-001..012 and SC-001..005 each map to at least one task (FR-001/004/
 FR-006..008 T005+T006, FR-009 T003+T005+T007+T010, FR-010 T001+T008, FR-011 T007+T009, FR-012 T012; SC-005 T007).
 Findings fixed in place: planted inputs (P) were missing from T001/T004/T006 (medium). No constitution conflict, no
 ambiguity left, no duplicate requirement.
+
+## Phase 7: Convergence
+
+- [x] T013 State in specs/918-mg-918-studio-mgl-ablate/spec.md FR-012 that the only change under scripts/experiments is the generated client api block of studio.py (written by goldens_update CLASS=catalogs, as plan.md and T010 require), so T012 checks that `git diff main -- scripts/experiments` touches only that block per FR-012 (contradicts)
