@@ -54,6 +54,7 @@ def source_problems(text):
     out = [] if 50 <= lines <= 120 else [f"{lines} lines"]
     out += [f"def {b}" for b in banned if f"def {b}(" in text]
     out += ["subprocess"] if "import subprocess" in text else []
+    out += [] if '"theory_reference" / "theory_reference.py"' in text else ["finder not from theory_reference/"]  # FR-004
     return out
 
 

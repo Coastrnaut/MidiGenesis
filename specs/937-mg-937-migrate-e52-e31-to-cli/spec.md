@@ -134,15 +134,15 @@ behaviours of both rows.
 ### Functional Requirements
 
 - **FR-001**: scripts/experiments/e52/analysis.py and scripts/experiments/e31/analysis.py MUST each become a plain step
-  list of 50-120 lines keeping `analyze(ctx)`, with no scoring, table, statistic, brief derivation or outcome rule and no
-  network or process module.
-- **FR-002**: E52 MUST keep its catalog check (`--help`) and take the test-split passages from the studio theory fixture
-  generator (`theory fixtures generate --split test`, a declared call replacing the Python item builder) or read the
-  committed development split as today; the frozen group-hash comparison MUST give the old not_estimable record on a
+  list of 50-120 lines keeping `analyze(ctx)`, with no scoring, table, statistic or outcome rule and no network or
+  process module; input preparation (E52 split, group-hash check, passage selection, reference estimates; E31 briefs)
+  stays in the step list (Implementation revision 2026-12-07).
+- **FR-002**: E52 MUST keep its catalog check (`--help`) and take the test-split passages from the old Python
+  fixture item builder in the step list (validity, as today; Implementation revision 2026-12-07) or read the committed
+  development split as today; the frozen group-hash comparison MUST give the old not_estimable record on a
   difference.
-- **FR-003**: E52's product estimates MUST come from one `theory key --batch` call per product estimator (declared
-  call with a call map to the old per-passage calls) and equal, per passage and estimator, the old single `theory key`
-  calls' key and tied keys; the estimator options (mode, profile, bass weight) are the old five; the `as` estimator is refused and
+- **FR-003**: E52's product estimates MUST come from the old single `theory key` calls per passage and estimator, in
+  the old order and count (Implementation revision 2026-12-07: no batch call, no call map), read for key and tied keys; the estimator options (mode, profile, bass weight) are the old five; the `as` estimator is refused and
   never scored.
 - **FR-004**: The reference estimates MUST come from the frozen reference key finder in theory_reference/ run by the
   step list (KK, version 1 passages), handed to the analysis through the steps file; the theory_reference files MUST keep
@@ -153,8 +153,8 @@ behaviours of both rows.
   curve, the baseline estimator, the shipped clear-class accuracy, counts, the primary (Wilson, variant-cluster
   bootstrap, exact binomial upper tail against 0.90 by the old log-gamma sum, the MDE by the old bisection) and the
   outcome branches; per-passage.jsonl and result.json byte-identical.
-- **FR-006**: E31's album briefs MUST be derived by the E31 analysis command exactly as the old `album_briefs` and
-  `without_bible` (song order, key and tempo parsing, bible, tracks, related pairs), byte-identical album files.
+- **FR-006**: E31's album briefs MUST be derived by the step list (input preparation; Implementation revision
+  2026-12-07) exactly as the old `album_briefs` and `without_bible` (song order, key and tempo parsing, bible, tracks, related pairs), byte-identical album files.
 - **FR-007**: E31's studio calls (workspace import, `auto album`, `auto log`, `export`, kept songs, `album create`,
   `album add-track`, `album arc`, `album relations`, `album duplicates`, `album links`) MUST keep their argv, order and
   count per brief, seed and arm, including the early stops; the call-log comparison reports an extra, missing,
@@ -166,19 +166,20 @@ behaviours of both rows.
 - **FR-009**: Every analysis read MUST be of a listed recorded file or listed steps file of the same run with a matching
   sha256, refusing otherwise with the MG-909 reasons and a technical-failure record.
 - **FR-010**: Every registered constant of each entry MUST have one source, the entry's analysis command (describe);
-  overrides apply only in test mode (E52: SPLIT, LIMIT, PRIMARY_BARS, RESAMPLES, FOLLOW_BAR; E31: ALBUMS, SEEDS_USED), are written
+  overrides apply only in test mode (E52: SPLIT, LIMIT, PRIMARY_BARS, RESAMPLES, FOLLOW_BAR, BAR_P0; E31: ALBUMS, SEEDS_USED), are written
   into the result and manifest, and are refused in registered mode or for any other name.
 - **FR-011**: The old tests tests/r6/e52/test_e52.py and tests/r6/e31/test_e31.py MUST change only their load paths (to
   the oracle export) and keep passing; the new code MUST have its own test for each pinned behaviour of both rows and
-  each T3 assertion that concerns it.
+  each T3 assertion that concerns it; assertions on old internal functions (upper_tail, MDE, kappa, relation,
+  correct) are covered by the P/D equality of every result that uses them.
 - **FR-012**: Every key the analyses read from studio output MUST appear in at least one real capture on a development
   input (key-presence test, condition 9).
 - **FR-013**: The equivalence reports docs/lab/engineering/rounds/round7/equivalence/e52.md and e31.md MUST list the
   oracle commit, inputs and classes, per-field verdicts, the constants census, the failure-path cases, the call map for
   any declared call and the proposed path-map rows; no S estimates, holdout content or absolute paths.
 - **FR-014**: Comparisons MUST use only D, S and P inputs; never registered evaluation inputs in a registered run (the
-  test split's outcomes, the R6-004 main-set songs for E31), out/r6-holdout or its backup. The test split is exercised only by its class I check: the fixture generator call and
-  the passage step's frozen group-hash comparison, with no `entry analyze` on it (no score, statistic or outcome).
+  test split's outcomes, the R6-004 main-set songs for E31), out/r6-holdout or its backup. The test split is never analysed in this feature (no score, statistic or outcome); its
+  frozen group-hash comparison is exercised only on a planted manifest (P).
 - **FR-015**: Studio output MUST be read by the strict-reader rule (lead rule of 2026-12-07 and research's equivalence condition 10): whether a key is required or optional comes from the product's emitter, never from judgement. A key is optional only if a src/ path can omit it; each optional key is listed in the entry contract with that emitter's src file:line and the omission condition, and the new code keeps the old script's default for it exactly (no failure, no new default). A required key (written on every emitter path) that is missing fails with exit 5 and a technical-failure record naming the key and the recorded file; in a run of record that is fix-and-rerun, never an exclusion. An empty value the product emitted is reported as is. The equivalence report classifies every old silent default as required (a declared difference, seen only on planted input) or optional (default kept, with its citation). E52 and E31 each get one planted missing-required-key case that fails.
 
 ### Key Entities
