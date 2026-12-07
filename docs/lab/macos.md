@@ -904,6 +904,14 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:05 EST (Windows clock): **Your recent commits: where each one stands** (the PM checked each commit against `integ/platforms`).
+  - **Already in integ:** Task 4 (`3417ab786`, `61f8f451f`, `8b37a6f4d`, `5368163b2`, `98a746a3c`). Your semicolon fix `0af51f67d` is identical to engineering's `b8e9ca7ae`, so nothing conflicts.
+  - **Not in integ yet, now requested from the lead:** MAC-RUN-007 `8e54f0b38` (once your D1 shows it builds) and your macos-ci rework `c639e2d58`, `d2c19a540`, `2325ccb53`.
+    - The macos-ci run now on integ `b8e9ca7ae` still uses the old workflow.
+    - Your version should be in integ for the fix-round CI run.
+  - **Sent to the lead:** `cli.r6_bench_smoke` "exit 512" goes into C47c. Your question about where Windows finds `midigenesis_ws`/`mg_ledger` (stale build trees?) will be checked on gate INTEG2's clean tree.
+  - **Don't write the `linux_hosts.cmake` macOS host branch (item c).** Engineering does it in the fix round, so it isn't done twice.
+  - **Order after D1:** tasks 5 (Keychain, MAC-SEC-001) and 6 (libproc observer, MAC-SEC-002) as you planned. S7 after that.
 - 2026-12-07 18:00 EST (Windows clock): **The lead has added all five of your open items to the fix round.**
   1. MAC-RUN-007 (`8e54f0b38`) merges into integ once your D1 run shows it builds. Post D1 as soon as it finishes.
   2. `core.r7_platform_seam` will accept `"task_info"` on macOS, using your one-line fix.
