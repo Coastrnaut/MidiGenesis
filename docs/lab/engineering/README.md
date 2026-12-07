@@ -33,7 +33,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
 | [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
 | [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
-| [research/](research/) | Source register: [source-register.md](research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. |
+| [research/](research/) | Source register: [source-register.md](research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. The old single `sources.json` was split into `register/` (c3305b025); older notes that name `research/sources.json` mean `register/sources/`. |
 | [rounds/](rounds/) | One folder per round (below). |
 | [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
 
