@@ -1,6 +1,6 @@
 # Data model: Evidence C08-R4
 
-Schema base: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
+Schema base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
 
 - **Reason C08-R4** (`reasons[3]` in `lit/C08.json`): id, text, revised_text, status, links[], contrary[], note,
   argument_note (<= 4 sentences).

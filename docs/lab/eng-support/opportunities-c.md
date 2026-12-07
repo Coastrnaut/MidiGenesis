@@ -1,14 +1,14 @@
 # RP-177 opportunities, theme C: evaluation, metrics, listening-free validity and statistics
 
 Tree read: 8bd65cb9 (research/paper worktree, 2026-12-04)
-RP-176 reread files read: none present (docs/lab/paper/audit/ held only manifest.json at read time and at write time)
+RP-176 reread files read: none present (docs/lab/paper/archive/reread-audit/ held only manifest.json at read time and at write time)
 Literature queries: arXiv API; all:IDyOM; 2026-12-04; 3 hits, 1 kept (arxiv:2607.25787)
 Literature queries: arXiv API; all:"musical expectation" AND all:surprisal; 2026-12-04; 4 hits, 0 new kept (duplicate of the above)
 Literature queries: arXiv API; all:"anytime-valid" AND all:"e-values"; 2026-12-04; 39 hits, 0 kept (applied papers; the tutorial below kept instead)
 Literature queries: arXiv API; all:"always valid" AND all:"A/B"; 2026-12-04; 13 hits, 1 kept (arxiv:1512.04922)
 Literature queries: arXiv API; ti:"safe anytime-valid inference"; 2026-12-04; 1 hit, 1 kept (arxiv:2210.01948)
 Open PDFs saved (gitignored): C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2607.25787.pdf, arxiv-1512.04922.pdf, arxiv-2210.01948.pdf
-Corpus and red-team PDFs read (cached, hash-verified via docs/lab/paper/audit/manifest.json or docs/lab/pdf): arXiv 2010.07518, 2209.00182,
+Corpus and red-team PDFs read (cached, hash-verified via docs/lab/paper/archive/reread-audit/manifest.json or docs/lab/pdf): arXiv 2010.07518, 2209.00182,
 2103.03098, 2606.20536, 2610.34477, 2510.20270, 1511.01844, 1306.1461, 2509.13658, 2610.03589 (red-team C13), 2511.07268 (red-team C13);
 yang-lerch2020.pdf, raffel2014.pdf (mir_eval), 2003.08505.pdf (Musgrave et al.), yin2022-originality-report.pdf.
 Dedup: keyword search of name/scope/acceptance/files of all 184 features in docs/lab/round6/ledger-proposal.json (surprisal, entropy,

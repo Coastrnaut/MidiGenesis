@@ -36,7 +36,7 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C12.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
+- `docs/lab/paper/evidence/literature/C12.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
   (C12-R1..R4).
 - `docs/lab/paper/scope.md`.
 
@@ -194,7 +194,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, written before any search call, covering
   failure, limitation, survey and neutral terms; null-result and replication are approximated by empirical-study and
   benchmark queries (see Clarifications).
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C12.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C12.jsonl` as
   `{"ts","rp":"RP-149","reason","source","query","hits","screened"}`.
 - **FR-004a**: Inclusion follows the Clarifications rule (on-topic, stance opposes/mixed or needed supports, OA
   full text); every exclude carries a reason.

@@ -1,14 +1,14 @@
 # RP-177 opportunities, theme D: HCI, co-creation, DAW workflow, accessibility, provenance and privacy
 
 Tree read: 9299b8e3 (research/paper worktree; src/ and include/ identical to 8bd65cb9, checked with `git diff --stat`)
-RP-176 reread files read: none present (docs/lab/paper/audit/ held only manifest.json at 2026-12-04 read time)
+RP-176 reread files read: none present (docs/lab/paper/archive/reread-audit/ held only manifest.json at 2026-12-04 read time)
 Literature queries: OpenAlex (shared throttled client); search=blind musicians digital audio workstation accessibility, filter is_oa:true; 2026-12-04; 8 hits, kept 2 (doi:10.1007/s12193-016-0217-8, doi:10.1080/10447318.2025.2464899)
 Literature queries: OpenAlex (shared throttled client); search=explaining over-constrained constraint satisfaction minimal conflict, filter is_oa:true; 2026-12-04; 8 hits, kept 1 (doi:10.24963/ijcai.2021/601)
 Literature queries: OpenAlex (shared throttled client); search=semantic controls music generation user study steering, filter is_oa:true; 2026-12-04; 8 hits, kept 0 new (Louie 2020 already counted; others are audio or trained-model work, see Rejected)
 Open-access PDFs fetched (gitignored): C:/GIT/MidiGenesis/docs/lab/pdf/ijcai2021-601.pdf, metatla2016.pdf, bcu2025-haptic-daw.pdf
 Counted-corpus PDFs read in full text for this theme (pdftotext): louie2020-chi-cococo-authorcopy.pdf, arxiv-2010.05388.pdf,
 arxiv-2301.12525.pdf, arxiv-2611.29225.pdf, arxiv-2110.01691.pdf, arxiv-2201.10936.pdf, miles2007.pdf, arxiv-2502.18509.pdf,
-arxiv-2407.11438.pdf, arxiv-2309.11653.pdf (all under C:/GIT/MidiGenesis/docs/lab/pdf/, hashes per docs/lab/paper/audit/manifest.json)
+arxiv-2407.11438.pdf, arxiv-2309.11653.pdf (all under C:/GIT/MidiGenesis/docs/lab/pdf/, hashes per docs/lab/paper/archive/reread-audit/manifest.json)
 
 ## D-01 DAW round trip: re-import an externally edited MIDI file as a candidate against its origin revision
 

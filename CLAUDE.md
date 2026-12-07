@@ -70,7 +70,7 @@ Engineering plans, round folders, release, security, research register and repor
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
   Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
   as soon as one is merged. Agents check each feature with a build plus the feature's own tests
-  (`ctest -R ...`) and the full Release ctest; the lead merges a batch and runs ONE full gate on clean main
+  (`ctest -R ...`) and targeted tests (cycle-time rule 2); the lead merges a batch and runs ONE full gate on clean main
   for the whole batch, recording every ID of the batch from that manifest.
   **Keep all ~6 slots full at all times**: when an agent finishes, launch its replacement in the same turn
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
@@ -99,15 +99,20 @@ Engineering plans, round folders, release, security, research register and repor
   features at once, as in Round 5, not one feature per agent. A group shares one subsystem and has files disjoint from
   the other slots' groups, and no feature in it waits on another slot. The agent runs all eight Spec Kit skills for
   every feature: one specs/ directory each, the checklist review and dispositions each, and a commit after every step.
-  It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs ONE full Release
-  ctest after its final `git merge main` and reports per feature. The lead merges the group once and records every id
+  It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs the targeted
+  tests of cycle-time rule 2 after its final `git merge main` and reports per feature. The lead merges the group once and records every id
   in it from one batch gate. Size each group to finish in about 4-6 h. Cycle-time rule 7 still splits a single
   oversized feature. Lesson 2026-12-05: Round 6 agents were briefed one feature each. That repeated slot set-up, cold
   builds, main merges and full test runs for every feature and cut throughput well below Round 5.
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
-  2. Agents run the full Release ctest after their final `git merge main`, before reporting.
+  2. Owner 2026-12-07 ("Yes, targeted tests", build engineer's proposal): after their final `git merge main` agents run
+     targeted tests through the test pool instead of the full Release ctest: (a) each feature's own tests (the
+     feature regexes), (b) `^(governance|docs)\.`, (c) the tests of every area they changed (tests registered from the
+     touched tests/ subfolders, plus the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). The
+     batch gate is the only full run. If gate failures rise clearly above about 20% over the next two days, go back
+     to the full agent run.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
   4. A spec or plan edit that changes no FR/SC id gets a wording note (`mg_ledger wording`) instead of a re-gate.

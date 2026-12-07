@@ -1,8 +1,8 @@
 # RP-177 opportunities, theme B: LLM agents, tool use, verification, reliability and cost
 
 Tree read: 9299b8e3 (research/paper worktree; src/ and include/ identical to 8bd65cb9, checked with git diff --stat)
-RP-176 reread files read: none present (docs/lab/paper/audit/ held only manifest.json when read, 2026-12-04)
-Literature queries: none run; all sources are counted corpus works read from the hash-verified cache listed in docs/lab/paper/audit/manifest.json (pdftotext -layout; 2026-12-04)
+RP-176 reread files read: none present (docs/lab/paper/archive/reread-audit/ held only manifest.json when read, 2026-12-04)
+Literature queries: none run; all sources are counted corpus works read from the hash-verified cache listed in docs/lab/paper/archive/reread-audit/manifest.json (pdftotext -layout; 2026-12-04)
 
 Dedup base: docs/lab/round6/ledger-proposal.json (184 features; scopes and acceptance of R6-032, 033, 037, 043, 044,
 045, 046, 063, 091-097, 113, 117, 159, 161, 172, 175, 220, 222 read in full) and docs/lab/round6/round6-plan.md

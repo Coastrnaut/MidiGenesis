@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R4'][0];print(len(r['links']),sum(1 for l in r['links'] if l.get('merged_from')))"`
+1. `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R4'][0];print(len(r['links']),sum(1 for l in r['links'] if l.get('merged_from')))"`
    Expected: links >= 5 (5 before plus merged); merged count equals `verification.md`.
 2. Merged items carry `revision` 3, `merged_from`, `music_domain`, `directness`, `review_status`.
 3. sha256 of each merged item's `docs/pdf/` file equals `cache_sha256`.

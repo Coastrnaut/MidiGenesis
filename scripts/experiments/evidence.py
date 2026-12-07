@@ -126,6 +126,7 @@ import os
 import platform
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -497,6 +498,87 @@ def utf8_sorted(names):
     return sorted(names, key=lambda s: s.encode("utf-8"))
 
 
+# ---- chore C30(b): the runtime a build or run used, recorded only (no compiler or runtime pin) ----
+JOB_FALLBACK = re.compile(r"mg_job_run: no private desktop \(([^)\n]*)\)")
+JOB_PRIVATE = re.compile(r"mg_job_run: (?:using a |on a )?private desktop")
+
+
+def math_runtime() -> str:
+    """The C runtime behind erfc/exp/log on this machine, as mg::platform::mathRuntime() prints it:
+    "ucrtbase <file version>" on Windows, "glibc <version>" on Linux, "<library> unknown" when unreadable."""
+    if sys.platform != "win32":
+        lib, version = platform.libc_ver()
+        return f"{lib} {version}" if lib else "libc unknown"
+    import ctypes
+    from ctypes import wintypes
+    k32, ver = ctypes.WinDLL("kernel32"), ctypes.WinDLL("version")
+    k32.GetModuleHandleW.restype = wintypes.HMODULE
+    k32.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    handle = k32.GetModuleHandleW("ucrtbase.dll")
+    path = ctypes.create_unicode_buffer(32768)
+    if not handle or not k32.GetModuleFileNameW(handle, path, 32768):
+        return "ucrtbase unknown"
+    size = ver.GetFileVersionInfoSizeW(path.value, None)
+    data, info, length = ctypes.create_string_buffer(max(size, 1)), ctypes.c_void_p(), wintypes.UINT()
+    if not size or not ver.GetFileVersionInfoW(path.value, 0, size, data) or \
+            not ver.VerQueryValueW(data, "\\", ctypes.byref(info), ctypes.byref(length)):
+        return "ucrtbase unknown"
+    ms, ls = struct.unpack_from("<II", ctypes.string_at(info.value, 16), 8)  # VS_FIXEDFILEINFO dwFileVersionMS/LS
+    return f"ucrtbase {ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
+
+
+def crt_mode(tree: Path = None) -> str:
+    """How the binaries link the C runtime, from the build tree's CMakeCache.txt: the MSVC runtime library setting or
+    a /MD or /MT flag; CMake's default on MSVC is the DLL runtime (MultiThreadedDLL)."""
+    if sys.platform != "win32":
+        return "shared libc"
+    cache = {}
+    try:
+        for ln in ((tree / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace").splitlines() if tree else []):
+            if ":" in ln and "=" in ln and not ln.startswith(("#", "//")):
+                cache[ln.split(":", 1)[0]] = ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    lib = cache.get("CMAKE_MSVC_RUNTIME_LIBRARY")
+    flags = " ".join(cache.get(k, "") for k in ("CMAKE_CXX_FLAGS", "CMAKE_CXX_FLAGS_RELEASE"))
+    if lib:
+        return f"{'static' if 'DLL' not in lib else 'dynamic'} ({lib})"
+    if re.search(r"[/-]MT\b", flags):
+        return "static (/MT)"
+    if re.search(r"[/-]MD\b", flags):
+        return "dynamic (/MD)"
+    return "dynamic (MultiThreadedDLL, the CMake default)"
+
+
+def job_desktop(texts) -> str:
+    """Whether the logged job went through C26's private desktop: "fallback:<reason>" when mg_job_run printed its
+    fallback line, "private" when it said it used one, "none" when no mg_job_run desktop line was logged."""
+    for t in texts:
+        m = JOB_FALLBACK.search(t)
+        if m:
+            return f"fallback:{m.group(1)}"
+    return "private" if any(JOB_PRIVATE.search(t) for t in texts) else "none"
+
+
+def runtime_record(texts=(), tree: Path = None) -> dict:
+    """The record block certificate B reads at the candidate commit and at each run of record (evidence-build.json
+    "runtime" and the bundle's environment/environment.json "runtime"). Recorded only, never a gate."""
+    rt = math_runtime()
+    return {"crt_mode": crt_mode(tree), "ucrtbase": rt.split(" ", 1)[1] if rt.startswith("ucrtbase ") else None,
+            "math_runtime": rt, "job_desktop": job_desktop(list(texts)),
+            "note": "recorded only (chore C30b); no compiler or runtime pin"}
+
+
+def read_texts(paths) -> list:
+    out = []
+    for p in paths:
+        try:
+            out.append(Path(p).read_bytes().decode("utf-8", errors="replace"))
+        except OSError:
+            pass
+    return out
+
+
 def bundle_rows(entries: dict) -> list:
     return [{"path": n, "part": n.split("/")[0], "size": len(entries[n]), "sha256": sha256(entries[n])}
             for n in utf8_sorted(entries)]
@@ -525,8 +607,10 @@ def bundle(run: Path, out: Path = None) -> dict:
         if entries["content/" + rel] != raw:
             entries["environment/raw/" + rel] = raw
             kept.append(rel)
+    logs = read_texts(run / rel for rel in files if rel.endswith((".log", ".jsonl", ".txt")))
     entries["environment/environment.json"] = dumps({"host": platform.node(), "python": platform.python_version(),
-                                                     "whole": whole, "raw_kept": kept}).encode("utf-8")
+                                                     "whole": whole, "raw_kept": kept,
+                                                     "runtime": runtime_record(logs)}).encode("utf-8")
     rows = bundle_rows(entries)
     manifest = {"schema": BUNDLE_SCHEMA, "run_id": run.name, "files": rows,
                 "content_root": part_root(rows, "content"), "environment_root": part_root(rows, "environment")}
@@ -1369,15 +1453,27 @@ def step(steps, name, cmd, cwd=None, timeout=7200) -> bool:
     return code == 0
 
 
+def cleanroom_presets(rel: dict, presets: dict):
+    """(configure preset, build preset) for the record's release configuration (chore C43). The record stores the
+    CONFIGURE preset in `preset` (config_record: "windows-msvc") and the build preset in `named_as`
+    ("windows-msvc-release"); a record holding a build-preset name in `preset` still resolves. (None, None) when no
+    build preset of CMakePresets.json matches."""
+    builds = {b.get("name"): b.get("configurePreset") for b in presets.get("buildPresets", [])}
+    configures = {c.get("name") for c in presets.get("configurePresets", [])}
+    preset, named = rel.get("preset") or "windows-msvc", rel.get("named_as") or "windows-msvc-release"
+    if preset in builds:  # an older record that stored the build preset
+        return builds[preset], preset
+    if preset in configures and builds.get(named) == preset:
+        return preset, named
+    return None, None
+
+
 def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
     """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
     record = read_json(root / EVIDENCE_BUILD) or {}
     rel = (record.get("configurations") or {}).get("release") or {}
-    build_preset = rel.get("preset") or "windows-msvc-release"
     clis = rel.get("clis") or list(DEFAULT_CLIS)
-    presets = read_json(src / "CMakePresets.json") or {}
-    configure = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == build_preset),
-                     None)
+    configure, build_preset = cleanroom_presets(rel, read_json(src / "CMakePresets.json") or {})
     if not configure or not step(steps, "configure", ["cmake", "--preset", configure], cwd=src):
         if not configure:
             steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
@@ -3896,6 +3992,7 @@ def build_freeze(root: Path, a) -> dict:
     if problems:
         return dict(doc, outcome="build_inconsistent", problems=problems)
     rec = freeze_record(root, commit, pre, configs)
+    rec["runtime"] = runtime_record(read_texts(sorted((base / "logs").glob("*.log"))), base / "trees" / "release")
     text = dumps(rec)
     (root / EVIDENCE_BUILD).write_bytes(text.encode("utf-8"))
     (base / "record.json").write_bytes(text.encode("utf-8"))

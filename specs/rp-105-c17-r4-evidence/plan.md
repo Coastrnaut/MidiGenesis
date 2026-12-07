@@ -15,7 +15,7 @@ appending. No `no_direct_search` (2 counted direct links). Research only; umbrel
 **Language/Version**: Python 3 stdlib (`python -I`) for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: Crossref (LNCS DOI 10.1007/978-3-031-03789-4_22), OpenAlex W4225570023 (bearer header only),
 arXiv direct PDF only for re-fetch (>= 3 s, 60 s on 429); `pdftotext` or equivalent
-**Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDF
+**Storage**: `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDF
 `docs/pdf/arxiv-2202.05528.pdf` present
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
@@ -48,9 +48,9 @@ specs/rp-105-c17-r4-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C17.json              reason C17-R4: links, argument_note, note
-docs/lab/paper/lit/search-log-C17.jsonl  identity lookups (notes tag RP-105)
-docs/lab/paper/lit/screening-C17.csv     1 decision
+docs/lab/paper/evidence/literature/C17.json              reason C17-R4: links, argument_note, note
+docs/lab/paper/evidence/literature/search-log-C17.jsonl  identity lookups (notes tag RP-105)
+docs/lab/paper/evidence/literature/screening-C17.csv     1 decision
 ```
 **Structure Decision**: edit only the C17-R4 object inside `C17.json`; last of the serial C17 writers.
 

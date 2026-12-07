@@ -1,13 +1,13 @@
 # Data model: Full re-read audit (RP-176)
 
-## Manifest (`docs/lab/paper/audit/manifest.json`, lead)
+## Manifest (`docs/lab/paper/archive/reread-audit/manifest.json`, lead)
 - `_pin`: {commit (research-paper sha), register_sha256 (sha256 of evidence-register.json), counted_links (int),
   built (ISO date), refetched [{claim, work_key, old_sha256, new_sha256, source_url, date}]}
 - `C01`..`C20`: list of ManifestLink {reason, work_key, title, authors, year, pdf (absolute path), pdf_exists (bool),
   sha256, sha_ok (bool)}
 - Validation: the (reason, lower-cased work_key) pairs equal the register's counted pairs at the pin.
 
-## ClaimAudit (`docs/lab/paper/audit/reread-CXX.json`, reader)
+## ClaimAudit (`docs/lab/paper/archive/reread-audit/reread-CXX.json`, reader)
 - claim, reader, date, pin {commit, register_sha256}, links [LinkAudit], totals Totals,
   engineering_opportunities [Opportunity] (0..3)
 
@@ -48,7 +48,7 @@
   pages, read}], links [{reason, work_key, reviewer, identity, locator_checked, finding_accurate, verdict, directness,
   full_text, notes}], reasons [{id, countable_links, direct_links, comment}], argument_notes, claims, totals.
 
-## Summary (`docs/lab/paper/audit/reread-summary.md`, lead)
+## Summary (`docs/lab/paper/archive/reread-audit/reread-summary.md`, lead)
 - pin; per-claim table (links, ok, minor, major, hash_failed, changes_counted); totals; hash failures and resolution;
   applied, adapted, obsolete and declined fixes (with reason); manuscript changes (line, old, new); round-14 outcomes;
   counted totals before and after; engineering opportunities handed to RP-177 (count).

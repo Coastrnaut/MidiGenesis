@@ -18,7 +18,7 @@ The only repository write is `docs/lab/paper/argument-nodes/C05.md`; `argument-m
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm RP-054..RP-057 are implemented (each tasks.md complete, quickstart passed) and record the post-merge state of docs/lab/paper/lit/C05.json (links per reason, which are revision 3) in SCRATCH/node-inputs.md
+- [X] T001 Confirm RP-054..RP-057 are implemented (each tasks.md complete, quickstart passed) and record the post-merge state of docs/lab/paper/evidence/literature/C05.json (links per reason, which are revision 3) in SCRATCH/node-inputs.md
 
 ## Phase 2: Foundational
 
@@ -29,7 +29,7 @@ The only repository write is `docs/lab/paper/argument-nodes/C05.md`; `argument-m
 
 **Independent Test**: quickstart steps 1-5.
 
-- [X] T004 [US1] Draft "Claim (final)" (at most 60 words, no stronger than `revised_claim` in docs/lab/paper/lit/C05.json; keeps "can", text/code-agent scope, untested-for-music clause unless CSyMR is counted) in SCRATCH/C05-node-draft.md
+- [X] T004 [US1] Draft "Claim (final)" (at most 60 words, no stronger than `revised_claim` in docs/lab/paper/evidence/literature/C05.json; keeps "can", text/code-agent scope, untested-for-music clause unless CSyMR is counted) in SCRATCH/C05-node-draft.md
 - [X] T005 [US1] Draft "Warrant" in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form citing only matrix-counted links; mark revision-3 links "(pending re-review)" in SCRATCH/C05-node-draft.md
 - [X] T006 [US1] Draft "Qualifiers" (text/code and QA evidence; one-model and preprint limits; non-local edits; step attribution) in SCRATCH/C05-node-draft.md
 
@@ -79,7 +79,7 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 
 ## Phase 8: Convergence
 
-- [X] T019 Update the claim level of docs/lab/paper/lit/C05.json: revised_claim per the red team's proposed_claim_wording (adapted to verified numbers), counterargument with the red team's strongest counterargument and the honest answer, gaps, a claim-level redteam_response for claim_verdict narrow and strongest_counterargument, and a wording_log entry per redteam-C05 claim_verdict (contradicts)
+- [X] T019 Update the claim level of docs/lab/paper/evidence/literature/C05.json: revised_claim per the red team's proposed_claim_wording (adapted to verified numbers), counterargument with the red team's strongest counterargument and the honest answer, gaps, a claim-level redteam_response for claim_verdict narrow and strongest_counterargument, and a wording_log entry per redteam-C05 claim_verdict (contradicts)
 - [X] T020 Rewrite "Claim (final)" in docs/lab/paper/argument-nodes/C05.md (<= 60 words, no stronger than revised_claim) per FR-011 and redteam-C05 proposed_claim_wording (contradicts)
 - [X] T021 Rewrite "Warrant" in docs/lab/paper/argument-nodes/C05.md from counted links only (R1 fact grounding; R2 mechanical application; R3 explicit rules, both error directions; R4 coarse classification) per FR-002/FR-003 (contradicts)
 - [X] T022 Rewrite "Qualifiers" with counted links per reason and the pending items (Done Is Not Correct, StruSpec, red-team merges) marked "(pending re-review)" per FR-010 (partial)
@@ -100,7 +100,7 @@ MVP = US1 (wording + warrant + qualifiers); then US2 and US3; write the file onc
 
 ## Phase 11: Convergence
 
-- [X] T031 Add claim-level review_response items RV6-01..RV6-08 in docs/lab/paper/lit/C05.json answering review-round6-C05 fixes_needed 1-7 and the partial caveat (OpenAlex identity pending, counts not re-simulated) with answer_type a/b/c/d per FR-003 (missing)
+- [X] T031 Add claim-level review_response items RV6-01..RV6-08 in docs/lab/paper/evidence/literature/C05.json answering review-round6-C05 fixes_needed 1-7 and the partial caveat (OpenAlex identity pending, counts not re-simulated) with answer_type a/b/c/d per FR-003 (missing)
 - [X] T032 Update the Check line of argument-nodes/C05.md to name review-round6-C05 and confirm the node body quotes none of the corrected figures; recount body words (<= 275, same rule as rounds 3-5) per FR-006/FR-010 (partial) — body 269 words (lines 2-8, heading and Check excluded, as rounds 3-5)
 
 ## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)

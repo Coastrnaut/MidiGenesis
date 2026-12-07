@@ -10,7 +10,7 @@ usage (run from docs/lab/paper; --pass review2 selects the RP-180 log and caps, 
 
 Budget rules (specs/rp-179-peer-review-panel): pass cap 0.60 USD, per caller 0.10 USD (lead and verifiers share one
 0.10 USD allowance), floor 0.03 USD of the daily key budget left unspent. RP-180 (--pass review2,
-specs/rp-180-review-wave-fact-audit): log review2/oa-calls.jsonl, pass cap 0.80 USD, referees cc|pl|rse|law|daw 0.10
+specs/rp-180-review-wave-fact-audit): log archive/review-wave2/oa-calls.jsonl, pass cap 0.80 USD, referees cc|pl|rse|law|daw 0.10
 USD each, everyone else (data build, lead, verifiers) shares 0.30 USD, same floor. Costs come from the X-RateLimit-Cost-USD
 response header. The key is read from the owner's key file at call time and sent only as a bearer header; it is never
 printed, logged or put in a URL. Exit codes: 0 ok, 2 refused by budget, 3 HTTP or network error.
@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 
 KEY_FILE = "C:/GIT/MidiGenesis/openalex_key"
-LOG = os.path.join("peer-review", "oa-calls.jsonl")
+LOG = os.path.join("archive", "review-wave1", "oa-calls.jsonl")
 PASS_CAP = 0.60
 CALLER_CAP = 0.10
 FLOOR = 0.03
@@ -32,10 +32,10 @@ REVIEWERS = {"mir", "agents", "hci", "stats", "systems", "ethics"}
 SHARED_CAP = 0.10
 SHARED = "lead+verifiers"
 PASSES = {
-    "review1": {"LOG": os.path.join("peer-review", "oa-calls.jsonl"), "PASS_CAP": 0.60, "CALLER_CAP": 0.10,
+    "review1": {"LOG": os.path.join("archive", "review-wave1", "oa-calls.jsonl"), "PASS_CAP": 0.60, "CALLER_CAP": 0.10,
                 "REVIEWERS": {"mir", "agents", "hci", "stats", "systems", "ethics"}, "SHARED_CAP": 0.10,
                 "SHARED": "lead+verifiers"},
-    "review2": {"LOG": os.path.join("review2", "oa-calls.jsonl"), "PASS_CAP": 0.80, "CALLER_CAP": 0.10,
+    "review2": {"LOG": os.path.join("archive", "review-wave2", "oa-calls.jsonl"), "PASS_CAP": 0.80, "CALLER_CAP": 0.10,
                 "REVIEWERS": {"cc", "pl", "rse", "law", "daw"}, "SHARED_CAP": 0.30, "SHARED": "lead+data+verifiers"},
 }
 HEALTH = ",is_retracted,publication_date,locations"

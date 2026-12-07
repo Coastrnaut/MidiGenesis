@@ -1,6 +1,6 @@
 # Data model: RP-151
 
-Refreshed 2026-12-03 to match the delivered files (`docs/lab/paper/lit/redteam-C14.json`,
+Refreshed 2026-12-03 to match the delivered files (`docs/lab/paper/evidence/literature/redteam-C14.json`,
 `search-log-redteam-C14.jsonl`, `screening-redteam-C14.csv`). OpenAlex returned HTTP 429 (daily_budget) all session
 and was not called keyless (owner rule), so the searches ran on Crossref, the DataCite arXiv client and, for one
 post-hoc lookup, HAL.

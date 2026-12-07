@@ -11,7 +11,7 @@
 
 ## Phase 2: Foundational
 
-- [X] T002 Collect the node's sources: final C14-R1..R4 links and argument notes from `docs/lab/paper/lit/C14.json` (counted per `docs/lab/paper/claim-evidence-matrix.csv`; revision-3 merges noted as unreviewed), the C14 entry of `docs/lab/paper/counterarguments.md`, X7 from `docs/lab/paper/experiments.md`, pillar P5 and dependency lines from `docs/lab/paper/argument-map.md`, and the format of `docs/lab/paper/argument-nodes/C03.md`
+- [X] T002 Collect the node's sources: final C14-R1..R4 links and argument notes from `docs/lab/paper/evidence/literature/C14.json` (counted per `docs/lab/paper/claim-evidence-matrix.csv`; revision-3 merges noted as unreviewed), the C14 entry of `docs/lab/paper/counterarguments.md`, X7 from `docs/lab/paper/experiments.md`, pillar P5 and dependency lines from `docs/lab/paper/argument-map.md`, and the format of `docs/lab/paper/argument-nodes/C03.md`
 
 ## Phase 3: User Story 1 - Reader sees why C14 holds, how narrowly, and what X7 found (P1)
 
@@ -48,7 +48,7 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 
 ## Phase 6: Convergence
 
-- [X] T011 Replace the last sentence of `revised_claim` in `docs/lab/paper/lit/C14.json` with claim_wording.proposed_revised_claim_last_sentence (nearly unrelated, median |rho| <= 0.22; strongest pair chord-tone vs groove weakly negative, median rho -0.22; 0.68 vs 0.70 bears on discrimination only, no inference of conflict) and log it in `wording_log`; documented default: the ledger acceptance of RP-131 (findings answered "in the node and in lit/C14.json") supersedes FR-001's no-edit rule for claim-level fields in this reconciliation, per review-round3-C14.json claim_wording (contradicts)
+- [X] T011 Replace the last sentence of `revised_claim` in `docs/lab/paper/evidence/literature/C14.json` with claim_wording.proposed_revised_claim_last_sentence (nearly unrelated, median |rho| <= 0.22; strongest pair chord-tone vs groove weakly negative, median rho -0.22; 0.68 vs 0.70 bears on discrimination only, no inference of conflict) and log it in `wording_log`; documented default: the ledger acceptance of RP-131 (findings answered "in the node and in lit/C14.json") supersedes FR-001's no-edit rule for claim-level fields in this reconciliation, per review-round3-C14.json claim_wording (contradicts)
 - [X] T012 Replace `gaps` with claim_wording.gaps_proposed (MetaCompose read and partial; drop "conflict only weakly" and "shows what a single score discards"; add the C14-R4 Shadbahr sentence), logged in `wording_log` per review-round3-C14.json (contradicts)
 - [X] T013 Warrant of `docs/lab/paper/argument-nodes/C14.md`: cite counted links only (the review's proposed Warrant; drop MetaCompose, Wu, Chen and Li, Kulesza and Taskar, Neumann; Emmerich and Deutz without "unreviewed"; add Bussemaker et al.) per FR-004/SC-002 and review node_review (contradicts)
 - [X] T014 Qualifiers: replace "R2-R4 evidence is outside music" with the review's text (music evidence is Jaques et al. and Freitas and Guimaraes; weighted-sum, R3 and R4 evidence outside music) per FR-004 (contradicts)
@@ -59,7 +59,7 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 
 ## Phase 7: Convergence
 
-- [X] T019 Narrow `revised_claim` in `docs/lab/paper/lit/C14.json` per RP-151 claim_verdict narrow: add pool size to the condition (pool large enough to populate the front), concede weight sweeps/Chebyshev and the two multi-task replications (Xin; Kurin), keep the X7 sentence; log in `wording_log` per ledger acceptance (RP-151 findings answered) (contradicts)
+- [X] T019 Narrow `revised_claim` in `docs/lab/paper/evidence/literature/C14.json` per RP-151 claim_verdict narrow: add pool size to the condition (pool large enough to populate the front), concede weight sweeps/Chebyshev and the two multi-task replications (Xin; Kurin), keep the X7 sentence; log in `wording_log` per ledger acceptance (RP-151 findings answered) (contradicts)
 - [X] T020 Replace the claim-level `counterargument` with the red team's strongest counterargument and the honest answer (conceded for MidiGenesis's regime; claim narrowed to few conflicting objectives with large pools), and add a claim-level `redteam_response` (claim_verdict, strongest_counterargument, evidence_not_verified, screened_out_in_full_text) (missing)
 - [X] T021 Update `gaps` with the untested items the red team raised (unknown-value frequency per pool; similarity-measure validity; per-pair conflict measurement) (partial)
 - [X] T022 Rewrite `docs/lab/paper/argument-nodes/C14.md`: final wording with pool size; Warrant from counted links only incl. Hu (R2) and Nordmoen (R3) marked pending re-review; Qualifiers (per-pair conflict; large pools; similarity measure unvalidated; R4 conditional); Counterargument states the RP-151 strongest counterargument and the honest answer; Experiments X7; Edges; <= 275 words per FR-002..FR-008 (contradicts)
@@ -83,7 +83,7 @@ MVP = US1 (the node's argument with the honest X7 field). US2 adds the edges for
 **Goal**: paper text for C14 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T031 Verify the code facts of paper-code-mismatches item(s) 6 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/analysis/ranking.cpp:133-140 (score first, crowding ties), src/mcp/evolution_tools.cpp:1147-1150 (population <= 16, evaluations <= 64)
-- [X] T032 Correct `docs/lab/paper/lit/C14.json` to match the code, neutrally and without product promises: `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T032 Correct `docs/lab/paper/evidence/literature/C14.json` to match the code, neutrally and without product promises: `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T033 Correct `docs/lab/paper/argument-nodes/C14.md`: Final wording: neither X7 nor the score-first, 64-evaluation search meets the condition (<= 275 words, whole file; quickstart numbers kept); shorten fields, never drop them
 - [X] T034 Correct the shared paper text that states the same thing: manuscript.md §3.7 ranking sentence
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C14.json` parses

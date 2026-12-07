@@ -144,3 +144,11 @@ tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
 # MG-934 real studio captures (condition 9): manifest.json pins the SHA-256 of the exact LF bytes
 tests/evidence/entries/e59/real/*.json -text
+# Chore C42/CRLF finding (WSL trial 2026-12-07): the R7 plan/lab/smf oracles and the pin manifest pin the SHA-256 of the
+# CRLF bytes of these MGL fixtures (taken on the Windows checkout of record); eol=crlf keeps those bytes in an LF checkout
+tests/fixtures/mgl/register_planner/layered.mgl text eol=crlf
+tests/fixtures/mgl/arrangement/five_minute.mgl text eol=crlf
+tests/fixtures/mgl/compile/reference.mgl text eol=crlf
+tests/fixtures/mgl/format/extended.canonical.mgl text eol=crlf
+tests/fixtures/mgl/harmony/mixed_meter.mgl text eol=crlf
+tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf

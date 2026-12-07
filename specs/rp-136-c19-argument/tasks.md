@@ -94,7 +94,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 **Goal**: paper text for C19 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T026 Verify the code facts of paper-code-mismatches item(s) 8 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: include/midigenesis/workspace/store.h:35-41 (app version per workspace), src/export/package.cpp:409 (engineVersion per export), src/analysis/analysis.cpp:615-619, :622-640, include/midigenesis/analysis/analysis.h:84-86
-- [X] T027 Correct `docs/lab/paper/lit/C19.json` to match the code, neutrally and without product promises: `revised_claim`, C19-R1 `revised_text` and `argument_note`, C19-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T027 Correct `docs/lab/paper/evidence/literature/C19.json` to match the code, neutrally and without product promises: `revised_claim`, C19-R1 `revised_text` and `argument_note`, C19-R2 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T028 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C19.json` parses
 
 ## Phase 11: Convergence (review-round5-C19)

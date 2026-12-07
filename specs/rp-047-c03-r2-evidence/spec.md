@@ -14,7 +14,7 @@ a no_direct_search trail; argument note; search log and screening updated."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/lit/C03.json` (revision 2):
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/evidence/literature/C03.json` (revision 2):
 C03-R2 status `narrowed` (original "Because parameters permit controlled variation." kept). Links: MorpheuS 2017
 (direct; follows target tension profiles by optimisation), Wallis et al. 2011 (ISMIR, indirect; valence/arousal
 settings vs listener ratings), Agres et al. 2023 (Frontiers in Psychology, indirect; AffectMachine-Classical), MeloForm

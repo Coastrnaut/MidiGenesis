@@ -6,26 +6,26 @@
 
 ## Summary
 
-The lead pins the evidence register and builds `docs/lab/paper/audit/manifest.json` (per claim, every counted link
+The lead pins the evidence register and builds `docs/lab/paper/archive/reread-audit/manifest.json` (per claim, every counted link
 with its cached PDF path and expected sha256; a `_pin` object records the commit and register digest). Twenty reader
 agents run in parallel, one per claim C01..C20. Each reader re-verifies every cached file's sha256, extracts its text
 (`pdftotext -layout`, page by page; page images only when no text layer exists), reads each counted link of its claim
-against the link record at the pin in `docs/lab/paper/lit/CXX.json`, checks identity, locator, every number and
+against the link record at the pin in `docs/lab/paper/evidence/literature/CXX.json`, checks identity, locator, every number and
 quotation, entailment, directness, music domain, every manuscript sentence citing the work and its reference-list
-entry, and writes only `docs/lab/paper/audit/reread-CXX.json` (contract: [contracts/reread-file.md](contracts/reread-file.md)).
+entry, and writes only `docs/lab/paper/archive/reread-audit/reread-CXX.json` (contract: [contracts/reread-file.md](contracts/reread-file.md)).
 A small standard-library script `docs/lab/paper/tools/reread_audit.py` gives readers the manuscript lines that match a
 work's citation (`cites`), validates the 20 files against the contract and the register (`check`) and prints the count
 tables for the summary (`counts`). The lead then applies fixes in `lit/CXX.json` and `manuscript.md` with wording-log
 entries, has independent reviewers write `lit/review-round14-CXX.json` for every defect that changes a counted
 verdict, regenerates the registers with `integrate.py` and `build_sources.py --offline`, and writes
-`docs/lab/paper/audit/reread-summary.md`.
+`docs/lab/paper/archive/reread-audit/reread-summary.md`.
 
 ## Technical Context
 
 **Language/Version**: Python 3 run as `python -I` (standard library only) for `reread_audit.py`; readers use the
 `pdftotext` binary already on the machine (`/mingw64/bin/pdftotext`, Git for Windows) and Python `hashlib`
 **Primary Dependencies**: none beyond the standard library and `pdftotext`
-**Storage**: JSON files under `docs/lab/paper/audit/`; Markdown summary
+**Storage**: JSON files under `docs/lab/paper/archive/reread-audit/`; Markdown summary
 **Testing**: `reread_audit.py check` (schema, coverage, hash equality, citation-line coverage, verdict consistency);
 `integrate.py` and `build_sources.py --offline` regenerate without error; register counted total equals the summary
 **Target Platform**: Windows 11 developer machine, offline
@@ -75,12 +75,12 @@ specs/rp-176-reread-audit/
 ### Source Code (repository root)
 
 ```text
-docs/lab/paper/audit/manifest.json           # lead (exists; _pin added)
-docs/lab/paper/audit/reread-C01.json .. C20  # one per reader
-docs/lab/paper/audit/reread-summary.md       # lead
+docs/lab/paper/archive/reread-audit/manifest.json           # lead (exists; _pin added)
+docs/lab/paper/archive/reread-audit/reread-C01.json .. C20  # one per reader
+docs/lab/paper/archive/reread-audit/reread-summary.md       # lead
 docs/lab/paper/tools/reread_audit.py         # new: cites / check / counts
-docs/lab/paper/lit/CXX.json                  # lead fixes + wording_log
-docs/lab/paper/lit/review-round14-CXX.json   # independent reviewers, only where a counted verdict changes
+docs/lab/paper/evidence/literature/CXX.json                  # lead fixes + wording_log
+docs/lab/paper/evidence/literature/review-round14-CXX.json   # independent reviewers, only where a counted verdict changes
 docs/lab/paper/manuscript.md                 # lead fixes
 docs/lab/paper/evidence-register.json, sources.json, sources.csv and the other integrate.py outputs  # regenerated
 ```

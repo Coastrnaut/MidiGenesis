@@ -17,7 +17,7 @@ product code, no native build.
 **Language/Version**: Python 3 stdlib (`python -I`) one-liners for hashing and keyed JSON edits; Markdown/JSON/CSV
 **Primary Dependencies**: Crossref (plain User-Agent) for the Frontiers DOI; OpenAlex (bearer key from file, never
 printed) and DOI resolution for the Zenodo DOI; cached PDFs in `docs/pdf/` (gitignored); `pdftotext` for locators
-**Storage**: `docs/lab/paper/lit/C18.json` (reason C18-R2 only), `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C18.json` (reason C18-R2 only), `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`
 **Testing**: quickstart checks and `ctest --preset windows-msvc-release -R "^(governance|docs)\."` (no product change)
 **Target Platform**: written in the shared checkout `C:/GIT/MidiGenesis`; since the owner rule of 2026-12-03 research files live in the research worktree `.claude/worktrees/research-paper` (branch research/paper); no git writes, the lead commits
 **Project Type**: research documentation (evidence feature)
@@ -51,9 +51,9 @@ specs/rp-107-c18-r2-evidence/
 ```
 ### Research artifacts touched in Phase B
 ```text
-docs/lab/paper/lit/C18.json              reason C18-R2 only (links, argument_note)
-docs/lab/paper/lit/search-log-C18.jsonl  one line per verification query, tagged RP-107
-docs/lab/paper/lit/screening-C18.csv     one row per candidate decision
+docs/lab/paper/evidence/literature/C18.json              reason C18-R2 only (links, argument_note)
+docs/lab/paper/evidence/literature/search-log-C18.jsonl  one line per verification query, tagged RP-107
+docs/lab/paper/evidence/literature/screening-C18.csv     one row per candidate decision
 docs/pdf/                                cached PDFs (already present; gitignored)
 ```
 **Structure Decision**: reuse the umbrella pipeline; edit only reason C18-R2 in `lit/C18.json` with keyed JSON

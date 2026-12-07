@@ -15,7 +15,7 @@ data only; no product code.
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches, 60 s on 429), `pdftotext` for reading locators
-**Storage**: `docs/lab/paper/lit/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C14-R1 has >= 3 full-text links (2 counted + merged); every merged item has revision 3, merged_from, music_domain, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (engineering shares it; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build; governance/docs ctest only if the lead runs it)
@@ -45,9 +45,9 @@ specs/rp-090-c14-r1-evidence/
 ```
 ### Research artifacts touched (Phase B)
 ```text
-docs/lab/paper/lit/C14.json              reason C14-R1 only (links, argument_note, no_direct_search if needed)
-docs/lab/paper/lit/search-log-C14.jsonl  verification queries appended, tagged RP-090
-docs/lab/paper/lit/screening-C14.csv     one row per screened candidate
+docs/lab/paper/evidence/literature/C14.json              reason C14-R1 only (links, argument_note, no_direct_search if needed)
+docs/lab/paper/evidence/literature/search-log-C14.jsonl  verification queries appended, tagged RP-090
+docs/lab/paper/evidence/literature/screening-C14.csv     one row per screened candidate
 docs/pdf/scirea2017-metacompose-gpem.pdf, arxiv-2511.17879.pdf, arxiv-1811.02549.pdf   cached (present)
 ```
 **Structure Decision**: edit only C14-R1 inside the shared per-claim file; R2-R4 belong to RP-091..RP-093 and are

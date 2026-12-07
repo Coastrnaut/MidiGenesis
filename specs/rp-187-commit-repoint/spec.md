@@ -37,7 +37,7 @@ Autonomous run: every question resolved with the recommended default (reversible
   records the sha256 of 57 lit review files that will change; are those files pinned? → A: No. No check compares that
   snapshot with the current files (it records one run's inputs); the files are re-pointed and engineering is told the
   snapshot now describes the pre-RP-187 bytes, to re-run at its next evidence build.
-- Q: What happens to the audit manifest's `_pin.register_sha256` (docs/lab/paper/audit/manifest.json)? → A: It stays:
+- Q: What happens to the audit manifest's `_pin.register_sha256` (docs/lab/paper/archive/reread-audit/manifest.json)? → A: It stays:
   it records the register at the pin commit, whose content is unchanged; only `_pin.commit` and the matching pin in
   the audit records are re-pointed (all at once, so the reread-audit pin equality holds).
 - Q: Where does the round 6 dated note go, given experiments-r6.md is pinned as a whole file? → A: In

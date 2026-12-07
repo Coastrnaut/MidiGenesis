@@ -21,7 +21,7 @@ bypass. No `no_direct_search` (Progent is a counted direct link). Research only;
 
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed); Crossref; arXiv records; `pdftotext`.
 
-**Storage**: `docs/lab/paper/lit/C10.json` (reason C10-R3 object only), `lit/search-log-C10.jsonl`,
+**Storage**: `docs/lab/paper/evidence/literature/C10.json` (reason C10-R3 object only), `lit/search-log-C10.jsonl`,
 `lit/screening-C10.csv`. PDFs in `docs/pdf/`; all five present with matching sha256 (research R1).
 
 **Testing**: JSON parses; sha256 recomputed equals recorded; note 4 sentences or fewer; one screening row per
@@ -68,11 +68,11 @@ specs/rp-076-c10-r3-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C10.json              reason C10-R3: links[], contrary[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C10.jsonl  appended lines tagged RP-076
-docs/lab/paper/lit/screening-C10.csv     appended rows
+docs/lab/paper/evidence/literature/C10.json              reason C10-R3: links[], contrary[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C10.jsonl  appended lines tagged RP-076
+docs/lab/paper/evidence/literature/screening-C10.csv     appended rows
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-sys/C10-R3.json   input (read only)
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R3.json   input (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and `specs/rp-001-evidence-round2/contracts/reason-evidence.md`,

@@ -15,7 +15,7 @@ only; no product code.
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: Crossref (DOI 10.1145/3273024.3273027), OpenAlex (bearer key file, header only); author copy
 at the candidate's source URL
-**Storage**: `docs/lab/paper/lit/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C08-R3 has >= 3 counted full-text links, >= 1 direct; merged contrary
 entry has revision 3, merged_from, bearing, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (shared with engineering; no git writes)
@@ -46,9 +46,9 @@ specs/rp-068-c08-r3-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C08.json                         reason C08-R3 only (contrary, argument_note)
-docs/lab/paper/lit/search-log-C08.jsonl             verification queries appended
-docs/lab/paper/lit/screening-C08.csv                one row for the candidate (claim_reason C08-R3)
+docs/lab/paper/evidence/literature/C08.json                         reason C08-R3 only (contrary, argument_note)
+docs/lab/paper/evidence/literature/search-log-C08.jsonl             verification queries appended
+docs/lab/paper/evidence/literature/screening-C08.csv                one row for the candidate (claim_reason C08-R3)
 docs/pdf/repro-napoles-encodingmatters-dlfm2018.pdf cached PDF (gitignored; already present; shared with RP-069)
 ```
 **Structure Decision**: edit only C08-R3 inside the shared per-claim file; sequential with RP-066, RP-067, RP-069.

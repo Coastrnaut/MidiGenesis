@@ -13,7 +13,7 @@ definitions and contract of `specs/rp-002-argument-nodes`.
 
 ## Technical Context
 **Language/Version**: Markdown; Python 3 stdlib (`python -I`) for the word count and trace checks
-**Primary Dependencies**: `docs/lab/paper/lit/C17.json` (after RP-105), `claim-evidence-matrix.csv` (counted links),
+**Primary Dependencies**: `docs/lab/paper/evidence/literature/C17.json` (after RP-105), `claim-evidence-matrix.csv` (counted links),
 `counterarguments.md` (C17 section), `experiments.md` (X1-X7), `argument-map.md` (pillars, dependencies, read only),
 `argument-nodes/C01.md` (format precedent)
 **Storage**: new file `docs/lab/paper/argument-nodes/C17.md`; trace table `specs/rp-134-c17-argument/trace.md`

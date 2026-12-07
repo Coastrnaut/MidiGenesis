@@ -55,7 +55,7 @@ Counts after review: **counted 9 (4 direct)**. BATS stays partial.
 
 ## Red team RP-149 (2026-12-03)
 
-Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R1 verdict **stands**. Every merged work verified here (identity, sha256 of
+Input: `docs/lab/paper/evidence/literature/redteam-C12.json`, C12-R1 verdict **stands**. Every merged work verified here (identity, sha256 of
 `docs/pdf/<file>` against the red team's `cache_sha256`, locator read in our own pdftotext extraction).
 
 | Work | Role | Identity | sha256 | Locator read |

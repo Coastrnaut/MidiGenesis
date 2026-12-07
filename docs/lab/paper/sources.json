@@ -6,8 +6,8 @@
   ".claude/worktrees/research-paper/out/paper-cache"
  ],
  "inputs": [
-  "lit/C??.json",
-  "lit/review-*.json",
+  "evidence/literature/C??.json",
+  "evidence/literature/review-*.json",
   "novelty-matrix.md",
   "bibliography.bib",
   "evidence-register.json"

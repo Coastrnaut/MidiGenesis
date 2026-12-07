@@ -104,7 +104,7 @@ manuscript update belong to the lead.
 **Goal**: paper text for C20 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T034 Verify the code facts of paper-code-mismatches item(s) 4, 16 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64 (hashes by default, transcripts opt-in); .github/workflows/windows-ci.yml (windows-2022, vs2022 presets) vs CMakePresets.json (VS 2026); artifact-manifest.json compiler without version
-- [X] T035 Correct `docs/lab/paper/lit/C20.json` to match the code, neutrally and without product promises: `revised_claim` (what is recorded), `gaps` (CI cross-compiler signal, manifest compiler version); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T035 Correct `docs/lab/paper/evidence/literature/C20.json` to match the code, neutrally and without product promises: `revised_claim` (what is recorded), `gaps` (CI cross-compiler signal, manifest compiler version); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T036 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C20.json` parses
 
 ## Phase 12: Round-5 review (review-round5-C20, 2026-12-03)
