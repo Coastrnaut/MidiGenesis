@@ -1,0 +1,3930 @@
+{
+ "cases": [
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     false,
+     true,
+     true
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S01-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S01",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     false,
+     true,
+     true
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S01-e57",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     true,
+     true,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S01-e63",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S02-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S02",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S02-e57",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S02-e63",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     false,
+     true
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S03-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S03",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     null,
+     false,
+     true
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S03-e57",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     true,
+     true,
+     null,
+     false
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S03-e63",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S04-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S04",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S04-e57",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S04-e63",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S05-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S05",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S05-e57",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S05-e63",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "pop-S06-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S06",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S06-e57",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S06-e63",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S07-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S07",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S07-e57",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S07-e63",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S08-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S08",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S08-e57",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     true,
+     true,
+     null,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S08-e63",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     true,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S09-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S09",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     true,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S09-e57",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     false,
+     null,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S09-e63",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     true,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S10-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S10",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     null,
+     true,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S10-e57",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": true,
+    "met": [
+     true,
+     true,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S10-e63",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "pop-S11-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S11",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S11-e57",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S11-e63",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": true,
+    "key_met": true,
+    "met": [
+     false,
+     null,
+     true
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S12-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S12",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     false,
+     null,
+     true
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S12-e57",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": true,
+    "met": [
+     true,
+     true,
+     false,
+     null
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S12-e63",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S13-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S13",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S13-e57",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S13-e63",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-S14-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": "S14",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-S14-e57",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-S14-e63",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-B1-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-B1-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-B1-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "pop-bt2-e56",
+   "plan": "mgl/genres/pop.mgl",
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "pop-bt2-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "pop-bt2-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
+   "song": "mgl/genres/pop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     true,
+     true,
+     false
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S01-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S01",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     true,
+     true,
+     false
+    ],
+    "share": 0.6666666666666666
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S01-e57",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     true
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S01-e63",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S02-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S02",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S02-e57",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S02-e63",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S03-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S03",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S03-e57",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S03-e63",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S04-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S04",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S04-e57",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S04-e63",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S05-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S05",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S05-e57",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S05-e63",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "rock-S06-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S06",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S06-e57",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S06-e63",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     true,
+     null,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S07-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S07",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     true,
+     null,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S07-e57",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S07-e63",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S08-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S08",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S08-e57",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S08-e63",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S09-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S09",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S09-e57",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S09-e63",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S10-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S10",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S10-e57",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     true
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S10-e63",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "rock-S11-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S11",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S11-e57",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S11-e63",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     true,
+     null,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S12-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S12",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     true,
+     null,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S12-e57",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     true,
+     null
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S12-e63",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S13-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S13",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S13-e57",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S13-e63",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-S14-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": "S14",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-S14-e57",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-S14-e63",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-B1-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-B1-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-B1-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "rock-bt2-e56",
+   "plan": "mgl/genres/rock.mgl",
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "rock-bt2-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "rock-bt2-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
+   "song": "mgl/genres/rock.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S01-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S01",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S01-e57",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     true
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S01-e63",
+   "plan": null,
+   "prompt_id": "S01",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S02-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S02",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S02-e57",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S02-e63",
+   "plan": null,
+   "prompt_id": "S02",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S03-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S03",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S03-e57",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S03-e63",
+   "plan": null,
+   "prompt_id": "S03",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S04-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S04",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S04-e57",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S04-e63",
+   "plan": null,
+   "prompt_id": "S04",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S05-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S05",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S05-e57",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S05-e63",
+   "plan": null,
+   "prompt_id": "S05",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "lofi_hiphop-S06-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S06",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S06-e57",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "share": null
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S06-e63",
+   "plan": null,
+   "prompt_id": "S06",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S07-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S07",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S07-e57",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S07-e63",
+   "plan": null,
+   "prompt_id": "S07",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S08-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S08",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S08-e57",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S08-e63",
+   "plan": null,
+   "prompt_id": "S08",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S09-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S09",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S09-e57",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     null,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S09-e63",
+   "plan": null,
+   "prompt_id": "S09",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S10-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S10",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     true,
+     false
+    ],
+    "share": 0.5
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S10-e57",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     true
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S10-e63",
+   "plan": null,
+   "prompt_id": "S10",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": null,
+   "expected_exit": 4,
+   "mode": "e56",
+   "name": "lofi_hiphop-S11-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S11",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S11-e57",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S11-e63",
+   "plan": null,
+   "prompt_id": "S11",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S12-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S12",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S12-e57",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S12-e63",
+   "plan": null,
+   "prompt_id": "S12",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S13-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S13",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     null,
+     false,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S13-e57",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S13-e63",
+   "plan": null,
+   "prompt_id": "S13",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "declared_key_met": null,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-S14-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": "S14",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     true,
+     null
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-S14-e57",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/sidecar.json",
+   "expected": {
+    "all_met": true,
+    "key_met": null,
+    "met": [
+     null,
+     null,
+     null,
+     true
+    ],
+    "share": 1
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-S14-e63",
+   "plan": null,
+   "prompt_id": "S14",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-B1-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     true,
+     false
+    ],
+    "share": 0.3333333333333333
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-B1-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt1.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     false,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-B1-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "declared_key_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e56",
+   "name": "lofi_hiphop-bt2-e56",
+   "plan": "mgl/genres/lofi_hiphop.mgl",
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e57",
+   "name": "lofi_hiphop-bt2-e57",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  },
+  {
+   "brief": "r7/lab_attributes/bt2.json",
+   "expected": {
+    "all_met": false,
+    "key_met": false,
+    "met": [
+     false,
+     null,
+     false,
+     null
+    ],
+    "share": 0
+   },
+   "expected_exit": 0,
+   "mode": "e63",
+   "name": "lofi_hiphop-bt2-e63",
+   "plan": null,
+   "prompt_id": null,
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
+   "song": "mgl/genres/lofi_hiphop.mgl"
+  }
+ ],
+ "generated_by": {
+  "corpus.py": "6c82b95877fb8512402597f62653e2211c2cc0792dabc4b1cc5904e9405a4ee6",
+  "e56/analysis.py": "15b5910743491e9a78ab2f69656aa2828bd799e34450b4b57629b15ef76b88f8",
+  "e57/analysis.py": "7e276d0f6bb0d6c89f8d79af21c9f339384208a8ed9321e79ee35563699705e2",
+  "e63/analysis.py": "fe2b15a79e42829c7422bafe4066906d57bfa12fa05ae2cf606fd288c0fb0e14",
+  "note": "unchanged experiment functions on real `studio adherence` documents (MG-923 equivalence)"
+ },
+ "key_met_pairs": [
+  {
+   "key_met": true,
+   "realised": "C major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "C major",
+   "row": "S02"
+  },
+  {
+   "key_met": true,
+   "realised": "C major",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "C major",
+   "row": "S04"
+  },
+  {
+   "key_met": true,
+   "realised": "C major",
+   "row": "S08"
+  },
+  {
+   "key_met": true,
+   "realised": "C major",
+   "row": "S09"
+  },
+  {
+   "key_met": true,
+   "realised": "C major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "C major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "C major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "C major",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "C minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "C minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "A minor",
+   "row": "S01"
+  },
+  {
+   "key_met": true,
+   "realised": "A minor",
+   "row": "S02"
+  },
+  {
+   "key_met": true,
+   "realised": "A minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "A minor",
+   "row": "S04"
+  },
+  {
+   "key_met": true,
+   "realised": "A minor",
+   "row": "S08"
+  },
+  {
+   "key_met": true,
+   "realised": "A minor",
+   "row": "S09"
+  },
+  {
+   "key_met": true,
+   "realised": "A minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "A minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "A minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "A minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S03"
+  },
+  {
+   "key_met": true,
+   "realised": "F# minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "F# minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "F# minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S03"
+  },
+  {
+   "key_met": true,
+   "realised": "Gb major",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "Gb major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "Gb major",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "Bb major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "Bb major",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "Db minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "Db minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "E minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "E minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "D major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "D major",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "B minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "B minor",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": " Eb major ",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": " Eb major ",
+   "row": "S06"
+  },
+  {
+   "key_met": true,
+   "realised": "C  major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "C  major",
+   "row": "S02"
+  },
+  {
+   "key_met": true,
+   "realised": "C  major",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "C  major",
+   "row": "S04"
+  },
+  {
+   "key_met": true,
+   "realised": "C  major",
+   "row": "S08"
+  },
+  {
+   "key_met": true,
+   "realised": "C  major",
+   "row": "S09"
+  },
+  {
+   "key_met": true,
+   "realised": "C  major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "C  major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "C  major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "C  major",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "Cmajor",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "H major",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "C Major",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "C dorian",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "",
+   "row": "S06"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S01"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S02"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S03"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S04"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S08"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S09"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S10"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S11"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": null,
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "Cb major",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "Cb major",
+   "row": "S06"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S01"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S02"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S03"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S04"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S08"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S09"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S10"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S11"
+  },
+  {
+   "key_met": false,
+   "realised": "G# minor",
+   "row": "S13"
+  },
+  {
+   "key_met": null,
+   "realised": "G# minor",
+   "row": "S06"
+  }
+ ],
+ "schema": "mg.r7.lab_attributes_oracle/1"
+}

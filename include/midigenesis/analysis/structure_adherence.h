@@ -11,6 +11,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/analysis/smf_view.h"
 #include "midigenesis/generators/song.h"
 
 namespace mg::analysis {
@@ -68,5 +69,39 @@ struct StructureAdherenceReport {
 Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureRequest& request, const Composition& c);
 StructureRequest structureRequestFromPlan(const ai::SongPlan& plan);
 StructureRequest structureRequestFromCompose(const gen::ComposeRequest& request);
+
+// MG-920 (Round 7 G4): notes-only form segmentation and the brief-level form score of E02, ported exactly from
+// scripts/experiments/e02/analysis.py (bar_vectors, segment, canon, form_score; the entry names the earlier path
+// scripts/r6/e02/segment_notes.py). Parameters fixed before the run on the genre fixtures (research R1): half kernel
+// 2 bars, threshold mean + 0 sd, minimum 2 bars per segment, same label at cosine >= 0.95. Float sums follow CPython
+// 3.12 sum() (py_sum.h) so values are bit-identical to the script on the same input. The plan's SECTION statements and
+// tags are never read: only the realised notes of the SMF.
+inline constexpr int kFormHalfKernel = 2;
+inline constexpr double kFormThresholdSd = 0.0;
+inline constexpr int kFormMinBars = 2;
+inline constexpr double kFormSameLabel = 0.95;
+
+struct FormSegmentation {
+    int bars = 0;                 // number of bar vectors
+    std::vector<int> starts;      // segment start bars (0 first); empty when the song has no bar
+    std::vector<int> labels;      // recurrence label per segment (0, 1, ... in order of first use)
+};
+
+struct FormScore {
+    bool countOk = false;         // segment count equals the target length
+    bool orderOk = false;         // canonical label order equals the canonical target order
+    double score = 0.0;           // (countOk + orderOk) / 2
+};
+
+// One vector per bar: per-channel (16) onset counts, log1p, L2-normalised (a zero row stays zero). Empty when the
+// view has no note or a bar length <= 0.
+std::vector<std::vector<double>> formBarVectors(const smfview::SmfView& song);
+// Checkerboard novelty peaks with the minimum spacing, then recurrence labels by cosine of segment means.
+FormSegmentation formSegment(const std::vector<std::vector<double>>& barVectors);
+// First-occurrence canonical order of a token sequence (["verse", "chorus", "verse"] -> [0, 1, 0]).
+std::vector<int> formCanon(const std::vector<std::string>& tokens);
+std::vector<int> formCanon(const std::vector<int>& tokens);
+// count and order checks of `labels` against a canonical target order.
+FormScore formScore(const std::vector<int>& labels, const std::vector<int>& canonTarget);
 
 }  // namespace mg::analysis
