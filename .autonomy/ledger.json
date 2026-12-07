@@ -87710,13 +87710,76 @@
       "spec_path": "specs/894-mg-894-section-energy-ramps-note-velocities-as-the",
       "scope": "PM finding 2026-12-06: docs/mgl/grammar.md (the Sections paragraph, line 96) says \"`ENERGY a TO b` ramps note velocities across the section\", but `studio export` output is byte-identical for section ENERGY 0.0 through 0.5 and note velocity falls at 0.9, so energy has a dead zone and is not monotone. MG-653 (parameter integrity: density, energy and integer checks) has passed, so the fix is a new id (cycle-time rule 8). The intended behaviour is specified from the grammar text alone: velocity is a non-decreasing function of section energy over 0.0..1.0 with no dead zone, `ENERGY a TO b` interpolates from a at the section start to b at its end, a section with a single `ENERGY a` is the constant ramp a, and the interaction with TENSION dynamics and the velocity range 1..127 is stated in the grammar. The specification and the tests never read, render or measure the 24 R6-004 songs, E03 output or out/r6-holdout; fixtures are hand-built MGL. Velocities of songs with section energy change, so every changed fixture or golden hash is listed with an explicit version note (no silent hash change). It changes the frozen build, so it lands before MG-769 (MG-769's next_action names it). Qt-free core",
       "acceptance": "on hand-built fixtures (never the 24 R6-004 songs, E03 output or out/r6-holdout) whose velocities are not clamped at 1 or 127, the mean note velocity of a section is strictly increasing over the ENERGY grid 0.0, 0.1, ..., 1.0 (every adjacent pair differs, so no dead zone), both through the core realisation and through `studio export`; within a section `ENERGY a TO b` with a < b the velocities rise from the first to the last bar and with a > b they fall; the grammar text and the behaviour agree; changed fixture hashes are listed with a version note; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_energy_velocity_monotone|cli\\.r6_energy_velocity_export)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "38975049c9873e7b3487ccc5c6f33dd8a4c21d18",
+      "started_utc": "2026-12-06T18:21:32+00:00",
+      "updated_utc": "2026-12-07T05:57:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/configure.log",
+          "log_sha256": "98f0a6c56580abae284bf18019c94f708bf9c9a6e956929d8be09b8e12dfcbcb",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/build-release.log",
+          "log_sha256": "f1821137449c1a98eacc32a945ff02b8b29546c806d4ef8da3607f31c1c03a67",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/test-release.log",
+          "log_sha256": "e9e64666187ef1edca6ace602fbce9594ca082e7d9941b0b5059c00009565c89",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-configure.log",
+          "log_sha256": "997fbd6bc72d6be4d745795ab754d6f25f18dd97dd4db8d9981c2ae8397be161",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-build-release.log",
+          "log_sha256": "3a73bd45cc031c8b5bfa0ef67eb4dc06451502977e6ca85a34a7f76b638e71d6",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-test-release.log",
+          "log_sha256": "60dc4abf80e85584cfc49c9dd0d5a74c44643f010562636637b18e34ad3903f1",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(core\\.r6_energy_velocity_monotone|core\\.r6_energy_response|cli\\.r6_energy_velocity_export)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-894/20261207T050120Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -87742,13 +87805,76 @@
       "spec_path": "specs/895-mg-895-studio-analyze-reports-the-mg-086-composite",
       "scope": "E59 (MG-815) needs a primary score on the studio route, but `studio analyze` reports registry metrics only while the legacy `midigenesis analyze` prints the MG-086 composite quality scores. `studio analyze` gains an opt-in `--composite` option whose JSON carries a `composite` block computed by the same MG-086 functions, weights and version as the legacy command (no second implementation), labelled as an explained estimate and not a judgement of quality; the command catalog, the CLI reference and the parity map name the option. Outputs without the option stay byte-identical. It changes the frozen build, so it lands before MG-769 (MG-769's next_action names it). MG-891 also changes `studio analyze` (engine mode, seams block): the two are scheduled on disjoint branches and the second to merge rebases its catalog and parity rows",
       "acceptance": "on shared fixtures (hand-built songs and existing CLI test fixtures, never the 24 R6-004 songs, E03 output or out/r6-holdout) every composite value of `studio analyze --composite --json` equals the value legacy `midigenesis analyze` reports for the same song; output without the option is byte-identical to before; the catalog lists the option; existing studio catalog and parity tests pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_studio_analyze_composite)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "38975049c9873e7b3487ccc5c6f33dd8a4c21d18",
+      "started_utc": "2026-12-06T19:08:57+00:00",
+      "updated_utc": "2026-12-07T05:58:13+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/configure.log",
+          "log_sha256": "98f0a6c56580abae284bf18019c94f708bf9c9a6e956929d8be09b8e12dfcbcb",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/build-release.log",
+          "log_sha256": "f1821137449c1a98eacc32a945ff02b8b29546c806d4ef8da3607f31c1c03a67",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/test-release.log",
+          "log_sha256": "e9e64666187ef1edca6ace602fbce9594ca082e7d9941b0b5059c00009565c89",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-configure.log",
+          "log_sha256": "997fbd6bc72d6be4d745795ab754d6f25f18dd97dd4db8d9981c2ae8397be161",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-build-release.log",
+          "log_sha256": "3a73bd45cc031c8b5bfa0ef67eb4dc06451502977e6ca85a34a7f76b638e71d6",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-894/20261207T050120Z/core-test-release.log",
+          "log_sha256": "60dc4abf80e85584cfc49c9dd0d5a74c44643f010562636637b18e34ad3903f1",
+          "kind": "native-windows",
+          "run_id": "20261207T050120Z",
+          "tests": "^(cli\\.r6_studio_analyze_composite)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-894/20261207T050120Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -90838,7 +90964,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T03:31:31+00:00",
+  "updated_utc": "2026-12-07T05:58:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
