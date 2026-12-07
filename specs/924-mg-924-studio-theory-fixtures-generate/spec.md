@@ -25,9 +25,9 @@ conditions (a), (b), (e), (f) I1; research's equivalence checklist (docs/lab/pap
 Resolved by the group agent with documented, reversible defaults (autonomous run rule):
 
 - Q: Where does the generator get the definitions sha256 that every label carries? → A: From the definitions file
-  itself, as validity.py does: `--definitions FILE` (default `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`
-  relative to the working directory); a missing file is exit 3 (`studio.io.definitions`). The result reports the
-  sha256, never the path.
+  named by `--definitions FILE` (its sha256, as validity.py reads it); without `--definitions` the frozen version 1
+  sha256 (c89e75d8...a9a8, the manifest's `definitions.sha256`) is used, so the command does not depend on the working
+  directory; a missing file is exit 3 (`studio.io.definitions`). The result reports the sha256, never the path.
 - Q: What does `--overwrite` do to files already in `DIR/<split>/`? → A: Same-named files are replaced and other files
   are left alone (validity.py writes over without deleting); without `--overwrite` a non-empty `DIR/<split>/` is
   refused with exit 7.
@@ -147,12 +147,13 @@ the command through the host with `--json` and checks the envelope and usage err
   and writes files.
 - **FR-007**: The result MUST be canonical JSON (sorted keys, LF, shortest round-trip floats) with schema
   `mg.studio.theory_fixtures_generate/1`: split, version (1), definitions_sha256 (the sha256 the labels carry), file
-  count, `groups` ({group: {files, sha256}}), `set_sha256`, and `output` ({written, files}); it MUST NOT contain a clock
+  count, `groups` ({group: {files, sha256}}), `set_sha256` (as the manifest records it: dev paths prefixed `dev/`, test paths bare), and `output`
+  ({written, files}); it MUST NOT contain a clock
   value, host name or absolute path.
 - **FR-008**: The command MUST be registered for both hosts with the mg.studio.cli/1 envelope, exit codes 0, 1, 2, 3,
   7, a closed parameter schema, examples, the regenerated catalog docs and the generated client wrapper.
-- **FR-011**: `--definitions FILE` names the frozen definitions file whose sha256 the labels carry (default the
-  repository path relative to the working directory); missing or unreadable is exit 3 (`studio.io.definitions`).
+- **FR-011**: `--definitions FILE` names the frozen definitions file whose sha256 the labels carry (default: the
+  frozen version 1 sha256 recorded in the manifest); missing or unreadable is exit 3 (`studio.io.definitions`).
 - **FR-012**: Items MAY be built by at most 4 worker threads; the output MUST be assembled in plan order and be
   byte-identical for any thread count.
 - **FR-009**: Usage errors (missing or unknown split, missing --out, unknown option) MUST exit 2 with
