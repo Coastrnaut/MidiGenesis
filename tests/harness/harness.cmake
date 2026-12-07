@@ -21,6 +21,12 @@ if(NOT WIN32)
 endif()
 mg_apply_flags(mg_test_harness)
 
+# Test-only stand-in executable for mutation cases that point a product-tool variable (for example
+# MG_REPO_CHECK_EXE) at a planted behaviour (exit code, planted ledger change, planted tag); see standin/tool_standin.cpp.
+add_executable(mg_tool_standin "${MG_TEST_HARNESS_DIR}/standin/tool_standin.cpp")
+set_target_properties(mg_tool_standin PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+mg_apply_flags(mg_tool_standin)
+
 # mg_r7_converted_test(
 #     NAME <ctest name or pattern>
 #     PROGRAM <name> RUNNER <mg_core_tests|mg_qt_tests|mg_studio_tests> SOURCES <src>...   # C++ form

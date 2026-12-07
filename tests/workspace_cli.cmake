@@ -6,8 +6,18 @@ target_link_libraries(test_ws_cli PRIVATE mg_ws_cli)
 if(Python3_EXECUTABLE)
     # Real executables: a second session (workspace_lock_holder) holds the project; reads succeed, writes exit 7; the
     # legacy Qt-free CLI reads the export; the MCP host lists song tools and refuses proposals without the grant.
+    # MG-967 (Round 7 HA): converted from ws_cli_check.py to C++ (drives the executables only; no Qt in the program).
+    mg_r7_converted_test(
+        NAME workspace.ws_cli_process
+        PROGRAM ws_cli_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/ws_cli_check.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS mg_ws_cli mg_workspace_qt
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/ws_cli_check.py)
     add_test(NAME workspace.ws_cli_process
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/ws_cli_check.py"
+        COMMAND mg_core_tests ws_cli_check
                 $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:mg_qt_tests> --program workspace_lock_holder $<TARGET_FILE:midigenesis>
                 "${CMAKE_CURRENT_BINARY_DIR}/ws_cli_process" $<TARGET_FILE:midigenesis_ws_mcp>)
     set_tests_properties(workspace.ws_cli_process PROPERTIES PASS_REGULAR_EXPRESSION "ws_cli_check: OK" RUN_SERIAL TRUE

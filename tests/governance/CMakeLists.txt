@@ -231,8 +231,19 @@ if(Python3_FOUND)
     # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
     add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
     set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
-    # MG-320: independent hash oracle (Python hashlib) over the envelope components dumped by the core check.
-    add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
+    # MG-320: independent hash oracle over the envelope components dumped by the core check; MG-967 (Round 7 HA):
+    # converted from Python to C++ with the test-only sha256 and JSON reader of tests/harness (T1).
+    mg_r7_converted_test(
+        NAME governance.workspace_envelope_oracle
+        PROGRAM workspace_envelope_oracle RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.cpp"
+        SUBJECT_HEADERS midigenesis/workspace/envelope.h midigenesis/workspace/content_hash.h midigenesis/core/project.h
+                        midigenesis/core/json.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/test_workspace_envelope.py)
+    add_test(NAME governance.workspace_envelope_oracle COMMAND mg_core_tests workspace_envelope_oracle
              $<TARGET_FILE:mg_core_tests> --program workspace_envelope_core_check "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
@@ -249,7 +260,17 @@ if(Python3_FOUND)
     # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): the remaining read-only reconciliation tools (release readiness
     # summary, Round 5 handoff) run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
-    add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
+    # MG-967 (Round 7 HA): converted from Python to C++ (the guard wrapped Python tools only; none since MG-867).
+    mg_r7_converted_test(
+        NAME governance.reconcile_no_side_effects
+        PROGRAM reconcile_no_side_effects RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.cpp"
+        SUBJECT_HEADERS midigenesis/mgl/lint.h
+        SUBJECT_LIBS mg_core mg_repo_check
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/test_reconcile_no_side_effects.py)
+    add_test(NAME governance.reconcile_no_side_effects COMMAND mg_core_tests reconcile_no_side_effects)
     # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
         ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
