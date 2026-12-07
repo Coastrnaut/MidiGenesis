@@ -105,3 +105,16 @@ These parameters are registered with the protocol. Arms C and D depend on chores
 - **Arm R.** `studio lab arm --arm A0 --prompt <text> --seed 1`.
 - **Preflight.** `--dry-run yes` (C33) gives the worst-case USD per cell and per run. Stage 1's n and the final n are set from it by the rule in section 4. Arm C's worst case, about 34 x 8192 output tokens per cell, dominates.
 - **Order.** A and B share one bench loop, and C and D are separate commands. Runs go by blocks of 6 briefs in the order A+B, D, C, which reduces drift confounding without reordering within bench. The remaining confounding is stated.
+
+## 9. Custody of paid outputs (owner decision relayed by the PM, 2026-12-07)
+
+Owner, verbatim: "make sure all paid generated songs and midi files get saved to the C:\GIT\MidiGenesis-out repo".
+
+- **Scope.** The no-send probe record, stage 1 and stage 2. Every arm is covered, including all k candidate plans of arm D, not only the selected one. The 0 USD Qwen stratum also goes there under its own run id. The step 0 mock run is unpaid and stays in out/ only.
+- **Layout.** `C:\GIT\MidiGenesis-outuns\<run-id>\` per run, holding:
+  - every realised song as an importable .mid (each plan at each of its 5 engine seeds), plus the plan (.mgl) it came from;
+  - `index.csv` with path, sha256, brief id, arm, candidate number (D), seed, model id and cost USD per cell;
+  - the protocol sha256, the cost record (charged, reserved, tokens, calls) and the redacted wire log (no key material, no credentials).
+- **Procedure.** Outputs are written to out/ first, and out/ keeps its copy. They are then copied, every sha256 is re-checked against index.csv, and the batch is committed and pushed to the private MidiGenesis-out repo after each stage, with no AI attribution. A hash mismatch stops the next stage until it is resolved.
+- **This repository** keeps only run ids, paths and sha256 values (in `rp031-report.md` and the supplement report). No prompt or answer text is committed here.
+- `holdout/` in MidiGenesis-out stays empty until MG-769 has passed and the holdout runs of record are done. This study does not touch the holdout.
