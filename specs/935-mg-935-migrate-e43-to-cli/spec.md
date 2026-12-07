@@ -13,6 +13,34 @@ docs/lab/paper/v2/equivalence-checklist.md section 1 conditions 1-9, row O10, se
 (T3: the 27 exact assertions of tests/r6/e43/test_e43.py); research plan-v3 review B1 and B2. Shared migration design:
 specs/930-mg-930-migrate-e02-to-cli/research.md D1-D9 (group M1), followed unchanged.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does the step list spawn `studio validity levels --summary rho` and `studio lab check-set`, or does the E43
+  analysis command call the same summary and level-set check code in process? → A: In process (reversible lead
+  decision, extends shared design D4): the E43 analysis command calls the summary, level-manifest and freeze-check
+  functions that those two studio commands wrap (MG-929), so the run records only the old `validity levels` calls (row
+  O10 unchanged, no declared new call) and overrides reach the summary through one constants table. The two studio
+  commands stay the public tools for the same computation, and a test proves the in-process values equal their output
+  on the same recorded files.
+- Q: The MG-929 summary code fixes the seeds, levels and resamples; how do bounded test runs (one seed, fewer
+  resamples) stay equivalent to the old script's bounded runs? → A: The summary, level-manifest and freeze-check
+  functions take an options value (seeds, levels, resamples, minimum clusters) whose defaults are today's registered
+  constants, so the studio commands' output is unchanged; the E43 constants table is the single source and passes it.
+  MG-935 also re-binds the summary module's private stats copy to the G7a stats module wherever the MG-929 goldens stay
+  byte-identical (the plan's hand-over named in the MG-929 header).
+- Q: Which constants may the test-overrides mode change? → A: CONSTRUCTS, MAX_SONGS, SEEDS and RESAMPLES (the four the
+  old bounded dry run edits); every other constant is refused as not overridable with
+  `entry.refused.not_overridable`.
+- Q: Where does the holdout lookup run? → A: In the step list, as today: the caller's folder, else the Python holdout
+  verification (corpus.py, retained until group G6 ports it) and the unseal record's exclusions. It is custody logic
+  with no statistic; it is never pointed at out/r6-holdout or its backup in tests (synthetic stand-in only).
+- Q: Which inputs make up the D class for E43? → A: Development songs (tests/fixtures/mgl/genres/*.mgl and other
+  non-registered engine fixtures) placed on a planted root both as the stand-in holdout folder and at the main-set path,
+  with a planted level manifest and frozen record built from those songs (match case) and the same songs against a
+  planted manifest with one changed entry (mismatch case). The R6-004 main-set songs are never run in the slot.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read and run E43 as a short list of steps (Priority: P1)
@@ -20,9 +48,10 @@ specs/930-mg-930-migrate-e02-to-cli/research.md D1-D9 (group M1), followed uncha
 A reviewer reads scripts/experiments/e43/analysis.py top to bottom and sees the experiment: find the holdout songs (a
 verified holdout or the folder the caller names) and stop with not_estimable before any studio call when there are
 none; plant every construct at levels 0..5 for each holdout song and each main-set song at the three registered seeds
-with one `studio validity levels` call per song and seed; ask the studio for the per-song and per-metric summaries of
-each stratum; ask the studio whether the main-set level set equals the version 1 frozen manifest; and finally ask the E43
-analysis command for the result. No Spearman, bootstrap, Wilcoxon, level-manifest hashing or outcome rule is left in
+with one `studio validity levels` call per song and seed; write the steps file; and finally ask the E43 analysis
+command for the result, which computes the per-song and per-metric summaries of each stratum and checks the main-set
+level set against the version 1 frozen manifest with the same code as `studio validity levels --summary rho` and
+`studio lab check-set`. No Spearman, bootstrap, Wilcoxon, level-manifest hashing or outcome rule is left in
 the script.
 
 **Why this priority**: the owner's amendment asks for readable experiment Python; E43's 384 lines are mostly
@@ -123,11 +152,13 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
   result with no studio call.
 - **FR-003**: The `validity levels --input SONG --seed S` calls (plus `--construct` when constructs are bounded) MUST keep
   their argv, order (H songs then M songs, each song's seeds in order) and count, including the stop after a song's
-  first failed seed; the new declared calls are `validity levels --summary rho` per stratum and `lab check-set` for
-  stratum M, checked by the call-log comparison.
+  first failed seed; there is no new studio call, and the call-log comparison reports an extra, missing, reordered or
+  changed call.
 - **FR-004**: Song rows, metric rows (verdict, rho, violations, AUC, Cliff's delta, permutation p, leakage, BH p) and
   control rows MUST equal the old `song_rows` and `metric_rows` for every compared input, with the control values of the
-  old seeded rule.
+  old seeded rule; they MUST be computed by the same code as `studio validity levels --summary rho`, taking the seeds,
+  levels, resamples and minimum clusters from the E43 constants, with defaults that leave the studio command's output
+  byte-unchanged.
 - **FR-005**: Stratum M MUST be used only when the version 1 manifest's bytes match frozen.json's `manifest_sha256` and
   every regenerated (song, construct) entry equals its frozen entry; otherwise its status is
   `not_estimable: level_set_mismatch` and the level-set record carries the frozen sha, compared and differing counts and
@@ -144,7 +175,9 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
   matching sha256, refusing otherwise with the MG-909 reasons (no manifest, unlisted, other run, missing, hash
   mismatch) and a technical-failure record.
 - **FR-009**: Every registered constant MUST have one source, the E43 analysis command, reported by describe; overrides
-  apply only in test mode, are written into the result and manifest, and are refused in registered mode.
+  apply only in test mode and only to CONSTRUCTS, MAX_SONGS, SEEDS and RESAMPLES, are written into the result and
+  manifest, and are refused in registered mode (`entry.refused.overrides_registered`) or for any other name
+  (`entry.refused.not_overridable`).
 - **FR-010**: The old test tests/r6/e43/test_e43.py MUST change only its load path, to the export of the oracle
   revision, and keep passing; the new code MUST have its own test for each pinned behaviour of the E43 row and each of
   the 27 T3 assertions that concerns it.
@@ -159,11 +192,11 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
 
 ### Key Entities
 
-- **Steps file**: run id, entry, context (seeds, fallback active, mode), units (stratum, song) and calls (call number,
+- **Steps file**: run id, entry, context (seeds, fallback active, mode, holdout problem or song list), units (stratum, song) and calls (call number,
   stratum, song, seed, kind).
 - **Recorded levels result**: the `validity levels` envelope per song and seed.
 - **Levels summary**: song rows, metric rows, controls and verdict counts of one stratum.
-- **Check-set result**: matches, frozen and actual sha256, compared, differing and differing entries.
+- **Level-set check** (the `lab check-set` computation): outcome, matches, frozen and actual sha256, compared, differing and differing entries.
 - **E43 result**: outcome, primary, secondary, coverage, reason.
 
 ## Success Criteria *(mandatory)*
@@ -182,7 +215,8 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
 ## Assumptions
 
 - MG-907 (equiv comparator) and MG-909 (recording step) land on main before implementation; MG-929 (`levels --summary
-  rho`, `lab check-set`) is on main.
+  rho`, `lab check-set`, the level summary module) is on main.
+- The holdout lookup stays in the step list through corpus.py until group G6 ports it.
 - The version 1 manifest tests/r6/metamorphic/levels/manifest.json and frozen.json stay byte-unchanged.
 - The oracle is the group branch's last commit before the E43 script is rewritten; the old script stays in git history.
 - Bounded runs use the test-overrides mode (constructs, songs, seeds, resamples), never edits of the script.
