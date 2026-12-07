@@ -12,7 +12,7 @@ and rewrite the argument note so it concedes the listener-preference result. Res
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches)
-**Storage**: `docs/lab/paper/lit/C03.json`, `lit/search-log-C03.jsonl`, `lit/screening-C03.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C03.json`, `lit/search-log-C03.jsonl`, `lit/screening-C03.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C03-R1 has >= 3 counted full-text links, >= 1 direct; merged item has revision 3, merged_from, cache_sha256 matching the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: Windows; originally the shared checkout `C:/GIT/MidiGenesis`, since 2026-12-03 the research worktree `.claude/worktrees/research-paper` (no git writes; the lead commits)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
@@ -42,9 +42,9 @@ specs/rp-046-c03-r1-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C03.json              reason C03-R1 only (links directness, contrary, argument_note)
-docs/lab/paper/lit/search-log-C03.jsonl  verification queries appended
-docs/lab/paper/lit/screening-C03.csv     one row per screened candidate
+docs/lab/paper/evidence/literature/C03.json              reason C03-R1 only (links directness, contrary, argument_note)
+docs/lab/paper/evidence/literature/search-log-C03.jsonl  verification queries appended
+docs/lab/paper/evidence/literature/screening-C03.csv     one row per screened candidate
 docs/pdf/                                cached PDF (gitignored)
 ```
 **Structure Decision**: edit only C03-R1 inside the shared per-claim file; other reasons belong to RP-047..RP-049 and

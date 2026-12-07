@@ -6,12 +6,12 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm RP-066..RP-069 polish tasks (RP-066 T009, RP-067 T009, RP-068 T009, RP-069 T011) are done and `docs/lab/paper/lit/C08.json` parses
+- [X] T001 Confirm RP-066..RP-069 polish tasks (RP-066 T009, RP-067 T009, RP-068 T009, RP-069 T011) are done and `docs/lab/paper/evidence/literature/C08.json` parses
 - [X] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
 
 ## Phase 2: Foundational
 
-- [X] T003 Collect inputs into scratchpad notes `sk-c08/node-inputs.md`: final links and argument notes of C08-R1..R4 (marking revision 3 ones unreviewed), the revised claim in `docs/lab/paper/lit/C08.json`, the C08 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X5 of `docs/lab/paper/experiments.md`, and pillar P4, dependency bullets and the C01, C05, C13 rows of `docs/lab/paper/argument-map.md`
+- [X] T003 Collect inputs into scratchpad notes `sk-c08/node-inputs.md`: final links and argument notes of C08-R1..R4 (marking revision 3 ones unreviewed), the revised claim in `docs/lab/paper/evidence/literature/C08.json`, the C08 entry of `docs/lab/paper/counterarguments.md`, sections X1 and X5 of `docs/lab/paper/experiments.md`, and pillar P4, dependency bullets and the C01, C05, C13 rows of `docs/lab/paper/argument-map.md`
 
 ## Phase 3: User Story 1 - Six-field node (P1)
 
@@ -49,7 +49,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 8: Convergence
 
-- [X] T013 Apply the RP-145 claim_verdict in `docs/lab/paper/lit/C08.json`: concede in `revised_claim` that "deterministic roundtrip" (claim_text) is unsupported for MIDI and MusicXML, that the only roundtrip measured is MGL-only X5 (21/44 identical) and that no MIDI or MusicXML re-import was run; name reader/converter and diff-tool/metric dependence; add a `wording_log` entry and a claim-level `redteam_response` per RP-145 claim_verdict / proposed_claim_wording (contradicts)
+- [X] T013 Apply the RP-145 claim_verdict in `docs/lab/paper/evidence/literature/C08.json`: concede in `revised_claim` that "deterministic roundtrip" (claim_text) is unsupported for MIDI and MusicXML, that the only roundtrip measured is MGL-only X5 (21/44 identical) and that no MIDI or MusicXML re-import was run; name reader/converter and diff-tool/metric dependence; add a `wording_log` entry and a claim-level `redteam_response` per RP-145 claim_verdict / proposed_claim_wording (contradicts)
 - [X] T014 Answer the RP-145 `strongest_counterargument` in the claim-level `redteam_response` (concede: tools, not formats, decide what is read; counts vary with tool and metric; no own MIDI/MusicXML roundtrip) and keep `counterargument` consistent per RP-145 strongest_counterargument (missing)
 - [X] T015 Rewrite `docs/lab/paper/argument-nodes/C08.md` (six fields, <=275 words, target 250) to follow only from counted links after the reconcile: warrant with relabelled directness, qualifiers with the new contrary evidence, counterargument field stating RP-145's strongest counterargument and the honest answer, experiments X5/X1 with "MIDI re-import not run", new merges marked "(pending re-review)" per FR-003/FR-004/FR-006 and RP-125 acceptance (contradicts)
 
@@ -65,7 +65,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 **Goal**: paper text for C08 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T020 Verify the code facts of paper-code-mismatches item(s) 10 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/export/package.cpp:223, :229, :244, :249-250 (unlisted MusicXML drops), src/midi/smf.cpp:231-245 (overlap rewrite), src/mcp/export_tools.cpp:116 (structure check MCP-only)
-- [X] T021 Correct `docs/lab/paper/lit/C08.json` to match the code, neutrally and without product promises: `revised_claim` (known drops sentence), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T021 Correct `docs/lab/paper/evidence/literature/C08.json` to match the code, neutrally and without product promises: `revised_claim` (known drops sentence), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T022 Correct `docs/lab/paper/argument-nodes/C08.md`: Qualifiers: silent MusicXML drops (<= 276 words whole file, the pre-existing count); shorten fields, never drop them
 - [X] T023 Correct the shared paper text that states the same thing: manuscript.md §3.8 MusicXML sentence
 - [X] T024 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C08.json` parses

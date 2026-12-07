@@ -18,7 +18,7 @@ concession (Who&When) and adding AGDebugger. No `no_direct_search` is needed if 
 **Primary Dependencies**: `pdftotext`; OpenAlex (bearer key header) and Crossref for identity (Cococo has no arXiv id:
 identity via Crossref DOI 10.1145/3313831.3376739; cached file is an author copy)
 
-**Storage**: `docs/lab/paper/lit/C05.json` (reasons[3]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
+**Storage**: `docs/lab/paper/evidence/literature/C05.json` (reasons[3]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
 reading copies in `docs/pdf/`
 
 **Testing**: JSON parse; sha256 recomputation; note sentence count; link count <= 5; umbrella contract
@@ -67,9 +67,9 @@ specs/rp-057-c05-r4-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C05.json             reasons[3] (C05-R4): links, contrary, argument_note
-docs/lab/paper/lit/search-log-C05.jsonl identity lookups
-docs/lab/paper/lit/screening-C05.csv    4 candidate rows
+docs/lab/paper/evidence/literature/C05.json             reasons[3] (C05-R4): links, contrary, argument_note
+docs/lab/paper/evidence/literature/search-log-C05.jsonl identity lookups
+docs/lab/paper/evidence/literature/screening-C05.csv    4 candidate rows
 ```
 
 **Structure Decision**: umbrella schema and contract unchanged; merge fields per the brief.

@@ -1,0 +1,493 @@
+{
+ "claim": "C07",
+ "rp": "RP-144",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C07.json: claim_text, revised_claim, reasons[].text, reasons[].revised_text (C07-R1..R4)",
+  "docs/lab/paper/scope.md"
+ ],
+ "blind_case_note": "Negations, preregistered queries and per-reason opposing drafts were written before reading the C07 links, contrary entries, notes, argument_note, gaps, review files, argument node or counterarguments.md. The revised_claim (an allowed claim-level input) names SeraEdit, IteraSong, MOODS, Gray, Haerder and Reuter and Pillai, so these sources were known to be cited before Phase 2.",
+ "search_deviation": "The shared OpenAlex key reached its daily budget after the 18 R1/R2 OpenAlex calls (HTTP 429). The 18 R3/R4 queries ran unchanged on Crossref (top 15) and on DataCite restricted to arXiv DOIs (prefix 10.48550, top 20). DataCite returned 0 hits for 16 of these multi-word queries, so six supplementary keyword-AND DataCite queries (recorded in the spec before screening) restored arXiv coverage for the LLM-agent parts of R3/R4. R3/R4 therefore lack OpenAlex relevance ranking; identities of the arXiv-only R3/R4 evidence were resolved later by single-work OpenAlex DOI lookups (W7165669240, W7238743799), which the budget still allowed.",
+ "preregistered_queries": {
+  "R1": [
+   "optimistic concurrency control high contention abort rate",
+   "snapshot isolation write skew anomalies",
+   "semantic merge conflicts not detected by version control",
+   "intention preservation collaborative editing lost update",
+   "isolation anomalies database-backed applications empirical study",
+   "LLM agent stale context concurrent edits",
+   "operational transformation correctness counterexamples",
+   "optimistic versus pessimistic concurrency control performance evaluation",
+   "survey concurrency control conflict detection limitations"
+  ],
+  "R2": [
+   "crash consistency bugs applications file systems",
+   "all file systems are not created equal crash-consistent applications",
+   "ACID violations database isolation testing",
+   "fsync failure durability data loss",
+   "atomic rename crash vulnerability",
+   "transaction misuse web applications ORM empirical study",
+   "atomicity violation bugs empirical study",
+   "crash recovery testing replication study",
+   "LLM agent transactional rollback tool calls"
+  ],
+  "R3": [
+   "locking collaborative editing user study",
+   "floor control locking groupware usability",
+   "lock granularity performance contention evaluation",
+   "deadlock bugs empirical study",
+   "LLM agents violate constraints instruction following failure",
+   "LLM agent permission guardrail bypass tool use",
+   "pessimistic locking versus optimistic replication real-time collaborative editing",
+   "collaborative music editing conflicts",
+   "multi-granularity locking hierarchical evaluation"
+  ],
+  "R4": [
+   "rollback irreversible side effects LLM agent actions",
+   "LLM agent undo checkpoint recovery",
+   "abort wasted work transactions contention",
+   "recovery bugs distributed systems study",
+   "shadow paging versus write-ahead logging performance",
+   "acceptance rate AI code suggestions rejected",
+   "user rejection AI suggestions co-creative system study",
+   "data loss version control study",
+   "deferred update recovery evaluation"
+  ],
+  "supplementary_R3_R4_datacite": [
+   "LLM AND agent AND constraint AND violation",
+   "LLM AND agent AND guardrail",
+   "LLM AND agent AND rollback",
+   "agent AND undo",
+   "code AND suggestions AND acceptance",
+   "co-creative AND AI AND suggestions"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 205,
+   "opposes": 17,
+   "supports": 17,
+   "mixed": 40,
+   "irrelevant": 131
+  },
+  "R2": {
+   "screened": 186,
+   "opposes": 22,
+   "supports": 21,
+   "mixed": 28,
+   "irrelevant": 115
+  },
+  "R3": {
+   "screened": 163,
+   "opposes": 11,
+   "supports": 27,
+   "mixed": 32,
+   "irrelevant": 93
+  },
+  "R4": {
+   "screened": 216,
+   "opposes": 5,
+   "supports": 22,
+   "mixed": 27,
+   "irrelevant": 162
+  }
+ },
+ "reasons": [
+  {
+   "reason": "C07-R1",
+   "negation": "Base-revision checks do not reliably detect the staleness that matters: they detect write-write staleness on the unit checked, while read-write and semantic dependencies on unchecked units pass, and coarse checks refuse valid disjoint work.",
+   "opposing_argument": "Why does a revision check not show that stale edits are detected? Because a check against the base revision of the unit being written catches only overwrites of that unit. Snapshot-isolation-style write-write checks admit write skew and also abort serializable histories (Gomez Ferro and Yabandeh 2012). Textual or version checks miss semantic interference: 33 of 99 sampled merge units interfered without a textual conflict (de Jesus et al. 2023). In an LLM coding-agent tool layer, read-set validation admitted two disjoint edits that jointly broke an invariant, and whole-file validation refused 108 of 144 second writes against 78 at finer grain (Pinckard 2026). The musical analogue is direct: a part proposed against a chord track that has since changed is stale in meaning even when its own track revision is current. The MidiGenesis X4 stale cases are whole older scores, which any check refuses, so the reason is shown only for the trivial, coarsest case, and no cited music system tested a real intervening commit.",
+   "evidence": [
+    {
+     "work_key": "W2080345113",
+     "title": "A critique of snapshot isolation",
+     "authors": "Daniel Gomez Ferro; Maysam Yabandeh",
+     "year": 2012,
+     "venue": "EuroSys 2012 (ACM)",
+     "doi": "10.1145/2168836.2168853",
+     "arxiv": "2405.18393",
+     "openalex": "W2080345113",
+     "url": "https://arxiv.org/abs/2405.18393",
+     "pdf_path": "docs/pdf/2405.18393.pdf",
+     "locator": "Sec 2 (History 1 and write skew, text before Figure 2, proceedings p.158); Sec 1 (level of concurrency)",
+     "method": "Analysis of snapshot isolation (write-write conflict check at commit) against write-snapshot isolation (read-write check), with an HBase-based prototype benchmark.",
+     "finding": "First-committer-wins write-write checks admit non-serializable histories (write skew on disjoint items tied by a constraint) and also abort serializable ones; under a zipfian load the abort rate reached about 19-21% at 361 TPS for both schemes.",
+     "quote": "besides allowing some histories that are not serializable, unnecessarily lowers the concurrency",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Database isolation theory and a key-value prototype; no LLM or music editing; argues for a different validation rule, not against validation.",
+     "cache_sha256": "fb11d28e9372e982e88dd30bcc764d58c3f1e8691677f1d8b268b66ffcf23b92"
+    },
+    {
+     "work_key": "W4387686888",
+     "title": "Detecting Semantic Conflicts using Static Analysis",
+     "authors": "Galileu Santos de Jesus; Paulo Borba; Rodrigo Bonifacio; Matheus Barbosa de Oliveira",
+     "year": 2023,
+     "venue": "arXiv (cs.SE)",
+     "doi": "10.48550/arXiv.2310.04269",
+     "arxiv": "2310.04269",
+     "openalex": "W4387686888",
+     "url": "https://arxiv.org/abs/2310.04269",
+     "pdf_path": "docs/pdf/2310.04269.pdf",
+     "locator": "Abstract; Sec 5.1 Accuracy Results (Table 2, Table 3)",
+     "method": "Static-analysis interference detection on 99 experimental units from real Java merge scenarios that textual merge integrated without conflict.",
+     "finding": "33 of the 99 units had semantic interference that textual merge did not report; the combined static analyses gave 26 false positives and 13 false negatives (best precision 0.43, recall 0.60 on the full set).",
+     "quote": "merging reports no textual conflicts but results in undesired interference",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Sample curated from earlier semantic-conflict datasets, so 33/99 is not a prevalence rate; software merges, not revision-checked commits.",
+     "cache_sha256": "1a4e5626ea2b95148e69cdd5a63fcb40f9e94b87ed8a203539b7a7178473b878"
+    },
+    {
+     "work_key": "W7222831899",
+     "title": "Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents",
+     "authors": "Joshua Pinckard",
+     "year": 2026,
+     "venue": "Zenodo preprint",
+     "doi": "10.5281/zenodo.23439870",
+     "arxiv": "",
+     "openalex": "W7222831899",
+     "url": "https://doi.org/10.5281/zenodo.23439870",
+     "pdf_path": "docs/pdf/zenodo-23439870-byte-interval-mediation.pdf",
+     "locator": "Sec 5.2 Table 3 (144 narrow-read schedules); Sec 5.3 Semantic counterexample; Sec 6.2",
+     "method": "Frozen functional corpus of 156 schedules run under three admission policies (plain exact match, whole-file observation, byte observation) and two validation scopes (936 executions) for the file-tool layer of concurrent LLM coding agents; scripted, no autonomous-agent experiment.",
+     "finding": "Whole-file (coarse) observation let 36 of 144 second writes commit against 66 for byte observation and for plain exact matching (108 versus 78 refusals); byte observation gave no accepted-outcome benefit over exact matching. In the semantic counterexample two disjoint edits that jointly break an invariant were both admitted under read-set validation.",
+     "quote": "read-set admission cannot discover an unobserved semantic dependency",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Single-author preprint describing the author's own implementation; scripted schedules, not agent runs; code files, not music.",
+     "cache_sha256": "c145af3eed9aef8e0b23dbc8972eb88f4bbba29e3e16b4d3db4a6185a3987b0c"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "W7222831899 Pinckard 2026, Sec 5.2 Table 3 and Sec 5.3: direct agent-tool evidence that coarse validation refuses many valid disjoint edits (108 vs 78 of 144) and that read-set validation cannot see semantic dependencies; it measures exactly the gap C07 lists as unmeasured (refusal of stale-but-disjoint proposals).",
+     "W4387686888 de Jesus et al. 2023, Sec 5.1: semantic interference without textual conflict (33/99 units); the stale-meaning case for cross-track musical dependencies.",
+     "W2080345113 Gomez Ferro and Yabandeh 2012, Sec 2: the write-write check is both insufficient (write skew) and over-restrictive (unnecessary aborts); C07 cites only the insufficiency half, via Berenson et al.",
+     "W4390145145 Tang et al. 2024 (TODS, ad hoc transactions in web applications; abstract only, no OA full text): application-level validation and locking are common and often incorrect; unverified lead."
+    ],
+    "cherry_picking": [
+     "Berenson et al. 1995 is linked for first-committer-wins preventing lost updates while the same paper is the main source for write skew; it is listed as contrary as well, so the lit file is balanced, but the argument-node Warrant states detection without the write-skew limit."
+    ],
+    "overstated_links": [
+     "SeraEdit for R1: the 20 stale cases are constructed fingerprint mismatches, not intervening commits; \"detects proposals invalidated by intervening commits\" is not observed in any music system.",
+     "Argument node, Experiments: X4 stale refusals (80/80) are whole older scores at whole-workspace granularity; they show the check fires, not that it detects staleness at track or note granularity (round-3 review already rejected the scoped-staleness rebuttal)."
+    ],
+    "directness_disputes": [
+     "SeraEdit is direct for R1 only in that the check fires on constructed fingerprint mismatches; it is not direct evidence for detecting real concurrent staleness. MOODS correctly kept partial."
+    ],
+    "base_rate_comment": "Screened 205 (OpenAlex 2x10 per query plus two Crossref repeats): 17 opposes, 17 supports, 40 mixed, 131 irrelevant. The on-topic literature is mostly mixed: validation works for write-write conflicts, fails for semantic or read-write dependencies and costs aborts under contention. C07-R1 has 5 links and 7 contrary entries, a plausible ratio, but its contrary set is older analogy (1981-2019) and misses the 2023-2026 semantic-conflict and agent-tool studies."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because a commit-time check against the revision a proposal was based on refuses proposals that would overwrite a unit changed since that revision; it detects staleness only for the units it checks, not semantic dependencies on unchecked units (for example a part written against a since-changed harmony), and coarser checks refuse more valid disjoint proposals.",
+   "must_answer": "Show, or concede as unmeasured, what the MidiGenesis check does with a proposal whose own track is current but whose harmonic context has changed, and report or concede the false-refusal rate of the shipped whole-workspace check on disjoint proposals (Pinckard 2026: coarse checks refused 108/144 against 78/144 valid second writes)."
+  },
+  {
+   "reason": "C07-R2",
+   "negation": "Atomic commit as deployed often does not avoid partial changes: update protocols on real storage stacks break atomicity and durability, and recovery code is buggy; the condition \"when correctly implemented\" makes the reason definitional rather than evidential.",
+   "opposing_argument": "Why is atomic commit not evidence that partial changes are avoided? Because the guarantee depends on the storage stack and recovery code, which studies repeatedly find broken in mature systems: 60 crash vulnerabilities in 11 widely used applications (Pillai et al. 2014), none of five major applications handling fsync failure sufficiently (Rebello et al. 2020), and 8 new data-loss bugs in 7 mature systems found by fault injection (Ramos et al. 2024). In LLM agents, whether recovery preserves effects depends on recording granularity: turn-level recording added 82-97 points of duplicate side effects (Madan and Tiwari 2026). The revised reason adds \"when correctly implemented on the actual storage stack\", which neither the cited music systems nor X4 tested (in memory, one process, no crash). The reason therefore states a design property, not an observed one.",
+   "evidence": [
+    {
+     "work_key": "W1412006679",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+     "authors": "T. S. Pillai; V. Chidambaram; R. Alagappan; S. Al-Kiswany; A. C. Arpaci-Dusseau; R. H. Arpaci-Dusseau",
+     "year": 2014,
+     "venue": "OSDI 2014 (USENIX)",
+     "doi": "",
+     "arxiv": "",
+     "openalex": "W1412006679",
+     "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+     "pdf_path": "docs/pdf/pillai2014.pdf",
+     "locator": "Abstract; Sec 4 (vulnerabilities found by ALICE)",
+     "method": "BOB tests persistence properties of six Linux file systems; ALICE analyses update protocols of eleven widely used applications.",
+     "finding": "60 crash vulnerabilities across 11 applications, many with severe consequences; persistence properties vary widely across file systems.",
+     "quote": "find a total of 60 vulnerabilities, many of which lead to severe consequences",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "No DOI (USENIX open proceedings); identity from OpenAlex and the USENIX page. Already linked by C07 as support; read here for its main result.",
+     "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e"
+    },
+    {
+     "work_key": "W3171277139",
+     "title": "Can Applications Recover from fsync Failures?",
+     "authors": "Anthony Rebello; Yuvraj Patel; Ramnatthan Alagappan; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
+     "year": 2020,
+     "venue": "USENIX ATC 2020 (extended: ACM TOS 17(2), 2021)",
+     "doi": "10.1145/3450338",
+     "arxiv": "",
+     "openalex": "W3171277139",
+     "url": "https://www.usenix.org/conference/atc20/presentation/rebello",
+     "pdf_path": "docs/pdf/rebello2020-fsync-atc.pdf",
+     "locator": "Abstract; Sec 1 (findings summary)",
+     "method": "Fault injection of fsync failures on ext4, XFS and Btrfs and on five applications (PostgreSQL, LMDB, LevelDB, SQLite, Redis).",
+     "finding": "None of the five applications handled fsync failures sufficiently; failures caused data loss and corruption.",
+     "quote": "applications use many failure-handling strategies, none are sufficient",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Read the ATC 2020 open-access version; Crossref identity is the TOS extension. Storage level, not edit contracts.",
+     "cache_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a"
+    },
+    {
+     "work_key": "W4402041843",
+     "title": "When Amnesia Strikes: Understanding and Reproducing Data Loss Bugs with Fault Injection",
+     "authors": "Maria Ramos; Joao Azevedo; Kyle Kingsbury; Jose Pereira; Tania Esteves; Ricardo Macedo; Joao Paulo",
+     "year": 2024,
+     "venue": "PVLDB 17(11)",
+     "doi": "10.14778/3681954.3681980",
+     "arxiv": "",
+     "openalex": "W4402041843",
+     "url": "https://doi.org/10.14778/3681954.3681980",
+     "pdf_path": "docs/pdf/lazyfs2024-vldb.pdf",
+     "locator": "Abstract; Sec 1 contributions",
+     "method": "LazyFS injects lost and torn writes simulating POSIX persistence properties; campaign on PostgreSQL, etcd, ZooKeeper, Redis, LevelDB, PebblesDB and Lightning Network.",
+     "finding": "Reproduced 5 known and 7 ambiguous user-reported durability bugs and found 8 new bugs leading to data loss, corruption and unavailability in mature systems.",
+     "quote": "LazyFS is used to find eight new bugs, which lead to data loss",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Read via the institutional repository copy; storage-level faults; does not test edit-contract logic.",
+     "cache_sha256": "8852da1b1d3340886210d765220416c61bf965a08c3dc26766754ac38dc44568"
+    },
+    {
+     "work_key": "W7221804974",
+     "title": "Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Agents",
+     "authors": "Param Madan; Devesh Tiwari",
+     "year": 2026,
+     "venue": "Zenodo preprint",
+     "doi": "10.5281/zenodo.23371574",
+     "arxiv": "",
+     "openalex": "W7221804974",
+     "url": "https://doi.org/10.5281/zenodo.23371574",
+     "pdf_path": "docs/pdf/zenodo-23371574-recovery-reasks-model.pdf",
+     "locator": "Abstract; Sec 1",
+     "method": "Three preregistered rounds, 5,940 runs (two open 3B models, three temperatures, three task shapes) with a physical after-effect crash; turn versus step recording and three idempotency-key schemes.",
+     "finding": "Turn recording with provider call ids added 82-97 percentage points of duplicate side effects; argument hashes added 80 points; position keys added 8 points of lost effects; step recording showed no increase over the crash-free control (95% CI excludes more than 9.3 points of duplicates).",
+     "quote": "recording the model's decision before acting is necessary for replay-safe recovery",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Small 3B models; external side effects, not in-store edits; shows that design details decide whether recovery preserves state.",
+     "cache_sha256": "169f4fc5e9e22f59675e84bb343d3482fcaa5cf820f34f501a7b4f62f4ec8062"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "W3171277139 Rebello et al. 2020, Abstract: no studied application survives fsync failure safely.",
+     "W4402041843 Ramos et al. 2024, Abstract: eight new data-loss bugs in mature systems including PostgreSQL and etcd.",
+     "W7221804974 Madan and Tiwari 2026, Abstract: direct LLM-agent evidence that recovery design decides whether effects are duplicated or lost (relevant to MidiGenesis checkpoint and resume rules).",
+     "W2942185437 CrashMonkey and ACE (ACM TOS 2019; PDF behind bot check, not verified): bounded black-box crash testing finds crash-consistency bugs in mature Linux file systems."
+    ],
+    "cherry_picking": [
+     "Pillai et al. 2014 is a support link (atomicity \"holds only if correctly implemented\") while its headline result, 60 vulnerabilities in 11 applications, is evidence that correct implementation is rare; the only Pillai finding listed as contrary is the mitigating one (atomicity vulnerabilities mostly minor). Its use should be reversed or both halves stated."
+    ],
+    "overstated_links": [
+     "Gray 1981 and Haerder and Reuter 1983 are definitional; they cannot show that partial changes are avoided in any system.",
+     "IteraSong: \"100% state consistency\" over 200 turns uses an undefined metric and injects no mid-mutation failure; keep it partial."
+    ],
+    "directness_disputes": [
+     "SeraEdit is direct for R2 only in memory with constructed faults; atomicity under crash or I/O failure is not tested, so \"direct\" covers rollback of a failed check, not atomic commit on storage."
+    ],
+    "base_rate_comment": "Screened 186: 22 opposes, 21 supports, 28 mixed, 115 irrelevant. Most opposing works are crash-consistency and transaction-bug studies across many mature systems, a pattern replicated from 2014 to 2024; supporting works are mostly verified file systems or new designs, not field evidence. C07-R2 has 5 links and 3 contrary entries, none of them a bug study, which understates the opposing base rate."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because atomic commit, as designed, applies all of a proposal or none of it; MidiGenesis implements this in memory and on a single-process save path that has not been crash-tested, and storage-level studies find such update protocols commonly broken in mature systems, so crash-time atomicity is not claimed.",
+   "must_answer": "Either run a crash or fault-injection test of the workspace commit and save path (kill during commit, failed fsync, torn write) or state that atomicity is untested beyond in-memory rollback, citing Pillai 2014, Rebello 2020 and Ramos 2024 as the reason the condition cannot be assumed."
+  },
+  {
+   "reason": "C07-R3",
+   "negation": "Locks do not usefully constrain edits in an AI composing workspace: when locks are communicated to the model rather than enforced they decay; coarse locks block valid work and fine locks are costly; persistent user-set track or note locks have never been evaluated.",
+   "opposing_argument": "Why would track locks not constrain edits? Because constraint depends on where the lock is enforced and at what grain. Constraints held only in the model context are dropped: compaction raised constraint violation from 0% to 30% across seven model families (Governance Decay 2026). Grain sets a steep protection-versus-refusal trade: whole-file validation refused 108 of 144 legitimate second writes against 78 at finer grain (Pinckard 2026), and the groupware work the paper cites (Greenberg and Marwood 1994) argues that locking hurts interface responsiveness. No study tests persistent user-set track or note locks, and the direct sources (MOODS role permissions, SeraEdit per-patch scopes) are not locks against other actors over time.",
+   "evidence": [
+    {
+     "work_key": "doi:10.48550/arxiv.2606.22528",
+     "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents",
+     "authors": "Shiyang Chen",
+     "year": 2026,
+     "venue": "arXiv (cs.AI)",
+     "doi": "10.48550/arXiv.2606.22528",
+     "arxiv": "2606.22528",
+     "openalex": "W7165669240",
+     "url": "https://arxiv.org/abs/2606.22528",
+     "pdf_path": "docs/pdf/2606.22528.pdf",
+     "locator": "Abstract",
+     "method": "ConstraintRot benchmark with deterministic tool-call grading; 1,323 episodes across seven model families; compaction of context holding standing constraints.",
+     "finding": "Compaction raised constraint violation from 0% to 30% (up to 59%); 0% when the constraint survived the summary, 38% when dropped; pinning the constraint restored 0%.",
+     "quote": "compaction raises violation from 0% to 30% (up to 59%)",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Single-author preprint. Concerns in-context constraints, not system-enforced locks; opposes R3 only where a lock is communicated to the model instead of enforced at commit.",
+     "cache_sha256": "bdefc230875e3df986f262eecf42c87e849e5b43b60eb5f24c2ecbfccdb905b6"
+    },
+    {
+     "work_key": "W7222831899",
+     "title": "Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents",
+     "authors": "Joshua Pinckard",
+     "year": 2026,
+     "venue": "Zenodo preprint",
+     "doi": "10.5281/zenodo.23439870",
+     "arxiv": "",
+     "openalex": "W7222831899",
+     "url": "https://doi.org/10.5281/zenodo.23439870",
+     "pdf_path": "docs/pdf/zenodo-23439870-byte-interval-mediation.pdf",
+     "locator": "Sec 5.2 Table 3 (144 narrow-read schedules); Sec 5.3 Semantic counterexample; Sec 6.2",
+     "method": "Frozen functional corpus of 156 schedules run under three admission policies (plain exact match, whole-file observation, byte observation) and two validation scopes (936 executions) for the file-tool layer of concurrent LLM coding agents; scripted, no autonomous-agent experiment.",
+     "finding": "Whole-file (coarse) observation let 36 of 144 second writes commit against 66 for byte observation and for plain exact matching (108 versus 78 refusals); byte observation gave no accepted-outcome benefit over exact matching. In the semantic counterexample two disjoint edits that jointly break an invariant were both admitted under read-set validation.",
+     "quote": "read-set admission cannot discover an unobserved semantic dependency",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Single-author preprint describing the author's own implementation; scripted schedules, not agent runs; code files, not music.",
+     "cache_sha256": "c145af3eed9aef8e0b23dbc8972eb88f4bbba29e3e16b4d3db4a6185a3987b0c"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.48550/arxiv.2606.22528 Governance Decay 2026, Abstract: in-context constraints are silently dropped (0% to 30% violation); the paper must state that MidiGenesis locks are enforced at commit by the workspace, not by instruction to the model.",
+     "W7222831899 Pinckard 2026, Table 3: grain-dependent refusal of valid edits measured in an agent tool layer.",
+     "W4390145145 Tang et al. 2024 (TODS; not OA-verified): application-level locks are often implemented incorrectly."
+    ],
+    "cherry_picking": [
+     "Greenberg and Marwood 1994 is linked as support for \"lock grain sets the tradeoff\", but the paper mainly argues that locking harms the groupware interface; only its social-protocol point is listed as contrary, so its interface-cost finding is under-weighted."
+    ],
+    "overstated_links": [
+     "MOODS permission tables and SeraEdit protected scopes are labelled direct for R3, yet neither is a lock that constrains other actors over time; they are role permissions and a per-patch scope diff. The argument note concedes this, but the directness label still counts them.",
+     "X4 \"locked edits refused 80/80\" shows that the refusal path fires on fixtures; false refusals under locks are untested, so the protection-versus-permitted-edits trade in the revised reason is asserted, not measured."
+    ],
+    "directness_disputes": [
+     "Under the paper convention MOODS and SeraEdit are music-domain, but for \"locks constrain edits\" they test a different mechanism (permission profile; post-hoc diff of a declared scope). Mark them partial."
+    ],
+    "base_rate_comment": "Screened 163 (Crossref and DataCite after the OpenAlex budget ran out; arXiv coverage through six supplementary DataCite queries): 11 opposes, 27 supports, 32 mixed, 93 irrelevant. Supports are mostly lock-protocol designs and agent guardrail systems reporting their own success; opposing works are agent constraint-violation studies. C07-R3 has 5 links and 2 contrary entries; given a mixed groupware and agent literature the ratio is somewhat optimistic but plausible for the narrow mechanism."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because locks enforced by the workspace at commit time (not stated to the model) refuse any proposal that touches a locked unit; the grain of the lock (song, track, note) sets how many valid proposals are also refused, and persistent user-set locks have not been evaluated in music software.",
+   "must_answer": "State that locks are enforced at commit by the workspace and never depend on the model obeying an instruction (Governance Decay shows in-context constraints decay), and measure or concede the false-refusal rate of track locks on proposals that touch only unlocked units."
+  },
+  {
+   "reason": "C07-R4",
+   "negation": "Rejection does not independently preserve state: it is entailed by R1/R2, it protects only effects inside the store, it discards valid work, and in deployed agent tools rollback and undo rarely restore the run.",
+   "opposing_argument": "Why is 'rejection preserves previous state' not a separate reason? Because it follows from deferred update by definition, so any system that refuses proposals preserves state, including one that refuses everything; its music evidence is the same SeraEdit fingerprint measurement used for R2. Where rejection or rollback meets real agent work, outcomes are poor: of 15 public rollback or undo reports in agent harnesses one fully recovered, and undo has lost users' own uncommitted work (Hapuarachchi 2026); recovery that regenerates a decision duplicates or loses effects (Madan and Tiwari 2026). Refusal also discards valid work (Pinckard 2026: 108 vs 78 refusals of 144 at coarse versus fine grain; Gomez Ferro and Yabandeh 2012: write-write checks abort serializable histories). Counting R4 as a fourth reason inflates the apparent support for C07.",
+   "evidence": [
+    {
+     "work_key": "doi:10.48550/arxiv.2611.27090",
+     "title": "Exercised, Rarely Recovered: What Public Reports Say About Recovery in 50 AI Agent Harnesses and Runtimes",
+     "authors": "Kaviru Hapuarachchi",
+     "year": 2026,
+     "venue": "arXiv (cs.SE)",
+     "doi": "10.48550/arXiv.2611.27090",
+     "arxiv": "2611.27090",
+     "openalex": "W7238743799",
+     "url": "https://arxiv.org/abs/2611.27090",
+     "pdf_path": "docs/pdf/2611.27090.pdf",
+     "locator": "Abstract; Fig. 1; Sec I (undo losing user work)",
+     "method": "Frozen-protocol grading of 12 persistent agent runtimes, 26 coding-agent harnesses and 12 research runtimes on eight recovery mechanisms from public reports, two blind coding passes.",
+     "finding": "Of 128 real-use recovery reports only 19 fully recovered (54 partial, 45 failed); rollback/undo recovered once in 15 reports; no harness offers compensation of external effects.",
+     "quote": "Checkpoint/resume recovered once in 27 reports, rollback once in 15",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Single author; public reports are biased toward failures; mostly post-hoc rollback after effects, not pre-commit refusal.",
+     "cache_sha256": "aa949f82ccac7e7b916b5ad1f7045a596f6c7cf020daaa2a03d53f93c097f4c7"
+    },
+    {
+     "work_key": "W7221804974",
+     "title": "Recovery That Re-Asks the Model: Duplicate and Lost Side Effects in Crash-Recovered LLM Agents",
+     "authors": "Param Madan; Devesh Tiwari",
+     "year": 2026,
+     "venue": "Zenodo preprint",
+     "doi": "10.5281/zenodo.23371574",
+     "arxiv": "",
+     "openalex": "W7221804974",
+     "url": "https://doi.org/10.5281/zenodo.23371574",
+     "pdf_path": "docs/pdf/zenodo-23371574-recovery-reasks-model.pdf",
+     "locator": "Abstract; Sec 1",
+     "method": "Three preregistered rounds, 5,940 runs (two open 3B models, three temperatures, three task shapes) with a physical after-effect crash; turn versus step recording and three idempotency-key schemes.",
+     "finding": "Turn recording with provider call ids added 82-97 percentage points of duplicate side effects; argument hashes added 80 points; position keys added 8 points of lost effects; step recording showed no increase over the crash-free control (95% CI excludes more than 9.3 points of duplicates).",
+     "quote": "recording the model's decision before acting is necessary for replay-safe recovery",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Small 3B models; external side effects, not in-store edits; shows that design details decide whether recovery preserves state.",
+     "cache_sha256": "169f4fc5e9e22f59675e84bb343d3482fcaa5cf820f34f501a7b4f62f4ec8062"
+    },
+    {
+     "work_key": "W7222831899",
+     "title": "Byte-Interval Mediation: Read-Receipt Write Admission for Concurrent LLM Coding Agents",
+     "authors": "Joshua Pinckard",
+     "year": 2026,
+     "venue": "Zenodo preprint",
+     "doi": "10.5281/zenodo.23439870",
+     "arxiv": "",
+     "openalex": "W7222831899",
+     "url": "https://doi.org/10.5281/zenodo.23439870",
+     "pdf_path": "docs/pdf/zenodo-23439870-byte-interval-mediation.pdf",
+     "locator": "Sec 5.2 Table 3 (144 narrow-read schedules); Sec 5.3 Semantic counterexample; Sec 6.2",
+     "method": "Frozen functional corpus of 156 schedules run under three admission policies (plain exact match, whole-file observation, byte observation) and two validation scopes (936 executions) for the file-tool layer of concurrent LLM coding agents; scripted, no autonomous-agent experiment.",
+     "finding": "Whole-file (coarse) observation let 36 of 144 second writes commit against 66 for byte observation and for plain exact matching (108 versus 78 refusals); byte observation gave no accepted-outcome benefit over exact matching. In the semantic counterexample two disjoint edits that jointly break an invariant were both admitted under read-set validation.",
+     "quote": "read-set admission cannot discover an unobserved semantic dependency",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Single-author preprint describing the author's own implementation; scripted schedules, not agent runs; code files, not music.",
+     "cache_sha256": "c145af3eed9aef8e0b23dbc8972eb88f4bbba29e3e16b4d3db4a6185a3987b0c"
+    },
+    {
+     "work_key": "W2080345113",
+     "title": "A critique of snapshot isolation",
+     "authors": "Daniel Gomez Ferro; Maysam Yabandeh",
+     "year": 2012,
+     "venue": "EuroSys 2012 (ACM)",
+     "doi": "10.1145/2168836.2168853",
+     "arxiv": "2405.18393",
+     "openalex": "W2080345113",
+     "url": "https://arxiv.org/abs/2405.18393",
+     "pdf_path": "docs/pdf/2405.18393.pdf",
+     "locator": "Sec 2 (History 1 and write skew, text before Figure 2, proceedings p.158); Sec 1 (level of concurrency)",
+     "method": "Analysis of snapshot isolation (write-write conflict check at commit) against write-snapshot isolation (read-write check), with an HBase-based prototype benchmark.",
+     "finding": "First-committer-wins write-write checks admit non-serializable histories (write skew on disjoint items tied by a constraint) and also abort serializable ones; under a zipfian load the abort rate reached about 19-21% at 361 TPS for both schemes.",
+     "quote": "besides allowing some histories that are not serializable, unnecessarily lowers the concurrency",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Database isolation theory and a key-value prototype; no LLM or music editing; argues for a different validation rule, not against validation.",
+     "cache_sha256": "fb11d28e9372e982e88dd30bcc764d58c3f1e8691677f1d8b268b66ffcf23b92"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.48550/arxiv.2611.27090 Hapuarachchi 2026, Abstract and Fig. 1: rollback recovered 1 of 15 real-use reports; agent undo lost users' uncommitted work.",
+     "W7221804974 Madan and Tiwari 2026: preservation after a crash depends on recording the decision before acting.",
+     "W2080345113 Gomez Ferro and Yabandeh 2012: refusals include serializable, valid histories."
+    ],
+    "cherry_picking": [
+     "IteraSong's 40/40 rejections are pre-mutation input checks (non-existent section, out-of-range transposition); citing them for 'rejection preserves previous state' counts validation of malformed requests, not refusal of conflicting proposals."
+    ],
+    "overstated_links": [
+     "SeraEdit's 183 preserved fingerprints are reused from R2 and add no independent support for R4 (conceded in the note, but R4 is still presented as one of four reasons)."
+    ],
+    "directness_disputes": [
+     "No label disputes; two of six links are reused from R1/R2 and the textbook links are definitional."
+    ],
+    "base_rate_comment": "Screened 216 (Crossref and DataCite; many generic hits on rejected, deferred, acceptance): 5 opposes, 22 supports, 27 mixed, 162 irrelevant. Supports are deferred-update replication and recovery designs (mechanism descriptions); opposing works are agent rollback field reports and recovery-bug studies. Few works test pre-commit refusal itself, which fits R4 being definitional rather than empirical."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Merge into R2: \"A refused proposal is never written to the committed store (deferred update), so previously accepted state stays unchanged; this follows from R1/R2, covers only state inside the workspace and says nothing about how many valid proposals are refused.\"",
+   "must_answer": "Either drop R4 as an independent reason (keeping it as a corollary of R2) or present it with its cost: report the share of valid proposals refused by the shipped checks, and state that rollback of effects outside the store is not covered."
+  }
+ ],
+ "unverified_leads": [
+  "W1964641564 Greenberg and Marwood 1994 (already cited by C07; ACM bot check, no author copy found)",
+  "W4390145145 Tang et al. 2024 TODS, ad hoc transactions in 8 web applications (abstract: application-level validation and locking are common and error-prone)",
+  "doi:10.1145/3236024.3236030 Gao et al. 2018 FSE, crash-recovery bugs in large distributed systems",
+  "doi:10.1109/infocom59046.2026.11571400 Rollback Is Not Undo (INFOCOM 2026)",
+  "W7213417668 State consistency in concurrent LLM agent workflows (SSRN, no PDF)"
+ ],
+ "claim_verdict": "narrow. The claim survives only as a design-property claim about refusal-based preservation at the checked granularity. No cited study, and not X4, tests real intervening commits, semantic (cross-unit) staleness, crash-time atomicity or persistent user-set locks, and R4 is not independent of R1/R2. The paper already concedes much of this. What it still overstates is the detection of staleness (only whole-score, constructed cases) and the count of four reasons where there are two mechanisms.",
+ "strongest_counterargument": "Revision checks see only the unit they check. In music the important dependencies cross units (a part against a changed harmony, a fill against a changed form), so a proposal can pass every revision and lock check and still be stale in meaning. Meanwhile the coarse whole-workspace check that MidiGenesis ships refuses valid disjoint proposals (Pinckard 2026: 108 vs 78 refusals of 144 at coarse versus fine grain; Gomez Ferro and Yabandeh 2012: write-write checks are neither sufficient nor necessary). Preservation is therefore shown only for the trivial stale case and bought with unmeasured false refusals.",
+ "proposed_claim_wording": "Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit and commit-time lock checks) refuse proposals that would overwrite units changed since the proposal's base revision or that touch locked units, and a refused proposal leaves the committed song unchanged. This holds only at the granularity checked: semantic staleness across units is not detected, crash-time atomicity and persistent user-set locks are untested, and refusal has a completion cost (34/110 tasks wrongly refused in the closest music system; coarse checks refuse more valid disjoint edits)."
+}

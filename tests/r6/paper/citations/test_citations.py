@@ -245,7 +245,7 @@ class RecountTests(Base):
         self.assertIn("sources.json", self.stderr)
         paper2 = self.tmp / "p2"
         shutil.copytree(FIXTURE, paper2)
-        (paper2 / "lit" / "C01.json").write_text("{not json", encoding="utf-8")
+        (paper2 / "evidence" / "literature" / "C01.json").write_text("{not json", encoding="utf-8")
         self.assertEqual(self.run_check(paper=paper2)[0], 4)
         argv_rule = self.tmp / "norule.py"
         argv_rule.write_text("X = 1\n", encoding="utf-8")

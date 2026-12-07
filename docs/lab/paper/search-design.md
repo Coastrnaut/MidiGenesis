@@ -31,9 +31,9 @@ Access was probed in [access-probes.jsonl](access-probes.jsonl):
 - Retracted works, checked via Crossref `update-to` / relation fields when the work is a candidate.
 
 ## Screening schema
-Per worker: `lit/screening-C##.csv`, with columns
+Per worker: `evidence/literature/screening-C##.csv`, with columns
 `work_key, title, year, stage (title|abstract|full_text), decision (include|exclude), reason, claim_reason`.
-Queries go to `lit/search-log-C##.jsonl` as `{date, source, query, filters, returned, examined, notes}`. The lead
+Queries go to `evidence/literature/search-log-C##.jsonl` as `{date, source, query, filters, returned, examined, notes}`. The lead
 merges both into `screening.csv` and `search-log.jsonl`.
 
 ## Deduplication

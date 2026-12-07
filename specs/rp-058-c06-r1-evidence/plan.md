@@ -14,7 +14,7 @@ trail because no link tests the mechanism on music. Research only; the umbrella 
 **Language/Version**: Python 3 stdlib (`python -I`) for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`MidiGenesis-research/0.1` UA), arXiv
 direct PDF (`https://arxiv.org/pdf/<id>`, >= 3 s spacing, 60 s on 429); `pdftotext` or equivalent for reading
-**Storage**: `docs/lab/paper/lit/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv`; PDFs in `docs/pdf/`
 (gitignored)
 **Testing**: JSON parses; contract checks in [contracts/merge-record.md](contracts/merge-record.md); quickstart
 commands; `ctest --preset windows-msvc-release -R "^(governance|docs)\."` is not required (no specs/MG/ledger files
@@ -51,9 +51,9 @@ specs/rp-058-c06-r1-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C06.json              reason C06-R1: links, contrary, argument_note, no_direct_search
-docs/lab/paper/lit/search-log-C06.jsonl  appended queries
-docs/lab/paper/lit/screening-C06.csv     appended decisions
+docs/lab/paper/evidence/literature/C06.json              reason C06-R1: links, contrary, argument_note, no_direct_search
+docs/lab/paper/evidence/literature/search-log-C06.jsonl  appended queries
+docs/lab/paper/evidence/literature/screening-C06.csv     appended decisions
 docs/pdf/                                cached PDFs (gitignored, read-only check unless re-fetch needed)
 ```
 **Structure Decision**: edit only the C06-R1 object inside `C06.json`; other reasons are edited by RP-059..RP-061 in

@@ -10,7 +10,7 @@
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C11.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C11-R1..R4).
+- `docs/lab/paper/evidence/literature/C11.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C11-R1..R4).
 - `docs/lab/paper/scope.md`.
 
 Claim (original): "A provider-neutral layer enables scoped local-versus-remote comparison."

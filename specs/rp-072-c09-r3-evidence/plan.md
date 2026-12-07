@@ -14,7 +14,7 @@ SHARP dual-use remark only if it fits; otherwise record it for the lead. No merg
 **Language/Version**: Python 3 stdlib (`python -I`) for JSON reads and checks
 **Primary Dependencies**: `lit/C09.json`, `claim-evidence-matrix.csv`, `lit/review-round2-C07-C08-C09-C20.json`,
 `lit/candidates/scout-*/`
-**Storage**: `docs/lab/paper/lit/C09.json` (C09-R3 `argument_note` only, if needed)
+**Storage**: `docs/lab/paper/evidence/literature/C09.json` (C09-R3 `argument_note` only, if needed)
 **Testing**: [contracts/note-check.md](contracts/note-check.md); [quickstart.md](quickstart.md)
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis`
 **Project Type**: research documentation feature (no native build)
@@ -40,7 +40,7 @@ specs/rp-072-c09-r3-evidence/
 ├── contracts/note-check.md
 ├── checklists/requirements.md
 └── tasks.md
-docs/lab/paper/lit/C09.json   C09-R3 argument_note (edit only if a review point is missing)
+docs/lab/paper/evidence/literature/C09.json   C09-R3 argument_note (edit only if a review point is missing)
 ```
 **Structure Decision**: read-mostly feature; any edit confined to the C09-R3 object.
 

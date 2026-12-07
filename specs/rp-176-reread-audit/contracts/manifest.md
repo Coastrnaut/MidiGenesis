@@ -1,6 +1,6 @@
 # Contract: audit manifest
 
-File `docs/lab/paper/audit/manifest.json`, UTF-8 JSON object, written by the lead only.
+File `docs/lab/paper/archive/reread-audit/manifest.json`, UTF-8 JSON object, written by the lead only.
 
 - Key `_pin` (object, required before readers start): `commit` (40-hex research-paper commit), `register_sha256`
   (64-hex digest of docs/lab/paper/evidence-register.json at that commit), `counted_links` (int, 373 at writing),

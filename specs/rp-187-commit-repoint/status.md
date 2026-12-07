@@ -11,7 +11,7 @@ recorded in the repository. The map was read from engineering's folder outside t
 - By step: docs/lab/paper 1,462 places in 205 files (T004); docs/lab/eng-support 1,534 in 31 (T005); other docs/lab 143
   in 12 (T006); specs/rp-* 376 in 172 (T007); manuscript 60 (T013); round 6 generator sources and their outputs
   prompts.md and round6-plan.md (T011, net after the follow-up).
-- Audit pin: `_pin.commit` of docs/lab/paper/audit/manifest.json and the pin in 21 audit records re-pointed together;
+- Audit pin: `_pin.commit` of docs/lab/paper/archive/reread-audit/manifest.json and the pin in 21 audit records re-pointed together;
   `reread_audit.py pin-check` gives the same result before and after except the commit (no pin-equality problem; the
   register drift and register/manifest pair counts it reports were present before and are unrelated).
 

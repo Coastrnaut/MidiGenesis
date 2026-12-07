@@ -3,7 +3,7 @@
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
 1. JSON parses and shows the reason:
-   `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C09.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C09-R1'][0];print(len(r['links']),len(r['contrary']),type(r.get('no_direct_search')).__name__)"`
+   `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C09.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C09-R1'][0];print(len(r['links']),len(r['contrary']),type(r.get('no_direct_search')).__name__)"`
    Expected: links 3 (unchanged), contrary = pre-feature count + number of candidates merged (3 + 2 = 5 when both are
    merged), `str`.
 2. Merged contrary items carry `revision` 3, `merged_from`, `bearing`, `review_status` "awaiting re-review".

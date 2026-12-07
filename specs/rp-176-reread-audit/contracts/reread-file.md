@@ -1,4 +1,4 @@
-# Contract: claim audit file `docs/lab/paper/audit/reread-CXX.json`
+# Contract: claim audit file `docs/lab/paper/archive/reread-audit/reread-CXX.json`
 
 UTF-8 JSON, 2-space indent, written by the claim's reader only. Field names are exact.
 

@@ -68,7 +68,7 @@ Counts after review: **counted 6 (2 direct, from 2 independent groups)**.
 
 ## Red team RP-149 (2026-12-03)
 
-Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R3 verdict **narrow**.
+Input: `docs/lab/paper/evidence/literature/redteam-C12.json`, C12-R3 verdict **narrow**.
 
 | Work | Role | Identity | sha256 | Locator read |
 |---|---|---|---|---|

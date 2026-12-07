@@ -28,7 +28,7 @@ from pathlib import Path
 
 PAPER = Path(__file__).resolve().parents[1]
 ROOT = PAPER.parents[2]
-MANIFEST = PAPER / "audit" / "manifest.json"
+MANIFEST = PAPER / "archive" / "reread-audit" / "manifest.json"
 REGISTER = PAPER / "evidence-register.json"
 MANUSCRIPT_REL = "docs/lab/paper/manuscript.md"
 CLAIMS = [f"C{n:02d}" for n in range(1, 21)]
@@ -394,7 +394,7 @@ class Checker:
 
 
 def parse_opts(args: list[str]) -> tuple[list[str], set, Path]:
-    flags, rest, audit_dir = set(), [], PAPER / "audit"
+    flags, rest, audit_dir = set(), [], PAPER / "archive" / "reread-audit"
     it = iter(args)
     for a in it:
         if a == "--audit-dir":

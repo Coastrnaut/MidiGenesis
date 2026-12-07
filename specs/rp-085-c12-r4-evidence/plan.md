@@ -13,7 +13,7 @@ RP-082). Rewrite the `argument_note`; counted baseline (4 links, 2 direct) alrea
 **Language/Version**: Python 3 stdlib (`python -I`); Markdown/JSON/CSV
 **Primary Dependencies**: OpenAlex (bearer header only), Crossref (LNCS DOI), arXiv direct PDF only if cache missing;
 `pdftotext` or equivalent
-**Storage**: `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`;
+**Storage**: `docs/lab/paper/evidence/literature/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`;
 audit trace `specs/rp-085-c12-r4-evidence/verification.md`
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: shared checkout (Windows)
@@ -44,7 +44,7 @@ specs/rp-085-c12-r4-evidence/
 ├── checklists/requirements.md  checklists/evidence.md
 ├── verification.md   (Phase B audit trace)
 └── tasks.md
-docs/lab/paper/lit/C12.json  search-log-C12.jsonl  screening-C12.csv   (C12-R4 only)
+docs/lab/paper/evidence/literature/C12.json  search-log-C12.jsonl  screening-C12.csv   (C12-R4 only)
 ```
 **Structure Decision**: edit only the C12-R4 object; last in the serial order.
 

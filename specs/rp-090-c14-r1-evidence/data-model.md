@@ -1,6 +1,6 @@
 # Data model: Evidence C14-R1
 
-Schema base: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
+Schema base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
 
 - **Reason C14-R1** (`reasons[0]` in `lit/C14.json`): id, text, revised_text, status (`narrowed`), links[], contrary[],
   note, argument_note (<= 4 sentences), optional no_direct_search (one-line string).

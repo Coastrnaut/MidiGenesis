@@ -3,31 +3,31 @@
 **Input**: Design documents from `specs/rp-047-c03-r2-evidence/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
 **Tests**: none requested; validation by quickstart.md.
-**Order**: runs after RP-046 finishes its edits of `docs/lab/paper/lit/C03.json`; Phase B only after "proceed".
+**Order**: runs after RP-046 finishes its edits of `docs/lab/paper/evidence/literature/C03.json`; Phase B only after "proceed".
 
 ## Phase 1: Setup
 
-- [X] T001 Snapshot `docs/lab/paper/lit/C03.json` to scratchpad `sk-c03/C03.before-rp047.json`; confirm C03-R2 has 4 links, 1 direct (MorpheuS)
-- [X] T002 Confirm no scout candidate file exists for C03-R2 under `docs/lab/paper/lit/candidates/`
+- [X] T001 Snapshot `docs/lab/paper/evidence/literature/C03.json` to scratchpad `sk-c03/C03.before-rp047.json`; confirm C03-R2 has 4 links, 1 direct (MorpheuS)
+- [X] T002 Confirm no scout candidate file exists for C03-R2 under `docs/lab/paper/evidence/literature/candidates/`
 
 ## Phase 2: Foundational
 
-- [X] T003 Resolve the OpenAlex work IDs of MorpheuS (doi:10.1109/taffc.2017.2737984) and Wallis et al. 2011 (doi:10.5281/zenodo.849860) for the chaining step; log both lookups in `docs/lab/paper/lit/search-log-C03.jsonl`
+- [X] T003 Resolve the OpenAlex work IDs of MorpheuS (doi:10.1109/taffc.2017.2737984) and Wallis et al. 2011 (doi:10.5281/zenodo.849860) for the chaining step; log both lookups in `docs/lab/paper/evidence/literature/search-log-C03.jsonl`
 
 ## Phase 3: User Story 1 - Structural-parameter gap searched (P1)
 
 **Goal**: gap closed by a verified link or documented. **Independent test**: quickstart steps 1-2.
 
-- [X] T004 [US1] Run the planned OpenAlex queries 1-4 from `specs/rp-047-c03-r2-evidence/research.md` (`select=` fields, `per-page<=10`, query 4 with publication_year 2023-2026); log each in `docs/lab/paper/lit/search-log-C03.jsonl`
-- [X] T005 [US1] Run the chaining query 5 (`cites:` MorpheuS or Wallis et al.) and log it in `docs/lab/paper/lit/search-log-C03.jsonl`
-- [X] T006 [US1] Run Crossref queries 6-7 with `User-Agent: MidiGenesis-research/0.1` and log them in `docs/lab/paper/lit/search-log-C03.jsonl`
-- [X] T007 [US1] Screen every examined hit by title/abstract against the inclusion rule "measured setting-versus-output correspondence for a structural parameter (form, length, repetition, phrase) of a training-free generator on symbolic music"; write one row per examined hit to `docs/lab/paper/lit/screening-C03.csv` (claim_reason C03-R2)
-- [X] T008 [US1] For any included hit: fetch the lawful OA PDF to `docs/pdf/` (arXiv >= 3 s apart, 60 s on 429), record sha256 and source_url, read the locator, and add a link to C03-R2 in `docs/lab/paper/lit/C03.json` with the full umbrella schema and `"revision": 3`
-- [X] T009 [US1] If no hit is included: add `no_direct_search` to C03-R2 in `docs/lab/paper/lit/C03.json` with {scope, queries (>= 6, each {date, source, query, returned, examined}), sources ["openalex","crossref"], conclusion "none found"}
+- [X] T004 [US1] Run the planned OpenAlex queries 1-4 from `specs/rp-047-c03-r2-evidence/research.md` (`select=` fields, `per-page<=10`, query 4 with publication_year 2023-2026); log each in `docs/lab/paper/evidence/literature/search-log-C03.jsonl`
+- [X] T005 [US1] Run the chaining query 5 (`cites:` MorpheuS or Wallis et al.) and log it in `docs/lab/paper/evidence/literature/search-log-C03.jsonl`
+- [X] T006 [US1] Run Crossref queries 6-7 with `User-Agent: MidiGenesis-research/0.1` and log them in `docs/lab/paper/evidence/literature/search-log-C03.jsonl`
+- [X] T007 [US1] Screen every examined hit by title/abstract against the inclusion rule "measured setting-versus-output correspondence for a structural parameter (form, length, repetition, phrase) of a training-free generator on symbolic music"; write one row per examined hit to `docs/lab/paper/evidence/literature/screening-C03.csv` (claim_reason C03-R2)
+- [X] T008 [US1] For any included hit: fetch the lawful OA PDF to `docs/pdf/` (arXiv >= 3 s apart, 60 s on 429), record sha256 and source_url, read the locator, and add a link to C03-R2 in `docs/lab/paper/evidence/literature/C03.json` with the full umbrella schema and `"revision": 3`
+- [X] T009 [US1] If no hit is included: add `no_direct_search` to C03-R2 in `docs/lab/paper/evidence/literature/C03.json` with {scope, queries (>= 6, each {date, source, query, returned, examined}), sources ["openalex","crossref"], conclusion "none found"}
 
 ## Phase 4: User Story 2 - Argument note (P2)
 
-- [X] T010 [US2] Rewrite C03-R2 `argument_note` in `docs/lab/paper/lit/C03.json` (<= 4 sentences): MorpheuS tension and the two affect studies show measured correspondence; concede affect-only scope, MeloForm partial, and the structural-parameter search result
+- [X] T010 [US2] Rewrite C03-R2 `argument_note` in `docs/lab/paper/evidence/literature/C03.json` (<= 4 sentences): MorpheuS tension and the two affect studies show measured correspondence; concede affect-only scope, MeloForm partial, and the structural-parameter search result
 
 ## Phase 5: Polish
 
@@ -44,8 +44,8 @@ MVP = US1 (the gap is searched and documented); US2 refreshes the note.
 
 ## Phase 6: Convergence
 
-- [X] T013 Lead: independent re-review of the two revision-3 links in C03-R2 (Aspromallis and Gold 2016, proposed direct; Braga et al. 2025, indirect) and of the extended revised_text in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-008 (missing; owned by the lead) — done: lit/review-round3-C03.json (Aspromallis and Gold 2016 supports direct; Braga et al. 2025 partial), Aspromallis directness re-checked in review-round4-C03.json; matrix regenerated 58648e90; ledger RP-047 done 0ff62d2e
-- [X] T014 Align the claim-level `revised_claim` sentence "no form or length parameter has an adherence study" in `docs/lab/paper/lit/C03.json` with C03-R2's new form-ending case study (narrow to "no graded form or length adherence study"), through RP-120 or the lead per FR-006 and spec §Context (partial)
+- [X] T013 Lead: independent re-review of the two revision-3 links in C03-R2 (Aspromallis and Gold 2016, proposed direct; Braga et al. 2025, indirect) and of the extended revised_text in `docs/lab/paper/evidence/literature/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-008 (missing; owned by the lead) — done: lit/review-round3-C03.json (Aspromallis and Gold 2016 supports direct; Braga et al. 2025 partial), Aspromallis directness re-checked in review-round4-C03.json; matrix regenerated 58648e90; ledger RP-047 done 0ff62d2e
+- [X] T014 Align the claim-level `revised_claim` sentence "no form or length parameter has an adherence study" in `docs/lab/paper/evidence/literature/C03.json` with C03-R2's new form-ending case study (narrow to "no graded form or length adherence study"), through RP-120 or the lead per FR-006 and spec §Context (partial)
 
 ## Phase 7: Convergence
 

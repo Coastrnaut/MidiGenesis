@@ -17,7 +17,7 @@ No product code, no native build.
 **Language/Version**: Python 3 stdlib (`python -I`) one-liners for hashing and keyed JSON edits; Markdown/JSON/CSV
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed; `select=`, `per-page<=10`), Crossref (plain
 User-Agent), cached PDFs in `docs/pdf/` (gitignored); arXiv PDF fetch only for a new OA hit (>= 3 s apart, 60 s on 429)
-**Storage**: `docs/lab/paper/lit/C13.json` (reason C13-R4 only), `lit/search-log-C13.jsonl`, `lit/screening-C13.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C13.json` (reason C13-R4 only), `lit/search-log-C13.jsonl`, `lit/screening-C13.csv`
 **Testing**: quickstart checks and `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes; lead commits)
 **Project Type**: research documentation (evidence feature)
@@ -51,9 +51,9 @@ specs/rp-089-c13-r4-evidence/
 ```
 ### Research artifacts touched in Phase B
 ```text
-docs/lab/paper/lit/C13.json              reason C13-R4 only (links, missingness_gap, argument_note)
-docs/lab/paper/lit/search-log-C13.jsonl  verification and missingness queries, tagged RP-089
-docs/lab/paper/lit/screening-C13.csv     one row per candidate decision
+docs/lab/paper/evidence/literature/C13.json              reason C13-R4 only (links, missingness_gap, argument_note)
+docs/lab/paper/evidence/literature/search-log-C13.jsonl  verification and missingness queries, tagged RP-089
+docs/lab/paper/evidence/literature/screening-C13.csv     one row per candidate decision
 docs/pdf/                                new OA PDF only if the missingness search finds one
 ```
 **Structure Decision**: keyed edits to reason C13-R4 only; reload `lit/C13.json` before each write.

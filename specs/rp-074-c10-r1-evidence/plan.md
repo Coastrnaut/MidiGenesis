@@ -22,7 +22,7 @@ in the scratch directory `.../scratchpad/sk-c10/`.
 **Primary Dependencies**: OpenAlex (bearer key read from file at call time, never printed); Crossref for DOIs; arXiv
 records for preprints; `pdftotext` for reading the cached PDFs.
 
-**Storage**: `docs/lab/paper/lit/C10.json` (reason C10-R1 object only), `lit/search-log-C10.jsonl`,
+**Storage**: `docs/lab/paper/evidence/literature/C10.json` (reason C10-R1 object only), `lit/search-log-C10.jsonl`,
 `lit/screening-C10.csv`. PDFs in `docs/pdf/` (gitignored); all five present with matching sha256 (research R1).
 
 **Testing**: JSON parses; recomputed sha256 equals recorded; note has 4 sentences or fewer; screening has one row per
@@ -71,11 +71,11 @@ specs/rp-074-c10-r1-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C10.json              reason C10-R1: links[], contrary[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C10.jsonl  appended lookup lines tagged RP-074
-docs/lab/paper/lit/screening-C10.csv     appended screening rows
+docs/lab/paper/evidence/literature/C10.json              reason C10-R1: links[], contrary[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C10.jsonl  appended lookup lines tagged RP-074
+docs/lab/paper/evidence/literature/screening-C10.csv     appended screening rows
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-sys/C10-R1.json, scout-contra/C10.json   inputs (read only)
+docs/lab/paper/evidence/literature/candidates/scout-sys/C10-R1.json, scout-contra/C10.json   inputs (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

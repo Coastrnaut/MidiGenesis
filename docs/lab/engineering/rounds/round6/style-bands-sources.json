@@ -2,7 +2,7 @@
   "schema": "mg.style_bands_sources.v1",
   "feature": "MG-661 (R6-049)",
   "frozen": "2026-12-04",
-  "reference_set": "every verified link of docs/lab/paper/lit/C13.json, C15.json and C16.json whose finding quotes numbers; quote = the finding text verbatim; no new search, download or reading",
+  "reference_set": "every verified link of docs/lab/paper/evidence/literature/C13.json, C15.json and C16.json whose finding quotes numbers; quote = the finding text verbatim; no new search, download or reading",
   "matching_rule": "a band is created only when a mapping row maps the source measure to a registry metric with definition_match true: same numerator, denominator and note population as the registry formula; corpus or style differences do not matter (bands are per style)",
   "labels": {
     "soft": "soft reference, not quality",
@@ -17,7 +17,7 @@
       "year": 2025,
       "locator": "Sec 2.1.4 \"Conditioning\" (p. 7 of arXiv v4); Sec 5.1 \"Validity\" (pp. 22-23)",
       "quote": "The survey states that interpreting specific output characteristics as proxies for an overall assessment is at best questionable, since any set of characteristics covers only a small facet of the music; Sec 5.1 adds that good performance on one criterion need not imply good performance on others.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "48f6a200be11320930b9c55d152a380bf9ab6fdd803b2ac7cd6c0841bfd82173",
       "status": "literature-only, not transcribed"
     },
@@ -29,7 +29,7 @@
       "year": 2025,
       "locator": "Abstract; Sec. 2.1 (p. 2); Sec. 3, Table 1 (p. 6); Sec. 4, Table 2 (p. 8)",
       "quote": "On MusicPrefs (crowdsourced pairwise preferences over only 7 text-to-music systems), the ranking induced by standard FAD (VGGish) had Kendall tau 0.14 (p=0.77) with overall human preference, while a MAUVE-on-MERT metric reached 0.62 (p=0.07); in synthetic meta-evaluations nearly all existing metrics failed to track at least one of four desiderata (fidelity, musicality, context length, diversity).",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "773472cc847c856766e9c5bc0e5dd0d251a37d667c4bf72840a0afeade360fb7",
       "status": "literature-only, not transcribed"
     },
@@ -41,7 +41,7 @@
       "year": 2013,
       "locator": "Sec. 3.3 Validity, Reliability and Efficiency (manuscript p. 7); Sec. 4.1 Conclusion Validity (p. 9); Sec. 4.4 Construct Validity",
       "quote": "Sec. 4.4 (construct validity) reports little correlation between system-measures and user-measures in Text IR user studies; Sec. 4.1 (conclusion validity) notes that some measures correlate better with others than with themselves and that a system-measure difference need not be noticeable to end users.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
       "status": "literature-only, not transcribed"
     },
@@ -53,7 +53,7 @@
       "year": 2020,
       "locator": "Sec 4 \"Dataset Analysis\", Fig. 5 (p. 4) and Figs. 6-7 (p. 5)",
       "quote": "Across eleven symbolic datasets, song length distributions differ greatly in range, median and variance; tempo and key distributions also differ, with default-tempo peaks at 100 and 120 qpm in the Lakh MIDI Dataset and very few minor keys in most datasets.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8",
       "status": "literature-only, not transcribed"
     },
@@ -65,7 +65,7 @@
       "year": 2004,
       "locator": "Sec 3 (109 features: instrumentation, texture, rhythm, dynamics, pitch statistics, melody, chords); Sec 6 and Fig. 2",
       "quote": "109 high-level features computed from 950 MIDI files separated the recordings by genre with about 98% accuracy for 3 root genres and 90% for 9 leaf genres under five-fold cross-validation.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "caf5d58ba9fe6b82966689ccee37cee4f8866d3a79a4b2b279940f3d1a73960d",
       "status": "literature-only, not transcribed"
     },
@@ -77,7 +77,7 @@
       "year": 2023,
       "locator": "Sec. 3.3 and Sec. 4.1 (pp. 3-4, incl. 'higher SI-x value' caveat); Sec. 5.2, Tables 2-4 'Real' column (p. 5)",
       "quote": "Real-data reference values of the same symbolic metrics differ by corpus (e.g. SI-short 0.46 Folk, 0.32 MAESTRO, 0.51 DadaGP rock), and switching the token representation (base vs BPE vs Unigram) for the same model and data shifts the metric values of generated output; the authors state a higher structureness value is not better per se and judge closeness to the real corpus instead.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "7ed46d941ac0a58d7a7cde597f92404a0fdaee9fd55d70006fd16662da0ebd31",
       "status": "literature-only, not transcribed"
     },
@@ -89,7 +89,7 @@
       "year": 2024,
       "locator": "Table 2 (FMD across MidiCaps genre subsets, 10,000 samples each); Table 1 (same references and models under MIDI vs ABC input); Limitations",
       "quote": "FMD between genre subsets of MidiCaps (10,000 samples each) ranged from 33.05 to 159.63; with the same models and references, switching the CLaMP 2 input from MIDI to ABC changed values (Folk v2 / GPT-2: 17.97 vs 25.84) and flipped the order of the POP909 and MAESTRO distances (751.41 > 478.39 under MIDI; 522.44 < 630.88 under ABC).",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
       "status": "literature-only, not transcribed"
     },
@@ -101,7 +101,7 @@
       "year": 2024,
       "locator": "Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5; Sec. 4.3 (genre-imbalance observation)",
       "quote": "FAD's agreement with listener ratings varied with the reference set and embedding (Fig. 5), and inspection of the five lowest per-song FAD excerpts suggested that a genre-imbalanced reference may bias scores (Sec. 4.3, qualitative).",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
       "status": "literature-only, not transcribed"
     },
@@ -113,7 +113,7 @@
       "year": 2026,
       "locator": "Abstract; Sec. 1 contributions; Sec. 3 (genre-balanced MTG-Jamendo and M6 sets)",
       "quote": "On genre-balanced sets (MTG-Jamendo 10 genres x 50; M6 10 genres x 100) a learned aesthetic scorer used genre as a proxy, overestimating pop and undervaluing high-quality samples of other genres, so cross-genre comparisons disagreed with human preferences.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "ffa4fcbfcd060531cb4a6284e51f84136fcaa182e261b6291d63609c2c29298b",
       "status": "literature-only, not transcribed"
     },
@@ -125,7 +125,7 @@
       "year": 2017,
       "locator": "Sec 5.1, Fig. 2 (p. 6) and Table 1",
       "quote": "A melody RNN tuned with music-theory rewards only (no data-likelihood term) drove the data log-likelihood to an average of -3.65, roughly a random policy with respect to the trained note model, while rule metrics improved.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
       "status": "literature-only, not transcribed"
     },
@@ -137,7 +137,7 @@
       "year": 2026,
       "locator": "Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Sec. 3.4 repetition penalty (p. 6); Sec. 5 participant remark P7 (p. 9); Tables 1-2 (p. 15)",
       "quote": "RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and one user-study participant (P7) said the model kept giving the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "e31316d3620007b2b3c3ee25a7cfc4114899f3e04d56c7e6057cde59e7b519d7",
       "status": "literature-only, not transcribed"
     },
@@ -149,7 +149,7 @@
       "year": 2024,
       "locator": "Abstract; Sec. 1 (p. 1); Table 1 and Fig. 2 (p. 3)",
       "quote": "A model trained to exploit PESQ reached 3.82 PESQ on VB-DMD (state-of-the-art level) while being rated worst in a listening experiment with 10 audio experts, and most other instrumental metrics were worse than for the noisy input.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "528135b8625645c201beb7749254d0a8a6939ffa52b89226a7313f347a46b7b4",
       "status": "literature-only, not transcribed"
     },
@@ -161,7 +161,7 @@
       "year": 2011,
       "locator": "Sec 4 and Fig. 1 (power, p. 599); Sec 5 and Fig. 2 (stability, pp. 599-600)",
       "quote": "Resampling MIREX 2009 audio music similarity results showed that only about 54-57% of system pairs differed significantly with 100 queries, and that with smaller query sets the same pair could be significant on one sample but not another (a few percent of comparisons at 40 or more queries, more below); significant differences never reversed sign.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "2518cbacbbb7c884795af89bca3294dd3afa413edfe703e9c0853893635fc5a7",
       "status": "literature-only, not transcribed"
     },
@@ -173,7 +173,7 @@
       "year": 2024,
       "locator": "Sec. 3 definitions and Table 1 (pp. 3-4)",
       "quote": "Across 10 identically configured 7B pretraining runs, seed standard deviation reached about 1-2 points and per-model bootstrap 95% confidence intervals up to 8.3 points on small benchmarks (e.g. COPA SD 2.15, CI 8.30); the authors urge practitioners to factor variance into model comparisons.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "c27743bbd107d848e5588ba59c09085aee2ce437783de9135dd6095681ddf13c",
       "status": "literature-only, not transcribed"
     },
@@ -185,7 +185,7 @@
       "year": 2026,
       "locator": "Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780, p. 4); App. Table 6 (mode-drop battery, CLaMP 2 clean mean-matched, p. 13)",
       "quote": "With permutation tests at 780 samples per side (the smallest per-genre subset of the symbolic corpus) on real embeddings of symbolic music (CLaMP 2), audio and images, the default KID and KAD kernels detected a mean shift in every run but a transport-matched rotation in at most 4 of 20 runs per music or audio space, and a mean-matched mode drop only at about control level (CLaMP 2: 4 of 50 median, 2 of 50 cubic); the authors recommend that a reported kernel distance state its sample budget and the changes it can detect.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "74a69ff717ee0230a55aafe19cfe8b6dd9d3e0b5849461827b1e19f8773802f2",
       "status": "literature-only, not transcribed"
     },
@@ -197,7 +197,7 @@
       "year": 2024,
       "locator": "Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5",
       "quote": "FAD on generated music decreased with sample size at different rates for different models and embeddings (Fig. 1), so values computed at different sample sizes are biased differently; the authors extrapolate to an infinite sample size to correct it.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
       "status": "literature-only, not transcribed"
     },
@@ -209,7 +209,7 @@
       "year": 2026,
       "locator": "Abstract (findings a-d and protocol); Sec. 1; Sec. 4.1 (between- and within-seed CoV, per-seed FID span, p. 6); Sec. 4.4 (CoV 0.74-2.06% over 76 cells, p. 8)",
       "quote": "Across several hundred retrained SiT image generators, retraining with a new seed moved FID 3.2 times more than resampling; the coefficient of variation stayed within 0.74-2.06% over 76 cells (between-seed about 1.3%, within-seed about 0.4%), per-seed mean FIDs spanned 33.75-35.42 (about 5% of the mean), and the authors treat gaps below about 1.3% as inconclusive.",
-      "lit_record": "docs/lab/paper/lit/C13.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C13.json",
       "cache_sha256": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
       "status": "literature-only, not transcribed"
     },
@@ -221,7 +221,7 @@
       "year": 2021,
       "locator": "Sec 4 (metric definitions); Sec 5.2 and Table 1 (arXiv v3 pp. 11-12, 17-19)",
       "quote": "Defines chord tone to non-chord tone ratio, pitch consonance score and melody-chord tonal distance, all computed from a melody against its chord labels. On 9,226 melody/chord pairs these metrics separated harmonization methods (template/HMM high consonance, GA low) consistently with a 202-participant listening test.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
       "status": "literature-only, not transcribed"
     },
@@ -233,7 +233,7 @@
       "year": 2020,
       "locator": "Sec 5, Fig. 6 (chord distributions, t-tests) and Fig. 7 (melody pitches given the I chord), arXiv pp. 6-7",
       "quote": "In a pop corpus, chord frequencies differed by phrase/section position (one-tailed t-tests against a position-free background, all P < .0001), and V-I transition probabilities were 0.84-0.94 at phrase and section ends vs 0.47 elsewhere. Melody pitch distributions given the I chord also shifted with position (degree 1 at section ends, degree 3 at phrase starts), reported descriptively without a test.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
       "status": "literature-only, not transcribed"
     },
@@ -245,7 +245,7 @@
       "year": 2021,
       "locator": "Sec V-A-2 (chord tone ratio) and Table 2, p. 42076",
       "quote": "Chord tone ratio, the share of melody notes that belong to the chord sounding at their onset, was computed for 2,950 melodies per model generated on the test chord progressions: 71.42% in the human test data, 72.53% for CMT, and 50.43%, 68.82% and 63.19% for two baselines and EC2-VAE.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "00c8629ed405df77d70f865912381e406c8ab40eb4805252b50590e839346b85",
       "status": "literature-only, not transcribed"
     },
@@ -257,7 +257,7 @@
       "year": 2026,
       "locator": "Sec 3.3 (note functions and the melodic anchoring index MAI, pp. 572-573); Sec 4 (annotation procedure, p. 573); Table 6 (p. 577); Sec 5.4 (p. 578); Figs 11-12 (pp. 580-582)",
       "quote": "Corpus of 500 Brazilian popular songs (50 each by 10 composers): each structural melody note is classified by its function relative to the supporting chord (root, third, fifth, tetradic, simple or altered tension), non-structural notes are counted as inflections, and each song is summarised by a melodic anchoring index (MAI). Inflections are on average about one fifth of melody notes across corpora; per-composer MAI values range 0.582-0.741 (Table 6), and two example songs reach 0.817 and 0.416 (Fig. 12).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363",
       "status": "literature-only, not transcribed"
     },
@@ -269,7 +269,7 @@
       "year": 2026,
       "locator": "Abstract (p. 998); Sec 2.2-2.3 (dataset and multi-expert annotation, pp. 999-1000); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4 (p. 1003), Table 2 (p. 1004)",
       "quote": "Three music-theory experts annotated chord and non-chord tones (seven types) in 57 classical pieces (7,874 bars, 224,784 note events); 24,966 events (about 11.1%) are non-chord tones. Most non-chord-tone types (neighbour, passing, escape, anticipation) fall markedly less often at harmony onsets (Fig. 6), and non-chord tones other than suspensions are shorter on average than chord tones (Fig. 7). Given score and harmony, a Bayesian classifier labelled non-chord-tone types with weighted F1 0.68. A Transformer baseline reached weighted F1 0.28 (Table 2).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c",
       "status": "literature-only, not transcribed"
     },
@@ -281,7 +281,7 @@
       "year": 2023,
       "locator": "Sec VII-B, Table II (objective metrics); Sec VIII-C (listening-test discussion)",
       "quote": "Melody inconsistency was 0.13 for the theme-conditioned model vs 0.33 for the prompt-based baseline (0.09 in original pieces); theme inconsistency and uncontrollability, computed only against the seq2seq baseline, were 0.27 and 0.24 vs 1.01 and 1.10 (originals 0.05 and 0.04).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
       "status": "literature-only, not transcribed"
     },
@@ -293,7 +293,7 @@
       "year": 2022,
       "locator": "Sec 3.1.2 (motif-to-phrase development), Sec 4.3 (controllability, ablation Fig. 3)",
       "quote": "An expert system developing motifs by sequence, transformation and ending strategies achieved 97.79% musical-form control accuracy (similarity between melodies of same-label phrases); removing the development strategies was dispreferred in an ablation preference test.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
       "status": "literature-only, not transcribed"
     },
@@ -305,7 +305,7 @@
       "year": 2016,
       "locator": "paras [57]-[62] and [69], Examples 36-38 (pp. 14-15 and 17 of 27)",
       "quote": "Applying a Caplin-derived taxonomy to 482 main themes of Oscar-nominated scores (1930s-2015), 74% were grammatical themes (Example 36). The most frequent theme types (sentence, period, developing period, clause) restate the basic idea within the theme, which the author links to the basic idea serving as a leitmotif that must become familiar ([62], [69]).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
       "status": "literature-only, not transcribed"
     },
@@ -317,7 +317,7 @@
       "year": 2020,
       "locator": "Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)",
       "quote": "Repeated melodic phrases covered 50-90% of most songs; most phrases were 4 or 8 bars; 20% of sections exactly repeated the previous section and 29% repeated a suffix.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
       "status": "literature-only, not transcribed"
     },
@@ -329,7 +329,7 @@
       "year": 2020,
       "locator": "Sec 5.4 (structureness indicator), Sec 6, Table 2, Fig. 4",
       "quote": "A fitness-scape-plot structureness indicator showed generated jazz lacked medium- and long-term repetition (SI15 0.10-0.14 vs 0.35 for real pieces). Adding structure-related events (Model B) did not raise long-term repetition (SI15 0.10-0.12 vs 0.11-0.14 without); gains were at short timescales.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
       "status": "literature-only, not transcribed"
     },
@@ -341,7 +341,7 @@
       "year": 2022,
       "locator": "Sec 4.2 (POP909_lm controlling accuracy), Sec 4.3, Table 1",
       "quote": "Form labels supplied as explicit conditions reproduced repeated phrases (100% control accuracy for a label-conditioned LM; 97.79% for MeloForm), yet the label-only LM scored lower in listening than MeloForm with variation.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
       "status": "literature-only, not transcribed"
     },
@@ -353,7 +353,7 @@
       "year": 2016,
       "locator": "paras [6]-[8] (theme classes defined by acceleration, return, variation or contrast; AA vs AB) and paras [59]-[61], Examples 36-38 (pp. 2-3 and 14-15 of 27)",
       "quote": "The taxonomy defines phrase-level theme classes by the operation at the start of the second half (sentence: acceleration; clause: variation; period: return; composite: contrast). Among the grammatical themes (74% of the 482 themes), the period, whose return of the basic idea is a large-scale repetition, is the most common class and the composite (contrast) the least common ([59]-[60], Example 37).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
       "status": "literature-only, not transcribed"
     },
@@ -365,7 +365,7 @@
       "year": 2013,
       "locator": "Sec 2.1 and 2.3 (7,762 sections), Sec 3.1-3.2 and Table 1 (regression), Sec 4-5 (validation, F = 0.52 vs 0.36) (pp. 108-112)",
       "quote": "On 7,762 annotated sections of Billboard songs, a graphical model and regression found that chorus-like sections are louder, sharper and rougher than other sections, with slightly higher and more salient pitch. A 1-nearest-neighbour classifier on these repetition-independent features reached F = 0.52 against a 0.36 random baseline; the authors state, without a comparison figure, that this is below state-of-the-art methods using repetition (Sec 5). Section position had no direct dependency on chorusness in the model.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "84df6a7484d6b06984e2d9d79d57ed595ba530e3277e5991d8e551a315360dcd",
       "status": "literature-only, not transcribed"
     },
@@ -377,7 +377,7 @@
       "year": 2019,
       "locator": "Abstract (p. 1); Sec IV-B to IV-D, Table I (survey, n = 106; ANOVA and t-tests); Sec IV-E and Fig. 10 (VMO pattern plots); Sec V",
       "quote": "Compares unidirectional and bidirectional LSTMs with a dilated temporal CNN (WaveNet), with and without chord conditioning, for melody generation. In a listener survey (n = 106; Table I; ANOVA and t-tests) the bidirectional LSTM conditioned on future chords was rated best, then WaveNet, then the unidirectional LSTM. In VMO pattern plots of selected samples (Fig. 10), WaveNet output showed no obvious repetition or phrase echoes, while the chord-conditioned bidirectional LSTM showed more pattern repetition (Sec V: WaveNet loses structural features).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "004a66ce6b259f641548be1e0ca3bf778507f0e9b2bb9353c7f42903a424d6dc",
       "status": "literature-only, not transcribed"
     },
@@ -389,7 +389,7 @@
       "year": 2021,
       "locator": "Abstract (p. 1)",
       "quote": "65 Western listeners, mostly unfamiliar with Indian music, segmented recordings of sitar alap into phrases; their boundary marks were compared with section- and phrase-level boundaries identified by two experts, and listeners detected the boundary hierarchy.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "121e02ee2549cf2f612f9d2f9c2c738a0177873fa8c6223fb068a259dda4a72f",
       "status": "literature-only, not transcribed"
     },
@@ -401,7 +401,7 @@
       "year": 2021,
       "locator": "Exp. 1 and Exp. 3 results (score-based factors); Exp. 3 discussion; appendix definitions of Average Interval and Crossing Proportion",
       "quote": "The study's headline result is that instrument timbre enhances perceptual segregation in orchestral music (heterogeneous instrument combinations between streams segregated more than homogeneous ones). Among score-based covariates, average pitch interval and crossing proportion between two streams were computed from the scores; in mixed-effects models larger pitch separation predicted higher rated segregation and more part crossing predicted lower segregation (Exp. 1 F(1,1392)=5.00, p=.026; Exp. 3 F(1,2714)=28.54).",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "b196d74291e4b8c815f0d242f7a4dc9e0cf6c50dc987bfc5d6a1ad8e084f3f86",
       "status": "literature-only, not transcribed"
     },
@@ -413,7 +413,7 @@
       "year": 2025,
       "locator": "Abstract; General methods, Participants (p. 2); Experiment 2 results incl. the exploratory edge-versus-inner-voice analysis and General discussion (pp. 9-10)",
       "quote": "Polyphonic passages of 1-5 voices were rendered from 4-s MIDI excerpts of existing music with a single recorded vocal timbre. In 24 listeners, accuracy in counting voices (Exp. 1) and sensitivity in following a cued voice (Exp. 2) fell as voice count and inharmonicity rose; a 20-listener control group checked the Exp. 2 task. In an exploratory analysis, cued edge (outer) voices were followed with significantly higher d' than inner voices in all voice-count and harmonicity conditions except two.",
-      "lit_record": "docs/lab/paper/lit/C15.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C15.json",
       "cache_sha256": "d64ea5042228a98f10a65485d3645e4249ac18129b91030915ae5c87357b56f1",
       "status": "literature-only, not transcribed"
     },
@@ -425,7 +425,7 @@
       "year": 2020,
       "locator": "Sec 3 (REMI Bar/Position events), Sec 5.3, Table 3",
       "quote": "Bar/Position (REMI) events raised downbeat salience over all time-shift baselines (0.174-0.228 vs 0.170 for Baseline 3), but on beat/downbeat STD the first REMI row (0.0386/0.1376) equals the same-grid Baseline 3 (16th-note time-shift, no Bar/Position; 0.0396/0.1383); the STD drop from Baseline 1 (0.0968/0.3561) is credited by the authors to Note Duration replacing Note-Off, and the other REMI rows are further from the training data (Table 3).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "fc12c62131a7e2663e29ed620719702aa0f92a5b7f79c63e87ee3c4bcd19fc95",
       "status": "literature-only, not transcribed"
     },
@@ -437,7 +437,7 @@
       "year": 2019,
       "locator": "Sec 4 (feature-selection setups), Figs. 4-5; Sec 5",
       "quote": "Drum generation with metrical (plus tempo and phrasing) conditioning moved composite beat profiles of two held-out test pieces toward the ground truth: for the 7/8 piece P T1 the metrical-only setup (FF - M) was almost identical to the ground truth, while for the 17/16 piece P T3, a time signature unseen in training, only the full setup adding bass and guitar information (FF - Full) captured the kick pattern (hi-hat density still missed); the unconditioned LSTM produced irregular patterns, and the authors conclude metrical information is crucial (Sec 4.3, Figs. 4-5).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "da8681ca9a4e2b3b77dc6dee155f7cbc7690d55c6199a64fec5fb9f1fa9541ed",
       "status": "literature-only, not transcribed"
     },
@@ -449,7 +449,7 @@
       "year": 2023,
       "locator": "Sec 5.2 (description fidelity metrics), Sec 6.4 (ablation) and Table 3a/3c (p. 8); App. B (REMI+ time-signature tokens)",
       "quote": "Samples generated by the combined expert-plus-learned FIGARO model reproduced the source bar time signature with accuracy 0.997 and bar-wise note density with NRMSE 0.238 on Lakh MIDI (Table 3a); for the expert-description model, removing the meta-information tokens (time signature, note density, mean pitch, velocity and duration) dropped time-signature accuracy from 0.996 to 0.795 and raised note-density NRMSE from 0.360 to 0.878 (Table 3c).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2",
       "status": "literature-only, not transcribed"
     },
@@ -461,7 +461,7 @@
       "year": 2026,
       "locator": "Sec 4.3 and Table 2, PDF pp. 5-6; Sec 5.2 and Table 4c, PDF p. 8; App. A.1 Table 5 (step ablation), PDF p. 12",
       "quote": "With identical 150M-parameter models, encoding music by uniform beat steps gave groove-consistency distributions far closer to real music than event-based tokenizations (JS divergence 0.039 vs 0.552-0.677 for piano continuation; 0.043 vs 0.313-0.594 multi-track), and REMI lost precision on half-bar (2-beat) shifts (78%) where BEAT stayed at 93-97%; a naive piano-roll on the same beat grid also reached JSGC 0.051 but was worse on scale consistency and FMD.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "40f8d4d9eac45a3ea62278f4041b394c77ce23ba3fc1b4e6dde9e0c2c4689b7f",
       "status": "literature-only, not transcribed"
     },
@@ -473,7 +473,7 @@
       "year": 2020,
       "locator": "Sec 4.4.2 (Chord Accuracy definition); Sec 5.3.1 and Table 5 rows 1-3; Table 3",
       "quote": "Chord Accuracy measures whether chords of each generated accompaniment track match the conditioning chord sequence; with the same model, a single multi-track sequence (MuMIDI) reached CA 0.647 vs 0.552 (REMI with track tokens) and 0.181 (MIDI-like), and PopMAG beat MuseGAN in the piano-to-others task (0.45 vs 0.37).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "3b55802577e2cb6c9102d5db7f78284c5607ce8c402412534bdb81e102f89d2e",
       "status": "literature-only, not transcribed"
     },
@@ -485,7 +485,7 @@
       "year": 2022,
       "locator": "Sec 6 (objective evaluation) and Table 1",
       "quote": "Drums generated for a drumless input track reached beat/downbeat F1 0.340 (seq2seq) and 0.339 (decoder) against the human drum track when conditioned on low-level beat embeddings of the input, vs 0.110 and 0.114 without beat conditioning.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
       "status": "literature-only, not transcribed"
     },
@@ -497,7 +497,7 @@
       "year": 2026,
       "locator": "Sec 4 (IRS, CBS, CBD definitions); Sec 5.3 and Table 5",
       "quote": "Defines cross-track beat synchronisation (CBS) and dispersion (CBD) from per-track beat tracking; a model with track-shared cross-track attention reached CBS 0.52 vs 0.39 and 0.47 for two multi-track diffusion baselines (0.57 for real Slakh2100 tracks) and lower CBD.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "052a327081aeacbb51205874444a0daccdc42e0fbb55277e361a0362907b309f",
       "status": "literature-only, not transcribed"
     },
@@ -509,7 +509,7 @@
       "year": 2019,
       "locator": "Sec 3 (gated autoencoder mapping codes between kick and bass/snare onset functions), Sec 3.2, Sec 4 and Table 1 (arXiv p. 4)",
       "quote": "A kick-drum onset function generated from the bass and snare onset functions plus a learned relation code matched the real kick onsets with F-score 0.867 on validation songs (50 ms tolerance); using one constant code taken from the song's largest cluster still gave F 0.72.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "db29c7025616093b12613a181e7a2ab413455da3c6d9c88a72d7741981643adf",
       "status": "literature-only, not transcribed"
     },
@@ -521,7 +521,7 @@
       "year": 2022,
       "locator": "Sec 5 metrics list (Groove Consistency 'takes into account the conditional tracks'), arXiv p. 9; Sec 5 listening setup (Grooviness question), pp. 9-10; Table 3 p. 12; Table 4 p. 13",
       "quote": "A symbolic drum generator conditioned on bass and guitar tracks came closest to the ground truth on the high-level features of Table 3, including groove consistency, reported as normalised distance to the ground-truth value (1.36 vs CNSL 1.91, MT-CP 2.01, CNSL-Seq 2.12, MuseGAN 5.12); 41 listeners (615 votes) rated how well the drums groove with the given guitar and bass at 3.31±0.15 vs 3.01±0.15 for CNSL-Seq and 3.17±0.16 for the real drums (Table 4).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "e89b8a4ff2e0c6b105a7bb0493a9d306f3a2df4c43fb4643e1961ab8f38cf658",
       "status": "literature-only, not transcribed"
     },
@@ -533,7 +533,7 @@
       "year": 2025,
       "locator": "Sec 3.1.1 and Eq. 1 (chord condition); Sec 3.2.3 (CTT); Sec 4.1 (at most four tracks); Sec 5.1 (protocol, CA definition); Table 6 and Sec 5.1.2 (ablation w/o CTT); Table 4 and Sec 5.1.1 (CA exception)",
       "quote": "Symbolic multitrack conditional generation (pop MIDI, at most four tracks per song from six instrument types; chord types per beat are an input condition of every non-drum track): removing the Cross-Track Transformer (w/o CTT) lowered chord accuracy against the reference chords from 0.4946 to 0.4844 (32-bar) and 0.4024 to 0.3855 (64-bar), means over 500 reference-cover pairs, no spread reported; the authors report CA degrades significantly in both datasets (one-tailed t-test). Against benchmarks, CA was slightly below FIGARO on the 32-bar set (0.4946 vs 0.5119) and highest on the 64-bar set.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "383528ab068b5cb8ddd08282ab17f6d88ecfd0961963412e6ea76edd2ee94d81",
       "status": "literature-only, not transcribed"
     },
@@ -545,7 +545,7 @@
       "year": 2018,
       "locator": "Sec 3.1.2.1 (p. 6)",
       "quote": "Most probabilistic performance models reviewed (Sec 3.1.2.1, Table 1) describe expressive dynamics by note-wise MIDI velocity, and timing by one of several descriptors (inter-beat or inter-onset intervals, local tempo, first differences); most model parameters independently.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "9eae0baf5361078d2ad06ad992fa8dc64a22890578ff6102a75f1547ad58d761",
       "status": "literature-only, not transcribed"
     },
@@ -557,7 +557,7 @@
       "year": 2020,
       "locator": "Sec 5.1.2 (Quantization: Timing, Dynamics), arXiv v1 p. 16; Sec 6.2 and Table 1, arXiv v1 p. 18",
       "quote": "The 8 ms (125 Hz) time step was justified by timing JND estimates (about 10 ms for displacing a tone); 32 velocity bins were chosen because they were empirically sufficient for piano, not from a JND. A no-velocity variant had lower log-loss but is an easier task.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "aa1d0a6a2481f12527f0c050124272d9025ab6c1e08763fbf7c1aedb319d604b",
       "status": "literature-only, not transcribed"
     },
@@ -569,7 +569,7 @@
       "year": 2022,
       "locator": "Abstract; Results Fig. 1-2 (p. 3), experiment and Fig. 4, Table 1 (pp. 4-5); Methods (online experiments, 19 semiprofessional and 18 professional musicians)",
       "quote": "Manipulating the onset timing of MIDI piano jazz recordings against a quantized rhythm section, 37 professional and semiprofessional jazz musicians rated versions with slightly delayed soloist downbeats and synchronized offbeats as swinging more than the quantized original (odds ratio 7.48, p < 0.001), while uniformly delayed versions did not differ from it; in 456 Weimar Jazz Database solos many soloists show small positive downbeat delays.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
       "status": "literature-only, not transcribed"
     },
@@ -581,7 +581,7 @@
       "year": 2004,
       "locator": "Abstract; Sec 1 and Table 1 (tempo ranges), Fig. 1; Sec 4 (Experiments) and Sec 5",
       "quote": "Eight ballroom styles have distinct but partly overlapping tempo ranges; the tempo-first classifier reached 67.6% overall accuracy on 698 excerpts (abstract: about 70%, baseline 15.9%).",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
       "status": "literature-only, not transcribed"
     },
@@ -593,7 +593,7 @@
       "year": 2004,
       "locator": "Table 1 (metre/tempo per genre); Sec 5 results",
       "quote": "Bar-length rhythmic patterns alone classified 8 ballroom genres at up to 50% (baseline 16%), and 96% combined with other features, indicating genre-specific rhythm patterns.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "86772d4da9476fa1d3da9cba8a168031da5a970b9d1bcc1105e6bc5f2be58788",
       "status": "literature-only, not transcribed"
     },
@@ -605,7 +605,7 @@
       "year": 2022,
       "locator": "Fig. 1 and Fig. 2 with text (p. 3): downbeat delay and swing ratio as functions of tempo across Weimar Jazz Database pieces",
       "quote": "Across 456 Weimar Jazz Database solos, soloists' mean downbeat delays vary with tempo and mean swing ratios follow a nonlinear (quadratic-fit) trend with tempo, rising up to about 160 bpm and falling above it; the downbeat-delay trend did not change when bebop, swing and hardbop were analysed separately (p. 3); most soloist swing ratios are below 1.5, not the textbook 2:1.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "248a479c203ba602083960b54d5c97f8882463d27b1c5e03a51be3703fee9113",
       "status": "literature-only, not transcribed"
     },
@@ -617,7 +617,7 @@
       "year": 2017,
       "locator": "Sec 1.3 (tempo classes, p. 5); Sec 2.1 text (p. 6); Tables 4-5 (p. 8)",
       "quote": "In 151 annotated Hindustani performance excerpts (four tals), tempo classes are defined per lay (vilambit 10-60, madhya 60-150, drut above 150 matras per minute, set with a co-author musician), and ektal cycle lengths span 14.43-69.73 s (HMR1) and 2.23-4.11 s (HMRs), about five tempo octaves (Tables 4-5); the authors note that lay boundaries are not well defined and may overlap.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "b90624e143ae180a919ab7d8481b8cf3ff1fe2876ce935551d745565ff1bb15d",
       "status": "literature-only, not transcribed"
     },
@@ -629,7 +629,7 @@
       "year": 2016,
       "locator": "Abstract; Results and Discussion (pp. 476-479)",
       "quote": "In a corpus of 15 performances of three Malian jembe pieces (Manjanin, Maraka, Woloso; about 42,297 onsets), onset frequency per metrical position was stable but did not mirror metrical accent; the Western accent-onset correspondence it is contrasted with comes from earlier corpora in the literature, not from a common method in this study.",
-      "lit_record": "docs/lab/paper/lit/C16.json",
+      "lit_record": "docs/lab/paper/evidence/literature/C16.json",
       "cache_sha256": "82f0042f1e322eb2fbacb3ced8ec043a8652bd94825d5ee2b0b2ae14a0b9c333",
       "status": "literature-only, not transcribed"
     }

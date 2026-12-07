@@ -175,7 +175,7 @@ strongest contrary result as answered or conceded.
   concede or answer the strongest counterevidence.
 - **FR-007**: Merged links MUST stay unreviewed (no verdict written by the worker) until the lead's independent
   re-review; the feature ends "implemented, awaiting re-review".
-- **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C13.json`, `search-log-C13.jsonl`, `screening-C13.csv`,
+- **FR-008**: Writes MUST be limited to `docs/lab/paper/evidence/literature/C13.json`, `search-log-C13.jsonl`, `screening-C13.csv`,
   new PDFs in gitignored `docs/pdf/`, and this feature directory; no git writes, no master-artifact edits.
 - **FR-009**: Quotes MUST be under 15 words; open access only; no provider spend; the OpenAlex key only as a bearer
   header, never printed or written.

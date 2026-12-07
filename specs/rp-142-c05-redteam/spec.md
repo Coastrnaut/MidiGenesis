@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-142 Red team C05: systematic opposing literature review against 'Executable musical tools can reduce unsupported revision diagnoses.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15 hits per query; verify included works; build strongest opposing case per reason. Unblinded phase: audit C05 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/lit/redteam-C05.json, search-log-redteam-C05.jsonl, screening-redteam-C05.csv."
+**Input**: User description: "RP-142 Red team C05: systematic opposing literature review against 'Executable musical tools can reduce unsupported revision diagnoses.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15 hits per query; verify included works; build strongest opposing case per reason. Unblinded phase: audit C05 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/evidence/literature/redteam-C05.json, search-log-redteam-C05.jsonl, screening-redteam-C05.csv."
 
 ## Clarifications
 
@@ -29,7 +29,7 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C05.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
+- `docs/lab/paper/evidence/literature/C05.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
   (C05-R1..R4), read from the committed state (HEAD) because another agent is editing the working copy.
 - `docs/lab/paper/scope.md`.
 
@@ -175,7 +175,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-001**: Phase 1 MUST use only the blind inputs above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold at least 8 preregistered queries per reason, including failure, null-result,
   replication, limitation, survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C05.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C05.jsonl` as
   `{"ts","rp":"RP-142","reason","source","query","hits","screened"}`.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C05.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in {opposes,supports,mixed,irrelevant},

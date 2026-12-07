@@ -7,14 +7,14 @@
 
 A blind, preregistered opposing literature review against claim C08 (editable symbolic outputs in MIDI/MusicXML
 support deterministic roundtrip and cross-tool inspection), followed by an unblinded audit of C08's own evidence
-selection. Deliverables: three files under `docs/lab/paper/lit/` (red-team JSON, search log JSONL, screening CSV)
+selection. Deliverables: three files under `docs/lab/paper/evidence/literature/` (red-team JSON, search log JSONL, screening CSV)
 plus cached open-access PDFs in `docs/pdf/`. No product code, no builds.
 
 ## Technical Context
 
 **Language/Version**: Python 3 stdlib, run with `-I`; helper scripts in the scratch dir `.../scratchpad/redteam-c08/`
 **Primary Dependencies**: OpenAlex works API (bearer key header, per-page 10, pages 1-2), Crossref REST (User-Agent `MidiGenesis-research/0.1`), DataCite if needed, arXiv PDF endpoint; `curl`
-**Storage**: JSON/JSONL/CSV under `docs/lab/paper/lit/`; PDFs under gitignored `docs/pdf/`
+**Storage**: JSON/JSONL/CSV under `docs/lab/paper/evidence/literature/`; PDFs under gitignored `docs/pdf/`
 **Testing**: JSON parse; CSV columns; counts (>=8 queries per reason, >=15 screened per call); quote < 15 words; sha256 recomputation
 **Target Platform**: Windows shared checkout (Git Bash)
 **Project Type**: research/documentation (literature review)
@@ -36,9 +36,9 @@ Post-design re-check: PASS.
 
 ```text
 specs/rp-145-c08-redteam/{spec.md, plan.md, research.md, data-model.md, quickstart.md, contracts/redteam-output.md, checklists/, tasks.md}
-docs/lab/paper/lit/redteam-C08.json
-docs/lab/paper/lit/search-log-redteam-C08.jsonl
-docs/lab/paper/lit/screening-redteam-C08.csv
+docs/lab/paper/evidence/literature/redteam-C08.json
+docs/lab/paper/evidence/literature/search-log-redteam-C08.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv
 docs/pdf/<work_key>.pdf   (gitignored cache)
 ```
 

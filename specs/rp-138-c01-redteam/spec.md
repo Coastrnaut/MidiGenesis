@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-138 (specs/rp-138-c01-redteam): Red team C01 - systematic opposing literature review against claim C01 'A structured planning and deterministic compilation pipeline can improve constraint adherence over direct note generation' (R1 explicit attributes, R2 typed constraints expose invalid events, R3 seeded execution isolates compiler variance, R4 localized edits preserve unaffected material). Blind phase, preregistered queries, logged search, screening, verified evidence; unblind audit of C01's selection; verdict per reason; output docs/lab/paper/lit/redteam-C01.json."
+**Input**: User description: "RP-138 (specs/rp-138-c01-redteam): Red team C01 - systematic opposing literature review against claim C01 'A structured planning and deterministic compilation pipeline can improve constraint adherence over direct note generation' (R1 explicit attributes, R2 typed constraints expose invalid events, R3 seeded execution isolates compiler variance, R4 localized edits preserve unaffected material). Blind phase, preregistered queries, logged search, screening, verified evidence; unblind audit of C01's selection; verdict per reason; output docs/lab/paper/evidence/literature/redteam-C01.json."
 
 ## Clarifications
 
@@ -30,7 +30,7 @@ Answers are documented defaults taken from the red-team brief (no owner stop).
 
 ## Blind inputs (the only C01 material read before Phase 2)
 
-- `docs/lab/paper/lit/C01.json`: fields `claim_text`, `revised_claim`, and for each reason `text` and `revised_text` only.
+- `docs/lab/paper/evidence/literature/C01.json`: fields `claim_text`, `revised_claim`, and for each reason `text` and `revised_text` only.
 - `docs/lab/paper/scope.md`.
 
 Forbidden until Phase 2 (after the blind opposing case is drafted, FR-005): every other field of `C01.json`
@@ -169,9 +169,9 @@ The owner sees per reason how many screened works support, oppose, are mixed or 
   query runs. Evidence of preregistration: every `query` string in the search log equals a query listed here
   verbatim (no unlisted query), and the query section of this spec is unchanged since it was first written.
 - **FR-002**: Every search call MUST be logged as one JSON line `{ts, rp, reason, source, query, hits, screened}` in
-  `docs/lab/paper/lit/search-log-redteam-C01.jsonl`.
+  `docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl`.
 - **FR-003**: The top 15 hits of every query MUST be screened and recorded in
-  `docs/lab/paper/lit/screening-redteam-C01.csv` with columns
+  `docs/lab/paper/evidence/literature/screening-redteam-C01.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`. Works whose stance is `supports` keep their row
   (they are counted in `base_rate`, never discarded), so the base rate is two-sided.
 - **FR-004**: Every included work MUST carry identity (OpenAlex plus Crossref or DataCite), a cached open-access PDF

@@ -6,11 +6,11 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-143 Red team C06: systematic opposing literature review against 'Bounded critique and revision can improve specified constraints without necessarily improving aesthetics.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15+ hits per query; verify included works; build the strongest opposing case per reason. Unblinded phase: audit C06 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/lit/redteam-C06.json, search-log-redteam-C06.jsonl, screening-redteam-C06.csv."
+**Input**: User description: "RP-143 Red team C06: systematic opposing literature review against 'Bounded critique and revision can improve specified constraints without necessarily improving aesthetics.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15+ hits per query; verify included works; build the strongest opposing case per reason. Unblinded phase: audit C06 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/evidence/literature/redteam-C06.json, search-log-redteam-C06.jsonl, screening-redteam-C06.csv."
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C06.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C06-R1..R4).
+- `docs/lab/paper/evidence/literature/C06.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C06-R1..R4).
 - `docs/lab/paper/scope.md`.
 
 Claim (original): "Bounded critique and revision can improve specified constraints without necessarily improving aesthetics."
@@ -205,7 +205,7 @@ on the aesthetic clause.
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, replication,
   limitation, survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C06.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C06.jsonl` as
   `{"ts","rp":"RP-143","reason","source","query","hits","screened"}`.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C06.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in {opposes,supports,mixed,irrelevant},
