@@ -144,7 +144,7 @@ tests/evidence/release/
 └── release.cmake                 # evidence.r7_release: old vs new assemble and check, planted failures, refs census, one planted failing verdict
 tests/r6/release/test_release.py  # + --tool python|evidence switch; both passes in the three CTests
 tests/evidence/CMakeLists.txt     # registers evidence.r7_release inside if(... TARGET midigenesis_ws ...)
-tests/r6/experiments.cmake        # passes --evidence to the three release CTests where the targets exist
+tests/r6/release/release.cmake    # passes --evidence to the three release CTests where the targets exist
 tools/evidence/CMakeLists.txt     # + the two source files
 docs/lab/round6/experiments-path-map.md
 docs/lab/engineering/rounds/round7/equivalence/orchestration.md
