@@ -11,6 +11,18 @@
 Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, acceptance item (h) and the MG-966 entry;
 research acceptance: `docs/lab/paper/v2/equivalence-checklist.md` section 6 (T1, T2, T4, 6.5).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: Where is a converted test's allow-list recorded so the governance check can read it without a build? → A: In the text of its CMake registration call; the check parses every registration call in tests/**/*.cmake and tests/**/CMakeLists.txt. No generated file is needed, so the check runs build-independently in the Release suite.
+- Q: How does a mutation case invert a condition of the subject without editing product code? → A: Only through a planted input file or a test-only stand-in subject program named in the case file (for example a stand-in that prints one wrong value); the driver never edits tracked files, product or test sources.
+- Q: Which includes are allowed without being listed? → A: Angle-bracket C++ standard library headers and OS headers (windows.h, unistd.h, sys/*, spawn.h and similar) by a fixed rule; every quoted include, every header under include/, src/ or third_party/, and every tests/ header outside the test's own folder and tests/harness/ must be on the list.
+- Q: Does the canonical JSON comparison reuse the product JSON code? → A: No. tests/harness/ carries its own small test-only JSON reader and canonical writer, so tests of product JSON writers are not round trips through the product JSON code (T1).
+- Q: Where do the per-group evidence files live? → A: In the converting feature's specs folder under `evidence/` (assertion map, mutation case file and log, property snapshots of main and of the branch), committed before the gate and never edited after it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "users" of this feature are the engineers and agents who convert Python test harnesses to C++/CTest in groups
@@ -144,10 +156,12 @@ compares planted JSON, including a planted failing assertion that must suppress 
 
 - **FR-001**: The project MUST provide one CMake registration helper for converted tests that takes the test name, its
   sources or script, its subject headers and libraries, its allowed include list and its allowed link list, and
-  records them so a source-level check can read them without a build.
+  records them in the text of the registration call, so a source-level check reads them from tests/**/*.cmake and
+  tests/**/CMakeLists.txt without a build.
 - **FR-002**: `governance.r7_test_oracle_allowlist` MUST check every converted-test registration: each quoted or angle
-  include in the test's sources and its local helper headers is on the allowed include list (system and standard
-  library headers allowed by a fixed rule), no subject header is included directly or through a local helper, and
+  include in the test's sources and its local helper headers is on the allowed include list (angle-bracket C++
+  standard library and OS headers allowed by a fixed rule; every quoted include and every header under include/, src/,
+  third_party/ or another tests/ folder must be listed), no subject header is included directly or through a local helper, and
   every linked library is on the allowed link list. A registration without lists MUST fail.
 - **FR-003**: The allow-list check MUST carry planted self-test cases: a test that includes the header of the function
   it checks (required by the plan), a test that links an unlisted product library, and a subject header reached
@@ -156,7 +170,8 @@ compares planted JSON, including a planted failing assertion that must suppress 
   added environment entries, working directory, timeout; returns exit code, standard output and standard error;
   distinguishes timed out and start failure; retries a Windows start failure that printed nothing, at most 3 starts,
   as the existing journeys runner does), building a planted run folder from listed files, sha256 of a file, canonical
-  JSON comparison reporting the first differing JSON path, and a report function that prints the OK line only on zero
+  JSON comparison reporting the first differing JSON path (with its own test-only JSON reader, never the product JSON
+  code), and a report function that prints the OK line only on zero
   failures.
 - **FR-005**: The tests/harness/ helpers MUST include no product header (nothing under include/midigenesis/ or src/)
   and link no product library; the allow-list check MUST treat tests/harness/ as always allowed and MUST itself verify
@@ -167,7 +182,8 @@ compares planted JSON, including a planted failing assertion that must suppress 
   assertion id is not found in the new source.
 - **FR-007**: The project MUST provide a cmake -P mutation-run driver that reads a case file (case id, kind baseline or
   mutation, old command, new command, each side's pass condition: exit code plus optional pass and fail patterns),
-  runs both sides per case, writes one log line per case naming the case id and both verdicts (pass, fail, not_run),
+  runs both sides per case (a mutation is a planted input or a test-only stand-in subject named in the case
+  file; the driver never edits tracked files), writes one log line per case naming the case id and both verdicts (pass, fail, not_run),
   and succeeds only when both sides pass every baseline case and both fail every mutation case.
 - **FR-008**: The project MUST provide a property snapshot and comparison for CTest entries: a snapshot of the listed
   tests' name, labels, RUN_SERIAL, TIMEOUT, WORKING_DIRECTORY, PASS_REGULAR_EXPRESSION, FAIL_REGULAR_EXPRESSION,
@@ -203,6 +219,8 @@ compares planted JSON, including a planted failing assertion that must suppress 
 - **Mutation case file and log**: cases with kind, old and new commands and pass conditions; the log has one line per
   case with both verdicts and a final summary line.
 - **Property snapshot**: per listed test, the T2 properties; one taken from main, one from the branch.
+- **Group evidence folder**: `specs/<feature>/evidence/` of each converting feature with its assertion maps, mutation
+  case files and logs and property snapshots; committed before the gate.
 
 ## Success Criteria *(mandatory)*
 
