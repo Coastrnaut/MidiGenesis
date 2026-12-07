@@ -355,6 +355,13 @@ def trace_crosscheck(c, dev_bin, oracle, work):
         _, log = st("auto", "log", "--project", ws, "--run", n)
         _, tr = st("auto", "log", "--project", ws, "--run", n, "--trace", "--trace-budget", oracle.BUDGET)
         steps = [r.get("step") or {} for r in log["result"]["records"]]
+        # condition 9 (T012): every key the analysis requires is present in this real offline output
+        evs = [s["evaluation"] for s in steps if s.get("kind") == "check" and s.get("evaluation")]
+        need = ("revision", "checks", "satisfied_hard", "failed_distance", "guard_flagged")
+        c.expect({"run", "outcome"} <= set(e["result"]) and all("kind" in s for s in steps) and evs and
+                 all(set(need) <= set(v) and all({"id", "satisfied"} <= set(x) for x in v["checks"]) for v in evs) and
+                 not any("seams" in v for v in evs),
+                 f"condition 9: real {arm} output carries every required key (and no evaluation.seams in auto log)")
         evals = [oracle.summary(s["evaluation"]) for s in steps if s.get("kind") == "check" and s.get("evaluation")]
         t = oracle.best_trace(evals, oracle.BUDGET)
         res = tr["result"]

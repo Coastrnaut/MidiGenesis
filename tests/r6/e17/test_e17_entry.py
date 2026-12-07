@@ -353,6 +353,20 @@ def s_equivalence(c, dev_bin, oracle_text, work):
             shutil.copytree(p.out, dest)
             runs[side] = (res, dest, r)
     (ro, old_dir, r_old), (rn, new_dir, _) = runs["old"], runs["new"]
+    # condition 9 (T011): the keys the analysis requires, present in the real studio output of the S run
+    real = {"snapshot": [], "analyze": []}
+    for x in RX.read_listing(new_dir / RX.RECORDED_INDEX):
+        if x["argv"][2] in real and x["exit"] == 0:
+            real[x["argv"][2]].append(json.loads((new_dir / x["path"]).read_bytes())["result"])
+    seams = [r["seams"] for r in real["analyze"]]
+    c.expect(real["snapshot"] and real["analyze"] and
+             all("realisation" in r and "sha256" in r["output"] for r in real["snapshot"]) and
+             all("realisation" in r and "seams" in r for r in real["analyze"]) and
+             all("cadence_scope_flags" in m and ("cadence_voice_separation" in m or "voice_separation" in m) and
+                 all({"index", "tick", "section_after", "cadence_subtype", "values"} <= set(b) for b in m["boundaries"])
+                 for m in seams),
+             f"condition 9: the real snapshot and analyze --all outputs carry every required key "
+             f"({len(real['snapshot'])}, {len(real['analyze'])})")
     c.expect(rn is not None, "S new: result written")
     rn = rn or {}
     if ro is None:
