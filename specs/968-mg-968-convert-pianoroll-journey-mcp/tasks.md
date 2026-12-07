@@ -7,7 +7,9 @@ interactive Session, mutation driver): T004 onward.
 
 Evidence folder: `specs/968-mg-968-convert-pianoroll-journey-mcp/evidence/`. One commit per conversion: new test +
 registration + evidence + deletion of the old .py + its pending-list line in tools/repo_check/checks/no_python_tooling.cpp
-(serialized with MG-967 and MG-969 on the branch).
++ its program key removed from the `python-checks` entry of tests/r6/end_user_paths/honesty-reasons.json
+(`governance.r6_test_honesty` treats a key with no test as a defect); T007 adds `mcp_adversarial_fixture.cmake` to the
+`cmake-scripts` entry (new pass-pattern test) (all serialized with MG-967 and MG-969 on the branch).
 
 ## Phase 1: Setup (no MG-966 dependency)
 

@@ -7,7 +7,10 @@ mutation driver): T005 onward.
 
 Evidence folder: `specs/967-mg-967-convert-workspace-oracles/evidence/`. One commit per conversion: new test +
 registration + evidence + deletion of the old .py + its line removed from the pending list in
-tools/repo_check/checks/no_python_tooling.cpp.
+tools/repo_check/checks/no_python_tooling.cpp + its program key removed from the `python-checks` entry of
+tests/r6/end_user_paths/honesty-reasons.json (`governance.r6_test_honesty` treats a key with no test as a defect);
+`timeline_readonly_check.cmake` is added to the `cmake-scripts` entry in T006 (pass-pattern test). Serialized with
+MG-968/969.
 
 ## Phase 1: Setup (no MG-966 dependency)
 

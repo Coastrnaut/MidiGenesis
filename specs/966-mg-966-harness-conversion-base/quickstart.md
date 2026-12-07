@@ -19,5 +19,8 @@
    harness still exists; commit the log.
 6. `-DMODE=map-lint`, then snapshot the branch and `-DMODE=props-compare`; commit both snapshots.
 7. In the same commit as the replacement and its evidence, delete the old Python harness and drop its line from the
-   pending list in tools/repo_check/checks/no_python_tooling.cpp.
+   pending list in tools/repo_check/checks/no_python_tooling.cpp. In the same commit update
+   tests/r6/end_user_paths/honesty-reasons.json (`governance.r6_test_honesty`): remove the old program key (for example
+   from `python-checks`; a key that matches no test is a defect), and give a new cmake -P script with a pass pattern its
+   key (the script file name, lower case) in `cmake-scripts`; a C++ program on a runner falls under `test-runners`.
 8. Inputs D, S and P only; never registered mode, out/r6-holdout or its backup.

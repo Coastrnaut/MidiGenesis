@@ -7,7 +7,9 @@ removal proof). **Wait on MG-966 T003-T018** (registration helper, harness libra
 
 Evidence folder: `specs/969-mg-969-convert-cli-checks/evidence/`. One commit per conversion: new program + registration
 + evidence + deletion of the old .py + its pending-list line in tools/repo_check/checks/no_python_tooling.cpp + its
-program key in tests/r6/end_user_paths/honesty-reasons.json (both files serialized with MG-967 and MG-968 on the branch).
+program key in tests/r6/end_user_paths/honesty-reasons.json (both files serialized with MG-967 and MG-968 on the branch). Each registration names SUBJECT_HEADERS and
+SUBJECT_LIBS resolved to real paths and targets from the plan's subject column; T019 records them in
+contracts/conversions.md.
 
 ## Phase 1: Setup (no MG-966 dependency)
 
@@ -15,12 +17,12 @@ program key in tests/r6/end_user_paths/honesty-reasons.json (both files serializ
 - [ ] T002 [P] Write evidence/<stem>.mutation-cases.txt designs: every planted case of the old checks (the export report's golden-item removal), one planted output defect per check through `mg_cli_mutant` (research R8: wrong exit code, dropped OK-relevant line, JSON field removed, file changed after a refused option, metre byte changed, version JSON value holding a path), a truncated SMF for the metre reader, and one `<group>-inv-<n>` case per assertion group
 - [ ] T003 `git merge main` and commit at once; record the base sha in evidence/README-base.txt and the sha256 of tests/fixtures/r6_export/*, tests/fixtures/album/* and docs/metrics/metric-registry.json in evidence/fixture-pins.txt (`cmake -E sha256sum`)
 - [ ] T004 [P] Draft the honesty-reasons edits in evidence/honesty-reasons.plan.md: keys leaving `python-checks` per conversion, the `midi-info` entry rewritten as a `match` on `cli\.generate_profile_metre_.*_check` (research R6)
-- [ ] T005 [US3] Removal proof part (a): `git grep -n mg_unittest_parallel -- tests cmake tools scripts CMakeLists.txt CMakePresets.json` into evidence/mg_unittest_parallel.removal-proof.txt with each hit classified (comment only); note the research-owned docs/lab/eng-support/tools/rp172_*.py mentions for the research message
+- [ ] T005 Removal proof part (a): `git grep -n mg_unittest_parallel -- tests cmake tools scripts CMakeLists.txt CMakePresets.json` into evidence/mg_unittest_parallel.removal-proof.txt with each hit classified (comment only); note the research-owned docs/lab/eng-support/tools/rp172_*.py mentions for the research message
 
 ## Phase 2: Foundational (needs MG-966 T003-T018 and a Release build)
 
 - [ ] T006 Build Release through the build token; `props-snapshot` of the 13 converted names and cli.generate_profile_metre_{jazz_waltz,celtic_jig,synthwave} from main's build into evidence/properties-main.txt
-- [ ] T007 tests/scripts/standins/cli_mutant.cpp (forwarding stand-in per research R8: `MG_MUTANT_REAL`, `MG_MUTANT` modes exit/drop-line/replace/json-drop/truncate; own add_executable in tests/scripts/standins/CMakeLists.txt or the nearest including file, links only mg_test_harness, not a test); used only by mutation cases
+- [ ] T007 tests/scripts/standins/cli_mutant.cpp (forwarding stand-in per research R8: `MG_MUTANT_REAL`, `MG_MUTANT` modes exit/drop-line/replace/json-drop/truncate; own `add_executable(mg_cli_mutant ...)` in tests/cli/CMakeLists.txt (outside any Python guard), links only mg_test_harness, not a test); used only by mutation cases
 
 ## Phase 3: User Story 3 - helpers (P2, smallest; proves the honesty-entry change)
 
