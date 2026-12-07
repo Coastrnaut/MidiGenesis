@@ -65,6 +65,7 @@ every field with the command's record.
    (`studio.usage.seeds`).
 3. **Given** a `--mode` other than default or boundary-aware, **Then** exit 2 (`studio.usage.mode`).
 4. **Given** a plan that does not compile at a seed, **Then** exit 5 (`studio.validation.plan`).
+5. **Given** a plan file that cannot be read, **Then** exit 3 (`studio.io.input`).
 
 ### Edge Cases
 
