@@ -6,7 +6,7 @@
 - Links proposed: 493; verified and counted: 392 (target 240; bounds 120-300)
 - Unique works cited by counted links: 317
 - Links without any review: 2
-- Indirect counted links: 179
+- Indirect counted links: 196
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
