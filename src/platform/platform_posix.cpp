@@ -2,13 +2,19 @@
 // second platform (owner amendment 2026-12-06); it runs on dev fixtures only, the run of record stays on Windows.
 #include "midigenesis/core/platform.h"
 
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <system_error>
+#include <utility>
 
+#include <fcntl.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
 namespace mg::platform {
 
@@ -74,6 +80,52 @@ PipeResult runShellPipe(const std::string& commandLine) {
     const int st = pclose(p);
     res.exitCode = (st != -1 && WIFEXITED(st)) ? WEXITSTATUS(st) : -1;
     return res;
+}
+
+// ---- process end and the named lock (chore C47a) ---------------------------------------------------------------------
+
+[[noreturn]] void terminateNow(int code) {
+    // A kill, not an exit: no stdio flush, no atexit handler, no destructor (as TerminateProcess on Windows).
+    ::_exit(code);
+}
+
+struct NamedProcessLock::Impl {
+    int fd = -1;
+};
+
+NamedProcessLock::NamedProcessLock(std::string name) : name_(std::move(name)), impl_(std::make_unique<Impl>()) {}
+
+NamedProcessLock::~NamedProcessLock() {
+    if (impl_->fd >= 0) {
+        ::flock(impl_->fd, LOCK_UN);
+        ::close(impl_->fd);
+    }
+}
+
+bool NamedProcessLock::acquire(bool wait) {
+    // flock on a per-user temp file: released by the kernel when the holder ends, so a dead holder never blocks (the
+    // same effect as an abandoned Windows mutex). The file itself stays; it holds no data.
+    if (impl_->fd >= 0) return true;
+    std::error_code ec;
+    const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
+    if (ec) return false;
+    const std::string file = (dir / ("midigenesis-" + name_ + ".lock")).string();
+    const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    if (fd < 0) return false;
+    int rc;
+    do {
+        rc = ::flock(fd, LOCK_EX | (wait ? 0 : LOCK_NB));
+    } while (rc != 0 && errno == EINTR);
+    if (rc != 0) {
+        ::close(fd);
+        return false;
+    }
+    impl_->fd = fd;
+    return true;
+}
+
+bool NamedProcessLock::held() const {
+    return impl_->fd >= 0;
 }
 
 }  // namespace mg::platform

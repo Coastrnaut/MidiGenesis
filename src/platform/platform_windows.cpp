@@ -2,9 +2,13 @@
 // the behaviour of the inline Windows code it replaces (campaign.cpp, tools/ledger/process.cpp, mg_job_run).
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <cwctype>
+#include <thread>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -13,6 +17,11 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+// After windows.h: GetProcessMemoryInfo resolves to K32GetProcessMemoryInfo in kernel32 (PSAPI_VERSION 2), Toolhelp32
+// is kernel32 too, so mg_platform still links kernel32 only (chore C47a).
+#include <intrin.h>
+#include <psapi.h>
+#include <tlhelp32.h>
 
 namespace mg::platform {
 
@@ -164,6 +173,114 @@ PipeResult runShellPipe(const std::string& commandLine) {
     while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) res.out.append(buf, n);
     res.exitCode = _pclose(p);
     return res;
+}
+
+// ---- process end and measurements (chore C47a): the bodies are the inline Windows code of the test tools, moved ----
+
+[[noreturn]] void terminateNow(int code) {
+    // Was TerminateProcess(GetCurrentProcess(), code) at each call site (fault children, powerloss child, kill census,
+    // task harness, real_validation). TerminateProcess on the current process does not return.
+    ::TerminateProcess(::GetCurrentProcess(), static_cast<UINT>(code));
+    ::ExitProcess(static_cast<UINT>(code));
+}
+
+namespace {
+std::uint64_t fileTime(const FILETIME& f) { return (std::uint64_t(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
+}  // namespace
+
+std::optional<double> hostCpuLoad(std::chrono::milliseconds window) {
+    // Moved from the benches' cpuLoad(): kernel time includes idle time (S751).
+    FILETIME i0, k0, u0, i1, k1, u1;
+    if (!::GetSystemTimes(&i0, &k0, &u0)) return std::nullopt;
+    std::this_thread::sleep_for(window);
+    if (!::GetSystemTimes(&i1, &k1, &u1)) return std::nullopt;
+    const double idle = double(fileTime(i1) - fileTime(i0));
+    const double total = double(fileTime(k1) - fileTime(k0)) + double(fileTime(u1) - fileTime(u0));
+    if (!(total > 0)) return std::nullopt;
+    return std::clamp(1.0 - idle / total, 0.0, 1.0);
+}
+
+ProcessMemory processMemory() {
+    // Moved from the benches: PROCESS_MEMORY_COUNTERS_EX of the current process (K32GetProcessMemoryInfo, kernel32).
+    ProcessMemory m;
+    PROCESS_MEMORY_COUNTERS_EX pmc{};
+    pmc.cb = sizeof(pmc);
+    if (!::GetProcessMemoryInfo(::GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc), sizeof(pmc))) {
+        m.source = "GetProcessMemoryInfo failed";
+        return m;
+    }
+    m.privateBytes = static_cast<std::int64_t>(pmc.PrivateUsage);
+    m.peakWorkingSet = static_cast<std::int64_t>(pmc.PeakWorkingSetSize);
+    m.peakPrivateBytes = static_cast<std::int64_t>(pmc.PeakPagefileUsage);
+    m.source = "GetProcessMemoryInfo";
+    m.ok = true;
+    return m;
+}
+
+std::optional<std::string> cpuBrand() {
+    // Moved from frame_budget_bench.cpp cpuName().
+    int regs[4] = {};
+    char brand[49] = {};
+    __cpuid(regs, int(0x80000000));
+    if (unsigned(regs[0]) < 0x80000004u) return std::nullopt;
+    for (int i = 0; i < 3; ++i) {
+        __cpuid(regs, int(0x80000002 + i));
+        std::memcpy(brand + 16 * i, regs, 16);
+    }
+    std::string s = brand;
+    s.erase(0, s.find_first_not_of(' '));
+    s.erase(s.find_last_not_of(' ') + 1);
+    return s;
+}
+
+std::vector<std::string> otherProcessExeNames() {
+    // Moved from tests/tools/task_harness/main.cpp otherBenchmarks(): a Toolhelp32 snapshot of every process.
+    std::vector<std::string> names;
+    HANDLE snap = ::CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return names;
+    PROCESSENTRY32W pe{};
+    pe.dwSize = sizeof(pe);
+    const DWORD self = ::GetCurrentProcessId();
+    for (BOOL more = ::Process32FirstW(snap, &pe); more; more = ::Process32NextW(snap, &pe)) {
+        if (pe.th32ProcessID == self) continue;
+        std::wstring exe(pe.szExeFile);
+        for (wchar_t& c : exe) c = static_cast<wchar_t>(std::towlower(c));
+        names.push_back(narrow(exe));
+    }
+    ::CloseHandle(snap);
+    return names;
+}
+
+struct NamedProcessLock::Impl {
+    HANDLE mutex = nullptr;
+};
+
+NamedProcessLock::NamedProcessLock(std::string name) : name_(std::move(name)), impl_(std::make_unique<Impl>()) {}
+
+NamedProcessLock::~NamedProcessLock() {
+    if (impl_->mutex) {
+        ::ReleaseMutex(impl_->mutex);
+        ::CloseHandle(impl_->mutex);
+    }
+}
+
+bool NamedProcessLock::acquire(bool wait) {
+    // Moved from tests/tools/real_validation.cpp (SpendLock, RingRunLock): a Local\ named mutex; an abandoned mutex
+    // (its holder died) counts as acquired.
+    if (impl_->mutex) return true;
+    HANDLE h = ::CreateMutexW(nullptr, FALSE, widen("Local\\" + name_).c_str());
+    if (!h) return false;
+    const DWORD w = ::WaitForSingleObject(h, wait ? INFINITE : 0);
+    if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) {
+        impl_->mutex = h;
+        return true;
+    }
+    ::CloseHandle(h);
+    return false;
+}
+
+bool NamedProcessLock::held() const {
+    return impl_->mutex != nullptr;
 }
 
 }  // namespace mg::platform
