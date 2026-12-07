@@ -45,7 +45,7 @@
 ## Phase 6: Polish
 
 - [X] T014 Write specs/916-mg-916-mg-evidence-build-record/equivalence.md (oracle commands, planted inputs, verdicts, known differences, path-map row proposal)
-- [ ] T015 Run `^(evidence\.r7_build_record|governance\.r6_evidence_build_record)$` and `^(governance|docs)\.` through the build token
+- [X] T015 Run `^(evidence\.r7_build_record|governance\.r6_evidence_build_record)$` and `^(governance|docs)\.` through the build token
 
 ## Dependencies
 

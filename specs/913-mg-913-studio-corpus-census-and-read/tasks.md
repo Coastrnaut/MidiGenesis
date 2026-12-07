@@ -54,7 +54,7 @@ Independent test: the repository's sidecars check equal; a planted edit differs.
 - [X] T020 governance.r7_corpus_single_reader in tests/governance/r7/corpus_single_reader_test.cmake (research D6) with a planted second reader that must fail; registered in tests/governance/CMakeLists.txt
 - [X] T021 Regenerate the command catalog, studio action audit and studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
 - [X] T022 Release build and the five named CTests through the build token
-- [ ] T023 Merge main, full Release ctest (group run), fix fallout; confirm corpus.py unchanged
+- [X] T023 Merge main, full Release ctest (group run), fix fallout; confirm corpus.py unchanged
 
 ## Dependencies
 

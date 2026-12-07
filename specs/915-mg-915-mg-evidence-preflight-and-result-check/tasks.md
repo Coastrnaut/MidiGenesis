@@ -53,7 +53,7 @@
 ## Phase 7: Polish
 
 - [X] T016 Write specs/915-mg-915-mg-evidence-preflight-and-result-check/equivalence.md (oracle commands, inputs by class D/S/P, verdicts, known differences such as the Bound sweep without PowerShell, path-map rows O3 and O5 as proposals)
-- [ ] T017 Regenerate catalogs/goldens if the evidence catalog changed (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`) and run the three named ctests plus `^(governance|docs)\.` through the build token
+- [X] T017 Regenerate catalogs/goldens if the evidence catalog changed (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`) and run the three named ctests plus `^(governance|docs)\.` through the build token
 
 ## Dependencies
 
