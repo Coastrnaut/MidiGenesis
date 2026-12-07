@@ -510,7 +510,8 @@ def raw_table(ctx, s3, rows):
     def arm(u, name):
         return {r["seed"]: r.get("score") for r in rows
                 if (r["stratum"], r["unit"], r["arm"], r["status"]) == ("S3", u["unit"], name, "scored")}
-    out = [x for u in s3 for x in stats.raw_arm_rows(u["unit"], "flat", list(u["seeds"]), arm(u, "full"), arm(u, "flat"))]
+    out = [x for u in s3
+           for x in stats.raw_arm_rows(u["unit"], "flat", list(u["seeds"]), arm(u, "full"), arm(u, "flat"))]
     stats.write_raw_table(ctx.out_dir, out, "flat")
 
 
