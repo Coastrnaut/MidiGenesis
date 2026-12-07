@@ -51,3 +51,14 @@ T003 and T005 touch different files once T002 builds; T008's case file can be wr
 ## Implementation strategy
 
 MVP: library plus core.r7_stats_association (US2); then the command and parity (US1); then edge cases and captures (US3).
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| B1 | MEDIUM | FR-012 said "outside their ranges" for level, max_unknown and min_abs_rho without the ranges | FR-012 names (0, 1) and [0, 1] (as data-model.md) |
+
+Coverage: FR-001..FR-016 and SC-001..SC-005 each map to at least one task (FR-001..FR-008, FR-012..FR-014 T005-T006;
+FR-009 T002, T007; FR-010 T003-T004; FR-011 T007; FR-015 T008; FR-016 T002, T010; SC-001 T004; SC-002 T007; SC-003
+T008; SC-004 T010; SC-005 T010). No constitution conflict, no duplication, no unresolved placeholder. 16 requirements,
+5 success criteria, 10 tasks, coverage 100%, critical issues 0.

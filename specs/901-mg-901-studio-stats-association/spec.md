@@ -142,7 +142,7 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
 - **FR-012**: Unknown methods or params, params of another method, x or y with a non-numeric or non-finite entry,
   ratings that are not all strings or all integers, two input shapes for one method (table and records, high/low and
   songs, x/y and clusters), a table that is not {metric: {song: number or null}} (booleans count as 1 and 0, as Python `float(True)`),
-  resamples below 1, a negative seed and level, max_unknown or min_abs_rho outside their ranges MUST exit 2
+  resamples below 1, a negative seed, a level outside (0, 1) and max_unknown or min_abs_rho outside [0, 1] MUST exit 2
   `studio.usage.params`; an unreadable data file exits 2 `studio.usage.data`; an error stats.py would raise during the computation exits 1
   `studio.stats.oracle_error` with its message, never an invented value.
 - **FR-013**: A registered constant given another value (BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, MAX_UNKNOWN_SHARE,
