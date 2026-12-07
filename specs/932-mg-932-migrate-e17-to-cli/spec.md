@@ -113,6 +113,14 @@ describe.
   harness), the new side through the test-overrides mode; the new result's `overrides` block is the only field
   allowed to differ and is listed as such in the report (reversible lead decision); the unmodified registered path is
   compared by the `seeds_differ` refusal records.
+- Q: Which revision is the oracle? → A: The last group-branch commit before the E17 script is rewritten (the
+  merge-base with main at implementation time), named in the report; the old test loads its export.
+- Q: What is E17's not_run case? → A: The runner's own not_run record (a dry run whose preflight stops the entry
+  before analysis), the same old and new; the exploratory block's own `not_run` (variant folder missing) is checked
+  as a separate planted case.
+- Q: Where do the realised SMFs of E17 live and are they compared? → A: Under the run folder's realised/<plan set>/
+  with the old names `<song>_<mode>_s<seed>.mid`; they are stored songs, so their sha256 values must be identical old
+  vs new (development plans only).
 
 ## Requirements *(mandatory)*
 
@@ -143,7 +151,7 @@ describe.
 - **FR-005**: Every analysis read MUST be of a listed recorded file or listed step file of the same run with a
   matching sha256, refusing otherwise with the MG-909 reasons and a technical-failure record.
 - **FR-006**: The E17 analysis command MUST report every registered constant through `describe` (SEEDS, MODES, HITS,
-  PAIRS, VARIANT_DIR, VARIANT_SET_SHA256, MDE, MARGIN, DEFINABILITY_SHIFT, GLOBAL_OPTIONS, SNAPSHOT_PARAMS,
+  PAIRS, ALPHA, VARIANT_DIR, VARIANT_SET_SHA256, MDE, MARGIN, DEFINABILITY_SHIFT, GLOBAL_OPTIONS, SNAPSHOT_PARAMS,
   ANALYZE_PARAMS, SECONDARIES, CATALOG, BY_CONSTRUCTION, NO_MG766_CHECK and the method notes); overrides only in the
   test mode that writes `overrides` into result.json and the run manifest, refused in registered mode and rejected by
   the registered result check, one planted case each.
