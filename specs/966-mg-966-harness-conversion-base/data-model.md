@@ -12,8 +12,8 @@
 | SUBPROCESS_SCRIPTS | retained Python scripts it runs as subprocesses (T4), or empty |
 
 ## Assertion map (`evidence/<old-file-stem>.assertion-map.md`)
-Header line `old: <path> assertions: <n> new: <path>`; rows `| <old line> | <old message or condition> | <new id> | exact|equivalent |`.
-Validation: rows >= n; old line unique; each new id appears in the new source as a string literal `"<id>"`.
+Header line `old: <path> assertions: <n> new: <path>`; rows `| <old line> | <old message or condition> | <group> | <new id> | exact|equivalent |`.
+Validation: rows >= n; every group has at least one mutation case; old line unique; each new id appears in the new source as a string literal `"<id>"`.
 
 ## Mutation case file (`evidence/<stem>.mutation-cases.txt`) and log
 Line: `<case id>|<baseline|mutation>|<old command>|<old pass condition>|<new command>|<new pass condition>`; pass

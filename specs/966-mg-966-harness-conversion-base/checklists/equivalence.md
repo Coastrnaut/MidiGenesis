@@ -10,51 +10,51 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the "subject" of a converted test defined and required in every registration? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the permitted sources of expected values enumerated, with examples of an independent reference outside the product? [Completeness, Spec §FR-012]
-- [ ] CHK003 Is the "no round trip through the code under test" rule stated as a requirement on conversions? [Completeness, Spec §FR-012]
-- [ ] CHK004 Are all T2 properties that must stay equal listed, including the skip (honesty) condition? [Completeness, Spec §FR-008]
-- [ ] CHK005 Are the evidence files of a conversion named with their location and commit timing? [Completeness, Spec §Clarifications, Key Entities]
-- [ ] CHK006 Is the rule that an old harness is removed only in the same change as its replacement and proof stated? [Completeness, Spec §FR-012]
+- [x] CHK001 Is the "subject" of a converted test defined and required in every registration? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the permitted sources of expected values enumerated, with examples of an independent reference outside the product? [Completeness, Spec §FR-012]
+- [x] CHK003 Is the "no round trip through the code under test" rule stated as a requirement on conversions? [Completeness, Spec §FR-012]
+- [x] CHK004 Are all T2 properties that must stay equal listed, including the skip (honesty) condition? [Completeness, Spec §FR-008]
+- [x] CHK005 Are the evidence files of a conversion named with their location and commit timing? [Completeness, Spec §Clarifications, Key Entities]
+- [x] CHK006 Is the rule that an old harness is removed only in the same change as its replacement and proof stated? [Completeness, Spec §FR-012]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is the fixed include rule (headers allowed without listing) defined precisely, consistent between spec and plan? [Clarity, Spec §FR-002, Plan research R2]
-- [ ] CHK008 Is "assertion group" (for the one inverted condition per group) defined? [Clarity, Spec §FR-006, §FR-007]
-- [ ] CHK009 Is how a mutation is applied without editing tracked files specified? [Clarity, Spec §FR-007]
-- [ ] CHK010 Are the property-comparison exclusions (command line, build-path values) specified? [Clarity, Spec §FR-008]
-- [ ] CHK011 Is the start-failure retry bounded with a number? [Clarity, Spec §FR-004]
+- [x] CHK007 Is the fixed include rule (headers allowed without listing) defined precisely, consistent between spec and plan? [Clarity, Spec §FR-002, Plan research R2]
+- [x] CHK008 Is "assertion group" (for the one inverted condition per group) defined? [Clarity, Spec §FR-006, §FR-007]
+- [x] CHK009 Is how a mutation is applied without editing tracked files specified? [Clarity, Spec §FR-007]
+- [x] CHK010 Are the property-comparison exclusions (command line, build-path values) specified? [Clarity, Spec §FR-008]
+- [x] CHK011 Is the start-failure retry bounded with a number? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Do the planted-case counts in the success criteria match the planted cases listed in the requirements? [Consistency, Spec §SC-002, §FR-003, §FR-009, §FR-010]
-- [ ] CHK013 Are the CTest names consistent between the plan entry acceptance regex, spec and contracts? [Consistency, Spec §SC-001]
-- [ ] CHK014 Is the statement that MG-966 converts no harness consistent with the plan entry's conversion wording? [Consistency, Spec §FR-013, §Assumptions]
+- [x] CHK012 Do the planted-case counts in the success criteria match the planted cases listed in the requirements? [Consistency, Spec §SC-002, §FR-003, §FR-009, §FR-010]
+- [x] CHK013 Are the CTest names consistent between the plan entry acceptance regex, spec and contracts? [Consistency, Spec §SC-001]
+- [x] CHK014 Is the statement that MG-966 converts no harness consistent with the plan entry's conversion wording? [Consistency, Spec §FR-013, §Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Is the OK-line rule expressed as a measurable pass condition with a planted failing case for every new verdict test? [Measurability, Spec §FR-011]
-- [ ] CHK016 Can "no product header in tests/harness" be verified objectively? [Measurability, Spec §SC-004, §FR-005]
-- [ ] CHK017 Is the mutation-run success condition (baseline both pass, mutation both fail) unambiguous? [Measurability, Spec §FR-007]
+- [x] CHK015 Is the OK-line rule expressed as a measurable pass condition with a planted failing case for every new verdict test? [Measurability, Spec §FR-011]
+- [x] CHK016 Can "no product header in tests/harness" be verified objectively? [Measurability, Spec §SC-004, §FR-005]
+- [x] CHK017 Is the mutation-run success condition (baseline both pass, mutation both fail) unambiguous? [Measurability, Spec §FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK018 Are indirect subject-header inclusion through local helpers and hand-written prototypes of product functions addressed? [Coverage, Spec §Edge Cases, Plan research R3]
-- [ ] CHK019 Are converted cmake -P script tests covered by the allow-list requirements? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 Is the T4 case (retained Python run as a subprocess) addressed for the allow-list and the registration? [Coverage, Spec §Edge Cases, Data model]
-- [ ] CHK021 Is the behaviour defined when one side of a mutation case cannot run? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 Are foreach-generated CTest names covered by the registration format? [Edge Case, Data model]
+- [x] CHK018 Are indirect subject-header inclusion through local helpers and hand-written prototypes of product functions addressed? [Coverage, Spec §Edge Cases, Plan research R3]
+- [x] CHK019 Are converted cmake -P script tests covered by the allow-list requirements? [Coverage, Spec §Edge Cases]
+- [x] CHK020 Is the T4 case (retained Python run as a subprocess) addressed for the allow-list and the registration? [Coverage, Spec §Edge Cases, Data model]
+- [x] CHK021 Is the behaviour defined when one side of a mutation case cannot run? [Edge Case, Spec §Edge Cases]
+- [x] CHK022 Are foreach-generated CTest names covered by the registration format? [Edge Case, Data model]
 
 ## Non-Functional: custody and safety
 
-- [ ] CHK023 Is it required that the holdout-name check never opens, lists or hashes anything under out/? [Security, Spec §FR-010]
-- [ ] CHK024 Is it specified that no committed file of this feature itself names the holdout folders (plantings built at run time)? [Security, Gap]
-- [ ] CHK025 Are the no-provider, Qt-free core and D/S/P-input constraints stated? [Security, Spec §FR-014]
+- [x] CHK023 Is it required that the holdout-name check never opens, lists or hashes anything under out/? [Security, Spec §FR-010]
+- [x] CHK024 Is it specified that no committed file of this feature itself names the holdout folders (plantings built at run time)? [Security, Gap]
+- [x] CHK025 Are the no-provider, Qt-free core and D/S/P-input constraints stated? [Security, Spec §FR-014]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK026 Are the predecessors and their effect (record gate vs work gate) documented? [Dependency, Spec §Assumptions]
-- [ ] CHK027 Is the coordination with chore C31 (property baseline from current main) documented? [Dependency, Spec §Edge Cases, §Assumptions]
+- [x] CHK026 Are the predecessors and their effect (record gate vs work gate) documented? [Dependency, Spec §Assumptions]
+- [x] CHK027 Is the coordination with chore C31 (property baseline from current main) documented? [Dependency, Spec §Edge Cases, §Assumptions]
 
 ## Notes
 

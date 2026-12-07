@@ -19,7 +19,7 @@ Autonomous run: each answer is a reversible lead default.
 
 - Q: Where is a converted test's allow-list recorded so the governance check can read it without a build? → A: In the text of its CMake registration call; the check parses every registration call in tests/**/*.cmake and tests/**/CMakeLists.txt. No generated file is needed, so the check runs build-independently in the Release suite.
 - Q: How does a mutation case invert a condition of the subject without editing product code? → A: Only through a planted input file or a test-only stand-in subject program named in the case file (for example a stand-in that prints one wrong value); the driver never edits tracked files, product or test sources.
-- Q: Which includes are allowed without being listed? → A: Angle-bracket C++ standard library headers and OS headers (windows.h, unistd.h, sys/*, spawn.h and similar) by a fixed rule; every quoted include, every header under include/, src/ or third_party/, and every tests/ header outside the test's own folder and tests/harness/ must be on the list.
+- Q: Which includes are allowed without being listed? → A: Angle-bracket C++ standard library headers and OS headers (windows.h, unistd.h, sys/*, spawn.h and similar) by a fixed rule; every quoted include, every header under include/, src/ or third_party/, and every tests/ header outside the test's own folder, tests/harness/ and the two product-free support headers tests/support/mg_test_main.h and tests/support/mg_temp_dir.h must be on the list.
 - Q: Does the canonical JSON comparison reuse the product JSON code? → A: No. tests/harness/ carries its own small test-only JSON reader and canonical writer, so tests of product JSON writers are not round trips through the product JSON code (T1).
 - Q: Where do the per-group evidence files live? → A: In the converting feature's specs folder under `evidence/` (assertion map, mutation case file and log, property snapshots of main and of the branch), committed before the gate and never edited after it.
 
@@ -161,11 +161,14 @@ compares planted JSON, including a planted failing assertion that must suppress 
 - **FR-002**: `governance.r7_test_oracle_allowlist` MUST check every converted-test registration: each quoted or angle
   include in the test's sources and its local helper headers is on the allowed include list (angle-bracket C++
   standard library and OS headers allowed by a fixed rule; every quoted include and every header under include/, src/,
-  third_party/ or another tests/ folder must be listed), no subject header is included directly or through a local helper, and
-  every linked library is on the allowed link list. A registration without lists MUST fail.
+  third_party/ or another tests/ folder must be listed, except tests/harness/ and the product-free support headers
+  tests/support/mg_test_main.h and mg_temp_dir.h, which the check verifies are product-free), no subject header is included directly or through a local helper, no product symbol (a name qualified with the
+  product namespace, or a block opening that namespace) is used unless a header of that area is on the include list (a
+  hand-written prototype cannot reach product code through the shared test runner), and every linked library is on the
+  allowed link list. A registration without lists MUST fail.
 - **FR-003**: The allow-list check MUST carry planted self-test cases: a test that includes the header of the function
-  it checks (required by the plan), a test that links an unlisted product library, and a subject header reached
-  through a local helper; each MUST be reported, and the check MUST fail if any planted case is not reported.
+  it checks (required by the plan), a test that links an unlisted product library, a subject header reached
+  through a local helper, and a registration without lists; each MUST be reported, and the check MUST fail if any planted case is not reported.
 - **FR-004**: tests/harness/ MUST provide C++ helpers for: running a program or script as a subprocess (arguments,
   added environment entries, working directory, timeout; returns exit code, standard output and standard error;
   distinguishes timed out and start failure; retries a Windows start failure that printed nothing, at most 3 starts,
@@ -179,7 +182,9 @@ compares planted JSON, including a planted failing assertion that must suppress 
 - **FR-006**: The project MUST define the assertion-map format (one row per old assertion: old file, old line, old
   assertion message or condition, new file, new assertion id, kind exact/equivalent) and a map lint that fails when the
   row count is below the declared old assertion count, when an old line or message is listed twice, or when a new
-  assertion id is not found in the new source.
+  assertion id is not found in the new source. Each row also names its assertion group: the old assertions that check
+  one behaviour of the subject (one section of the map, named by the converting group); the mutation case file has at
+  least one inverted-condition case per group.
 - **FR-007**: The project MUST provide a cmake -P mutation-run driver that reads a case file (case id, kind baseline or
   mutation, old command, new command, each side's pass condition: exit code plus optional pass and fail patterns),
   runs both sides per case (a mutation is a planted input or a test-only stand-in subject named in the case
@@ -196,14 +201,16 @@ compares planted JSON, including a planted failing assertion that must suppress 
   property and one missing name (fail detected).
 - **FR-010**: `governance.r7_tests_no_holdout_names` MUST scan every converted test's registered sources and scripts,
   its CMake file, the fixture folders named in its registration and tests/harness/, and fail on any reference to the
-  holdout folder name or the holdout backup folder name; its planted self-test MUST include one of each; it MUST NOT
-  open, list or hash anything under out/.
+  holdout folder name or the holdout backup folder name; its planted self-test MUST include one of each, written at run time into its work folder from
+  string pieces so that no committed file of this feature names either folder; it MUST NOT open, list or hash anything
+  under out/.
 - **FR-011**: Every verdict-producing CTest added by this feature MUST pass only on an OK line printed after a
   successful verdict (PASS_REGULAR_EXPRESSION on the OK line) or use FAIL_REGULAR_EXPRESSION, and MUST have a planted
   failing case that proves it does not pass silently.
 - **FR-012**: The feature MUST document, in the conversion guide for groups HA-HE (quickstart), the rules every
   conversion follows: register through the helper; expected values only from hand-written constants, sha256-pinned
-  fixtures or an independent reference outside the product; no round trip through the code under test; T2 property and
+  fixtures or an independent reference outside the product (for example `theory_reference/`, the Python stats parity
+  oracle, or a test-only implementation such as the workspace SQLite reader of MG-967); no round trip through the code under test; T2 property and
   assertion-map evidence; T4 subprocess rule; remove the old Python harness only in the same change that adds the
   replacement with its mutation log; inputs D, S and P only.
 - **FR-013**: The feature MUST NOT convert or remove any existing Python harness itself; conversions belong to
@@ -228,7 +235,7 @@ compares planted JSON, including a planted failing assertion that must suppress 
 
 - **SC-001**: `ctest --preset windows-msvc-release -R "^(governance\.r7_test_oracle_allowlist|governance\.r7_tests_no_holdout_names|governance\.r7_harness_mutation_driver)$"`
   passes, and `core.r7_harness_helpers` passes.
-- **SC-002**: 100% of the planted cases are detected: 3 allow-list plantings, 2 holdout-name plantings, 1 driver
+- **SC-002**: 100% of the planted cases are detected: 4 allow-list plantings, 2 holdout-name plantings, 1 driver
   mismatch, 2 map defects and 2 property defects; removing any one planting's detection makes its check fail.
 - **SC-003**: The mutation driver log has exactly one line per case with both verdicts, so research can compare it
   mechanically without reading the test sources.
