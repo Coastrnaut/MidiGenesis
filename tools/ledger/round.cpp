@@ -713,6 +713,11 @@ const std::vector<Decl>& AMENDMENTS() {
          true, {}, "", "", {"MG-887", "MG-888", "MG-889", "MG-890", "MG-891", "MG-892", "MG-893", "MG-894",
           "MG-895", "MG-896"},
          {}},
+        {"e44family1206", "2026-12-06",
+         "owner decision 2026-12-06 evening (\"Want 480\", via the PM): the E44 engine-family factor (MG-897), so E44 "
+         "realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-item amendment, lands "
+         "before MG-769; engineering-only, no research id",
+         true, {}, "", "", {"MG-897"}, {}},
     };
     return a;
 }

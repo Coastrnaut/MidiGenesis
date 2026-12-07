@@ -13,7 +13,7 @@ Ledger updated 2026-12-07T00:00:36+00:00; current feature MG-582.
 | Summary | Count |
 |---|---|
 | features pass | 828 |
-| features pending | 65 |
+| features pending | 66 |
 | features blocked | 3 |
 | real-validation sub-gates pass | 16 |
 | real-validation sub-gates pending | 24 |
@@ -925,3 +925,4 @@ Ledger updated 2026-12-07T00:00:36+00:00; current feature MG-582.
 | MG-894 | Section `ENERGY a TO b` ramps note velocities as the MGL grammar says (MG-653 defect) | pending | - | - | n/a | R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a... |
 | MG-895 | `studio analyze` reports the MG-086 composite scores (E59 primary) | pending | - | - | n/a | R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a... |
 | MG-896 | One consent store for the studio CLI and the studio window (MG-893 item 2, was MG-893b) | pending | - | - | n/a | R6 amendment followups1206b: lead amendment window 2026-12-06 afternoon (throughput rule 4): the TD 9 step 4 inner-voice exception on two version 2 labels (MG-887, amendment A2 of MG-882), the operator transcript on a... |
+| MG-897 | E44 engine-family factor: `--engine-family` on studio validity matrix and studio reproduce | pending | - | - | n/a | R6 amendment e44family1206: owner decision 2026-12-06 evening ("Want 480", via the PM): the E44 engine-family factor (MG-897), so E44 realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-... |
