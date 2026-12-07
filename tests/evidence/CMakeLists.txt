@@ -58,3 +58,6 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis 
     set_tests_properties(evidence.r7_transcript PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_transcript: OK")
 endif()
+
+# Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
+include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
