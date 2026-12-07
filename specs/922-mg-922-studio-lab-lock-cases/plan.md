@@ -1,113 +1,65 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio lab lock-cases` and `studio auto log --trace` (MG-922)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-920-923-analysis-outputs` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two seeded or derived experiment inputs move from Python to the Qt-free core. (1) The E06 and E60 frozen case sets:
+an exact header-only port of CPython 3.12 random.Random (include/midigenesis/analysis/py_random.h: MT19937 with
+CPython's string-seed version 2, init_by_array, getrandbits, _randbelow, randrange, shuffle) drives
+src/analysis/lock_cases.cpp (`e06Cases`, `e60Cases`, `casesSha256`), printed by the new `studio lab lock-cases`.
+(2) The E29 trace: src/analysis/auto_trace.cpp (`autoTrace`, `autoTraceCensus`) builds e29 `summary`, `best_trace`,
+`share`, `auc`, `first_full`, `stop_index(("D",))` and `plan_level` from the decision records `studio auto log`
+already prints; `auto log` gains `--trace`, `--trace-budget` and `--census-runs`. Equivalence: the committed
+cases.json files and the unchanged make_cases(); the unchanged e29 functions run on real `auto log` output of offline
+runs on a development plan pin an oracle the CLI test compares with.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Python 3.12 (`python -I`) only for the oracle from unchanged e29
+and the make_cases() comparison
+**Primary Dependencies**: mg_core (Json, sha256), orchestration decision log (command file only), mg_studio_cli
+**Storage**: none; oracle under tests/fixtures/r7/auto_trace/
+**Testing**: `core.r7_lock_cases` (CPython random vectors, both case sets against the committed cases.json),
+`core.r7_auto_trace` (hand-built records: objective order, padding, constant curve, nulls, census),
+`cli.r7_lock_cases` (both hosts, cases.json equality, refusals), `cli.r7_auto_trace` (condition-9 key presence on a
+real offline run, evaluations = the log's check steps, oracle comparison, census, hosts, refusals)
+**Target Platform**: Windows x64
+**Project Type**: core analysis + CLI command + CLI option
+**Performance Goals**: case sets in milliseconds; the trace is linear in the records
+**Constraints**: Qt-free core; offline; no clock/host/path; `auto log` output unchanged without `--trace`
+**Scale/Scope**: about 450 lines C++ (with the random port), 450 lines of tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: the only randomness is the fixed-seed CPython-compatible draw |
+| III Modular engines | pass: engines untouched |
+| IV Verified MIDI correctness | n/a: no MIDI written |
+| V Test-first, evidence | pass: four CTests, oracle, equivalence log |
+| VI Honest quality claims | pass: values equal the Python they replace; no new metric |
+| VII Provenance, privacy | pass: development inputs only |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/922-mg-922-studio-lab-lock-cases/  spec, plan, research, data-model, quickstart, equivalence, contracts/, checklists/, tasks
+include/midigenesis/analysis/py_random.h, lock_cases.h, auto_trace.h; src/analysis/lock_cases.cpp, auto_trace.cpp
+src/cli/studio_lab_lock_cases.cpp; src/cli/studio_auto.cpp (auto log --trace); src/cli/studio_core.cpp (option map)
+src/cli/studio_core.h, src/cli/studio_commands.cpp (registration)
+tests/r7/analysis_outputs/lock_cases_check.cpp, lock_cases_cli.cmake, auto_trace_cli.cmake (analysis_outputs.cmake)
+tests/fixtures/r7/auto_trace/oracle.json
+docs (generated): command catalog, studio action audit, studio client api block
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the random port is a separate header in mg_core (the repository-check copy in
+tools/repo_check is int-seed only and outside mg_core); one feature directory covers both commands as the round plan
+merged them.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
