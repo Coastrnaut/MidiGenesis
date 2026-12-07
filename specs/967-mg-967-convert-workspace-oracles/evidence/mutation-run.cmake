@@ -1,7 +1,7 @@
 # MG-967 evidence runner: plants the inputs of one converted file into WORK (never into the tree), then runs the
 # MG-966 mutation driver on evidence/<STEM>.mutation-cases.txt and writes evidence/<STEM>.mutation-log.txt.
 #   cmake -DSTEM=<stem> -DROOT=<repo root> -DBIN=<folder of the built executables (mg_tool_standin)> -DPYTHON=<python> -DWORK=<scratch dir>
-#         [-DCORE_TESTS=<mg_core_tests>] [-DQT_TESTS=<mg_qt_tests>] -P specs/967-.../evidence/mutation-run.cmake
+#         [-DCORE_TESTS=<mg_core_tests>] [-DQT_TESTS=<mg_qt_tests>] [-DQT_BIN=<Qt bin folder>] -P specs/967-.../evidence/mutation-run.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v STEM ROOT WORK PYTHON)
     if(NOT ${_v})
@@ -9,6 +9,11 @@ foreach(_v STEM ROOT WORK PYTHON)
     endif()
 endforeach()
 set(EVIDENCE "${CMAKE_CURRENT_LIST_DIR}")
+if(QT_BIN)
+    # Qt runtime for the product programs (the CTest registrations set the same PATH and QT_PLUGIN_PATH).
+    set(ENV{PATH} "${QT_BIN};$ENV{PATH}")
+    set(ENV{QT_PLUGIN_PATH} "${QT_BIN}/../plugins")
+endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
@@ -77,6 +82,42 @@ if(STEM STREQUAL "test_workspace_envelope")
             string(REPLACE "{\"constraints\"" "{ \"constraints\"" _t "${_t}") # insignificant whitespace
         endif()
         file(WRITE "${_f}" "${_t}")
+    endforeach()
+endif()
+
+if(STEM STREQUAL "test_reconcile_no_side_effects")
+    # Planted repositories (git, one commit) with a copy of the old harness under tests/scripts (it finds its root from
+    # its own path), the lint sources and a ledger; MG_REPO_CHECK_EXE points at mg_tool_standin in the cases.
+    function(plant_rns name)
+        set(_r "${WORK}/${name}")
+        file(MAKE_DIRECTORY "${_r}/tests/scripts" "${_r}/src/mgl" "${_r}/include/midigenesis/mgl" "${_r}/.autonomy"
+             "${_r}/scripts")
+        file(COPY_FILE "${ROOT}/tests/scripts/test_reconcile_no_side_effects.py"
+             "${_r}/tests/scripts/test_reconcile_no_side_effects.py")
+        file(COPY_FILE "${ROOT}/src/mgl/lint.cpp" "${_r}/src/mgl/lint.cpp")
+        file(COPY_FILE "${ROOT}/include/midigenesis/mgl/lint.h" "${_r}/include/midigenesis/mgl/lint.h")
+        file(WRITE "${_r}/.autonomy/ledger.json" "{\"planted\": true}\n")
+        file(WRITE "${_r}/scripts/README.md" "planted\n")
+    endfunction()
+    function(commit_rns name)
+        set(_r "${WORK}/${name}")
+        execute_process(COMMAND git init -q "${_r}" OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND git -C "${_r}" add -A OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND git -C "${_r}" -c user.name=planted -c user.email=planted@example.invalid
+                                commit -q -m planted OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc)
+        if(NOT _rc EQUAL 0)
+            message(FATAL_ERROR "mutation-run: planted commit in ${name} failed (${_rc})")
+        endif()
+    endfunction()
+    foreach(_n rns_ok rns_nolint rns_badlint rns_pytool rns_ledger rns_tag_old rns_tag_new)
+        plant_rns(${_n})
+    endforeach()
+    file(REMOVE "${WORK}/rns_nolint/include/midigenesis/mgl/lint.h")                        # a lint source is missing
+    file(APPEND "${WORK}/rns_badlint/src/mgl/lint.cpp" "#include <fstream>\n")                # a file header in the lint
+    file(WRITE "${WORK}/rns_pytool/scripts/x_reconcile.py"                                   # a Python reconcile tool
+         "import socket\nsocket.create_connection((\"127.0.0.1\", 9), timeout=1)\n")
+    foreach(_n rns_ok rns_nolint rns_badlint rns_pytool rns_ledger rns_tag_old rns_tag_new)
+        commit_rns(${_n})
     endforeach()
 endif()
 

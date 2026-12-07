@@ -22,9 +22,11 @@ endif()
 mg_apply_flags(mg_test_harness)
 
 # Test-only stand-in executable for mutation cases that point a product-tool variable (for example
-# MG_REPO_CHECK_EXE) at a planted behaviour (exit code, planted ledger change, planted tag); see standin/tool_standin.cpp.
+# MG_REPO_CHECK_EXE) at a planted behaviour (exit code, planted ledger change or tag, copied dump, proxy with one
+# planted request fault); see standin/tool_standin.cpp.
 add_executable(mg_tool_standin "${MG_TEST_HARNESS_DIR}/standin/tool_standin.cpp")
 set_target_properties(mg_tool_standin PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+target_link_libraries(mg_tool_standin PRIVATE mg_test_harness)
 mg_apply_flags(mg_tool_standin)
 
 # mg_r7_converted_test(
