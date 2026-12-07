@@ -18,12 +18,6 @@ inline constexpr const char* kValiditySummaryFile = "docs/lab/engineering/rounds
 mg::Json validityFold(const fs::path& root, const fs::path& studio);
 mg::Json validityCheck(const fs::path& root, const fs::path& studio);
 mg::Json validitySummaryCheck(const fs::path& root);
-mg::Json foldSide(const std::string& eid, const mg::Json& res, const mg::Json& side);  // {metric: row}; throws PyError
-
-// A Python exception the fold would raise (type name and str()), reported as "<side> malformed (<type>: <text>)".
-struct PyError {
-    std::string type;
-    std::string text;
-};
+mg::Json foldSide(const std::string& eid, const mg::Json& res, const mg::Json& side);  // {metric: row}; throws PyError (pyfmt.h)
 
 }  // namespace mgevidence

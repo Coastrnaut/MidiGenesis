@@ -12,5 +12,6 @@ Command canonCommand();                // MG-906
 std::vector<Command> equivCommands();  // MG-907 (equiv.h)
 std::vector<Command> registryCommands();  // MG-908 (registry_commands.cpp)
 std::vector<Command> resultsCommands();   // MG-912 (results_commands.cpp: results, cards)
+std::vector<Command> bundleCommands();    // MG-910 (bundle_commands.cpp: bundle, lineage)
 
 }  // namespace mgevidence

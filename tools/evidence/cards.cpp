@@ -42,101 +42,13 @@ const std::vector<std::pair<std::string, std::string>> kSources = {
 const std::string kValidityDir = std::string(kResultsDir) + "/validity";
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
-std::string typeName(const Json& v) {
-    switch (v.type()) {
-        case Json::Type::Null: return "NoneType";
-        case Json::Type::Bool: return "bool";
-        case Json::Type::Int: return "int";
-        case Json::Type::Double: return "float";
-        case Json::Type::String: return "str";
-        case Json::Type::Array: return "list";
-        case Json::Type::Object: return "dict";
-    }
-    return "object";
-}
-
-bool truthy(const Json& v) {
-    switch (v.type()) {
-        case Json::Type::Null: return false;
-        case Json::Type::Bool: return v.asBool();
-        case Json::Type::Int: return v.asInt() != 0;
-        case Json::Type::Double: return v.asDouble() != 0.0;
-        case Json::Type::String: return !v.asString().empty();
-        case Json::Type::Array: return !v.asArray().empty();
-        case Json::Type::Object: return !v.asObject().empty();
-    }
-    return false;
-}
-
-[[noreturn]] void raise(const std::string& type, const std::string& text) { throw PyError{type, text}; }
-
-// Python iteration of a JSON value: list items, dict keys, string characters.
-std::vector<Json> iter(const Json& v) {
-    std::vector<Json> out;
-    if (v.isArray()) return v.asArray();
-    if (v.isObject()) {
-        for (const auto& kv : v.asObject()) out.emplace_back(kv.first);
-        return out;
-    }
-    if (v.isString()) {
-        const std::string s = v.asString();
-        for (std::size_t i = 0; i < s.size();) {
-            std::size_t n = 1;
-            const auto b = static_cast<unsigned char>(s[i]);
-            if (b >= 0xF0) n = 4;
-            else if (b >= 0xE0) n = 3;
-            else if (b >= 0xC0) n = 2;
-            out.emplace_back(s.substr(i, n));
-            i += n;
-        }
-        return out;
-    }
-    raise("TypeError", "'" + typeName(v) + "' object is not iterable");
-}
-
-// d.get(key): AttributeError on a non-dict.
-const Json& pyGet(const Json& d, const char* key) {
-    if (!d.isObject()) raise("AttributeError", "'" + typeName(d) + "' object has no attribute 'get'");
-    return d[key];
-}
-
-// d[key] with a string key.
-const Json& pyItem(const Json& d, const std::string& key) {
-    if (d.isObject()) {
-        if (!d.contains(key)) raise("KeyError", pyReprStr(key));
-        return d[key];
-    }
-    if (d.isArray()) raise("TypeError", "list indices must be integers or slices, not str");
-    if (d.isString()) raise("TypeError", "string indices must be integers, not 'str'");
-    raise("TypeError", "'" + typeName(d) + "' object is not subscriptable");
-}
-
-// seq[i] for an int index.
-Json pyIndex(const Json& v, std::size_t i) {
-    if (v.isArray()) {
-        if (i >= v.asArray().size()) raise("IndexError", "list index out of range");
-        return v.asArray()[i];
-    }
-    if (v.isString()) {
-        const auto chars = iter(v);
-        if (i >= chars.size()) raise("IndexError", "string index out of range");
-        return chars[i];
-    }
-    if (v.isObject()) raise("KeyError", std::to_string(i));
-    raise("TypeError", "'" + typeName(v) + "' object is not subscriptable");
-}
-
-void hashable(const Json& v) {
-    if (v.isArray() || v.isObject()) raise("TypeError", "unhashable type: '" + typeName(v) + "'");
-}
-
 // A dict key the fold stores: strings (the metric registry's ids). Python accepts other hashables here but then fails
 // outside the fold when it compares them with the registry; mg_evidence reports that as an internal error.
 std::string keyOf(const Json& v) {
     hashable(v);
     if (!v.isString())
         throw EvidenceError(kExitInternal, "evidence.internal.metric_key",
-                            "a side-file metric or relation is a " + typeName(v) + ", not a string");
+                            "a side-file metric or relation is a " + pyTypeName(v) + ", not a string");
     return v.asString();
 }
 
@@ -166,7 +78,7 @@ Json toObject(std::map<std::string, Json>& rows) {
 
 Json foldE41(const Json& side) {
     std::map<std::string, Json> rows;
-    for (const auto& p : truthy(side) ? iter(side) : std::vector<Json>{}) {
+    for (const auto& p : pyTruthy(side) ? pyIter(side) : std::vector<Json>{}) {
         const Json& state = pyGet(p, "state");
         hashable(state);
         const std::string s = state.isString() ? state.asString() : std::string();
@@ -188,24 +100,24 @@ Json foldE41(const Json& side) {
 
 Json foldE43(const Json& res, const Json& side) {
     std::map<std::string, Json> rows;
-    if (pyEqual(pyGet(res, "outcome"), Json("not_estimable")) || !truthy(side)) {
+    if (pyEqual(pyGet(res, "outcome"), Json("not_estimable")) || !pyTruthy(side)) {
         const Json& sec = pyGet(res, "secondary");
-        const Json secd = truthy(sec) ? sec : Json::object();
+        const Json secd = pyTruthy(sec) ? sec : Json::object();
         const Json& cm = pyGet(secd, "construct_map");
-        const Json cmap = truthy(cm) ? cm : Json::object();
-        if (!cmap.isObject()) raise("AttributeError", "'" + typeName(cmap) + "' object has no attribute 'values'");
+        const Json cmap = pyTruthy(cm) ? cm : Json::object();
+        if (!cmap.isObject()) raise("AttributeError", "'" + pyTypeName(cmap) + "' object has no attribute 'values'");
         std::set<std::string> metrics;
         for (const auto& kv : cmap.asObject()) {
-            for (const auto& pair : iter(kv.second)) {
-                const auto parts = iter(pair);
+            for (const auto& pair : pyIter(kv.second)) {
+                const auto parts = pyIter(pair);
                 if (parts.size() < 2)
                     raise("ValueError", "not enough values to unpack (expected 2, got " + std::to_string(parts.size()) + ")");
                 if (parts.size() > 2) raise("ValueError", "too many values to unpack (expected 2)");
                 metrics.insert(keyOf(parts[0]));
             }
         }
-        for (const auto& r : truthy(side) ? iter(side) : std::vector<Json>{})
-            if (!truthy(pyGet(r, "control"))) metrics.insert(keyOf(pyItem(r, "metric")));
+        for (const auto& r : pyTruthy(side) ? pyIter(side) : std::vector<Json>{})
+            if (!pyTruthy(pyGet(r, "control"))) metrics.insert(keyOf(pyItem(r, "metric")));
         Json out = Json::object();
         for (const auto& m : metrics) {
             Json row = Json::object();
@@ -216,18 +128,18 @@ Json foldE43(const Json& res, const Json& side) {
         }
         return out;
     }
-    for (const auto& r : iter(side)) {
-        if (!pyEqual(pyGet(r, "stratum"), Json("H")) || truthy(pyGet(r, "control"))) continue;
+    for (const auto& r : pyIter(side)) {
+        if (!pyEqual(pyGet(r, "stratum"), Json("H")) || pyTruthy(pyGet(r, "control"))) continue;
         const Json& verdict = pyGet(r, "verdict");
         hashable(verdict);
         const std::string vs = verdict.isString() ? verdict.asString() : std::string();
         const std::string mv = vs == "holds" ? "supported" : vs == "fails" ? "not_supported" : "undetermined";
         const Json mono = support(mv, pyGet(r, "median_song_rho"), pyGet(r, "median_interval"));
         const Json& a = pyGet(r, "auc");
-        const Json auc = truthy(a) ? a : Json::object();
+        const Json auc = pyTruthy(a) ? a : Json::object();
         const Json& i = pyGet(auc, "interval");
         Json iv = i;
-        if (!truthy(i)) {
+        if (!pyTruthy(i)) {
             iv = Json::array();
             iv.push(Json());
             iv.push(Json());
@@ -260,18 +172,18 @@ Json foldE43(const Json& res, const Json& side) {
 }
 
 Json foldE44(const Json& side) {
-    if (!truthy(side)) return Json::object();
+    if (!pyTruthy(side)) return Json::object();
     const Json& namesJ = pyItem(side, "metrics");
     // rho = [[nan if v is None else v for v in row] for row in side["rho"]]
     std::vector<std::vector<Json>> cells;
-    for (const auto& row : iter(pyItem(side, "rho"))) cells.push_back(iter(row));
+    for (const auto& row : pyIter(pyItem(side, "rho"))) cells.push_back(pyIter(row));
     std::vector<std::string> names;
-    for (const auto& m : iter(namesJ)) names.push_back(keyOf(m));
+    for (const auto& m : pyIter(namesJ)) names.push_back(keyOf(m));
     const std::size_t n = names.size();
     auto at = [&](std::size_t i, std::size_t j) {
         if (i >= cells.size() || j >= cells[i].size()) raise("IndexError", "list index out of range");
         const Json& v = cells[i][j];
-        if (!v.isNull() && !isNumberLike(v)) raise("TypeError", "bad operand type for abs(): '" + typeName(v) + "'");
+        if (!v.isNull() && !isNumberLike(v)) raise("TypeError", "bad operand type for abs(): '" + pyTypeName(v) + "'");
     };
     // stats.average_linkage reads rho[a][b] for every pair of sorted singletons first, then other orientations.
     std::map<std::string, std::size_t> ix;
@@ -346,7 +258,7 @@ Json cardRender(const fs::path& root, const fs::path& studio, const std::vector<
     std::string why;
     const auto doc = parseJson(r.out, &why);
     if (!doc) throw EvidenceError(kExitIo, "evidence.io.renderer", "card renderer " + name + " failed: " + why);
-    if (!doc->isObject() || !truthy((*doc)["ok"])) {
+    if (!doc->isObject() || !pyTruthy((*doc)["ok"])) {
         const Json& err = doc->isObject() ? (*doc)["error"] : kNull;
         const Json msg = err.isObject() ? err["message"] : Json();
         throw EvidenceError(kExitValidation, "evidence.validation.renderer", "card renderer refused: " + pyStr(msg));
@@ -397,14 +309,14 @@ std::string countsLine(const Counts& n) {
            ", undetermined " + std::to_string(n.undetermined) + ", untested " + std::to_string(n.untested) + ".";
 }
 
-std::string orDash(const Json& v) { return truthy(v) ? pyStr(v) : std::string("-"); }
+std::string orDash(const Json& v) { return pyTruthy(v) ? pyStr(v) : std::string("-"); }
 
 std::string summaryMd(const std::vector<Json>& cards, const Json& index) {
     std::map<std::string, Json> src;
     for (const auto& f : index["files"].asArray()) src[f["file"].asString()] = f;
     auto cite = [&](const Json& v) {
         const Json& c = v["citation"];
-        const Json f = truthy(c) && c.isObject() ? c["file"] : Json();
+        const Json f = pyTruthy(c) && c.isObject() ? c["file"] : Json();
         const auto it = f.isString() ? src.find(f.asString()) : src.end();
         return "`" + pyStr(f) + "` | `" + (it != src.end() ? pyStr(std::as_const(it->second)["source_result"]) : std::string("-")) + "`";
     };
@@ -419,8 +331,8 @@ std::string summaryMd(const std::vector<Json>& cards, const Json& index) {
     for (const auto& e : index["entries"].asArray()) {
         const Json& reason = e["reason"];
         lines.push_back("| " + pyStr(e["entry"]) + " | " + pyStr(e["state"]) + " | " + orDash(e["outcome"]) + " | " +
-                        (truthy(e["file"]) ? "`" + pyStr(e["file"]) + "`" : std::string("-")) + " | " +
-                        cell(truthy(reason) ? reason : Json("-")) + " |");
+                        (pyTruthy(e["file"]) ? "`" + pyStr(e["file"]) + "`" : std::string("-")) + " | " +
+                        cell(pyTruthy(reason) ? reason : Json("-")) + " |");
     }
     std::vector<std::string> fail, und;
     std::map<std::string, std::vector<std::pair<std::string, Json>>> red;
@@ -480,7 +392,7 @@ std::string summaryMd(const std::vector<Json>& cards, const Json& index) {
         }
     const Json& e44 = found;
     const Json& en = e44["effective_number"];
-    const Json p = truthy(en) ? en : Json::object();
+    const Json p = pyTruthy(en) ? en : Json::object();
     add({"", "## Effective number of metrics (E44)", ""});
     if (pyEqual(e44["state"], Json("folded")) && !p["estimate"].isNull()) {
         lines.push_back("Participation ratio " + cell(p["estimate"]) + ", interval [" + cell(p["interval"]) + "] (" +
@@ -616,7 +528,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         }
         std::optional<std::string> why;
         if (!e) why = "not in the experiments file";
-        const Json res = (resOpt && truthy(*resOpt)) ? *resOpt : Json::object();
+        const Json res = (resOpt && pyTruthy(*resOpt)) ? *resOpt : Json::object();
         const std::optional<std::string> disk = e ? fileSha256(folder / "result.json") : std::nullopt;
         std::vector<std::string> problems;
         for (const auto& p : reg["problems"].asArray()) {
@@ -688,7 +600,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         f["source_side_sha256"] = side ? optStr(fileSha256(sidePath)) : Json();
         files.push(f);
         const Json& pr = res["primary"];
-        const Json prim = truthy(pr) ? pr : Json::object();
+        const Json prim = pyTruthy(pr) ? pr : Json::object();
         Json x = Json::object();
         x["entry"] = Json(eid);
         x["state"] = Json("folded");
@@ -778,7 +690,7 @@ Json validityCheck(const fs::path& root, const fs::path& studio) {
         else if (!pyEqual(regSha, f["source_result_sha256"]))
             broken.push_back(entry + ": the registry's result_sha256 " + pyStr(regSha) + " differs from the folded " +
                              pyStr(f["source_result_sha256"]));
-        if (truthy(f["source_side"]) &&
+        if (pyTruthy(f["source_side"]) &&
             !pyEqual(optStr(fileSha256(root / pathFromUtf8(f["source_side"].asString()))), f["source_side_sha256"]))
             broken.push_back(entry + ": " + pyStr(f["source_side"]) + " changed since the fold");
         if (!files.count(file)) order.push_back(file);
@@ -807,7 +719,7 @@ Json validityCheck(const fs::path& root, const fs::path& studio) {
             fields.emplace_back("redundancy", r["redundancy"]);
             for (const auto& [name, v] : fields) {
                 const Json& ci = v["citation"];
-                const Json cit = truthy(ci) ? ci : Json::object();
+                const Json cit = pyTruthy(ci) ? ci : Json::object();
                 const auto fit = cit["file"].isString() ? files.find(cit["file"].asString()) : files.end();
                 const Json have = fit != files.end() ? fit->second : Json();
                 if (verdictOf(v) != "untested" && !pyEqual(have, cit["sha256"]))
