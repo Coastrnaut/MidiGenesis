@@ -1,0 +1,24 @@
+# Contract: `mg_evidence entry` for E43 (MG-935; shared command shape of MG-930)
+
+| command | arguments | result | exits |
+|---|---|---|---|
+| `entry describe` | `--entry E43` | mg.entry.describe/1 | 0, 2 |
+| `entry analyze` | `--entry E43 --run DIR [--root DIR] [--test-overrides FILE]` | the E43 result object (as result.json) | 0 (any outcome), 2, 3 (run folder missing), 5 (steps.json malformed), 7 (recorded refusal, overrides in registered mode, not overridable name) |
+
+Refusals (exit 7, technical-failure attempt line, no result.json): `recorded.no_manifest`, `recorded.unlisted`,
+`recorded.other_run`, `recorded.missing`, `recorded.hash_mismatch`, `entry.refused.overrides_registered`,
+`entry.refused.not_overridable`.
+
+## Studio calls (row O10)
+
+Per H song then per M song, per seed in order, until the first failed seed:
+`validity levels --input <song> --seed <seed>` plus `--construct a,b` only when CONSTRUCTS is set. No other call.
+
+## Keys read from studio output (condition 9)
+
+`result.levels`, `result.pieces[].construct`, `.level`, `.status`, `.piece_sha256`, `.label.output_sha256`,
+`.label.eligible`, `.label.planted`, `result.song.<construct>.<metric>[]`.
+
+## Overridable constants
+
+CONSTRUCTS, MAX_SONGS, SEEDS, RESAMPLES; written as `overrides` into result.json and manifest.json.

@@ -1,113 +1,87 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E43 known-groups and graded sensitivity to the CLI with its equivalence proof
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-935-937-migration-wave2` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/935-mg-935-migrate-e43-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E43's 384-line analysis.py splits in two. The Python keeps the step list: find the holdout songs (caller folder or the
+verified holdout through corpus.py), record one `studio validity levels --input SONG --seed S` call per song and seed
+(H songs then M songs, stopping a song at its first failed seed, as today) through the MG-909 recording step, write
+`steps.json`, and call `mg_evidence entry analyze --entry E43 --run <out_dir> --root <root>` once. That C++ command
+reads only listed recorded files, rebuilds the per-song level records with the MG-929 level summary module (the code
+behind `studio validity levels --summary rho` and `studio lab check-set`), computes the song rows, metric rows,
+controls, the H level manifest and its sha256, the M freeze check against the version 1 manifest, the agreement, the
+void rule, the primary (Wilcoxon or sign test, Hodges-Lehmann, MDE) with the G7a statistics, and writes songs.json,
+metrics.json, levels-manifest-h.json, the C13 raw table (run of record only) and result.json byte for byte as the old
+script. The level summary module gains an options value (seeds, levels, resamples, minimum clusters) with today's
+constants as defaults, and its private stats copy is re-bound to the G7a module where the MG-929 goldens stay
+byte-identical. Equivalence is proven with `mg_evidence equiv` on D, S and P inputs only; the report goes to
+docs/lab/engineering/rounds/round7/equivalence/e43.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset); Python 3.12 for the step list (`python -I` in tests)
+**Primary Dependencies**: mg_evidence entry command and recorded-input reader (shared design D1-D9, group M1),
+MG-907 `equiv`, MG-909 recording step; mg_core level summary module (MG-929, include/midigenesis/analysis/level_summary.h)
+and the G7a stats port (include/midigenesis/analysis/experiment_stats.h: wilcoxonSignedRank, signTest, hodgesLehmann,
+powerWilcoxon, mde, spearman, bh, aucMannWhitney, cliffsDelta, knownGroups, percentileBootstrapCi)
+**Storage**: run folder files (JSON, recorded listing, steps.json); no database
+**Testing**: CTest `research.r7_equiv_e43` (C++ cases in the shared entry test program plus the equivalence cmake -P
+step) and `research.r6_e43` (Python, load path only changed); MG-929 tests `core.r7_levels_summary`,
+`cli.r7_levels_summary`, `core.r7_check_set*` stay green unchanged
+**Target Platform**: Windows x64 (runs of record); portable standard C++
+**Project Type**: CLI tooling (mg_evidence) plus an experiment script
+**Performance Goals**: a bounded equivalence run (2 dev songs per stratum, 1 seed, 2 constructs) and the planted
+cases finish within the 900 s CTest timeout
+**Constraints**: byte-identical run files; no Qt; offline; never registered inputs, out/r6-holdout or its backup;
+deterministic resampling only through the module's own generators
+**Scale/Scope**: about 100 lines of Python, about 450 lines of C++ (e43.cpp plus the options value in level_summary)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass: existing presets, no new toolchain |
+| II Offline, deterministic core | pass: level summary keeps its default output; seeded generators only |
+| III Modular, safe integrations | pass: mg_evidence links mg_core only; mg_core stays Qt-free |
+| IV Verified MIDI correctness | pass: no MIDI handling added; planting stays in `validity levels` |
+| V Test-first, evidence-backed | pass: pinned, refusal, key-presence and equivalence tests with the code; equivalence report |
+| VI Honest claims | pass: estimates on S inputs never written into the report; unproven fields are deviations |
+| VII Provenance and privacy | pass: no holdout content or absolute path in run files (old FR-009 check kept) |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/935-mg-935-migrate-e43-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entry-e43.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e43.cpp              # new: E43 constants table and analysis (registered in the M1 entry registry)
+include/midigenesis/analysis/level_summary.h  # options value with registered defaults (MG-929 module)
+src/analysis/level_summary.cpp              # options threaded through; private stats re-bound to G7a where identical
+scripts/experiments/e43/analysis.py         # step list (50-120 lines)
+tests/evidence/entries/e43/                 # fixtures: real captures (D), planted recorded files (P), expected outputs
+tests/evidence/entries/test_entries.cpp     # E43 cases added to the shared program (pinned, refusals, describe, overrides, key presence)
+tests/r6/e43/test_e43.py                    # load path only -> export of the oracle revision
+tests/CMakeLists.txt (or tests/evidence)    # research.r7_equiv_e43 registration
+docs/lab/engineering/rounds/round7/equivalence/e43.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new entry file in the M1 entry folder plus a backward-compatible options value in the
+MG-929 module; no new command and no studio catalog change.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
 | Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+|---|---|---|
+| Options value added to the MG-929 module | bounded test runs (one seed, fewer resamples) must stay equivalent to the old bounded runs, and B1 needs one constants source | calling the studio commands would need new flags on two catalogued commands and extra recordings; copying the summary code would create a second source |
