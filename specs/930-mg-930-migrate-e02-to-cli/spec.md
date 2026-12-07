@@ -111,6 +111,19 @@ registered mode.
   form-score, lab perturb, lab attributes) that replace Python computation. -> A: The old calls appear with the same
   argv, order and count per unit; the new calls are declared in the expected call plan of the call-log check, so an
   undeclared extra, a missing or a reordered call is still reported (reversible lead decision).
+- Q: Which revision is the oracle of the comparison? → A: The last commit on the group branch before the E02 script
+  is rewritten (the merge-base with main at implementation time); the equivalence report names it and the old test
+  loads the analysis exported from it.
+- Q: What is E02's not_run case? → A: The runner's own not_run record for the entry (a dry run on a planted root
+  whose preflight stops the entry before analysis); old and new must give the same record.
+- Q: How large are the equivalence runs? → A: At most 3 development songs x 2 development seeds per dry run (the
+  bound comes only from the test-overrides mode or the runner's dry-run bound, never from editing a constant), plus
+  the old test's simulated planted cases.
+- Q: Which tolerance applies where numbers differ? → A: Only the reproduction-rules.md Track B absolute tolerances
+  (1e-9 ratios, 1e-7 log/exp, statistics follow their inputs) and only where floating-point order differs; any
+  difference in notes, counts, categories or signs is "different".
+- Q: What happens to the old Python helper modules (smf.py, stats.py, corpus.py) the old script imported? → A: They
+  stay unchanged in this feature; their removal is group R (MG-962..965) after every user has migrated.
 
 ## Requirements *(mandatory)*
 
@@ -157,7 +170,9 @@ registered mode.
 - **FR-011**: The equivalence comparison MUST be mechanical (`mg_evidence equiv run|compare`) and use only development,
   synthetic (non-registered seeds), planted inputs, and class I intermediates of the R6-004 songs (ablated plan text and
   realised-note hashes only, no statistic); it MUST never use registered mode, the holdout, its backup or the sealed
-  briefs, and estimates on S inputs MUST NOT be written into any report or message.
+  briefs, and estimates on S inputs MUST NOT be written into any report or message. Each dry run is bounded to at most
+  3 development songs x 2 development seeds; numbers may differ only within the reproduction-rules.md Track B
+  tolerances where floating-point order differs. The oracle is the pre-rewrite revision named in the report.
 - **FR-012**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e02.md: inputs and classes,
   per-field verdicts, the failure-path records (one technical failure, one not_estimable, one not_run), the constants
   census (each constant, old value, new value, identical), the code-identity fields that may differ, and the proposed
