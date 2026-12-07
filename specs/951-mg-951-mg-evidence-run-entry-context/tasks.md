@@ -101,7 +101,7 @@ call-log case agree.
   - envelope parse with the condition 10 classes of the plan census: a JSON envelope without `ok` is a TechnicalFailure (exit 5, attempt line source studio_key, key, path); no document keeps the null fields;
   - the call attempt line; the recording step; song keeping from `--out` (_keep_outputs: model from request model or provider, command with short args);
   - `poll`: `mg_evidence_poll run --timeout T -- <cmd>`, mapped to endpoints, poll, poller_start_attempts and the retry note (FR-006, FR-008, FR-011)
-- [ ] T014 [US3] Implement the steps setup, mcp, legacy, keep-song, song-path, exclude, note, recorded and declare (deviations.md written as `# Deviations Exx`, a blank line, then `- ` lines of the runner deviations followed by the declared ones not already present, run_experiment.py:1384-1389) in tools/evidence/run_steps.cpp, porting run_experiment.py:419-458, 567-665 and 764-805:
+- [ ] T014 [US3] Implement the steps setup, mcp, legacy, keep-song, song-path, exclude, note, recorded and declare (deviations.md written as `# Deviations Exx`, a blank line, then `- ` lines of the runner deviations followed by the declared ones not already present, run_experiment.py:1387-1391; only when the list is non-empty) in tools/evidence/run_steps.cpp, porting run_experiment.py:419-458, 567-665 and 764-805:
   - MCP: initialize with clientInfo r6-runner and RUNNER_VERSION, notifications/initialized, tools/call ids from 2, answers by id, isError and protocol errors mapped as in Python, error.message required when `error` is present;
   - recorded: the read_recorded order (no manifest, unlisted, other run, missing, hash mismatch) with the technical-failure line;
   - call_log_difference exposed for the test (FR-005, FR-007, FR-009)
