@@ -768,6 +768,24 @@
       "why": "MG-673: pre-feature MIDI hashes of the 24 R6-004 songs with TENSION/CADENCE removed (seed 1); songs without these fields must stay byte-exact"
     },
     {
+      "path": "tests/core_standalone/r7_campaign_identity_check.cpp",
+      "class": "determinism",
+      "count": 10,
+      "values": [
+        "08a2670a1adeff0e84225337077a101f1df7363ac3defab4249b9bbe332d5c71",
+        "1d47e67b3c940f96c052e18b779f238af006985443cb0043e13f561d2e7ed00c",
+        "1e197675220d7782956b75e3cae191646bb570b674ee3b45918f78c149b18244",
+        "20ae1ae2bec8780089f53dee4076a5ecd4f242c3529c3e9a233664760566c720",
+        "7534b793a6a5dedbc012f71ef10d146713e5c21b700d16e952d34783f2626c2e",
+        "7cabe7a8f3f0803b028683b6658e1fbd21caae13dfd15b10bf15afd899bccbdb",
+        "bd9e4f3d7e409d412a04951792b248a9923f43684859d2812b179d4943b858f2",
+        "ce0ed03aaac42097bbb79c79d7b4bc4d57cc494cb99d928f4867baf433c3d46a",
+        "d5f7e4cb554806f56de7503cdbf1d13db27bddfcef54f83fcca0bec239c21529",
+        "db13f09ed97b8d1b954f52858a860033fc8e96b7d480613e977ff887f4a18d67"
+      ],
+      "why": "MG-986: SHA-256 of the campaign outputs of tests/fixtures/campaign_small.json (campaign.json, 4 best.mid, 4 result.json and the checkpoint.json projections without timing fields), taken from the build before campaign.cpp moved onto the platform seam (main edd176914); must stay byte-exact on Windows"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,

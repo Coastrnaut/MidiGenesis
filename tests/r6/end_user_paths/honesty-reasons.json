@@ -184,7 +184,10 @@
         "wrapper_smoke.cmake",
         "wrapper_table.cmake",
         "x1_census.cmake",
-        "x1_census_negative.cmake"
+        "x1_census_negative.cmake",
+        "cmake_scripts_portable_test.cmake",
+        "r7_portable.cmake",
+        "repo_check_portable_test.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },

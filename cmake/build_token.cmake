@@ -44,6 +44,18 @@
 
 cmake_minimum_required(VERSION 3.29)
 
+# MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). The job runner is a Windows job object, so only a Windows
+# host wraps the command in mg_job_run; any other host runs the command directly and says so.
+include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
+if(NOT _mg_host_rule)
+    # Copied without its sibling host_platform.cmake (test fixtures copy single scripts): the real host's values.
+    if(CMAKE_HOST_WIN32)
+        set(MG_HOST_WINDOWS ON)
+    else()
+        set(MG_HOST_WINDOWS OFF)
+    endif()
+endif()
+
 set(_args "")
 set(_seen FALSE)
 math(EXPR _last "${CMAKE_ARGC} - 1")
@@ -157,7 +169,9 @@ message(STATUS "build_token: token ${_token}/${SLOTS} taken")
 # Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
 # runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
 set(_run ${_args})
-if(CMAKE_HOST_WIN32 AND NOT JOB_RUNNER STREQUAL "OFF")
+if(NOT MG_HOST_WINDOWS)
+    message(STATUS "build_token: no job runner on this host (Windows job objects only); the command runs directly")
+elseif(NOT JOB_RUNNER STREQUAL "OFF")
     set(_runner "${JOB_RUNNER}")
     if(_runner STREQUAL "")
         set(_runner "$ENV{MG_JOB_RUNNER}")
