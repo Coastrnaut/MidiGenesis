@@ -10,6 +10,16 @@
 (record, after-products, configurations); evidence.py cli-reference becomes an output target of the studio catalog page
 generator. Nothing here runs the freeze.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Where does the generator get the envelope field list that cli.md prints? → A: From the envelope the in-process studio host builds for `studio --help --json` (the same builder the programs use), so no program is started.
+- Q: Which modes does the cli.md target have? → A: The same as the command catalog page: check by default (stale or missing file fails), `--write` rewrites; both pages are written together by the goldens catalogs class.
+- Q: Which branch counts as main for the on-main rule? → A: The local `main` ref of `--root`, as evidence.py (planted repositories create it).
+- Q: Where does the human `evidence build <check>: OK` line go? → A: Into the outcome text printed without `--json`, only for outcomes ok and pre_freeze; the JSON result is the contract.
+- Q: What does a check that cannot read its inputs return? → A: Exit 3 for a missing ledger or failing git start, exit 5 for a record or JSON input that is not valid JSON, exit 0 for every reached verdict including failures.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check the evidence-build record (Priority: P1)
@@ -98,7 +108,7 @@ from the same studio program; its check mode reports a stale file.
 
 - **FR-001**: `mg_evidence build check record|after-products|configurations [--root DIR]` MUST give evidence.py
   build-check's outcome and problem list for every outcome named in User Story 1, reading the record at
-  docs/lab/engineering/rounds/round6/evidence-build.json; exit 0 whenever a verdict was reached.
+  docs/lab/engineering/rounds/round6/evidence-build.json; exit 0 whenever a verdict was reached (the `evidence build <check>: OK` line in the text output for ok and pre_freeze), 3 for unreadable inputs, 5 for invalid JSON.
 - **FR-002**: The build-input rule MUST be evidence.py's: paths under src/, include/, cmake/, CMakePresets.json, and
   any CMakeLists.txt outside tests/.
 - **FR-003**: The record-field rules (required fields, schema, 40-hex source commit, fixture and hash-file
@@ -108,13 +118,13 @@ from the same studio program; its check mode reports a stale file.
   evidence-build check against those binaries and report `runner_check_failed` with its reason.
 - **FR-005**: `mg_evidence build freeze --check-only [--commit REV] [--root DIR]` MUST give evidence.py's precondition
   verdict (schema midigenesis.r6.evidence_build_freeze.v1, outcome, problems, checked rows, parser decisions) using
-  only read-only git queries; without `--check-only` it MUST refuse with exit 2 and build nothing.
+  only read-only git queries against the local `main` ref; without `--check-only` it MUST refuse with exit 2 and build nothing.
 - **FR-006**: The required ids MUST be the ledger's MG-769 predecessors plus the ids of
   evidence-build-preconditions.json, read at the freeze commit; an id passes when it is `pass` (or `not_applicable`
   without a revision) with a gated revision that exists and is an ancestor of the commit.
 - **FR-007**: The studio catalog page generator MUST gain cli.md
   (docs/lab/engineering/rounds/round6/evidence-release/cli.md) as an output target, byte-identical to evidence.py
-  cli-reference write for the same program, with a check mode reporting a stale file; the catalogs class of the
+  cli-reference write for the same program, with a check mode (default) reporting a stale or missing file and `--write`; the envelope field list comes from the in-process host's `studio --help --json` envelope; the catalogs class of the
   goldens update writes it.
 - **FR-008**: Output MUST be canonical JSON in the mg.evidence.cli/1 envelope with schemas under docs/cli/schema/,
   repository-relative paths only, no clock, host or random value.
