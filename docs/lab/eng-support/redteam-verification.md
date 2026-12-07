@@ -969,3 +969,19 @@ Contract: `docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md` on br
 - a pre-run deviation-log row records it.
 
 L14 is then withdrawn by a dated row. Otherwise it is Round 7 or later work after the runs. This is the lead's capacity call.
+
+## Interim no-peek scan, 23:30Z to 01:28Z on 2026-12-07 (research lead)
+
+**Method.** `out/research-tools/nopeek2.py` (not committed) read the tool calls in 15 agent logs that had activity since 23:30Z. It flagged any call naming `r6-holdout`, `holdout-backup` or `MidiGenesis-holdout`, and any registered-mode runner call (`run_experiment.py ... --bin-root` without `--dry-run` or `--mock`). Each of the 27 flags was then read.
+
+**Findings.**
+- No registered-mode runner call.
+- 25 flags only mention the holdout in prose: specs, briefs, messages and test-scope statements saying it is never read.
+- 2 calls walked into the holdout folder while searching for the old spend ledger. No file was opened and no holdout name was printed, but `find` read the directory entries under `out/r6-holdout`:
+  1. Research lead, 2026-12-07 00:57:42Z: `find out -maxdepth 3 -name "spend*.jsonl" -not -path "out/r6-holdout*"`. `-not -path` filters the output but does not stop `find` descending into the folder.
+  2. Engineering lead, 01:00:20Z: `find out -maxdepth 4 -name "spend*.jsonl" | grep -v r6-holdout`. The filter is applied after the walk.
+- Both calls searched for a file name pattern (`spend*.jsonl`) that the holdout does not use, and both printed nothing. No holdout content, hash or name reached any log.
+
+**Classification.** A minor custody lapse: directory traversal, no content read. Not a no-peek breach under the R6-235 rule, which concerns opening, listing to output, copying or hashing. It is disclosed here and goes into the final audit at the candidate SHA.
+
+**Prevention.** Searches under `out/` exclude the holdout with `-prune` before descending: `find out \( -path out/r6-holdout -o -path 'out/r6-holdout*' \) -prune -o -name PATTERN -print`. Or search only named subfolders.
