@@ -1,0 +1,4969 @@
+{
+ "e06_cases": {
+  "count": 990,
+  "equal_committed": true,
+  "sha256": "87b07cc90e774e101b0c602f32b95b6c6f4ee993b2174b292efe8b555ed556e2"
+ },
+ "e60_cases": {
+  "count": 120,
+  "equal_committed": true,
+  "sha256": "8149edc283b1737d647f41a45af42208f90f11dd2eacf4227c171298ad666243"
+ },
+ "freeze_not_frozen": [
+  false,
+  {
+   "reason": "manifest.json differs from frozen.json manifest_sha256"
+  }
+ ],
+ "freeze_planted": [
+  false,
+  {
+   "compared": 12,
+   "differing": 2,
+   "differing_entries": [
+    "syn-01/density",
+    "syn-04/repetition"
+   ],
+   "frozen_sha256": "78a7b2184136264e3e1bae4b6787f2f78a7f9bc519e0890760373d486baa71fd"
+  }
+ ],
+ "freeze_reproducing": [
+  true,
+  {
+   "compared": 12,
+   "differing": 0,
+   "differing_entries": [],
+   "frozen_sha256": "78a7b2184136264e3e1bae4b6787f2f78a7f9bc519e0890760373d486baa71fd"
+  }
+ ],
+ "manifest_entries": 12,
+ "manifest_sha256": "dafec30b589942a888e9eb2e70743c100ae62ee58f2f375a5a95115d8bf1f02b",
+ "planted_control_min3": {
+  "controls": [
+   {
+    "construct": "dynamics",
+    "median_song_rho": 1.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "holds"
+   },
+   {
+    "construct": "dynamics",
+    "median_song_rho": -0.2857142857142857,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   }
+  ],
+  "metrics": [
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.repeated_block_coverage",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "development.novelty_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.longest_repeat",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.hook_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.stepwise_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.mean_abs",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.leap_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.voice_leading_smoothness",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.meter_coherence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.metric_accent_alignment",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.groove_consistency",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "expression.microtiming",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_duration",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.melody_chord_tone_time",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.register_collisions",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.role_separation",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "voice.crossing_rate",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.4444444444444444,
+     "interval": [
+      0.1888111888111888,
+      0.7342657342657343
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -0.11111111111111116,
+     "interval": [
+      -0.6223776223776224,
+      0.46853146853146854
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     -0.5428571428571428,
+     0.14285714285714285
+    ],
+    "median_song_rho": -0.14285714285714285,
+    "metric": "expression.velocity_range",
+    "n_songs": 4,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": 0.13040786471729465,
+     "interval": [
+      -0.3602908211708406,
+      0.6023842407019319
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 7
+   },
+   {
+    "auc": {
+     "estimate": 0.6111111111111112,
+     "interval": [
+      0.3037037037037037,
+      0.8611111111111112
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 0.22222222222222232,
+     "interval": [
+      -0.3925925925925926,
+      0.7222222222222223
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     0.02857142857142857,
+     0.7142857142857143
+    ],
+    "median_song_rho": 0.2857142857142857,
+    "metric": "expressive.dynamic_range",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.36302729907787434,
+     "interval": [
+      -0.7526871033529353,
+      0.14023702483077663
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 11
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.onset_entropy",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "pitch.repeated_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.ioi_median",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.75,
+     "interval": [
+      0.6481481481481481,
+      0.8518518518518519
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.5,
+     "interval": [
+      0.2962962962962963,
+      0.7037037037037037
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     1.0,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "control.constant",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5069444444444444,
+     "interval": [
+      0.2097902097902098,
+      0.7851851851851852
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.01388888888888884,
+     "interval": [
+      -0.5804195804195804,
+      0.5703703703703704
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     -0.6,
+     0.4857142857142857
+    ],
+    "median_song_rho": -0.2857142857142857,
+    "metric": "control.random",
+    "n_songs": 4,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": -0.05991712703227052,
+     "interval": [
+      -0.6081757882663869,
+      0.43922917190259325
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 11
+   }
+  ],
+  "songs": [
+   {
+    "pairs": {
+     "dynamics/expression.velocity_range": 0.14285714285714285,
+     "dynamics/expressive.dynamic_range": 0.02857142857142857
+    },
+    "song": "pc-01",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.7142857142857143
+   },
+   {
+    "pairs": {
+     "dynamics/expression.velocity_range": -0.3142857142857143,
+     "dynamics/expressive.dynamic_range": 0.2571428571428571
+    },
+    "song": "pc-02",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.8285714285714286
+   },
+   {
+    "pairs": {
+     "dynamics/expression.velocity_range": 0.02857142857142857,
+     "dynamics/expressive.dynamic_range": 0.3142857142857143
+    },
+    "song": "pc-03",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.6285714285714286
+   },
+   {
+    "pairs": {
+     "dynamics/expression.velocity_range": -0.5428571428571428,
+     "dynamics/expressive.dynamic_range": 0.7142857142857143
+    },
+    "song": "pc-04",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.7142857142857143
+   }
+  ],
+  "verdicts": {
+   "fails": 2,
+   "holds": 0,
+   "not_estimable": 27,
+   "undetermined": 0
+  },
+  "void": [
+   "S dynamics/control.constant"
+  ]
+ },
+ "random": {
+  "control": 0.6476461870708944,
+  "int_0": [
+   0.8444218515250481,
+   0.7579544029403025
+  ],
+  "int_20261203": [
+   0.8805389562662652,
+   0.044713406977040626,
+   0.17485911630308304
+  ],
+  "int_big": [
+   0.6137037779936511,
+   0.8149162973309487
+  ],
+  "long_str": [
+   108,
+   87,
+   22,
+   123
+  ],
+  "randrange31": [
+   1443476113,
+   636270456,
+   335945844,
+   963427266,
+   1541763591
+  ],
+  "shuffle15": [
+   6,
+   11,
+   5,
+   7,
+   8,
+   12,
+   4,
+   10,
+   13,
+   0,
+   14,
+   1,
+   9,
+   3,
+   2
+  ],
+  "str_abc": [
+   0.7720246314157545,
+   0.5581691373899791,
+   0.7095325359498886
+  ]
+ },
+ "stats": {
+  "auc": 0.7083333333333334,
+  "bh": [
+   {
+    "adjusted_p": 0.05,
+    "id": 0,
+    "p": 0.01,
+    "rejected": true,
+    "run": true
+   },
+   {
+    "adjusted_p": 0.06666666666666667,
+    "id": 1,
+    "p": 0.04,
+    "rejected": false,
+    "run": true
+   },
+   {
+    "adjusted_p": 1.0,
+    "id": 2,
+    "p": 1.0,
+    "rejected": false,
+    "run": false
+   },
+   {
+    "adjusted_p": 0.06666666666666667,
+    "id": 3,
+    "p": 0.03,
+    "rejected": false,
+    "run": true
+   },
+   {
+    "adjusted_p": 0.25,
+    "id": 4,
+    "p": 0.2,
+    "rejected": false,
+    "run": true
+   }
+  ],
+  "cliffs": 0.41666666666666674,
+  "pboot_median": [
+   -0.855906,
+   0.65584
+  ],
+  "perm_exact": 0.3828125,
+  "perm_random": 0.4408,
+  "perm_zero": 1.0,
+  "spearman_ties": 0.6269355057278587,
+  "sum_neumaier": 1.6,
+  "vals20": [
+   0.65584,
+   0.645919,
+   -0.855906,
+   1.313589,
+   -0.247316,
+   -0.248716,
+   -2.14537,
+   -1.705294,
+   -0.56555,
+   1.774365,
+   -0.645201,
+   2.101884,
+   -0.679997,
+   1.330108,
+   -0.256785,
+   1.219339,
+   1.505416,
+   -0.292211,
+   0.578941,
+   0.497614
+  ]
+ },
+ "summary_min12": {
+  "controls": [
+   {
+    "construct": "density",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "density",
+    "median_song_rho": 0.2,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "dynamics",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "dynamics",
+    "median_song_rho": 0.42857142857142855,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "repetition",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "repetition",
+    "median_song_rho": -0.34285714285714286,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   }
+  ],
+  "metrics": [
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     0.9428571428571428,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.9833457907060867,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 1
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": -1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "form.repeated_block_coverage",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": -1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "development.novelty_ratio",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.9833457907060867,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     1.0,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "interval.longest_repeat",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.987514568978238,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": -1.0,
+     "repetition": 0.9857142857142858
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.hook_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.stepwise_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.mean_abs",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.leap_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.voice_leading_smoothness",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.meter_coherence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.metric_accent_alignment",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.groove_consistency",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "expression.microtiming",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_duration",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.melody_chord_tone_time",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.register_collisions",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.role_separation",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "voice.crossing_rate",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "expression.velocity_range",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": 0.9875384540069388,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 15
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "expressive.dynamic_range",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": 0.9875384540069388,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 15
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 1.0,
+     "repetition": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "rhythm.onset_entropy",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 1.0,
+     "repetition": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "pitch.repeated_ratio",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": -1.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     1.0,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "rhythm.ioi_median",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": -0.9875384540069388,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 0.0,
+     "repetition": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 4,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5625,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.125,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "density",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 0.2571428571428571,
+     "repetition": -0.30000000000000004
+    },
+    "leakage_max_abs": 0.30000000000000004,
+    "median_interval": [
+     -0.37142857142857144,
+     0.5428571428571428
+    ],
+    "median_song_rho": 0.2,
+    "metric": "control.random",
+    "n_songs": 4,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": 0.15860415979130432,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 10
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "repetition": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 3,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5555555555555556,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.11111111111111116,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.14285714285714285,
+     "repetition": -0.30000000000000004
+    },
+    "leakage_max_abs": 0.30000000000000004,
+    "median_interval": [
+     -0.3142857142857143,
+     0.6571428571428571
+    ],
+    "median_song_rho": 0.42857142857142855,
+    "metric": "control.random",
+    "n_songs": 3,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": 0.07837606777832848,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 4
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "dynamics": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 4,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.4027777777777778,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": -0.19444444444444442,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "repetition",
+    "control": true,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.14285714285714285,
+     "dynamics": 0.2571428571428571
+    },
+    "leakage_max_abs": 0.2571428571428571,
+    "median_interval": [
+     -0.7714285714285715,
+     0.2571428571428571
+    ],
+    "median_song_rho": -0.34285714285714286,
+    "metric": "control.random",
+    "n_songs": 4,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": -0.22909489747632847,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 8
+   }
+  ],
+  "songs": [
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-01",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.1333333333333333
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 0.9428571428571428,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-02",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.3071428571428572
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-03",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.9428571428571428
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-04",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.1333333333333333
+   },
+   {
+    "pairs": {},
+    "song": "syn-05",
+    "status": "refused",
+    "stratum": "S",
+    "value": null
+   }
+  ],
+  "verdicts": {
+   "fails": 6,
+   "holds": 3,
+   "not_estimable": 20,
+   "undetermined": 0
+  },
+  "void": []
+ },
+ "summary_min3": {
+  "controls": [
+   {
+    "construct": "density",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "density",
+    "median_song_rho": 0.2,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "dynamics",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "dynamics",
+    "median_song_rho": 0.42857142857142855,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "repetition",
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "stratum": "S",
+    "verdict": "fails"
+   },
+   {
+    "construct": "repetition",
+    "median_song_rho": -0.34285714285714286,
+    "metric": "control.random",
+    "stratum": "S",
+    "verdict": "fails"
+   }
+  ],
+  "metrics": [
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     0.9428571428571428,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.9833457907060867,
+     "interval": [
+      0.9358655506091805,
+      0.9935319872083033
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 1
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": -1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "form.repeated_block_coverage",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      -0.9942260232445753,
+      -0.9695266435892576
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": -1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "development.novelty_ratio",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.9833457907060867,
+     "interval": [
+      0.953440914446503,
+      0.9940165667844675
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "construct": "repetition",
+    "control": false,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     1.0,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "interval.longest_repeat",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": 0.987514568978238,
+     "interval": [
+      0.9707538835494397,
+      0.9959707483182114
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.section_contrast",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "loop_form",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "loop vs form (level 5 vs 0)",
+    "leakage": {
+     "density": 1.0,
+     "dynamics": -1.0,
+     "repetition": 0.9857142857142858
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.self_similarity_mean",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "form.motif_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "motif_recurrence",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.hook_recurrence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "melody.stepwise_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.mean_abs",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "interval.leap_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "pitch_order",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.voice_leading_smoothness",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.meter_coherence",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.metric_accent_alignment",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "rhythm.groove_consistency",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "onset_regularity",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "expression.microtiming",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_ratio",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "harmony.chord_tone_duration",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "chord_fit",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "song.melody_chord_tone_time",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.register_collisions",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "arrangement.role_separation",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "bh_p": 1.0,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "construct": "register_separation",
+    "control": false,
+    "dead_zones": null,
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {},
+    "leakage_max_abs": null,
+    "median_interval": [
+     null,
+     null
+    ],
+    "median_song_rho": null,
+    "metric": "voice.crossing_rate",
+    "n_songs": 0,
+    "permutation_p": null,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "not_estimable",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "expression.velocity_range",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": 0.9875384540069388,
+     "interval": [
+      0.9653564527572855,
+      1.0
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 15
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "dynamics",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 1.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "expressive.dynamic_range",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": 0.9875384540069388,
+     "interval": [
+      0.9653564527572855,
+      1.0
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 15
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 1.0,
+     "repetition": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "rhythm.onset_entropy",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      -0.9942260232445753,
+      -0.9695266435892576
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "bh_p": 0.6041666666666666,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": -1.0,
+     "interval": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 1.0,
+     "repetition": -1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     -1.0,
+     -1.0
+    ],
+    "median_song_rho": -1.0,
+    "metric": "pitch.repeated_ratio",
+    "n_songs": 4,
+    "permutation_p": 0.125,
+    "rho": {
+     "estimate": -0.986870327590338,
+     "interval": [
+      -0.9942260232445753,
+      -0.9695266435892576
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 20
+   },
+   {
+    "auc": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "bh_p": 0.8055555555555556,
+    "bh_rejected": false,
+    "cliffs_delta": {
+     "estimate": 1.0,
+     "interval": [
+      1.0,
+      1.0
+     ]
+    },
+    "construct": "density",
+    "control": false,
+    "dead_zones": [],
+    "direction": -1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": -1.0,
+     "repetition": 1.0
+    },
+    "leakage_max_abs": 1.0,
+    "median_interval": [
+     1.0,
+     1.0
+    ],
+    "median_song_rho": 1.0,
+    "metric": "rhythm.ioi_median",
+    "n_songs": 3,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": -0.9875384540069388,
+     "interval": [
+      -1.0,
+      -0.9653564527572855
+     ]
+    },
+    "stratum": "S",
+    "verdict": "holds",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      0.5,
+      0.5
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "construct": "density",
+    "control": true,
+    "dead_zones": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 0.0,
+     "repetition": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 4,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5625,
+     "interval": [
+      0.22377622377622378,
+      0.9166666666666666
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.125,
+     "interval": [
+      -0.5524475524475525,
+      0.8333333333333333
+     ]
+    },
+    "construct": "density",
+    "control": true,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "dynamics": 0.2571428571428571,
+     "repetition": -0.30000000000000004
+    },
+    "leakage_max_abs": 0.30000000000000004,
+    "median_interval": [
+     -0.37142857142857144,
+     0.5428571428571428
+    ],
+    "median_song_rho": 0.2,
+    "metric": "control.random",
+    "n_songs": 4,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": 0.15860415979130432,
+     "interval": [
+      -0.4896460826698518,
+      0.6775881650595997
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 10
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      0.5,
+      0.5
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "repetition": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 3,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.5555555555555556,
+     "interval": [
+      0.19753086419753085,
+      0.8831168831168831
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.11111111111111116,
+     "interval": [
+      -0.6049382716049383,
+      0.7662337662337662
+     ]
+    },
+    "construct": "dynamics",
+    "control": true,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.14285714285714285,
+     "repetition": -0.30000000000000004
+    },
+    "leakage_max_abs": 0.30000000000000004,
+    "median_interval": [
+     -0.3142857142857143,
+     0.6571428571428571
+    ],
+    "median_song_rho": 0.42857142857142855,
+    "metric": "control.random",
+    "n_songs": 3,
+    "permutation_p": 0.5,
+    "rho": {
+     "estimate": 0.07837606777832848,
+     "interval": [
+      -0.5090242434874355,
+      0.7807399297631867
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 4
+   },
+   {
+    "auc": {
+     "estimate": 0.5,
+     "interval": [
+      0.5,
+      0.5
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "construct": "repetition",
+    "control": true,
+    "dead_zones": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.0,
+     "dynamics": 0.0
+    },
+    "leakage_max_abs": 0.0,
+    "median_interval": [
+     0.0,
+     0.0
+    ],
+    "median_song_rho": 0.0,
+    "metric": "control.constant",
+    "n_songs": 4,
+    "permutation_p": 1.0,
+    "rho": {
+     "estimate": null,
+     "interval": [
+      null,
+      null
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 0
+   },
+   {
+    "auc": {
+     "estimate": 0.4027777777777778,
+     "interval": [
+      0.12857142857142856,
+      0.7
+     ]
+    },
+    "cliffs_delta": {
+     "estimate": -0.19444444444444442,
+     "interval": [
+      -0.7428571428571429,
+      0.3999999999999999
+     ]
+    },
+    "construct": "repetition",
+    "control": true,
+    "dead_zones": [],
+    "direction": 1,
+    "known_groups": "level 5 vs level 0",
+    "leakage": {
+     "density": 0.14285714285714285,
+     "dynamics": 0.2571428571428571
+    },
+    "leakage_max_abs": 0.2571428571428571,
+    "median_interval": [
+     -0.7714285714285715,
+     0.2571428571428571
+    ],
+    "median_song_rho": -0.34285714285714286,
+    "metric": "control.random",
+    "n_songs": 4,
+    "permutation_p": 0.25,
+    "rho": {
+     "estimate": -0.22909489747632847,
+     "interval": [
+      -0.6585589463652248,
+      0.26982617842379814
+     ]
+    },
+    "stratum": "S",
+    "verdict": "fails",
+    "violations": 8
+   }
+  ],
+  "songs": [
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-01",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.1333333333333333
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 0.9428571428571428,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-02",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.3071428571428572
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-03",
+    "status": "ok",
+    "stratum": "S",
+    "value": -0.9428571428571428
+   },
+   {
+    "pairs": {
+     "density/pitch.repeated_ratio": -1.0,
+     "density/rhythm.ioi_median": 1.0,
+     "density/rhythm.onset_entropy": -1.0,
+     "dynamics/expression.velocity_range": -1.0,
+     "dynamics/expressive.dynamic_range": -1.0,
+     "repetition/development.novelty_ratio": -1.0,
+     "repetition/form.repeated_block_coverage": -1.0,
+     "repetition/form.self_similarity_mean": 1.0,
+     "repetition/interval.longest_repeat": 1.0
+    },
+    "song": "syn-04",
+    "status": "ok",
+    "stratum": "S",
+    "value": -1.1333333333333333
+   },
+   {
+    "pairs": {},
+    "song": "syn-05",
+    "status": "refused",
+    "stratum": "S",
+    "value": null
+   }
+  ],
+  "verdicts": {
+   "fails": 6,
+   "holds": 3,
+   "not_estimable": 20,
+   "undetermined": 0
+  },
+  "void": []
+ }
+}

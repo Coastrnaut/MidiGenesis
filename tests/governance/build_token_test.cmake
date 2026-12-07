@@ -1,6 +1,15 @@
 # governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05).
-# Inputs: ROOT (source dir), WORK (scratch dir). Uses its own TOKEN_DIR so it never touches the real tokens.
+# Inputs: ROOT (source dir), WORK (scratch dir), RUNNER (this build's mg_job_run; Windows). Uses its own TOKEN_DIR so it
+# never touches the real tokens.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
+# Chore C25: the wrappers below run their commands under this build's runner (MG_JOB_RUNNER), not one the lookup finds
+# by build-tree name: CI builds in build/windows-msvc-ci-ninja, so the lookup found nothing there and the fail-closed
+# rule of chore C17 refused case 1. The rule itself stays checked by case 16 (an explicit missing runner is refused).
+# No case may start or touch the real shared sccache server (chore C23).
+if(DEFINED RUNNER AND NOT RUNNER STREQUAL "")
+    set(ENV{MG_JOB_RUNNER} "${RUNNER}")
+endif()
+set(ENV{MG_JOB_RUN_SCCACHE} 0)
 set(_wrap "${ROOT}/cmake/build_token.cmake")
 set(_dir "${WORK}/tokens")
 file(REMOVE_RECURSE "${WORK}")

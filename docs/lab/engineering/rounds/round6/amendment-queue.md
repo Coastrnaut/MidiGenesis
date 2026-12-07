@@ -359,3 +359,35 @@ key disappears. No registered input, holdout or backup was read.
 - **Tests**: the exception is gone. defaultsFitLongComposition now requires every built-in role to fit 8192 bytes
   (and 2048 estimated tokens) with none of its needed classes omitted, and for a per-section summary checks that the
   features map one to one, in order, onto the sections by start bar (and by label where present).
+
+## Chore C25 (agent, branch chore/c25-ci-token-jobrun, 2026-12-07; lead chore, reversible)
+
+### (o) C25: governance.build_token and governance.job_run failed on the hosted CI runner only
+
+- **Finding** (lead): `windows-ci` on main failed on these two tests in every completed run since they reached CI
+  (runs 47728882729, 47735947377, 47743050317, 47753224582, 47767507861; 2026-12-07 from 01:24Z). Local gates passed
+  both.
+- **Root cause 1, build_token**: case 1 `success` stopped at the fail-closed rule of chore C17 (`no mg_job_run found`).
+  The test gave the wrapper no runner, so the wrapper's lookup searched build/windows-msvc-ninja/Release and
+  build/windows-msvc/Release of the checkout (and of the main checkout). CI builds with the windows-msvc-ci-ninja
+  preset into build/windows-msvc-ci-ninja/Release, so nothing was found. Locally the lookup always found some slot's
+  or the main checkout's runner, so the test also ran whatever runner happened to be there, not this build's.
+- **Root cause 2, job_run**: case 5 `runner_killed` used execute_process TIMEOUT 3 to kill the runner. CMake 3.29 up to
+  3.31.9 (and 4.0.0-4.0.4, 4.1.0-4.1.2) do not terminate the child when TIMEOUT is reached; CMake 3.31.10, 4.0.5 and
+  4.1.3 restored it (their release notes: the command "once again terminates child processes when its TIMEOUT is
+  reached"). The hosted windows-2022 image runs a CMake 3.x in that range (the build_token test already notes CMake
+  3.x on CI); local machines run CMake 4.4. On CI the runner was therefore never killed: execute_process returned
+  "Process terminated due to timeout" after 3 s, the tree ran on, the writer wrote its marker after 8 s, and the
+  end-of-test check reported an orphan that no kill had made. The runner is not at fault: a local reproduction under
+  outer jobs with BREAKAWAY_OK, SILENT_BREAKAWAY_OK and KILL_ON_JOB_CLOSE in every tried combination, with and without
+  a console (CREATE_NO_WINDOW, DETACHED_PROCESS), ended the tree every time the runner really was killed.
+- **Change** (tests only; cmake/build_token.cmake and mg_job_run unchanged, so real runs still refuse without a runner):
+  - tests/governance/CMakeLists.txt passes `-DRUNNER=$<TARGET_FILE:mg_job_run>` to governance.build_token, and
+    build_token_test.cmake sets MG_JOB_RUNNER from it (plus MG_JOB_RUN_SCCACHE=0, so no case touches the shared
+    sccache server). Case 16 still proves the C17 rule: an explicit missing runner is refused with exit 1.
+  - mg_error_mode_probe gained `--kill-after <ms> <command...>`: it starts the command as a plain child and after <ms>
+    terminates that one process, as a killed parent or `timeout` would, and fails when the command had already ended.
+    governance.job_run cases 5 and 6 and the no-runner control kill through it (TIMEOUT 60 stays only as a bound); the
+    test prints the CMake version and shows the case's output when a marker survives.
+- **Tests**: governance.build_token (16 cases) and governance.job_run (12 cases) pass locally on CMake 4.4. CI
+  confirmation comes with the next push of main.
