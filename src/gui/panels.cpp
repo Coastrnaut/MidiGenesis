@@ -423,7 +423,7 @@ void JobManager::refreshRow(int id) {
 ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
                            std::shared_ptr<qt::CredentialStore> store, const QString& credentialTarget)
     : QWidget(parent), settingsFile_(settingsFile),
-      store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
+      store_(store ? std::move(store) : qt::makePlatformCredentialStore()),
       credentialTarget_(credentialTarget.isEmpty() ? QString(qt::kClaudeCredentialTarget) : credentialTarget) {
     setObjectName("modelManager");
     setAccessibleName(tr("Model manager"));

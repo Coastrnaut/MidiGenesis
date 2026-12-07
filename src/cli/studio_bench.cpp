@@ -28,6 +28,12 @@
 #include <windows.h>
 #include <intrin.h>
 #include <psapi.h>
+#elif defined(__linux__)
+#include <sys/resource.h>
+#include <sys/utsname.h>
+#include <unistd.h>
+
+#include <fstream>
 #endif
 
 #include "studio_core.h"
@@ -296,6 +302,24 @@ Json hostJson() {
                      std::to_string(v.dwBuildNumber);
         }
     }
+#elif defined(__linux__)
+    // MG-991: the same four facts from the kernel; an unreadable fact stays "unknown" or 0.
+    {
+        std::ifstream info("/proc/cpuinfo");
+        std::string line;
+        while (std::getline(info, line)) {
+            if (line.rfind("model name", 0) != 0) continue;
+            const auto colon = line.find(':');
+            if (colon != std::string::npos) cpu = trim(line.substr(colon + 1));
+            break;
+        }
+    }
+    const long online = sysconf(_SC_NPROCESSORS_ONLN);
+    if (online > 0) logical = static_cast<std::int64_t>(online);
+    const long pages = sysconf(_SC_PHYS_PAGES), pageSize = sysconf(_SC_PAGE_SIZE);
+    if (pages > 0 && pageSize > 0) ram = static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
+    struct utsname u {};
+    if (uname(&u) == 0) os = std::string(u.sysname) + " " + u.release;
 #endif
     h["cpu"] = cpu.empty() ? std::string("unknown") : cpu;
     h["logical_processors"] = Json(logical);
@@ -309,6 +333,10 @@ std::int64_t peakWorkingSet() {
     PROCESS_MEMORY_COUNTERS pmc{};
     pmc.cb = sizeof pmc;
     if (K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof pmc)) return static_cast<std::int64_t>(pmc.PeakWorkingSetSize);
+#elif defined(__linux__)
+    // MG-991: peak resident set; Linux reports ru_maxrss in kilobytes.
+    struct rusage ru {};
+    if (getrusage(RUSAGE_SELF, &ru) == 0 && ru.ru_maxrss > 0) return static_cast<std::int64_t>(ru.ru_maxrss) * 1024;
 #endif
     return 0;
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-equiv-report.schema.json",
+  "title": "mg_evidence equiv report result (MG-907, Round 7)",
+  "description": "mg.evidence.equiv.report/1: the per-entry equivalence log in Markdown (statistic and outcome values written <withheld>) and its sha256; `out` names the written file when --out is given.",
+  "type": "object",
+  "required": ["markdown", "sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "markdown": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "out": {"type": "string"}
+  }
+}

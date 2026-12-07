@@ -71,6 +71,13 @@ Json binarySha256() {
     std::ostringstream ss;
     ss << f.rdbuf();
     return Json(sha256Hex(ss.str()));
+#elif defined(__linux__)
+    // MG-991: /proc/self/exe opens the running image itself.
+    std::ifstream f("/proc/self/exe", std::ios::binary);
+    if (!f) return Json();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return Json(sha256Hex(ss.str()));
 #else
     return Json();
 #endif

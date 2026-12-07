@@ -451,7 +451,7 @@ BINARY = (".mid", ".midi", ".zip", ".wav", ".png", ".gz")
 VOLATILE_KEYS = frozenset((
     "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
     "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
-    "achieved_interval_ms", "bound_sweeps"))
+    "achieved_interval_ms", "bound_sweeps", "recorded_inputs"))
 ISO = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)")
 ABS = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s])[^\s\"'<>|*?]*")
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
@@ -517,7 +517,7 @@ def bundle(run: Path, out: Path = None) -> dict:
     entries, whole, kept = {}, [], []
     for rel in files:
         raw = (run / rel).read_bytes()
-        if rel.rsplit("/", 1)[-1] in ENV_FILES:
+        if rel.rsplit("/", 1)[-1] in ENV_FILES or rel.split("/")[-2:-1] == ["recorded"]:
             entries["environment/raw/" + rel] = raw
             whole.append(rel)
             continue

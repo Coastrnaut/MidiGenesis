@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-equiv-causes.schema.json",
+  "title": "mg_evidence equiv causes file (MG-907, Round 7)",
+  "description": "mg.evidence.equiv.causes/1: the causes a migration agent names for differences (`equiv compare --causes`). A named difference is reported not_reproduced with its cause, never as a pass. float_order is assigned only by the tool; unexplained is the default.",
+  "type": "object",
+  "required": ["schema", "causes"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.evidence.equiv.causes/1"},
+    "causes": {"type": "array", "items": {
+      "type": "object", "required": ["file", "path", "cause"], "additionalProperties": false,
+      "properties": {"file": {"type": "string"}, "path": {"type": "string", "pattern": "^\\$"},
+                     "cause": {"enum": ["library_unspecified", "toolchain_version", "input_drift"]},
+                     "note": {"type": "string"}}}}
+  }
+}

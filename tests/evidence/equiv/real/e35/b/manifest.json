@@ -1,0 +1,159 @@
+{
+  "binary_sha256": "informational only (never used in a check; MSVC binaries embed paths and timestamps)",
+  "build_type": "Release",
+  "checks": [
+    {
+      "detail": "225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "7b3c1117af7c2ca2a4b140b8b0a024125526396baac6ee501a34400e3d0cb522",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e35/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "dry run (frozen: True)",
+      "status": "skipped",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "dry run (binaries not checked)",
+      "status": "skipped",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "dry run (set e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906)",
+      "status": "skipped",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "dry run (clean: False)",
+      "status": "skipped",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "weight by_construction (no inferential primary)",
+      "status": "skipped",
+      "step": "method_gate"
+    }
+  ],
+  "claim_table_rules_frozen": true,
+  "claim_table_rules_sha256": "4c3d727d159da169814542f27c688f50c74581651ecd159371e1daf7d5c347ad",
+  "compiler": "MSVC 19.51.36260.0",
+  "compiler_flags": {
+    "fp": "precise"
+  },
+  "configurations": {
+    "release": {
+      "clis": {
+        "midigenesis": {
+          "binary_sha256_informational": "8cd2b8bb93028c5e7bb6d5fb4ae4d44d47d94207d26e8adbc0b6648babf3144a",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "f79e95c4ca162d6179b207635353ea8c3ad09b8c"
+          }
+        },
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "7a629d4817d2a41f88cc13f1241d7bf2b39d2351896c6f9736e57246e13fa0db",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "f79e95c4ca162d6179b207635353ea8c3ad09b8c"
+          }
+        },
+        "midigenesis_ws": {
+          "binary_sha256_informational": "6813990aee55199bb666db0073b130ffd2a69f5d7be582c64c915e31405d0ec7",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "f79e95c4ca162d6179b207635353ea8c3ad09b8c"
+          }
+        },
+        "midigenesis_ws_mcp": {
+          "binary_sha256_informational": "1b6744b9f76dd67f7065d4762e84d59362dcfcc3869f5dd24324023007a78e4d",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.51.36260.0",
+            "engineVersion": "midigenesis 0.1.0",
+            "fpMode": "precise",
+            "qt": true,
+            "sourceCommit": "f79e95c4ca162d6179b207635353ea8c3ad09b8c"
+          }
+        }
+      }
+    }
+  },
+  "configurations_declared": [
+    "release"
+  ],
+  "driving_clean": false,
+  "driving_commit": "9dd4c6bb8a49f20ddaf568e3653e797c414df502",
+  "ended_utc": "2000-01-01T00:00:00+00:00",
+  "engine_version": "midigenesis 0.1.0",
+  "entry": "E35",
+  "entry_index_sha256": "225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54",
+  "entry_sha256": "225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54",
+  "evidence_source_commit": "f79e95c4ca162d6179b207635353ea8c3ad09b8c",
+  "exclusions": 0,
+  "exit_code": 0,
+  "fallback": "descriptive",
+  "fallback_used": null,
+  "family": null,
+  "fixture_manifest_sha256": "b9cc8ccd7e79179653b201d741ab7ededb59ae4cf937319cf30ae8795a11a181",
+  "fixture_set_sha256": "e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906",
+  "method_gate": "skipped",
+  "methods": [
+    "wilson_ci",
+    "rule_of_three"
+  ],
+  "methods_refused": [],
+  "mock": false,
+  "mode": "dry",
+  "moves": [],
+  "of_record": false,
+  "outcome": "not_estimable",
+  "preset": null,
+  "qt": true,
+  "reuse_key": [
+    "entry_sha256",
+    "evidence_source_commit",
+    "preset",
+    "compiler",
+    "seeds",
+    "fixture_set_sha256",
+    "driving_commit",
+    "scripts_r6_sha256",
+    "runner_version"
+  ],
+  "runner_version": "r6-runner/1.0.0",
+  "schema": "midigenesis.r6.run_manifest.v1",
+  "scripts_r6_sha256": "98e50adfa96ea8f85f7a2ad606d0af657134688a0934b59a3365c3ccd33a6fa4",
+  "seeds": [
+    7
+  ],
+  "songs": {
+    "count": 0,
+    "folder": null,
+    "index_sha256": null
+  },
+  "started_utc": "2000-01-01T00:00:00+00:00",
+  "studio_calls": 2,
+  "support_rule": "check passes when false accepts == 0, crashes == 0 and no extra field is silently dropped (by_construction; never moves a claim)",
+  "weight": "by_construction"
+}
