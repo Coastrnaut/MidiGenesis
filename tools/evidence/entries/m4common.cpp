@@ -77,6 +77,25 @@ std::string pyStr(const Json& v) {
     }
 }
 
+std::string pyReprStr(const std::string& s) {
+    const bool dq = s.find('\'') != std::string::npos && s.find('"') == std::string::npos;
+    const char q = dq ? '"' : '\'';
+    std::string out(1, q);
+    for (unsigned char ch : s) {
+        if (ch == 0x5c) out += "\\\\";
+        else if (ch == static_cast<unsigned char>(q)) out += std::string("\\") + q;
+        else if (ch == 0x0a) out += "\\n";
+        else if (ch == 0x0d) out += "\\r";
+        else if (ch == 0x09) out += "\\t";
+        else if (ch < 0x20 || ch == 0x7f) {
+            char buf[8];
+            std::snprintf(buf, sizeof buf, "\\x%02x", ch);
+            out += buf;
+        } else out += static_cast<char>(ch);
+    }
+    return out + q;
+}
+
 Json pyAdd(const Json& a, const Json& b) {
     if (a.isInt() && b.isInt()) return Json(a.asInt() + b.asInt());
     return Json(a.asDouble() + b.asDouble());

@@ -45,6 +45,9 @@ std::vector<std::string> strList(const mg::Json& a);
 std::string fixed(double x, int digits);
 // Python `str(x)` of a JSON scalar (int, float repr, None, True/False, the string itself).
 std::string pyStr(const mg::Json& v);
+// Python `repr(s)` of a str (single quotes unless it holds one and no double quote; backslash, newline, carriage
+// return, tab and control characters escaped; other characters kept).
+std::string pyReprStr(const std::string& s);
 // A JSON number as Python adds it: int + int stays int, otherwise float.
 mg::Json pyAdd(const mg::Json& a, const mg::Json& b);
 // Python `a < b` of two JSON numbers.
