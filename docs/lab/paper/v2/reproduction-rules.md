@@ -1,0 +1,50 @@
+# Reproduction comparison rules (draft, research lead, 2026-12-06)
+
+These rules belong to `reproduction-plan.md`. They are written before any reproduction build or run, and before any Round 6 run of record. Once the MG-769 evidence-build record exists, its commit and record path are added in one dated commit. After that, the rules change only through a dated row in `deviation-log.md`, and never after any reproduction output has been seen.
+
+## 1. Units of comparison
+
+| Artifact | Track A (independent Windows host) | Track B (WSL/Linux, frozen source plus platform patches) | Track C (Round 7 CLI simplification) |
+|---|---|---|---|
+| Realised notes per song, seed, arm and track (`notes_sha256` / `identity_sha256`) | identical | identical | identical |
+| Stored SMF files | byte-identical | reported only; a writer difference is a finding, not a failure, if the note hashes match | byte-identical |
+| `raw.json` (E39 sources) | byte-identical | values within the metric tolerances below; units, rows and statuses identical | byte-identical |
+| `result.json`: outcome category, primary estimate sign, units counted, not_estimable/not_run reasons | identical | identical | identical |
+| `result.json`: numeric estimates, intervals, raw p | identical | within the tolerances below | identical |
+| Manifest hashes of inputs (entry, fixtures, plans) | identical | identical | identical |
+
+"Identical" means equal after canonical JSON serialisation (sorted keys, the run's own float formatting). Run-specific fields are excluded and listed by name in the comparison report: wall time, dates, host name, run ids, absolute paths.
+
+## 2. Track B numeric tolerances
+
+The only allowed source of difference is floating-point evaluation order and math-library rounding across compilers (MSVC vs GCC/Clang, MSVC STL vs libstdc++/libc++). Tolerances are absolute, per value:
+
+| Value class | Tolerance | Reason |
+|---|---|---|
+| Integer counts, categorical labels, boolean flags, ids | 0 | no floating point involved |
+| Ratios and shares in [0, 1] (most harmony, melody, rhythm, interval, form, seam, texture, voice, arrangement metrics) | 1e-9 | sums of a few thousand terms in a different order |
+| Log- or exp-based values (entropy, information, tension and curve fits, longform energy fits) | 1e-7 | libm `log`/`exp`/`pow` may differ in the last ulp, and fits amplify that |
+| Correlations and Spearman rho (E43, E44 matrices, E64) | 1e-9 | rank-based, so they are exact unless the inputs differ |
+| Statistics computed by `stats.py` from the stored values (Hodges-Lehmann, bootstrap intervals, exact tests) | follows its inputs: if every input value is within tolerance, the statistic must be within 10x the largest input tolerance | the Python code and its seeded RNG are the same on both systems |
+| `audio.*` metrics and anything rendered through a synthesiser | not compared in Track B; reported as out of scope | different synthesiser builds and audio stacks; Round 6 primaries do not use them |
+
+A value outside its tolerance, or any difference in notes, counts, categories or signs, is a **mismatch**.
+
+## 3. Mismatch causes (closed list)
+
+Each mismatch is reported with the first differing event or value and exactly one cause:
+
+1. `platform_patch`: the difference traces to a listed Track B port patch (its diff is shown).
+2. `float_order`: shown by recomputing the value from the stored inputs in higher precision. If that cannot be shown, the cause is `unexplained`.
+3. `toolchain_version`: Track A used a near-match toolchain that the record does not name.
+4. `input_drift`: an input hash differs, so the run did not use the frozen inputs. That run is invalid and is re-run once on the correct inputs.
+5. `unexplained`.
+
+An entry with any `unexplained` mismatch fails reproduction for that track. An entry with only `float_order` mismatches within 10x tolerance passes, with a note. Tolerances, seeds, inputs and code are never changed to remove a mismatch after it has been seen.
+
+## 4. Reporting
+
+- One report per track: `docs/lab/paper/v2/reproduction-<track>.md`. Outputs and full diffs go to the private MidiGenesis-out repository; this repository keeps only their hashes.
+- Per entry: reproduced / reproduced within tolerance / failed (with causes) / not reproduced (with reason, for example holdout custody or audio scope).
+- The paper's reproducibility text uses only these labels, per track. Track B is "frozen source plus listed platform patches, alternate OS and toolchain". Track C is "Round 7 CLI implementation of the same analysis". Neither is called an independent-host reproduction.
+- The run of record is never overwritten or re-graded because of a reproduction outcome.
