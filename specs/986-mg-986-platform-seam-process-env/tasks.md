@@ -34,7 +34,7 @@
 ## Phase 6: Polish
 
 - [X] T014 Linux: compile mg_platform and r7_platform_seam_check from this commit with GCC in a separate build dir when WSL has a toolchain; otherwise record "not run: no GCC/CMake in WSL" in the report
-- [ ] T015 Run the feature tests plus the core.* and governance/docs suites through the build token; commit
+- [X] T015 Run the feature tests plus the core.* and governance/docs suites through the build token; commit
 
 ## Dependencies
 

@@ -28,13 +28,13 @@
 - [X] T012 [P] [US3] cmake/agent_slot.cmake: default CONFIGURE_PRESET = MG_HOST_PRESET_FAMILY; mg_ledger candidates with MG_HOST_EXE; new `ACTION=host` prints `preset=<family>` and `exe=<suffix>`
 - [X] T013 [P] [US3] cmake/gate.cmake: step presets from `GATE_PRESET_FAMILY` (default MG_HOST_PRESET_FAMILY), job runner and mg_ledger names by host; Windows text unchanged
 - [X] T014 [US3] Write tests/governance/r7/cmake_scripts_portable_test.cmake per the contract and register `governance.r7_cmake_scripts_portable`
-- [ ] T015 [US3] cmake/build_token.cmake on the host rule ONLY after chore C23 is on main and merged (check `git log main --oneline | grep -i C23`); otherwise leave open and report
+- [X] T015 [US3] cmake/build_token.cmake on the host rule ONLY after chore C23 is on main and merged (check `git log main --oneline | grep -i C23`); otherwise leave open and report
 - [X] T016 [US3] Run `governance.build_token`, `governance.job_run`, `governance.r6_agent_slot_*`, `governance.r6_gate_*`, `governance.msvc_flags_guard` and the new test
 
 ## Phase 6: Polish
 
 - [X] T017 Linux: compile mg_repo_check and run the offline-probe self-test and script tests when a toolchain exists; otherwise record "not run: no GCC/CMake in WSL"
-- [ ] T018 Commit; report SC-001..SC-005
+- [X] T018 Commit; report SC-001..SC-005
 
 ## Dependencies
 

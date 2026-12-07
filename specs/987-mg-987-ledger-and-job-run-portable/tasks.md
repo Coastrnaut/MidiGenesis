@@ -23,15 +23,15 @@
 
 ## Phase 4: User Story 2 - job_run on the seam (P2; only after chore C23 is on main)
 
-- [ ] T010 [US2] Check `git log main --oneline | grep -i C23`; when present, `git merge main` and commit the merge
-- [ ] T011 [US2] Add the tree-owning runner primitive to include/midigenesis/core/platform.h and src/platform/platform_windows.cpp / platform_posix.cpp (Windows: tools/job_run/main.cpp job-object code moved verbatim incl. C23's changes; POSIX: execvp)
-- [ ] T012 [US2] tools/job_run/main.cpp on the primitive (no `_WIN32`), tools/job_run/CMakeLists.txt links mg_platform; update its tooling_portable allowlist entry; add tools/job_run to the r7_portable scan list
-- [ ] T013 [US2] Build; run the build-token and job-run tests (`governance.*build_token*`, `governance.*job_run*`) and `ledger_cpp.r7_portable`
+- [X] T010 [US2] Check `git log main --oneline | grep -i C23`; when present, `git merge main` and commit the merge
+- [X] T011 [US2] Add the tree-owning runner primitive to include/midigenesis/core/platform.h and src/platform/platform_windows.cpp / platform_posix.cpp (Windows: tools/job_run/main.cpp job-object code moved verbatim incl. C23's changes; POSIX: execvp)
+- [X] T012 [US2] tools/job_run/main.cpp on the primitive (no `_WIN32`), tools/job_run/CMakeLists.txt links mg_platform; update its tooling_portable allowlist entry; add tools/job_run to the r7_portable scan list
+- [X] T013 [US2] Build; run the build-token and job-run tests (`governance.*build_token*`, `governance.*job_run*`) and `ledger_cpp.r7_portable`
 
 ## Phase 5: Polish
 
 - [X] T014 Linux compile of mg_ledger (and mg_job_run) from this commit when WSL has a toolchain; otherwise record "not run: no GCC/CMake in WSL"
-- [ ] T015 Commit; report SC-001..SC-005
+- [X] T015 Commit; report SC-001..SC-005
 
 ## Dependencies
 
