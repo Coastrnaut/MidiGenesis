@@ -150,6 +150,9 @@ if(Python3_FOUND)
     # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
     add_test(NAME governance.r6_results_registry COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" results test)
     set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK" TIMEOUT 300)
+    # MG-807 (R6-071): validity summary counts equal the counts on metric-cards/index.md (no binary needed).
+    add_test(NAME docs.r6_validity_summary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" validity summary-check)
+    set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK" TIMEOUT 300)
     # MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
@@ -450,3 +453,13 @@ add_test(NAME governance.r6_order_profiles_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
 set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")
+
+# MG-807 (R6-071): E41/E43/E44 results folded into card-results files and the metric cards re-rendered by the shipped
+# renderer; every cited field chains to the results registry; planted breaks (edited result, edited card, stale summary,
+# unregistered metric) are caught, then the committed fold is checked.
+if(Python3_FOUND AND TARGET midigenesis_ws)
+    add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py"
+             validity test --studio $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
+endif()

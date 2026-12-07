@@ -18,9 +18,11 @@ r.envelope, r.exit, r.revision, r.content_hash   # the mg.studio.cli/1 envelope
 - `api` is a generated block (between `# BEGIN generated studio api` and `# END generated studio api`): one static
   function per catalogued command, named after the command id (`lock add` -> `api.lock_add`). Keyword arguments are the
   command's parameters (`from` is `from_`) and the host options (`input`, `project`, `score`, `clock`, `seed`,
-  `base_revision`, `dry_run`); positional words follow the client. Regenerate it with `python -I
-  scripts/experiments/studio.py client-api write --bin DIR` after the command table changes; `client-api check` exits 1
-  while it differs (CTest `governance.r6_studio_client_catalog`).
+  `base_revision`, `dry_run`); positional words follow the client. Regenerate it, with every other studio catalog,
+  through the goldens front end after the command table changes: `cmake -DCLASS=catalogs "-DREASON=TEXT"
+  [-DBUILD_DIR=DIR] -P cmake/goldens_update.cmake` (C7; it also writes the command catalog page and the studio action
+  audit). `python -I scripts/experiments/studio.py client-api write --bin DIR` writes the block alone; `client-api
+  check` exits 1 while it differs (CTest `governance.r6_studio_client_catalog`).
 - Before any program starts, a call is checked against the live catalog (`studio --help --json`): an unknown command
   (`op.usage.unknown_request`), a parameter outside the closed schema, a bad value or a missing required parameter
   (`op.validation.params`, field named) give `StudioError` with the catalog's invalid-parameter exit (2); a provider

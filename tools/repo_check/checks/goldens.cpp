@@ -23,7 +23,14 @@ using r284::Plan;
 using r284::startsWith;
 using r284::endsWith;
 
-const std::vector<std::string> kClasses = {"mcp", "regression", "journeys", "pins"};
+const std::vector<std::string> kClasses = {"mcp", "regression", "journeys", "catalogs", "pins"};
+const std::string kDefaultClasses = "mcp,regression,journeys,catalogs,pins";
+// C7 (2026-12-06): the studio catalogs, regenerated together from the built programs so one update covers every page
+// and the Python client's generated api block (they all follow the studio registration table).
+const std::vector<std::string> kStudioCatalogs = {"docs/lab/reference/cli/command-catalog.md",
+                                                  "docs/lab/reference/cli/studio-action-audit.json",
+                                                  "docs/lab/reference/cli/studio-action-audit.md",
+                                                  "scripts/experiments/studio.py"};
 const std::string kInterop = "tests/fixtures/mcp/interop";
 const std::string kCatalog = kInterop + "/tools.catalog.txt";
 const std::set<std::string> kOversized = {"noise"};
@@ -328,6 +335,8 @@ std::vector<std::string> targetsOf(const fs::path& root, const std::string& cls)
     } else if (cls == "journeys") {
         for (const auto& n : globNames(root / "tests/fixtures/round5_journeys/oracles", "", ".json"))
             out.push_back("tests/fixtures/round5_journeys/oracles/" + n);
+    } else if (cls == "catalogs") {
+        out = kStudioCatalogs;
     } else if (cls == "pins") {
         out.push_back(kManifest);
     }
@@ -418,7 +427,7 @@ int stepPreflight(const Context& ctx) {
     const auto& a = ctx.args;
     const fs::path& root = ctx.root;
     const auto reason = r284::opt(a, "--reason");
-    const std::string rawClasses = r284::opt(a, "--class").value_or("mcp,regression,journeys,pins");
+    const std::string rawClasses = r284::opt(a, "--class").value_or(kDefaultClasses);
     try {
         if (!reason || py::strip(*reason).empty())
             throw Refused{"--reason is required and must not be empty (it is recorded in the diff report)"};
@@ -460,7 +469,13 @@ int stepPreflight(const Context& ctx) {
             if (version.empty())
                 throw Refused{"server version unknown: no CMakeCache.txt in " + r284::nativePath(build) + "; pass --version"};
         }
-        if (has("regression") || has("journeys")) checkFresh(root, testsExe, tracked, true);
+        if (has("regression") || has("journeys") || has("catalogs")) checkFresh(root, testsExe, tracked, true);
+        const fs::path wsExe = binary(build, config, "midigenesis_ws");
+        const fs::path mgExe = binary(build, config, "midigenesis");
+        if (has("catalogs")) {
+            checkFresh(root, wsExe, tracked, false);
+            checkFresh(root, mgExe, tracked, false);
+        }
 
         // Snapshot of every existing target file before any class runs.
         const auto snap = r284::opt(a, "--snapshot");
@@ -497,6 +512,8 @@ int stepPreflight(const Context& ctx) {
                                                   {"server_exe", server[0]},
                                                   {"server_args", r284::join(serverArgs, "|")},
                                                   {"tests_exe", utf8(testsExe)},
+                                                  {"ws_exe", utf8(wsExe)},
+                                                  {"mg_exe", utf8(mgExe)},
                                                   {"sessions", r284::join(sessions, ";")},
                                                   {"oversized", r284::join(oversized, ";")}});
     } catch (const Refused& r) {
@@ -627,7 +644,7 @@ int stepReport(const Context& ctx) {
     report.set("reason", py::Value::string(r284::opt(a, "--reason").value_or("")));
     report.set("revision", revision.empty() ? py::Value::null() : py::Value::string(py::strip(revision)));
     report.set("dirty", py::Value::boolean(false));
-    report.set("classes", r284::strList(parseClasses(r284::opt(a, "--class").value_or("mcp,regression,journeys,pins"))));
+    report.set("classes", r284::strList(parseClasses(r284::opt(a, "--class").value_or(kDefaultClasses))));
     report.set("files", files);
     report.set("changed_files", py::Value::integer(static_cast<long long>(entries.size())));
     const auto rp = r284::opt(a, "--report");

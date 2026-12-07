@@ -77,14 +77,35 @@ docs/lab/paper/manuscript.md, read only) with the fragments rendered by `tables`
 after LF and trailing-space normalisation, and reports numerals typed by hand inside marked results sections plus the
 marker coverage. Outcome clean or drift (both exit 0); a missing manuscript, folder or fragment exits 3. Contract:
 specs/824-*/contracts/drift-cli.md.
+
+  python -I scripts/experiments/evidence.py release assemble (--bin-root DIR | --dev-bin DIR | --run RUN-DIR)
+                                [--reproduce-build DIR] [--manuscript FILE] [--studio EXE] [--out DIR]     (MG-826)
+  python -I scripts/experiments/evidence.py release check [--release DIR] [--bundle FILE]
+
+release assemble runs, without a human step, the pipeline with reuse (or takes a finished run folder), verify, claims
+holm and table, tables, lineage, reproduce (with a build), the CLI reference, the drift check and the citation check,
+and writes release-manifest.json and README.md into evidence-release/ (outcome assembled, assembled_with_findings or
+run_failed; of_record only on the evidence build). release check gives verified or the named defects (incomplete,
+hash_mismatch, selfcheck_failed, claim_status_mismatch, holm_mismatch, reproduce_differs); drift, citations and claim
+statuses are findings. Contract: specs/826-*/contracts/release-cli.md.
+
+  python -I scripts/experiments/evidence.py validity write|check|test --studio EXE                          (MG-807)
+  python -I scripts/experiments/evidence.py validity summary-check
+
+validity write folds the E41, E43 and E44 results, read through the results registry, into card-results files under
+results/validity/ (with index.json), re-renders metric-cards/ with the shipped card renderer and writes
+validity-summary.md. check walks the citation chain (broken) and compares a fresh rendering with the pages (stale);
+summary-check compares the summary's counts with metric-cards/index.md. Contract: specs/807-*/contracts/.
 """
 import argparse
 import concurrent.futures
+import contextlib
 import datetime
 import decimal
 import hashlib
 import io
 import json
+import math
 import os
 import platform
 import re
@@ -2622,6 +2643,827 @@ def cli_reference_main(argv) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------------------------------ release (MG-826)
+# `release assemble` runs every step of the Paper v2 evidence pack (R6-090) in order and writes release-manifest.json and
+# README.md; `release check` verifies an assembled release. Each step is an existing command called in-process (its
+# JSON summary captured), so the release adds orchestration only. Contract: specs/826-*/contracts/release-cli.md.
+RELEASE_SCHEMA = "midigenesis.r6.release_manifest.v1"
+RELEASE_CHECK_SCHEMA = "midigenesis.r6.release_check.v1"
+RELEASE_OUT = "out/r6-release"
+REPRODUCE_COMMAND = "python -I scripts/experiments/evidence.py reproduce --build-dir <evidence build>"
+CITATIONS = Path(__file__).resolve().parent / "citations.py"
+
+
+def captured(fn, args) -> dict:
+    """One step run in-process: exit code, the JSON document it printed (or None) and its last error line."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = fn(args)
+        except Fail as f:
+            code = f.code
+            print(f"error: {f}", file=sys.stderr)
+    try:
+        doc = json.JSONDecoder().raw_decode(out.getvalue().lstrip())[0]
+    except ValueError:
+        doc = None
+    lines = err.getvalue().strip().splitlines()
+    return {"exit": code, "doc": doc, "error": lines[-1] if lines else ""}
+
+
+def studio_program(a):
+    """midigenesis_ws for the CLI reference: --studio, else the first build folder that has it."""
+    if a.studio:
+        return Path(a.studio).resolve()
+    for d in (a.bin_root and Path(a.bin_root) / "release", a.bin_root, a.dev_bin,
+              a.reproduce_build and Path(a.reproduce_build) / "release"):
+        if d and RX.exe(Path(d).resolve(), "midigenesis_ws").is_file():
+            return RX.exe(Path(d).resolve(), "midigenesis_ws")
+    return None
+
+
+def table_list(root: Path, out: Path, entries: dict) -> dict:
+    """The lineage table list (D8): one table per spec of table-specs/ over the entries with a result in the bundle; one
+    number per published inline number, attributed to the result's `primary` block when the field is not top-level."""
+    specs = table_specs(root, freeze.load(root)[0])
+    folder = {eid: f"E-{e.number}" for eid, e in freeze.load(root)[0].items()}
+    have = lambda f: f"content/{f}/result.json" in entries  # noqa: E731
+    tables = []
+    for s in specs:
+        ids = list(folder) if s["entries"] == "all" else s["entries"]
+        res = [f"{folder[i]}/result.json" for i in ids if have(folder[i])]
+        if res:
+            tables.append({"id": s["id"], "results": res})
+    numbers = []
+    for line_ in (out / "tables" / "numbers.md").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^- (E-\d+)/(\w+): ", line_)
+        if m and have(m.group(1)):
+            top = json.loads(entries[f"content/{m.group(1)}/result.json"])
+            numbers.append({"id": f"{m.group(1)}/{m.group(2)}", "result": f"{m.group(1)}/result.json",
+                            "field": m.group(2) if m.group(2) in top else "primary"})
+    return {"schema": TABLE_LIST_SCHEMA, "tables": tables, "numbers": numbers}
+
+
+def release_rows(root: Path, reg: dict, summary: dict, ft: dict) -> list:
+    """One row per registry entry, registry order (FR-002, D5)."""
+    frozen, _ = freeze.load(root)
+    results = {r["id"]: r for r in results_build(root)["entries"]}
+    status = {s["id"]: s for s in summary.get("entries", [])}
+    fam = {m["id"]: m for f in ft.get("families", []) for m in f.get("members", [])}
+    level = {m["id"]: m for m in ft.get("round_level", {}).get("members", [])}
+    rows = []
+    for e in reg["entries"]:
+        eid, fe, r, s = e["id"], frozen.get(e["id"]), results.get(e["id"], {}), status.get(e["id"], {})
+        st = s.get("status")
+        result = {"ran": "re-run", "reused": "reused"}.get(st, "not_run")
+        reason = (s.get("rerun_because") or s.get("reason") or "") if result != "not_run" else \
+            (s.get("reason") or (f"blocked by {', '.join(s['blocked_by'])}" if s.get("blocked_by") else st) or
+             "not in the run")
+        if r.get("outcome") == "not_estimable":
+            reason = r.get("reason") or reason
+        rows.append({"id": eid, "weight": fe.weight if fe else None, "family": fe.family if fe else None,
+                     "p_raw": r.get("p_raw"), "adjusted_p": fam.get(eid, {}).get("adjusted_p"),
+                     "round_adjusted_p": level.get(eid, {}).get("adjusted_p"),
+                     "outcome": r.get("outcome") if result != "not_run" or r.get("outcome") else None,
+                     "result": result, "reason": reason})
+    return rows
+
+
+def readme_md(m: dict) -> str:
+    ev = m["evidence"]
+    lines = ["# Round 6 evidence release (Paper v2 evidence pack)", "",
+             "Written by `python -I scripts/experiments/evidence.py release assemble`. Do not edit; verify with "
+             "`python -I scripts/experiments/evidence.py release check`.", "",
+             f"- Of record: {'yes' if m['of_record'] else 'no (development assembly, not evidence)'}",
+             f"- Evidence source commit: `{ev.get('source_commit')}`, preset `{ev.get('preset')}`, "
+             f"compiler `{ev.get('compiler')}`",
+             f"- Bundle content root: `{m['bundle'].get('content_root')}`", "",
+             "## Contents", "",
+             "- [Claim table (before and after)](claim-table.md), from [family-table.json](family-table.json)",
+             "- [Results v2 tables](tables/) and [inline numbers](tables/numbers.md), with [lineage](lineage/)",
+             "- [Studio CLI reference](cli.md)",
+             f"- Reproduce every number: `{REPRODUCE_COMMAND}` (MG-823)",
+             "- [Release manifest](release-manifest.json): every registered entry with weight, family, raw and "
+             "Holm-adjusted p, outcome or not_run reason, and whether it was reused or re-run", "",
+             "## Findings for the research lead", "",
+             f"- Round level: {m['holm']['round_level'].get('count')} reasons newly backed "
+             f"(threshold {m['holm']['round_level'].get('threshold')})",
+             f"- Drift: {m['drift'].get('outcome')}; citations: {m['citations'].get('outcome')}; "
+             f"reproduce: {m['reproduce'].get('outcome')}; E26: {m['e26'].get('outcome')}",
+             f"- Self-check: {m['selfcheck'].get('outcome')}", ""]
+    return "\n".join(lines)
+
+
+def release_assemble(root: Path, a) -> dict:
+    out = Path(a.out).resolve() if a.out else root / EVIDENCE_RELEASE
+    if out == root / "docs/lab/paper" or (root / "docs/lab/paper") in out.parents:
+        raise Fail(EXIT_USAGE, "release never writes under docs/lab/paper/")
+    reg = load_registry(a.registry_path)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    work = root / RELEASE_OUT / stamp
+    steps = []
+
+    def scrub(text):  # no machine paths in a committed manifest (FR-008)
+        for form in (str(root), root.as_posix()):
+            text = text.replace(form, "<root>")
+        return text
+
+    def step_(name, fn, args):
+        r = captured(fn, args)
+        doc = r["doc"] if isinstance(r["doc"], dict) else {}
+        steps.append({"name": name, "exit": r["exit"], "outcome": doc.get("outcome"), "error": scrub(r["error"])})
+        return r
+
+    if a.run:
+        run, mode = Path(a.run).resolve(), "run"
+        if not run.is_dir():
+            raise Fail(EXIT_IO, f"run folder {run.name} missing")
+    else:
+        run, mode = work / "pipeline", "bin_root" if a.bin_root else "dev_bin"
+        src = ["--bin-root", a.bin_root] if a.bin_root else ["--dev-bin", a.dev_bin]
+        step_("run-all", main, ["run-all", "--out", str(run), *src, "--root", str(root), "--registry",
+                                str(a.registry_path)])
+    summary, zip_ = read_json(run / "summary.json"), run / "bundle.zip"
+    if not isinstance(summary, dict) or not zip_.is_file():
+        return {"schema": RELEASE_SCHEMA, "outcome": "run_failed", "run": rel_to(root, str(run)), "steps": steps,
+                "reason": "the pipeline run left no summary.json" if not isinstance(summary, dict) else
+                f"no bundle (run outcome {summary.get('outcome')})"}
+    of_record = mode == "bin_root" and summary.get("mode") == "registered" and current_key(root, "")[0] is not None
+    if of_record:  # re-run results of record replace the committed ones before the claims are computed
+        for s in summary.get("entries", []):
+            if s.get("status") == "ran":
+                d = f"E-{s['id'][1:].zfill(2)}"
+                for name in RX.RUN_FILES:
+                    if (run / d / name).is_file():
+                        (root / RESULTS / d).mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(run / d / name, root / RESULTS / d / name)
+    out.mkdir(parents=True, exist_ok=True)
+    ver = step_("verify", main, ["verify", str(zip_)])
+    step_("claims holm", claims_main, ["holm", "--root", str(root), "--out", str(out)])
+    step_("claims table", claims_main, ["table", "--root", str(root), "--out", str(out)])
+    step_("tables", tables_main, ["--root", str(root), "--out", str(out / "tables"), "--family-table",
+                                  str(out / "family-table.json")])
+    if (out / "tables" / "numbers.md").is_file():
+        lst = run / "release-table-list.json"
+        atomic_write(lst, dumps(table_list(root, out, open_bundle(zip_))).encode("utf-8"))
+        step_("lineage", lineage_main, ["write", str(zip_), "--tables", str(lst), "--out", str(out / "lineage")])
+    build = a.reproduce_build or a.bin_root
+    if build:
+        rep = step_("reproduce", reproduce_main, ["--build-dir", build, "--root", str(root), "--out",
+                                                  str(work / "reproduce")])["doc"] or {}
+        reproduce_ = {"outcome": rep.get("outcome") or "not_run", "reason": rep.get("first_difference") or
+                      steps[-1]["error"] or None}
+    else:
+        reproduce_ = {"outcome": "not_run", "reason": "no build given (--reproduce-build or --bin-root)"}
+    prog = studio_program(a)
+    step_("cli-reference", cli_reference_main, ["write", "--program", str(prog or "none"), "--root", str(root)])
+    if (root / CLI_REFERENCE).is_file() and out != root / EVIDENCE_RELEASE:
+        shutil.copyfile(root / CLI_REFERENCE, out / "cli.md")
+    ms = Path(a.manuscript).resolve() if a.manuscript else root / MANUSCRIPT
+    dr = step_("drift-check", drift_main, ["--manuscript", str(ms), "--tables", str(out / "tables")])
+    drift = {"outcome": dr["doc"].get("outcome"), **{k: v for k, v in dr["doc"].items() if isinstance(v, int)}} \
+        if isinstance(dr["doc"], dict) else {"outcome": "not_run", "reason": dr["error"], "exit": dr["exit"]}
+    if isinstance(dr["doc"], dict):
+        atomic_write(out / "drift.json", dumps(dr["doc"]).encode("utf-8"))
+    try:
+        c = subprocess.run([sys.executable, "-I", str(CITATIONS), "--paper-dir", str(root / "docs/lab/paper"),
+                            "--out-dir", str(work / "citations"), "--json"], capture_output=True, text=True,
+                           timeout=900)
+        cdoc = json.JSONDecoder().raw_decode(c.stdout.lstrip())[0] if c.stdout.strip() else None
+        code, err = c.returncode, scrub((c.stderr.strip().splitlines() or [""])[-1])
+    except (ValueError, subprocess.TimeoutExpired, OSError) as e:
+        cdoc, code, err = None, None, str(e)
+    steps.append({"name": "citations", "exit": code, "outcome": ((cdoc or {}).get("result") or {}).get("outcome"),
+                  "error": err})
+    citations_ = {"outcome": steps[-1]["outcome"], "ok": (cdoc or {}).get("ok")} if cdoc else \
+        {"outcome": "not_run", "reason": err, "exit": code}
+    if cdoc:
+        atomic_write(out / "citations.json", dumps(cdoc).encode("utf-8"))
+    ft = read_json(out / "family-table.json") or {}
+    ct = read_json(out / "claim-table.json") or {}
+    sc = read_json(run / "selfcheck.json") or {}
+    e26 = read_json(root / RESULTS / "E-26" / "result.json") or {}
+    rec = read_json(root / EVIDENCE_BUILD) or {}
+    cfg = (rec.get("configurations") or {}).get("release") or {}
+    bm = read_json(run / "bundle-manifest.json") or {}
+    m = {"schema": RELEASE_SCHEMA, "of_record": of_record,
+         "evidence": {"source_commit": rec.get("source_commit"), "preset": cfg.get("preset"),
+                      "compiler": cfg.get("compiler")},
+         "run": {"folder": rel_to(root, str(run)), "mode": mode, "outcome": summary.get("outcome"),
+                 "counts": summary.get("counts")},
+         "bundle": {"path": rel_to(root, str(zip_)), "sha256": sha256(zip_.read_bytes()),
+                    "content_root": bm.get("content_root"), "environment_root": bm.get("environment_root"),
+                    "verify": (ver["doc"] or {}).get("outcome")},
+         "selfcheck": {"outcome": sc.get("outcome") or "missing",
+                       "failed": [c_["check"] for c_ in sc.get("checks", []) if c_.get("status") == "fail"]},
+         "entries": release_rows(root, reg, summary, ft),
+         "holm": {"families": [{"family": f["family"], "m": f["m"], "p1_named": [p["id"] for p in f["p1_named"]]}
+                               for f in ft.get("families", [])],
+                  "round_level": {"m": ft.get("round_level", {}).get("m"),
+                                  **{k: (ct.get("round_level") or {}).get(k) for k in ("count", "threshold", "met")}}},
+         "steps": steps, "reproduce": reproduce_,
+         "e26": {"outcome": e26.get("outcome") or "not_run", "reason": e26.get("reason")},
+         "drift": drift, "citations": citations_,
+         "claim_statuses": {r["id"]: r["after"] for r in ct.get("reasons", [])},
+         "outputs": {p.relative_to(out).as_posix(): sha256(p.read_bytes()) for p in sorted(out.rglob("*"))
+                     if p.is_file() and p.name not in ("README.md", "release-manifest.json")}}
+    findings = (drift["outcome"] != "clean" or citations_["outcome"] not in ("pass", "ok") or
+                reproduce_["outcome"] != "reproduced" or m["selfcheck"]["outcome"] != "pass" or
+                any(s["exit"] not in (0,) for s in steps))
+    m["outcome"] = "assembled_with_findings" if findings else "assembled"
+    atomic_write(out / "release-manifest.json", dumps(m).encode("utf-8"))
+    atomic_write(out / "README.md", readme_md(m).encode("utf-8"))
+    return {"schema": RELEASE_SCHEMA, "outcome": m["outcome"], "of_record": of_record, "out": rel_to(root, str(out)),
+            "entries": len(m["entries"]), "steps": [{k: s[k] for k in ("name", "exit", "outcome")} for s in steps]}
+
+
+def release_check(root: Path, a) -> dict:
+    rel = Path(a.release).resolve() if a.release else root / EVIDENCE_RELEASE
+    m = read_json(rel / "release-manifest.json")
+    if not isinstance(m, dict):
+        raise Fail(EXIT_IO, f"{rel.name}/release-manifest.json missing or unreadable")
+    defects = []
+
+    def bad(code, detail):
+        defects.append({"code": code, "detail": detail})
+
+    ids = [r.get("id") for r in m.get("entries", [])]
+    for e in load_registry(a.registry_path)["entries"]:
+        if ids.count(e["id"]) != 1:
+            bad("incomplete", f"{e['id']} listed {ids.count(e['id'])} times")
+    for i in sorted(set(ids) - {e["id"] for e in load_registry(a.registry_path)["entries"]}):
+        bad("incomplete", f"{i} is not a registered entry")
+    z = Path(a.bundle).resolve() if a.bundle else root / (m.get("bundle") or {}).get("path", "")
+    if not z.is_file():
+        raise Fail(EXIT_IO, f"bundle {z.name} missing")
+    b = m.get("bundle") or {}
+    if sha256(z.read_bytes()) != b.get("sha256"):
+        bad("hash_mismatch", "bundle sha256 differs from the manifest")
+    try:
+        v = verify(z)
+        with zipfile.ZipFile(z) as zf:
+            zm = json.loads(zf.read("bundle-manifest.json")) if "bundle-manifest.json" in zf.namelist() else \
+                {"content_root": v.get("content_root")}
+    except (Fail, zipfile.BadZipFile, KeyError, ValueError, OSError) as e:
+        v, zm = {"outcome": "unreadable", "mismatches": str(e)}, {}
+    if v["outcome"] != "verified":
+        bad("hash_mismatch", f"bundle does not verify: {v.get('mismatches')}")
+    for k in ("content_root", "environment_root"):
+        if k in zm and zm.get(k) != b.get(k):
+            bad("hash_mismatch", f"manifest {k} {b.get(k)} differs from the bundle's {zm.get(k)}")
+    for name, h in sorted((m.get("outputs") or {}).items()):
+        p = rel / name
+        if not p.is_file() or sha256(p.read_bytes()) != h:
+            bad("hash_mismatch", f"{name} changed or missing since assembly")
+    if (m.get("selfcheck") or {}).get("outcome") != "pass":
+        bad("selfcheck_failed", f"failed checks: {(m.get('selfcheck') or {}).get('failed')}")
+    ft, ct = read_json(rel / "family-table.json"), read_json(rel / "claim-table.json")
+    if isinstance(ft, dict) and isinstance(ct, dict):
+        want = claim_table(root, ft)
+        got = {r["id"]: r["after"] for r in ct.get("reasons", [])}
+        for r in want["reasons"]:
+            if got.get(r["id"]) != r["after"]:
+                bad("claim_status_mismatch", f"{r['id']}: {got.get(r['id'])} where the frozen rules give {r['after']}")
+        for k in ("count", "met"):
+            if (ct.get("round_level") or {}).get(k) != want["round_level"][k]:
+                bad("claim_status_mismatch", f"round level {k} {(ct.get('round_level') or {}).get(k)} where the frozen "
+                                             f"rules give {want['round_level'][k]}")
+        fresh = family_table(root)
+
+        def adj(t):
+            return {(f["family"], x["id"]): x.get("adjusted_p") for f in t.get("families", []) for x in f["members"]} | \
+                {("round", x["id"]): x.get("adjusted_p") for x in t.get("round_level", {}).get("members", [])}
+        old, new = adj(ft), adj(fresh)
+        for k in sorted(set(old) | set(new)):
+            if old.get(k) != new.get(k):
+                bad("holm_mismatch", f"{k[0]} {k[1]}: adjusted p {old.get(k)}, recomputed {new.get(k)}")
+    else:
+        bad("claim_status_mismatch", "family-table.json or claim-table.json missing")
+    rp = (m.get("reproduce") or {}).get("outcome")
+    if rp in ("differs", "wrong_build") or (rp != "reproduced" and m.get("of_record")):
+        bad("reproduce_differs", f"reproduce {rp}: {(m.get('reproduce') or {}).get('reason')}")
+    return {"schema": RELEASE_CHECK_SCHEMA, "outcome": "defects" if defects else "verified", "defects": defects,
+            "of_record": m.get("of_record"),
+            "findings": {"drift": m.get("drift"), "citations": m.get("citations"), "e26": m.get("e26"),
+                         "claim_statuses": m.get("claim_statuses")}}
+
+
+def release_main(args) -> int:
+    """`evidence.py release assemble|check` (MG-826)."""
+    ap = argparse.ArgumentParser(prog="evidence.py release")
+    ap.add_argument("action", choices=("assemble", "check"))
+    for opt in ("--root", "--out", "--registry", "--bin-root", "--dev-bin", "--run", "--reproduce-build",
+                "--manuscript", "--studio", "--release", "--bundle"):
+        ap.add_argument(opt)
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    a.registry_path = Path(a.registry).resolve() if a.registry else root / REGISTRY
+    try:
+        if a.action == "assemble":
+            if sum(bool(x) for x in (a.bin_root, a.dev_bin, a.run)) != 1:
+                raise Fail(EXIT_USAGE, "assemble needs exactly one of --bin-root, --dev-bin, --run")
+            doc = release_assemble(root, a)
+        else:
+            doc = release_check(root, a)
+        print(dumps(doc), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
+# ------------------------------------------------------------------------------------------------------ validity (MG-807)
+# `validity write|check|summary-check|test`: E41, E43 and E44 results, read only through the results registry (the R6-058
+# bridge), folded into card-results files, the metric cards re-rendered by the shipped renderer
+# (`midigenesis_ws studio metrics card --all`) and the validity summary written. Contract:
+# specs/807-*/contracts/validity-command.md.
+VALIDITY_SCHEMA = "mg.r6.validity/1"
+VALIDITY_INDEX_SCHEMA = "mg.r6.validity_index/1"
+CARD_RESULTS_SCHEMA = "midigenesis.r6.metric_card_results.v1"
+VALIDITY_DIR = RESULTS + "/validity"
+METRIC_CARDS = "docs/lab/engineering/rounds/round6/metric-cards"
+VALIDITY_SUMMARY = "docs/lab/engineering/rounds/round6/validity-summary.md"
+VALIDITY_SOURCES = {"E41": "pairs.json", "E43": "metrics.json", "E44": "matrix.json"}
+SUPPORT_RANK = {"not_supported": 0, "undetermined": 1, "supported": 2}  # worst case first (E43 metric in two constructs)
+
+
+def card_render(root: Path, studio: Path, files=(), markdown=None) -> dict:
+    """One call of the shipped renderer; its `result` ({count, cards[, pages]}). Refusal -> exit 5 naming it."""
+    cmd = [str(studio), "studio", "metrics", "card", "--all"]
+    if files:
+        cmd += ["--results", ",".join(files)]
+    if markdown:
+        cmd += ["--markdown", markdown, "--overwrite"]
+    try:
+        r = subprocess.run(cmd + ["--json"], cwd=str(root), capture_output=True, text=True, timeout=600,
+                           env=dict(os.environ, QT_QPA_PLATFORM="offscreen"))
+        doc = json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        raise Fail(EXIT_IO, f"card renderer {Path(studio).name} failed: {e}")
+    if not doc.get("ok"):
+        raise Fail(EXIT_VALIDATION, f"card renderer refused: {(doc.get('error') or {}).get('message')}")
+    return doc["result"]
+
+
+def support(verdict, estimate=None, interval=None) -> dict:
+    out = {"verdict": verdict}
+    if isinstance(estimate, (int, float)) and not isinstance(estimate, bool) and math.isfinite(estimate):
+        out["estimate"] = estimate
+    if (isinstance(interval, list) and len(interval) == 2 and all(isinstance(x, (int, float)) and math.isfinite(x)
+                                                                    for x in interval) and interval[0] <= interval[1]):
+        out["interval"] = list(interval)
+    return out
+
+
+def fold_e41(res, side):
+    """pairs.json: held -> holds, violated -> fails; every other state stays untested (FR-003, Research R3)."""
+    rows = {}
+    for p in side or []:
+        word = {"held": "holds", "violated": "fails"}.get(p.get("state"))
+        if word:
+            rows.setdefault(p["metric"], {"metric": p["metric"], "relations": {}})["relations"][p["relation"]] = word
+    return rows
+
+
+def fold_e43(res, side):
+    """metrics.json stratum H, control rows dropped: monotonicity from the row verdict (holds -> supported, fails ->
+    not_supported, else undetermined; median song rho with its interval), known groups from the AUC interval (lower bound
+    above 0.5 -> supported, upper bound at or below 0.5 -> not_supported, else undetermined); a metric of two constructs
+    takes its worst row. A not_estimable result, or one without metric rows, marks every mapped metric undetermined
+    (FR-006, never supported)."""
+    rows = {}
+    if res.get("outcome") == "not_estimable" or not side:
+        cmap = (res.get("secondary") or {}).get("construct_map") or {}
+        metrics = sorted({m for ms in cmap.values() for m, _ in ms} |
+                         {r["metric"] for r in side or [] if not r.get("control")})
+        return {m: {"metric": m, "known_groups": support("undetermined"), "monotonicity": support("undetermined")}
+                for m in metrics}
+    for r in side:
+        if r.get("stratum") != "H" or r.get("control"):
+            continue
+        mono = support({"holds": "supported", "fails": "not_supported"}.get(r.get("verdict"), "undetermined"),
+                       r.get("median_song_rho"), r.get("median_interval"))
+        auc = r.get("auc") or {}
+        iv = auc.get("interval") or [None, None]
+        kv = ("supported" if isinstance(iv[0], (int, float)) and iv[0] > 0.5 else
+              "not_supported" if isinstance(iv[1], (int, float)) and iv[1] <= 0.5 else "undetermined")
+        kg = support(kv, auc.get("estimate"), iv)
+        old = rows.get(r["metric"])
+        if old:
+            for k, v in (("known_groups", kg), ("monotonicity", mono)):
+                if SUPPORT_RANK[v["verdict"]] < SUPPORT_RANK[old[k]["verdict"]]:
+                    old[k] = v
+        else:
+            rows[r["metric"]] = {"metric": r["metric"], "known_groups": kg, "monotonicity": mono}
+    return rows
+
+
+def fold_e44(res, side):
+    """matrix.json (the primary block, no control column): cluster label = the cluster's alphabetically first metric;
+    a metric in no multi-metric cluster gets cluster `none` and no partners."""
+    if not side:
+        return {}
+    names = side["metrics"]
+    rho = [[float("nan") if v is None else v for v in row] for row in side["rho"]]
+    ix = {m: i for i, m in enumerate(names)}
+    rows = {}
+    for c in stats.clusters_at(names, rho):
+        for m in c:
+            partners = [{"metric": o, "rho": round(rho[ix[m]][ix[o]], 6)} for o in c
+                        if o != m and math.isfinite(rho[ix[m]][ix[o]])] if len(c) > 1 else []
+            rows[m] = {"metric": m, "redundancy": {"cluster": c[0] if len(c) > 1 else "none", "partners": partners}}
+    return rows
+
+
+FOLDERS = {"E41": fold_e41, "E43": fold_e43, "E44": fold_e44}
+
+
+def validity_fold(root: Path, studio: Path) -> dict:
+    """Write results/validity/ (card-results files and index.json), the cards and the summary; the JSON summary."""
+    reg = results_build(root)
+    rows = {r["id"]: r for r in reg["entries"]}
+    frozen, _ = freeze.load(root)
+    known = {c["id"] for c in card_render(root, studio)["cards"]}
+    out = root / VALIDITY_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("E-*.json"):
+        old.unlink()
+    index = {"schema": VALIDITY_INDEX_SCHEMA, "files": [], "refused": [], "not_run": [], "entries": []}
+    for eid, side_name in VALIDITY_SOURCES.items():
+        e, row = frozen.get(eid), rows.get(eid) or {}
+        folder = root / RESULTS / f"E-{e.number}" if e else None
+        res = read_json(folder / "result.json") if folder else None
+        if e is not None and res is None:
+            index["not_run"].append(eid)
+            index["entries"].append({"entry": eid, "state": "not run"})
+            continue
+        why = "not in the experiments file" if e is None else None
+        res = res or {}
+        disk = sha256_file(folder / "result.json") if folder else None
+        problems = [p for p in reg["problems"] if p.startswith(f"{eid}:") or (e and p.startswith(f"E-{e.number}:"))]
+        if why is None and problems:
+            why = "results registry: " + "; ".join(problems)
+        elif why is None and row.get("result_sha256") != disk:
+            why = f"result.json sha256 {disk} differs from the registry's {row.get('result_sha256')}"
+        side_path = folder / side_name if folder else None
+        side = read_json(side_path) if why is None and side_path.is_file() else None
+        folded = {}
+        if why is None:
+            try:
+                folded = FOLDERS[eid](res, side)
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError) as ex:
+                why = f"{side_name} malformed ({type(ex).__name__}: {ex})"
+        unknown = sorted({m for r in folded.values() for m in [r["metric"]] +
+                          [p["metric"] for p in (r.get("redundancy") or {}).get("partners", [])]} - known)
+        if why is None and unknown:
+            why = f"metric not in the metric registry: {', '.join(unknown)}"
+        if why is not None:
+            index["refused"].append({"entry": eid, "reason": why})
+            index["entries"].append({"entry": eid, "state": "refused", "outcome": res.get("outcome"), "reason": why})
+            continue
+        doc = {"schema": CARD_RESULTS_SCHEMA, "entry": f"E-{e.number}", "entry_hash": e.sha256,
+               "metrics": [folded[m] for m in sorted(folded)]}
+        rel = f"{VALIDITY_DIR}/E-{e.number}.json"
+        data = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        atomic_write(root / rel, data)
+        index["files"].append({"file": rel, "sha256": sha256(data), "entry": eid,
+                               "source_result": f"{RESULTS}/E-{e.number}/result.json", "source_result_sha256": disk,
+                               "source_side": f"{RESULTS}/E-{e.number}/{side_name}" if side is not None else None,
+                               "source_side_sha256": sha256_file(side_path) if side is not None else None})
+        prim = res.get("primary") or {}
+        index["entries"].append({"entry": eid, "state": "folded", "outcome": res.get("outcome"), "file": rel,
+                                 "reason": res.get("reason"), "metrics": len(folded),
+                                 "effective_number": {k: prim.get(k) for k in ("estimate", "interval")}
+                                 if eid == "E44" else None})
+    files = [f["file"] for f in index["files"]]
+    atomic_write(out / "index.json", (json.dumps(index, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    (root / METRIC_CARDS).mkdir(parents=True, exist_ok=True)
+    cards = card_render(root, studio, files, METRIC_CARDS)["cards"]
+    atomic_write(root / VALIDITY_SUMMARY, validity_summary_md(cards, index).encode("utf-8"))
+    return {"schema": VALIDITY_SCHEMA, "outcome": "complete", "folded": [f["entry"] for f in index["files"]],
+            "refused": index["refused"], "not_run": index["not_run"], "counts": card_counts(cards)}
+
+
+def card_counts(cards) -> dict:
+    """failing (relation fails, known groups / monotonicity not_supported), redundant (a cluster other than none),
+    undetermined, untested (every untested field)."""
+    n = {"failing": 0, "redundant": 0, "undetermined": 0, "untested": 0}
+    for c in cards:
+        r = c["results"]
+        for v in [x["verdict"] for x in r["relations"].values()] + [r["known_groups"]["verdict"],
+                                                                      r["monotonicity"]["verdict"]]:
+            n["failing"] += v in ("fails", "not_supported")
+            n["undetermined"] += v == "undetermined"
+            n["untested"] += v == "untested"
+        red = r["redundancy"]
+        n["untested"] += red["verdict"] == "untested"
+        n["redundant"] += red["verdict"] != "untested" and red.get("cluster") != "none"
+    return n
+
+
+def counts_line(n) -> str:
+    return (f"Counts: failing {n['failing']}, redundant {n['redundant']}, undetermined {n['undetermined']}, "
+            f"untested {n['untested']}.")
+
+
+def validity_summary_md(cards, index) -> str:
+    src = {f["file"]: f for f in index["files"]}
+
+    def cite(v):
+        f = (v.get("citation") or {}).get("file")
+        return f"`{f}` | `{src[f]['source_result'] if f in src else '-'}`"
+
+    lines = ["# Round 6 validity summary", "",
+             "Written by `python -I scripts/experiments/evidence.py validity write` (MG-807) from the E41, E43 and E44 "
+             "results read through the results registry; the metric cards in metric-cards/ are rendered from the same "
+             "card-results files. Do not edit. Null, contrary and not-estimable results are listed like supporting ones; "
+             "metric values are diagnostic, not quality.", "", counts_line(card_counts(cards)), "",
+             "## Entries", "", "| entry | state | outcome | card-results file | reason |", "|---|---|---|---|---|"]
+    for e in index["entries"]:
+        lines.append(f"| {e['entry']} | {e['state']} | {e.get('outcome') or '-'} | "
+                     f"{('`' + e['file'] + '`') if e.get('file') else '-'} | {_cell(e.get('reason') or '-')} |")
+    fail, und, red = [], [], {}
+    for c in cards:
+        r = c["results"]
+        fields = [(f"relation {k}", v) for k, v in sorted(r["relations"].items())] + \
+                 [("known groups", r["known_groups"]), ("monotonicity", r["monotonicity"])]
+        for name, v in fields:
+            extra = "".join(f", {k} {_cell(v[k])}" for k in ("estimate", "interval") if k in v)
+            if v["verdict"] in ("fails", "not_supported"):
+                fail.append(f"| `{c['id']}` | {name} | {v['verdict']}{extra} | {cite(v)} |")
+            elif v["verdict"] == "undetermined":
+                und.append(f"| `{c['id']}` | {name} | undetermined{extra} | {cite(v)} |")
+        if r["redundancy"]["verdict"] != "untested" and r["redundancy"].get("cluster") != "none":
+            red.setdefault(r["redundancy"]["cluster"], []).append((c["id"], r["redundancy"]))
+    head = ["| metric | field | verdict | card-results file | source result |", "|---|---|---|---|---|"]
+    lines += ["", "## Failing relations and unsupported validity results", ""] + head + (fail or ["| - | - | - | - | - |"])
+    lines += ["", "## Undetermined results", ""] + head + (und or ["| - | - | - | - | - |"])
+    lines += ["", "## Redundancy clusters", "", "| cluster | metrics | card-results file | source result |",
+              "|---|---|---|---|"]
+    for k in sorted(red):
+        lines.append(f"| `{k}` | {', '.join('`' + m + '`' for m, _ in red[k])} | {cite(red[k][0][1])} |")
+    if not red:
+        lines.append("| - | - | - | - |")
+    unt = {"relations": 0, "known groups": 0, "monotonicity": 0, "redundancy": 0}
+    for c in cards:
+        r = c["results"]
+        unt["relations"] += sum(v["verdict"] == "untested" for v in r["relations"].values())
+        unt["known groups"] += r["known_groups"]["verdict"] == "untested"
+        unt["monotonicity"] += r["monotonicity"]["verdict"] == "untested"
+        unt["redundancy"] += r["redundancy"]["verdict"] == "untested"
+    lines += ["", "## Untested fields", "", "| field | untested |", "|---|---|"] + \
+        [f"| {k} | {v} |" for k, v in unt.items()]
+    e44 = next((e for e in index["entries"] if e["entry"] == "E44"), {})
+    p = e44.get("effective_number") or {}
+    lines += ["", "## Effective number of metrics (E44)", ""]
+    if e44.get("state") == "folded" and p.get("estimate") is not None:
+        lines.append(f"Participation ratio {_cell(p['estimate'])}, interval [{_cell(p.get('interval'))}] "
+                     f"({e44.get('outcome')}; `{RESULTS}/E-44/result.json`).")
+    else:
+        st = e44.get("state", "not run")
+        lines.append("not run." if st == "not run" else f"not available ({st}; {e44.get('outcome') or '-'}).")
+    return "\n".join(lines) + "\n"
+
+
+def index_counts(text: str) -> dict:
+    """The four counts re-derived from the committed metric-cards/index.md table."""
+    n = {"failing": 0, "redundant": 0, "undetermined": 0, "untested": 0}
+    for ln in text.replace("\r\n", "\n").split("\n"):
+        cells = [c.strip() for c in ln.strip().strip("|").split(" | ")]
+        if not ln.startswith("| [`") or len(cells) != 7:
+            continue
+        _h, f, u = (int(x) for x in cells[3].split(" / "))
+        kg, mono, red = cells[4], cells[5], cells[6]
+        n["failing"] += f + (kg == "not_supported") + (mono == "not_supported")
+        n["undetermined"] += (kg == "undetermined") + (mono == "undetermined")
+        n["untested"] += u + (kg == "untested") + (mono == "untested") + (red == "untested")
+        n["redundant"] += red.startswith("cluster ") and red != "cluster none"
+    return n
+
+
+def validity_summary_check(root: Path) -> dict:
+    idx, summ = root / METRIC_CARDS / "index.md", root / VALIDITY_SUMMARY
+    if not idx.is_file() or not summ.is_file():
+        raise Fail(EXIT_IO, f"{METRIC_CARDS}/index.md or {VALIDITY_SUMMARY} missing")
+    n = index_counts(idx.read_text(encoding="utf-8"))
+    ok = counts_line(n) in summ.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    return {"schema": VALIDITY_SCHEMA, "outcome": "ok" if ok else "stale", "counts": n,
+            "findings": [] if ok else [f"{VALIDITY_SUMMARY} does not state `{counts_line(n)}`"]}
+
+
+def validity_check(root: Path, studio: Path) -> dict:
+    """The citation chain link by link, then a fresh rendering compared byte for byte with the committed pages."""
+    broken, stale = [], []
+    index = read_json(root / VALIDITY_DIR / "index.json")
+    if not isinstance(index, dict) or index.get("schema") != VALIDITY_INDEX_SCHEMA:
+        raise Fail(EXIT_IO, f"{VALIDITY_DIR}/index.json missing or not {VALIDITY_INDEX_SCHEMA}")
+    reg = {r["id"]: r for r in results_build(root)["entries"]}
+    files = {}
+    for f in index.get("files", []):
+        got = sha256_file(root / f["file"])
+        if got != f["sha256"]:
+            broken.append(f"{f['entry']}: {f['file']} sha256 {got} differs from the index's {f['sha256']}")
+        src = sha256_file(root / f["source_result"])
+        if src != f["source_result_sha256"]:
+            broken.append(f"{f['entry']}: {f['source_result']} sha256 {src} differs from the folded "
+                          f"{f['source_result_sha256']}")
+        elif reg.get(f["entry"], {}).get("result_sha256") != f["source_result_sha256"]:
+            broken.append(f"{f['entry']}: the registry's result_sha256 {reg.get(f['entry'], {}).get('result_sha256')} "
+                          f"differs from the folded {f['source_result_sha256']}")
+        if f.get("source_side") and sha256_file(root / f["source_side"]) != f.get("source_side_sha256"):
+            broken.append(f"{f['entry']}: {f['source_side']} changed since the fold")
+        files[f["file"]] = f["sha256"]
+    tmp = root / "out" / f"validity-check-{os.getpid()}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    try:
+        cards = card_render(root, studio, list(files), tmp.relative_to(root).as_posix())["cards"]
+        for c in cards:
+            r = c["results"]
+            for name, v in [(f"relations/{k}", x) for k, x in r["relations"].items()] + \
+                    [("known_groups", r["known_groups"]), ("monotonicity", r["monotonicity"]),
+                     ("redundancy", r["redundancy"])]:
+                cit = v.get("citation") or {}
+                if v["verdict"] != "untested" and files.get(cit.get("file")) != cit.get("sha256"):
+                    broken.append(f"{c['id']}/{name}: cites {cit.get('file')} outside the fold index")
+        for p in sorted(tmp.glob("*.md")):
+            mine = root / METRIC_CARDS / p.name
+            if not mine.is_file() or mine.read_bytes().replace(b"\r\n", b"\n") != p.read_bytes().replace(b"\r\n", b"\n"):
+                stale.append(f"{METRIC_CARDS}/{p.name} differs from its regeneration")
+        extra = {p.name for p in (root / METRIC_CARDS).glob("*.md")} - {p.name for p in tmp.glob("*.md")}
+        stale += [f"{METRIC_CARDS}/{n} is not a rendered page" for n in sorted(extra)]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    summ = validity_summary_check(root)
+    stale += summ["findings"]
+    return {"schema": VALIDITY_SCHEMA, "outcome": "broken" if broken else "stale" if stale else "ok",
+            "broken": broken, "stale": stale, "counts": summ["counts"]}
+
+
+def validity_plant(root: Path, eid: str, outcome: str, side, primary=None, reason=None, secondary=None):
+    """A planted result folder recorded through the results registry (self-test only)."""
+    e = freeze.load(root)[0][eid]
+    d = root / RESULTS / f"E-{e.number}"
+    d.mkdir(parents=True, exist_ok=True)
+    res = {"entry": eid, "entry_sha256": e.sha256, "weight": e.weight, "family": e.family, "outcome": outcome,
+           "primary": primary or {}, "reason": reason, "secondary": secondary or {}}
+    (d / "result.json").write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps({"entry": eid, "outcome": outcome}) + "\n", encoding="utf-8")
+    for old in d.glob("*s.json"):
+        if old.name in VALIDITY_SOURCES.values():
+            old.unlink()
+    if side is not None:
+        (d / VALIDITY_SOURCES[eid]).write_text(json.dumps(side, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def validity_self_test(studio: Path) -> list:
+    """US1-US3 and the four planted breaks of SC-004 on a temporary root; the failure list (empty = pass)."""
+    fails = []
+
+    def expect(ok, what):
+        if not ok:
+            fails.append(what)
+
+    repo = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory(prefix="mg807-") as td:
+        root = Path(td) / "root"
+        (root / freeze.EXPERIMENTS).parent.mkdir(parents=True)
+        shutil.copyfile(repo / freeze.EXPERIMENTS, root / freeze.EXPERIMENTS)
+        shutil.copytree(repo / METRIC_CARDS, root / METRIC_CARDS)
+        paper = root / "docs/lab/paper/manuscript.md"
+        paper.parent.mkdir(parents=True)
+        paper.write_text("planted\n", encoding="utf-8")
+        ids = [c["id"] for c in card_render(root, studio)["cards"]]
+        a, b, c3, d4, e5 = ids[:5]
+        doc = validity_fold(root, studio)
+        expect(doc["not_run"] == ["E41", "E43", "E44"] and doc["counts"]["failing"] == 0,
+               f"no-result state: {doc['not_run']} {doc['counts']}")
+        expect("not run" in (root / VALIDITY_SUMMARY).read_text(encoding="utf-8"), "E44 not run in the summary")
+        validity_plant(root, "E41", "contrary", [
+            {"metric": a, "relation": "transpose", "state": "held"},
+            {"metric": a, "relation": "tempo_scale", "state": "violated"},
+            {"metric": b, "relation": "transpose", "state": "unchecked"},
+            {"metric": b, "relation": "track_reorder", "state": "outside"}], reason="planted contrary")
+        validity_plant(root, "E43", "not_estimable", None, reason="planted: holdout not verified",
+                       secondary={"construct_map": {"planted": [[c3, 1]]}})
+        validity_plant(root, "E44", "support", {"metrics": [a, d4, e5], "n": 24,
+                                                "rho": [[1, 0.95, 0.1], [0.95, 1, 0.2], [0.1, 0.2, 1]]},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
+        doc = validity_fold(root, studio)
+        expect(doc["folded"] == ["E41", "E43", "E44"], f"folded {doc}")
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "ok", f"US1/AC1 every cited field chains to the registry: {chk}")
+        files = [f["file"] for f in read_json(root / VALIDITY_DIR / "index.json")["files"]]
+        cards = {x["id"]: x["results"] for x in card_render(root, studio, files)["cards"]}
+        expect(cards[a]["relations"]["transpose"]["verdict"] == "holds" and
+               cards[a]["relations"]["tempo_scale"]["verdict"] == "fails" and
+               cards[b]["relations"]["transpose"]["verdict"] == "untested", "FR-003 E41 mapping")
+        expect(cards[c3]["known_groups"]["verdict"] == "undetermined" and
+               cards[c3]["monotonicity"]["verdict"] == "undetermined" and cards[c3]["monotonicity"].get("citation"),
+               f"US3/AC1 not_estimable E43 -> undetermined with citation: {cards[c3]}")
+        expect(cards[a]["redundancy"].get("cluster") == min(a, d4) and cards[e5]["redundancy"].get("cluster") == "none",
+               f"FR-003 E44 clusters: {cards[a]['redundancy']} {cards[e5]['redundancy']}")
+        summ = (root / VALIDITY_SUMMARY).read_text(encoding="utf-8")
+        expect("| E41 | folded | contrary |" in summ, "US2/AC2 a contrary result listed like a passing one")
+        expect("Participation ratio 2.4, interval [2.1, 2.7]" in summ and "E-44/result.json" in summ,
+               "US2/AC3 effective number with interval and file")
+        expect(f"`{c3}` | known groups | undetermined" in summ, "US3 undetermined listed in the summary")
+        sc = validity_summary_check(root)
+        expect(sc["outcome"] == "ok" and sc["counts"] == doc["counts"] and sc["counts"]["failing"] == 1 and
+               sc["counts"]["redundant"] == 2 and sc["counts"]["undetermined"] == 2,
+               f"SC-003 summary counts equal card counts: {sc} {doc['counts']}")
+        res41 = root / RESULTS / "E-41" / "result.json"
+        saved = res41.read_bytes()
+        res41.write_bytes(saved.replace(b"planted contrary", b"edited by hand"))
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "broken" and any("E41" in x and "result.json" in x and "differs" in x
+                                                  for x in chk["broken"]),
+               f"US1/AC3 an edited result breaks the chain naming entry, file and hashes: {chk['broken']}")
+        res41.write_bytes(saved)
+        page = root / METRIC_CARDS / f"{a}.md"
+        kept = page.read_bytes()
+        page.write_bytes(kept.replace(b"| holds |", b"| fails |", 1))
+        chk = validity_check(root, studio)
+        expect(chk["outcome"] == "stale" and any(f"{a}.md" in x for x in chk["stale"]),
+               f"US1/AC4 a hand-edited card differs from its regeneration: {chk['stale']}")
+        page.write_bytes(kept)
+        summ_p = root / VALIDITY_SUMMARY
+        sk = summ_p.read_bytes()
+        summ_p.write_bytes(sk.replace(b"Counts: failing 1,", b"Counts: failing 0,"))
+        expect(validity_summary_check(root)["outcome"] == "stale", "SC-004 a stale summary is reported")
+        summ_p.write_bytes(sk)
+        validity_plant(root, "E41", "null", [{"metric": a, "relation": "transpose", "state": "held"}], reason="planted null")
+        validity_fold(root, studio)
+        expect("| E41 | folded | null |" in (root / VALIDITY_SUMMARY).read_text(encoding="utf-8"),
+               "US3 a null E41 result listed in the Entries table like a supporting one")
+        validity_plant(root, "E44", "support", {"metrics": [a, d4], "rho": "not a matrix"},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
+        doc = validity_fold(root, studio)
+        expect(any(r["entry"] == "E44" and "matrix.json malformed" in r["reason"] for r in doc["refused"]),
+               f"FR-001 a malformed side file refuses the entry naming the file: {doc['refused']}")
+        validity_plant(root, "E44", "support", {"metrics": [a, d4, e5], "n": 24,
+                                                "rho": [[1, 0.95, 0.1], [0.95, 1, 0.2], [0.1, 0.2, 1]]},
+                       primary={"estimate": 2.4, "interval": [2.1, 2.7]})
+        validity_plant(root, "E41", "support", [{"metric": "no.such_metric", "relation": "transpose", "state": "held"}])
+        doc = validity_fold(root, studio)
+        expect(any(r["entry"] == "E41" and "no.such_metric" in r["reason"] for r in doc["refused"]),
+               f"SC-004 an unregistered metric refuses the file naming it: {doc['refused']}")
+        files = [f["file"] for f in read_json(root / VALIDITY_DIR / "index.json")["files"]]
+        cards = {x["id"]: x["results"] for x in card_render(root, studio, files)["cards"]}
+        expect(cards[a]["relations"]["transpose"]["verdict"] == "untested", "US1/AC2 a refused entry leaves untested")
+        expect(validity_check(root, studio)["outcome"] == "ok", "the refused state still chains")
+        expect(paper.read_text(encoding="utf-8") == "planted\n", "FR-008 docs/lab/paper/ unchanged")
+    return fails
+
+
+def validity_main(args) -> int:
+    """`evidence.py validity write|check|summary-check|test [--studio EXE] [--root DIR]` (MG-807)."""
+    ap = argparse.ArgumentParser(prog="evidence.py validity")
+    ap.add_argument("action", choices=("write", "check", "summary-check", "test"))
+    ap.add_argument("--studio")
+    ap.add_argument("--root")
+    try:
+        a = ap.parse_args(args)
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if a.action != "summary-check" and not a.studio:
+            raise Fail(EXIT_USAGE, f"validity {a.action} needs --studio <midigenesis_ws>")
+        studio = Path(a.studio).resolve() if a.studio else None
+        if studio is not None and not studio.is_file():
+            raise Fail(EXIT_IO, f"studio program {studio.name} missing")
+        if a.action == "write":
+            print(dumps(validity_fold(root, studio)), end="")
+        elif a.action == "check":
+            doc = validity_check(root, studio)
+            print(dumps(doc), end="")
+            if doc["outcome"] == "ok":
+                print("r6_validity_cards_cite_results: OK")
+        elif a.action == "summary-check":
+            doc = validity_summary_check(root)
+            print(dumps(doc), end="")
+            n = doc["counts"]
+            if doc["outcome"] == "ok":
+                print(f"r6_validity_summary: OK (failing {n['failing']}, redundant {n['redundant']}, undetermined "
+                      f"{n['undetermined']}, untested {n['untested']})")
+        else:
+            fails = validity_self_test(studio)
+            for f in fails:
+                print(f"FAIL {f}")
+            doc = validity_check(root, studio)  # the committed state chains and is current too
+            for x in doc["broken"] + doc["stale"]:
+                print(f"FAIL committed: {x}")
+            print("r6_validity_cards_cite_results: OK" if not fails and doc["outcome"] == "ok" else
+                  f"r6_validity_cards_cite_results: FAILED ({len(fails)} self-test, committed {doc['outcome']})")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
@@ -2640,6 +3482,10 @@ def main(argv=None) -> int:
         return reproduce_main(argv[1:])
     if argv and argv[0] == "drift-check":  # MG-824
         return drift_main(argv[1:])
+    if argv and argv[0] == "validity":  # MG-807
+        return validity_main(argv[1:])
+    if argv and argv[0] == "release":  # MG-826
+        return release_main(argv[1:])
     ap = argparse.ArgumentParser(prog="evidence.py")
     ap.add_argument("command", choices=("check", "registry", "run-all", "bundle", "verify", "selfcheck", "wording"))
     ap.add_argument("target", nargs="?", help="run folder (bundle, selfcheck) or bundle zip (verify)")
