@@ -10356,6 +10356,9 @@ Output schema (`result`):
     },
     "rows": {
       "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "schema": {
@@ -11880,10 +11883,7 @@ Output schema (`result`):
     },
     "counts": {
       "description": "{by_label, by_class} of the regenerated statements",
-      "type": [
-        "object",
-        "null"
-      ]
+      "type": "object"
     },
     "files": {
       "items": {
@@ -12006,19 +12006,13 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "statements, counts and set_sha256 are always present and null when the set could not be regenerated",
   "properties": {
     "action": {
       "enum": [
         "check"
       ],
       "type": "string"
-    },
-    "counts": {
-      "description": "{by_label, by_class} of the regenerated statements",
-      "type": [
-        "object",
-        "null"
-      ]
     },
     "manifest_sha256": {
       "type": "string"
@@ -12041,18 +12035,6 @@ Output schema (`result`):
         "mg.studio.critique_set/1"
       ],
       "type": "string"
-    },
-    "set_sha256": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "statements": {
-      "type": [
-        "integer",
-        "null"
-      ]
     }
   },
   "required": [
@@ -12060,9 +12042,6 @@ Output schema (`result`):
     "action",
     "outcome",
     "problems",
-    "statements",
-    "counts",
-    "set_sha256",
     "manifest_sha256"
   ],
   "type": "object"
@@ -12344,18 +12323,13 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "defaults (an object, or null without --defaults) is always present",
   "properties": {
     "a": {
       "type": "object"
     },
     "b": {
       "type": "object"
-    },
-    "defaults": {
-      "type": [
-        "object",
-        "null"
-      ]
     },
     "fields": {
       "description": "per field {original, paraphrase, verdict} plus target, stated and target_check with --targets",
@@ -12384,7 +12358,6 @@ Output schema (`result`):
     "outcome",
     "a",
     "b",
-    "defaults",
     "fields",
     "flips"
   ],
@@ -12456,6 +12429,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "differing (a count, or null when the frozen record cannot be compared entry by entry) is always present",
   "properties": {
     "actual_sha256": {
       "description": "the manifest file bytes, or the canonical dump of the regenerated cases",
@@ -12464,13 +12438,6 @@ Output schema (`result`):
     "compared": {
       "minimum": 0,
       "type": "integer"
-    },
-    "differing": {
-      "minimum": 0,
-      "type": [
-        "integer",
-        "null"
-      ]
     },
     "differing_entries": {
       "items": {
@@ -12529,7 +12496,6 @@ Output schema (`result`):
     "actual_sha256",
     "regenerated_sha256",
     "compared",
-    "differing",
     "differing_entries"
   ],
   "type": "object"
