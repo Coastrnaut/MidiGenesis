@@ -89,9 +89,9 @@ struct Session::Impl {
     }
 };
 
-#ifdef _WIN32
-
 namespace {
+
+#ifdef _WIN32
 
 std::wstring widen(const std::string& s) {
     if (s.empty()) {
@@ -492,6 +492,8 @@ constexpr unsigned kStartFailureA = 0xFFFFFFFFu;  // no loader start failure cod
 constexpr unsigned kStartFailureB = 0xFFFFFFFFu;
 
 #endif
+
+}  // namespace
 
 Session::Session(const RunSpec& spec) : impl_(std::make_unique<Impl>()) {
     impl_->started = start(*impl_, spec);
