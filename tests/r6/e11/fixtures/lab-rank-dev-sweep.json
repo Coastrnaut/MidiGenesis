@@ -1,0 +1,234 @@
+{
+ "command": "lab rank",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "candidates": [
+   "01_ignition.mgl",
+   "02_long_watch.mgl",
+   "03_squall_line.mgl",
+   "04_first_light.mgl"
+  ],
+  "missing_objectives": [],
+  "objectives": [
+   {
+    "metric": "melody.leap_recovery",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "interval.gap_fill",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "harmony.chord_tone_ratio",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "rhythm.accent_alignment",
+    "sense": "more",
+    "weight": 1.0
+   }
+  ],
+  "ranker": "sweep",
+  "ranking": {
+   "diagnostic": {
+    "candidates": 4,
+    "front_size": 3,
+    "missing_rate": 0.0,
+    "missingness": [
+     {
+      "known": 4,
+      "metric": "melody.leap_recovery",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 4,
+      "metric": "interval.gap_fill",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 4,
+      "metric": "harmony.chord_tone_ratio",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 4,
+      "metric": "rhythm.accent_alignment",
+      "rate": 0.0,
+      "unknown": 0
+     }
+    ],
+    "pairs": [
+     {
+      "a": 0,
+      "b": 1,
+      "conflicting": false,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "interval.gap_fill",
+      "n": 4,
+      "reason": "",
+      "tau": 0.6666666666666666
+     },
+     {
+      "a": 0,
+      "b": 2,
+      "conflicting": false,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 4,
+      "reason": "",
+      "tau": 0.0
+     },
+     {
+      "a": 0,
+      "b": 3,
+      "conflicting": false,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 4,
+      "reason": "",
+      "tau": 0.0
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "conflicting": false,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 4,
+      "reason": "",
+      "tau": 0.3333333333333333
+     },
+     {
+      "a": 1,
+      "b": 3,
+      "conflicting": false,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 4,
+      "reason": "",
+      "tau": 0.3333333333333333
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "harmony.chord_tone_ratio",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 4,
+      "reason": "",
+      "tau": -0.3333333333333333
+     }
+    ],
+    "policy": "incomparable"
+   },
+   "objectives": [
+    {
+     "metric": "melody.leap_recovery",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "interval.gap_fill",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "harmony.chord_tone_ratio",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "rhythm.accent_alignment",
+     "sense": "more",
+     "weight": 1.0
+    }
+   ],
+   "order": [
+    {
+     "front": 0,
+     "id": "02_long_watch.mgl",
+     "index": 1,
+     "rank": 0,
+     "resolved_objectives": 4,
+     "score": 0.05714285714285714,
+     "sweep_mean_rank": 0.05714285714285714,
+     "sweep_wins": 34,
+     "unknown": [],
+     "values": [
+      0.7368421052631579,
+      1.0,
+      0.9307432432432432,
+      0.9047064720558343
+     ]
+    },
+    {
+     "front": 0,
+     "id": "01_ignition.mgl",
+     "index": 0,
+     "rank": 1,
+     "resolved_objectives": 4,
+     "score": 1.3714285714285714,
+     "sweep_mean_rank": 1.3714285714285714,
+     "sweep_wins": 1,
+     "unknown": [],
+     "values": [
+      0.5,
+      0.7288135593220338,
+      0.9604822505023443,
+      0.6935944847769342
+     ]
+    },
+    {
+     "front": 0,
+     "id": "03_squall_line.mgl",
+     "index": 2,
+     "rank": 2,
+     "resolved_objectives": 4,
+     "score": 2.1714285714285713,
+     "sweep_mean_rank": 2.1714285714285713,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.1568627450980392,
+      0.7,
+      0.9457735247208932,
+      0.7410588855376052
+     ]
+    },
+    {
+     "front": 1,
+     "id": "04_first_light.mgl",
+     "index": 3,
+     "rank": 3,
+     "resolved_objectives": 4,
+     "score": 2.4,
+     "sweep_mean_rank": 2.4,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.3225806451612903,
+      0.3870967741935484,
+      0.8338709677419355,
+      0.703539766970618
+     ]
+    }
+   ],
+   "policy": "incomparable",
+   "ranker": "sweep",
+   "rule": "exclude: an unknown value is left out of its objective and counted, never imputed as 0; every ranker applies the same rule",
+   "schema": "mg.selection.v1",
+   "sweep_vectors": 35
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
