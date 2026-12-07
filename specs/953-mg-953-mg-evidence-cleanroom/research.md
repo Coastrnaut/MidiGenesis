@@ -18,7 +18,8 @@
 
 ## R3 Which run-all runs inside the clean room
 
-- Decision: registered mode runs `<run>/bin/release/mg_evidence` built from the commit; development mode runs the
+- Decision: registered mode runs `<run>/driver/mg_evidence` built from the commit (copied apart from `<run>/bin` so the
+  bin-root holds exactly evidence.py's copy); development mode runs the
   calling executable (`programDir()/mg_evidence`).
 - Rationale: evidence.py runs the commit's own evidence.py; the commit's own mg_evidence is the equivalent. Development
   binaries (the slot build) need not hold mg_evidence.

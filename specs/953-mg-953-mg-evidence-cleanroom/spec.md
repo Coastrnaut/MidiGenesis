@@ -131,7 +131,7 @@ repository root is refused before any process starts.
 
 - **FR-001**: `mg_evidence cleanroom --reference BUNDLE (--candidate BUNDLE | --commit REV [--dev-bin DIR])
   [--report-dir DIR] [--root DIR] [--json]` MUST accept evidence.py cleanroom's options with its usage rules and
-  texts. The root defaults to the current directory (G1 convention for every root option; declared difference: evidence.py
+  texts (an unknown option keeps exit 2 with the mg_evidence usage text, a declared text difference). The root defaults to the current directory (G1 convention for every root option; declared difference: evidence.py
   defaults to its own repository, so the thin wrapper of MG-964 passes `--root`).
 - **FR-002**: Compare mode (`--candidate`) MUST give the report of MG-910's `bundle compare` with the extra keys of
   evidence.py's compare mode (mode compare, commit null, steps [], worktree null, worktree_removed null,
@@ -149,7 +149,8 @@ repository root is refused before any process starts.
   `<run>/bin/release`.
 - **FR-005**: The pipeline run MUST be `mg_evidence run-all --root <run>/src --out <run>/run` with `--dev-bin DIR` or
   `--bin-root <run>/bin`, started as a child process through the process helper; in registered mode the clean room's
-  own built `mg_evidence` runs it, in development mode the calling `mg_evidence` executable does (lead decision,
+  own built `mg_evidence` runs it (copied to `<run>/driver/`, so `<run>/bin` holds exactly what evidence.py copies;
+  no built mg_evidence is step build_output exit 3), in development mode the calling `mg_evidence` executable does (lead decision,
   declared in the path map). A missing `<run>/run/bundle.zip` after an exit 0 is step bundle with exit code 3.
 - **FR-006**: The bundle comparison MUST be MG-910's `compare` (verify both, content differences with path, kind and
   first offset, environment differences with the differing fields, outcome identical, content_differs or
@@ -243,5 +244,5 @@ repository root is refused before any process starts.
 - Estimate: 2.0 h (plan value: about 350 lines of C++, one CMake test, one schema, a harness switch); under the 3 h
   split limit, so no split.
 - When it can be implemented: after MG-910 (bundle compare, group G2) and MG-950 (run-all, with MG-951 and MG-952,
-  group OA) are merged to main; the plan schedules it in slot S3 on Tue Dec 8 from 10:36 EST. Specify..analyze are done
+  group OA) are merged to main; the plan's schedule puts group OB in slot S3 on Tue Dec 8 from 10:36. Specify..analyze are done
   ahead (pipelined Spec Kit, schedule rule 2).

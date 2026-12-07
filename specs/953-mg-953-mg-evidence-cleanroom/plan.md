@@ -32,8 +32,8 @@ Python harnesses gain a tool switch.
   cleanroomMd, bundleVerify); MG-950 run-all (started as a child process) and journal's `atomic_write`; MG-916 build
   record reader.
 - mg_core `mg::Json`.
-**Storage**: `<root>/out/cleanroom/cleanroom-<stamp>-<sha10>[-n]/` (src removed at the end, bin in registered mode,
-run) and the sibling `-report` folder, or `--report-dir`.
+**Storage**: `<root>/out/cleanroom/cleanroom-<stamp>-<sha10>[-n]/` (src removed at the end, bin and driver in
+registered mode, run) and the sibling `-report` folder, or `--report-dir`.
 **Testing**:
 - `evidence.r7_cleanroom` (new): tests/evidence/cleanroom/cleanroom.cmake.
 - `governance.r6_cleanroom_compare` and `governance.r6_cleanroom_planted_diff`: existing names, with a second pass over
@@ -41,8 +41,8 @@ run) and the sibling `-report` folder, or `--report-dir`.
 **Target Platform**: Windows x64 (runs of record). The code is portable; the build priority wrapper is the only seam
 (`cmd /c start /belownormal /wait /b` on Windows, `nice -n 10` on Linux).
 **Project Type**: repository tooling CLI.
-**Performance Goals**: compare mode under 2 s on the fixture pairs; the development clean room adds under 10 s to the
-run-all time; the test stays within 900 s.
+**Performance Goals**: the test stays within its 900 s timeout; T011 logs the compare-mode and clean-room durations
+(informational, not asserted).
 **Constraints**:
 - Byte-equal reports to evidence.py, apart from the declared volatile run-id timestamp.
 - No network library; git, cmake and run-all through the process helper only.
