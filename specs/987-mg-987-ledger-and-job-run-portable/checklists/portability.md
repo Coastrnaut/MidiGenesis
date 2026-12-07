@@ -34,3 +34,13 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion me
 ## Dependencies
 
 - [x] CHK014 Is the dependency on MG-986's seam and on mg_ledger_lib not linking mg_core stated? [Dependency, Spec §FR-001]
+
+## Job runner seam (added 2026-12-07 after the C23 merge)
+
+- [ ] CHK015 Is the seam home of the job runner (one tree-owning entry point with a Windows and a POSIX implementation, mg_job_run only calling it) stated, and consistent between the clarifications, US2 and the plan? [Completeness, Clarifications, Spec §US2, Plan]
+- [ ] CHK016 Does SC-005 name the CTests that prove unchanged job runner behaviour and the case count (12 job-run cases plus the build-token test)? [Measurability, Spec §SC-005]
+- [ ] CHK017 Is the Windows command-line rule (the child receives the raw text after the runner's own name) kept as an explicit requirement after the move? [Clarity, Clarifications]
+- [ ] CHK018 Are the usage and exec-failure outcomes (exit 2 without a command, POSIX exit 127 when the command cannot start) specified? [Edge Case, Spec §Edge Cases]
+- [ ] CHK019 Is the C23 behaviour that must survive the move (console hosts spared, shared sccache server pre-started outside the job) part of FR-004, not only of the story text? [Consistency, Spec §FR-004, US2]
+- [ ] CHK020 Does FR-005 put tools/job_run in the portability scan, consistent with the contract's folder list? [Consistency, Spec §FR-005, Contract]
+- [ ] CHK021 Does FR-003 say when the tools/job_run allowlist entry is removed, so the allowlist stays exact? [Completeness, Spec §FR-003]

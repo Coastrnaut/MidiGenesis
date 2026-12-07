@@ -77,6 +77,8 @@ Windows; the source scan of US1 covers tools/job_run.
 ### Edge Cases
 
 - A git or Spec Kit argument with `"` or `%` is still refused on Windows (exit -1), as before.
+- mg_job_run without a command prints its usage line and exits 2 on both platforms; on POSIX a command that cannot be
+  started prints the exec error and exits 127, as before the move.
 - A non-ASCII repository path: git now starts through the wide pipe (as runProgram already did); ASCII paths give the
   same command text as before.
 - Checklist file names differing only in case keep the Windows order (lowercase key) and the POSIX order (byte order).
@@ -110,7 +112,7 @@ Windows; the source scan of US1 covers tools/job_run.
 - **SC-002**: 100% of the ledger_cpp case sets pass with no expected file changed.
 - **SC-003**: old and new `mg_ledger validate` on the repository ledger: identical stdout, stderr and exit code.
 - **SC-004**: `ctest -R "^ledger_cpp\.r7_portable$"` passes, and its planted defect is detected.
-- **SC-005**: tools/job_run: 0 `_WIN32` (was 1 branch with the whole Windows runner) and the 12 job-run cases and the build-token cases pass unchanged.
+- **SC-005**: tools/job_run: 0 `_WIN32` (was 1 branch with the whole Windows runner), and CTest `governance.job_run` (12 cases) and `governance.build_token` pass with no expected output or case edited.
 
 ## Assumptions
 
