@@ -2,8 +2,7 @@
 Round 7 MG-933 moved the analysis to C++ (tools/evidence/entries/e29.cpp). This file makes the old calls in the old order
 (per brief x seed a fresh workspace per run; L, R, G, S via `studio auto run`, `auto log`, the listening export and `auto
 curve`; O as 12 singles stopping at the first failure; L24; the rerun census; the recorded-plan stratum via corpus.py)
-and lists them in steps.json for `mg_evidence entry analyze --entry E29` (MG-909 recorded results; `entry describe`).
-"""
+and lists them in steps.json for `mg_evidence entry analyze --entry E29` (MG-909 recorded results; `entry describe`)."""
 import json, shutil, tempfile  # noqa: E401
 from pathlib import Path
 
@@ -15,6 +14,7 @@ EVIDENCE_ENTRY = "E29"  # the runner reads deviations from `entry describe`
 def run_arm(ctx, k, ws, plan, brief, arm, seed, budget, stop, key):
     args = ["auto", "run", "--project", str(ws), "--provider", "offline", "--plan", str(plan), "--brief", str(brief),
             "--budget", json.dumps({"evaluations": budget}), "--arm", k["ARM_FLAG"][arm], "--seed", str(seed)]
+    stop = {k: stop[k] for k in ("patience", "margin", "max_iterations")} if arm != "S" else None  # the old key order
     code, env = ctx.studio("release", "midigenesis_ws", args + (["--stop", json.dumps(stop)] if arm != "S" else []))
     rec = {"run": ctx.calls, "log": None, "evals": False, "error": None}
     if code is None or code == 1 or (code != 0 and env is None):

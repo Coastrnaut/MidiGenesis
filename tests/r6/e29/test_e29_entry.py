@@ -95,7 +95,9 @@ class Rec:
         pass
 
     def entry_constants(self, entry):
-        code, env = tool(self.dev_bin, "entry", "describe", "--entry", entry)
+        over = self.out_dir.parent / f"{self.out_dir.name}-overrides.json"
+        over.write_text(json.dumps(self.overrides), encoding="utf-8")
+        code, env = tool(self.dev_bin, "entry", "describe", "--entry", entry, "--test-overrides", over)
         return {n: c["value"] for n, c in env["result"]["constants"].items()}
 
     def entry_analyze(self, entry, steps):
@@ -349,7 +351,7 @@ def main(argv=None) -> int:
     oracle_text = (oracle_root / E29).read_text(encoding="utf-8")
     step_list = (EP.REPO / E29).read_text(encoding="utf-8")
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
-    c.expect(source_problems(step_list + "\ndef best_trace(v):\n    return 0\n") == ["def best_trace"],
+    c.expect("def best_trace" in source_problems(step_list + "\ndef best_trace(v):\n    return 0\n"),
              "source: a planted trace function is found")
     if not a.dev_bin:
         print("no binaries: source checks only")

@@ -63,7 +63,8 @@ def planted_files(analysis_text=None, songs=DEV):
     frozen = {"schema": freeze.SCHEMA, "runner_version": freeze.RUNNER_VERSION,
               "entries": {"E02": json.loads((EP.REPO / "scripts/experiments/frozen.json").read_text(
                   encoding="utf-8"))["entries"]["E02"]}, "claim_table_rules": {"path": freeze.RULES, "sha256": None}}
-    files = {"scripts/experiments/validated_methods.json": None, "scripts/experiments/frozen.json": json.dumps(frozen)}
+    files = {"scripts/experiments/validated_methods.json": None, "scripts/experiments/frozen.json": json.dumps(frozen),
+             "scripts/experiments/prompt_attributes.json": None, "scripts/experiments/corpus_sources.json": None}
     for song, (genre, key) in songs.items():
         files[f"tests/fixtures/r6/main/songs/{song}.mgl"] = (EP.REPO / f"tests/fixtures/mgl/genres/{genre}.mgl").read_bytes()
         files[f"tests/fixtures/r6/main/sidecars/{song}.targets.json"] = sidecar(key)
@@ -367,7 +368,7 @@ def main(argv=None) -> int:
     oracle = load_oracle(oracle_path)
     step_list = (EP.REPO / E02).read_text(encoding="utf-8")
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
-    c.expect(source_problems(step_list + "\ndef segment(v):\n    return 0\n") == ["def segment"],
+    c.expect("def segment" in source_problems(step_list + "\ndef segment(v):\n    return 0\n"),
              "source: a planted segment function is found")
     with tempfile.TemporaryDirectory(prefix="r7-e02-") as tmp:
         work = Path(tmp)

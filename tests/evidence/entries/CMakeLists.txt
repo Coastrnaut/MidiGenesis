@@ -33,11 +33,11 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
     endif()
 endif()
 
-# MG-930 (E02) and MG-933 (E29): oracle exports at main before their rewrites, the old tests on the oracle (load path
+# MG-930 (E02), MG-932 (E17) and MG-933 (E29): oracle exports at main before their rewrites, the old tests on the oracle (load path
 # only) and the equivalence harnesses (step list plus `mg_evidence entry analyze` against the oracle). The harnesses start
 # midigenesis_ws and mg_evidence from the build folder, so the Qt-free core build skips them.
-set(MG_R7_ORACLE_M1_REV d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7)  # main before the E02 and E29 rewrites
-foreach(_e e02 e29)
+set(MG_R7_ORACLE_M1_REV d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7)  # main before the E02, E17 and E29 rewrites (after chore C29)
+foreach(_e e02 e17 e29)
     set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
     add_test(NAME evidence.r7_oracle_${_e}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M1_REV}
@@ -45,7 +45,11 @@ foreach(_e e02 e29)
                      -DNAME=r7_oracle_${_e} -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
     set_tests_properties(evidence.r7_oracle_${_e} PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_${_e}
                          PASS_REGULAR_EXPRESSION "r7_oracle_${_e}: OK")
-    foreach(_t research.r6_${_e} research.r6_${_e}_dry_run)
+    set(_old research.r6_${_e} research.r6_${_e}_dry_run)
+    if(_e STREQUAL "e02")
+        list(APPEND _old research.r7_helpers)  # it compares the R7 helpers with the old E02 functions
+    endif()
+    foreach(_t ${_old})
         if(TEST ${_t})
             set_property(TEST ${_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_${_e})
             set_property(TEST ${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_${_e}}")

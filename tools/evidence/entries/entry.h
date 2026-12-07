@@ -28,6 +28,7 @@ namespace mgevidence::entries {
 inline constexpr const char* kStepsSchema = "mg.entry.steps/1";
 inline constexpr const char* kDescribeSchema = "mg.entry.describe/1";
 inline constexpr const char* kAnalyzeSchema = "mg.entry.analyze/1";
+inline constexpr const char* kStepSchema = "mg.entry.step/1";
 
 struct Constant {
     std::string name;
@@ -63,9 +64,12 @@ struct EntryDef {
     std::vector<std::string> methods;     // R6-127 method ids the analysis uses
     std::vector<std::string> deviations;  // the method notes the runner writes to deviations.md before the analysis
     std::function<EntryOutput(const EntryInput&)> analyze;
+    // `entry step --step NAME` (MG-931 shared step mode): call-plan questions answered from the recorded inputs so far.
+    std::map<std::string, std::function<mg::Json(const EntryInput&)>> steps;
 };
 
 EntryDef e02Entry();  // MG-930
+EntryDef e17Entry();  // MG-932
 EntryDef e29Entry();  // MG-933
 EntryDef e59Entry();  // MG-934
 

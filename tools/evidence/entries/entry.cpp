@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace mgevidence::entries {
 
@@ -91,6 +92,42 @@ Command describeCommand() {
     return c;
 }
 
+// The input of `entry analyze` and `entry step`: mode, run folder, overrides (refused in registered mode), steps.json
+// (schema, run id, entry) and the MG-909 listing of the same run.
+const EntryDef& loadInput(const Args& a, EntryInput& in, std::optional<RecordedInputs>& recorded) {
+    const EntryDef& e = findEntry(requireValue(a, "entry"));
+    const std::string mode = requireValue(a, "mode");
+    if (mode != "dry" && mode != "registered")
+        throw EvidenceError(kExitUsage, "entry.usage.argument", "--mode must be dry or registered");
+    const fs::path run = fs::absolute(pathFromUtf8(requireValue(a, "run"))).lexically_normal();
+    std::error_code ec;
+    if (!fs::is_directory(run, ec))
+        throw EvidenceError(kExitIo, "entry.io.missing_folder", "run folder " + pathToUtf8(run.filename()) + " missing");
+    if (a.value("test-overrides") && mode == "registered")
+        throw EvidenceError(kExitRefused, "entry.refused.overrides_registered",
+                            "test overrides are refused in registered mode");
+    in.runDir = run;
+    in.constants = constantsWith(e, a, in.overrides);
+    const auto bytes = readBytes(run / "steps.json");
+    if (!bytes) throw EvidenceError(kExitRefused, "entry.refused.recorded.missing", "steps.json missing in the run folder");
+    std::string why;
+    const auto steps = parseJson(*bytes, &why);
+    if (!steps || !steps->isObject() || !(*steps)["schema"].isString() ||
+        (*steps)["schema"].asString() != kStepsSchema || !(*steps)["run_id"].isString() ||
+        !(*steps)["entry"].isString() || (*steps)["entry"].asString() != e.id)
+        throw EvidenceError(kExitValidation, "entry.validation.steps",
+                            std::string("steps.json is not an ") + kStepsSchema + " document of " + e.id);
+    in.steps = *steps;
+    const std::string runId = (*steps)["run_id"].asString();
+    recorded.emplace(run, runId);
+    for (const auto& ln : recorded->lines())
+        if (!ln.isObject() || !ln["run_id"].isString() || ln["run_id"].asString() != runId)
+            throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run",
+                                "the recorded listing belongs to another run than steps.json");
+    in.recorded = &*recorded;
+    return e;
+}
+
 Command analyzeCommand() {
     Command c;
     c.name = "entry analyze";
@@ -99,37 +136,9 @@ Command analyzeCommand() {
     c.usage = "--entry Exx --run DIR --mode dry|registered [--test-overrides FILE]";
     c.valueOptions = {"entry", "run", "mode", "test-overrides"};
     c.run = [](const Args& a) {
-        const EntryDef& e = findEntry(requireValue(a, "entry"));
-        const std::string mode = requireValue(a, "mode");
-        if (mode != "dry" && mode != "registered")
-            throw EvidenceError(kExitUsage, "entry.usage.argument", "--mode must be dry or registered");
-        const fs::path run = fs::absolute(pathFromUtf8(requireValue(a, "run"))).lexically_normal();
-        std::error_code ec;
-        if (!fs::is_directory(run, ec))
-            throw EvidenceError(kExitIo, "entry.io.missing_folder", "run folder " + pathToUtf8(run.filename()) + " missing");
-        if (a.value("test-overrides") && mode == "registered")
-            throw EvidenceError(kExitRefused, "entry.refused.overrides_registered",
-                                "test overrides are refused in registered mode");
         EntryInput in;
-        in.runDir = run;
-        in.constants = constantsWith(e, a, in.overrides);
-        const auto bytes = readBytes(run / "steps.json");
-        if (!bytes) throw EvidenceError(kExitRefused, "entry.refused.recorded.missing", "steps.json missing in the run folder");
-        std::string why;
-        const auto steps = parseJson(*bytes, &why);
-        if (!steps || !steps->isObject() || !(*steps)["schema"].isString() ||
-            (*steps)["schema"].asString() != kStepsSchema || !(*steps)["run_id"].isString() ||
-            !(*steps)["entry"].isString() || (*steps)["entry"].asString() != e.id)
-            throw EvidenceError(kExitValidation, "entry.validation.steps",
-                                std::string("steps.json is not an ") + kStepsSchema + " document of " + e.id);
-        in.steps = *steps;
-        const std::string runId = (*steps)["run_id"].asString();
-        RecordedInputs recorded(run, runId);
-        for (const auto& ln : recorded.lines())
-            if (!ln.isObject() || !ln["run_id"].isString() || ln["run_id"].asString() != runId)
-                throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run",
-                                    "the recorded listing belongs to another run than steps.json");
-        in.recorded = &recorded;
+        std::optional<RecordedInputs> recorded;
+        const EntryDef& e = loadInput(a, in, recorded);
         EntryOutput out = e.analyze(in);
         if (!in.overrides.isNull()) out.result["overrides"] = in.overrides;
         mg::Json r = mg::Json::object();
@@ -141,6 +150,35 @@ Command analyzeCommand() {
         r["cluster_bootstraps"] = out.clusterBootstraps;
         r["written"] = out.written;
         r["stats_calls"] = out.statsCalls;
+        r["overrides"] = in.overrides;
+        return Outcome::ok(r);
+    };
+    return c;
+}
+
+// MG-931 T002/T003 (shared step mode): a question the step list's call plan depends on (E17 route and scored, E06 the
+// next MCP step), answered from the recorded inputs so far. A step is a pure read: it writes no run file and reports no
+// exclusion; `entry analyze` recomputes what it needs and is the only source of the result.
+Command stepCommand() {
+    Command c;
+    c.name = "entry step";
+    c.summary = "answer one call-plan question of an entry from the recorded inputs so far (no run file, no result)";
+    c.schema = kStepSchema;
+    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]";
+    c.valueOptions = {"entry", "step", "run", "mode", "test-overrides"};
+    c.run = [](const Args& a) {
+        EntryInput in;
+        std::optional<RecordedInputs> recorded;
+        const EntryDef& e = loadInput(a, in, recorded);
+        const std::string name = requireValue(a, "step");
+        const auto it = e.steps.find(name);
+        if (it == e.steps.end())
+            throw EvidenceError(kExitUsage, "entry.usage.step", "--step " + name + ": no step of that name for " + e.id);
+        mg::Json r = mg::Json::object();
+        r["schema"] = mg::Json(kStepSchema);
+        r["entry"] = mg::Json(e.id);
+        r["step"] = mg::Json(name);
+        r["result"] = it->second(in);
         r["overrides"] = in.overrides;
         return Outcome::ok(r);
     };
@@ -187,6 +225,7 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
         e02Entry(),
+        e17Entry(),
         e29Entry(),
         e59Entry(),
     };
@@ -309,6 +348,6 @@ void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<Jso
     out.written["raw.json"] = Json(*fileSha256(in.runDir / "raw.json"));
 }
 
-std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), checkResultCommand()}; }
+std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), stepCommand(), checkResultCommand()}; }
 
 }  // namespace mgevidence::entries

@@ -552,13 +552,26 @@ class Context:
             raise RuntimeError(f"mg_evidence entry describe --entry {entry}: exit {code}")
         return {name: c["value"] for name, c in env["result"]["constants"].items()}
 
-    def entry_analyze(self, entry, steps):
-        """Round 7 M1 (D2): write steps.json (mg.entry.steps/1: run id, entry, context and the step list's `steps`) and
-        return the result of `mg_evidence entry analyze`; a failure raises, so the run ends not_run."""
+    def entry_step(self, entry, step, steps):
+        """Round 7 M1 (shared step mode): write steps.json as entry_analyze does and return the answer of `mg_evidence
+        entry step --step STEP` (a question the step list's call plan depends on); a failure raises (run not_run)."""
+        self._steps_file(entry, steps)
+        code, env = self.evidence(["entry", "step", "--entry", entry, "--step", step, "--run", str(self.out_dir),
+                                   "--mode", self.mode])
+        if code != 0:
+            raise RuntimeError(f"mg_evidence entry step --entry {entry} --step {step}: exit {code} {env}")
+        return env["result"]["result"]
+
+    def _steps_file(self, entry, steps):
         doc = dict(steps, schema="mg.entry.steps/1", run_id=self.run_id, entry=entry,
                    context={"seeds": self.seeds, "fallback_active": self.fallback_active,
                             "dry_run": self.mode != "registered"})
         (self.out_dir / "steps.json").write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
+
+    def entry_analyze(self, entry, steps):
+        """Round 7 M1 (D2): write steps.json (mg.entry.steps/1: run id, entry, context and the step list's `steps`) and
+        return the result of `mg_evidence entry analyze`; a failure raises, so the run ends not_run."""
+        self._steps_file(entry, steps)
         code, env = self.evidence(["entry", "analyze", "--entry", entry, "--run", str(self.out_dir), "--mode", self.mode])
         if code != 0:
             raise RuntimeError(f"mg_evidence entry analyze --entry {entry}: exit {code} {env}")
