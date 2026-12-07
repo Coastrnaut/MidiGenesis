@@ -98,7 +98,8 @@ Windows; the source scan of US1 covers tools/job_run.
   `tools/job_run/main.cpp` entry once the runner lives in the seam.
 - **FR-004**: tools/job_run MUST move onto the seam only after chore C23 is merged; its Windows job-object behaviour
   (kill on close, console control handling, error mode, shared compiler servers and console hosts spared, shared sccache
-  server pre-started outside the job, exit code) is unchanged.
+  server pre-started outside the job, the child command line taken as the raw text after the runner's own name, exit
+  code) is unchanged.
 - **FR-005**: CTest `ledger_cpp.r7_portable` MUST fail when tools/ledger or tools/job_run contains
   `_WIN32`, `windows.h` or a direct C runtime pipe call, and MUST prove this with a planted file (self-test).
 - **FR-006**: The tools MUST build on Linux from the same commit without patches (recorded as not run when the host has
