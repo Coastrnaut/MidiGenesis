@@ -38,10 +38,8 @@
     },
     {
       "id": "midi-info",
-      "programs": [
-        "midi_info.py"
-      ],
-      "reason": "tests/scripts/midi_info.py is a read-only information printer used as a second look at a generated file: it parses every track before printing, so a malformed file raises before the `timesig=` line that the pattern reads."
+      "match": "cli\\.generate_profile_metre_.*_check",
+      "reason": "tests/scripts/midi_info.cpp (program midi_info on mg_core_tests) is a read-only information printer used as a second look at a generated file: its test-only SMF reader parses every track before printing, so a malformed file prints an `error:` line and exits 1 before the `timesig=` line that the pattern reads."
     },
     {
       "id": "cmake-scripts",
