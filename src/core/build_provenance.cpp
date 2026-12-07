@@ -22,6 +22,10 @@ std::string fpMode() {
     return "fast";
 #elif defined(_MSC_VER) && defined(_M_FP_PRECISE)
     return "precise";
+#elif defined(__GNUC__) && defined(__FAST_MATH__)
+    return "fast";
+#elif defined(__GNUC__) && defined(MG_FP_CONTRACT_OFF)
+    return "precise";  // C46a-2: -ffp-contract=off (mg_apply_flags), the meaning of MSVC /fp:precise (MG-983)
 #else
     const std::string_view configured = MG_BUILD_FP_FLAG;
     if (configured == "precise" || configured == "fast" || configured == "strict") return std::string(configured);

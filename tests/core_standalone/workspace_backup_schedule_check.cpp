@@ -14,6 +14,9 @@
 #include <memory>
 #include <set>
 #include <string>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -264,6 +267,24 @@ int checkUniqueHistoryKept() {
     return 0;
 }
 
+#ifndef _WIN32
+// POSIX renames a folder that holds an open file (chore C46a-3), so there the rotation's rename is blocked another way:
+// a leftover hidden copy ".removing-<name>" that cannot be emptied (a read-only subfolder with a file) stays in place,
+// and a rename onto a non-empty folder fails. The destructor unlocks it so the next rotation removes it.
+struct RenameBlocker {
+    fs::path locked;
+    explicit RenameBlocker(const fs::path& hidden) : locked(hidden / "locked") {
+        fs::create_directories(locked);
+        std::ofstream(locked / "file") << "x";
+        fs::permissions(locked, fs::perms::owner_read | fs::perms::owner_exec);
+    }
+    ~RenameBlocker() {
+        std::error_code ec;
+        fs::permissions(locked, fs::perms::owner_all, ec);
+    }
+};
+#endif
+
 // FR-010: a backup that cannot be removed (a file in it is in use) is kept whole and listed again; the status shows it.
 int checkRemovalFailureKeepsBackup() {
     Fixture f;
@@ -274,8 +295,18 @@ int checkRemovalFailureKeepsBackup() {
     CHECK(first.ok() && first.value());
     const fs::path held = fs::path(first.value()->directory) / kBackupDatabaseFile;
     {
+#ifdef _WIN32
         std::ifstream open(held, std::ios::binary);  // in use: Windows refuses to rename or delete the folder
         CHECK(open.good());
+#else
+        if (geteuid() == 0) {  // root ignores the permission bits the blocker relies on
+            std::printf("checkRemovalFailureKeepsBackup: skipped (permissions not enforced for root)\n");
+            std::error_code ec;
+            fs::remove_all(f.root, ec);
+            return 0;
+        }
+        RenameBlocker blocker(f.root / (".removing-" + fs::path(first.value()->directory).filename().string()));
+#endif
         auto second = sched->tick(UtcTime{kStart + kDay});
         CHECK(second.ok() && second.value());  // the new backup exists; only the rotation failed
         CHECK(sched->status().lastFailure && sched->status().lastFailure->code == "ws.backup.prune");
