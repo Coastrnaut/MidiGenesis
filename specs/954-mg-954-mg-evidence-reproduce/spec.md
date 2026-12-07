@@ -8,7 +8,7 @@
 
 **Input**: Round 7 plan entry MG-954 (docs/lab/engineering/rounds/round7/round7-plan.md, group OB, Orchestration II):
 port evidence.py reproduce (`Compare`, `shadow_root`, `reproduce` and `reproduce_main`,
-scripts/experiments/evidence.py:2175-2356) to the repository's evidence tool, with the comparison of
+scripts/experiments/evidence.py:2175-2345) to the repository's evidence tool, with the comparison of
 docs/lab/paper/v2/reproduction-rules.md (Track A, B and C columns, the closed cause list, `library_unspecified` never
 a pass); outputs go to a separate folder, never over a run of record. Acceptance is research's
 docs/lab/paper/v2/equivalence-checklist.md section 5: row O7, inputs 5.1, record identity 5.3.
@@ -69,16 +69,15 @@ input_drift, unexplained).
 **Why this priority**: reproduction-rules.md is frozen research text; the report labels must come from it, and
 `library_unspecified` must never read as a pass.
 
-**Independent Test**: planted mismatches on the planted root (a ratio within 1e-9 with a float_order cause note, the
-same ratio without a note, a ratio outside 10x tolerance, a changed category, a changed input hash, a library_unspecified
+**Independent Test**: planted mismatches on the planted root (a ratio within 1e-9, a ratio outside its tolerance, a changed category, a changed input hash, a library_unspecified
 note naming the call) give the expected label and cause per entry for Tracks A, B and C.
 
 **Acceptance Scenarios**:
 
-1. **Given** Track B and a planted float_order difference within tolerance with its cause note, **When** reproduce runs,
-   **Then** that entry is reproduced within tolerance, with the note.
-2. **Given** Track B and the same difference without a cause note, or a difference outside 10x tolerance, **When**
-   reproduce runs, **Then** the entry fails with cause unexplained.
+1. **Given** Track B and a planted float difference within its class tolerance, **When** reproduce runs, **Then** the
+   cause is float_order and that entry is reproduced within tolerance, with the note naming the class and tolerance.
+2. **Given** Track B and a planted float difference outside its class tolerance, **When** reproduce runs, **Then** the
+   entry fails with cause unexplained.
 3. **Given** a library_unspecified note naming the call, **When** reproduce runs, **Then** the entry is "not reproduced
    (library_unspecified)", never a pass, and the track exit is 5.
 4. **Given** Track A or C, **When** any numeric value differs, **Then** the entry fails (identical required), and
@@ -120,8 +119,8 @@ verdict; a planted extra difference outside the declared fields is reported as d
 - The inventory or the table specs are absent: nothing is rendered for them; a rendered file with no committed
   counterpart is listed in not_committed.
 - `--track` with a value other than A, B or C: exit 2. `--causes FILE` without `--track`: exit 2. A cause file entry
-  naming a cause outside the closed list, a float_order cause under Track A or C, a toolchain_version cause outside
-  Track A, or a library_unspecified cause without the call named: exit 5 naming the entry and the field.
+  naming a cause outside library_unspecified, toolchain_version and input_drift (float_order is assigned by the tool),
+  a toolchain_version cause outside Track A, or a library_unspecified cause without the call named: exit 5 naming the entry and the field.
 - `audio.*` values under Track B: not compared, listed as out of scope.
 - Paths in every output are root-relative or folder names only.
 - Any path option under out/r6-holdout, the holdout backup or a registered fixture set: refused before any process
@@ -169,14 +168,16 @@ Part 2 (the reproduction-rules comparison):
 - **FR-010**: Each exact difference MUST be mapped to its artifact row of reproduction-rules.md section 1 (note hashes,
   stored SMF, raw.json, result.json categories, result.json numbers, manifest input hashes) and value class of section 2
   (integer/categorical/boolean/id 0; ratio and share 1e-9; log or exp based 1e-7; correlation 1e-9; statistics 10x the
-  largest input tolerance; audio not compared under Track B), through a committed, versioned class table
-  (its path named in the plan) that names each metric family's class.
-- **FR-011**: Each mismatch MUST get exactly one cause from the closed list. input_drift is set mechanically when a
-  manifest input hash differs; float_order, library_unspecified and toolchain_version only from a `--causes FILE`
-  entry with its evidence note (toolchain_version only under Track A, because a compiler that differs from the record
-  already fails the build check as wrong_build on the same host)
-  (float_order also requires Track B and a value within 10x its tolerance; library_unspecified requires the call named);
-  every other mismatch is unexplained.
+  largest input tolerance; audio not compared under Track B), using the value-class rule MG-907's `equiv compare`
+  already applies (research rulings D1-D2: the class is decided by the last object key on the field path), so the
+  Track C comparator and reproduce class every value the same way.
+- **FR-011**: Each mismatch MUST get exactly one cause from the closed list, with MG-907's rules: float_order is
+  assigned only by the tool, under Track B, to a float pair within its class tolerance (the note names the class and
+  tolerance); input_drift is set mechanically when a manifest input hash differs; library_unspecified,
+  toolchain_version and input_drift may also be named in a `--causes FILE` of MG-907's schema mg.evidence.equiv.causes/1
+  (library_unspecified with the call named in its note; toolchain_version only under Track A, because a compiler that
+  differs from the record already fails the build check as wrong_build on the same host); every other mismatch is
+  unexplained.
 - **FR-012**: Per entry the label MUST follow reproduction-rules.md section 3: any unexplained mismatch: failed; a
   library_unspecified mismatch and no unexplained one: "not reproduced (library_unspecified)" with the call; input_drift:
   failed with the note "invalid run: re-run once on the frozen inputs"; only float_order mismatches within 10x tolerance:
@@ -236,7 +237,8 @@ Common:
 - **Track document** (midigenesis.r7.reproduce_track.v1): track, rules (reproduction-rules.md path and sha256), entries
   [{id, label, causes [..], notes [..], mismatches [{where, path, artifact, value_class, tolerance, delta, cause,
   note}]}], counts by label.
-- **Cause file**: [{where, path, cause, note, call?}], written by the person investigating, read only.
+- **Cause file**: MG-907's mg.evidence.equiv.causes/1 ({file, path, cause, note}), written by the person investigating,
+  read only.
 
 ## Success Criteria *(mandatory)*
 
@@ -262,9 +264,10 @@ Common:
 - The track layer (Part 2) is new behaviour with no evidence.py counterpart: its old-vs-new equivalence is that
   reproduce-report.json stays byte-identical with and without `--track`; its own correctness is checked against the
   frozen reproduction-rules.md on planted cases (reversible lead decision).
-- float_order is never assigned automatically: the rule requires showing it by recomputation, which the tool cannot do
-  in general, so it comes only from a cause file with its evidence note (reversible lead decision).
-- Estimate: 3.5 h (Part 1 the port 2.0 h; Part 2 the track layer 1.5 h). Over the 3 h limit, so the split below is
+- float_order is assigned by the tool within the class tolerance, as MG-907 already does under research rulings D1-D2;
+  the recomputation that reproduction-rules.md section 3.1 asks for stays the reviewer's step in the per-track report
+  (reversible lead decision; one classifier for Track C and reproduce).
+- Estimate: 3.25 h (Part 1 the port 2.0 h; Part 2 the track layer 1.25 h, reusing MG-907's classifier). Over the 3 h limit, so the split below is
   proposed (cycle-time rule 7).
 - Split proposal: MG-954 keeps Part 1 (FR-001..FR-008, FR-014..FR-020; CTests evidence.r7_reproduce and the two
   governance tests); a new MG-954b takes Part 2 (FR-009..FR-013; CTest evidence.r7_reproduce_tracks), predecessor
