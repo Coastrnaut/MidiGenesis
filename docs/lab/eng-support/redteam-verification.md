@@ -910,3 +910,32 @@ acknowledged it, and gates keep running.
   - MG-894 (E03).
   - MG-895 (E59).
   - RP-031 dry run (pilot only).
+
+## C13 / amendment (h): E39 raw-table mapping review (816099b9c, research lead, 2026-12-06 evening EST)
+
+Contract: `docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md` on branch chore/c13-e39-raw-tables.
+**Verdict: approved, with the disclosures below.** The pre-run row is 4e940a10c.
+
+**Coverage.** 8 primaries are representable: E02 E10 E17 E29 E31 E43 E47 E50. 9 are not: E03 E04 E05 E06 E08 E52 E59 E63, and E32, which has no runner yet. The 9 are binomial, one-sample, two-sample or intersection-union primaries with no paired units. The schema is not widened for them.
+
+**Lead decision 1: frozen zeros level `pratt`. Accepted.**
+- E39's baseline identity and its label rest on the estimate, and the sources keep zeros in the Hodges-Lehmann estimate.
+- MG-714 couples zeros for the estimate and the test, while the sources drop zeros in the test (E10's entry says so). The baseline specification's p can therefore differ from the frozen p.
+- E39 reports the frozen p and estimate from `result.json` only, and per primary the number of zero differences.
+
+**Lead decision 2: test level follows the estimator. Accepted.**
+- Wilcoxon reproduces the Hodges-Lehmann estimate, and stays at that level under the sign fallback.
+- E50: the frozen paired t on code means is not an E39 test level, so permutation of the mean is its stand-in. That reproduces the estimand (the mean of the code means). It is disclosed as a substitute level, and the label (sign share) depends only on the estimate.
+
+**Lead decision 3: baseline identity at 1e-12 instead of "exactly". Accepted.**
+- The only difference is floating-point order: arm means then a difference, versus per-seed differences.
+- Where |frozen estimate| <= 1e-12, the sign is treated as zero and reported; no sign is assigned by rounding.
+
+**Lead decisions 4-5. Accepted.**
+- Registered population exclusions give no row: E17 voids and out-of-scope songs under the frozen seam scope rule (deviation-log rows 24 and 37), and E31 albums with a related-by-construction pair.
+- Unobserved or failed units are kept as `technical_failure` rows. E10's complete-case drop is the runner's handling of unobserved cells, not a registered population rule, so its rows are correct. Under `exclusions = as_registered` they are excluded, which reproduces the source.
+- Not-representable primaries carry `raw_tables: {"not_representable": reason}`. No deviations.md is touched.
+
+**Holdout.** The C13 change on the branch touches only the contract, `scripts/experiments/*/analysis.py`, `run_experiment.py` and `stats.py`; no test or fixture references the holdout. E43's raw table is written only by the E43 run of record after MG-769 and the R6-235 unseal. It is never written from development material, and nothing in C13 reads `out/r6-holdout`.
+
+**Grading consequence (frozen rule M-2, applied as written).** The 9 uncovered primaries count as `mixed`, which gives an indirect link. The paper must say this is the rule's default for a primary E39 cannot cover, not evidence of fragility. It names the 9 and why each is not representable, and it never calls them `mixed` in the robustness sense.
