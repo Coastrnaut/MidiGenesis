@@ -697,7 +697,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                            {"paraphrases", "paraphrases"}, {"sidecars", "sidecars"}, {"a", "a"}, {"b", "b"}, {"genre-a", "genre_a"},
                                            {"genre-b", "genre_b"}, {"probe", "probe"}, {"genre-probe", "genre_probe"}, {"targets", "targets"},
                                            {"text", "text"}, {"announced", "announced"}, {"inputs", "inputs"}, {"estimator", "estimator"},
-                                           {"summary", "summary"}, {"construct-map", "construct_map"}, {"stratum", "stratum"},
+                                           {"summary", "summary"}, {"recorded", "recorded"}, {"stratum", "stratum"},
                                            {"min-clusters", "min_clusters"}, {"manifest", "manifest"}, {"regenerate-from", "regenerate_from"},
                                            {"frozen", "frozen"}})
                 if (p.has(opt)) params[key] = p.get(opt);

@@ -6,6 +6,8 @@
 //  - validity paraphrase-audit and validity plan-fields (MG-928): the MG-713 audit of the frozen brief paraphrase set
 //    and the MG-716 plan fields and pair comparison E42 uses.
 //    Contract: specs/928-mg-928-studio-validity-paraphrase-audit/contracts/validity-commands-cli.md.
+//  - lab check-set and validity levels --summary rho (MG-929): the E43 level-set freeze check, the E06/E60 case-set
+//    checks and the E43 per-song / per-metric summaries. Contract: specs/929-mg-929-studio-lab-check-set/contracts/check-set-cli.md.
 // Verdicts of a check that ran are result.outcome with exit 0; usage 2, input 3, parse 4, impossible regeneration 5,
 // refused output 7. No clock, host or path in any result. Qt-free, offline: no provider, network or process launch.
 #include <algorithm>
@@ -17,11 +19,15 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/analysis/case_sets.h"
 #include "midigenesis/analysis/critique_set.h"
+#include "midigenesis/analysis/level_summary.h"
 #include "midigenesis/analysis/paraphrase_audit.h"
 #include "midigenesis/analysis/plan_fields.h"
 #include "midigenesis/analysis/py_json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 
 namespace mg::studio {
 
@@ -409,7 +415,195 @@ CatalogInfo planFieldsCatalog() {
     return c;
 }
 
+
+// ---------------------------------------------------------------- lab check-set, validity levels --summary (MG-929)
+constexpr const char* kCheckSetSchema = "mg.studio.check_set/1";
+constexpr const char* kLevelsSummarySchema = "mg.studio.levels_summary/1";
+constexpr std::size_t kMaxShownEntries = 20;
+
+Json stringList(const std::vector<std::string>& v, std::size_t limit) {
+    Json a = Json::array();
+    for (std::size_t i = 0; i < v.size() && i < limit; ++i) a.push(v[i]);
+    return a;
+}
+
+// The records of a recorded list (E43 stratum_songs over recorded `validity levels` results) and its stratum label.
+Result<std::pair<analysis::levels::Records, std::string>> loadRecorded(const std::string& listPath, const std::string& area) {
+    using R = Result<std::pair<analysis::levels::Records, std::string>>;
+    auto list = readJsonFile(listPath, area, "the recorded list");
+    if (!list.ok()) return R(list.error());
+    const Json& l = list.value();
+    if (!l.isObject() || !l.contains("results") || !l["results"].isArray())
+        return R::fail("studio.validation." + area, "the recorded list has no results array");
+    const std::string stratum = l.contains("stratum") && l["stratum"].isString() ? l["stratum"].asString() : std::string("main");
+    const auto dir = std::filesystem::path(listPath).parent_path();
+    analysis::levels::Records recs;
+    std::size_t i = 0;
+    for (const auto& e : l["results"].asArray()) {
+        ++i;
+        const std::string at = "results entry " + std::to_string(i);
+        if (!e.isObject() || !e.contains("song") || !e["song"].isString() || e["song"].asString().empty() || !e.contains("seed") ||
+            e["seed"].type() != Json::Type::Int || e["seed"].asInt() < 0 || !e.contains("file") || !e["file"].isString())
+            return R::fail("studio.validation." + area, at + " needs song, seed (integer) and file");
+        const std::string status = e.contains("status") && e["status"].isString() ? e["status"].asString() : std::string("ok");
+        if (status != "ok" && status != "excluded" && status != "refused")
+            return R::fail("studio.validation." + area, at + ": status must be ok, excluded or refused");
+        const std::string song = e["song"].asString();
+        auto& rec = recs[song];
+        Json result;
+        if (status == "ok" && rec.status == "ok") {
+            auto f = readJsonFile((dir / e["file"].asString()).string(), area, "the recorded file of " + at);
+            if (!f.ok()) return R(f.error());
+            const Json& env = f.value();
+            result = env.isObject() && env.contains("result") ? env["result"] : env;
+        }
+        analysis::levels::addResult(rec, song, static_cast<std::uint64_t>(e["seed"].asInt()), status, result);
+    }
+    return std::make_pair(std::move(recs), stratum);
+}
+
+// The .mgl songs of a folder (sorted, song id = file stem) planted in process.
+Result<analysis::levels::Records> plantFolder(const std::string& dir, const std::string& area) {
+    using R = Result<analysis::levels::Records>;
+    std::error_code ec;
+    if (!std::filesystem::is_directory(std::filesystem::path(dir), ec)) return R::fail("studio.io." + area, "the songs folder does not exist");
+    std::vector<std::filesystem::path> files;
+    for (const auto& e : std::filesystem::directory_iterator(std::filesystem::path(dir), ec))
+        if (e.is_regular_file() && e.path().extension() == ".mgl") files.push_back(e.path());
+    std::sort(files.begin(), files.end());
+    if (files.empty()) return R::fail("studio.io." + area, "the songs folder holds no .mgl song");
+    std::vector<std::pair<std::string, Composition>> songs;
+    for (const auto& f : files) {
+        const std::string name = f.stem().string();
+        auto t = readText(f.string(), kMaxInputBytes);
+        if (!t.ok()) return R::fail("studio.io." + area, "cannot read song " + name);
+        auto p = mgl::parseText(t.value());
+        if (!p.ok()) return R::fail("studio.validation." + area, "song " + name + " does not parse as MGL");
+        auto c = mgl::compile(*p.document);
+        if (!c.ok()) return R::fail("studio.validation." + area, "song " + name + " does not compile");
+        songs.emplace_back(name, *c.composition);
+    }
+    auto recs = analysis::levels::plantLevelSet(songs);
+    if (!recs.ok()) return R::fail("studio.validation." + area, recs.error().code + ": " + recs.error().message);
+    return recs;
+}
+
+Result<Json> cmdLabCheckSet(Invocation& inv) {
+    using R = Result<Json>;
+    namespace lv = analysis::levels;
+    namespace pj = analysis::pyjson;
+    const std::string area = "check_set";
+    if (hasArgs(inv)) return R::fail("studio.usage." + area, "lab check-set takes no positional words");
+    if (!inv.params["manifest"].isString()) return R::fail("studio.usage." + area, "--manifest is required");
+    const bool hasRegen = inv.params["regenerate_from"].isString(), hasRecorded = inv.params["recorded"].isString();
+    if (hasRegen == hasRecorded) return R::fail("studio.usage." + area, "give exactly one of --regenerate-from and --recorded");
+    const std::string source = hasRegen ? inv.params["regenerate_from"].asString() : std::string();
+    const std::string manifestPath = inv.params["manifest"].asString();
+    Json j = Json::object();
+    j["schema"] = kCheckSetSchema;
+    if (source == "e06-cases" || source == "e60-cases") {
+        auto frozen = readJsonFile(manifestPath, area, "the frozen case set");
+        if (!frozen.ok()) return frozen;
+        const Json regen = source == "e06-cases" ? analysis::casesets::e06Cases() : analysis::casesets::e60Cases();
+        const auto cmp = analysis::casesets::compare(frozen.value(), regen);
+        const std::string actual = sha256Hex(pj::dumps(regen, 1));
+        j["kind"] = source;
+        j["outcome"] = cmp.matches ? "matches" : "differs";
+        j["matches"] = cmp.matches;
+        j["expected_sha256"] = sha256Hex(pj::dumps(frozen.value(), 1));
+        j["actual_sha256"] = actual;
+        j["regenerated_sha256"] = actual;
+        j["compared"] = static_cast<std::int64_t>(cmp.compared);
+        j["differing"] = static_cast<std::int64_t>(cmp.differing.size());
+        j["differing_entries"] = stringList(cmp.differing, kMaxShownEntries);
+        return j;
+    }
+    lv::Records recs;
+    if (hasRecorded) {
+        auto r = loadRecorded(inv.params["recorded"].asString(), area);
+        if (!r.ok()) return R(r.error());
+        recs = std::move(r.value().first);
+    } else if (source.rfind("levels:", 0) == 0 && source.size() > 7) {
+        auto r = plantFolder(source.substr(7), area);
+        if (!r.ok()) return R(r.error());
+        recs = std::move(r).take();
+    } else {
+        return R::fail("studio.usage." + area, "--regenerate-from takes levels:DIR, e06-cases or e60-cases");
+    }
+    const std::string frozenPath = inv.params["frozen"].isString()
+                                       ? inv.params["frozen"].asString()
+                                       : (std::filesystem::path(manifestPath).parent_path() / "frozen.json").string();
+    auto manifestBytes = readText(manifestPath, kMaxInputBytes);
+    if (!manifestBytes.ok()) return R::fail("studio.io." + area, "cannot read the level manifest");
+    auto frozenBytes = readText(frozenPath, kMaxInputBytes);
+    if (!frozenBytes.ok()) return R::fail("studio.io." + area, "cannot read the frozen record");
+    const Json regen = lv::levelManifest(recs);
+    auto fc = lv::freezeCheck(manifestBytes.value(), frozenBytes.value(), regen);
+    if (!fc.ok()) return R::fail("studio.parse." + area, fc.error().message);
+    const auto& f = fc.value();
+    j["kind"] = "levels";
+    j["outcome"] = f.outcome;
+    j["matches"] = f.outcome == "matches";
+    j["expected_sha256"] = f.expectedSha256;
+    j["actual_sha256"] = f.actualSha256;
+    j["regenerated_sha256"] = sha256Hex(pj::dumps(regen, 1));
+    j["regenerated_entries"] = static_cast<std::int64_t>(regen["entries"].asArray().size());
+    j["compared"] = static_cast<std::int64_t>(f.compared);
+    j["differing"] = f.differing ? Json(static_cast<std::int64_t>(*f.differing)) : Json();
+    j["differing_entries"] = stringList(f.entries, kMaxShownEntries);
+    if (!f.reason.empty()) j["reason"] = f.reason;
+    return j;
+}
+
+CatalogInfo labCheckSetCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "required": ["manifest"], "properties": {
+        "manifest": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the frozen set: a cases.json (E06, E60) or the MG-717 level manifest"},
+        "regenerate_from": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "e06-cases, e60-cases or levels:DIR (plant every .mgl of DIR in process)"},
+        "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "list of recorded validity levels results {stratum, results [{song, seed, file, status}]} (level sets)"},
+        "frozen": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "frozen record of a level manifest (default frozen.json beside it)"},
+        "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "kind", "outcome", "matches", "expected_sha256", "actual_sha256", "regenerated_sha256", "compared", "differing", "differing_entries"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.studio.check_set/1"]}, "kind": {"type": "string", "enum": ["levels", "e06-cases", "e60-cases"]},
+        "outcome": {"type": "string", "enum": ["matches", "differs", "level_set_mismatch", "manifest_not_frozen"]}, "matches": {"type": "boolean"},
+        "expected_sha256": {"type": "string", "description": "frozen record: frozen.json manifest_sha256, or the canonical dump of the frozen cases"},
+        "actual_sha256": {"type": "string", "description": "the manifest file bytes, or the canonical dump of the regenerated cases"},
+        "regenerated_sha256": {"type": "string"}, "regenerated_entries": {"type": "integer", "minimum": 0},
+        "compared": {"type": "integer", "minimum": 0}, "differing": {"type": ["integer", "null"], "minimum": 0},
+        "differing_entries": {"type": "array", "maxItems": 20, "items": {"type": "string"}}, "reason": {"type": "string"}}})json");
+    c.outcomes = {"matches", "differs", "level_set_mismatch", "manifest_not_frozen"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "lab", "check-set", "--manifest", "{outdir}/none.json", "--regenerate-from", "e60-cases", "--json"}, 3,
+                   "a frozen case set that does not exist is studio.io.check_set"},
+                  {{"studio", "lab", "check-set", "--regenerate-from", "e06-cases", "--json"}, 2, "check-set without --manifest is studio.usage.params"}};
+    return c;
+}
+
 }  // namespace
+
+// MG-929: E43 song rows, metric rows and control verdicts of recorded `validity levels` results.
+Result<Json> cmdLevelsSummary(Invocation& inv) {
+    using R = Result<Json>;
+    const std::string area = "levels_summary";
+    if (hasArgs(inv)) return R::fail("studio.usage." + area, "validity levels --summary takes no positional words");
+    if (!inv.params["summary"].isString() || inv.params["summary"].asString() != "rho")
+        return R::fail("studio.usage." + area, "--summary takes rho");
+    if (!inv.params["recorded"].isString()) return R::fail("studio.usage." + area, "--summary rho needs --recorded LIST");
+    int minClusters = analysis::levels::kMinClusters;
+    if (inv.params["min_clusters"].isString()) {
+        const std::string s = inv.params["min_clusters"].asString();
+        const bool digits = !s.empty() && s.size() <= 6 && std::all_of(s.begin(), s.end(), [](char ch) { return ch >= '0' && ch <= '9'; });
+        minClusters = digits ? std::stoi(s) : 0;
+        if (minClusters < 2) return R::fail("studio.usage." + area, "--min-clusters takes an integer of at least 2");
+    }
+    auto rec = loadRecorded(inv.params["recorded"].asString(), area);
+    if (!rec.ok()) return R(rec.error());
+    const std::string stratum = inv.params["stratum"].isString() ? inv.params["stratum"].asString() : rec.value().second;
+    Json j = analysis::levels::summary(stratum, rec.value().first, minClusters);
+    j["schema"] = kLevelsSummarySchema;
+    return j;
+}
 
 void addValiditySetCommands(Registry& r) {
     CommandRow w{"validity critique-set write",
@@ -436,6 +630,12 @@ void addValiditySetCommands(Registry& r) {
     pf.catalog = planFieldsCatalog();
     pf.songOptional = true;
     r.add(std::move(pf));
+    CommandRow ck{"lab check-set",
+                  "check a frozen set against its regeneration (E06/E60 cases, the MG-717 level set from recorded results or a songs folder); outcome matches | differs | level_set_mismatch | manifest_not_frozen",
+                  nullptr, false, {0, 1, 2, 3, 4, 5}, cmdLabCheckSet};
+    ck.catalog = labCheckSetCatalog();
+    ck.songOptional = true;
+    r.add(std::move(ck));
 }
 
 }  // namespace mg::studio
