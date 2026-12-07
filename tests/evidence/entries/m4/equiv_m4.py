@@ -256,6 +256,24 @@ def refusals(c, eid, dev_bin, run_dir, work, ov=None):
     case("other_run", other_run)
     case("no_manifest", lambda d: (d / RX.RECORDED_INDEX).unlink())
 
+    # condition 10: a reply without its required keys (listing hash updated, so the read itself is valid) fails the
+    # analysis with exit 5 naming the key and the recorded file, never an exclusion or a default
+    d = work / "missing-key"
+    shutil.copytree(run_dir, d)
+    data = b'{"ok": true, "result": {}}'
+    (d / target).write_bytes(data)
+    p = d / RX.RECORDED_INDEX
+    rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for x in rows:
+        if x["path"] == target:
+            x["sha256"], x["exit"] = RX.sha256(data), 0
+    p.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in rows), encoding="utf-8")
+    code, env = evidence(dev_bin, "entry", "analyze", "--entry", eid, "--run", d, "--mode", "dry",
+                         *(["--test-overrides", ov] if ov else []))
+    err = (env or {}).get("error") or {}
+    c.expect(code == 5 and err.get("code") == "entry.validation.missing_key" and target in err.get("message", ""),
+             f"{eid} R: a missing required key fails the analysis naming the key and {target}: {code} {err}")
+
 
 def overrides_refused(c, eid, dev_bin, run_dir, work, frozen_name, ov=None):
     """The run analyses with its own overrides (control), and is refused with a frozen constant added or in registered
