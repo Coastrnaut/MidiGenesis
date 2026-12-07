@@ -167,4 +167,50 @@ Json powerWilcoxon(std::int64_t n, double effect, double alpha = 0.05, int reps 
 double mde(const std::function<double(double)>& powerOfEffect, double target = kPowerTarget, double lo = 0.0, double hi = 5.0,
            double tol = 0.005);
 
+// ---------------------------------------------------------------- Python integers (MG-900)
+// The exact non-negative integers stats.py gets from math.comb, integer sums and 2 ** n, with CPython's conversions:
+// toDouble rounds half to even (PyLong_AsDouble) and raises std::overflow_error "int too large to convert to float"
+// when the rounded value reaches 2^1024; trueDivide is `a / b` correctly rounded (long_true_divide, subnormals
+// included; std::overflow_error "integer division result too large for a float", std::domain_error for b = 0).
+class PyInt {
+public:
+    PyInt() = default;
+    explicit PyInt(std::uint64_t v);
+    static PyInt comb(std::uint32_t n, std::uint32_t k);  // math.comb (0 when k > n)
+    static PyInt pow2(std::uint32_t n);                   // 2 ** n
+    bool isZero() const { return limbs_.empty(); }
+    std::size_t bitLength() const;
+    int compare(const PyInt& o) const;                    // -1, 0, 1
+    PyInt& operator+=(const PyInt& o);
+    PyInt& operator-=(const PyInt& o);                    // requires *this >= o
+    PyInt& mulSmall(std::uint32_t m);
+    std::uint32_t divSmall(std::uint32_t d);              // in place; returns the remainder
+    PyInt operator*(const PyInt& o) const;
+    PyInt shiftedLeft(std::size_t bits) const;
+    bool lowBitsNonZero(std::size_t bits) const;          // any of the lowest `bits` bits set
+    std::uint64_t topBits(std::size_t shift) const;       // (value >> shift) when it fits in 64 bits
+    double toDouble() const;
+    static double trueDivide(const PyInt& a, const PyInt& b);
+    std::string toString() const;                         // decimal
+private:
+    void trim();
+    std::vector<std::uint32_t> limbs_;                    // little-endian base 2^32, no leading zero limb
+};
+
+// ---------------------------------------------------------------- proportions (stats.py names; MG-900)
+// Python round(x, 6) of a finite float (correctly rounded decimal, half to even, parsed back); other values unchanged.
+double pyRound6(double x);
+std::pair<double, double> wilson(std::int64_t k, std::int64_t n, double z = kWilsonZ);  // (nan, nan) for n == 0
+std::pair<double, double> clopperPearson(std::int64_t k, std::int64_t n, double level = 0.95);
+// `binomial_exact`: {k, n, p0, p_two_sided, p_greater, p_less} or, without trials, NaN p values and reason "no trials".
+Json binomialExact(std::int64_t k, std::int64_t n, double p0 = 0.5);
+Json ruleOfThree(std::int64_t events, std::int64_t n);                   // {upper, n[, reason]}
+double mcnemarExact(std::int64_t b, std::int64_t c, const std::string& alternative = "two-sided");
+Json fisherExact(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d);  // {table, p_two_sided, p_greater, p_less}
+Json riskDifference(std::int64_t k1, std::int64_t n1, std::int64_t k2, std::int64_t n2, double level = 0.95);
+Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, double level = 0.95);
+Json mcnemarOddsRatio(std::int64_t b, std::int64_t c, double level = 0.95);
+double powerBinomialLess(std::int64_t n, double p1, double p0, double alpha = 0.05);
+double binomialMde(std::int64_t n, double p0, double alpha = 0.05, double power = kPowerTarget);  // NaN where stats.py gives None
+
 }  // namespace mg::xstats

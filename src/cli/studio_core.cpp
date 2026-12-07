@@ -696,7 +696,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"data", "data"}, {"test", "test"}, {"zero-method", "zero_method"},
                                                {"alternative", "alternative"}, {"hl", "hl"}, {"resamples", "resamples"}, {"seed", "seed"},
                                                {"level", "level"}, {"mde-power", "mde_power"}, {"alpha", "alpha"}, {"reps", "reps"},
-                                               {"tost-margin", "tost_margin"}})
+                                               {"tost-margin", "tost_margin"}, {"p0", "p0"}})
                     if (p.has(opt)) {
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));

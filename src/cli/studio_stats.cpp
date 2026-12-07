@@ -3,6 +3,7 @@
 // envelope. Contracts: specs/898-*/contracts/stats-describe.md and the contracts of MG-899..MG-902. Qt-free.
 #include <cmath>
 #include <fstream>
+#include <map>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -270,6 +271,194 @@ CatalogInfo pairedCatalog() {
     return c;
 }
 
+// ---------------------------------------------------------------- stats proportion (MG-900)
+constexpr std::int64_t kCountBound = 10000;  // exact-arithmetic bound of the command (specs/900-*/research.md D5)
+
+Result<Json> cmdProportion(Invocation& inv) {
+    auto merged = mergeData(inv.params);
+    if (!merged.ok()) return merged;
+    const Json p = merged.value();
+    static const std::set<std::string> known = {"k", "n", "p0", "a", "b", "c", "d", "k1", "n1", "k2", "n2",
+                                                "alternative", "level", "mde_power", "alpha"};
+    for (const auto& [k, v] : p.asObject())
+        if (!known.count(k)) return usage("unknown param '" + k + "'");
+    auto has = [&](std::initializer_list<const char*> keys) {
+        int n = 0;
+        for (const char* k : keys) n += p.contains(k) ? 1 : 0;
+        return n;
+    };
+    const int single = has({"k", "n"}), paired = has({"a", "b", "c", "d"}), indep = has({"k1", "n1", "k2", "n2"});
+    const int forms = (single > 0) + (paired > 0) + (indep > 0);
+    if (forms != 1) return usage("give exactly one count form: k and n; a, b, c and d; or k1, n1, k2 and n2");
+    if ((single && single != 2) || (paired && paired != 4) || (indep && indep != 4))
+        return usage("a count form needs all its counts (k, n | a, b, c, d | k1, n1, k2, n2)");
+    const std::string form = single ? "single" : paired ? "paired" : "independent";
+    if (form != "single")
+        for (const char* k : {"p0", "mde_power", "alpha"})
+            if (p.contains(k)) return usage(std::string(k) + " belongs to the single form (k, n)");
+    std::map<std::string, std::int64_t> cnt;
+    for (const auto& [k, v] : p.asObject()) {
+        if (k.size() > 2 || k == "p0") continue;  // counts are the one- and two-letter keys other than p0
+        if (!v.isInt()) return usage("count '" + k + "' must be a JSON integer, got " + v.dump());
+        if (v.asInt() < 0) return usage("count '" + k + "' must not be negative");
+        if (v.asInt() > kCountBound) return usage("count '" + k + "' is above the bound 10000 of this command");
+        cnt[k] = v.asInt();
+    }
+    if (form == "single" && cnt["k"] > cnt["n"]) return usage("k must not exceed n");
+    if (form == "independent" && (cnt["k1"] > cnt["n1"] || cnt["k2"] > cnt["n2"])) return usage("k1 must not exceed n1, nor k2 n2");
+    const std::int64_t total = form == "single" ? cnt["n"] : form == "paired" ? cnt["a"] + cnt["b"] + cnt["c"] + cnt["d"] : cnt["n1"] + cnt["n2"];
+    if (total > kCountBound) return usage("the total count " + std::to_string(total) + " is above the bound 10000 of this command");
+    if (p.contains("p0") && !(p["p0"].isNumber() && p["p0"].asDouble() >= 0.0 && p["p0"].asDouble() <= 1.0))
+        return usage("p0 must be a number between 0 and 1");
+    const std::string alternative = p.contains("alternative") ? p["alternative"].asString("?") : "two-sided";
+    if (alternative != "two-sided" && alternative != "greater" && alternative != "less")
+        return usage("alternative must be two-sided, greater or less");
+    for (const char* k : {"level", "mde_power", "alpha"})
+        if (p.contains(k) && !isUnit(p[k])) return usage(std::string(k) + " must be a number between 0 and 1");
+    const double level = p.contains("level") ? p["level"].asDouble() : 0.95;
+    auto pick = [&](const Json& t) {
+        return alternative == "two-sided" ? t["p_two_sided"] : alternative == "greater" ? t["p_greater"] : t["p_less"];
+    };
+
+    Json r = Json::object();
+    r["schema"] = "mg.stats.proportion/1";
+    r["form"] = form;
+    r["alternative"] = alternative;
+    r["level"] = level;
+    Json overrides = Json::object();
+    try {
+        if (form == "single") {
+            const std::int64_t k = cnt["k"], n = cnt["n"];
+            const double p0 = p.contains("p0") ? p["p0"].asDouble() : 0.5;
+            r["k"] = k;
+            r["n"] = n;
+            r["p0"] = p0;
+            r["estimate"] = n > 0 ? static_cast<double>(k) / static_cast<double>(n) : xstats::kNaN;
+            const auto w = xstats::wilson(k, n, level == 0.95 ? xstats::kWilsonZ : xstats::zOf(level));
+            Json wj = Json::array();
+            wj.push(w.first);
+            wj.push(w.second);
+            r["wilson"] = wj;
+            const auto cp = xstats::clopperPearson(k, n, level);
+            Json cj = Json::array();
+            cj.push(cp.first);
+            cj.push(cp.second);
+            r["clopper_pearson"] = cj;
+            const Json b = xstats::binomialExact(k, n, p0);
+            r["binomial"] = b;
+            r["rule_of_three"] = xstats::ruleOfThree(k, n);
+            r["p"] = pick(b);
+            r["estimable"] = n > 0;
+            r["reason"] = n > 0 ? Json() : Json("no trials");
+            if (p.contains("mde_power")) {
+                const double power = p["mde_power"].asDouble();
+                const double alpha = p.contains("alpha") ? p["alpha"].asDouble() : 0.05;
+                const double v = xstats::binomialMde(n, p0, alpha, power);
+                Json m = Json::object();
+                m["value"] = std::isnan(v) ? Json() : Json(v);
+                m["power"] = power;
+                m["alpha"] = alpha;
+                m["p0"] = p0;
+                m["n"] = n;
+                m["note"] = std::isnan(v) ? Json("no test of size n can reject at this power") : Json();
+                r["mde"] = m;
+                if (power != xstats::kPowerTarget) {
+                    Json o = Json::object();
+                    o["registered"] = xstats::kPowerTarget;
+                    o["given"] = power;
+                    overrides["POWER_TARGET"] = o;
+                }
+            }
+        } else if (form == "paired") {
+            const std::int64_t a = cnt["a"], b = cnt["b"], c = cnt["c"], d = cnt["d"];
+            r["a"] = a;
+            r["b"] = b;
+            r["c"] = c;
+            r["d"] = d;
+            Json m = Json::object();
+            m["p_two_sided"] = xstats::mcnemarExact(b, c, "two-sided");
+            m["p_greater"] = xstats::mcnemarExact(b, c, "greater");
+            m["p_less"] = xstats::mcnemarExact(b, c, "less");
+            m["p"] = pick(m);
+            m["b"] = b;
+            m["c"] = c;
+            m["n_discordant"] = b + c;
+            r["mcnemar"] = m;
+            r["risk_difference"] = xstats::pairedRiskDifference(a, b, c, d, level);
+            r["odds_ratio"] = xstats::mcnemarOddsRatio(b, c, level);
+            r["p"] = m["p"];
+            r["estimable"] = total > 0;
+            r["reason"] = total > 0 ? Json() : Json("no pairs");
+        } else {
+            const std::int64_t k1 = cnt["k1"], n1 = cnt["n1"], k2 = cnt["k2"], n2 = cnt["n2"];
+            r["k1"] = k1;
+            r["n1"] = n1;
+            r["k2"] = k2;
+            r["n2"] = n2;
+            r["risk_difference"] = xstats::riskDifference(k1, n1, k2, n2, level);
+            const Json f = xstats::fisherExact(k1, n1 - k1, k2, n2 - k2);
+            r["fisher"] = f;
+            r["p"] = pick(f);
+            r["estimable"] = n1 > 0 && n2 > 0;
+            r["reason"] = n1 > 0 && n2 > 0 ? Json() : Json("an arm is empty");
+        }
+    } catch (const std::overflow_error& e) {
+        return Result<Json>::fail("studio.stats.oracle_error", std::string("OverflowError: ") + e.what() + " (stats.py raises here)");
+    } catch (const std::exception& e) {
+        return Result<Json>::fail("studio.stats.oracle_error", e.what());
+    }
+    r["overrides"] = overrides;
+    return r;
+}
+
+CatalogInfo proportionCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
+        "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
+        "k": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "single form: successes"},
+        "n": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "single form: trials"},
+        "p0": {"type": "number", "minimum": 0, "maximum": 1, "description": "single form: null rate of the binomial test (default 0.5)"},
+        "a": {"type": "integer", "minimum": 0, "description": "paired table: both arms succeed"},
+        "b": {"type": "integer", "minimum": 0, "description": "paired table: arm 1 only"},
+        "c": {"type": "integer", "minimum": 0, "description": "paired table: arm 2 only"},
+        "d": {"type": "integer", "minimum": 0, "description": "paired table: neither"},
+        "k1": {"type": "integer", "minimum": 0}, "n1": {"type": "integer", "minimum": 0},
+        "k2": {"type": "integer", "minimum": 0}, "n2": {"type": "integer", "minimum": 0},
+        "alternative": {"type": "string", "enum": ["two-sided", "greater", "less"]},
+        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "mde_power": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "single form: binomial MDE at this power"},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "single form: MDE level (default 0.05)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form", "alternative", "level", "p", "estimable", "reason", "overrides"],
+        "properties": {
+        "schema": {"type": "string", "enum": ["mg.stats.proportion/1"]},
+        "form": {"type": "string", "enum": ["single", "paired", "independent"]},
+        "alternative": {"type": "string"},
+        "level": {"type": "number"},
+        "p": {"type": ["number", "null"], "description": "p of the chosen alternative from the form's test (binomial, McNemar, Fisher)"},
+        "estimable": {"type": "boolean"},
+        "reason": {"type": ["string", "null"], "description": "no trials; no pairs; an arm is empty"},
+        "overrides": {"type": "object", "description": "registered constants given another value: {NAME: {registered, given}}"},
+        "k": {"type": "integer"}, "n": {"type": "integer"}, "p0": {"type": "number"},
+        "estimate": {"type": ["number", "null"], "description": "k / n"},
+        "wilson": {"type": "array", "description": "stats.py wilson [low, high]"},
+        "clopper_pearson": {"type": "array", "description": "stats.py clopper_pearson [low, high]"},
+        "binomial": {"type": "object", "description": "stats.py binomial_exact output"},
+        "rule_of_three": {"type": "object", "description": "stats.py rule_of_three output"},
+        "mde": {"type": "object", "description": "binomial MDE {value, power, alpha, p0, n, note}"},
+        "a": {"type": "integer"}, "b": {"type": "integer"}, "c": {"type": "integer"}, "d": {"type": "integer"},
+        "mcnemar": {"type": "object", "description": "stats.py mcnemar_exact {p, p_two_sided, p_greater, p_less, b, c, n_discordant}"},
+        "odds_ratio": {"type": "object", "description": "stats.py mcnemar_odds_ratio row"},
+        "k1": {"type": "integer"}, "n1": {"type": "integer"}, "k2": {"type": "integer"}, "n2": {"type": "integer"},
+        "risk_difference": {"type": "object", "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row"},
+        "fisher": {"type": "object", "description": "stats.py fisher_exact output"}}})js");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "stats", "proportion", "--params", R"({"k": 3, "n": 20})", "--json"}, 0,
+                   "Wilson and Clopper-Pearson intervals, exact binomial test and rule of three of 3 in 20"},
+                  {{"studio", "stats", "proportion", "--params", R"({"k": 3})", "--json"}, 2, "a count form needs all its counts"}};
+    return c;
+}
+
 }  // namespace
 
 void addStatsCommands(Registry& r) {
@@ -283,6 +472,12 @@ void addStatsCommands(Registry& r) {
     pr.catalog = pairedCatalog();
     pr.songOptional = true;
     r.add(std::move(pr));
+    CommandRow po{"stats proportion",
+                  "Wilson, Clopper-Pearson, exact binomial, rule of three, McNemar, Fisher, Newcombe and binomial MDE equal to stats.py (no song needed)",
+                  nullptr, false, {0, 1, 2}, cmdProportion};
+    po.catalog = proportionCatalog();
+    po.songOptional = true;
+    r.add(std::move(po));
 }
 
 }  // namespace mg::studio
