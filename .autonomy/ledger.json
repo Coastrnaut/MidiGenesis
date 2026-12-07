@@ -90983,7 +90983,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:28:32+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -90994,7 +90994,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; also waits for MG-910 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.2: the predecessor list is unchanged because a predecessor_edits entry needs an amendment with a new id)"
     },
     {
       "id": "MG-951",
@@ -91103,7 +91103,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:28:38+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -91114,7 +91114,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; split under cycle-time rule 7 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.1): this record covers the port (evidence.r7_reproduce) and plan sub-id MG-954b, the reproduction-rules tracks layer (evidence.r7_reproduce_tracks, pre-specced tasks T015-T018); recorded pass only on a gate that contains both parts; also waits for MG-950, MG-911, MG-914 and MG-916 (section 11.2)"
     },
     {
       "id": "MG-955",
@@ -91133,7 +91133,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:28:40+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -91144,7 +91144,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; also waits for MG-910, MG-950, MG-954 (both parts) and MG-916 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.2)"
     },
     {
       "id": "MG-956",
@@ -91252,7 +91252,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:28:42+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -91263,7 +91263,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; split under cycle-time rule 7 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.1): this record covers op new-experiment/freeze and plan sub-id MG-959b, the reproducibility lint scanner (pre-specced tasks T010-T014); recorded pass only on a gate that contains both parts"
     },
     {
       "id": "MG-960",
@@ -91380,7 +91380,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:28:43+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -91391,7 +91391,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; split under cycle-time rule 7 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.1): this record covers run_experiment.py slim (research.r7_runner_slim, governance.r7_no_duplicate_checks) and plan sub-id MG-963b, studio.py forwarding to mg_evidence op; recorded pass only on a gate that contains both parts"
     },
     {
       "id": "MG-964",
@@ -91449,7 +91449,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": null,
+      "updated_utc": "2026-12-07T17:29:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -91460,7 +91460,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; also waits for MG-914, MG-917, MG-927 and MG-962 (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.2)"
     },
     {
       "id": "MG-966",
@@ -92235,8 +92235,8 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-07T09:32:45+00:00",
+      "updated_utc": "2026-12-07T17:28:47+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -92247,7 +92247,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow; completion takes the WSL trial findings T010, B2 (metric_rhythm.cpp cast), B3 (raw CR bytes in src/orchestration/critique_counterfactual.cpp and tests/core_standalone/mgl_theme_follow_check.cpp) and the GCC warnings in generators, analysis and midi (amendment window 2026-12-07, lead decision, reversible; round7-plan.md section 11.3; other findings go to chores C45-C48); scope and acceptance text unchanged"
     },
     {
       "id": "MG-986",
@@ -92980,7 +92980,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T16:51:26+00:00",
+  "updated_utc": "2026-12-07T17:29:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
