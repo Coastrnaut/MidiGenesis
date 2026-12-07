@@ -40,6 +40,13 @@ endforeach()
 # so both start without the Qt bin folder on PATH. One windeployqt run per configuration for both programs (they share
 # the output folder), recorded by a stamp file. Without windeployqt the build says which folder must be on PATH, and
 # the test cli.r6_ws_starts_without_qt_path fails with the same message.
+# Chore C45 (Round 7 L5a): windeployqt exists on Windows only. Off Windows the build-tree RPATH that Qt's CMake config
+# sets finds the Qt runtime, so there is no deployment step and no warning.
+if(NOT WIN32)
+    set(MG_WS_QT_DEPLOY ON CACHE INTERNAL
+        "build-tree RPATH from Qt's CMake config finds the Qt runtime (no deployment step off Windows)")
+    return()
+endif()
 set(MG_WS_QT_DEPLOY OFF CACHE INTERNAL "MG-662: Qt runtime deployed next to the workspace tools")
 set(_mg_windeployqt "")
 if(TARGET Qt6::windeployqt)

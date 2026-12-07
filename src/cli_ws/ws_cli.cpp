@@ -17,6 +17,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
@@ -795,11 +796,7 @@ bool isLinkOrJunction(const fs::directory_entry& e) {
     std::error_code ec;
     const auto st = e.symlink_status(ec);
     if (ec) return true;
-#if defined(_WIN32)
-    return fs::is_symlink(st) || st.type() == fs::file_type::junction;  // junction: MSVC extension
-#else
-    return fs::is_symlink(st);  // libc++/libstdc++ have no junction file type (Linux brief C45-4 proposes a seam)
-#endif
+    return mg::platform::isLinkOrReparsePoint(st);
 }
 
 // Breadth-first scan below `root`; workspaces are not descended into; links and junctions are never followed.
