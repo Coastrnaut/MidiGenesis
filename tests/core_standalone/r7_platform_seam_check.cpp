@@ -118,6 +118,12 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
         const fs::path link = tmp.path() / "link";
         fs::create_directory_symlink(dir, link, ec);  // may be refused (Windows without developer mode)
         if (!ec) CHECK(platform::isLinkOrReparsePoint(fs::directory_entry(link).symlink_status()));
+        // The no-follow temp folder: Windows exactly temp_directory_path; POSIX its canonical form (no link in it).
+        std::error_code tec, sec;
+        const fs::path nf = platform::noFollowTempDirectory(tec);
+        CHECK(!tec && !nf.empty());
+        if constexpr (platform::kWindows) CHECK(nf == fs::temp_directory_path(sec));
+        else CHECK(nf == fs::canonical(fs::temp_directory_path(sec), sec));
     }
 
     // program start: this runner in child mode

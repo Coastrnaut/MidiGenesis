@@ -41,6 +41,12 @@ std::tm utcCalendar(std::time_t t) {
 
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status) { return std::filesystem::is_symlink(status); }
 
+std::filesystem::path noFollowTempDirectory(std::error_code& ec) {
+    std::filesystem::path tmp = std::filesystem::temp_directory_path(ec);
+    if (!ec) tmp = std::filesystem::canonical(tmp, ec);
+    return tmp;
+}
+
 CpuTimes processCpuTimes() {
     CpuTimes t;
     struct rusage ru {};

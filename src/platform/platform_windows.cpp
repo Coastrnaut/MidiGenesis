@@ -125,6 +125,8 @@ bool isLinkOrReparsePoint(const std::filesystem::file_status& status) {
     return std::filesystem::is_symlink(status) || status.type() == std::filesystem::file_type::junction;
 }
 
+std::filesystem::path noFollowTempDirectory(std::error_code& ec) { return std::filesystem::temp_directory_path(ec); }
+
 CpuTimes processCpuTimes() {
     CpuTimes t;
     FILETIME created, exited, kernel, user;

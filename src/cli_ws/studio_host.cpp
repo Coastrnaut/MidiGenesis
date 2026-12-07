@@ -109,7 +109,9 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         std::ostringstream name;
         name << "mg-studio-dry-" << std::hex << rd() << rd();
         std::error_code ec;
-        dry->scratch.path = fs::temp_directory_path(ec) / name.str();
+        // Through the platform seam: POSIX resolves the temp folder (the store opens with QSQLITE_OPEN_NOFOLLOW; macOS
+        // /var -> /private/var, docs/lab/macos.md MAC-RUN-006); Windows keeps the path as given.
+        dry->scratch.path = mg::platform::noFollowTempDirectory(ec) / name.str();
         if (ec || !fs::create_directories(dry->scratch.path, ec))
             return R::fail("studio.io.scratch", "cannot create the dry-run scratch folder in the temp directory; nothing was changed");
         const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;

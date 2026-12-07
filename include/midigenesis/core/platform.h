@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 #if defined(_WIN32)
@@ -62,6 +63,10 @@ CpuTimes processCpuTimes();
 // True when a directory scan must not follow the entry: a symbolic link, and on Windows also a junction (the MSVC
 // file_type::junction extension). POSIX: is_symlink only (chore C45, WSL finding B5).
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status);
+// The temp folder for scratch copies a store opens with QSQLITE_OPEN_NOFOLLOW (SQLite refuses a symbolic link in any
+// part of the path). Windows: temp_directory_path as given. POSIX: its canonical form (macOS /var -> /private/var).
+// Sets ec on failure (chore C45, port of e023ad1c0's studio dry-run fix).
+std::filesystem::path noFollowTempDirectory(std::error_code& ec);
 
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
