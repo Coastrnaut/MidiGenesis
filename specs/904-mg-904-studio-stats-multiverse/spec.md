@@ -144,15 +144,21 @@ computed.
   declaration above 512 specifications, on first_seed and cluster_percentile cases (min_clusters below and above), on
   the not-estimable case and on each refusal, field by field and exactly, with the SVG bytes compared; a planted
   perturbation is reported.
-- **FR-008**: Baseline identity: on the planted tables the preregistered specification's estimate equals the frozen
-  estimate exactly (a test asserts it).
+- **FR-008**: Baseline identity: on hand-built planted raw tables (tests/r6/stats/r7/data/multiverse-baseline-*)
+  whose frozen estimate is written by hand from the construction (the preregistered specification's statistic of the
+  constructed unit values), the preregistered specification's estimate equals the frozen estimate exactly
+  (`core.r7_stats_multiverse` asserts it).
 - **FR-009**: Refusals exit 2 (`studio.usage.params` for unknown or ill-typed params, `studio.usage.data` for the
-  file and content checks of FR-002).
+  file and content checks of FR-002). An exception stats.py would also raise on a valid input exits 1
+  `studio.stats.oracle_error`; nothing is written on any path.
 - **FR-010**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema, side
   effect read, no song, exit codes 0/1/2, executed examples), with catalog docs, action audit and generated client
   regenerated; every result-schema key appears in a committed real capture (condition 9).
 - **FR-011**: stats.py and its bindings stay unchanged; code Qt-free and network-free; canonical JSON output with no
   clock, host or absolute path (no input path is echoed; the curve carries only what stats.py puts in it).
+- **FR-013**: Evidence: the ctest logs of the tests named in SC-005 in the gate run, and the equivalence log
+  `specs/904-mg-904-studio-stats-multiverse/equivalence-log.md` listing each ported stats.py function with its command
+  and proving test (experiments-path-map rows for research, condition (a)).
 - **FR-012**: `resamples` other than MULTIVERSE_RESAMPLES MUST be listed in the result's `overrides` (MG-898 FR-011).
 
 ### Key Entities
