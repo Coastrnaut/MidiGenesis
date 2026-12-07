@@ -5,20 +5,20 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy the slot's built mg_ledger.exe (ledger sources unchanged, MG-986 merged in the branch) to the scratchpad as the old binary
+- [X] T001 Copy the slot's built mg_ledger.exe (ledger sources unchanged, MG-986 merged in the branch) to the scratchpad as the old binary
 
 ## Phase 2: Foundational
 
-- [ ] T002 Link mg_platform into mg_ledger_lib in tools/ledger/CMakeLists.txt and update its portable-rule comment
+- [X] T002 Link mg_platform into mg_ledger_lib in tools/ledger/CMakeLists.txt and update its portable-rule comment
 
 ## Phase 3: User Story 1 - ledger on the seam (P1)
 
-- [ ] T003 [US1] tools/ledger/process.cpp: build commands with `mg::platform::quoteArgument`, run them with `mg::platform::runShellPipe`; keep the temp-file names and cleanup; no `_WIN32`, no pipe call; update tools/ledger/process.h header comment
-- [ ] T004 [P] [US1] tools/ledger/reports.cpp: `kWindows` flag, `pathSortKey` and `platformNewlines` through the seam traits (`kCaseInsensitiveFileNames`, `toTextNewlines`)
-- [ ] T005 [P] [US1] tools/ledger/text.cpp: `nativeRel`, `encodeStdout`, `decodeLocale` through `if constexpr (mg::platform::kWindows)`
-- [ ] T006 [P] [US1] tools/ledger/validate.cpp and tools/ledger/bind.cpp: checklist ordering through `kCaseInsensitiveFileNames`, Windows flag through `kWindows`
-- [ ] T007 [US1] Remove the `tools/ledger/process.cpp` shell-launch entry from tools/repo_check/checks/tooling_portable.cpp
-- [ ] T008 [US1] Write tests/ledger_cpp/r7_portable.cmake per contracts/r7-portable-test.md (scan list tools/ledger; patterns `_WIN32`, `windows.h`, `popen(`, `_popen(`, `_wpopen(`; line comments skipped; planted self-test) and register `ledger_cpp.r7_portable` in tests/ledger_cpp/CMakeLists.txt (PASS_REGULAR_EXPRESSION `r7_portable: OK`, LABELS governance;ledger_cpp)
+- [X] T003 [US1] tools/ledger/process.cpp: run git and the Spec Kit scripts through `mg::platform::runCommand` (which quotes with `quoteArgument` and runs `runShellPipe`, stdin and stderr through temp files with cleanup); no `_WIN32`, no pipe call; update tools/ledger/process.h header comment
+- [X] T004 [P] [US1] tools/ledger/reports.cpp: `kWindows` flag, `pathSortKey` and `platformNewlines` through the seam traits (`kCaseInsensitiveFileNames`, `toTextNewlines`)
+- [X] T005 [P] [US1] tools/ledger/text.cpp: `nativeRel`, `encodeStdout`, `decodeLocale` through `if constexpr (mg::platform::kWindows)`
+- [X] T006 [P] [US1] tools/ledger/validate.cpp and tools/ledger/bind.cpp: checklist ordering through `kCaseInsensitiveFileNames`, Windows flag through `kWindows`
+- [X] T007 [US1] Remove the `tools/ledger/process.cpp` shell-launch entry from tools/repo_check/checks/tooling_portable.cpp
+- [X] T008 [US1] Write tests/ledger_cpp/r7_portable.cmake per contracts/r7-portable-test.md (scan list tools/ledger; patterns `_WIN32`, `windows.h`, `popen(`, `_popen(`, `_wpopen(`; line comments skipped; planted self-test) and register `ledger_cpp.r7_portable` in tests/ledger_cpp/CMakeLists.txt (PASS_REGULAR_EXPRESSION `r7_portable: OK`, LABELS governance;ledger_cpp)
 - [ ] T009 [US1] Build; run the ledger_cpp case sets, `ledger_cpp.r7_portable` and `governance.r6_tooling_portable*`; compare old and new `mg_ledger --root <slot> validate` (stdout, stderr, exit code)
 
 ## Phase 4: User Story 2 - job_run on the seam (P2; only after chore C23 is on main)
@@ -30,7 +30,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T014 Linux compile of mg_ledger (and mg_job_run) from this commit when WSL has a toolchain; otherwise record "not run: no GCC/CMake in WSL"
+- [X] T014 Linux compile of mg_ledger (and mg_job_run) from this commit when WSL has a toolchain; otherwise record "not run: no GCC/CMake in WSL"
 - [ ] T015 Commit; report SC-001..SC-005
 
 ## Dependencies
