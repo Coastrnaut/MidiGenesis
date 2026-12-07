@@ -1,113 +1,54 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: studio theory fixtures check, write-manifest, check-definitions (MG-926)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-924-926-theory-fixtures` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port validity.py `label_problems`, `key_label_problems`, `count_problems`, `summary`, `check`, `self_test_check`,
+`write_manifest`, `pearson_scores`, `definitions_problems` and the `check_definitions` self test (lines 1545-2050) into
+the MG-924 module, and expose three studio commands. Problem strings and order equal validity.py's, so a script or test
+can compare them literally.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; reference Python validity.py.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core: Json, sha256Hex; the MG-924 detector (`detect`), `matchKey`, chord tables and
+`generateV1` in the same translation unit.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: reads `REPO/tests/r6/theory/fixtures/{dev/*,manifest.json}` and
+`REPO/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`; write-manifest writes `DIR/dev/*` and
+`DIR/manifest.json`.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `mg_core_tests` program `r7_theory_fixtures_check` (CTest core.r7_theory_fixtures_check): check passes
+on the committed tree without regeneration, the planted byte gives `fixture file changed: dev/<name>`, both self tests
+report every case, definitions pass, write-manifest output equals the committed manifest and dev files.
+cli.r7_theory_fixtures: the three commands through both hosts (outcome, planted copy, usage, missing inputs).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Performance Goals**: check with regeneration under 10 minutes (it regenerates the 36,264-file test split);
+label problems in up to 4 threads, results in path order.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Constraints**: same strings and order; outcome verdicts with exit 0 (studio exit table); write-manifest refusal
+`studio.validation.fixtures` (exit 5); no product checker (I1): the detector and Pearson procedure are validity.py's
+frozen ones.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: ~650 lines of C++, three handlers, two tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I-VII: no new dependency; Qt-free, offline, deterministic; same module; no MIDI writer change; test-first with
+  planted cases; no new quality claim; constructed passages only. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/theory/fixtures.h   # + labelProblems, countProblems, checkV1, selfTestCheck, writeManifestV1,
+                                        #   definitionsProblems, selfTestDefinitions
+src/theory/fixtures_v1.cpp              # + MG-926 section
+src/cli/studio_theory_fixtures.cpp      # + rows theory fixtures check | write-manifest | check-definitions
+tests/r7/theory_fixtures/r7_theory_fixtures_check.cpp, theory_fixtures_check_cli.cmake, core_tests.cmake, cli_tests.cmake
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
