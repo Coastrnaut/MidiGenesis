@@ -12,4 +12,7 @@
 - exit 7: text the single freeze.py refusal line; result outcome refused, messages [line]; files unchanged.
 
 Library (for MG-915): resultPProblems(result, entry, registry) -> [problem] with freeze.py paths and texts.
+
+`mg_evidence freeze result-p RESULT.json --entry Exx [--root DIR] [--registry FILE]` (the tests' selftest step):
+- exit 0: no problems; exit 7: one `error: <problem>` line each; result {action result-p, outcome ok|refused, problems}.
 Schema: docs/cli/schema/evidence-freeze.schema.json.

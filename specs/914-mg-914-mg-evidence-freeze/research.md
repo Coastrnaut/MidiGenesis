@@ -19,7 +19,8 @@
 
 ## D4 Power gate
 - Decision: call MG-903's C++ size_entry(text, searches=false) and freeze_problem; messages verbatim.
-- Waits for G7b on main.
+- Entry point (G7b on main as 886720e35): mg::xstats::sizeEntry(units, kPowerReps, kPowerSeed, false) and
+  mg::xstats::freezeProblem in include/midigenesis/analysis/experiment_stats.h.
 
 ## D5 Margin number
 - Decision: parse the matched number with std::from_chars (Python float()); compare > 0.
