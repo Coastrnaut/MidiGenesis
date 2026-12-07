@@ -13,7 +13,9 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <initializer_list>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -180,6 +182,8 @@ int pythonRng(const std::string& dir) {
     return 0;
 }
 
+std::vector<double> numbers(const mg::Json& a);
+
 int drawOrder(const std::string& dir) {
     mg::Json p;
     if (!loadJson(dir + "/draw_order.json", p)) return 3;
@@ -218,6 +222,32 @@ int drawOrder(const std::string& dir) {
         int bad = 0;
         for (std::size_t i = 0; i < want.size(); ++i) bad += got[i] != want[i].asInt();
         expect(bad == 0 && want.size() == 1000, "permutation flip order: " + std::to_string(bad) + " differ");
+    }
+    {  // MG-902: the same indices drawn inside the bootstrap functions themselves, and the BCa pin
+        using namespace mg::xstats;
+        const Statistic m = [](const std::vector<double>& v) { return mean(v); };
+        const auto units = numbers(p["percentile"]["units"]);
+        std::vector<std::vector<double>> clusters;
+        for (const auto& c : p["cluster"]["clusters"].asArray()) clusters.push_back(numbers(c));
+        const auto record = [&](const std::function<void()>& call) {
+            std::vector<std::pair<int, std::size_t>> got;
+            DrawRecordScope scope([&](int level, std::size_t idx) { got.emplace_back(level, idx); });
+            call();
+            return got;
+        };
+        const auto compareFlat = [&](const std::vector<std::pair<int, std::size_t>>& got, const mg::Json& want, const std::string& what) {
+            int bad = got.size() < want.size() ? 1 : 0;
+            for (std::size_t i = 0; !bad && i < want.size(); ++i) bad += got[i].second != static_cast<std::size_t>(want.asArray()[i].asInt());
+            expect(bad == 0 && want.size() == 1000, what + " draw order inside the function differs from the stats.py pin");
+        };
+        compareFlat(record([&] { percentileBootstrapCi(units, m, 1000, seed, 0.95, "statistic"); }), p["percentile"]["indices"], "percentile_bootstrap_ci");
+        compareFlat(record([&] { bcaCi(units, m, 1000, seed, 0.95, nullptr); }), p["bca"]["indices"], "bca_ci");
+        const auto got = record([&] { clusterBootstrapCi(clusters, m, 1000, seed, 0.95, "statistic"); });
+        const auto& want = p["cluster"]["draws"].asArray();
+        int bad = got.size() < want.size() ? 1 : 0;
+        for (std::size_t i = 0; !bad && i < want.size(); ++i)
+            bad += got[i].first != want[i].asArray()[0].asInt() || got[i].second != static_cast<std::size_t>(want[i].asArray()[1].asInt());
+        expect(bad == 0 && want.size() == 1000, "cluster_bootstrap_ci draw order inside the function differs from the stats.py pin");
     }
     if (failures) {
         std::fprintf(stderr, "r7_stats_draw_order: %d of %d checks failed\n", failures, checked);
@@ -312,6 +342,41 @@ mg::Json referenceCall(const std::string& id, const mg::Json& a) {
         const std::vector<mg::Json> r2(a["rater2"].asArray().begin(), a["rater2"].asArray().end());
         mg::Json o = mg::Json::object();
         o["kappa"] = cohenKappa(r1, r2)["kappa"];
+        return o;
+    }
+    if (id == "holm" || id == "bh_fdr") {
+        std::vector<PCell> cells;
+        const auto& ps = a["p"].asArray();
+        for (std::size_t i = 0; i < ps.size(); ++i)
+            cells.emplace_back(mg::Json(static_cast<std::int64_t>(i)), ps[i].isNull() ? std::nullopt : std::optional<double>(pyNumber(ps[i])));
+        const bool isHolm = id == "holm";
+        const char* key = isHolm ? "alpha" : "q";
+        const double level = a.contains(key) ? pyNumber(a[key]) : 0.05;
+        const mg::Json rows = isHolm ? holm(cells, level) : bh(cells, level);
+        mg::Json o = mg::Json::object(), adj = mg::Json::array();
+        std::int64_t rejected = 0;
+        for (const auto& r : rows.asArray()) {
+            adj.push(r["adjusted_p"]);
+            rejected += r["rejected"].asBool() ? 1 : 0;
+        }
+        o["adjusted_p"] = adj;
+        o["rejected"] = rejected;
+        return o;
+    }
+    if (id == "percentile_bootstrap_ci" || id == "cluster_bootstrap_ci") {
+        const Statistic m = [](const std::vector<double>& v) { return mean(v); };
+        mg::Json row;
+        if (id == "percentile_bootstrap_ci") {
+            row = percentileBootstrapCi(numbers(a["units"]), m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
+        } else {
+            std::vector<std::vector<double>> cl;
+            for (const auto& c : a["clusters"].asArray()) cl.push_back(numbers(c));
+            row = clusterBootstrapCi(cl, m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
+        }
+        mg::Json o = mg::Json::object();
+        o["estimate"] = row["estimate"];
+        o["low"] = row["interval"].asArray()[0];
+        o["high"] = row["interval"].asArray()[1];
         return o;
     }
     return mg::Json();
@@ -409,10 +474,14 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             pyIntCases();
             return referenceFiles(argv[2], {"exact_mcnemar", "exact_binomial", "fisher_exact", "rule_of_three", "wilson_ci"}, "r7_stats_proportion");
         }
+        if (mode == "adjust")  // MG-902
+            return referenceFiles(argv[2], {"holm", "bh_fdr"}, "r7_stats_adjust");
+        if (mode == "bootstrap")  // MG-902
+            return referenceFiles(argv[2], {"percentile_bootstrap_ci", "cluster_bootstrap_ci"}, "r7_stats_bootstrap");
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association <reference dir>\n");
+    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir>\n");
     return 2;
 }

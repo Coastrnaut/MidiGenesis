@@ -152,6 +152,9 @@ def draw_order_pins():
         _Recording.log = []
         S.cluster_bootstrap_ci(clu, resamples=1000)
         c_raw = _Recording.log
+        _Recording.log = []
+        S.bca_ci(pct, resamples=1000)  # MG-902: BCa draws through the same `_boot_values`
+        b_log = _Recording.log[:1000]
     finally:
         S.RandomStream = saved
     # levels by replaying the two-stage structure: k cluster indices, then each drawn cluster's units (none for size 1)
@@ -174,6 +177,8 @@ def draw_order_pins():
                            "indices": p_log},
             "cluster": {"fixture": "tests/r6/stats/reference/cluster_bootstrap_ci.json#cases[0]", "clusters": clu,
                         "draws": c_log[:1000]},
+            "bca": {"fixture": "tests/r6/stats/reference/percentile_bootstrap_ci.json#cases[0]", "units": pct,
+                    "indices": b_log},
             "permutation": {"diffs": diffs, "seed": S.MULTIVERSE_SEED, "flips": rr.log[:1000]}}
 
 

@@ -1,0 +1,19 @@
+# MG-902 `studio stats adjust`: hand-built registries and synthetic p values only. Fields: capture | exit | words.
+adjust-registry | 0 | stats adjust --registry {here}/data/adjust-registry.json --p {here}/data/adjust-p.json
+adjust-registry-inline | 0 | stats adjust --registry {here}/data/adjust-registry.json --params '{"p": {"E01.a": 0.01, "x.1": 0.2}}'
+adjust-holm-ids | 0 | stats adjust --params '{"correction": "holm", "p": [0.01, 0.04, 0.03, null], "ids": ["a", "b", "c", "d"], "alpha": 0.1}'
+adjust-bh | 0 | stats adjust --params '{"correction": "bh", "p": [0.01, 0.04, 0.03, 0.005, 0.04], "q": 0.1}'
+adjust-empty | 0 | stats adjust --params '{"correction": "holm", "p": []}'
+- | 2 | stats adjust
+- | 2 | stats adjust --params '{"correction": "holm"}'
+- | 2 | stats adjust --registry {here}/data/adjust-registry.json --params '{"p": {}, "correction": "holm"}'
+- | 2 | stats adjust --params '{"correction": "holm", "p": [true]}'
+- | 2 | stats adjust --params '{"correction": "holm", "p": ["0.1"]}'
+- | 2 | stats adjust --params '{"correction": "holm", "p": [0.1, 0.2], "ids": ["a"]}'
+- | 2 | stats adjust --params '{"correction": "holm", "p": [0.1], "alpha": 1.5}'
+- | 2 | stats adjust --params '{"correction": "holm", "p": [0.1], "q": 0.1}'
+- | 2 | stats adjust --params '{"correction": "bonferroni", "p": [0.1]}'
+- | 2 | stats adjust --registry {here}/data/adjust-bad-kind.json --params '{"p": {}}'
+- | 2 | stats adjust --registry {here}/data/adjust-bad-members.json --params '{"p": {}}'
+- | 2 | stats adjust --registry {here}/data/no-such-registry.json --params '{"p": {}}'
+- | 2 | stats adjust --registry {here}/data/adjust-registry.json --params '{"p": {"E01.a": false}}'

@@ -1,0 +1,5 @@
+{"schema": "hand-built test registry (MG-902), not the frozen multiplicity registry",
+ "families": {
+  "c.main": {"kind": "confirmatory", "correction": "holm", "members": ["E01.a", "E01.b", "E02.a", "E03.a"], "alpha": 0.05},
+  "c.second": {"kind": "confirmatory", "correction": "holm", "members": ["E04.a", "E04.b"]},
+  "x.explore": {"kind": "exploratory", "correction": "bh", "member_prefix": "x.", "q": 0.1, "note": "ignored key"}}}

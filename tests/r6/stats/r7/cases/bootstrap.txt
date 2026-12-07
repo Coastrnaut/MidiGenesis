@@ -1,0 +1,17 @@
+# MG-902 `studio stats bootstrap`: synthetic values only. Fields: capture | exit | words.
+bootstrap-percentile | 0 | stats bootstrap --params '{"method": "percentile", "units": [0.5, 1.2, 2.0, 2.4, 3.1, 5.5]}' --resamples 300 --seed 11
+bootstrap-cluster-median | 0 | stats bootstrap --params '{"method": "cluster", "clusters": [[0.2, 1.0], [2.5, 3.1], [], [-0.4, 0.8, 1.1], [1.7]], "effect": "shift"}' --statistic median --resamples 300 --level 0.9
+bootstrap-bca | 0 | stats bootstrap --params '{"method": "bca", "units": [1, 2, 3, 5, 8, 13, 21]}' --resamples 300
+bootstrap-bca-clusters | 0 | stats bootstrap --params '{"method": "bca", "clusters": [[1, 2], [3], [5, 8], [13, 21]]}' --resamples 300
+bootstrap-bca-one | 0 | stats bootstrap --params '{"method": "bca", "units": [4]}'
+bootstrap-bca-flat | 0 | stats bootstrap --params '{"method": "bca", "units": [2, 2, 2, 2]}' --resamples 50
+bootstrap-empty | 0 | stats bootstrap --params '{"method": "percentile", "units": []}'
+- | 2 | stats bootstrap
+- | 2 | stats bootstrap --params '{"method": "jackknife", "units": [1, 2]}'
+- | 2 | stats bootstrap --params '{"method": "percentile", "clusters": [[1]]}'
+- | 2 | stats bootstrap --params '{"method": "cluster", "units": [1, 2]}'
+- | 2 | stats bootstrap --params '{"method": "bca", "units": [1], "clusters": [[1]]}'
+- | 2 | stats bootstrap --params '{"method": "percentile", "units": [1, true]}'
+- | 2 | stats bootstrap --params '{"method": "percentile", "units": [1, 2]}' --statistic mode
+- | 2 | stats bootstrap --params '{"method": "percentile", "units": [1, 2]}' --resamples 0
+- | 2 | stats bootstrap --params '{"method": "percentile", "units": [1, 2], "extra": 1}'

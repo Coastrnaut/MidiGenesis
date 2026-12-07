@@ -809,6 +809,10 @@ add_test(NAME core.r7_stats_proportion COMMAND mg_core_tests r7_stats_check prop
 set_tests_properties(core.r7_stats_proportion PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_proportion: OK" TIMEOUT 300)
 add_test(NAME core.r7_stats_association COMMAND mg_core_tests r7_stats_check association "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
 set_tests_properties(core.r7_stats_association PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_association: OK" TIMEOUT 300)
+add_test(NAME core.r7_stats_adjust COMMAND mg_core_tests r7_stats_check adjust "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_adjust PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_adjust: OK" TIMEOUT 300)
+add_test(NAME core.r7_stats_bootstrap COMMAND mg_core_tests r7_stats_check bootstrap "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_bootstrap PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_bootstrap: OK" TIMEOUT 300)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -723,6 +724,215 @@ CatalogInfo associationCatalog() {
     return c;
 }
 
+// ---------------------------------------------------------------- stats adjust (MG-902)
+Result<Json> readJsonFile(const std::string& what, const std::string& path) {  // read only; never written
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return Result<Json>::fail("studio.usage.data", "cannot read the " + what + " file " + path);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    auto doc = Json::parse(ss.str());
+    if (!doc.ok() || !doc.value().isObject()) return Result<Json>::fail("studio.usage.data", "the " + what + " file must hold one JSON object");
+    return doc.value();
+}
+
+bool pValue(const Json& v) { return v.isNull() || (v.isNumber() && std::isfinite(v.asDouble())); }  // booleans refused
+bool openUnit(const Json& v) { return v.isNumber() && v.asDouble() > 0.0 && v.asDouble() < 1.0; }
+
+std::string registryProblem(const Json& reg) {
+    if (!reg["families"].isObject()) return "the registry must hold a families object";
+    for (const auto& [fid, fam] : reg["families"].asObject()) {
+        const std::string at = "registry family '" + fid + "': ";
+        if (!fam.isObject()) return at + "must be an object";
+        if (!fam["correction"].isString()) return at + "correction must be a string";
+        const std::string kind = fam["kind"].isString() ? fam["kind"].asString() : "";
+        if (kind == "confirmatory") {
+            if (!fam["members"].isArray()) return at + "members must be a list of strings";
+            for (const auto& m : fam["members"].asArray())
+                if (!m.isString()) return at + "members must be a list of strings";
+            if (fam.contains("alpha") && !openUnit(fam["alpha"])) return at + "alpha must be a number between 0 and 1";
+        } else if (kind == "exploratory") {
+            if (!fam["member_prefix"].isString()) return at + "member_prefix must be a string";
+            if (fam.contains("q") && !openUnit(fam["q"])) return at + "q must be a number between 0 and 1";
+        } else {
+            return at + "kind must be confirmatory or exploratory";
+        }
+    }
+    return "";
+}
+
+Result<Json> cmdAdjust(Invocation& inv) {
+    auto merged = mergeData(inv.params);
+    if (!merged.ok()) return merged;
+    const Json p = merged.value();
+    const bool registryForm = p.contains("registry");
+    const std::set<std::string> allowed = registryForm ? std::set<std::string>{"registry", "p"}
+                                                       : std::set<std::string>{"correction", "p", "ids", "alpha", "q"};
+    for (const auto& [k, v] : p.asObject())
+        if (!allowed.count(k))
+            return usage("'" + k + "' is not a param of the " + std::string(registryForm ? "registry" : "list") +
+                         " form (registry form: registry, p; list form: correction, p, ids, alpha, q)");
+    if (!p.contains("p")) return usage("p is required: a p file or object with registry, or a list with correction");
+    Json r = Json::object();
+    r["schema"] = "mg.stats.adjust/1";
+    try {
+        if (registryForm) {
+            if (!p["registry"].isString()) return usage("registry must be a file path");
+            auto reg = readJsonFile("registry", p["registry"].asString());
+            if (!reg.ok()) return reg;
+            const std::string problem = registryProblem(reg.value());
+            if (!problem.empty()) return usage(problem);
+            Json raw;
+            if (p["p"].isString()) {
+                auto f = readJsonFile("p", p["p"].asString());
+                if (!f.ok()) return f;
+                raw = f.value();
+            } else if (p["p"].isObject()) {
+                raw = p["p"];
+            } else {
+                return usage("p must be a file path or an object {key: number or null} with registry");
+            }
+            for (const auto& [k, v] : raw.asObject())
+                if (!pValue(v)) return usage("p value of '" + k + "' must be a number or null");
+            r["form"] = "registry";
+            r["families"] = xstats::adjustFamilies(reg.value(), raw);
+        } else {
+            if (!p["correction"].isString() || (p["correction"].asString() != "holm" && p["correction"].asString() != "bh"))
+                return usage("correction must be holm or bh (or give registry)");
+            const bool isHolm = p["correction"].asString() == "holm";
+            if (p.contains(isHolm ? "q" : "alpha")) return usage(isHolm ? "q is a param of bh, not holm" : "alpha is a param of holm, not bh");
+            const char* levelKey = isHolm ? "alpha" : "q";
+            if (p.contains(levelKey) && !openUnit(p[levelKey])) return usage(std::string(levelKey) + " must be a number between 0 and 1");
+            if (!p["p"].isArray()) return usage("p must be a list of numbers or null with correction");
+            const auto& ps = p["p"].asArray();
+            if (p.contains("ids")) {
+                if (!p["ids"].isArray() || p["ids"].size() != ps.size()) return usage("ids must be a list of strings as long as p");
+                for (const auto& id : p["ids"].asArray())
+                    if (!id.isString()) return usage("ids must be a list of strings as long as p");
+            }
+            std::vector<xstats::PCell> cells;
+            for (std::size_t i = 0; i < ps.size(); ++i) {
+                if (!pValue(ps[i])) return usage("p[" + std::to_string(i) + "] must be a number or null");
+                const Json id = p.contains("ids") ? p["ids"].asArray()[i] : Json(static_cast<std::int64_t>(i));
+                cells.emplace_back(id, ps[i].isNull() ? std::nullopt : std::optional<double>(xstats::pyNumber(ps[i])));
+            }
+            const double level = p.contains(levelKey) ? p[levelKey].asDouble() : 0.05;
+            r["form"] = "list";
+            r["rows"] = isHolm ? xstats::holm(cells, level) : xstats::bh(cells, level);
+        }
+    } catch (const std::exception& e) {
+        return Result<Json>::fail("studio.stats.oracle_error", e.what());
+    }
+    return r;
+}
+
+CatalogInfo adjustCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
+        "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
+        "registry": {"type": "string", "description": "multiplicity registry file (read, never written); registry form"},
+        "p": {"description": "registry form: p file path or object {key: number or null}; list form: list of numbers or null"},
+        "correction": {"type": "string", "enum": ["holm", "bh"], "description": "list form"},
+        "ids": {"type": "array", "items": {"type": "string"}, "description": "list form row ids (default: integer index)"},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "holm, default 0.05"},
+        "q": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "bh, default 0.05"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.stats.adjust/1"]},
+        "form": {"type": "string", "enum": ["registry", "list"]},
+        "families": {"type": "object", "description": "stats.py adjust_families: {family: {kind, correction, rows}}"},
+        "rows": {"type": "array", "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}"}}})js");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "stats", "adjust", "--params", R"({"correction": "holm", "p": [0.01, 0.04, 0.03]})", "--json"}, 0,
+                   "Holm over three p values"},
+                  {{"studio", "stats", "adjust", "--params", R"({"correction": "bonferroni", "p": [0.1]})", "--json"}, 2,
+                   "an unknown correction is refused"}};
+    return c;
+}
+
+// ---------------------------------------------------------------- stats bootstrap (MG-902)
+Result<Json> cmdBootstrap(Invocation& inv) {
+    auto merged = mergeData(inv.params);
+    if (!merged.ok()) return merged;
+    const Json p = merged.value();
+    static const std::set<std::string> allowed = {"method", "units", "clusters", "statistic", "effect", "resamples", "seed", "level"};
+    for (const auto& [k, v] : p.asObject())
+        if (!allowed.count(k)) return usage("'" + k + "' is not a param of stats bootstrap");
+    const std::string method = p["method"].isString() ? p["method"].asString() : "";
+    if (method != "percentile" && method != "cluster" && method != "bca") return usage("method must be percentile, cluster or bca");
+    const std::string statistic = p.contains("statistic") ? (p["statistic"].isString() ? p["statistic"].asString() : "?") : "mean";
+    if (statistic != "mean" && statistic != "median") return usage("statistic must be mean or median");
+    if (p.contains("effect") && !p["effect"].isString()) return usage("effect must be a string");
+    if (p.contains("resamples") && !isIntIn(p["resamples"], 1)) return usage("resamples must be an integer of at least 1");
+    if (p.contains("seed") && !isIntIn(p["seed"], 0)) return usage("seed must be a non-negative integer");
+    if (p.contains("level") && !isUnit(p["level"])) return usage("level must be a number between 0 and 1");
+    const bool hasUnits = p.contains("units"), hasClusters = p.contains("clusters");
+    if (hasUnits == hasClusters) return usage("give units or clusters");
+    if (method == "percentile" && !hasUnits) return usage("percentile takes units");
+    if (method == "cluster" && !hasClusters) return usage("cluster takes clusters");
+    std::vector<double> units;
+    std::vector<std::vector<double>> clusters;
+    if (hasUnits && !finiteNumbers(p["units"], units)) return usage("units must be a list of finite numbers");
+    if (hasClusters) {
+        if (!p["clusters"].isArray()) return usage("clusters must be a list of lists of finite numbers");
+        for (const auto& c : p["clusters"].asArray()) {
+            clusters.emplace_back();
+            if (!finiteNumbers(c, clusters.back())) return usage("clusters must be a list of lists of finite numbers");
+        }
+    }
+    const int resamples = p.contains("resamples") ? static_cast<int>(p["resamples"].asInt()) : xstats::kBootstrapResamples;
+    const auto seed = p.contains("seed") ? static_cast<std::uint64_t>(p["seed"].asInt()) : xstats::kBootstrapSeed;
+    const double level = p.contains("level") ? p["level"].asDouble() : 0.95;
+    const std::string effect = p.contains("effect") ? p["effect"].asString() : "statistic";
+    const xstats::Statistic stat = statistic == "mean" ? xstats::Statistic([](const std::vector<double>& v) { return xstats::mean(v); })
+                                                       : xstats::Statistic([](const std::vector<double>& v) { return xstats::median(v); });
+    Json r = Json::object();
+    r["schema"] = "mg.stats.bootstrap/1";
+    r["method"] = method;
+    r["statistic"] = statistic;
+    try {
+        if (method == "percentile")
+            r["row"] = xstats::percentileBootstrapCi(units, stat, resamples, seed, level, effect);
+        else if (method == "cluster")
+            r["row"] = xstats::clusterBootstrapCi(clusters, stat, resamples, seed, level, effect);
+        else
+            r["row"] = xstats::bcaCi(units, stat, resamples, seed, level, hasClusters ? &clusters : nullptr, effect);
+    } catch (const std::exception& e) {
+        return Result<Json>::fail("studio.stats.oracle_error", e.what());
+    }
+    Json overrides = Json::object();
+    noteOverride(overrides, "BOOTSTRAP_RESAMPLES", xstats::kBootstrapResamples, p["resamples"]);
+    noteOverride(overrides, "BOOTSTRAP_SEED", static_cast<std::int64_t>(xstats::kBootstrapSeed), p["seed"]);
+    r["overrides"] = overrides;
+    return r;
+}
+
+CatalogInfo bootstrapCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["method"], "properties": {
+        "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
+        "method": {"type": "string", "enum": ["percentile", "cluster", "bca"]},
+        "units": {"type": "array", "items": {"type": "number"}, "description": "percentile, bca"},
+        "clusters": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "cluster, bca"},
+        "statistic": {"type": "string", "enum": ["mean", "median"]},
+        "effect": {"type": "string", "description": "row label, default statistic"},
+        "resamples": {"type": "integer", "minimum": 1},
+        "seed": {"type": "integer", "minimum": 0},
+        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "method", "statistic", "row", "overrides"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.stats.bootstrap/1"]},
+        "method": {"type": "string"},
+        "statistic": {"type": "string"},
+        "row": {"type": "object", "description": "stats.py percentile_bootstrap_ci, cluster_bootstrap_ci or bca_ci row"},
+        "overrides": {"type": "object", "description": "registered constants given another value: {NAME: {registered, given}}"}}})js");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "stats", "bootstrap", "--params", R"({"method": "percentile", "units": [1, 2, 3, 4]})", "--resamples", "200", "--json"}, 0,
+                   "percentile interval of the mean over 200 resamples"},
+                  {{"studio", "stats", "bootstrap", "--params", R"({"method": "percentile", "clusters": [[1]]})", "--json"}, 2,
+                   "percentile takes units"}};
+    return c;
+}
+
 }  // namespace
 
 void addStatsCommands(Registry& r) {
@@ -748,6 +958,16 @@ void addStatsCommands(Registry& r) {
     as.catalog = associationCatalog();
     as.songOptional = true;
     r.add(std::move(as));
+    CommandRow ad{"stats adjust", "Holm per confirmatory family and BH per exploratory family of a multiplicity registry, or Holm/BH over a p list, equal to stats.py (no song needed)",
+                  nullptr, false, {0, 1, 2}, cmdAdjust};
+    ad.catalog = adjustCatalog();
+    ad.songOptional = true;
+    r.add(std::move(ad));
+    CommandRow bs{"stats bootstrap", "Percentile, cluster and BCa bootstrap intervals of the mean or median equal to stats.py (no song needed)",
+                  nullptr, false, {0, 1, 2}, cmdBootstrap};
+    bs.catalog = bootstrapCatalog();
+    bs.songOptional = true;
+    r.add(std::move(bs));
 }
 
 }  // namespace mg::studio

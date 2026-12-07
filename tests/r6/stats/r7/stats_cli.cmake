@@ -24,6 +24,14 @@ macro(fail msg)
     math(EXPR _failures "${_failures} + 1")
 endmacro()
 
+# MG-902 FR-004: the input files (data/*.json, the hand-built registries among them) are read, never written; their
+# bytes are hashed before and compared after every run of the group.
+file(GLOB _inputs "${HERE}/data/*.json")
+foreach(_in IN LISTS _inputs)
+    file(SHA256 "${_in}" _h)
+    list(APPEND _hashes "${_in}=${_h}")
+endforeach()
+
 file(STRINGS "${HERE}/cases/${GROUP}.txt" _lines ENCODING UTF-8)
 set(_commands "")
 foreach(_line IN LISTS _lines)
@@ -89,6 +97,14 @@ foreach(_line IN LISTS _lines)
         string(REPLACE " " "_" _ck "${_cmd}")
         list(APPEND _caps_${_ck} "${_cap}")
     endforeach()
+endforeach()
+
+foreach(_pair IN LISTS _hashes)
+    string(REGEX MATCH "^(.*)=([0-9a-f]+)$" _m "${_pair}")
+    file(SHA256 "${CMAKE_MATCH_1}" _h)
+    if(NOT _h STREQUAL CMAKE_MATCH_2)
+        fail("input file ${CMAKE_MATCH_1} changed during the run (inputs are read only)")
+    endif()
 endforeach()
 
 # ---- key presence: every result-schema property of each captured command appears in a real capture ----
