@@ -42,7 +42,7 @@ Tests are required by the spec (SC-004): core.r7_theory_fixtures_v1 and cli.r7_t
 
 ## Phase 6: User Story 3 - independence (P2)
 
-- [ ] T016 [US3] After merging main: add src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h to governance.r7_generator_independence's list if G5b's test is on main, and run it (including its planted case); otherwise leave a marked open task for the lead in equivalence-log.md — OPEN FOR LEAD: governance.r7_generator_independence (G5b, MG-927) was not on main at the final merge 412cdd4c7; when it lands, add src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h to its source list (no product checker, key estimator or cadence/voice-leading include: only core json, project, random, result) and run it with its planted case
+- [x] T016 [US3] After merging main: add src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h to governance.r7_generator_independence's list if G5b's test is on main, and run it (including its planted case); otherwise leave a marked open task for the lead in equivalence-log.md — DONE by G5b (MG-927 branch feat/mg-927-929-validity-sets): src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h are the "MG-924 theory fixtures" line of governance.r7_generator_independence (forbidden: theory/checkers*, theory/preprocess_v2, analysis/key_estimate, theory_reference headers and the checker/key-estimator entry points), with two planted cases (a checkers_harmony.h include and an estimateKeyWith( call), both reported; the test passes
 
 ## Phase 7: Polish
 

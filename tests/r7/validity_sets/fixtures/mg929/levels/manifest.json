@@ -1,0 +1,467 @@
+{
+  "entries": [
+    {
+      "construct": "density",
+      "eligible": 10,
+      "outputs_sha256": "9619dfc80f0c1d78e417bfb049a47049132280c71d6d85f8698aa29cbdac774b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-01"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 10,
+      "outputs_sha256": "81c7dc97c020924401cd0f91158acd9538e24874b5bd6e8800770f21459e4ce5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-01"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 10,
+      "outputs_sha256": "9868c4f74565e28d0b8f296cd3464f4483fddbab6ddd29d65e90e3b6eab2bfc2",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-01"
+    },
+    {
+      "construct": "density",
+      "eligible": 10,
+      "outputs_sha256": "f790593fecf8cc7e585aa7aba074a61971289e417646bceefc9e16b69c8e1a16",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-02"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 10,
+      "outputs_sha256": "6602b039b6053deb79c51764614e3035fb5db0b4928cb8cb1b9e00b2865db087",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-02"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 10,
+      "outputs_sha256": "5d4ae9b09774050d877deb66fb6175032a235be29d7ae01f03bed535979cbf57",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-02"
+    },
+    {
+      "construct": "density",
+      "eligible": 10,
+      "outputs_sha256": "ac65345fbaaba6dbef3208f0b83b5601546a8d5be4f4c229d3e8d8f619c8684d",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-03"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 10,
+      "outputs_sha256": "da6a61aee6688326c016f958ac10262463c076cb9e4ae241a8cf51bf2d72f4a6",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-03"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 10,
+      "outputs_sha256": "da4c441721d2a44c943d6c754bcf125b9fd4f192bf494d2ec61e403ff1ec7694",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-03"
+    },
+    {
+      "construct": "density",
+      "eligible": 10,
+      "outputs_sha256": "2592ad79162d3701141450d448886cd1104e8dcf82053e0f3c2dae20c9b8b518",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-04"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 10,
+      "outputs_sha256": "7e6851c3287e8c5356d596de9e6445e022650affca0fc07190c7bb760d390493",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-04"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 10,
+      "outputs_sha256": "263b3229c782a1ad6238bbee093c4c30090c9ae09a654e79b863c8047b1b1f76",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "syn-04"
+    }
+  ],
+  "levels": 6,
+  "schema": "midigenesis.r6.construct_levels.v1",
+  "seeds": [
+    "20261203",
+    "20261204",
+    "20261205"
+  ]
+}

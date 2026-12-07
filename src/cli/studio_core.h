@@ -200,6 +200,9 @@ void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counter
 void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
+void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set|paraphrase-audit|plan-fields, lab check-set (studio_validity_sets.cpp)
+// MG-929: `validity levels --summary rho --recorded LIST` (studio_validity_sets.cpp); cmdLevels dispatches to it.
+Result<Json> cmdLevelsSummary(Invocation& inv);
 // MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
 void addMusicInputCommands(Registry& r);
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
