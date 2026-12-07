@@ -1,131 +1,200 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `studio corpus census/read/taxonomy/holdout-verify` and the attribute sidecars
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-913-916-corpus-runner-build` (spec directory `913-mg-913-studio-corpus-census-and-read`)
 
-**Created**: [DATE]
+**Created**: 2026-12-07
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-913, Round 7 group G6 (corpus, runner checks and build record), engineering amendment `round7pre1206`
+(owner 2026-12-06: "change of plans, i want to execute all of round 7 before running the freeze and experiments";
+"Yes, amend both", CLAUDE.md e912ef9cf). Plan: docs/lab/engineering/rounds/round7/round7-plan.md section 6 (G6),
+conditions (b) "holdout never opened (synthetic seal stand-in)" and (d). The recorded-plan corpus loader
+(scripts/experiments/corpus.py, MG-664, MG-739, MG-776) is the single reader of the recorded LLM data in Round 6. This
+feature gives the studio the same loader, census, record listing, attribute sidecar check, MGL diagnostic taxonomy and
+holdout seal verification, so the migration waves (M5, M6, M7) can make the experiment scripts short lists of steps.
+corpus.py stays in place until MG-965 removes it; holdout unseal stays in corpus.py (it runs only after MG-769).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Census and records of the recorded corpus (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A migrated experiment script (E13, E56, E58 and the other recorded-data entries) needs the deduplicated records of the
+recorded LLM sources and the source census exactly as corpus.py gives them, by calling one studio command.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: every recorded-data migration reads these records; the census is the committed record of what
+the corpus holds (docs/lab/engineering/rounds/round6/results/corpus-census.json).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the census on a planted root and on the recorded development sources of a full checkout, and
+compare with corpus.py census on the same root.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a root whose listed sources all exist, **When** `studio corpus census --root R` runs, **Then** the result
+   equals the document `corpus.py census` writes for R, key for key (sources with file counts and files_sha256,
+   metadata files, record tallies, accepted plans, hash mismatches, grades, A4 sharing, offline report cells, output
+   caps, unlisted recorded folders, prompt checks and sidecar pins).
+2. **Given** a source listing the same identity twice with equal raw fields, **When** the census runs, **Then** the
+   later copy is counted in duplicates_collapsed and named in the record's duplicate_files.
+3. **Given** two copies of one identity whose raw fields differ, **When** the census runs, **Then** it refuses with the
+   corpus.py message naming the identity, the differing fields and both files, and nothing is printed as a result.
+4. **Given** `--check FILE` with the committed census, **When** the census equals it byte for byte, **Then** outcome is
+   `equal`; otherwise outcome is `differs` with the differing top-level keys.
+5. **Given** `studio corpus read --root R --kind cell`, **When** it runs, **Then** the records equal the lines of
+   `corpus.py records --kind cell`, in the same order; with `--source ID` only that source's records are listed.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - MGL diagnostic taxonomy with its redaction guard (Priority: P1)
 
-[Describe this user journey in plain language]
+The MG-739 taxonomy counts the MGL diagnostic codes of the recorded attempts by turn and provider, without ever
+copying message, plan, prompt or reply text, and refuses when a read field holds an unredacted canary.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: it feeds the fix ranking and its redaction guard is a privacy rule.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: build the MG-739 planted fixture root, run the taxonomy and compare with corpus.py taxonomy; plant
+a canary and see the refusal.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the planted taxonomy root, **When** `studio corpus taxonomy --root R` runs, **Then** the document equals
+   `corpus.py taxonomy` on R (codes, unregistered, families, records by class, source, grade and provider, inputs).
+2. **Given** `--json OUT --md OUT2`, **When** it runs, **Then** both files are byte-identical to corpus.py's; with
+   `--check` the outcome is `equal` or `differs` naming the differing files.
+3. **Given** a read field that holds `MG739-CANARY-UNREDACTED` or `sk-ant-`, **When** the taxonomy runs, **Then** it
+   refuses naming only the record and field, never the text, and writes nothing.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Holdout seal verification on the seal record only (Priority: P1)
 
-[Describe this user journey in plain language]
+The holdout verification (MG-776) checks the seal record in tests/fixtures/r6/holdout (sealed.sha256 and, after the
+unseal, unseal.json and the unsealed copies) and reports one verdict.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: E43 and E63 read the holdout through this verdict; the holdout itself must never be opened.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: on a synthetic stand-in seal in a planted git root, each planted state gives the corpus.py
+verdict.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted root with only sealed.sha256, **When** `studio corpus holdout-verify --root R` runs, **Then**
+   outcome is `sealed` with the file count and set hash.
+2. **Given** an extra file next to the hash file before an unseal record, **Then** outcome is
+   `holdout_files_unexpected` listing it.
+3. **Given** a planted unseal of the stand-in (copies, unseal.json, committed after the evidence-build commit),
+   **Then** outcome is `verified`; a missing copy gives `holdout_files_missing`, a changed copy
+   `holdout_hash_mismatch`, an uncommitted record `unseal_not_committed`, a record naming another source commit
+   `unseal_not_after_freeze`, each with the corpus.py problem list and not_estimable field.
+4. **Given** a malformed hash file (bad line, unsorted, wrong set hash, CR bytes), **Then** it exits 5; an unreadable
+   hash file exits 3.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Frozen attribute sidecars (Priority: P2)
+
+The prompt and holdout attribute sidecars (rule r6-attr-1) are frozen before scoring; a check proves they equal their
+regeneration and their pins in corpus_sources.json.
+
+**Why this priority**: the sidecars are already frozen; the check guards them, and E44 and E63 read their rows.
+
+**Independent Test**: on a planted root with the tuning and holdout prompt files, the check and the rows equal
+corpus.py attributes.
+
+**Acceptance Scenarios**:
+
+1. **Given** the repository's sidecars, **When** `studio corpus attributes --root R` runs, **Then** outcome is `equal`
+   and the result lists both sidecars with their regenerated rows.
+2. **Given** a sidecar with one changed byte, **Then** outcome is `differs` with the corpus.py reasons (regeneration
+   and pin).
+3. **Given** `--write` on a planted root, **Then** both sidecars and the pins in the source list are written
+   byte-identical to corpus.py attributes --write.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A listed source path that does not exist, an unknown kind, a duplicated source id or a wrong schema: refused with
+  the corpus.py reason (exit 5).
+- A recorded empty model id: reported as null, labelled `unrecorded-model`, never invented.
+- A stage file that is not JSON: status `mgl_text` when it starts with `MGL `, else `text`.
+- A wire result.json that names a call the wire file does not record: refused as a conflicting duplicate.
+- The recorded sources live in the local-only .autonomy/evidence; on a checkout without them the census over the
+  recorded sources is skipped with a stated reason, and planted-root tests still run.
+- holdout-verify on a root whose git is unavailable after an unseal record exists: exit 3 (the verdict needs the
+  commit facts); before an unseal record no git query is made.
+- `--root` pointing at or into out/r6-holdout or the holdout backup: refused (exit 7) before anything is read.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio MUST offer `corpus census`, `corpus read`, `corpus attributes`, `corpus taxonomy` and
+  `corpus holdout-verify` on both hosts (midigenesis_ws and the Qt-free midigenesis_studio_core), each with the
+  mg.studio.cli/1 envelope, the one exit-code table, a closed parameter schema, an output schema and catalog examples;
+  they open no song.
+- **FR-002**: The loader MUST read only the sources listed in the source list (default
+  `scripts/experiments/corpus_sources.json` under `--root`, override `--sources`), in list order, with the corpus.py
+  readers for the six kinds (mg286_run, mg286_report, run_meta, wire_tree, mg642_song, client_session), the same
+  record fields, grades, unbindable reasons, labels, duplicate handling and A4 plan sharing.
+- **FR-003**: `corpus census` MUST give the corpus.py census document (schema midigenesis.r6.corpus_census.v1) as the
+  result; `--out FILE` writes the corpus.py census text byte-identically; `--check FILE` reports outcome `equal` or
+  `differs` (with the differing top-level keys) and exits 0.
+- **FR-004**: `corpus read` MUST list the records (all, or `--kind K`, or `--source ID`) in corpus.py record order with
+  the corpus.py record fields.
+- **FR-005**: `corpus attributes` MUST regenerate both sidecars by rule r6-attr-1, report outcome `equal` or `differs`
+  with the corpus.py reasons and the regenerated rows, and with `--write` write the sidecars and pins as corpus.py does.
+- **FR-006**: `corpus taxonomy` MUST give the corpus.py taxonomy document (schema midigenesis.r6.mgl_error_taxonomy.v1)
+  and markdown, with `--registry`, `--p1 FILE|none`, `--json`, `--md` and `--check`; the redaction guard MUST refuse a
+  canary in any read field, naming record and field only.
+- **FR-007**: `corpus holdout-verify` MUST give the corpus.py holdout_check document (schema
+  midigenesis.r6.holdout_check.v1) with the same outcomes and problem lists, reading only tests/fixtures/r6/holdout,
+  the evidence-build record and, after an unseal record exists, the git history of the unseal record.
+- **FR-008**: No corpus command MUST open, list, copy or hash out/r6-holdout or the holdout backup: a root, sources
+  file or source path naming either is refused before any read.
+- **FR-009**: The loading, census, sidecar, taxonomy and seal logic MUST live in Qt-free mg_core; the studio commands
+  only parse options, call it and print.
+- **FR-010**: Errors MUST map to the studio table: usage 2, unreadable file 3, invalid JSON 4, a loader refusal
+  (unknown source, conflicting duplicate, wrong schema), an unredacted canary or a malformed seal record 5, a refused
+  root or an existing output without `--overwrite` 7.
+- **FR-011**: Output MUST be canonical JSON with repository-relative paths and sha256 values only: no absolute path,
+  clock, host or random draw.
+- **FR-012**: A governance check `governance.r7_corpus_single_reader` MUST fail when any code file outside the allowed
+  readers (corpus.py, the mg_core corpus sources and the check itself) names corpus_sources.json or the recorded
+  evidence folder; it MUST be proven to fail on a planted second reader.
+- **FR-013**: Equivalence with corpus.py MUST be shown on D, S and P inputs (hand-built and planted roots, the MG-739
+  and MG-776 stand-ins) and, for the recorded LLM data, only as I-intermediates (census and taxonomy counts already
+  committed); never the holdout, its backup or the sealed briefs.
+- **FR-014**: The catalog page, studio action audit and generated Python client api block MUST be regenerated through
+  their generators; corpus.py MUST stay unchanged.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Source list**: schema, ordered sources (id, kind, path, provider, date), scan roots, prompt sets, frozen pins,
+  default output caps.
+- **Record**: one deduplicated cell, call, stage or session with provider, model, label, arm, prompt, seed, status,
+  hashes, token counts, grade and reason.
+- **Census**: per-source file hashes and tallies, grades, accepted plans, output caps and prompt checks.
+- **Taxonomy**: per-code first and repair counts by provider, removal counts, families, record classes.
+- **Seal record**: sealed.sha256 lines and set hash, unseal.json, evidence-build source commit, verdict.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted corpus roots and on the recorded development sources, the census equals corpus.py's for
+  100% of keys, duplicates and conflicts included.
+- **SC-002**: The taxonomy JSON and markdown and the sidecar check equal corpus.py's on the planted roots and the
+  repository's sidecars.
+- **SC-003**: All six holdout verdicts and both malformed-record exits equal corpus.py's on the synthetic stand-in.
+- **SC-004**: The governance check fails on a planted second reader and passes on the repository.
+- **SC-005**: `ctest -R "^(core\.r7_corpus|cli\.r7_corpus|governance\.r7_corpus_single_reader|core\.r7_corpus_taxonomy|cli\.r7_corpus_holdout_verify)$"`
+  passes on the Release build; a test asserts no path under out/r6-holdout is named by any test input or touched.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The Python oracle (corpus.py) runs once from a scratch script on the planted roots to produce pinned expected
+  outputs; the script and output hashes are recorded in the feature's equivalence log and the script is not committed.
+- The planted roots reuse the shapes of tests/r6/corpus/test_corpus_loader.py, tests/r6/mgl/taxonomy/fixture.py and
+  tests/r6/holdout/standin.py, committed as small fixture trees or built by the CLI test.
+- Defaults are relative to `--root` (default the current directory), where corpus.py defaulted to its own repository;
+  with `--root` at the repository the two agree.
+- Holdout unseal, the removal of corpus.py and the re-pointing of experiment scripts are out of scope.
