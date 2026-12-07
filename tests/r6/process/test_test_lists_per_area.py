@@ -90,7 +90,16 @@ class Names(unittest.TestCase):
         listed = {t["name"] for t in json.loads(r.stdout)["tests"]}
         # build.parallel_compile checks the Visual Studio project file, so only VS-generator trees register it.
         generator_only = {"build.parallel_compile"}
-        missing = sorted(set(names) - listed - generator_only)
+        # Off Windows, names registered only inside if(WIN32) blocks are listed in tests/windows_only.cmake, whose
+        # registry rows carry present 0 there; those are not lost names. Windows keeps the full comparison.
+        windows_only_absent = set()
+        registry = Path(ARGS["build_dir"]) / "windows_only" / "registry.tsv"
+        if sys.platform != "win32" and registry.is_file():
+            for row in registry.read_text(encoding="utf-8").splitlines():
+                cols = row.split("\t")
+                if len(cols) == 3 and cols[2] == "0":
+                    windows_only_absent.add(cols[0])
+        missing = sorted(set(names) - listed - generator_only - windows_only_absent)
         self.assertEqual(missing, [], f"{len(missing)} test(s) of the snapshot are no longer registered")
 
 
