@@ -58,6 +58,7 @@
         "harness_mutation_driver_test.cmake",
         "timeline_readonly_check.cmake",
         "auto_album_cli.cmake",
+        "mcp_adversarial_fixture.cmake",
         "auto_cli.cmake",
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
