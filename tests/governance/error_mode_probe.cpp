@@ -10,6 +10,8 @@
 //   mg_error_mode_probe --serve <dir>  writes <dir>/ready, waits up to 60 s for <dir>/go, then starts itself as `--child` on its console,
 //                                      as the server starts cl.exe, and writes the child's exit code to <dir>/result
 //   mg_error_mode_probe --child        exits 0
+//   mg_error_mode_probe --desktop      prints the window station and desktop it runs on, as
+//                                      "desktop: <station>\<desktop> (interactive|non-interactive)" (chore C26)
 //   mg_error_mode_probe --kill-after <ms> <command> [args...]
 //                                      starts the command (the raw command-line text after <ms>) as a plain child, in no
 //                                      job of its own, and after <ms> milliseconds terminates that one process only, as
@@ -106,6 +108,20 @@ int killAfter(DWORD ms) {
     return rc;
 }
 
+// Chore C26: where this process runs; mg_job_run starts its tree on a private non-interactive station "MgJobRun-...".
+int printDesktop() {
+    wchar_t station[256] = {}, desk[256] = {};
+    DWORD n = 0;
+    USEROBJECTFLAGS flags{};
+    const HWINSTA ws = GetProcessWindowStation();
+    if (!ws || !GetUserObjectInformationW(ws, UOI_NAME, station, sizeof station - sizeof station[0], &n)) return 4;
+    const HDESK d = GetThreadDesktop(GetCurrentThreadId());
+    if (!d || !GetUserObjectInformationW(d, UOI_NAME, desk, sizeof desk - sizeof desk[0], &n)) return 5;
+    const bool visible = GetUserObjectInformationW(ws, UOI_FLAGS, &flags, sizeof flags, &n) && (flags.dwFlags & WSF_VISIBLE);
+    std::printf("desktop: %ls\\%ls (%s)\n", station, desk, visible ? "interactive" : "non-interactive");
+    return 0;
+}
+
 std::wstring widen(const char* s) {
     std::wstring w;
     for (; *s; ++s) w.push_back(static_cast<wchar_t>(static_cast<unsigned char>(*s)));
@@ -150,6 +166,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc >= 2 && std::strcmp(argv[1], "--child") == 0) return 0;
+    if (argc >= 2 && std::strcmp(argv[1], "--desktop") == 0) return printDesktop();
     if (argc >= 4 && std::strcmp(argv[1], "--kill-after") == 0)
         return killAfter(static_cast<DWORD>(std::strtoul(argv[2], nullptr, 10)));
     std::printf("error mode: %u\n", static_cast<unsigned>(GetErrorMode()));

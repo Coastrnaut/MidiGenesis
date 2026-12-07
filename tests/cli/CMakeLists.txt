@@ -675,7 +675,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_script_kill_census)
     add_test(NAME cli.r6_studio_script_kill_census COMMAND mg_qt_tests r6_studio_script_kill_census "${PROJECT_SOURCE_DIR}"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census")
-    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" RUN_SERIAL TRUE
+    # Chore C31 (2026-12-07): not RUN_SERIAL. Every project folder, script and report is under its own work dir
+    # (r6_studio_script_kill_census in this binary dir) and the children only read the census folder they run in, so
+    # it shares no file; as a serial test it held the whole suite for 148-197 s.
+    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK"
         TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
 endif()
 # MG-716 (R6-142) cli.r6_brief_robustness: the brief-perturbation robustness harness on the plan path through
