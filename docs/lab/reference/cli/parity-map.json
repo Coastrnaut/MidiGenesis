@@ -1528,6 +1528,63 @@
         }
       ]
     },
+    "corpus census": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_corpus.cpp",
+          "calls": [
+            "co::load(",
+            "co::census("
+          ]
+        }
+      ]
+    },
+    "corpus read": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_corpus.cpp",
+          "calls": [
+            "co::recordsOf("
+          ]
+        }
+      ]
+    },
+    "corpus attributes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_corpus.cpp",
+          "calls": [
+            "co::checkAttributes("
+          ]
+        }
+      ]
+    },
+    "corpus taxonomy": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_corpus.cpp",
+          "calls": [
+            "co::taxonomy(",
+            "co::taxonomyMarkdown("
+          ]
+        }
+      ]
+    },
+    "corpus holdout-verify": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_corpus.cpp",
+          "calls": [
+            "co::holdoutVerify("
+          ]
+        }
+      ]
+    },
     "smf dump": {
       "kind": "cli_only",
       "cli": [

@@ -58,6 +58,40 @@
       }
     },
     {
+      "glob": "tests/fixtures/r7/corpus/expected/*",
+      "class": "behaviour",
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)",
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      }
+    },
+    {
+      "glob": "tests/fixtures/r7/corpus/planted/**",
+      "class": "input",
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "glob": "tests/fixtures/r7/corpus/conflict/**",
+      "class": "input",
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "glob": "tests/fixtures/r7/corpus/badsource/**",
+      "class": "input",
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "glob": "tests/fixtures/r7/corpus/canary/**",
+      "class": "input",
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "glob": "tests/fixtures/r7/corpus/standin/**",
+      "class": "input",
+      "why": "MG-913 synthetic seal stand-in (3 briefs, 3 sidecars, 2 songs, never the sealed holdout): its sealed.sha256 is test input for holdout-verify, not an output pin"
+    },
+    {
       "glob": "tests/r6/e14/fixtures/provider-send-mock-*.json",
       "class": "input",
       "why": "chore C21 (research condition 9): real `studio provider send --provider mock:` output per fault (envelope and --out run manifest) on a scratch project; request, response, file and revision hashes are recorded output read as test input by research.r6_e14 (key presence and observe), not output pins"
