@@ -9,6 +9,7 @@ Pre-build (spec FR-010): the run of record waits for MG-768 and MG-769 and the r
 import importlib.util
 import json
 import math
+import os
 import shutil
 import sys
 import tempfile
@@ -21,7 +22,7 @@ import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
 import stats  # noqa: E402
 
-ANALYSIS = REPO / "scripts" / "experiments" / "e32" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py"  # MG-942: oracle export
 E04 = REPO / "scripts" / "experiments" / "e04" / "analysis.py"
 TYPES = ["exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"]
 

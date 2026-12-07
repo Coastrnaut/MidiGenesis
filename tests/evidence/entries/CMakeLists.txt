@@ -32,3 +32,43 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                              PASS_REGULAR_EXPRESSION "r7_equiv_e59: OK")
     endif()
 endif()
+
+# Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
+# chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.
+set(MG_R7_ORACLE_M5_REV 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)  # main before the M5 rewrites (MG-942..944)
+foreach(_e e39 e32)
+    set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
+    add_test(NAME evidence.r7_oracle_${_e}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M5_REV}
+                     "-DOUT=${MG_R7_ORACLE_${_e}}" -DPATH=scripts/experiments/${_e} "-DREPO=${PROJECT_SOURCE_DIR}"
+                     -DNAME=r7_oracle_${_e} -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+    set_tests_properties(evidence.r7_oracle_${_e} PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_${_e}
+                         PASS_REGULAR_EXPRESSION "r7_oracle_${_e}: OK")
+endforeach()
+if(Python3_EXECUTABLE)
+    if(TEST research.r6_e39)
+        set_tests_properties(research.r6_e39 PROPERTIES FIXTURES_REQUIRED "r7_oracle_e39;r7_oracle_e32"
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39};MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}")
+    endif()
+    if(TEST research.r6_e32)
+        set_tests_properties(research.r6_e32 PROPERTIES FIXTURES_REQUIRED r7_oracle_e32
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}")
+    endif()
+    # MG-942: old analysis vs step list + `mg_evidence entry analyze` (E39 on the old test's planted roots, S; E32 on
+    # every simulated studio case of the old test recorded as MG-909 files, P). mg_evidence only, no studio binary.
+    if(TARGET mg_evidence AND TARGET midigenesis_studio_core)
+        add_test(NAME research.r7_equiv_e39
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e39/test_e39_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e39 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED "r7_oracle_e39;r7_oracle_e32"
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39};MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e39: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        add_test(NAME research.r7_equiv_e32
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e32/test_e32_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 600
+                             FIXTURES_REQUIRED r7_oracle_e32 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+    endif()
+endif()
