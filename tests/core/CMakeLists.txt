@@ -1098,3 +1098,12 @@ add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_chec
 add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)
+
+# MG-917 (Round 7 G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
+# planted inputs only).
+mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_check.cpp)
+target_link_libraries(r7_smf_check PRIVATE mg_core)
+mg_apply_flags(r7_smf_check)
+add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
+add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
+set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)

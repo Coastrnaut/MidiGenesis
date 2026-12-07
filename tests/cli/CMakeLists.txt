@@ -852,3 +852,21 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_album_sequence PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_sequence: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-917 (Round 7 G3): `studio smf dump|diff|write` on both hosts against the Python oracle values (development inputs
+# only; real-studio fixtures regenerated and key presence checked, condition 9).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mode smf write)
+        if(_mode STREQUAL "smf")
+            set(_name cli.r7_smf)
+        else()
+            set(_name cli.r7_smf_write)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_smf_${_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_cli.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_cli: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()

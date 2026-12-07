@@ -1,0 +1,114 @@
+{
+ "fixtures": [
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/compile/reference.mgl --out reference.mid --seed 1",
+   "file": "reference.mid",
+   "from": "tests/fixtures/mgl/compile/reference.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "f71734764300f92437eaa2927a57ee5913bad1d91dc1ef754d992b67e692dbf1"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/reference.mid --out reference.reimport.mid --seed 1",
+   "file": "reference.reimport.mid",
+   "from": "tests/fixtures/r7/smf/reference.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "f71734764300f92437eaa2927a57ee5913bad1d91dc1ef754d992b67e692dbf1"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/harmony/mixed_meter.mgl --out mixed_meter.mid --seed 1",
+   "file": "mixed_meter.mid",
+   "from": "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "1bcc2924083b3b8d2aa935346b22eeff9a8c211e032e998429b3265e77e4b23c"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/mixed_meter.mid --out mixed_meter.reimport.mid --seed 1",
+   "file": "mixed_meter.reimport.mid",
+   "from": "tests/fixtures/r7/smf/mixed_meter.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "1bcc2924083b3b8d2aa935346b22eeff9a8c211e032e998429b3265e77e4b23c"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/harmony/pickup_compound.mgl --out pickup_compound.mid --seed 1",
+   "file": "pickup_compound.mid",
+   "from": "tests/fixtures/mgl/harmony/pickup_compound.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "aba2f5d09052eaf11108da78f1a339a320df30e1c1d0c641b13f40a10b80c03a"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/pickup_compound.mid --out pickup_compound.reimport.mid --seed 1",
+   "file": "pickup_compound.reimport.mid",
+   "from": "tests/fixtures/r7/smf/pickup_compound.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "aba2f5d09052eaf11108da78f1a339a320df30e1c1d0c641b13f40a10b80c03a"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/arrangement/five_minute.mgl --out five_minute.mid --seed 1",
+   "file": "five_minute.mid",
+   "from": "tests/fixtures/mgl/arrangement/five_minute.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "3272548bc1a557fa515d84b5485c9ff843cb14e9ec62bfcdc1bb1d16bba923a5"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/five_minute.mid --out five_minute.reimport.mid --seed 1",
+   "file": "five_minute.reimport.mid",
+   "from": "tests/fixtures/r7/smf/five_minute.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "7e672665592b3718ebf5c69646d3c95a7cf934a501f5aa03e512c6811cf31fb4"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/register_planner/layered.mgl --out layered.mid --seed 1",
+   "file": "layered.mid",
+   "from": "tests/fixtures/mgl/register_planner/layered.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "cc055335742e32ef227f69b513bd8df7e8686ea4e2eb72bb8cf88e2b71a41796"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/layered.mid --out layered.reimport.mid --seed 1",
+   "file": "layered.reimport.mid",
+   "from": "tests/fixtures/r7/smf/layered.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "cc055335742e32ef227f69b513bd8df7e8686ea4e2eb72bb8cf88e2b71a41796"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/mgl/robustness/short_intro.mgl --out short_intro.mid --seed 1",
+   "file": "short_intro.mid",
+   "from": "tests/fixtures/mgl/robustness/short_intro.mgl",
+   "kind": "realised",
+   "seed": 1,
+   "sha256": "eaaef47d7af3eb04b4f47c2a28e6ce63d44fe6ff68fdc651247f359eb53feaa5"
+  },
+  {
+   "class": "D",
+   "command": "studio snapshot --input tests/fixtures/r7/smf/short_intro.mid --out short_intro.reimport.mid --seed 1",
+   "file": "short_intro.reimport.mid",
+   "from": "tests/fixtures/r7/smf/short_intro.mid",
+   "kind": "reimport",
+   "seed": 1,
+   "sha256": "eaaef47d7af3eb04b4f47c2a28e6ce63d44fe6ff68fdc651247f359eb53feaa5"
+  }
+ ],
+ "note": "MG-917 condition-9 fixtures: SMF realised by the real studio (midigenesis_studio_core) from development plans outside every registered set, and their re-imports; regenerated and compared by cli.r7_smf (R1). Never registered inputs.",
+ "schema": "mg.r7.smf_fixtures/1"
+}

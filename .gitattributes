@@ -132,3 +132,4 @@ tests/r6/mgl/fixits/results.json text eol=lf
 # MG-807 validity fold: index.json pins the sha256 of the exact LF bytes of each card-results file
 docs/lab/engineering/rounds/round6/results/validity/** text eol=lf
 docs/lab/engineering/rounds/round6/validity-summary.md text eol=lf
+tests/fixtures/r7/** -text
