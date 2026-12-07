@@ -164,7 +164,8 @@ and no silent default on studio output.
 
 - **FR-001**: scripts/experiments/e50/analysis.py and scripts/experiments/e04/analysis.py MUST each become a plain step
   list of 50-120 lines keeping analyze(ctx), with no statistics, regex, hashing, selection, calibration or result
-  construction of their own.
+  construction of their own; the only branch on studio output left in a step list is E04's "labels.json has an
+  occurrence" check (Clarifications).
 - **FR-002**: E50's analysis MUST move into `mg_evidence entry analyze --entry E50` (stages `seed` and `full`),
   reproducing build_items (registry order by code, MAX_CODES, example and song candidates, first error equal to the
   seeded code, items/<code>--<origin>.mgl, item sha256, fixed_sha256 when exactly one fix), the repairer pin, the mined
@@ -184,7 +185,8 @@ and no silent default on studio output.
   its stats feature on the MG-721 fixtures before this migration (condition 7); the only numeric routine written in the
   entries is E04's mid-rank AUC, ported unchanged from the oracle.
 - **FR-007**: Every studio call MUST go through the MG-909 recording step with the old argv, order and count per unit
-  (plus the declared E04 corpus calls); the analysis MUST read only listed recorded files of the same run whose sha256
+  (plus the declared E04 corpus calls; the seed, reachable and plan stages are analysis calls, logged by the runner as
+  such and not counted as studio calls); the analysis MUST read only listed recorded files of the same run whose sha256
   matches; studio-written output files the analysis reads (E04 labels.json, E50 item files) MUST lie inside the run
   folder and their sha256 MUST be reported in the analysis envelope.
 - **FR-008**: Every key read from studio output MUST be classed required or optional from its emitter with a src
