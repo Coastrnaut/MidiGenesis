@@ -42,7 +42,10 @@ set(_pin_base "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53"
 # --all version 1 (before MG-895, on the parent commit) is kept; version 2 is the same report after merging main, where
 # MG-885 (seam deviation 2) makes the seam metrics use the V2 quantisation guard and record it (src/analysis/metric_seam.cpp).
 set(_pin_all_v1 "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a")
-set(_pin_all "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622")
+set(_pin_all_v2 "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622")
+# Version 3 is the same report after the next merge of main, where MG-877/MG-890 (sep/1) add cadence_voice_separation
+# to the seam report (src/analysis/metric_seam.cpp); the values are unchanged.
+set(_pin_all "ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6")
 # sha256 of the whole legacy `midigenesis analyze a.mgproj [--weights jazz]` output before MG-895.
 set(_pin_legacy "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591")
 set(_pin_legacy_jazz "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492bc28028c8")

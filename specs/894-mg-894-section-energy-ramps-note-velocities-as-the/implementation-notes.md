@@ -76,7 +76,7 @@ version 2, previous path, reason naming MG-894, the write command and the reader
 | Version 1 (kept) | Version 2 (new) | Written with | Readers moved to version 2 |
 |---|---|---|---|
 | tests/r6/transforms/labels | tests/r6/transforms/labels-v2 | `r6_transform_suite_check tests/fixtures <dir> --write` | core.r6_transform_suite, core.r6_development_detector, core.r6_inner_voice_motif, core.r6_all_voices_fingerprint, core.r6_simrepr_invariance (tests/core/CMakeLists.txt) |
-| tests/r6/faults | tests/r6/faults-v2 (README.md copied byte-identical) | `r6_fault_set_check tests/fixtures <dir> --write` | governance.r6_fault_set_manifest |
+| tests/r6/faults | tests/r6/faults-v2 (README.md copied byte-identical) | `r6_fault_set_check tests/fixtures <dir> --write` | governance.r6_fault_set_manifest; core.r6_auto_fault_locator (MG-763) reads the version 2 key |
 | tests/r6/metamorphic/levels (manifest.json, frozen.json) | tests/r6/metamorphic/levels-v2 (manifest.json, frozen.json created by the tool, sha256 67615d80...) | `r6_construct_levels_check --write tests/fixtures/r6/main/songs <dir>` | core.r6_construct_levels; governance.r6_construct_levels_frozen checks both versions against their own frozen.json |
 | tests/r6/mgl/versions/manifest.json | tests/r6/mgl/versions-v2/manifest.json (version, previous and reason fields; documents and grammar snapshots shared through `../versions/`) | `r6_mgl_versions record <dir>` | core.r6_mgl_version_corpus, core.r6_mgl_migration_registry |
 

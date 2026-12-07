@@ -51,3 +51,5 @@ as `_pin_all_v1` and checks version 2 (0aaaffca...), taken on the merged build; 
 with and without `--composite`, and the baseline report pin (28b3db77...) is unchanged. Catalog page, CLI reference,
 parity report and the studio client api block were regenerated after the merge (MG-889/MG-893 options beside
 `--composite`).
+
+After the third merge of main, MG-877/MG-890 (sep/1) add `cadence_voice_separation` to the seam report, so the `--all` report pin moves to version 3 (ac3b8ae3...); version 2 (0aaaffca...) is kept as `_pin_all_v2`. The report is still checked equal with and without `--composite` apart from the composite block.
