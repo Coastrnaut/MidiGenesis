@@ -172,6 +172,8 @@ So, under the lead's own rule, the 41 in-process files stay Python. A file of th
 2. Every planted callable is re-expressed as a response fixture, and the mutation run (6.2 item 5) shows each old planted case failing in both.
 3. No assertion depends on a module attribute override or an internal function call. Any assertion that does stays in a Python test (T3 rule), so the file splits or stays Python.
 
+Owner decision (relayed by the PM, 2026-12-07): "Convert all 41, scheduled last". Conditions (1)-(3) are binding. The fake-studio seam comes first and passes O2, O3 and O9. Assertions under (3) go into a small residual Python file per entry, checked against `docs/lab/round7/residual-python-baseline.md` (159 internal-access sites in 41 files).
+
 Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ tests in every case.
 
 ### 6.5 Inputs and timing
