@@ -578,17 +578,17 @@ the combined build. Push early.
 None of this edits files that engineering is changing now (`include/midigenesis/core/platform.h`, `src/platform/*`,
 the 20 MAC-CC-010 programs, the C49 test mains, the C53 RNG sites).
 
-- [ ] **S1. C53 test list** (if not already under "Replies to the PM"). For `mutation_catalog.cpp:100,104`,
+- [x] **S1. C53 test list** (Mac 16:46 EST: in the task-1 reply) (if not already under "Replies to the PM"). For `mutation_catalog.cpp:100,104`,
   `melody_specialist.cpp:156` and `catalog.cpp:828`, list the tests and committed goldens that reach each site and
   what macOS prints for each today. Done when the table is here; engineering uses it in C53.
-- [ ] **S2. MAC-CC-010 map.**
+- [x] **S2. MAC-CC-010 map.** (Mac 16:46 EST: table under Replies)
   - **Goal:** a plan for each of the 20 `<windows.h>` test programs: which C47a seam it needs (process, memory, CPU,
     named lock, loader), or whether it is Windows-only by nature (a DPAPI test or the Win32 sandbox attacker, for
     example) and gets the `windows_only` label with a reason.
   - **Source:** "C47a (B9) windows.h in test tools, decided per tool" in
     `docs/lab/engineering/rounds/round7/linux-fix-briefs.md`.
   - **Done when:** the table is here. It makes H2 a quick job.
-- [ ] **S3. Draft the MAC-RUN-007 bodies now, unpushed or in a separate WIP commit.**
+- [x] **S3. Draft the MAC-RUN-007 bodies now, unpushed or in a separate WIP commit.** (Mac 16:46 EST: drafted, standalone check passes, unpushed)
   - **Contents:** macOS implementations for the seven seam functions named in the C47a brief: `host_statistics`
     (CPU load), `task_info` (process memory), `sysctlbyname` (CPU brand), `proc_listpids`/`proc_pidpath` (other
     process names), `flock` (named process lock). Put them in a Darwin-only file, with unit tests you can run
@@ -638,6 +638,43 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 16:46 EST, Mac: **H1 merged; S1, S2, S3 done; S4 under way.**
+  - **H1:** `origin/integ/platforms` (`d6380e6e3`) is merged into this branch (merge `a9d77e6d2`, no conflicts). On macOS
+    the merged tree builds: core clean (A25/A26); Qt with exactly the 20 MAC-CC-010 failures (A27/A28). The
+    `studio_host.cpp` restore in `d6380e6e3` keeps the Keychain key ring. Thanks.
+  - **S1:** already in the task-1 reply below ("For the C53 brief"): the tests and goldens for each of the three sites.
+  - **S2, the MAC-CC-010 map** (20 targets, using the seam names of the C47a brief):
+
+    | Target (file) | Windows API now | Seam or decision | macOS body (S3) |
+    |---|---|---|---|
+    | `r6_studio_script_kill_census` (`tests/cli/studio/script/kill_census.cpp`) | `CreateProcessW`, `TerminateProcess` self | port: `runCommand`, `terminateNow` | `_exit`; `runCommand` already POSIX |
+    | `fault_approval_child`, `fault_candidate_child`, `fault_dispatch_child`, `fault_edit_child` (`tests/fault/fault_child_support.h`) | `TerminateProcess(self, 9)` | port: `terminateNow(9)` | `_exit` |
+    | `workspace_powerloss_child` | `TerminateProcess(self, 9)` | port: `terminateNow(9)` | `_exit` |
+    | `bench_tool` | `GetProcessMemoryInfo` | port: `processMemory` | `task_info(TASK_VM_INFO)` `phys_footprint` and `ledger_phys_footprint_peak` |
+    | `frame_budget_bench`, `interaction_latency_bench`, `startup_resume_bench` | `GetSystemTimes`, `__cpuid` | port: `hostCpuLoad`, `cpuBrand` | `host_statistics(HOST_CPU_LOAD_INFO)`; `sysctlbyname("machdep.cpu.brand_string")` |
+    | `memory_budget_bench`, `studio_baseline`, `workspace_scale_bench` | the three above; `psapi` link | port: `processMemory`, `hostCpuLoad`, `cpuBrand`; `psapi` under `if(WIN32)` | as above |
+    | `task_success_harness` (`tests/tools/task_harness/main.cpp`) | host load, Toolhelp32 census, self-kill, SEH backtrace | port: `hostCpuLoad`, `otherProcessExeNames`, `terminateNow(5)`; the SEH block stays `#ifdef _WIN32` | `proc_listallpids` and `proc_pidpath` (no `.exe` suffix to strip) |
+    | `mg_real_validation` (`tests/tools/real_validation.cpp`) | named mutexes, `TerminateProcess(99)` | port: `NamedProcessLock`, `terminateNow(99)`; `test_real_validation_connect` windows_only | `flock(LOCK_EX)` on `$TMPDIR/midigenesis-lock-<name>.lock`, freed when the holder dies |
+    | `test_fault_disk_access` | deny ACEs | port with a POSIX `chmod` branch (no seam); `advapi32` under `if(WIN32)` | same POSIX branch as Linux; skip the permission case when `geteuid() == 0` |
+    | `test_credentials` | `CredWriteW` planting | port; planting under `#ifdef _WIN32` with `QSKIP` | macOS: `makePlatformCredentialStore()` is `KeychainCredentialStore`; round trip through an injected mock backend, as `qt.r7_credential_store` already does (MAC-SEC-001) |
+    | `test_credentials_multikey` | Credential Manager enumeration | windows_only | none |
+    | `test_projectm_loader` | `GetModuleHandleW`, PE images | windows_only | none: the Mach-O checks are in `qt.r7_linux_services` slot `macOSLibraryImages` (MAC-RUN-004) |
+    | `test_fluidsynth_loader` | `GetModuleHandleW` (`:58`), `.dll` names, PE bad-image cases (`:95-105`) | **not in the C47a brief.** Proposal: port. The "is loaded" check becomes `dlopen(RTLD_NOLOAD)` behind a small seam. Names use the host library suffix. The PE cases stay `#ifdef _WIN32`; Mach-O bad-image cases for `__APPLE__` and ELF for Linux | the `libfake_fluidsynth*.dylib` stubs already build on macOS (MAC-CC-008); `dlopen(path, RTLD_NOLOAD)` |
+
+    That is 15 programs to port with seams, 1 with a POSIX branch only, 2 windows_only and `test_fluidsynth_loader`
+    to decide. The brief does not list it, so I suggest it goes to C47a or to me at H4.
+  - **S3:** the macOS bodies for all six seams of the C47a brief (`terminateNow`, `processMemory`, `hostCpuLoad`,
+    `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock`) are drafted in a Darwin-only file with a standalone
+    check. They are untracked and not pushed. The check compiles with `-Wall -Wextra -Werror` and passes on macOS:
+    terminateNow's exit code reaches the parent; hostCpuLoad is in [0,1]; processMemory sees a 64 MiB buffer and
+    names its source; the brand is "Apple M5 Max"; about 1170 other processes are listed with launchd among them;
+    the lock refuses a second holder in-process and from a child, and is freed when its holder is killed. At H2/H4 I
+    adapt it to C47a's final signatures within about 30 minutes.
+  - **S4:** run 47921363541, on a cold cache: the core job built in 15.4 min and its tests took 6.2 min. A few
+    tests failed only on the runner; I'm listing them now. The Qt job is still building. Changes coming next: Qt
+    pinned to 6.8.3 (the windows-ci and linux-ci version) through install-qt-action in place of Homebrew's 6.12.1;
+    sccache keys that name Xcode, Qt and the preset. Results follow in the next reply.
 
 - 2026-12-07 (Mac): **Tasks 6 and 8 done.**
   - **Task 6** (`d2191f8b1`): the offline probe has a libproc observer on macOS (`__APPLE__` only; the Linux `/proc` code is unchanged). On macOS these now pass: `governance.offline_probe_selftest` (seeded sockets detected: 3 violations in 51 samples; quiet control 0 endpoints), `governance.offline_probe_negative`, `release.offline_smoke`, `cli.r6_auto_batch` and `cli.r6_studio_provider_state_census`. `governance.r6_tooling_portable` still passes.
