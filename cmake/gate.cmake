@@ -255,7 +255,7 @@ function(_gate_redact_home log)
             if(CMAKE_HOST_WIN32)
                 file(TO_CMAKE_PATH "$ENV{${var}}" fwd)
             else()
-                # TO_CMAKE_PATH splits on ':' off Windows, which would break a drive-letter value such as C:\Users\x
+                # TO_CMAKE_PATH splits on ':' off Windows, which would break a drive-letter value (letter, colon, backslash)
                 string(REPLACE "\\" "/" fwd "$ENV{${var}}")
             endif()
             string(REGEX REPLACE "/+$" "" fwd "${fwd}")

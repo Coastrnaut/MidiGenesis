@@ -2724,7 +2724,7 @@ std::string bounded(std::string s, std::size_t n) {
     if (s.size() > n) s.resize(n);
     return s;
 }
-std::string jsonDump(const Json& j) { return j.dump(); }
+[[maybe_unused]] std::string jsonDump(const Json& j) { return j.dump(); }
 Json parseOr(std::string_view text) {
     auto p = Json::parse(std::string(text));
     return p.ok() ? p.value() : Json();
