@@ -158,10 +158,12 @@ corpus.py attributes.
   readers for the six kinds (mg286_run, mg286_report, run_meta, wire_tree, mg642_song, client_session), the same
   record fields, grades, unbindable reasons, labels, duplicate handling and A4 plan sharing.
 - **FR-003**: `corpus census` MUST give the corpus.py census document (schema midigenesis.r6.corpus_census.v1) as the
-  result; `--out FILE` writes the corpus.py census text byte-identically; `--check FILE` reports outcome `equal` or
-  `differs` (with the differing top-level keys) and exits 0.
+  result (equal means JSON-value equality key for key); `--out FILE` writes the corpus.py census text byte-identically;
+  `--check FILE` reports outcome `equal` (byte equality with the LF-normalised file) or `differs` (with the differing
+  top-level keys) and exits 0; `--check` together with `--out` is a usage error (exit 2).
 - **FR-004**: `corpus read` MUST print schema `mg.corpus.records/1`, count and the records (all, or filtered by
-  `--kind K` and/or `--source ID`) in corpus.py record order with the corpus.py record fields.
+  `--kind K` and/or `--source ID`) in corpus.py record order (ascending by identity string, byte order) with the
+  corpus.py record fields.
 - **FR-005**: `corpus attributes` MUST regenerate both sidecars by rule r6-attr-1, report outcome `equal` or `differs`
   with the corpus.py reasons and the regenerated rows; it is check-only (no write option: the sidecars are frozen).
 - **FR-006**: `corpus taxonomy` MUST give the corpus.py taxonomy document (schema midigenesis.r6.mgl_error_taxonomy.v1)
@@ -180,6 +182,10 @@ corpus.py attributes.
   root or an existing output without `--overwrite` 7.
 - **FR-015**: Files written with `--out`, `--json` or `--md` MUST use the corpus.py text formats byte for
   byte; rounded ratios MUST equal Python round(x, 6) on the same double.
+- **FR-016**: No command MUST copy reply, prompt, plan or message text of a recorded attempt into its output; records
+  carry identities, hashes, counts and status values only, as corpus.py records do.
+- **FR-017**: Each moved corpus.py function MUST get a row proposal for docs/lab/round6/experiments-path-map.md (old
+  path, new command, evidence) in the feature's equivalence log, for research to apply (condition 2).
 - **FR-011**: Output MUST be canonical JSON with repository-relative paths and sha256 values only: no absolute path,
   clock, host or random draw.
 - **FR-012**: A governance check `governance.r7_corpus_single_reader` MUST fail when any code file outside the allowed
@@ -218,7 +224,8 @@ corpus.py attributes.
 ## Assumptions
 
 - The Python oracle (corpus.py) runs once from a scratch script on the planted roots to produce pinned expected
-  outputs; the script and output hashes are recorded in the feature's equivalence log and the script is not committed.
+  outputs; the script, the inputs by class (D, S, P, I) and the per-field verdicts are recorded in
+  specs/913-mg-913-studio-corpus-census-and-read/equivalence.md and the script is not committed.
 - The planted roots reuse the shapes of tests/r6/corpus/test_corpus_loader.py, tests/r6/mgl/taxonomy/fixture.py and
   tests/r6/holdout/standin.py, committed as small fixture trees or built by the CLI test.
 - Defaults are relative to `--root` (default the current directory), where corpus.py defaulted to its own repository;
