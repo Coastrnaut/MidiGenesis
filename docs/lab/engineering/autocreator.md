@@ -2658,6 +2658,8 @@ Round 6 amendment round7pre1206, group OA (tools/evidence/ (run, run-all, journa
 
 Round 6 amendment round7pre1206, group OB (tools/evidence/ (cleanroom, reproduce, release files)); plan docs/lab/engineering/rounds/round7/round7-plan.md section 6. Research conditions: (b) rows O7 and O8, inputs 5.1, record identity 5.3; (c) Track B comparator rules; (d).
 
+Amendment window 2026-12-07 (lead decision, reversible; round7-plan.md section 11): MG-954 splits under cycle-time rule 7 into the port (MG-954, `evidence.r7_reproduce`) and the reproduction-rules tracks layer (plan sub-id MG-954b, `evidence.r7_reproduce_tracks`, after MG-954). The entries below keep their text; MG-954's ledger record covers both parts until the lead gives MG-954b a ledger id.
+
 #### MG-953 — `mg_evidence cleanroom`: rebuild a commit in a detached worktree and compare
 
 **Dependency:** MG-910, MG-950. **Spec slug:** mg-953-mg-evidence-cleanroom. **Scope:** Ports the evidence.py clean-room driver: a detached worktree of a named commit, the record's configurations, no shared build outputs, then `bundle compare`. Equivalence-checklist.md section 5 row(s) O7. Repository tooling in mg_evidence (tools/evidence; links mg_core only, never Qt, no network connection, git through the existing process helper), canonical JSON with schemas under docs/cli/schema/. The Python it replaces stays as the oracle until the removal group R makes it a thin wrapper. **Acceptance:** the verdict per bundle pair equals evidence.py (identical, or different with the same first differing offset per file, environment fields apart) on an identical pair, a one-content-byte pair and a volatile-only pair; the worktree is removed afterwards; rows O7 with their planted cases; acceptance is research's equivalence-checklist.md section 5: old vs new only on mock or dry-run runs on dev and synthetic data and on dev operator transcripts with planted copies (5.1), never registered mode, the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; compared mechanically by `mg_evidence equiv`; rule 5.3: only the manifest and journal fields listed in the path map before merge as code identity may differ, and any other difference returns the group; the row's planted cases give the same verdict and record old and new; path-map rows (old path, new command, commit, test names) and the orchestration section of the equivalence report are delivered and research checks them at merge; tests named here pass; `ctest --preset windows-msvc-release -R "^(evidence\.r7_cleanroom|governance\.r6_cleanroom_compare|governance\.r6_cleanroom_planted_diff)$"` passes.
@@ -2679,6 +2681,8 @@ Round 6 amendment round7pre1206, group OB (tools/evidence/ (cleanroom, reproduce
 ### Phase — Round 7 OC Orchestration III: the studio.py operator (owner 2026-12-06, before MG-769)
 
 Round 6 amendment round7pre1206, group OC (tools/evidence/ (op files)); plan docs/lab/engineering/rounds/round7/round7-plan.md section 6. Research conditions: (b) rows O1, O4, O5 and O9, inputs 5.1 (dev transcripts and planted copies); (d).
+
+Amendment window 2026-12-07 (lead decision, reversible; round7-plan.md section 11): MG-959's reproducibility lint scanner (pre-specced tasks T010-T014, about 4 h) splits under cycle-time rule 7 into plan sub-id MG-959b, after MG-959. The entries below keep their text; MG-959's ledger record covers both parts until the lead gives MG-959b a ledger id.
 
 #### MG-956 — `mg_evidence op plan/run/studio/status`: the operator argv template table and secret-argument refusal
 
@@ -2723,6 +2727,8 @@ Round 6 amendment round7pre1206, group OD (docs/lab/engineering/rounds/round7/eq
 ### Phase — Round 7 R Equivalence report and removal (owner 2026-12-06, before MG-769)
 
 Round 6 amendment round7pre1206, group R (docs/lab/engineering/rounds/round7/equivalence-report.md, scripts/experiments shared modules); plan docs/lab/engineering/rounds/round7/round7-plan.md section 6. Research conditions: (b) the equivalence report is committed before any removal; (e) section 4 checks.
+
+Amendment window 2026-12-07 (lead decision, reversible; round7-plan.md section 11): MG-963 splits under cycle-time rule 7 into run_experiment.py slim (MG-963, `research.r7_runner_slim` and `governance.r7_no_duplicate_checks`) and studio.py forwarding to `mg_evidence op` (plan sub-id MG-963b, after MG-963). The entries below keep their text; MG-963's ledger record covers both parts until the lead gives MG-963b a ledger id.
 
 #### MG-962 — Track C equivalence report and the experiments-path-map rows, committed before any removal
 
