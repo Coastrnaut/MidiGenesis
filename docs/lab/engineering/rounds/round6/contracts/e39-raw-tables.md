@@ -61,11 +61,11 @@ Common rules for every representable primary:
 | E52 | E52.primary (C01-R4) | - | - | - | not representable: binomial exact accuracy of the notes-only estimator on K1 at 8 bars against 0.90 (exact one-sided binomial test); no paired units | - | - | - |
 | E59 | E59.primary (C13-R1) | - | - | - | not representable: two-sample composite AUC of the songs over each generator's controls against 0.75 (bootstrap, each sample resampled on its own), intersection-union over three generators; no paired units | - | - | - |
 | E63 | E63.primary (C01-R3) | - | - | - | not representable: difference of the means of two independent prompt sets (held-out minus tuning) against the margin -0.15 (two-sample bootstrap); no paired units | - | - | - |
-| E32 | E32.primary (C18-R4) | - | - | - | no runner on main yet (scripts/experiments/e32 does not exist): E39 lists it as `no recorded run`. Its registered primary (per-song recall against 0.8, one-sided cluster-level t test) is a level against a fixed value like E04, so the runner that lands should declare it not representable | - | - | - |
+| E32 | E32.primary (C18-R4) | - | - | - | not representable (chore C35, declared by scripts/experiments/e32/analysis.py): mean per-song recall against 0.8 (one-sided cluster-level t test), a level against a fixed value like E04; no paired units | - | - | - |
 
-Totals: 8 representable (E02, E10, E17, E29, E31, E43, E47, E50); 9 not covered: 8 declared not representable by
-their runners (E03, E04, E05, E06, E08, E52, E59, E63) and E32, which has no runner yet and is named by E39 with its
-pending reason (`NOT_REPRESENTABLE_PENDING`; a declaration in E32's own manifest takes precedence once it runs).
+Totals: 8 representable (E02, E10, E17, E29, E31, E43, E47, E50); 9 not covered, all declared not representable by
+their runners (E03, E04, E05, E06, E08, E52, E59, E63, and E32 since chore C35). E39 keeps its pending reason for E32
+(`NOT_REPRESENTABLE_PENDING`) only while E32 has no recorded run; E32's own manifest declaration takes precedence.
 
 ## Research conditions (2026-12-06) and where they are met
 
