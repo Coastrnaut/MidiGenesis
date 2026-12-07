@@ -134,7 +134,9 @@
      "counterevidence": "The flat model was rated highest on overall quality among generated sets (3.36 vs 3.14 and 3.02), so better structure scores did not bring better rated quality. REV-02 source audit: The flat model scored higher at short range (SI2-8 0.3426 vs 0.3286).",
      "music_domain": true,
      "review": "review-round15-mir (supports, direct; locator fixed to Table 1 p.4)",
-     "redteam_note": "RP-179 (verified mir candidate)"
+     "redteam_note": "RP-179 (verified mir candidate)",
+     "cache_sha256": "548e30b3ac651ddabaf5420ee14efd4fe794caf143246a817b9785d42f03ab23",
+     "cache_file": "docs/lab/pdf/arxiv-2510.05881.pdf"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -157,7 +159,9 @@
      "counterevidence": "Authors report musical quality rose when constraint influence was loosened, and samples sometimes lacked transitions between sections (Sec 6.2).",
      "music_domain": true,
      "review": "review-round16-cc (supports, direct)",
-     "redteam_note": "RP-180 cc-10"
+     "redteam_note": "RP-180 cc-10",
+     "cache_sha256": "c276567a0fa90576ba0557bf1cd33ca94ec73a5342ea4b9d96fdda093655ba99",
+     "cache_file": "docs/lab/pdf/arxiv-1612.04742.pdf"
     }
    ],
    "contrary": [
@@ -1607,7 +1611,9 @@
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 47): reasons[C02-R4] doi:10.52202/075280-3459 counterevidence was: 'GPT-3.5-Turbo failed to correct errors and introduced new ones; success after VAL feedback remains below 50%.'; now: 'GPT-3.5-Turbo failed to correct errors and introduced new ones; success after VAL feedback remains below 50%. REV-02 source audit: Fast Downward with the same LLM-acquired model reached 95%/100%, far above the VAL-backprompted LLM (48%/33%): a sound planner beat the validator-plus-retry loop.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 48): reasons[C02-R4] doi:10.31224/7995 entailment was: 'Music-domain evidence that LLM-written musical artifacts frequently violate stated constraints that executability does not reveal, that an external executable checker detects them, and that the checker's specific feedback improves repair over generic feedback.'; now: 'In LLM-written music programs, many outputs that compile still violate stated hard constraints, and a verifier's localized counterexamples raised verified repair over generic verifier messages; both arms are verifier-gated, so it shows the value of feedback detail, not of a checker versus none.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 48): reasons[C02-R4] doi:10.31224/7995 limitations was: 'Single-author preprint; both arms are gated by the same verifier, so the contrast is feedback granularity, not validator versus self-critique (no self-check arm); absolute repair success stays low (16-19%); constraints are crisp and formal (tempo, grid, range), unlike most song-plan checks; programs rather than plans.'; now: 'Single-author preprint; both arms are gated by the same verifier, so the contrast is feedback granularity, not validator versus self-critique (no self-check arm); absolute repair success stays low (16-19%); constraints are crisp and formal (tempo, grid, range), unlike most song-plan checks; programs rather than plans. REV-02 source audit: The original expert stratum was 0/142 in both arms; effect size depends on the model (interaction +4.00pp).'",
-  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 48): reasons[C02-R4] doi:10.31224/7995 counterevidence was: 'Same work: neither the witness nor the location field alone explained the effect (Table 6), and the expert-request population reached a semantic violation in only 67 of 192 requests.'; now: 'Same work: neither the witness nor the location field alone explained the effect (Table 6), and the expert-request population reached a semantic violation in only 67 of 192 requests. REV-02 source audit: Supplying a correct contract before generation lowered first-attempt satisfaction (23.17% to 18.67%, Sec 6.4), a contrary result for explicit up-front structure.'"
+  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 48): reasons[C02-R4] doi:10.31224/7995 counterevidence was: 'Same work: neither the witness nor the location field alone explained the effect (Table 6), and the expert-request population reached a semantic violation in only 67 of 192 requests.'; now: 'Same work: neither the witness nor the location field alone explained the effect (Table 6), and the expert-request population reached a semantic violation in only 67 of 192 requests. REV-02 source audit: Supplying a correct contract before generation lowered first-attempt satisfaction (23.17% to 18.67%, Sec 6.4), a contrary result for explicit up-front structure.'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 28): reasons[C02-R1] arxiv:2510.05881 cache_sha256 was: 'None'; now: '548e30b3ac651ddabaf5420ee14efd4fe794caf143246a817b9785d42f03ab23' (MG-doc pdf/arxiv-2510.05881.pdf); cache_file now: 'docs/lab/pdf/arxiv-2510.05881.pdf'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 29): reasons[C02-R1] arxiv:1612.04742 cache_sha256 was: 'None'; now: 'c276567a0fa90576ba0557bf1cd33ca94ec73a5342ea4b9d96fdda093655ba99' (MG-doc pdf/arxiv-1612.04742.pdf); cache_file now: 'docs/lab/pdf/arxiv-1612.04742.pdf'"
  ],
  "redteam_response": {
   "rp": "RP-139",
