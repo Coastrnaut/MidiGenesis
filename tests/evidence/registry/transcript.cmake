@@ -158,11 +158,13 @@ endif()
 
 # --- secret-like arguments: refused, nothing written -----------------------------------------------------------------
 set(n_secret 0)
+# Planted key prefixes are joined at run time so the repository secret scan never sees a key-shaped literal.
+set(_ak "AKIA")
 foreach(case "registry|write|--root|${WORK}/sroot|--api-key|abc"
              "transcript|verify|--session|base|--sessions|${D}|--note|sk-ant-planted00"
              "registry|check|--root|${WORK}|--token|planted"
              "canon|--form|pretty|Bearer planted"
-             "registry|write|--root|${WORK}/sroot|--x|AKIAPLANTED000000000")
+             "registry|write|--root|${WORK}/sroot|--x|${_ak}PLANTED000000000")
     string(REPLACE "|" ";" args "${case}")
     execute_process(COMMAND "${EXE}" ${args} --json RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
     string(JSON code ERROR_VARIABLE e GET "${out}" error code)

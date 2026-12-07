@@ -478,6 +478,36 @@
       "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
       "class": "input",
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/real/e35/a/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/real/e35/b/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "glob": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
     }
   ],
   "files": [
