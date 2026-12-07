@@ -13,3 +13,5 @@ when enabled and E57 has a recorded result of record with the seed-2026 count) t
 2026 with `check-NNN.mid`.
 
 Keys read: see data-model.md. Sealed briefs by id only in every file the analysis writes and in steps.json.
+
+Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).

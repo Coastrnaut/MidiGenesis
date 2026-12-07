@@ -13,3 +13,5 @@ exits 2 with `key.unknown_option`) (declared, replaces the per-passage `theory k
 --profile X --bass-weight W` calls; call map in equivalence/e52.md). Reference estimates: theory_reference in the step
 list, no studio call. Refusals: recorded.no_manifest, unlisted, other_run, missing, hash_mismatch;
 entry.refused.overrides_registered, entry.refused.not_overridable.
+
+Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).

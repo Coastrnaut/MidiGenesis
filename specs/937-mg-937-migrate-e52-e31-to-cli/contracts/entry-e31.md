@@ -12,3 +12,5 @@ per track branch `export --project WS --branch B --format mid --out DIR --overwr
 B and C `ctx.workspace_import` of base.mgl, `album create --project WS --file ID-B|C.json`, six `album add-track
 --project WS --mgl SONG --id tK`, `album arc --project WS --order-profile classic-v1`, `album relations`, `album
 duplicates`, `album links`, per track `export`. No provider other than offline.
+
+Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).

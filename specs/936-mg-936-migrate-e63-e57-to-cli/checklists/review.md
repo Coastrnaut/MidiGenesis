@@ -67,3 +67,5 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion sa
 
 27/27 met after two spec fixes: FR-003 names prompt_attributes.json (schema and sha256 pinned) as the source of the
 attribute rule and version (CHK016); the Assumptions list the G7a stats predecessors (CHK025).
+
+Recheck 2026-12-07 after the strict-reader FR (research condition 10): all items still met; the FR defines required vs optional from the emitter source with citations in the contracts, and adds one planted missing-required-key case per entry.

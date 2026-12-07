@@ -44,7 +44,7 @@
 - [ ] T020 [US3] Pinned tests: `as` probed once, refused, never scored (deviation-log row 33); `b_c_by_construction` true and B-C reported; related pairs left out of the primary and in the sensitivity; map each E52 and E31 T3 assertion to a new-code assertion
 - [ ] T021 [US3] Key-presence test over the real captures (keys in data-model.md)
 - [ ] T022 [US3] Point tests/r6/e52/test_e52.py and tests/r6/e31/test_e31.py at the oracle export (load-path-only diff); register `research.r7_equiv_e52` and `research.r7_equiv_e31` (timeout 900)
-- [ ] T022a [US3] Strict readers (FR-015): every studio-output read in the entry C++ and the step list names its required keys per envelope state and fails with a diagnostic naming the key and the recorded file; one planted missing-key case per entry (E52 and E31) fails with that diagnostic; list each old silent default as a declared deviation in the equivalence report
+- [ ] T022a [US3] Strict readers (FR-015): classify every studio-output key the entry C++ and the step list read as required or optional from the emitter source; list each optional key in the contract with its src file:line and omission condition and keep the old default exactly; a missing required key fails with exit 5 and a technical-failure record naming the key and recorded file; one planted missing-required-key case per entry (E52 and E31); the equivalence report classifies every old silent default (required = declared difference on planted input only; optional = default kept, cited)
 
 ## Phase 6: Polish
 

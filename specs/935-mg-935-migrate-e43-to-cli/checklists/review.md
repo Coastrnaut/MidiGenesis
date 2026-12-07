@@ -69,3 +69,5 @@ implementation is done. `/speckit-implement` reads these markers and does not ch
 28/28 met after three spec fixes: FR-010 names the export command of the oracle (CHK008), FR-014 adds the no holdout
 content / no absolute path rule and the oracle commit in the report (CHK025), US2-3 names a concrete not_run planting
 (CHK017).
+
+Recheck 2026-12-07 after the strict-reader FR (research condition 10): all items still met; the FR defines required vs optional from the emitter source with citations in the contracts, and adds one planted missing-required-key case per entry.

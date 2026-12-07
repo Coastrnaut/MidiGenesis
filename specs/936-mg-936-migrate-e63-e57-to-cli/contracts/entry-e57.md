@@ -12,3 +12,5 @@ Studio calls: per bindable cell `snapshot --input PLAN --seed S --out NNNNN.mid 
 arm but P-text), then (exit 0) `adherence --plan neutral.mgl --score ARM-P-S.mid`; per random seed and attempt
 `reproduce --mgl random-S-NNNN.mgl --seed S`, then (exit 0) `snapshot`, then (ok) `adherence --plan neutral.mgl`.
 No provider call.
+
+Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).

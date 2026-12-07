@@ -22,3 +22,5 @@ Per H song then per M song, per seed in order, until the first failed seed:
 ## Overridable constants
 
 CONSTRUCTS, MAX_SONGS, SEEDS, RESAMPLES; written as `overrides` into result.json and manifest.json.
+
+Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).

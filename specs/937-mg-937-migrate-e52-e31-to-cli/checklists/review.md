@@ -67,3 +67,5 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion sa
 old script does, instead of "run of record only" (CHK018); FR-014 defines the test split's class I check as the fixture
 generator call plus the passage step's frozen group-hash comparison with no `entry analyze` on it, and research R2 and
 the E52 contract move the group check into the passages step (CHK012, CHK017).
+
+Recheck 2026-12-07 after the strict-reader FR (research condition 10): all items still met; the FR defines required vs optional from the emitter source with citations in the contracts, and adds one planted missing-required-key case per entry.

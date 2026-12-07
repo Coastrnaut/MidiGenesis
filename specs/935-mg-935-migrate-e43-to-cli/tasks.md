@@ -46,7 +46,7 @@ recorded.*) on main; MG-929 on main. Implementation starts only after `git merge
 - [ ] T018 [US3] Map each of the 27 T3 assertions of tests/r6/e43/test_e43.py to a new-code assertion (assertion map in docs/lab/engineering/rounds/round7/equivalence/e43.md) and add any missing one to tests/evidence/entries/test_entries.cpp
 - [ ] T019 [US3] Add the key-presence test over tests/evidence/entries/e43/real/ for every key in contracts/entry-e43.md and the in-process vs `studio validity levels --summary rho` / `studio lab check-set` equality test on the same recorded files
 - [ ] T020 [US3] Register CTest `research.r7_equiv_e43` (labels, timeout 900) in the tests CMake file next to the M1 entry tests
-- [ ] T020a [US3] Strict readers (FR-015): every studio-output read in the entry C++ and the step list names its required keys per envelope state and fails with a diagnostic naming the key and the recorded file; one planted missing-key case per entry (E43) fails with that diagnostic; list each old silent default as a declared deviation in the equivalence report
+- [ ] T020a [US3] Strict readers (FR-015): classify every studio-output key the entry C++ and the step list read as required or optional from the emitter source; list each optional key in the contract with its src file:line and omission condition and keep the old default exactly; a missing required key fails with exit 5 and a technical-failure record naming the key and recorded file; one planted missing-required-key case per entry (E43); the equivalence report classifies every old silent default (required = declared difference on planted input only; optional = default kept, cited)
 
 ## Phase 6: Polish
 
