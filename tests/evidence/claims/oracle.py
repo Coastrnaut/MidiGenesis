@@ -68,6 +68,16 @@ for side in ("py", "cpp"):
     doc["primary"]["p_raw"] = 0.3
     res.write_text(json.dumps(doc), encoding="utf-8")
 
+
+
+def inputs():
+    """Every planted input file (the evidence-release folder is the default output), hashed: nothing may change."""
+    roots = [WORK / f"{k}-{side}" for k in ("rules", "tab") for side in ("py", "cpp")]
+    return {p.as_posix(): p.read_bytes() for r in roots for p in sorted(r.rglob("*"))
+            if p.is_file() and EV.EVIDENCE_RELEASE not in p.as_posix() and "rules.md" not in p.name}
+
+
+before = inputs()
 # claims holm / table on the rules scenario
 R = W + "/rules-{side}"
 step("table before holm", "claims", ["table", "--root", R, "--out", W + "/ct-{side}"], expect="run claims holm first")
@@ -117,6 +127,8 @@ for label, text, expect in edits:
 step("drift no manuscript", "drift-check", ["--manuscript", W + "/none.md", "--tables", W + "/out-{side}"])
 step("drift no tables", "drift-check", ["--manuscript", MS, "--tables", W + "/{side}/none"])
 
+if inputs() != before:
+    fails.append("a read-only input changed")
 for f in fails:
     print("FAIL", f)
 print(f"r7_claims steps {steps}, failures {len(fails)}")

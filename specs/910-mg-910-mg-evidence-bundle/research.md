@@ -56,8 +56,8 @@
 
 ## D7 Oracle and planting
 
-- **Decision**: tests/evidence/bundle/oracle.py and tests/evidence/lineage/oracle.py (`python -I`, under 80 lines
-  each) import evidence.py, patch `platform.node` to the value of COMPUTERNAME/HOSTNAME and
+- **Decision**: tests/evidence/bundle/oracle.py (`python -I`, about 160 lines, bundle and lineage
+  together) import evidence.py, patch `platform.node` to the value of COMPUTERNAME/HOSTNAME and
   `platform.python_version` to None (bundle only), call `bundle`, `verify`, `compare_bundles` with the report writer of
   `cleanroom_main`, `lineage_write`, `lineage_check`, `lineage_query`, and print the result in canonical JSON or
   `error <exit> <message>`. The CMake scripts plant the inputs (D/S/P only) and compare bytes.

@@ -40,7 +40,7 @@
 
 ## D6 Oracle and planting
 
-- **Decision**: tests/evidence/claims/oracle.py and tests/evidence/tables/oracle.py call `claims_main`,
+- **Decision**: tests/evidence/claims/oracle.py (claims and tables together) calls `claims_main`,
   `tables_main` and `drift_main` with `--root`/`--out` on a copy (drift with `--manuscript`/`--tables`), capture
   stdout, exit and the written files; the CMake scripts plant a synthetic root (experiments file with 9 entries in
   non-sorted order, frozen.json with the rules hash, claim-table rules, inventory, result folders, table specs,

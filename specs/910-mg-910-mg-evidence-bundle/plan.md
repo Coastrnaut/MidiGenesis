@@ -21,7 +21,7 @@ evidence.py, on planted run folders, bundles, table lists and record breaks buil
 **Primary Dependencies**: G1's mg_evidence_lib (cli, canonjson, files, experiments helpers), mg_core (`mg::Json`,
 sha256, `mg::platform::getEnv`); no new library (zip and CRC-32 written here, stored entries only)
 **Storage**: files named on the command line and their default locations only
-**Testing**: CTest `evidence.r7_bundle`, `evidence.r7_lineage` (cmake -P scripts; oracle.py beside each)
+**Testing**: CTest `evidence.r7_bundle` (cmake -P script; tests/evidence/bundle/oracle.py covers bundle and lineage)
 **Target Platform**: Windows x64 primary; portable code (Linux L1-L4 builds it unchanged)
 **Project Type**: repository tooling CLI
 **Performance Goals**: a 100-file dev run folder bundles in under 2 s
@@ -59,19 +59,16 @@ specs/910-mg-910-mg-evidence-bundle/
 tools/evidence/
 ├── zipstore.h / zipstore.cpp       # CRC-32, stored-zip writer (Python zipfile layout) and reader
 ├── bundle.h / bundle.cpp           # volatile split, canonical forms, bundle write, verify, compare, report Markdown
-├── bundle_commands.cpp             # bundle write|verify|compare command table entries
+├── bundle_commands.cpp             # bundle write|verify|compare and lineage write|query|check entries
 ├── lineage.h / lineage.cpp         # run facts, PROV records, structure, chain, hashes, query
-├── lineage_commands.cpp            # lineage write|query|check
-├── commands.h / commands.cpp       # + bundleCommands(), lineageCommands() (one line each)
+├── commands.h / commands.cpp       # + bundleCommands() (one line)
 ├── canonjson.h / canonjson.cpp     # + Form::PrettyUnicode (indent 2, ensure_ascii=False), shared with MG-912 T004
 └── CMakeLists.txt                  # + the new sources
 docs/cli/schema/
-├── evidence-bundle-write.schema.json, evidence-bundle-verify.schema.json, evidence-bundle-compare.schema.json
-└── evidence-lineage-write.schema.json, evidence-lineage-check.schema.json, evidence-lineage-query.schema.json
+└── evidence-bundle.schema.json     # one schema per area (G1 practice): bundle and lineage results
 tests/evidence/
-├── CMakeLists.txt                  # + evidence.r7_bundle, evidence.r7_lineage
-├── bundle/bundle.cmake, bundle/oracle.py
-└── lineage/lineage.cmake, lineage/oracle.py
+├── CMakeLists.txt                  # + evidence.r7_bundle
+└── bundle/bundle.cmake, bundle/oracle.py   # bundle and lineage
 ```
 
 **Structure Decision**: pack files sit beside G1's core files in the same library; the two shared G1 files touched

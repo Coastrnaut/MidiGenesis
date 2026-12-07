@@ -33,9 +33,10 @@ Autonomous run: each question resolved with the documented default (lead rule "n
 - Q: Which root does `bundle compare` use for its default report folder? → A: `--root DIR`, default the current
   directory (G1 convention for every root option); the default report folder is `<root>/out/cleanroom/compare-report`
   (FR-005).
-- Q: What does a command print without `--json`? → A: The result object in the pretty form (G1 rule); equivalence is
-  measured on the result objects and the written files, not on the Python stdout text (the thin-wrapper row O9 is a
-  later group) (FR-009).
+- Q: What does a command print without `--json`? → A: The result object as evidence.py prints it, byte for byte: the
+  pretty form for bundle write and verify, the `ensure_ascii=False` pretty form for compare and lineage (lead decision
+  at implement, reversible: byte-identical stdout keeps the later thin wrappers trivial); `--json` gives the G1
+  envelope. Equivalence is measured on stdout, exit code and the written files (FR-009).
 - Q: What happens with files or archives that would need zip64 (4 GiB or more, or 65535 entries or more)? → A: The
   command refuses with exit 3 `evidence.io.zip64` and writes nothing; development and mock runs stay far below that
   (Python would write zip64 records there; a documented limit, not a silent difference) (Edge Cases).
@@ -175,7 +176,8 @@ check those chains later.
   environment.json `json.dumps(indent=2, sort_keys=True)` (non-ASCII escaped); canonical `.json` content, lineage
   records and cleanroom-report.json `json.dumps(indent=2, sort_keys=True, ensure_ascii=False)`; `.jsonl` content and
   the root hashes `json.dumps(sort_keys=True, separators=(",", ":"), ensure_ascii=False)`.
-- **FR-011**: Equivalence MUST be shown by CTests `evidence.r7_bundle` and `evidence.r7_lineage` that run a short
+- **FR-011**: Equivalence MUST be shown by the CTest `evidence.r7_bundle` (bundle and lineage in one oracle, lead
+  decision at implement: the lineage steps read the bundles the bundle steps write) that runs a short
   oracle (`python -I`) importing evidence.py on planted inputs built by the test from D/S/P classes only, and compare
   bytes and canonical JSON with mg_evidence; the oracles go with the Python in the removal features.
 
@@ -199,7 +201,7 @@ check those chains later.
   compare results and reports are identical to evidence.py's.
 - **SC-003**: On the planted lineage bundle, 100% of records are byte-identical, and every planted break (at least 7
   kinds) gives the same id and reason as evidence.py.
-- **SC-004**: `ctest -R "^(evidence\.r7_bundle|evidence\.r7_lineage)$"` passes, and the full Release suite stays green.
+- **SC-004**: `ctest -R "^evidence\.r7_bundle$"` passes, and the full Release suite stays green.
 - **SC-005**: No test input comes from a registered input, the holdout or its backup; the multiplicity registry and
   frozen texts are byte-unchanged after the tests.
 

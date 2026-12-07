@@ -59,13 +59,11 @@ tools/evidence/
 ├── entries.h / entries.cpp        # freeze.load, rules_sha256, read_frozen (shared with MG-911)
 ├── pyfmt.h / pyfmt.cpp            # _cell, Python str() of values, round(x, 6) (shared with MG-911)
 ├── results.h / results.cpp        # results_build, results_md, dump, write, check
-├── results_commands.cpp           # results write|check
+├── results_commands.cpp           # results write|check and cards fold|check [--summary-only]
 ├── cards.h / cards.cpp            # card_render, support, fold_e41/e43/e44, validity_fold, summary, checks
-├── cards_commands.cpp             # cards fold|check [--summary-only]
-├── commands.h / commands.cpp      # + resultsCommands(), cardsCommands()
+├── commands.h / commands.cpp      # + resultsCommands()
 └── CMakeLists.txt                 # + sources
-docs/cli/schema/evidence-results-write.schema.json, evidence-results-check.schema.json,
-                evidence-cards-fold.schema.json, evidence-cards-check.schema.json
+docs/cli/schema/evidence-results.schema.json, evidence-cards.schema.json   # one schema per area (G1 practice)
 tests/evidence/results/results.cmake, results/oracle.py
 tests/evidence/cards/cards.cmake, cards/oracle.py
 ```

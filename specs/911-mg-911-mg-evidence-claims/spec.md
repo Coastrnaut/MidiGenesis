@@ -144,8 +144,11 @@ rendered fragment, lists numerals typed by hand inside marked results sections a
   evidence.py `drift-check` (outcome clean or drift, items, coverage, regions, warnings) and the same exit 3 refusals;
   it reads only.
 - **FR-008**: Every command MUST use the mg_evidence envelope and exit table; result objects have schemas under
-  docs/cli/schema/; the text printed without `--json` is the result in the pretty form.
-- **FR-009**: Equivalence MUST be shown by CTests `evidence.r7_claims` and `evidence.r7_tables` that build planted
+  docs/cli/schema/; the text printed without `--json` is evidence.py's stdout byte for byte (Python's one-line
+  `json.dumps(sort_keys=True)` for claims and tables render, the pretty form for drift; lead decision at implement,
+  reversible); `--json` gives the G1 envelope.
+- **FR-009**: Equivalence MUST be shown by the CTest `evidence.r7_claims` (claims and tables in one oracle, lead
+  decision at implement: tables render reads the family table claims holm writes) that builds planted
   roots from synthetic inputs only, run a short `python -I` oracle importing evidence.py on a copy, and compare written
   files byte for byte and results as canonical JSON; the tests also hash the read-only files before and after.
 
@@ -172,7 +175,7 @@ rendered fragment, lists numerals typed by hand inside marked results sections a
   is byte-identical; every planted refusal (at least 9 kinds) gives the same exit code and message.
 - **SC-003**: Every planted manuscript edit (at least 5 kinds) gives the same drift report as evidence.py.
 - **SC-004**: The read-only files have the same sha256 before and after every test run.
-- **SC-005**: `ctest -R "^(evidence\.r7_claims|evidence\.r7_tables)$"` passes, and the full Release suite stays green.
+- **SC-005**: `ctest -R "^evidence\.r7_claims$"` passes, and the full Release suite stays green.
 
 ## Assumptions
 

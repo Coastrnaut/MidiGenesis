@@ -19,7 +19,7 @@ build of MG-912 (`results.h`), both in this branch. Nothing here writes the mult
 **Primary Dependencies**: G1 mg_evidence_lib (cli, canonjson, files, experiments); MG-912 results build (same
 branch); mg_core `mg::analysis::holm` (MG-902), `mg::Json`, sha256
 **Storage**: files under `--root` / `--out` only
-**Testing**: CTest `evidence.r7_claims`, `evidence.r7_tables` (cmake -P; oracle.py beside each)
+**Testing**: CTest `evidence.r7_claims` (cmake -P; tests/evidence/claims/oracle.py covers claims and tables)
 **Target Platform**: Windows x64 primary; portable
 **Project Type**: repository tooling CLI
 **Performance Goals**: each command under 1 s on a 70-entry experiments file
@@ -58,15 +58,12 @@ tools/evidence/
 ├── entries.h / entries.cpp          # from MG-912 (T005): freeze.load, rules_sha256, read_frozen, _list
 ├── pyfmt.h / pyfmt.cpp              # from MG-912 (T006), extended here: %.6g, Decimal(repr) half-even, render_value
 ├── claims.h / claims.cpp            # family_table, inventory_reasons, status_after, claim_table, claim_table_md
-├── claims_commands.cpp              # claims holm|table
+├── claims_commands.cpp              # claims holm|table and tables render|drift
 ├── tables.h / tables.cpp            # table_specs, table_rows, fragments, numbers, drift
-├── tables_commands.cpp              # tables render|drift
-├── commands.h / commands.cpp        # + claimsCommands(), tablesCommands()
+├── commands.h / commands.cpp        # + claimsCommands()
 └── CMakeLists.txt                   # + sources
-docs/cli/schema/evidence-claims-holm.schema.json, evidence-claims-table.schema.json,
-                evidence-tables-render.schema.json, evidence-tables-drift.schema.json
-tests/evidence/claims/claims.cmake, claims/oracle.py
-tests/evidence/tables/tables.cmake, tables/oracle.py
+docs/cli/schema/evidence-claims.schema.json   # one schema per area (G1 practice)
+tests/evidence/claims/claims.cmake, claims/oracle.py   # claims and tables
 ```
 
 **Structure Decision**: shared parsing (entries, Python number formatting) in their own pack files so MG-912 and later
