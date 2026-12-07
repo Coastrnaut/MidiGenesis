@@ -1,113 +1,89 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Portable tests (core, cli, research, governance, repo_check and ledger)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-992-993-linux-ci` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/992-mg-992-portable-tests-part-1/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Windows-only registry (`tests/windows_only.cmake`, included last by tests/CMakeLists.txt) calls the helper
+`mg_windows_only_tests(REASON <text> TESTS <names...>)` from `tests/cmake/MidiGenesisWindowsOnly.cmake`. The helper
+adds the `windows_only` label and the `MG_SKIP_REASON` property on every platform, sets `DISABLED TRUE` off Windows
+only, and writes `<build>/windows_only/registry.tsv` (name, reason). A new `mg_repo_check windows-only-labels`
+subcommand checks the configured CTest listing against the rules of FR-005; its self-test holds the five planted
+cases of FR-006. A CMake driver (`tests/governance/r7/windows_only_labels_test.cmake`) writes the listing with
+`ctest --show-only=json-v1`, runs the check for the build platform and runs the check's self-test; CTest name
+`governance.r7_windows_only_labels`. The non-Windows branches of the two known fake-pass scripts print
+`SKIPPED (windows_only): <reason>` (FR-008a). Windows commands, pass conditions and outcomes are unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_repo_check, Qt-free), CMake 3.25+ script mode
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core's Qt-free JSON reader (through the repo_check helpers); CTest's `--show-only=json-v1`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only: the registry file, `<build>/windows_only/registry.tsv`, the driver's listing under the build tree
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; the check's own `--self-test` planted cases; full Release suite on Windows
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record, verified here); Linux x64 GCC (first exercised by the MG-993 CI job)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: build and test tooling of a native desktop application
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the governance test finishes in under 60 s (one ctest listing, one check run, one self-test)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Windows test count changes only by the new test; no existing command, pass expression, timeout, serial
+flag or working directory changes; no Python; no read of registered inputs, out/r6-holdout or its backup
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,785 configured tests; first registry 3 entries (DPAPI transcript, job runner, ledger start
+failure); 6 test areas inspected
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native Windows toolchain: Windows stays the platform of record; the Linux second platform is the owner amendment
+  of 2026-12-06 (CLAUDE.md). PASS
+- II Local-first, deterministic core: no core code changes; no network. PASS
+- V Test-first, evidence-backed: the check ships with planted negatives in its self-test and a CTest test. PASS
+- VI Honest quality: the feature removes fake passes off Windows and labels skips with reasons; Linux results are
+  stated as unverified until the CI job runs. PASS
+- Tooling rule (C++ and CMake only): the check is an mg_repo_check subcommand with a CMake driver. PASS
+- Qt-free core: untouched. PASS
+
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/992-mg-992-portable-tests-part-1/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/windows-only-labels.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/cmake/MidiGenesisWindowsOnly.cmake     # helper mg_windows_only_tests (new)
+tests/windows_only.cmake                     # the registry (new), included last by tests/CMakeLists.txt
+tests/CMakeLists.txt                         # one include line at the end
+tests/governance/r7/windows_only_labels_test.cmake   # CMake driver (new)
+tests/governance/CMakeLists.txt              # registers governance.r7_windows_only_labels
+tools/repo_check/checks/windows_only_labels.cpp      # mg_repo_check windows-only-labels (new)
+tests/governance/job_run_test.cmake          # non-Windows branch: SKIPPED line, no pass line
+tests/ledger_cpp/bind_start_failure.cmake    # non-Windows branch: SKIPPED line, no pass line
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the registry lives in tests/ (beside the per-area lists) so every area can add an entry without
+touching the helper; the check lives with the other repository checks.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
