@@ -82,13 +82,20 @@ foreach(i RANGE ${last})
                 string(JSON vals GET "${json}" tests ${i} properties ${p} value)
             endif()
             if(pname STREQUAL "ENVIRONMENT")
+                # Fix round F2 (2026-12-07): a Windows test PATH value such as "PATH=<qt bin>\;$ENV{PATH}" splits at the
+                # unescaped ';' of $ENV{PATH}, so the property holds bare directories after the first element. CTest
+                # ignores an element without '='; passed on, `cmake -E env` took the first bare directory as the
+                # command ("no such file or directory": cli.r6_journeys, added to the subset by C49). Such elements are
+                # skipped here as CTest does, and a ';' inside a value stays escaped so the value is one argument.
                 foreach(e IN LISTS vals)
-                    if(NOT e MATCHES "^(TEMP|TMP|TMPDIR|MG_LEDGER_GIT_CACHE)=")
+                    if(e MATCHES "^[^=]+=" AND NOT e MATCHES "^(TEMP|TMP|TMPDIR|MG_LEDGER_GIT_CACHE)=")
+                        string(REPLACE ";" "\\;" e "${e}")
                         list(PREPEND env_args "${e}")
                     endif()
                 endforeach()
             elseif(pname STREQUAL "ENVIRONMENT_MODIFICATION")
                 foreach(e IN LISTS vals)
+                    string(REPLACE ";" "\\;" e "${e}")
                     list(APPEND env_args --modify "${e}")
                 endforeach()
             elseif(pname STREQUAL "WORKING_DIRECTORY")
