@@ -50,9 +50,6 @@ const std::vector<AllowEntry>& realAllowlist() {
          "(the counterpart of the Windows layer's process start); confined to this file, built only off Windows"},
         {"tools/repo_check/CMakeLists.txt", {"win-import-lib"}, Kind::Permanent, "",
          "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os_windows.cpp only"},
-        {"tools/job_run/main.cpp", {"win-header", "win32-call", "shell-launch"}, Kind::Permanent, "",
-         "chore C6: mg_job_run keeps a killed build token wrapper's process tree in one kill-on-close job object, which "
-         "has no portable equivalent; the Win32 calls are confined to this file and other systems exec the command"},
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},

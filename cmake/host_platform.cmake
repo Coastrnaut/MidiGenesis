@@ -1,5 +1,5 @@
 # Host platform rule of the agent, slot and gate scripts (MG-986..988, Round 7 L2): the one place where the cmake -P
-# scripts (msvc_env.cmake, agent_slot.cmake, gate.cmake; build_token.cmake after chore C23) ask which host they run
+# scripts (msvc_env.cmake, agent_slot.cmake, gate.cmake, build_token.cmake) ask which host they run
 # on, instead of scattered CMAKE_HOST_WIN32 tests. Windows values are the literals the scripts used before, so Windows
 # behaviour is unchanged. Linux x64 is the second platform (owner amendment 2026-12-06): dev fixtures only, the run of
 # record stays on Windows.

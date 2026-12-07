@@ -86,4 +86,12 @@ struct CommandResult {
 CommandResult runCommand(const std::string& program, const std::vector<std::string>& args,
                          const CommandOptions& options = {});
 
+// Runs the command given after this program's name (argv[1..]) so that stopping it also ends every process it started,
+// and returns the command's exit code (MG-987; the body of mg_job_run, chores C6 and C23). Windows: suppresses error
+// dialogs first, pre-starts the shared sccache server outside the job (MG_JOB_RUN_SCCACHE=0 turns it off), runs the raw
+// command-line text after this program's name in a kill-on-close job object, ends the job on a console control event
+// (exit 130) and ends leftovers except sccache.exe, mspdbsrv.exe and conhost.exe; usage error 2, Windows API failure
+// 125. POSIX: the command replaces the process (execvp; 127 when it cannot start), no tree guarantee.
+int runOwnedTree(int argc, char** argv);
+
 }  // namespace mg::platform

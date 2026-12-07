@@ -2,7 +2,8 @@
 # (cmake/host_platform.cmake). On this host (Windows for the run of record) a simulated POSIX host (test-only input
 # MG_SIMULATE_HOST=posix) must make msvc_env.cmake a pass-through, the gate's `commands` listing name only linux-gcc
 # presets and agent_slot.cmake report linux-gcc and no exe suffix; the real host must keep today's Windows commands
-# (exact lines) when it is Windows; an invalid simulated host is refused. Usage:
+# (exact lines) when it is Windows; an invalid simulated host is refused; build_token runs commands directly off
+# Windows; a Windows-only gate step is refused off Windows. Usage:
 #   cmake -DROOT=<repo> -DWORK=<dir> -P tests/governance/r7/cmake_scripts_portable_test.cmake
 cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED ROOT OR NOT DEFINED WORK)
@@ -116,6 +117,22 @@ if(NOT rc EQUAL 0 AND txt MATCHES "step zip-check checks the win64")
     set(ok ON)
 endif()
 _result(ok "gate posix: zip-check refused with its reason")
+
+# 10-11: build_token off Windows runs the command directly (no job runner) and keeps its exit code
+_run(rc txt "${CMAKE_COMMAND}" -DMG_SIMULATE_HOST=posix "-DTOKEN_DIR=${WORK}/tokens" -DMODE=try
+     -P "${ROOT}/cmake/build_token.cmake" -- "${CMAKE_COMMAND}" -E echo r7-token-ran)
+set(ok OFF)
+if(rc EQUAL 0 AND txt MATCHES "r7-token-ran" AND txt MATCHES "no job runner on this host")
+    set(ok ON)
+endif()
+_result(ok "build_token posix: command runs directly with a stated reason, exit 0")
+_run(rc txt "${CMAKE_COMMAND}" -DMG_SIMULATE_HOST=posix "-DTOKEN_DIR=${WORK}/tokens" -DMODE=try
+     -P "${ROOT}/cmake/build_token.cmake" -- "${CMAKE_COMMAND}" -E false)
+set(ok OFF)
+if(NOT rc EQUAL 0 AND NOT rc EQUAL 2)
+    set(ok ON)
+endif()
+_result(ok "build_token posix: failing command keeps a non-zero exit code")
 
 if(_bad GREATER 0)
     message(FATAL_ERROR "r7_cmake_scripts_portable: ${_bad} of ${_n} checks failed")

@@ -3,13 +3,13 @@
 # negative.cmake) and a direct C runtime pipe call (`popen(`, `_popen(`, `_wpopen(`) outside line comments; the
 # platform answers come from the seam (include/midigenesis/core/platform.h).
 # A self-test first plants `#if defined(_WIN32)` in a scratch copy of one scanned file and requires the scan to find it.
-# tools/job_run joins the folder list once it is moved onto the seam (after chore C23).
+# tools/job_run is scanned too since it moved onto the seam (mg::platform::runOwnedTree, after chore C23).
 # Usage: cmake -DREPO=<repo> -DSCRATCH=<dir> -P tests/ledger_cpp/r7_portable.cmake
 cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED REPO OR NOT DEFINED SCRATCH)
     message(FATAL_ERROR "usage: -DREPO=<repo> -DSCRATCH=<dir>")
 endif()
-set(_folders tools/ledger)
+set(_folders tools/ledger tools/job_run)
 
 # _scan(<out count var> <base dir> <files...>): prints DEFECT lines, returns the number of hits.
 function(_scan out base)
