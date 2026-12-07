@@ -33,7 +33,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 - [x] CHK015 - Is every failure class mapped to one exit code (2, 3, 4, 5, 7) with its error code family? [Completeness, Spec §FR-010, contracts/corpus-cli.md]
 - [x] CHK016 - Are option conflicts (--check with --out, --write) defined? [Edge Case, Spec §FR-003, US4]
-- [x] CHK017 - Is the output-exists behaviour for --out/--json/--md defined? [Edge Case, Spec §FR-010]
+- [x] CHK017 - Is the output-exists behaviour for --out/--json-out/--md defined? [Edge Case, Spec §FR-010]
 - [x] CHK018 - Are both hosts, the catalog, the action audit and the client api block named as deliverables? [Completeness, Spec §FR-001, §FR-014]
 - [x] CHK019 - Is the output free of absolute paths, clock and host values? [Clarity, Spec §FR-011]
 

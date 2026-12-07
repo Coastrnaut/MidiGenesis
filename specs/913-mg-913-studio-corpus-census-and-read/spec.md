@@ -28,7 +28,7 @@ Autonomous run: each question answered with the recommended default; nothing ask
   catalog row; git absent or failing gives exit 3 (FR-007, Edge Cases).
 - Q: What shape does `corpus read` print? → A: schema `mg.corpus.records/1`, count and records (each record exactly the
   corpus.py record object, sorted keys), filtered by `--kind` and `--source` together when both are given (FR-004).
-- Q: Which text format do `--out`, `--json` and `--md` produce? → A: The corpus.py file formats byte for
+- Q: Which text format do `--out`, `--json-out` and `--md` produce? → A: The corpus.py file formats byte for
   byte (indent 1, UTF-8 unescaped, LF, final newline; `corpus attributes` is check-only, so the source list is never rewritten),
   while the envelope printed on stdout stays canonical studio JSON (FR-003, FR-005, FR-006).
 - Q: How are rounded ratios (share_lower, share_upper, removal_rate) computed? → A: As Python round(x, 6) on the same
@@ -81,7 +81,7 @@ a canary and see the refusal.
 
 1. **Given** the planted taxonomy root, **When** `studio corpus taxonomy --root R` runs, **Then** the document equals
    `corpus.py taxonomy` on R (codes, unregistered, families, records by class, source, grade and provider, inputs).
-2. **Given** `--json OUT --md OUT2`, **When** it runs, **Then** both files are byte-identical to corpus.py's; with
+2. **Given** `--json-out OUT --md OUT2`, **When** it runs, **Then** both files are byte-identical to corpus.py's; with
    `--check` the outcome is `equal` or `differs` naming the differing files.
 3. **Given** a read field that holds `MG739-CANARY-UNREDACTED` or `sk-ant-`, **When** the taxonomy runs, **Then** it
    refuses naming only the record and field, never the text, and writes nothing.
@@ -167,7 +167,7 @@ corpus.py attributes.
 - **FR-005**: `corpus attributes` MUST regenerate both sidecars by rule r6-attr-1, report outcome `equal` or `differs`
   with the corpus.py reasons and the regenerated rows; it is check-only (no write option: the sidecars are frozen).
 - **FR-006**: `corpus taxonomy` MUST give the corpus.py taxonomy document (schema midigenesis.r6.mgl_error_taxonomy.v1)
-  and markdown, with `--registry`, `--p1 FILE|none`, `--json`, `--md` and `--check`; the redaction guard MUST refuse a
+  and markdown, with `--registry`, `--p1 FILE|none`, `--json-out` (the studio `--json` stays the envelope flag), `--md` and `--check`; the redaction guard MUST refuse a
   canary in any read field, naming record and field only.
 - **FR-007**: `corpus holdout-verify` MUST give the corpus.py holdout_check document (schema
   midigenesis.r6.holdout_check.v1) with the same outcomes and problem lists, reading only tests/fixtures/r6/holdout,
@@ -180,7 +180,7 @@ corpus.py attributes.
 - **FR-010**: Errors MUST map to the studio table: usage 2, unreadable file 3, invalid JSON 4, a loader refusal
   (unknown source, conflicting duplicate, wrong schema), an unredacted canary or a malformed seal record 5, a refused
   root or an existing output without `--overwrite` 7.
-- **FR-015**: Files written with `--out`, `--json` or `--md` MUST use the corpus.py text formats byte for
+- **FR-015**: Files written with `--out`, `--json-out` or `--md` MUST use the corpus.py text formats byte for
   byte; rounded ratios MUST equal Python round(x, 6) on the same double.
 - **FR-016**: No command MUST copy reply, prompt, plan or message text of a recorded attempt into its output; records
   carry identities, hashes, counts and status values only, as corpus.py records do.

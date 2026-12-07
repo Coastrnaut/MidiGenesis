@@ -6,7 +6,7 @@ core.r7_corpus_taxonomy, cli.r7_corpus_holdout_verify).
 
 ## Phase 1: Setup
 
-- [ ] T001 Build the planted fixture roots in tests/fixtures/r7/corpus/: `planted/` (all six source kinds: an MG-286 run with cells, plans, wire and result.json, a report, run meta, a wire tree with summary.json, an MG-642 song folder with stages, preflight and summary, a client session; an identical duplicate, a plan hash mismatch, an A4 cell sharing a plan, a call without result, an unlisted `real-*` folder, prompt sets, frozen pins and default output caps), `conflict/` (a conflicting duplicate), `badsource/` (unknown kind) and `taxonomy/` (the MG-739 fixture shape plus a registry and a P1 results file) and `canary/` (a stage field holding the canary), with a manifest.json of file sha256 values; no path names the holdout
+- [X] T001 Build the planted fixture roots in tests/fixtures/r7/corpus/: `planted/` (all six source kinds: an MG-286 run with cells, plans, wire and result.json, a report, run meta, a wire tree with summary.json, an MG-642 song folder with stages, preflight and summary, a client session; an identical duplicate, a plan hash mismatch, an A4 cell sharing a plan, a call without result, an unlisted `real-*` folder, prompt sets, frozen pins and default output caps), `conflict/` (a conflicting duplicate), `badsource/` (unknown kind) and `taxonomy/` (the MG-739 fixture shape plus a registry and a P1 results file) and `canary/` (a stage field holding the canary), with a manifest.json of file sha256 values; no path names the holdout
 
 ## Phase 2: Foundational
 
@@ -27,7 +27,7 @@ Independent test: census and records of the planted root equal the corpus.py ora
 Independent test: taxonomy of the planted taxonomy root equals corpus.py; the canary root refuses.
 
 - [ ] T008 [US2] Taxonomy in src/analysis/corpus_taxonomy.cpp: guard (canaries `MG739-CANARY-UNREDACTED`, `sk-ant-`), parse_line (lint and compiler forms), stage strings, diagnostics_of, p1_records, attempts_of with turn and next rules, code rows, families, records by class/source/grade/provider, inputs, markdown taxonomy_md
-- [ ] T009 [US2] `corpus taxonomy` handler (--registry, --p1 FILE|none, --json, --md, --check, --overwrite) and catalog row in src/cli/studio_corpus.cpp
+- [ ] T009 [US2] `corpus taxonomy` handler (--registry, --p1 FILE|none, --json-out, --md, --check, --overwrite) and catalog row in src/cli/studio_corpus.cpp
 - [ ] T010 [P] [US2] core.r7_corpus_taxonomy in tests/r7/corpus/corpus_check.cpp: JSON and markdown equal expected/taxonomy.json and expected/taxonomy.md bytes; canary refusal names record and field only (the message holds no canary text); registered in tests/core/CMakeLists.txt
 
 ## Phase 5: User Story 3 - holdout verify (P1)
@@ -50,7 +50,7 @@ Independent test: the repository's sidecars check equal; a planted edit differs.
 ## Phase 7: Polish and cross-cutting
 
 - [ ] T018 Run corpus.py once (scratch script, not committed) on the T001 roots and on the recorded development sources (census --check against the committed census, taxonomy --check against the committed taxonomy: I-intermediate counts only); commit expected outputs in tests/fixtures/r7/corpus/expected/; write specs/913-mg-913-studio-corpus-census-and-read/equivalence.md (script, inputs by class, per-field verdicts, path-map row proposals, known differences)
-- [ ] T019 cli.r7_corpus in tests/r7/corpus/corpus_cli.cmake (MODE corpus): both hosts; census, read, taxonomy, attributes on the planted roots equal the expected outputs; exits 2, 3, 4, 5, 7; --out/--json/--md bytes; repeat byte-identical; no absolute path in output; the recorded-sources census --check runs only when the local sources exist (skip reason printed)
+- [ ] T019 cli.r7_corpus in tests/r7/corpus/corpus_cli.cmake (MODE corpus): both hosts; census, read, taxonomy, attributes on the planted roots equal the expected outputs; exits 2, 3, 4, 5, 7; --out/--json-out/--md bytes; repeat byte-identical; no absolute path in output; the recorded-sources census --check runs only when the local sources exist (skip reason printed)
 - [ ] T020 governance.r7_corpus_single_reader in tests/governance/r7/corpus_single_reader_test.cmake (research D6) with a planted second reader that must fail; registered in tests/governance/CMakeLists.txt
 - [ ] T021 Regenerate the command catalog, studio action audit and studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
 - [ ] T022 Release build and the five named CTests through the build token

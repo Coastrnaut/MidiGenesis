@@ -7,7 +7,7 @@
 - Alternatives: a C++ struct (needs a second mapping to JSON and a separate raw store).
 
 ## D2 Python file formats and rounding
-- Decision: `--out`, `--json` and sidecar regeneration use analysis::pyjson::dumps(v, 1) plus "\n"
+- Decision: `--out`, `--json-out` and sidecar regeneration use analysis::pyjson::dumps(v, 1) plus "\n"
   (json.dumps(sort_keys=True, indent=1, ensure_ascii=False)); ratios use pyjson::round(x, 6).
 - Rationale: MG-927 proved the helper byte-identical to CPython for these forms.
 
