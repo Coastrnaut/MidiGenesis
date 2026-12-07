@@ -147,7 +147,8 @@ merge.
   refuses with the MG-909 reason and a technical-failure record.
 - An extra, missing, reordered or changed studio call against the expected call plan: reported by the call-log check.
 - A studio call that times out or crashes (no envelope): the unit is excluded and listed exactly as the old script did
-  (E51 `timeout` or `crash exit N`, E48 `refused <code>`, E49 `excluded:timeout`, `excluded:exit N` or `refused:exit N`).
+  (E51 `timeout` or `crash exit N`; E48 `timeout`, `crash exit N`, `refused <code>` and for consistency `timeout` or
+  `consistency exit N`; E49 `excluded:timeout`, `excluded:exit N` or `refused:exit N`).
 - E51: a `theory check` family that is absent or carries an `error`, or a cadence reading whose findings are absent or
   whose whole-passage not-applicable entries come with no findings, is a refusal of that family (`voice_refused`,
   `cadence_refused`), never a crash; a label without an MGL file gives `no_mgl`; an undefined interval or kappa is
@@ -171,7 +172,9 @@ merge.
 
 - **FR-001**: scripts/experiments/e51, e48 and e49 analysis.py MUST each become a plain step list of 50-120 lines that
   keeps the runner interface (`analyze(ctx)`) and contains no scoring, statistics, census, classification or tally
-  code; a source check fails on a planted statistics or tally function in any of them.
+  code; a source check fails on a planted statistics or tally function in any of them. Writing the text of a file that
+  is an argument of a studio call (E48 `stored_facts`, `item_text`, the mock and critic sentences) stays allowed by
+  name (research W5).
 - **FR-002**: E51 MUST keep the old studio calls with the same argv, order and count per unit: the catalog check, per
   passage the voice `theory check --notes FILE --rules LIST --json` and the `theory check --input MGL --rules cad.type
   --json` calls, and per song and seed `theory export-notes --input SONG --seed S --out FILE --json` followed by the
@@ -261,7 +264,10 @@ merge.
 - **FR-021**: Entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows MUST stay
   byte-unchanged and `freeze --check` MUST pass.
 - **FR-022**: CTest MUST register `research.r7_equiv_e51`, `research.r7_equiv_e48` and `research.r7_equiv_e49` and keep
-  `research.r6_e51`, `research.r6_e48` and `research.r6_e49` passing.
+  `research.r6_e51`, `research.r6_e48` and `research.r6_e49` passing, plus the guard tests
+  `research.r7_equiv_e51_failing_verdict`, `research.r7_equiv_e48_failing_verdict` and
+  `research.r7_equiv_e49_failing_verdict`, each passing only because its planted failing verdict fails the wrapped
+  check (FR-020).
 - **FR-023**: The feature MUST make no provider or paid call (E48's mock arms are labelled mock and never a model
   result) and MUST keep the Qt-free core rule.
 
