@@ -139,6 +139,9 @@ symbols they name, fails on a planted dependency, and lists each generator in on
   name or absolute path.
 - **FR-009**: Tests MUST use only the committed MG-701 set, hand-built and planted inputs; never registered evaluation
   inputs, never out/r6-holdout or its backup.
+- **FR-010**: The equivalence evidence MUST be committed in the feature's `equivalence.md`: the inputs used with their
+  classes (D: the committed MG-701 set and template list; P: the planted copies), the per-file comparison (identical
+  or different) and the planted-case verdicts of old (Python) and new (C++).
 
 ### Key Entities
 
