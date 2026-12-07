@@ -124,8 +124,10 @@ manifest lists every file, and that the run's other outputs equal those of the r
   configuration (default `release`), the program (default `midigenesis_ws`), a request body and a timeout. It returns
   the envelope's `result` when the exit code is 0 and `ok` is true, else None.
 - **FR-003**: run_experiment.py MUST provide `paired_test(ctx, diffs, ...)` over `studio stats paired`. The test is
-  `sign` when the entry's registered fallback is active (`ctx.fallback_active`), else `wilcoxon`, with optional
-  clusters, alternative, Hodges-Lehmann row, MDE power, TOST margin, resamples, seed, level, alpha and reps. It returns
+  `sign` when the entry's registered fallback is active (`ctx.fallback_active`), else `wilcoxon`. The Hodges-Lehmann
+  row is requested by default (the shift view needs it; `hl=False` turns it off); clusters, alternative, MDE power,
+  TOST margin, resamples, seed, level, alpha and reps are optional and, when left out, take the studio's registered
+  defaults. It returns
   the studio result unchanged, which names the method used, or None when the call fails.
 - **FR-004**: run_experiment.py MUST provide `one_sample_test(ctx, values, mu=0, ...)`, which is `paired_test` on the
   values minus `mu`, and `proportion_test(ctx, ...)` over `studio stats proportion` for the single (k, n, p0),
@@ -133,7 +135,9 @@ manifest lists every file, and that the run's other outputs equal those of the r
 - **FR-005**: run_experiment.py MUST provide views that give migrated scripts the old shapes from a `paired_test`
   result: `one_sided_of(r)` returns (p_greater, p_less, method); `shift_of(r)` returns {estimate, interval, method,
   zeros}; `mde_of(r)` returns (value, note), with the search bound and a non-null note when the power is not reached;
-  `tost_row_of(field, family, r)` returns {field, family, n, estimate, interval90, equivalent, outcome, raw}.
+  `tost_row_of(field, family, r)` returns {field, family, n, estimate, interval90, equivalent, outcome, raw}, where
+  `n` is the TOST row's `n` (the number of finite differences, equal to the old `len(d)` for the finite lists the
+  analyses pass) and `raw` is the whole TOST row.
 - **FR-006**: The helpers MUST contain no statistics implementation: run_experiment.py's helper block imports no
   statistics module and calls no statistics function; every number comes from a studio call. A source check in the
   tests fails on a planted statistics call in the helper block.
@@ -144,7 +148,8 @@ manifest lists every file, and that the run's other outputs equal those of the r
 - **FR-008**: Every studio call made through the Context MUST write its stdout bytes, unchanged, to a recorded file in
   the run folder and append one line to the run's recorded listing: run id, call number, attempt seq, path (relative
   to the run folder), sha256, program, configuration, argv (the program, `studio` and the shortened arguments as the
-  attempt log writes them) and exit code (`timeout` on a timeout). The Context's return values and attempt-log lines
+  attempt log writes them, so no absolute path inside the root and only the file name of a path outside it) and exit
+  code (`timeout` on a timeout). The Context's return values and attempt-log lines
   MUST be unchanged.
 - **FR-009**: The run manifest MUST carry a `recorded` block with the run id, the listing path, the listing's sha256
   and the count of recorded files (equal to `studio_calls`). No other manifest field changes value. The block MUST NOT
@@ -165,12 +170,15 @@ manifest lists every file, and that the run's other outputs equal those of the r
   fixture captured from the real studio on development or synthetic input (MG-899/MG-900 captures under
   tests/r6/stats/r7/captures and the tests' own live calls to the slot binaries). A key-presence check fails when a
   read key is absent from every real capture.
-- **FR-013**: CTest MUST register `research.r7_helpers` (helpers against the old copies on planted fixtures, method
+- **FR-013**: CTest MUST register `research.r7_helpers` (helpers against the old copies on the planted fixtures: at
+  least six difference lists (positive shift, no shift, negative shift, with zeros, with ties, and one so short the MDE
+  search does not reach the power) and three proportion cases (single, paired, independent), method
   choice with and without fallback, `S` None on failure, `write` bytes, the no-statistics source check, key presence)
   and `research.r7_recording_step` (development dry run, recorded files against the attempt log and the manifest, the
   equivalence with the runner before this feature through `mg_evidence equiv run`, the five refusal cases and the
   extra and reordered call cases), run with `python -I`, labelled `research`, with pass lines `r7_helpers: OK` and
-  `r7_recording_step: OK`.
+  `r7_recording_step: OK`. The two CTest logs and the evidence notes in quickstart.md (counts, verdict, baseline
+  revision) are the evidence of row O10 for this feature.
 - **FR-014**: Inputs MUST be development, synthetic or planted only (equivalence-checklist 5.1 and 5.5): dry or mock
   runs with `--dev-bin`, seeds outside the fixture manifest's `run_seeds`, never `--bin-root`, never registered mode,
   never the holdout, its backup, the sealed briefs or tests/fixtures/r6/main.
