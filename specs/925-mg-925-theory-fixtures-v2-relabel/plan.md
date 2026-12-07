@@ -1,113 +1,62 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: theory fixtures version 2 relabelling (MG-925)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-924-926-theory-fixtures` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port validity.py `build_v2` (relabelled, v2_label, apply_a1, not_applicable, family, block_lines, NEW_PASSAGES,
+new_passage and the version 2 manifest; scripts/experiments/validity.py lines 2055-2390) into the same Qt-free mg_core
+module as MG-924 and expose it as `studio theory fixtures generate --version 2 --split dev --root REPO --out DIR`. The
+proof is mechanical: all 317 files equal tests/r6/theory/fixtures-v2 byte for byte.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Ninja agent preset); reference Python 3 validity.py.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only: `mg::Json` (parse; canonical dump compact and indent 1), `sha256Hex`, the
+MG-924 helpers in the same translation unit (chord, docJson, findingJson, NAMES, RULES).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: input bytes read by the handler from `REPO/tests/r6/theory/fixtures/dev/*`,
+`REPO/docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md` and the two amendment files; output under
+`DIR/fixtures-v2/`.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `mg_core_tests` program `r7_theory_fixtures_v2_check` (CTest core.r7_theory_fixtures_v2: 317-file byte
+identity, planted label change, repeatability); cases added to cli.r7_theory_fixtures_generate (version 2 through
+both hosts, `--split test` and `--definitions` refusals, missing input exit 3).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64; portable C++.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library function + option on the existing command row.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: under 5 s (316 small files).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: byte identity; Json values share nested storage on copy, so every changed label is built from a
+fresh parse; no product checker (I1); no clock, host or absolute path; no draws (version 2 is deterministic).
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: ~450 lines of C++, one test program, CLI cases.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I. Native Windows toolchain: no new dependency. PASS
+- II. Local-first, offline, deterministic core: bytes in, bytes out; no file system in the generator. PASS
+- III. Modular engines: same module as MG-924; no checker include. PASS
+- IV. Verified MIDI correctness: version 2 has no SMF (labels name `smf: null`). PASS
+- V. Test-first: the byte-identity test is the acceptance; equivalence log in the spec folder. PASS
+- VI. Honest quality: no new claim. PASS
+- VII. Provenance: constructed passages only. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/theory/fixtures.h   # + V2Inputs, generateV2, the fixed repository paths
+src/theory/fixtures_v1.cpp              # + version 2 section (same translation unit: shares the MG-924 helpers)
+src/cli/studio_theory_fixtures.cpp      # + --version, --root; reads the inputs; writes DIR/fixtures-v2/
+tests/r7/theory_fixtures/r7_theory_fixtures_v2_check.cpp, core_tests.cmake, theory_fixtures_cli.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: version 2 lives beside version 1 in one translation unit, mirroring validity.py, so the
+helpers (chord, finding, note list JSON) are shared instead of duplicated.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
