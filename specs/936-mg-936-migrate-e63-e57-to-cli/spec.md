@@ -215,3 +215,20 @@ paths, and the pinned behaviours of both rows.
 - E57's row allows I inputs; the slot compares E57 only on S and P inputs (synthetic recorded cells), and a class I
   comparison of realisation intermediates on the recorded LLM cells is left to research (proposal).
 - docs/lab/round6/experiments-path-map.md is research-owned; rows are proposed in the reports only.
+
+## Implementation revision (2026-12-07)
+
+Reversible lead decisions taken at implementation, before any gate (plan.md, research.md and the contracts carry the
+full list):
+
+- FR-001 and FR-006: E57's random-plan draw (`random_plan`, string-seeded PyRandom per seed, the grammar export's
+  harmony sentences) stays in the step list as input preparation, the old code line for line; there is no `entry step`
+  verb. The attempted plans are byte-identical because the code is unchanged, and the P and S call logs (every attempt's
+  plan file name, in order) pin the sequence. All attribute judging, statistics, derangement and outcome rules are in
+  C++.
+- FR-009: besides its load path, tests/r6/e63/test_e63.py's bounded dry run plants the oracle E57 script beside the
+  oracle E63 (the old E63 imported E57's file, which is now a step list). No assertion changed.
+- FR-007: steps.json lists MG-909 call numbers and the facts the step list used to branch; `context.root` is a path
+  relative to the run folder (no `--root`). A listing that is absent makes every recorded read a technical failure
+  (`recorded.no_manifest`) and the result not_estimable, as neither entry has a single required read.
+- FR-008: a fixed constant in the test overrides is refused with `entry.validation.override_fixed` (exit 5).

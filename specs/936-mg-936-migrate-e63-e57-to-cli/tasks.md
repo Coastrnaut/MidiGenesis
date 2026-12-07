@@ -65,6 +65,6 @@ MVP = US1 (E63, which removes the E63 -> E57 script import), then US2, then the 
 
 ## Phase 7: Convergence
 
-- [ ] T024 Record implementation revision 1 (random_plan stays in the E57 step list) and the test_e63.py oracle-E57 plant as an amendment note in spec.md per FR-001, FR-006, FR-009 (contradicts)
+- [X] T024 Record implementation revision 1 (random_plan stays in the E57 step list) and the test_e63.py oracle-E57 plant as an amendment note in spec.md per FR-001, FR-006, FR-009 (contradicts) — done (spec.md "Implementation revision (2026-12-07)")
 - [ ] T025 Test the in-process E57 verdicts against `studio lab attributes --mode e57` on a real P-text realisation, and pin the prompt_attributes.json schema and sha256, per FR-003 (partial)
 - [ ] T026 Run `freeze --check` and the registered ctest set through the slot lock and token, record the results per SC-005 (partial)

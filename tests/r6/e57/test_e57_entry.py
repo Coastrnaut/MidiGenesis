@@ -213,6 +213,41 @@ def s_equivalence(c, dev_bin, oracle_text, work):
     c.expect(diff is None, f"S: the same studio calls in the same order: {diff}")
     c.expect(runs["new"].get("overrides") == {"RANDOM_PLANS": 2} and "overrides" not in runs["old"],
              "S: overrides in the new result only")
+    lab_attributes_equality(c, dev_bin, new, work)
+
+
+SIDECAR_LF_SHA256 = "4059abe73dad8aba4b20c9d9ee05362e12cbadb6fa787a68f0898ed27284c2c7"  # T025 pin (LF bytes)
+
+
+def sidecar_pin(c):
+    """FR-003: the attribute rows are read unchanged from the committed sidecar; its schema and sha256 are pinned."""
+    data = (EP.REPO / OLD.SIDECAR).read_bytes().replace(b"\r\n", b"\n")
+    c.expect(json.loads(data)["schema"] == "midigenesis.r6.prompt_attributes.v1" and RX.sha256(data) == SIDECAR_LF_SHA256,
+             f"FR-003: prompt_attributes.json schema and sha256 pinned ({RX.sha256(data)})")
+
+
+def lab_attributes_equality(c, dev_bin, new_dir, work):
+    """FR-003: the in-process E57 verdicts of the S run's P-text realisation of P001 at seed 2026 equal `studio lab
+    attributes --mode e57` on the same realisation (the same argv realises the same song)."""
+    row = next((x for x in json.loads((new_dir / "realisations.json").read_text(encoding="utf-8"))
+                if x.get("kind") == "stand_in" and x.get("arm") == "P-text" and x.get("prompt") == "P001"
+                and x.get("seed") == 2026), None)
+    text = json.loads((EP.REPO / OLD.PROMPTS_FILE).read_text(encoding="utf-8"))["prompts"]
+    text = next(p["text"] for p in text if p["id"] == "P001")
+    env = dict(RX.qt_path_env(Path(dev_bin)), QT_QPA_PLATFORM="offscreen")
+    ws = [str(Path(dev_bin) / "midigenesis_ws.exe"), "studio"]
+    smf = work / "p001-p-text-2026.mid"
+    r1 = subprocess.run(ws + ["lab", "arm", "--arm", "P-text", "--prompt", text, "--prompt-id", "P001", "--seed", "2026",
+                              "--out", str(smf), "--overwrite", "--json"], capture_output=True, timeout=300, env=env)
+    r2 = subprocess.run(ws + ["lab", "attributes", "--brief", str(EP.REPO / OLD.SIDECAR), "--prompt-id", "P001",
+                              "--score", str(smf), "--mode", "e57", "--json"], capture_output=True, timeout=300, env=env)
+    res = json.loads(r2.stdout)["result"] if r1.returncode == 0 and r2.returncode == 0 else {}
+    met = {a["name"]: a["met"] for a in res.get("attributes", [])}
+    real = (row or {}).get("realised") or {}
+    ok = row is not None and bool(res) and all(row["verdicts"][k] == met.get(k) for k in ("tempo", "metre", "key")) \
+        and all(real.get(k) == res["realised"][k] for k in ("key", "metre", "tempo"))
+    c.expect(ok, f"FR-003: in-process verdicts = studio lab attributes --mode e57: {row and row.get('verdicts')} "
+                 f"{row and row.get('realised')} | {met} {res.get('realised')} {r2.stderr[-300:]!r}")
 
 
 def real_checks(c):
@@ -247,6 +282,7 @@ def main(argv=None) -> int:
     c.expect("def wilson" in source_problems(step_list + "\ndef wilson(k, n):\n    return 0\n"),
              "source: a planted wilson is found")
     real_checks(c)
+    sidecar_pin(c)
     if not a.dev_bin:
         print("no binaries: source and capture checks only")
         return c.done()
