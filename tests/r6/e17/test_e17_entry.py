@@ -288,6 +288,43 @@ def conditions(c, T, oldmod, newmod, dev_bin, work, keep):
     tf = ((e or {}).get("result") or {}).get("technical_failures") or []
     c.expect(code == 0 and any(t.get("reason") == "kept_smf.hash_mismatch" for t in tf),
              f"R1: a kept SMF that differs from its snapshot hash is a technical failure: {code} {str(e)[:400]}")
+    refusals(c, dev_bin, keep, "E17", None, work, an["path"])
+
+
+def refusals(c, dev_bin, keep, entry, over, work, rel):
+    """FR-004/SC-003: the five MG-909 refusals on a copy of the recorded run (one analysed call file `rel`), and the
+    planted extra and reordered calls of the call-log check."""
+    ov = ["--test-overrides", over] if over else []
+
+    def drop(d):
+        p = d / RX.RECORDED_INDEX
+        p.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in RX.read_listing(p) if x["path"] != rel),
+                     encoding="utf-8")
+    for reason, mutate in (("recorded.hash_mismatch", lambda d: (d / rel).write_bytes(b"{}")),
+                           ("recorded.missing", lambda d: (d / rel).unlink()),
+                           ("recorded.unlisted", drop)):
+        d = work / f"ref-{reason}"
+        shutil.copytree(keep, d)
+        mutate(d)
+        code, e = tool(dev_bin, "entry", "analyze", "--entry", entry, "--run", d, "--mode", "dry", *ov)
+        tf = ((e or {}).get("result") or {}).get("technical_failures") or []
+        c.expect(code == 0 and any(t.get("reason") == reason and t.get("source") == "recorded_input" for t in tf),
+                 f"refusal: {reason} -> technical-failure record: {code} {str(e)[:400]}")
+    d = work / "ref-no_manifest"
+    shutil.copytree(keep, d)
+    (d / RX.RECORDED_INDEX).unlink()
+    code, e = tool(dev_bin, "entry", "analyze", "--entry", entry, "--run", d, "--mode", "dry", *ov)
+    c.expect(code == 7 and e["error"]["code"].startswith("entry.refused.recorded"), f"refusal: no_manifest {code} {e}")
+    d = work / "ref-other_run"
+    shutil.copytree(keep, d)
+    st = json.loads((d / "steps.json").read_text(encoding="utf-8"))
+    (d / "steps.json").write_text(json.dumps(dict(st, run_id="other")), encoding="utf-8")
+    code, e = tool(dev_bin, "entry", "analyze", "--entry", entry, "--run", d, "--mode", "dry", *ov)
+    c.expect(code == 7 and e["error"]["code"] == "entry.refused.recorded.other_run", f"refusal: other_run {code} {e}")
+    base = RX.read_listing(keep / RX.RECORDED_INDEX)[:3]
+    c.expect(RX.call_log_difference(base, base + [base[0]])["kind"] == "extra" and
+             RX.call_log_difference(base, [base[1], base[0], base[2]])["kind"] == "reordered",
+             "call log: planted extra and reordered calls give their record")
 
 
 def describe_cases(c, dev_bin, oracle, work):
