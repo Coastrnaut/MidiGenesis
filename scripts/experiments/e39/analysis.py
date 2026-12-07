@@ -150,16 +150,17 @@ def analyse(entry, key, raw, raw_sha256, frozen, min_clusters, out_dir):
     problems = stats.validate_multiverse(decl, rows)
     if problems:
         return None, "raw table invalid: " + "; ".join(problems)
+    zeros = zero_differences(raw)  # chore C20: counted before the sign-zero branch, so that case carries it too
     if abs(frozen) <= ZERO_SIGN:
         return {"share": None, "label": "not_estimable", "reason": f"frozen estimate within {ZERO_SIGN:g} of zero "
-                "(sign zero)", "skipped_dimensions": info}, None
+                "(sign zero)", "skipped_dimensions": info, "zero_differences": zeros}, None
     curve = stats.specification_curve(decl, rows, frozen, "result.json")
     folder = out_dir / "curves"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{entry}.json").write_bytes((json.dumps(curve, indent=1, sort_keys=True, allow_nan=False) + "\n")
                                            .encode("utf-8"))
     (folder / f"{entry}.svg").write_bytes(stats.curve_svg(curve).encode("utf-8"))
-    summ = dict(summarise(curve, info), zero_differences=zero_differences(raw))
+    summ = dict(summarise(curve, info), zero_differences=zeros)
     if entry in SUBSTITUTE_TEST:
         summ["substitute_test_level"] = SUBSTITUTE_TEST[entry]
     return summ, None

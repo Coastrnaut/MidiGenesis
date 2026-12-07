@@ -11,6 +11,11 @@ Outcome (spec FR-005): not_estimable when a pool x ranker cell is not observed (
 excluded technical failure, a missing ranking), with one coverage row per cell; contrary when research's stated paper
 figures (optional paper_figures.py beside this file) differ from the census; support otherwise. E11 has no null rule.
 The pool folder format and the ranking fields are an adapter checked on the frozen build (a difference is a deviation).
+Chore C21 (fields as `studio lab rank` prints them, src/evolution/lab_commands.cpp and src/analysis/ranking.cpp): the
+candidates are `ranking.order` (an object, not a list); each carries a `values` array in the order of the top-level
+`objectives` [{metric, sense, weight}]; there is no per-candidate pass, so the top pick's pass is the plan-level
+adherence value; the values are already oriented by `sense` (less = 1 - x, target = closeness), so larger is better for
+every sense and the non-dominated set compares them as printed.
 """
 import json
 import math
@@ -51,6 +56,14 @@ def tau(xs, ys):
     return None if math.isnan(t) else round(t, 6)
 
 
+SENSE_DIRECTION = {"more": "max", "less": "max", "target": "max"}  # values printed oriented: larger is better
+
+
+def objectives_of(res):
+    """[(metric, direction)] in the order of each candidate's `values`; an unknown sense is refused (KeyError)."""
+    return [(o["metric"], SENSE_DIRECTION[o["sense"]]) for o in res.get("objectives") or []]
+
+
 def non_dominated(cands, names, directions):
     """Candidate ids no other candidate dominates (all objectives present; direction max unless stated min)."""
     def vec(c):
@@ -75,7 +88,8 @@ def rank_cell(ctx, pool, ranker, pool_dir):
         ctx.exclude(f"{pool['id']}|{ranker}", "timeout" if code is None else f"crash exit {code}")
         return ("excluded:timeout" if code is None else f"excluded:exit {code}"), None
     res = (env or {}).get("result") or {}
-    if code != 0 or not isinstance(res.get("ranking"), list) or not res["ranking"]:
+    order = (res.get("ranking") or {}).get("order") if isinstance(res.get("ranking"), dict) else None
+    if code != 0 or not isinstance(order, list) or not order:
         return "missing_output", None
     return "observed", res
 
@@ -96,14 +110,14 @@ def census_pool(pool, cells, plan_pass):
     """Per-pool figures from the observed rankings of its four cells."""
     tops, missing, objective_names, directions, cands = {}, 0, [], {}, []
     for ranker, res in cells.items():
-        ranking = res["ranking"]
-        top = ranking[0]
-        tops[ranker] = top.get("pass", plan_pass)
-        directions.update(res.get("directions") or {})
+        tops[ranker] = plan_pass  # no per-candidate pass is printed: the plan-level adherence value (R6-007)
         if ranker == "composite":
-            cands = [dict(c, id=cand_id(c)) for c in ranking]
-            objective_names = sorted({n for c in ranking for n in (c.get("objectives") or {})})
-            missing = sum(1 for c in ranking for n in objective_names if (c.get("objectives") or {}).get(n) is None)
+            objs = objectives_of(res)
+            directions = dict(objs)
+            objective_names = [n for n, _ in objs]
+            cands = [dict(c, id=cand_id(c), objectives=dict(zip(objective_names, c.get("values") or [])))
+                     for c in res["ranking"]["order"]]
+            missing = sum(1 for c in cands for n in objective_names if c["objectives"].get(n) is None)
     slots = len(cands) * len(objective_names)
     taus = {f"{a}~{b}": tau([c["objectives"].get(a) for c in cands], [c["objectives"].get(b) for c in cands])
             for a, b in combinations(objective_names, 2)}

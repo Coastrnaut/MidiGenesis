@@ -27,10 +27,10 @@ def load():
 class Sim:
     """A simulated studio CLI: catalog, adherence and `lab rank` with planted gaps."""
 
-    def __init__(self, tmp, rank=True, missing=None, crash=None, top_pass=None, hole=False):
+    def __init__(self, tmp, rank=True, missing=None, crash=None, hole=False, plan_pass="pass"):
         self.root, self.out_dir = tmp, tmp / "out"
         self.bin_dirs = {"release": tmp}
-        self.rank, self.missing, self.crash, self.top_pass, self.hole = rank, missing, crash, top_pass, hole
+        self.rank, self.missing, self.crash, self.hole, self.plan_pass = rank, missing, crash, hole, plan_pass
         self.calls, self.excluded = [], []
 
     def check(self, *a):
@@ -45,24 +45,65 @@ class Sim:
         if args == ["--help"]:
             return 0, {"ok": True, "result": {"commands": [RANK_CMD] if self.rank else [{"id": "info"}]}}
         if args[0] == "adherence":
-            return 0, {"ok": True, "result": {"outcome": "pass"}}
+            return 0, {"ok": True, "result": {"outcome": self.plan_pass}}
         pool, ranker = Path(args[args.index("--pool") + 1]).name, args[args.index("--ranker") + 1]
         cell = f"{pool}|{ranker}"
         if cell == self.crash:
             return 3221225477, None
         if cell == self.missing:
-            return 0, {"ok": True, "result": {"ranking": []}}
-        ranking = []
-        for i in range(32):  # objective a rises with i, b falls: conflicting objectives
-            obj = {"a": i, "b": 32 - i}
+            return 0, {"ok": True, "result": {"ranking": {"order": []}}}
+        order = []
+        for i in range(32):  # objective a rises with i, b falls: conflicting objectives (the real `lab rank` shape)
+            vals = [i / 32, (32 - i) / 32]
             if self.hole and i == 0:
-                obj["b"] = None
-            ranking.append({"seed": i, "objectives": obj})
+                vals[1] = None
+            order.append({"id": f"cand-{i:02d}.mgl", "values": vals, "unknown": ["b"] if vals[1] is None else []})
         if ranker == "composite":
-            ranking.reverse()
-        if self.top_pass and cell in self.top_pass:
-            ranking[0]["pass"] = self.top_pass[cell]
-        return 0, {"ok": True, "result": {"ranking": ranking, "missing_objectives": ["b"] if self.hole else []}}
+            order.reverse()
+        objs = [{"metric": "a", "sense": "more", "weight": 1}, {"metric": "b", "sense": "less", "weight": 1}]
+        return 0, {"ok": True, "result": {"ranker": ranker, "objectives": objs, "candidates": [c["id"] for c in order],
+                                          "ranking": {"objectives": objs, "order": order},
+                                          "missing_objectives": [{"id": "cand-00.mgl", "objectives": ["b"]}]
+                                          if self.hole else []}}
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def real_fixture(c, mod):
+    """Chore C21, research condition 9: `studio lab rank` captured from real output on a development pool (the four
+    tests/fixtures/album songs, compile seed 20261203). Every key E11 reads is present, all four cells are observed
+    and the non-dominated set equals the product's own first front."""
+    envs = {r: json.loads((FIXTURES / f"lab-rank-dev-{r}.json").read_text(encoding="utf-8")) for r in mod.RANKERS}
+    for r, env in envs.items():
+        res = env["result"]
+        order = (res.get("ranking") or {}).get("order") or []
+        c.expect(isinstance(res.get("ranking"), dict) and order and all("id" in x and "values" in x for x in order) and
+                 all({"metric", "sense"} <= set(o) for o in res.get("objectives") or [{}]),
+                 f"condition 9: real lab rank ({r}) has ranking.order with id and values, objectives with metric, sense")
+
+    class Ctx:
+        def studio(self, config, program, args, request=None, timeout=300):
+            return 0, envs[args[args.index("--ranker") + 1]]
+
+        def exclude(self, *a):
+            raise AssertionError(a)
+    pool = {"id": "dev-a"}
+    cells = {}
+    for r in mod.RANKERS:
+        status, res = mod.rank_cell(Ctx(), pool, r, "pool")
+        c.expect(status == "observed", f"chore C21: the real {r} ranking is observed, not missing_output: {status}")
+        cells[r] = res
+    row = mod.census_pool(pool, cells, True)
+    comp = envs["composite"]["result"]["ranking"]["order"]
+    first = min(x["front"] for x in comp)
+    want = {x["id"] for x in comp if x["front"] == first}
+    names = [o["metric"] for o in envs["composite"]["result"]["objectives"]]
+    cands = [dict(x, objectives=dict(zip(names, x["values"]))) for x in comp]
+    got = mod.non_dominated(cands, names, dict(mod.objectives_of(envs["composite"]["result"])))
+    c.expect(got == want and row["missingness"] is not None and len(row["kendall"]) == len(names) * (len(names) - 1) // 2
+             and set(row["top_pass"].values()) == {True},
+             f"chore C21: non-dominated set from the printed values equals the product's first front: {got} vs {want}")
 
 
 def has_rank(dev_bin) -> bool:
@@ -102,9 +143,9 @@ def main(argv=None) -> int:
     c.expect(res["secondary"]["conflict_pools"] == 48, "opposed objectives flagged as conflict in every pool")
     c.expect(len(sim.calls) == 1 + 48 * 5, f"catalog + per pool 1 adherence + 4 rankings: {len(sim.calls)}")
 
-    res, _ = run(top_pass={"main-03-b|sweep": False})  # a ranker's own pass value differs
-    c.expect(res["secondary"]["by_pool"][5]["discordant"] and res["primary"]["discordant_pools"] == 1,
-             "a top pick with another pass value makes its pool discordant")
+    res, _ = run(plan_pass="fail")  # chore C21: no per-candidate pass is printed; the plan-level value is used
+    c.expect(res["primary"]["discordant_pools"] == 0 and all(v["rate"] == 0.0 for v in res["primary"]["by_ranker"].values()),
+             "chore C21: the top pick's pass is the plan-level adherence value (a failing plan: rate 0)")
 
     res, _ = run(hole=True)
     c.expect(res["secondary"]["by_pool"][0]["missingness"] == round(1 / 64, 6), "missingness = missing / (32 x 2)")
@@ -126,6 +167,8 @@ def main(argv=None) -> int:
     c.expect(res["outcome"] == "contrary" and res["secondary"]["paper_comparison"]["differences"],
              "US1-4 paper figures that differ -> contrary")
     mod.FIGURES = None
+
+    real_fixture(c, mod)
 
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.names} | \

@@ -386,7 +386,9 @@ Result<Json> cmdLevels(Invocation& inv) {
 
 // ---------------- matrix ----------------
 // MG-897: the engine family block, printed only with --engine-family (without it the result is unchanged).
-Json familyJson(const std::string& name, const mgl::FamilyCounts& c) {
+// Chore C19 (E44 census) adds own_engine, the fallback rows (refusing engine and its diagnostic) and the realised-note
+// hash (the notes_sha256 of `realisation`), so duplicate realisations across families are found by notes alone.
+Json familyJson(const std::string& name, const mgl::FamilyCounts& c, const std::string& notesSha256) {
     Json f = Json::object();
     f["name"] = name;
     f["engine_cells"] = Json(static_cast<std::uint64_t>(c.engineCells));
@@ -394,6 +396,20 @@ Json familyJson(const std::string& name, const mgl::FamilyCounts& c) {
     f["kept_declared"] = Json(static_cast<std::uint64_t>(c.keptDeclared));
     f["fallback"] = Json(static_cast<std::uint64_t>(c.fallback));
     f["authored_cells"] = Json(static_cast<std::uint64_t>(c.authoredCells));
+    f["own_engine"] = Json(static_cast<std::uint64_t>(c.ownEngine));
+    Json rows = Json::array();
+    for (const auto& r : c.fallbacks) {
+        Json x = Json::object();
+        x["track"] = r.track;
+        x["section"] = r.section;
+        x["refusing_engine"] = r.requested;
+        x["fallback_engine"] = r.used;
+        x["diagnostic"] = r.code;
+        x["family_pick"] = r.familyPick;
+        rows.push(x);
+    }
+    f["fallbacks"] = rows;
+    f["notes_sha256"] = notesSha256;
     return f;
 }
 
@@ -430,7 +446,8 @@ Result<Json> cmdMatrix(Invocation& inv) {
     j["skipped"] = skipped;
     j["outcome"] = skipped.size() > 0 ? "incomplete" : "pass";
     j["manifest"] = manifest("validity matrix", inv.seed.value_or(pbt::kDefaultSeed), std::nullopt);
-    if (inv.inputEngineFamily) j["engine_family"] = familyJson(*inv.inputEngineFamily, inv.inputFamilyCounts);
+    if (inv.inputEngineFamily)
+        j["engine_family"] = familyJson(*inv.inputEngineFamily, inv.inputFamilyCounts, realisationJson(inv, score.value())["notes_sha256"].asString());
     return j;
 }
 
@@ -511,7 +528,7 @@ CatalogInfo levelsCatalog() {
 
 const char* kFamilyParam = R"json(,
     "engine_family": {"type": "string", "minLength": 1, "maxLength": 64, "description": "declared (the plan's engines), primary, alternate or contrast: the engine family the --input MGL plan is realised with (MG-897); another name is refused with studio.usage.engine_family"})json";
-const char* kFamilyOut = R"json("engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, )json";
+const char* kFamilyOut = R"json("engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}, "own_engine": {"type": "integer", "minimum": 0}, "notes_sha256": {"type": "string"}, "fallbacks": {"type": "array", "items": {"type": "object", "required": ["track", "section", "refusing_engine", "fallback_engine", "diagnostic", "family_pick"], "properties": {"track": {"type": "string"}, "section": {"type": "string"}, "refusing_engine": {"type": "string"}, "fallback_engine": {"type": "string"}, "diagnostic": {"type": "string"}, "family_pick": {"type": "boolean"}}}}}}, )json";
 
 CatalogInfo matrixCatalog() {
     CatalogInfo c;

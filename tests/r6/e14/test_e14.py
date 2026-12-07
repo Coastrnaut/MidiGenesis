@@ -72,29 +72,55 @@ class Sim:
         if args == ["--help"]:
             return 0, {"ok": True, "result": {"commands": self.commands}}
         sched = json.loads(Path(args[args.index("--provider") + 1][len("mock:"):]).read_text(encoding="utf-8"))
-        fault = sched["faults"][0]["fault"]
+        fault = sched["faults"]["faults"][0]["fault"]  # chore C21: an mg.mock_script carrying the schedule
         policy = args[args.index("--retry-policy") + 1]
         cell = f"{fault}|{policy}"
         n = self.seen[cell] = self.seen.get(cell, 0) + 1
         if self.crash == cell and n == 1:
             return 3221225477, None
         ok = fault == "rate_limited" and policy != "none"
-        res = {"terminal_state": "ok" if ok else f"failed:{fault}", "provider_class": "mock",
-               "provider_calls": 2 if ok else 1, "budget_reserved": 0.0}
+        code_of = {v: k for k, v in self.mod.FAULT_OF_CODE.items()}
+        res = {"provider_class": "mock", "provider_calls": 2 if ok else 1, "delivery": "delivered" if ok else "failed",
+               "outcome": "sent" if ok else "provider_failure", "error_code": None if ok else code_of[fault],
+               "attempt": {"id": "a1", "state": "completed" if ok else "failed_sent"}}  # the real run manifest shape
         if self.label == cell:
             res["provider_class"] = "live"
         if self.resend is True and fault == "uncertain_delivery" and policy == "resilient" or self.resend == cell:
             res["provider_calls"] = 2
         if self.state == cell:
-            res["terminal_state"] = "ok"
+            res.update(outcome="sent", error_code=None)
         if self.flaky == cell and n == 5:
             res["provider_calls"] = 3
-        code = 0 if res["terminal_state"] == "ok" else 10
+        code = 0 if res["outcome"] == "sent" else 10
         if self.form is not None and ok:
             res["form_check"] = self.form.get(cell, True)
         if self.drop_key and fault == "refusal":
-            res.pop(self.drop_key)
-        return code, {"ok": code == 0, "result": {"run": res}}
+            for k in (("outcome", "error_code") if self.drop_key == "terminal_state" else (self.drop_key,)):
+                res.pop(k)
+        return code, {"ok": code == 0, "result": res}
+
+
+def real_fixtures(c, mod):
+    """Chore C21, research condition 9: `studio provider send --provider mock:<script> --out m.json` captured from real
+    output for each fault (a scratch project with consent and a budget session; policy none). The keys E14 reads are in
+    the --out run manifest; the envelope of a failed call has only error.code. Each fault gives exit 10, failed:<fault>,
+    1 provider call, label mock and a settled attempt (budget_reserved 0)."""
+    for fault in mod.FAULTS:
+        d = json.loads((Path(__file__).parent / "fixtures" / f"provider-send-mock-{fault}.json").read_text(encoding="utf-8"))
+        m = d["manifest"]
+        c.expect(all(k in m for k in ("outcome", "error_code", "attempt", "provider_class", "provider_calls", "delivery"))
+                 and "state" in m["attempt"] and "error" in d["envelope"],
+                 f"condition 9: the real run manifest ({fault}) carries every key E14 reads: {sorted(m)}")
+        obs = mod.observe(d["exit"], d["envelope"], m)
+        c.expect((obs["exit"], obs["state"], obs["calls"], obs["label"], obs["budget_reserved"], obs["missing"])
+                 == (10, f"failed:{fault}", 1, "mock", 0, []),
+                 f"chore C21: real {fault} output -> exit 10, failed:{fault}, 1 call, mock, settled: {obs}")
+        bare = mod.observe(d["exit"], d["envelope"])
+        c.expect(bare["state"] == f"failed:{fault}" and bare["missing"] == ["provider_class", "provider_calls"],
+                 f"chore C21: without the --out manifest only the state is known ({fault}): {bare}")
+    s = mod.mock_script("timeout")
+    c.expect(s["format"] == "mg.mock_script" and s["faults"] == mod.schedule("timeout") and s["replies"]["replies"],
+             "chore C21: the mock spec is an mg.mock_script carrying the R6-032 schedule")
 
 
 def has_ws(dev_bin) -> bool:
@@ -207,6 +233,8 @@ def main(argv=None) -> int:
     res, _ = run(commands=[nopol])
     c.expect(res["outcome"] == "not_estimable" and {r["status"] for r in res["coverage"]} == {"no_policy_parameter"},
              "no policy parameter -> not_estimable")
+
+    real_fixtures(c, mod)
 
     # FR-002/SC-003: the analysis starts no process and opens no socket; only ctx.studio reaches the product
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))

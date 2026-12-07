@@ -169,6 +169,12 @@ def simulated(c, mod):
     res, sim, _ = run(mod, crash={("song-03", mod.SEEDS[1])})
     c.expect(res["outcome"] == "support" and res["primary"]["n_units"] == 11 and
              any(u == f"H:song-03:{mod.SEEDS[1]}" for u, _ in sim.excluded), "a crashed song is excluded and listed (n 11)")
+    with tempfile.TemporaryDirectory() as td:  # chore C20: a dry run writes no raw table (fails without of_record)
+        sim = Sim(Path(td), mod)
+        sim.mode = "dry"
+        res = mod.analyze(sim, sim.holdout)
+        c.expect(res["outcome"] == "support" and not (sim.out_dir / "raw.json").exists() and "raw_tables" not in res,
+                 f"chore C20: dry mode writes no raw.json and no raw_tables: {sorted(f.name for f in sim.out_dir.iterdir())}")
     saved = mod.of_record  # C13: the table is written by the run of record only; here on the synthetic stand-in
     mod.of_record = lambda ctx: True
     try:
@@ -229,6 +235,8 @@ def bounded_dry_run(c, dev_bin):
         c.expect(marker not in texts and str(p.tmp) not in texts, "FR-009 no holdout content and no absolute path in the evidence")
         man = json.loads((p.out / "manifest.json").read_text(encoding="utf-8"))
         c.expect(man.get("mode") == "dry", f"never of record: mode {man.get('mode')}")
+        c.expect(not (p.out / "raw.json").exists() and "raw_tables" not in man,
+                 f"chore C20: the dry run writes no raw.json and lists no raw_tables: {sorted(man)}")
 
 
 def main(argv=None) -> int:

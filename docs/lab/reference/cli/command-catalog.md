@@ -11757,6 +11757,40 @@ Output schema (`result`):
           "minimum": 0,
           "type": "integer"
         },
+        "fallbacks": {
+          "items": {
+            "properties": {
+              "diagnostic": {
+                "type": "string"
+              },
+              "fallback_engine": {
+                "type": "string"
+              },
+              "family_pick": {
+                "type": "boolean"
+              },
+              "refusing_engine": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "track",
+              "section",
+              "refusing_engine",
+              "fallback_engine",
+              "diagnostic",
+              "family_pick"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "kept_declared": {
           "minimum": 0,
           "type": "integer"
@@ -11769,6 +11803,13 @@ Output schema (`result`):
             "contrast"
           ],
           "type": "string"
+        },
+        "notes_sha256": {
+          "type": "string"
+        },
+        "own_engine": {
+          "minimum": 0,
+          "type": "integer"
         },
         "substituted": {
           "minimum": 0,
