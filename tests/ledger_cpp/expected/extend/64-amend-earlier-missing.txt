@@ -1,5 +1,5 @@
 exit 1
 ledger unchanged
 --- stdout
-REFUSED Round 6 amendment rp178 (MG-828..MG-835) is not in the ledger; apply it first (`amend-round6 --amendment rp178`; amendments apply in order: rp178, cpptools, cpptools2, followups1205, followups1206, followups1206b)
+REFUSED Round 6 amendment rp178 (MG-828..MG-835) is not in the ledger; apply it first (`amend-round6 --amendment rp178`; amendments apply in order: rp178, cpptools, cpptools2, followups1205, followups1206, followups1206b, e44family1206)
 amend refused (1 problem(s)); nothing written

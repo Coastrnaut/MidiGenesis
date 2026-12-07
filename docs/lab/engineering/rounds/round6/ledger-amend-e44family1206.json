@@ -1,0 +1,47 @@
+{
+  "format": "midigenesis.round6.ledger_amendment_provenance",
+  "amendment": "e44family1206",
+  "date": "2026-12-06",
+  "provenance": "owner decision 2026-12-06 evening (\"Want 480\", via the PM): the E44 engine-family factor (MG-897), so E44 realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-item amendment, lands before MG-769; engineering-only, no research id",
+  "base_count": 896,
+  "new_count": 1,
+  "cumulative_count": 897,
+  "plan": "docs/lab/engineering/autocreator.md",
+  "owner_plan": "docs/lab/round6/round6-plan.md",
+  "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
+  "warning": "Applied once by the lead with `python scripts/ledger.py amend-round6`; never re-append. The Round 6 extend manifest ledger-append.json stays the record of MG-644..MG-827.",
+  "features": [
+    {
+      "id": "MG-897",
+      "name": "E44 engine-family factor: `--engine-family` on studio validity matrix and studio reproduce",
+      "phase": "Round 6 E44 engine-family factor (owner decision 2026-12-06)",
+      "predecessors": [
+        "MG-801",
+        "MG-722",
+        "MG-760",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-897-e44-engine-family-factor-engine-family-on",
+      "spec_path": "specs/897-mg-897-e44-engine-family-factor-engine-family-on",
+      "scope": "E44's registered design is 24 R6-004 songs x 5 seeds x 4 engine families = 480 untouched realisations, but no studio command selects an engine family when an MGL song is realised (MG-801 preregistration mismatch 1 ran 120). The registration does not define the four families, so they are fixed here (lead decision 2026-12-06, approved by the lead, reversible, recorded in the spec): `declared` (the plan's own ENGINE per cell; the default), `primary` and `alternate` (every ENGINE cell's engine replaced by the first or second engine of its track role's MG-636 fallback chain) and `contrast` (a fixed per-role table of a third catalogue engine, listed in the spec); theme and phrase cells are untouched, a substitute engine keeps only the cell parameters it declares (as the MG-636 fallback does) and an engine failure still falls back per section with the announced warning. `--engine-family declared|primary|alternate|contrast` is added to `studio validity matrix` (the E44 realisation source) and `studio reproduce`, the family is named in the result and in the seams block where one is printed, and the E44 runner (tests/r6/e44) loops over the four families so its dry run reports 480 realisations in 24 song clusters. With no option, or `declared`, every output is byte-identical to the build before this feature. No seam code-map file (tests/r6/seams/seam_contract_frozen.cmake) is touched and no engine or compiler source refers to a held-out measure. Fixtures are hand-built MGL and existing CLI test fixtures; the tests never read out/r6-holdout. It changes the frozen build, so it lands before MG-769 (MG-769's next_action names it). Qt-free core",
+      "acceptance": "for one song and seed each of the four families gives a distinct realisation that is byte-identical on repeat; the output without the option and with `declared` is byte-identical to the pre-feature output (pinned hash); an unknown family exits 2; the E44 dry run on development fixtures asserts 24 x 5 x 4 = 480 realisations and 24 clusters; the command catalog, CLI reference and parity map name the option; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_engine_family|cli\\.r6_engine_family|research\\.r6_e44)$\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 amendment e44family1206: owner decision 2026-12-06 evening (\"Want 480\", via the PM): the E44 engine-family factor (MG-897), so E44 realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-item amendment, lands before MG-769; engineering-only, no research id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    }
+  ]
+}
