@@ -134,7 +134,8 @@ registered mode.
   statistics; a source check fails on a planted statistics or segmentation function in the script.
 - **FR-002**: The arms MUST come from `studio mgl ablate` with the registered kinds (full, flat, no-theme, no-register,
   looped, mapped to E02's arms full, flat, theme, register, looped); FOLLOW HARMONY MUST NOT be ablated; ablated files
-  MUST be written with their sha256 manifest (ablations.json) before any realisation, as today.
+  MUST be written with their sha256 manifest (ablations.json) before any realisation, as today; the command's
+  `not_applicable` status is written as the old `not_ablatable` in ablations.json.
 - **FR-003**: The primary form score MUST come from `studio analyze form-score` on the realised notes only (the
   notes-only segmentation the entry names as scripts/r6/e02/segment_notes.py, with the registered parameters half
   kernel 2, threshold 0.0 SD, minimum 2 bars, same-label cosine 0.95) and equal the old score, boundaries and labels
@@ -143,7 +144,9 @@ registered mode.
   pair of different types) and the realised key check from the studio result, replacing swap_notes, the SMF writer and
   the Python key match; RT-C15-1 keeps its threshold 0.6 and RT-C17-1 its threshold 0.1.
 - **FR-005**: Every studio call MUST go through the runner's recording step (MG-909): each result recorded to a file,
-  listed with run id, path, sha256, argv and exit code. The old calls MUST appear with the same argv, order and count
+  listed with run id, path, sha256, argv and exit code. The old calls (`metrics card --all` once; per unit and arm
+  `reproduce` compile check, per seed `snapshot` and `adherence`, per arm `metrics --seeds`; per S3 unit the RT-C17-1
+  `adherence` on the swapped song) MUST appear with the same argv, order and count
   per unit; the new calls are declared in the expected call plan; an extra, missing, reordered or changed call is
   reported by the call-log check.
 - **FR-006**: The E02 analysis command MUST read only recorded files listed in the same run's listing whose sha256
