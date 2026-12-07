@@ -1,131 +1,166 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `studio stats multiverse` (specification curve and its SVG)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-903-905-stats-parity-2` (spec directory `904-mg-904-studio-stats-multiverse`)
 
-**Created**: [DATE]
+**Created**: 2026-12-07
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-904, Round 7 group G7b, predecessor MG-902 (G7a, pipelined start). Scope and acceptance:
+docs/lab/engineering/rounds/round7/round7-plan.md section 6, MG-904; research conditions (a), including the E39 pinned
+behaviour (raw.json with its sha256 in the manifest `raw_tables`, chore C13); docs/lab/paper/v2/equivalence-checklist.md
+section 1. Replaces the MG-714 multiverse part of scripts/experiments/stats.py: `sign_test` and `permutation_test`
+(ported in MG-899), `multiverse_dimensions`, `validate_multiverse`, `enumerate_specifications`,
+`sample_specifications`, `failure_value`, `analyse_specification`, `robustness_label`, `specification_curve`,
+`curve_svg` and the checks of `multiverse_main`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Specification curve of a frozen primary from its raw table (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+E39 and any multiverse analysis has a declaration (mg.multiverse.declaration/1: entry, primary, dimensions with their
+options and preregistered option, optional failure value, resamples, min_clusters, frozen estimate and the raw table's
+sha256) and a stored raw table (mg.multiverse.raw/1). It needs the specification curve (mg.multiverse.curve/1: every or
+the sampled specification with its estimate, interval, raw p and agreement, and the summary shares, median, range, most
+influential dimension and robustness label) exactly as `stats.specification_curve` gives it.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: E39's sensitivity claim is this curve; the entry migrates (MG-942) only once the command equals
+stats.py.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on the planted tables of tests/r6/stats/multiverse_reference.json the command's curve equals
+stats.py's field for field and bit for bit, the labels match construction (robust, fragile, mixed), and the
+preregistered specification reproduces the frozen estimate (baseline identity).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the robust planted table and its declaration, **When** `studio stats multiverse --declaration D --raw R`
+   runs, **Then** `result.curve` equals `stats.specification_curve(decl, rows, frozen, source)` and its label is
+   robust with same_sign_share 1.0 and n 144.
+2. **Given** a declaration whose full factorial exceeds 512 specifications, **Then** exactly 512 are analysed, the
+   preregistered one included, with the stats.py stratified sample (random.Random(20261203)).
+3. **Given** a planted table built so the preregistered specification equals the frozen estimate, **Then** that
+   specification's estimate equals the frozen estimate exactly.
 
----
+### User Story 2 - The same SVG, byte for byte (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+The analysis stores the curve as an SVG beside the JSON. The command returns the SVG text that `stats.curve_svg`
+draws, byte-identical, so the stored figures do not change when E39 migrates.
 
-[Describe this user journey in plain language]
+**Why this priority**: the paper's figure files are compared by hash.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: for every planted table, the SVG text equals stats.py's and its sha256 is the same.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** any planted table, **Then** `result.svg` is byte-identical to `stats.curve_svg(curve)` and
+   `result.svg_sha256` is its sha256.
+2. **Given** a curve where every estimate is equal, **Then** the y range is widened by 1 on each side as stats.py does.
 
----
+### User Story 3 - A raw table that does not match its recorded hash is refused (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+The raw table's sha256 must equal the declaration's `raw_sha256` (copied from the run manifest) and, when a manifest is
+given, its `raw_tables["raw.json"]`. A changed raw table is refused with the stats.py or E39 reason, and nothing is
+computed.
+
+**Why this priority**: the E39 pinned behaviour (condition (a)): a curve must come from the exact recorded rows.
+
+**Independent Test**: refusal cases of cli.r7_stats_multiverse exit 2 with the reason text.
+
+**Acceptance Scenarios**:
+
+1. **Given** a raw file whose sha256 differs from `raw_sha256`, **Then** exit 2 with "raw table sha256 differs from the
+   declaration (copied from the run's manifest)".
+2. **Given** `--manifest M` without `raw_tables["raw.json"]`, **Then** exit 2 with "raw table not listed in the source
+   manifest (raw_tables)".
+3. **Given** `--manifest M` whose listed sha differs, **Then** exit 2 with "raw table sha256 <got> differs from the
+   source manifest <want>".
+
+### User Story 4 - Invalid declarations are refused with the stats.py problems (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** a declaration with an unknown dimension or option, a repeated option or a preregistered option outside
+   the options, **Then** exit 2 with the stats.py problem texts joined by "; ".
+2. **Given** a raw row with a status other than ok or technical_failure, or a non-numeric value, **Then** exit 2.
+3. **Given** a frozen estimate in the declaration that differs from the given result.json's primary estimate, **Then**
+   exit 2 "frozen_estimate in the declaration differs from result.json".
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No frozen estimate (no `--result`, none in the declaration, no `frozen_estimate` param): exit 2 "no frozen estimate:
+  no result.json and no frozen_estimate in the declaration".
+- A specification with no usable unit: estimate null, interval [null, null], p_raw null, reason "no usable unit".
+- cluster_percentile with fewer clusters than `min_clusters`: interval null and `interval_reason`; estimate, test and
+  sign unchanged.
+- first_seed aggregation picks the lowest numeric seed, then row order, as stats.py (MG-822).
+- A dimension with one option is skipped in the influence ranking; ties keep the first declared dimension.
+- `declaration_sha256` is the sha256 of the declaration serialized as Python `json.dumps(decl, sort_keys=True,
+  separators=(",", ":"))` (ASCII escapes, repr floats).
+- A raw table with no rows, or several references and no reference dimension: refused with the stats.py problem.
+- HTML escaping of the SVG title and ids as Python `html.escape` (&, <, >, ", ').
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio stats multiverse` MUST take the declaration (`--declaration FILE` or inline `declaration`
+  param), the raw table (`--raw FILE`), and optionally `--manifest FILE`, `--result FILE` (a result.json) and a
+  `frozen_estimate` param; it reads only and writes no file.
+- **FR-002**: Before any computation it MUST check, in the stats.py `multiverse_main` order: the declaration is an
+  object naming a raw table (`raw` string) — with `--raw` given the name is not resolved; the sha256 of the raw file's
+  bytes equals the declaration's `raw_sha256`; with `--manifest`, `raw_tables["raw.json"]` is present and equal; the raw
+  file is JSON with schema mg.multiverse.raw/1; `validate_multiverse(decl, rows)` reports no problem; and the frozen
+  estimate resolves as stats.py (result.json's numeric `primary.estimate` wins and must equal a declared one; else the
+  declaration's; else the param). Each failure exits 2 `studio.usage.data` with the stats.py or E39 reason text.
+- **FR-003**: The result MUST hold `curve` equal to `stats.specification_curve(decl, rows, frozen, frozen_source)`
+  (frozen_source "result.json" or "declaration"; "param" when only the param gives it), every key and value as
+  stats.py, NaN and infinities as null.
+- **FR-004**: The result MUST hold `svg`, the text of `stats.curve_svg(curve)` byte for byte, and `svg_sha256`.
+- **FR-005**: Draws MUST follow stats.py: the specification sample with the random.Random port (sample of indices
+  in draw order), the permutation test with random.Random(MULTIVERSE_SEED), the percentile, cluster and BCa intervals
+  with the bootstrap stream at BOOTSTRAP_SEED and the declaration's resamples (default MULTIVERSE_RESAMPLES).
+- **FR-006**: The library MUST reproduce every planted case of tests/r6/stats/multiverse_reference.json (label,
+  same-sign share and n from construction) and the curve and SVG of stats.py on them (`core.r7_stats_multiverse`
+  checks the labels; the parity test compares everything).
+- **FR-007**: `governance.r6_stats_parity` MUST compare the command with stats.py on every planted case, on a
+  declaration above 512 specifications, on first_seed and cluster_percentile cases (min_clusters below and above), on
+  the not-estimable case and on each refusal, field by field and exactly, with the SVG bytes compared; a planted
+  perturbation is reported.
+- **FR-008**: Baseline identity: on the planted tables the preregistered specification's estimate equals the frozen
+  estimate exactly (a test asserts it).
+- **FR-009**: Refusals exit 2 (`studio.usage.params` for unknown or ill-typed params, `studio.usage.data` for the
+  file and content checks of FR-002).
+- **FR-010**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema, side
+  effect read, no song, exit codes 0/1/2, executed examples), with catalog docs, action audit and generated client
+  regenerated; every result-schema key appears in a committed real capture (condition 9).
+- **FR-011**: stats.py and its bindings stay unchanged; code Qt-free and network-free; canonical JSON output with no
+  clock, host or absolute path (no input path is echoed; the curve carries only what stats.py puts in it).
+- **FR-012**: `resamples` other than MULTIVERSE_RESAMPLES MUST be listed in the result's `overrides` (MG-898 FR-011).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Declaration** (mg.multiverse.declaration/1): entry, primary, raw, raw_sha256, dimensions [{name, options,
+  preregistered}], failure_value, frozen_estimate, resamples, min_clusters.
+- **Raw table** (mg.multiverse.raw/1): rows [{unit, status, values {reference: number|null}, seed, cluster}],
+  preregistered, skipped, reference.
+- **Curve** (mg.multiverse.curve/1): as stats.py.
+- **Multiverse result** (schema mg.stats.multiverse/1): `curve`, `svg`, `svg_sha256`, `raw_sha256`, `overrides`.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of planted cases give the constructed labels and the stats.py curve.
+- **SC-002**: The SVG is byte-identical to stats.py on 100% of planted cases.
+- **SC-003**: 100% of the raw-hash mismatch cases are refused with the stats.py or E39 reason.
+- **SC-004**: A 512-specification curve finishes in under 60 seconds on the development machine.
+- **SC-005**: `ctest -R "^(core\.r7_stats_multiverse|cli\.r7_stats_multiverse|governance\.r6_stats_parity)$"` passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The plan's `--frozen-estimate x` is the `frozen_estimate` param; result.json handling is the `--result FILE` option
+  (stats.py reads results/result.json from the results folder; the command takes the file directly).
+- File placement (results folder, `--out`) stays with the caller: the command returns the curve and SVG text, and the
+  migrated E39 script writes them (MG-942).
+- Synthetic and planted inputs only (multiverse_reference.json and hand-built tables); no registered result or holdout
+  is read.
