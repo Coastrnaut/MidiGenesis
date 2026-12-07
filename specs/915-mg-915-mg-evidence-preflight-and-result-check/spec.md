@@ -10,6 +10,16 @@
 validation, wording guard and evidence.py wording lint, the deviation report and the E15 out-of-process endpoint
 poller to the repository's C++ evidence tool, with equivalence shown on planted run folders only.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: How does preflight learn whether the driving tree is clean? → A: It runs the two read-only git queries run_experiment.py runs (`rev-parse HEAD`, `status --porcelain`) on `--root` through the tool's process helper; no git means "not a git tree".
+- Q: Where does the cluster-count gate get the cluster counts an analysis drew? → A: From the caller: `result check --clusters N[,N...]` (the run driver records them); without `--clusters`, or for a non-confirmatory entry, no cluster_count step is recorded.
+- Q: Which exit does a preflight refusal give? → A: 7 (refused) with the report (outcome refused, refusal {code, reason}) still printed, as run_experiment.py returns EXIT_REFUSED; a passing preflight exits 0; usage 2, unreadable inputs 3.
+- Q: How does the poller observe the measured process? → A: `mg_evidence_poll run [--timeout S] -- <command...>` starts the command itself after the poller is ready (chore C16: the poller starts first) and reports the command's exit code with the endpoints; `mg_evidence_poll self-test` runs the planted loopback and bound-only children.
+- Q: Does a dry-run preflight start the CLIs? → A: Yes, only to describe them: with `--dev-bin` or `--bin-root` it records each present CLI's `--version --json` report as provenance and checks nothing, as run_experiment.py does in dry mode.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Preflight an experiment entry before it runs (Priority: P1)
@@ -132,11 +142,12 @@ outcome `not_supported`.
 
 ### Functional Requirements
 
-- **FR-001**: `mg_evidence preflight --entry Exx` MUST run, in run_experiment.py's order, the steps entry_hash,
+- **FR-001**: `mg_evidence preflight --entry Exx [--root DIR] [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback]` MUST run, in run_experiment.py's order, the steps entry_hash,
   multiplicity_registry, analysis_module, claim_table_rules, evidence_build, fixture_manifest, clean_tree and
   method_gate, recording each as {step, status pass|fail|skipped, detail} with run_experiment.py's detail texts, and
   stop at the first failure with its refusal code and reason (freeze_mismatch, analysis_missing, rules_not_frozen,
-  wrong_build, fixture_mismatch, dirty_tree, method_not_validated).
+  wrong_build, fixture_mismatch, dirty_tree, method_not_validated); a refusal exits 7 with the report printed, a pass
+  exits 0. The clean-tree state comes from read-only `git rev-parse HEAD` and `git status --porcelain` on `--root`.
 - **FR-002**: The mode MUST follow run_experiment.py: registered only with `--bin-root` and without `--dry-run` /
   `--mock`; otherwise dry, where the rules, build, fixture and clean-tree steps are skipped with their dry details.
 - **FR-003**: The evidence-build step MUST compare, for every configuration the entry uses and every CLI the record
@@ -148,7 +159,7 @@ outcome `not_supported`.
 - **FR-005**: `mg_evidence result check --entry Exx --result FILE` MUST return run_experiment.py validate()'s problem
   list (outcome vocabulary, raw-p-only and registry-key rules through the MG-914 freeze port, reason and coverage of
   not_estimable/not_run, primary block, estimate, mde, interval and p_raw rules) and, given `--clusters` counts, the
-  cluster-count gate's reason against validated_methods.json; outcome `valid` or `invalid`, exit 0 for a check that ran.
+  cluster-count gate's reason against validated_methods.json (no step without `--clusters`); outcome `valid` or `invalid`, exit 0 for a check that ran.
 - **FR-006**: `mg_evidence result wording FILE...` (and with no files every result.md under the results folder) MUST
   return wording_problems' rows {line, rule, text} per file, sorted by line, and exit 0 clean, 5 on any violation, 3
   when a named file cannot be read (evidence.py wording).
@@ -156,7 +167,8 @@ outcome `not_supported`.
   run_experiment.py's deviation report (schema midigenesis.r6.deviations.v1) and summary text; exit 0 with or without
   findings, 2 usage, 3 an unreadable run folder; `--write` merges the section into the run's deviations.md as
   run_experiment.py does.
-- **FR-008**: A separate poller program MUST sample the TCP and UDP endpoint tables (IPv4 and IPv6) by owner process id
+- **FR-008**: A separate poller program (`mg_evidence_poll run [--timeout S] -- <command...>`, which starts the
+  command after it is ready, and `mg_evidence_poll self-test`) MUST sample the TCP and UDP endpoint tables (IPv4 and IPv6) by owner process id
   at the frozen 100 ms interval while a given command runs, plus the bound-socket sweep once a second, and report every
   endpoint seen with the method text, interval and sample count; on a platform without the tables it MUST report
   outcome `not_supported`; a table read failure MUST report `poller_unavailable`; it never reports an empty list as an
