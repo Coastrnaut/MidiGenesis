@@ -55,7 +55,7 @@ No studio output is read. Result keys:
 | entry, entry_sha256, mode | required | scripts/experiments/run_experiment.py:1447-1451 (finish adds them on every path); new emitter tools/evidence run (MG-951) | n/a |
 | outcome | required | MG-915 result check refuses a result without it (run_experiment.py validate, :810-843) | n/a |
 | weight, family, moves, support_rule, exclusions, paper_consequence, margin | required key, nullable value | run_experiment.py:1449-1451 | `-` / none texts of render_md |
-| reason, coverage, primary.*, equivalence.* | optional | written only by analyses on some branches (each analysis's result; e.g. scripts/experiments/e06/analysis.py builds primary only for estimable outcomes) | render_md's `.get` defaults (None text, `-`, `none (census or check)`, empty coverage) |
+| reason, coverage, primary.*, equivalence.* | optional | written by the analysis only on the branches that need them (each scripts/experiments/eNN/analysis.py result; not_run and not_estimable results carry no primary) | render_md's `.get` defaults (None text, `-`, `none (census or check)`, empty coverage) |
 
 ## Record identity (rule 5.3), declared in the path map before merge
 
