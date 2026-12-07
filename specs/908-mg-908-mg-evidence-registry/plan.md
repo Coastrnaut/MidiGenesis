@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence registry`, `selfcheck` and `transcript verify` (MG-908)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-906-909-evidence-core` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+These commands are ports into the MG-906 tool. Each one equals its Python oracle on every case:
+
+- **Registry** (`registry check|write|order|reuse-key`): ports evidence.py `index`, `generate`, `load_registry`,
+  `check`, `order`, `current_key` and `reuse_check`, together with the freeze.py helpers they use (`read_text_lf`,
+  `entry_texts`, `sha256_text`) and the runner's `scripts_sha256`.
+- **Selfcheck** (`selfcheck RUN`): ports `preflight`, `postflight` and `selfcheck_doc`. The outbound probe runs the
+  probe command under `mg_repo_check offline-probe watch --allow-loopback --`, started as a separate program, so
+  mg_evidence links no network library.
+- **Transcript verify** (`transcript verify`): ports studio.py `op verify` (version 1 chain, version 0 structure) and
+  the JSON-Schema subset `schema_problem`/`value_problem`.
+- **Secret-like refusal**: the studio.py `secret_like` rule runs in `runCli` before dispatch, for every command.
+
+The tests compare mg_evidence with a short Python oracle script on the repository's own registry, on planted
+registry edits, on planted and real-shaped run folders, and on recorded dev sessions with their tamper copies.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 in tools/evidence (portable standard C++). CMake script-mode tests, plus one Python
+oracle script (`python -I`).
+**Primary Dependencies**: mg_evidence_lib (MG-906 canonjson, files, proc, cli; MG-907 refusals), mg_core `mg::Json`.
+The observer is the mg_repo_check executable, run as a program and not linked.
+**Storage**:
+- `registry write`: the registry file.
+- `selfcheck`: RUN/selfcheck.json and RUN/selfcheck-probe.json.
+- Nothing else is written.
+**Testing**: `evidence.r7_registry`, `evidence.r7_selfcheck` and `evidence.r7_transcript`, all under
+tests/evidence/registry/.
+**Target Platform**: Windows x64. Portable code, with one `_WIN32` branch for the child-environment helper
+(`_putenv_s`/`setenv`).
+**Project Type**: repository tooling CLI.
+**Performance Goals**: registry commands under 2 s. selfcheck is bounded by the probe run (120 s timeout).
+**Constraints**:
+- Outputs are byte-equal to Python's (pretty form for written files).
+- No network library. No registered mode in tests. No holdout.
+- Regular expressions use std::regex (ECMAScript), applied line by line where Python uses `re.M`.
+**Scale/Scope**: about 1200 lines of C++, three CMake tests, one oracle script, three schema files.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++; the Python oracle exists only until R (MG-962..965) |
+| II Offline, deterministic | pass: the outbound probe is the repository's own observer; outputs byte-equal and repeatable |
+| III Modular, safe integrations | pass: secret-like refusal before dispatch; no network library linked |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: oracle comparison on every planted defect and tamper case; condition 9 real-shaped inputs |
+| VI Honest quality | pass: an observer failure fails outbound_probe, never a silent pass |
+| VII Provenance, license | pass: no copied content |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/
+├── experiments.h / .cpp   # freeze.py helpers: read_text_lf, entry_texts, sha256_text, Index rows, scripts_sha256
+├── registry.h / .cpp      # generate, load, check, order, current_key, reuse_check
+├── selfcheck.cpp          # preflight, postflight, observer start, selfcheck.json
+├── transcript.cpp         # op verify (v1 chain, v0 structure) and the schema subset
+├── secret.h / .cpp        # secret_like (called from cli.cpp runCli)
+└── registry_commands.cpp  # registers registry check|write|order|reuse-key, selfcheck, transcript verify
+docs/cli/schema/
+├── evidence-registry.schema.json     # results of registry check|order|reuse-key (reproduced Python schemas named)
+├── evidence-selfcheck.schema.json    # midigenesis.r6.selfcheck.v1 as written by both
+└── evidence-transcript.schema.json   # the op verify verdict
+tests/evidence/registry/
+├── oracle.py              # python -I: evidence.py / studio.py results as canonical JSON
+├── registry.cmake         # evidence.r7_registry
+├── selfcheck.cmake        # evidence.r7_selfcheck
+├── transcript.cmake       # evidence.r7_transcript
+└── keys.txt               # condition 9 key list
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: One source file per ported Python area. The secret rule is a separate unit called from
+`runCli`, so every command, present or future, is covered.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Child environment helper with a `_WIN32` branch (`_putenv_s`/`setenv`) | the runner's `qt_path_env` puts the slot build's Qt bin on PATH for `--version --json`; equality on slot builds needs the same | linking Qt or copying DLLs changes the build; skipping it makes dev selfcheck differ from Python |
+| Observer differs from Python's poller (owner-pid sampling, no bound-only sweep) | mg_evidence must not link a network library (MG-906 guard) | porting the poller would put iphlpapi/ws2_32 in the link closure |
