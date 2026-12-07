@@ -100,6 +100,14 @@ Scope: the owner decision "all recommended" (relayed by the PM, 2026-12-07) move
 - Bundles built from those dev or mock runs, plus planted copies.
 - The registry and the entries file may be read in full: reuse keys, order and freeze hashes come from the frozen text, not from outcomes.
 
+- **Ruling 2026-12-07 (chore C43, the precedent for `--bin-root` on a planted root).** A test may pass `--bin-root` without `--dry-run`/`--mock` when it tests the runner or clean-room driver itself, if all of these hold:
+  - the root is a temporary folder the test creates under its own build or test directory, built from D or S inputs. It is never `out/`, the evidence build's bin root, the holdout or its backup;
+  - every result and record is written only under that folder, and nothing is registered as, or copied into, a run of record;
+  - the test's allow-list and the existing check refuse any path that names `out/r6-holdout`, its backup or the evidence-build root.
+
+  Such a run is a test of the driver, not a registered-mode run.
+- **C43 and the O7 baseline.** C43 fixes the clean-room driver to read the configure preset that the evidence-build record names, before the candidate commit. The fix touches nothing registered: `frozen.json` pins only `claim-table-rules.md`, `multiplicity_registry.json` and the entry texts; the record format is unchanged; and no entry, outcome rule or sample size changes. For row O7 and the MG-953 port, the "old" side is the driver after C43. The path map names C43 as the reason. Any equivalence log made before C43 is re-run for the clean-room cases.
+
 ### 5.2 Rows
 
 | Row | Group | Required match (old vs new) | Planted cases (each must give the same verdict and record in old and new) |
