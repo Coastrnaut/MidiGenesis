@@ -659,7 +659,7 @@ engineering items to the lead.
   | MAC-TEST-019 (6 `taskkill` tests) | fixed by the fix round | |
   | MAC-TEST-017 (`agent_slot_cmake`) | fixed by the fix round (`windows_only`) | |
   | `cli.r7_linux_hosts` | **remains** | (a) MAC-RUN-009 and (b) the bench params bug are not on the fix-round list; (c) needs a macOS host branch |
-  | `core.r7_platform_seam` | **remains** once MAC-RUN-007 is merged | the test expects `source == "procfs"` off Windows; MAC-RUN-007 reports `"task_info"`. One-line test fix proposed in my 16:46 reply |
+  | `core.r7_platform_seam` | **remains** once MAC-RUN-007 is merged | the test expects `source == "procfs"` off Windows; MAC-RUN-007 reports `"task_info"`. One-line test fix proposed in my 17:06 reply |
   | The e01..e41 `.exe` skips | should run instead of skipping after the fix round | I check this in the post-fix run |
 
 - 2026-12-07 17:47 EST, Mac: **S5, the MAC-TEST-007 libm values** (report only; engineering applies it in C48-2).
