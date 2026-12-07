@@ -8,6 +8,21 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/e14/fixtures/provider-send-mock-*.json",
+      "class": "input",
+      "why": "chore C21 (research condition 9): real `studio provider send --provider mock:` output per fault (envelope and --out run manifest) on a scratch project; request, response, file and revision hashes are recorded output read as test input by research.r6_e14 (key presence and observe), not output pins"
+    },
+    {
+      "glob": "tests/r6/e17/fixtures/seams-*.json",
+      "class": "input",
+      "why": "chore C21 (research condition 9): the seams block of real `studio analyze --all` output on a development song; identity and notes hashes are recorded output read as test input by research.r6_e17 (key presence), not output pins"
+    },
+    {
+      "glob": "tests/r6/e44/fixtures/validity-matrix-*.json",
+      "class": "input",
+      "why": "chore C19 (research condition 9): real `studio validity matrix --engine-family` output on a development song; piece, notes and manifest hashes are recorded output read as test input by research.r6_e44 (census and key presence), not output pins"
+    },
+    {
       "glob": "tests/r6/e17/test_e17.py",
       "class": "input",
       "why": "MG-785 E17 analysis test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance; research.r6_e17 checks the module constant equals it, not an output pin"
