@@ -74,7 +74,7 @@ expected bytes.
 The lead and CI rely on a configure-time check and a governance test that fail when `mg_evidence` reaches Qt or a
 network library through its link closure, so evidence tooling can never open a connection or pull in GUI code.
 
-**Why this priority**: The offline rule and the owner's Q2 condition (links mg_core only) are hard rules.
+**Why this priority**: The offline rule and the owner's Q2 condition (a separate tool with no Qt and no network) are hard rules.
 
 **Independent Test**: The governance test runs the shared guard on the real target (passes) and on a planted target that
 links a network library (must fail with the item named).
