@@ -463,3 +463,17 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
 endif()
+# Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
+# the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). RUN_SERIAL: it starts about ten tests
+# itself; with -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count.
+set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
+    governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
+string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
+add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
+         "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
+                     PASS_REGULAR_EXPRESSION "temp_leak: OK")

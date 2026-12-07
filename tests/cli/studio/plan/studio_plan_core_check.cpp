@@ -9,6 +9,7 @@
 // and its counts equal the dry-run apply; edge files (over 1 MiB, missing, MGL JSON form); show. Offline, no provider.
 // Prints "r6_studio_plan_apply_check: OK".
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -441,8 +442,7 @@ MG_TEST_MAIN_ARGS(r6_studio_plan_apply_check, int argc, char** argv) {
     lockedUnit();
     lintAndDiff();
     show();
-    std::error_code ec;
-    fs::remove_all(g_tmp, ec);
+    mgtest::cleanupTemp(g_tmp);  // chore C11: read-only files and brief holds no longer leave the folder behind
     if (g_failures) {
         std::printf("r6_studio_plan_apply_check: FAIL %d check(s)\n", g_failures);
         return 1;

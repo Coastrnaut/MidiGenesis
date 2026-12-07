@@ -4,13 +4,14 @@ hash and version fields, seeds, studio CLI command lines) with the fixture's has
 writes are byte-identical and equal golden-lineage.json; an unknown result file or number field exits 5 and writes
 nothing."""
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lineage_common as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp, remove_tree  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_lineage_chain"
 WANT = {"T1.prov.json": ["E-81"], "T2.prov.json": ["E-81", "E-82"], "E-82__primary.prov.json": ["E-82"]}
@@ -103,7 +104,7 @@ def main():
             p = tmp / "bad-tables.json"
             p.write_text(json.dumps(t), encoding="utf-8")
             out = tmp / "bad-out"
-            shutil.rmtree(out, ignore_errors=True)
+            remove_tree(out)
             b = L.run("lineage", "write", d / "bundle.zip", "--tables", p, "--out", out)
             if b.returncode != 5 or (out.exists() and any(out.iterdir())):
                 f.append(f"{label}: exit {b.returncode}, files written {out.exists() and list(out.iterdir())}")
@@ -112,7 +113,7 @@ def main():
         if L.run("lineage", "write", d / "bundle.zip").returncode != 2:
             f.append("write without --tables is not exit 2")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return L.report(NAME, f, "3 records with complete chains, query, deterministic, golden, exit 5/3/2")
 
 

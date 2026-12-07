@@ -8,7 +8,6 @@ refused (exit 2, nothing written). `--write` regenerates the committed taxonomy.
 """
 import io
 import json
-import shutil
 import sys
 import tempfile
 import unittest
@@ -18,6 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fixture as F  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 L = F.corpus
 COMMITTED = HERE / "taxonomy.json"
@@ -37,7 +38,7 @@ class Taxonomy(unittest.TestCase):
         self.out = self.tmp / "out"
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.tmp)
 
     def doc(self):
         code, _, err = run(F.args(self.root, "--json", str(self.out / "t.json"), "--md", str(self.out / "t.md")))
@@ -123,7 +124,7 @@ if __name__ == "__main__":
         try:
             sys.exit(L.main(F.args(F.make_root(tmp / "root"), "--json", str(COMMITTED))))
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
     res = unittest.main(exit=False, verbosity=1).result
     print("r6_mgl_mine_diagnostics: " + ("OK" if res.wasSuccessful() else "FAILED"))
     sys.exit(0 if res.wasSuccessful() else 1)

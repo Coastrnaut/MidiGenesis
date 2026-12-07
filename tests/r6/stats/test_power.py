@@ -12,7 +12,6 @@ freeze an underpowered entry unless it is labelled precision-only with a target 
 import ast
 import json
 import math
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +24,8 @@ sys.path.insert(0, str(EXP))  # python -I leaves the script directory off sys.pa
 sys.path.insert(0, str(HERE))
 import stats  # noqa: E402
 import power_reference  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 failures = []
 
@@ -173,7 +174,7 @@ def cli_and_freeze():
             if want_rc == 7:
                 check("precision-only" in f.stdout, "the refusal names the precision-only label")
         finally:
-            shutil.rmtree(root, ignore_errors=True)
+            cleanup_temp(root)
     return out
 
 

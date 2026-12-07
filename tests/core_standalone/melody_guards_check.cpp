@@ -109,10 +109,17 @@ Json legacySearchArgs(const mgtest::McpWorkspaceFixture::Opened& o) {
     return a;
 }
 
+// Load-robust budget (chore C8, 2026-12-06): every tool call gets 10 minutes instead of the server's 10 s. The checks
+// compare seeded searches (digests, guard rejections, stored candidates); on a busy machine (parallel ctest, other build
+// slots, a gate) a search could end at the 10 s deadline with fewer individuals and a different result. The deadline
+// itself is covered by the tool-registry tests, not here.
+constexpr std::chrono::milliseconds kSearchBudget = std::chrono::minutes(10);
+
 // Digests of the three tool responses on fixed requests, in the legacy view (candidate ids replaced by their order).
 struct Digests { std::string search, rank, refine; };
 Digests legacyDigests(bool passGuardsOff) {
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    f.setToolBudget(kSearchBudget);
     const auto o = f.open("duo.mgl");
     Json sa = legacySearchArgs(o);
     if (passGuardsOff) sa["guards"] = Json(false);
@@ -373,6 +380,7 @@ mg::evo::GuardRegion regionOfSection(const mg::Composition& c, const std::string
 
 void stepSearchGuards() {
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    f.setToolBudget(kSearchBudget);
     const auto o = f.open("duo.mgl");
     const mg::Composition base = f.ws()->session(o.session)->open.at(o.project).project.score;
     Json a = target(o);
@@ -424,6 +432,7 @@ void stepLofi() {
     const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/round5/pre-repair/lofi_rain_study.mgl");
     check(!lofi.empty(), "lofi_rain_study fixture readable");
     mgtest::McpWorkspaceFixture f({{"lofi.mgl", lofi}});
+    f.setToolBudget(kSearchBudget);
     const auto o = f.open("lofi.mgl");
     const mg::Composition base = f.ws()->session(o.session)->open.at(o.project).project.score;
     auto g0 = f.call("evaluate.gate", target(o));
@@ -483,6 +492,7 @@ void stepLofi() {
     // i22 situation) and on
     for (const bool guardsOn : {false, true}) {
         mgtest::McpWorkspaceFixture f2({{"lofi.mgl", lofi}});
+        f2.setToolBudget(kSearchBudget);
         const auto o2 = f2.open("lofi.mgl");
         Json a3 = req(JsonArray{melody}, false, guardsOn);
         a3["session_id"] = Json(o2.session);
@@ -508,6 +518,7 @@ void stepLofi() {
 void stepRankAndRefine() {
     const std::string lofi = readText(std::string(MG_FIXTURE_DIR) + "/round5/pre-repair/lofi_rain_study.mgl");
     mgtest::McpWorkspaceFixture f({{"lofi.mgl", lofi}, {"duo.mgl", kDuo}});
+    f.setToolBudget(kSearchBudget);
     const auto o = f.open("lofi.mgl");
     Json ra = target(o);
     ra["objectives"] = Json(JsonArray{args({{"metric", Json("melody.motif_recurrence")}, {"sense", Json("more")}})});
@@ -530,6 +541,7 @@ void stepRankAndRefine() {
     check(rf.isError && rf.text.find("mcp.evolve.gate_failed") != std::string::npos && rf.text.find("gate.") != std::string::npos, "refine require_gate on a failing start: " + rf.text);
     // refine with guards on: no new hard finding in the best state
     mgtest::McpWorkspaceFixture fd({{"duo.mgl", kDuo}});
+    fd.setToolBudget(kSearchBudget);
     const auto od = fd.open("duo.mgl");
     const mg::Composition start = fd.ws()->session(od.session)->open.at(od.project).project.score;
     Json da = target(od);

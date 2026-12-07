@@ -143,9 +143,14 @@ QJsonObject metadata(const QString& revision, double loadBefore, double loadAfte
     m["platform"] = QGuiApplication::platformName();
     m["revision"] = revision;
     m["timestamp_utc"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
-    m["load_before"] = std::round(loadBefore * 1000.0) / 1000.0;
-    m["load_after"] = std::round(loadAfter * 1000.0) / 1000.0;
-    m["loaded_host"] = loadBefore > 0.5 || loadAfter > 0.5;
+    // The label follows the rounded samples the report holds (chore C8, 2026-12-06): perf.studio_baseline_smoke failed
+    // with "loaded_host disagrees" on a loaded host when a sample just above 0.5 (e.g. 0.5004) was labelled loaded but
+    // stored as 0.5, which the checker (mg_repo_check perf-baseline, threshold > 0.5) reads as not loaded.
+    const double before = std::round(loadBefore * 1000.0) / 1000.0;
+    const double after = std::round(loadAfter * 1000.0) / 1000.0;
+    m["load_before"] = before;
+    m["load_after"] = after;
+    m["loaded_host"] = before > 0.5 || after > 0.5;
     return m;
 }
 

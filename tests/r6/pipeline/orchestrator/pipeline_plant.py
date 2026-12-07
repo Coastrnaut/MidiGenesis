@@ -16,6 +16,8 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
 import plant as P  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 bins_from_args = P.bins_from_args
 report = P.report
@@ -85,8 +87,8 @@ class Pipeline:
         return self
 
     def __exit__(self, *exc):
-        shutil.rmtree(self.fix, ignore_errors=True)
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.fix)
+        cleanup_temp(self.tmp)
         return False
 
 

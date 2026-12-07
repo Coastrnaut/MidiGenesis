@@ -161,6 +161,7 @@
         "studio_action_audit.cmake",
         "studio_baseline_smoke.cmake",
         "task_success_smoke.cmake",
+        "temp_leak.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
         "theory_key_cli.cmake",

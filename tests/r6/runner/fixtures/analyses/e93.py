@@ -16,7 +16,7 @@ def analyze(ctx):
         good = code == 0 and bool(env and env.get("ok"))
         ok += good
         rows.append({"command": args[0], "exit": code, "ok": good})
-    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.rmtree(tmp)  # chore C11: plain files only; a failed removal is reported, never silently left
     return {"outcome": "support" if ok == len(calls) else "contrary",
             "primary": {"metric": "share of studio calls that exit 0 with ok true (census)", "estimate": ok / len(calls),
                         "interval": None, "p_raw": None, "mde": "not_applicable (census of a frozen set)",
