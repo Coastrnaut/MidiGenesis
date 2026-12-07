@@ -2921,10 +2921,12 @@ def pin_defects(root: Path, folder: Path, commit=None) -> tuple:
         if not doc["run"].get("source_commit"):
             defects.append({"code": "no_source_commit", "detail": f"{name} pins input sha256 values but names no "
                                                                   "source_commit"})
-        base = str(doc["run"].get("paper_dir") or "").rstrip("/")
+        base = Path(str(doc["run"].get("paper_dir") or "."))
+        if base.is_absolute() and root in base.resolve().parents:  # a record made outside the repository's own paper
+            base = base.resolve().relative_to(root)
         for i in doc["inputs"]:
             n_in += 1
-            rel = f"{base}/{i['path']}" if base else str(i["path"])
+            rel = (base / str(i["path"])).as_posix()
             data = checkout_bytes(root, commit, rel) if commit else \
                 ((root / rel).read_bytes() if (root / rel).is_file() else None)
             if data is None or sha256(data) != i["sha256"]:

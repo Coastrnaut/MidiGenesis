@@ -1,6 +1,8 @@
 """MG-663 (R6-086) tests for the citation integrity check (scripts/experiments/citations.py).
 
-usage: python -I tests/r6/paper/citations/test_citations.py recount|cache|keys [--update-golden]
+usage: python -I tests/r6/paper/citations/test_citations.py recount|cache|keys|pins [--update-golden]
+
+pins (chore C41): source_commit in the record and `evidence.py release pins` on a planted git root.
 
 Each group runs offline: socket connect/create_connection/getaddrinfo are patched to record and raise, and every run
 on the real paper hashes docs/lab/paper/ before and after. Fixture cache files are written into a temporary directory
@@ -394,7 +396,79 @@ class KeysTests(Base):
         self.assertNotRegex(text, r"(?i)(api[_-]?key|bearer|password|sk-ant-)")
 
 
-GROUPS = {"recount": RecountTests, "cache": CacheTests, "keys": KeysTests}
+class PinTests(Base):
+    """C41: the record names its source commit, and `evidence.py release pins` verifies every pinned input sha256
+    against a candidate tree (planted git root only): a fresh record passes, a stale one fails."""
+    EVIDENCE = REPO / "scripts" / "experiments" / "evidence.py"
+    REL = "docs/lab/engineering/rounds/round6/evidence-release"
+
+    def git(self, *args):
+        import subprocess  # the test drives git; citations.py itself never imports subprocess
+        p = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.strip()
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.tmp / "root"
+        shutil.copytree(FIXTURE, self.root / "docs/lab/paper")
+        self.git("init", "-q")
+        self.git("-c", "user.name=mg", "-c", "user.email=mg@example.invalid", "add", "-A")
+        self.commit("planted paper")
+
+    def commit(self, msg):
+        self.git("-c", "user.name=mg", "-c", "user.email=mg@example.invalid", "commit", "-q", "-am", msg)
+        return self.git("rev-parse", "HEAD")
+
+    def generate(self):
+        code, rep = self.run_check(paper=self.root / "docs/lab/paper", out=self.root / self.REL)
+        self.assertEqual(code, 0)
+        return rep
+
+    def pins(self, *extra):
+        import subprocess
+        p = subprocess.run([sys.executable, "-I", str(self.EVIDENCE), "release", "pins", "--root", str(self.root),
+                            "--release", str(self.root / self.REL), *extra], capture_output=True, text=True,
+                           timeout=300)
+        doc = json.JSONDecoder().raw_decode(p.stdout.lstrip())[0] if p.stdout.strip() else {}
+        return p.returncode, doc
+
+    def test_fresh_record_passes(self):
+        head = self.git("rev-parse", "HEAD")
+        rep = self.generate()
+        self.assertEqual(rep["run"]["source_commit"], head)
+        self.assertIn(head, (self.root / self.REL / "citation-integrity.md").read_text(encoding="utf-8"))
+        for extra in ((), ("--commit", head)):
+            code, doc = self.pins(*extra)
+            self.assertEqual((code, doc.get("outcome"), doc.get("records")), (0, "verified", 1), doc)
+            self.assertEqual(doc["inputs"], len(rep["inputs"]))
+
+    def test_stale_record_fails_until_regenerated(self):
+        old = self.git("rev-parse", "HEAD")
+        self.generate()
+        bib = self.root / "docs/lab/paper/bibliography.bib"
+        bib.write_text(bib.read_text(encoding="utf-8") + "\n% drift after the record\n", encoding="utf-8")
+        new = self.commit("drift")
+        for extra in ((), ("--commit", new)):
+            code, doc = self.pins(*extra)
+            self.assertEqual((code, doc.get("outcome")), (5, "defects"), doc)
+            self.assertEqual([(d["code"], "bibliography.bib" in d["detail"]) for d in doc["defects"]],
+                             [("stale_input", True)])
+        self.assertEqual(self.pins("--commit", old)[0], 0)  # the record verifies against the tree it was made from
+        self.generate()
+        self.assertEqual(self.pins("--commit", new)[0], 0)
+
+    def test_record_without_source_commit_fails(self):
+        self.generate()
+        p = self.root / self.REL / "citation-integrity.json"
+        rep = json.loads(p.read_text(encoding="utf-8"))
+        del rep["run"]["source_commit"]
+        p.write_text(json.dumps(rep), encoding="utf-8")
+        code, doc = self.pins()
+        self.assertEqual((code, [d["code"] for d in doc.get("defects", [])]), (5, ["no_source_commit"]), doc)
+
+
+GROUPS = {"recount": RecountTests, "cache": CacheTests, "keys": KeysTests, "pins": PinTests}
 
 
 def main():
@@ -405,7 +479,8 @@ def main():
     group = args[0]
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(GROUPS[group])
     res = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
-    name = {"recount": "r6_citations_recount", "cache": "r6_citations_cache_hashes", "keys": "r6_citations_keys"}[group]
+    name = {"recount": "r6_citations_recount", "cache": "r6_citations_cache_hashes", "keys": "r6_citations_keys",
+            "pins": "r6_citations_source_pins"}[group]
     if res.wasSuccessful() and not NETWORK_ATTEMPTS:
         print(f"{name}: OK {res.testsRun} tests; network attempts 0")
         return 0
