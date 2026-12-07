@@ -19,6 +19,7 @@
 //       copy in a temporary directory is detected.
 // Qt-free, offline; every preset.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <cctype>
 #include <cmath>
@@ -351,6 +352,7 @@ MG_TEST_MAIN_ARGS(r6_key_modes_check, int argc, char** argv) {
             fail("profile tables or the 24-key rotation found in:" + list);
         }
         const fs::path tmp = fs::temp_directory_path() / "mg736_scan_selftest";
+        const mgtest::TempGuard tempGuard(tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         std::error_code ec;
         fs::remove_all(tmp, ec);
         fs::create_directories(tmp / "src", ec);

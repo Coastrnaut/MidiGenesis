@@ -6,6 +6,7 @@
 // lock list, the person's lock changes are lock_change versions, workbench candidates are refused, locks survive a
 // reopen of the store and restore with versions; .mgproj round-trip; MG-442 adaptation reports region violations.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -128,6 +129,7 @@ MG_TEST_MAIN(region_locks_check) {
         CHECK(orch::lockSummaryToJson(orch::lockSummaryOf(c)).dump().find("regions") != std::string::npos);
         // .mgproj round-trip
         const auto dir = std::filesystem::temp_directory_path() / ("mg443_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        const mgtest::TempGuard tempGuard(dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         std::filesystem::create_directories(dir);
         const std::string p = (dir / "s.mgproj").string();
         CHECK(saveProject(p, c).ok());

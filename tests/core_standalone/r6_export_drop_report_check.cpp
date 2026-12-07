@@ -3,6 +3,7 @@
 // same-pitch overlap, the report is deterministic, hashed in the manifest and carries the score structure check, and a
 // missing planted item is detected. Written before the implementation.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -134,6 +135,7 @@ const std::vector<std::string> kPlantedKinds = {"tempo_change", "key_change", "c
 
 MG_TEST_MAIN(r6_export_drop_report_check) {
     const fs::path root = fs::temp_directory_path() / ("mg648_drop_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code mk;
     fs::create_directories(root, mk);
     exporter::BundleOptions bo;

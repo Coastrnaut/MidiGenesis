@@ -12,6 +12,7 @@
 // Labels: [ACTUAL] = produced by the product renderer/exporter on this host. Nothing here plays sound or opens a
 // device; speaker, DAW and hardware checks are owner-pending (see the studio gate and the evidence README).
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -222,6 +223,7 @@ MG_TEST_MAIN(audio_integration_check) {
     {
         std::error_code ec;
         const fs::path parent = fs::temp_directory_path() / ("mg526-core-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        const mgtest::TempGuard tempGuard(parent);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         fs::create_directories(parent, ec);
         CHECK(!ec);
         exporter::AssistantChoice choice;

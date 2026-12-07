@@ -10,6 +10,7 @@
 # One entry is expected and not counted: mg_ledger's git-answer cache for this checkout (mg-ledger-cpp-git-<first 16 hex
 # of sha256 of the lower-case native checkout path>.json, tools/ledger/validate.cpp). It is one file per real checkout,
 # rewritten on each run, so it does not pile up; planted test roots inside the temporary folder get no cache file.
+# Chore C49 (2026-12-07): the tests now run with MG_LEDGER_GIT_CACHE=0, so normally no cache file is written at all.
 #
 #   -DCTEST=<ctest> -DBUILD=<build dir> -DCONFIG=<config or empty> -DWORK=<dir> -DROOT=<checkout>
 #   -DTESTS=<regex of test names>
@@ -56,7 +57,9 @@ foreach(i RANGE ${last})
         string(JSON arg GET "${json}" tests ${i} command ${k})
         list(APPEND cmd "${arg}")
     endforeach()
-    set(env_args "TEMP=${tmp}" "TMP=${tmp}" "TMPDIR=${tmp}")
+    # MG_LEDGER_GIT_CACHE=0 (chore C49): mg_ledger's git-answer cache is one file per checkout path; a test planting a
+    # root in its build-tree scratch folder would add one for that path. The cache only saves time, so it is off here.
+    set(env_args "TEMP=${tmp}" "TMP=${tmp}" "TMPDIR=${tmp}" "MG_LEDGER_GIT_CACHE=0")
     set(cwd "${BUILD}")
     set(pass_re "")
     set(timeout 900)
@@ -80,7 +83,7 @@ foreach(i RANGE ${last})
             endif()
             if(pname STREQUAL "ENVIRONMENT")
                 foreach(e IN LISTS vals)
-                    if(NOT e MATCHES "^(TEMP|TMP|TMPDIR)=")
+                    if(NOT e MATCHES "^(TEMP|TMP|TMPDIR|MG_LEDGER_GIT_CACHE)=")
                         list(PREPEND env_args "${e}")
                     endif()
                 endforeach()

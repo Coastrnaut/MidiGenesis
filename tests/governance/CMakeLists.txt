@@ -546,13 +546,19 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
-# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about ten tests itself; with
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about 18 tests itself; with
 # -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count. Chore C31 (2026-12-07): instead of RUN_SERIAL, one
 # RESOURCE_LOCK per test it reruns (shared with that test), so it never runs beside the same test writing the same
 # build-tree folders, and the rest of the suite runs on (as a serial test it held the suite for 113-153 s).
+# Chore C49 (2026-12-07, temp hygiene): the subset grows to every group seen in %TEMP% after the 2026-12-07 clean-up
+# (about 6900 mg* entries, 5.1 GB): repo_check (all TempTree self-tests), ledger (mg_ledger round trip), mcp (the
+# authoring and workspace checks, the Python end-to-end harness), journeys (Round 5 core and Round 6 CLI/MCP) and the
+# oracle stderr file of core.r6_theory_voice_checkers. A test missing from a build is not run (the core build has few).
 set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
     governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
-    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51
+    governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
+    mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers)
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
 string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"

@@ -15,6 +15,7 @@
 //   8. determinism.
 // Usage: r6_theory_voice_checkers_check <dev fixture dir> <source root> [--python <exe> --reference <script>]
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <algorithm>
 #include <cstdint>
