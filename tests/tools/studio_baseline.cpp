@@ -40,15 +40,7 @@
 #include <thread>
 #include <vector>
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <intrin.h>
-#include <psapi.h>
+#include "midigenesis/core/platform.h"
 
 #include "document.h"
 #include "midigenesis/core/score.h"
@@ -97,47 +89,20 @@ double ms(Clock::duration d) { return std::chrono::duration<double, std::milli>(
 
 // ---- metadata --------------------------------------------------------------------------------------------------------
 
-std::string cpuName() {
-    std::string cpu = "unknown CPU";
-    int regs[4] = {};
-    char brand[49] = {};
-    __cpuid(regs, int(0x80000000));
-    if (unsigned(regs[0]) >= 0x80000004u) {
-        for (int i = 0; i < 3; ++i) {
-            __cpuid(regs, int(0x80000002 + i));
-            std::memcpy(brand + 16 * i, regs, 16);
-        }
-        cpu = brand;
-        cpu.erase(0, cpu.find_first_not_of(' '));
-        cpu.erase(cpu.find_last_not_of(' ') + 1);
-    }
-    return cpu;
-}
+// Processor brand and host load through the platform seam (chore C47a; Windows: CPUID and GetSystemTimes as before).
+std::string cpuName() { return mg::platform::cpuBrand().value_or("unknown CPU"); }
 
-std::uint64_t ft(const FILETIME& f) { return (std::uint64_t(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
-
-// Busy fraction of all processors over `millis` (kernel time includes idle time, S751).
-double cpuLoad(int millis = 1000) {
-    FILETIME i0, k0, u0, i1, k1, u1;
-    if (!GetSystemTimes(&i0, &k0, &u0)) return 0.0;
-    std::this_thread::sleep_for(std::chrono::milliseconds(millis));
-    if (!GetSystemTimes(&i1, &k1, &u1)) return 0.0;
-    const double idle = double(ft(i1) - ft(i0));
-    const double total = double(ft(k1) - ft(k0)) + double(ft(u1) - ft(u0));
-    if (total <= 0) return 0.0;
-    return std::clamp(1.0 - idle / total, 0.0, 1.0);
-}
+// Busy fraction of all processors over `millis` (S751; 0 when unknown).
+double cpuLoad(int millis = 1000) { return mg::platform::hostCpuLoad(std::chrono::milliseconds(millis)).value_or(0.0); }
 
 QJsonObject metadata(const QString& revision, double loadBefore, double loadAfter) {
-    MEMORYSTATUSEX mem{};
-    mem.dwLength = sizeof(mem);
-    GlobalMemoryStatusEx(&mem);
+    const std::int64_t physicalMemory = mg::platform::physicalMemoryBytes().value_or(0);  // chore C47a seam
     QJsonObject m;
     m["cpu"] = QString::fromStdString(cpuName());
     m["logical_processors"] = qint64(std::thread::hardware_concurrency());
-    m["physical_memory_bytes"] = qint64(mem.ullTotalPhys);
+    m["physical_memory_bytes"] = qint64(physicalMemory);
     m["os"] = QSysInfo::prettyProductName() + QStringLiteral(" kernel ") + QSysInfo::kernelVersion();
-    m["compiler"] = QStringLiteral("MSVC %1").arg(_MSC_FULL_VER);
+    m["compiler"] = QString::fromStdString(mg::platform::compilerDescription());
     m["qt"] = QString::fromLatin1(qVersion());
     m["build_config"] = QStringLiteral(MG_STR(MG_BUILD_CONFIG));
     m["platform"] = QGuiApplication::platformName();
@@ -350,9 +315,7 @@ int runChild(const std::string& name, const std::string& warmArg, const std::str
         samples.push_back(t);
     }
     const roll::FrameStats s = roll::summarize(samples);
-    PROCESS_MEMORY_COUNTERS_EX pmc{};
-    pmc.cb = sizeof(pmc);
-    GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc), sizeof(pmc));
+    const mg::platform::ProcessMemory pmc = mg::platform::processMemory();  // chore C47a seam
     auto r4 = [](double v) { return std::round(v * 10000.0) / 10000.0; };
     out["status"] = "ok";
     out["reps"] = reps;
@@ -360,8 +323,8 @@ int runChild(const std::string& name, const std::string& warmArg, const std::str
     out["p95_ms"] = r4(s.p95);
     out["max_ms"] = r4(s.max);
     out["mean_ms"] = std::min(r4(s.mean), r4(s.max));
-    out["peak_working_set_bytes"] = qint64(pmc.PeakWorkingSetSize);
-    out["peak_private_bytes"] = qint64(pmc.PeakPagefileUsage);
+    out["peak_working_set_bytes"] = qint64(pmc.peakWorkingSet);
+    out["peak_private_bytes"] = qint64(pmc.peakPrivateBytes);
     out["output_hash"] = QString::fromStdString(expected);
     std::printf("RESULT %s\n", QJsonDocument(out).toJson(QJsonDocument::Compact).constData());
     return 0;

@@ -4,7 +4,7 @@
 // versions on main through WorkspaceService::commit. After each successful commit it prints
 // "ACK <n> <version id> <envelope hash>" and flushes. --count prints "STATEMENTS <n> <k>" after save n (k statements of
 // its write transaction, COMMIT included). --kill makes the test statement hook terminate this process immediately
-// (TerminateProcess on itself, exit code 9) in save <save> at statement <statement>, before or after it ran: no
+// (mg::platform::terminateNow(9): TerminateProcess on Windows, _exit on POSIX) in save <save> at statement <statement>, before or after it ran: no
 // destructors, no store close, no flush. Exit codes: 0 done ("DONE"), 9 killed, 2 usage, 3 open/commit error.
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -14,11 +14,7 @@
 #include <iostream>
 #include <string>
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-
+#include "midigenesis/core/platform.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -90,7 +86,7 @@ MG_TEST_MAIN_ARGS(workspace_powerloss_child, int argc, char** argv) {
         if (i.phase == StatementPhase::Before) statements = i.index;
         if (current == killSave && i.index == killStatement && (i.phase == StatementPhase::After) == killAfter) {
             std::cout.flush();
-            TerminateProcess(GetCurrentProcess(), 9);
+            mg::platform::terminateNow(9);
         }
         return std::nullopt;
     });

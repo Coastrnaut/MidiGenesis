@@ -111,4 +111,17 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
     return res;
 }
 
+// Compiler macros, not platform macros: the same answer on every operating system for the same compiler (chore C47a).
+std::string compilerDescription() {
+#if defined(_MSC_FULL_VER)
+    return "MSVC " + std::to_string(_MSC_FULL_VER);
+#elif defined(__clang__)
+    return "Clang " + std::to_string(__clang_major__) + "." + std::to_string(__clang_minor__) + "." + std::to_string(__clang_patchlevel__);
+#elif defined(__GNUC__)
+    return "GCC " + std::to_string(__GNUC__) + "." + std::to_string(__GNUC_MINOR__) + "." + std::to_string(__GNUC_PATCHLEVEL__);
+#else
+    return "unknown";
+#endif
+}
+
 }  // namespace mg::platform
