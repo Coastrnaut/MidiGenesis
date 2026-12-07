@@ -11,55 +11,60 @@ checklist (section 1 conditions 1-9, rows E03/E64, section 5.5, row O10) and pla
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all estimands, units, arms, tests, MDE and outcome branches of the old E03 script enumerated as requirements the new analysis must reproduce? [Completeness, Spec §FR-004]
-- [ ] CHK002 Are all E64 records (moved per crossing, format loss, primary, graded, unexpected, writer movers, coverage, cells.json, outcome) enumerated? [Completeness, Spec §FR-007]
-- [ ] CHK003 Is the requirement that perturbations.json is written before any arm, with its sha256 carried into the result and cells.json, stated? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the run files that must be byte-identical (result.json, per-song.json, perturbations.json, cells.json, kept songs, manifest input hashes) named? [Completeness, Spec §US1, §US2]
-- [ ] CHK005 Does the spec require the equivalence reports with inputs, classes, per-field verdicts, failure paths, constants census, code-identity fields and path-map proposals? [Completeness, Spec §FR-014]
-- [ ] CHK006 Is the delivery of path-map rows as proposals (the path map being research-owned) stated? [Completeness, Spec §Assumptions]
+- [x] CHK001 Are all estimands, units, arms, tests, MDE and outcome branches of the old E03 script enumerated as requirements the new analysis must reproduce? [Completeness, Spec §FR-004]
+- [x] CHK002 Are all E64 records (moved per crossing, format loss, primary, graded, unexpected, writer movers, coverage, cells.json, outcome) enumerated? [Completeness, Spec §FR-007]
+- [x] CHK003 Is the requirement that perturbations.json is written before any arm, with its sha256 carried into the result and cells.json, stated? [Completeness, Spec §FR-006]
+- [x] CHK004 Are the run files that must be byte-identical (result.json, per-song.json, perturbations.json, cells.json, kept songs, manifest input hashes) named? [Completeness, Spec §US1, §US2]
+- [x] CHK005 Does the spec require the equivalence reports with inputs, classes, per-field verdicts, failure paths, constants census, code-identity fields and path-map proposals? [Completeness, Spec §FR-014]
+- [x] CHK006 Is the delivery of path-map rows as proposals (the path map being research-owned) stated? [Completeness, Spec §Assumptions]
 
 ## Recorded Inputs (row O10, section 5.5)
 
-- [ ] CHK007 Are the five recorded-input refusals and their check order named with the MG-909 reason codes? [Clarity, Spec §FR-009]
-- [ ] CHK008 Is it specified that the old calls keep argv, order and count per unit, and that new calls are declared in the expected call plan? [Completeness, Spec §FR-003, §FR-005, §FR-008]
-- [ ] CHK009 Is the source of E03's realised notes consistent with the rule that analysis reads only recorded results (no direct file reads)? [Consistency, Spec §Clarifications, §FR-003]
-- [ ] CHK010 Are the extra, missing, reordered and changed call cases required to be reported by the call-log check? [Coverage, Spec §FR-008, §Edge Cases]
-- [ ] CHK011 Does the spec or plan state which step decisions stay in the Python step list (E64 writer decision before perturbations) and which go to the C++ per step? [Clarity, Plan research J4]
+- [x] CHK007 Are the five recorded-input refusals and their check order named with the MG-909 reason codes? [Clarity, Spec §FR-009]
+- [x] CHK008 Is it specified that the old calls keep argv, order and count per unit, and that new calls are declared in the expected call plan? [Completeness, Spec §FR-003, §FR-005, §FR-008]
+- [x] CHK009 Is the source of E03's realised notes consistent with the rule that analysis reads only recorded results (no direct file reads)? [Consistency, Spec §Clarifications, §FR-003]
+- [x] CHK010 Are the extra, missing, reordered and changed call cases required to be reported by the call-log check? [Coverage, Spec §FR-008, §Edge Cases]
+- [x] CHK011 Does the spec or plan state which step decisions stay in the Python step list (E64 writer decision before perturbations) and which go to the C++ per step? [Clarity, Plan research J4]
 
 ## Constants and Overrides (B1)
 
-- [ ] CHK012 Are each entry's registered constants listed as the single `describe` source? [Completeness, Spec §FR-010]
-- [ ] CHK013 Is the override test mode bounded (result and manifest `overrides` block, refusal in registered mode, rejection by the registered result check, one planted case each)? [Clarity, Spec §FR-011]
-- [ ] CHK014 Is the set of overridable constants per entry defined? [Clarity, Data model §Constants]
-- [ ] CHK015 Is the constants census (old value vs new value) required in the equivalence report? [Completeness, Spec §FR-014]
+- [x] CHK012 Are each entry's registered constants listed as the single `describe` source? [Completeness, Spec §FR-010]
+- [x] CHK013 Is the override test mode bounded (result and manifest `overrides` block, refusal in registered mode, rejection by the registered result check, one planted case each)? [Clarity, Spec §FR-011]
+- [x] CHK014 Is the set of overridable constants per entry defined? [Clarity, Data model §Constants]
+- [x] CHK015 Is the constants census (old value vs new value) required in the equivalence report? [Completeness, Spec §FR-014]
 
 ## Old Test and Oracle (B2)
 
-- [ ] CHK016 Is the oracle revision defined unambiguously and named in the report? [Clarity, Spec §Clarifications]
-- [ ] CHK017 Is the old test change limited to the load path with no assertion edit? [Clarity, Spec §FR-012]
-- [ ] CHK018 Is it specified how the old side receives the same bounds without editing the old script in git? [Consistency, Spec §Clarifications, §FR-013]
+- [x] CHK016 Is the oracle revision defined unambiguously and named in the report? [Clarity, Spec §Clarifications]
+- [x] CHK017 Is the old test change limited to the load path with no assertion edit? [Clarity, Spec §FR-012]
+- [x] CHK018 Is it specified how the old side receives the same bounds without editing the old script in git? [Consistency, Spec §Clarifications, §FR-013]
 
 ## Failure Paths and Edge Cases
 
-- [ ] CHK019 Are the technical-failure, not_estimable and not_run cases defined per entry, including what the not_run case is? [Coverage, Spec §Clarifications, §SC-003]
-- [ ] CHK020 Are E03 edge cases (no_measure, undefined rho, fallback sign test, MDE not reached) specified with their records? [Edge Case, Spec §Edge Cases]
-- [ ] CHK021 Are E64 chain stops (`not_reached`), writer movement (`writer_moved`) and not_applicable perturbations specified? [Edge Case, Spec §Edge Cases, §US2]
-- [ ] CHK022 Is the missing-command behaviour (no export, no metrics card) specified for both entries? [Coverage, Spec §US1-2, §US2-4]
+- [x] CHK019 Are the technical-failure, not_estimable and not_run cases defined per entry, including what the not_run case is? [Coverage, Spec §Clarifications, §SC-003]
+- [x] CHK020 Are E03 edge cases (no_measure, undefined rho, fallback sign test, MDE not reached) specified with their records? [Edge Case, Spec §Edge Cases]
+- [x] CHK021 Are E64 chain stops (`not_reached`), writer movement (`writer_moved`) and not_applicable perturbations specified? [Edge Case, Spec §Edge Cases, §US2]
+- [x] CHK022 Is the missing-command behaviour (no export, no metrics card) specified for both entries? [Coverage, Spec §US1-2, §US2-4]
 
 ## Pinned Behaviours and Condition 9
 
-- [ ] CHK023 Is each pinned behaviour of rows E03 (ENERGY on non-R6-004 fixtures) and E64 (card-input rule before the arms) required to have its own test? [Completeness, Spec §FR-012]
-- [ ] CHK024 Is the condition-9 key-presence requirement stated, with the studio keys each analysis reads listed? [Completeness, Spec §FR-015, Contracts]
+- [x] CHK023 Is each pinned behaviour of rows E03 (ENERGY on non-R6-004 fixtures) and E64 (card-input rule before the arms) required to have its own test? [Completeness, Spec §FR-012]
+- [x] CHK024 Is the condition-9 key-presence requirement stated, with the studio keys each analysis reads listed? [Completeness, Spec §FR-015, Contracts]
 
 ## Input Classes and No-Peek
 
-- [ ] CHK025 Are the allowed input classes per entry stated (E03 D and S, E64 S) and the forbidden inputs (registered mode, R6-004 songs for these entries, holdout, backup, sealed briefs) explicit? [Clarity, Spec §FR-013]
-- [ ] CHK026 Is the rule that S-input estimates are never written into a report or message stated? [Completeness, Spec §FR-013]
-- [ ] CHK027 Are the dry-run bounds quantified? [Measurability, Spec §FR-013, Plan research J6]
+- [x] CHK025 Are the allowed input classes per entry stated (E03 D and S, E64 S) and the forbidden inputs (registered mode, R6-004 songs for these entries, holdout, backup, sealed briefs) explicit? [Clarity, Spec §FR-013]
+- [x] CHK026 Is the rule that S-input estimates are never written into a report or message stated? [Completeness, Spec §FR-013]
+- [x] CHK027 Are the dry-run bounds quantified? [Measurability, Spec §FR-013, Plan research J6]
 
 ## Acceptance and Consistency
 
-- [ ] CHK028 Are the success criteria measurable (line counts, 0 different fields, case counts, constant coverage, named tests)? [Measurability, Spec §SC-001..005]
-- [ ] CHK029 Do the FRs agree with the Clarifications (no leftover alternative wording, e.g. "or via smf dump")? [Consistency]
-- [ ] CHK030 Is the frozen-text requirement (entry text, claim-table rules, registry, decision rules, pre-run rows; freeze --check) stated? [Completeness, Spec §FR-016]
-- [ ] CHK031 Are the dependencies (MG-907, MG-909 before implementation; MG-917..919, MG-899/901/902 on main) and the pipelined rule documented? [Dependency, Spec §Assumptions]
+- [x] CHK028 Are the success criteria measurable (line counts, 0 different fields, case counts, constant coverage, named tests)? [Measurability, Spec §SC-001..005]
+- [x] CHK029 Do the FRs agree with the Clarifications (no leftover alternative wording, e.g. "or via smf dump")? [Consistency]
+- [x] CHK030 Is the frozen-text requirement (entry text, claim-table rules, registry, decision rules, pre-run rows; freeze --check) stated? [Completeness, Spec §FR-016]
+- [x] CHK031 Are the dependencies (MG-907, MG-909 before implementation; MG-917..919, MG-899/901/902 on main) and the pipelined rule documented? [Dependency, Spec §Assumptions]
+
+## Review notes (2026-12-07)
+
+- 31/31 met after one fix: CHK022 found no requirement for E64 without `analyze`/`export`; an edge case now states
+  the `no_command` coverage record.

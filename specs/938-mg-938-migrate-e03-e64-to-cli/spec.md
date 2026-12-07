@@ -119,6 +119,8 @@ allowed classes before merge.
 - E03 MDE not reached up to shift 5: estimate 5.0 with the lower-bound note.
 - E64: the chain of null-control calls stops at the first unobserved step and the nine perturbation cells are
   `not_reached`; a writer identity that moves a metric marks all nine cells `writer_moved`.
+- E64 on a build without `studio analyze` or `studio export`: not_estimable with a `no_command` coverage row for
+  every planned cell (null and nine perturbation cells per song), as today.
 - No registered entry runs on registered inputs in this feature; the R6-004 songs are not used for E03 (D and S only)
   or E64 (S only).
 
