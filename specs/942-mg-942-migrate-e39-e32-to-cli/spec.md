@@ -159,6 +159,27 @@ failing-verdict cases.
 - Q: What does the E32 analysis receive for the album loop? → A: steps.json maps each recorded call to its unit (song,
   type, seed, pair id, brief, guard, seed) as D2 defines; the analysis rebuilds pairs and rows from the recorded
   results only.
+- Q: Which constants may a test override, given the old E32 test sets `mod.RESAMPLES = 200`? → A: Only RESAMPLES (E32's
+  Hodges-Lehmann bootstrap count; E39's 1999 curve resamples) is marked overridable; every other registered constant is
+  fixed. A test lowers it only through `--test-overrides`, which writes `overrides` into result.json and the manifest
+  and is refused in registered mode (exit 7, entry.refused.overrides_registered).
+- Q: What tolerance applies when old and new differ only in floating-point summation order? → A: The
+  reproduction-rules.md Track B tolerance, applied per field by `mg_evidence equiv`; outcome, estimate sign, p, Holm
+  input, units counted and every not_estimable, not_run and technical_failure record must be exactly equal regardless.
+  E39's curves and SVG are expected byte-identical (MG-904 reproduces curve_svg byte for byte); any field reported
+  within tolerance is named in the report with its largest difference.
+- Q: What are E32's P inputs, since the old test drives a simulated studio? → A: Recorded files built from the old
+  test's simulated studio cases (planted scores, planted refusals, a missing fixture, a fold without intended-reuse
+  negatives), written as MG-909 recordings with a manifest of one test run id; the old side runs the exported analysis
+  on the same simulated studio. D inputs are real studio recordings on dev songs on a planted root (D9 captures).
+- Q: How is E32's route check kept before any other studio call, when the analysis normally runs once at the end? →
+  A: The step list records the catalog call, then calls the E32 analysis command once in its route stage
+  (`--stage route`), which applies the old route rule (same missing-item text and order) and, when anything is missing,
+  writes the not_run result ("route_missing: ...") so the step list stops; otherwise the full analysis runs once after
+  the last call (D2's per-step call, used because the next calls depend on this verdict).
+- Q: Is there a run-time budget for the analysis? → A: No new budget: the analysis is a pure function of recorded files
+  and must finish within the converted test's CTest timeout (at most 900 s); bootstrap draws come only from the stats
+  port's specified generators.
 
 ## Requirements *(mandatory)*
 
