@@ -131,7 +131,9 @@ clean text, give the same findings (line, rule, text) and the same deviation lin
   means fix and rerun, never an exclusion. The equivalence report lists every default with its class.
 - **FR-007** (research condition 5): every raise of the old finish MUST map to a matching record. An unwritable output
   or evidence folder (OSError) gives io exit 3 with the path named relative to the root. A missing required result key
-  (a KeyError in render_md) gives a technical failure, exit 5.
+  (a KeyError in render_md) gives a technical failure, exit 5. A non-finite number in the result (write_json uses
+  allow_nan=False, so the old runner died with an unhandled ValueError and no result.json) gives a technical failure,
+  exit 5, naming the field; this is a declared difference.
 - **FR-008**: The tool MUST stay Qt-free and network-free. The git query for D6 goes through the existing process
   helper only.
 - **FR-009**: Equivalence MUST be shown only on allowed inputs (checklist 1.3 and 5.1): the MG-951 dry runs on the

@@ -33,6 +33,8 @@
 ## Song index row (songs/index.csv; header file, kind, experiment, arm, unit, seed, model, sha256, command)
 
 ## Analysis report (RUN_OUT/.mg-run/analysis.json, transient)
+- Written with `json.dumps(report)` WITHOUT sort_keys, and read by the tool in document order, so that MG-952's
+  renderer can reproduce Python's repr of objects in their insertion order.
 - result (object) | exception {type, text}; deviations [text]; raw_not_representable (text | null).
 - stats_calls [{function, method}]; cluster_bootstraps [int]; notes [text]; last values of calls and exclusions.
 
