@@ -464,6 +464,9 @@ EntryOutput analyze(const EntryInput& in) {
         out.statsCalls = statsCalls;
         return out;
     }
+    // FR-004: without the run's MG-909 listing no recorded call can be read; refuse instead of excluding every unit
+    if (!in.recorded || !in.recorded->hasListing())
+        throw EvidenceError(kExitRefused, "entry.refused.recorded.no_manifest", "the run folder has no recorded-call listing");
     Reader rd{in, out, {}};
     for (const auto& f : arr(in.c("PLAN_FIELDS"))) rd.planFields.insert(f.asString());
     const std::size_t budget = static_cast<std::size_t>(in.c("BUDGET").asInt());

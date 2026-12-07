@@ -401,7 +401,7 @@ def trace_crosscheck(c, dev_bin, oracle, work):
                  f"condition 9: real {arm} output carries every required key (and no evaluation.seams in auto log)")
         evals = [oracle.summary(s["evaluation"]) for s in steps if s.get("kind") == "check" and s.get("evaluation")]
         t = oracle.best_trace(evals, oracle.BUDGET)
-        res = tr["result"]
+        res = tr["result"]["trace"]  # the auto_trace block (src/cli/studio_auto.cpp:523)
         want = [{"i": i + 1, "best_so_far": x["revision"], "share": oracle.share(x),
                  "stop_rule_fired": i + 1 == oracle.stop_index(t, ("D",))} for i, x in enumerate(t)]
         ok = (res["trace"] == json.loads(json.dumps(want)) and res["anytime_auc"] == oracle.auc(evals) and

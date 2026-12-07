@@ -1163,6 +1163,8 @@ EntryOutput analyze(const EntryInput& in) {
         out.statsCalls = statsCalls;
         return out;
     };
+    if (!(steps.contains("early") && steps["early"].isObject()) && (!in.recorded || !in.recorded->hasListing()))
+        throw EvidenceError(kExitRefused, "entry.refused.recorded.no_manifest", "the run folder has no recorded-call listing");
     if (steps.contains("early") && steps["early"].isObject()) {
         const std::string kind = steps["early"]["kind"].asString();
         Json c = Json::array();
