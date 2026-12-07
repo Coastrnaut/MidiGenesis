@@ -1506,6 +1506,202 @@
       "why": "MG-667: studio analyze seeds golden envelope (per-seed score hashes and the envelope content hash of pop.mgl seeds 1..5) and legacy analyze --all goldens; regenerated with -DUPDATE=1 of the test script"
     },
     {
+      "path": "tests/fixtures/r7/corpus/badsource/ev/MG-286/real-claude-20261201T2103Z/cells.jsonl",
+      "class": "input",
+      "count": 14,
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/badsource/ev/MG-286/real-comparative-report.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/badsource/ev/MG-286/real-qwen/cells.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/badsource/prereg.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/badsource/scripts/experiments/corpus_sources.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-913 planted root with an unknown source kind: synthetic test input for the source refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/canary/ev/MG-286/real-claude-20261201T2103Z/cells.jsonl",
+      "class": "input",
+      "count": 14,
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/canary/ev/MG-286/real-comparative-report.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/canary/ev/MG-286/real-qwen/cells.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/canary/prereg.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/canary/scripts/experiments/corpus_sources.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-913 planted root holding the canary string: synthetic test input for the unredacted refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/conflict/ev/MG-286/real-claude-20261201T2103Z/cells.jsonl",
+      "class": "input",
+      "count": 14,
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/conflict/ev/MG-286/real-comparative-report.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/conflict/ev/MG-286/real-qwen/cells.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/conflict/prereg.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/conflict/scripts/experiments/corpus_sources.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-913 planted root with a conflicting duplicate: synthetic test input for the conflict refusal, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/census.txt",
+      "class": "behaviour",
+      "count": 16,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/holdout.json",
+      "class": "behaviour",
+      "count": 8,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/oracle_runs.json",
+      "class": "behaviour",
+      "count": 8,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/records.jsonl",
+      "class": "behaviour",
+      "count": 14,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/taxonomy.json",
+      "class": "behaviour",
+      "count": 9,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/taxonomy.md",
+      "class": "behaviour",
+      "count": 9,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/expected/taxonomy_nop1.json",
+      "class": "behaviour",
+      "count": 8,
+      "property_check": {
+        "test": "core.r7_corpus",
+        "what": "the C++ loader, taxonomy and seal check recompute every document on the committed planted roots and must equal it; a change needs a new corpus.py oracle run with a reason"
+      },
+      "why": "MG-913 studio corpus equivalence: census, records, taxonomy and holdout verdicts pinned once from the unchanged corpus.py on planted roots and a synthetic seal stand-in only; core.r7_corpus, core.r7_corpus_taxonomy, cli.r7_corpus and cli.r7_corpus_holdout_verify compare byte for byte (specs/913 equivalence.md)"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/planted/ev/MG-286/real-claude-20261201T2103Z/cells.jsonl",
+      "class": "input",
+      "count": 14,
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/planted/ev/MG-286/real-comparative-report.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/planted/ev/MG-286/real-qwen/cells.jsonl",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/planted/prereg.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/planted/scripts/experiments/corpus_sources.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-913 planted corpus root (all six source kinds): plan, MIDI and file hashes are synthetic test input read by core.r7_corpus and cli.r7_corpus, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r7/corpus/standin/sealed.sha256",
+      "class": "input",
+      "count": 9,
+      "why": "MG-913 synthetic seal stand-in (3 briefs, 3 sidecars, 2 songs, never the sealed holdout): its sealed.sha256 is test input for holdout-verify, not an output pin"
+    },
+    {
       "path": "tests/fixtures/r7/lab/expected/oracle.json",
       "class": "behaviour",
       "count": 317,
