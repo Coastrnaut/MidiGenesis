@@ -1,0 +1,74 @@
+// The entry analyses of mg_evidence (Round 7 M1-M3, shared design D1-D9 in specs/930-mg-930-migrate-e02-to-cli/
+// research.md). An entry's Python file under scripts/experiments/eNN/ is a short step list: it makes the studio calls
+// (recorded by MG-909), writes steps.json naming which recorded call is which unit, and calls
+//   mg_evidence entry analyze --entry Exx --run DIR --mode dry|registered [--test-overrides FILE]
+// which reads only listed recorded files and returns the result object the old script returned (and writes the run
+// files the old script wrote beside it). `entry describe` prints the registered constants (B1: the C++ table is the one
+// source), `entry check-result` refuses a registered result that carries test overrides.
+//
+// Adding an entry: one eNN.cpp defining EntryDef eNNEntry(), its declaration below and one line in entry.cpp
+// allEntries().
+#pragma once
+
+#include "cli.h"
+#include "files.h"
+#include "midigenesis/core/json.h"
+#include "recorded.h"
+
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace mgevidence::entries {
+
+inline constexpr const char* kStepsSchema = "mg.entry.steps/1";
+inline constexpr const char* kDescribeSchema = "mg.entry.describe/1";
+inline constexpr const char* kAnalyzeSchema = "mg.entry.analyze/1";
+
+struct Constant {
+    std::string name;
+    mg::Json value;
+    bool overridable = false;  // test mode only (`--test-overrides`), never in registered mode
+};
+
+// What an analysis reads: the run folder, its steps.json, its recorded inputs and the constants after overrides.
+struct EntryInput {
+    fs::path runDir;
+    mg::Json steps;                         // the parsed steps.json (schema and run id checked)
+    const RecordedInputs* recorded = nullptr;
+    std::map<std::string, mg::Json> constants;
+    mg::Json overrides;                     // the applied overrides object, or null
+    const mg::Json& c(const std::string& name) const;  // a constant (throws on an unknown name: a programming error)
+};
+
+// What an analysis returns besides its result: the runner applies exclusions (ctx.exclude), technical-failure attempt
+// lines and the MG-721 cluster counts; `written` lists the run files the analysis wrote with their sha256.
+struct EntryOutput {
+    mg::Json result = mg::Json::object();
+    mg::Json exclusions = mg::Json::array();         // [{unit, reason}] in call order
+    mg::Json technicalFailures = mg::Json::array();  // technicalFailure() records
+    mg::Json clusterBootstraps = mg::Json::array();  // cluster count of each two-stage cluster bootstrap
+    mg::Json written = mg::Json::object();           // run file -> sha256
+};
+
+struct EntryDef {
+    std::string id;       // "E59"
+    std::string summary;  // one line
+    std::vector<Constant> constants;
+    std::vector<std::string> methods;     // R6-127 method ids the analysis uses
+    std::vector<std::string> deviations;  // the method notes the runner writes to deviations.md before the analysis
+    std::function<EntryOutput(const EntryInput&)> analyze;
+};
+
+EntryDef e59Entry();  // MG-934
+
+const std::vector<EntryDef>& allEntries();
+const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
+
+// Writes a run file with Python's json.dumps(indent=1, sort_keys=True) and write_text, and lists it in `out.written`.
+void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);
+
+std::vector<Command> entryCommands();
+
+}  // namespace mgevidence::entries

@@ -1,12 +1,15 @@
 // The command table of mg_evidence (cli.h builtinCommands). Order here does not matter: --help sorts by name.
 #include "commands.h"
 
+#include "entries/entry.h"
+
 namespace mgevidence {
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
     for (auto& c : equivCommands()) all.push_back(std::move(c));
     for (auto& c : registryCommands()) all.push_back(std::move(c));
+    for (auto& c : entries::entryCommands()) all.push_back(std::move(c));  // MG-930..934 (entries/entry.h)
     return all;
 }
 
