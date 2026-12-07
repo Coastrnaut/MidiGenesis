@@ -256,6 +256,11 @@
       }
     },
     {
+      "glob": "tests/r7/validity_sets/fixtures/mg929/**",
+      "class": "input",
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
       "glob": "tests/r6/operator/replay/*.cmake",
       "class": "input",
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
@@ -10766,6 +10771,270 @@
         "ffda212c69eb2b84849904efdd905b3400670b84627b2fe6442eb6dc37b7c016"
       ],
       "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/goldens.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/frozen-wrong.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/frozen.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/manifest.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-05-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-05-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-05-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-05-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",

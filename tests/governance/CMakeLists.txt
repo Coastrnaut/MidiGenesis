@@ -431,9 +431,15 @@ set_tests_properties(governance.msvc_flags_guard PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "msvc_flags_guard: OK [(]13 checks[)]"
                      FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
+# Chore C25: the test hands the wrapper this build's own mg_job_run (RUNNER), so it never depends on the runner lookup
+# finding a build tree by name (CI builds in build/windows-msvc-ci-ninja, which the lookup does not search).
+set(_mg_token_runner "")
+if(TARGET mg_job_run)
+    set(_mg_token_runner "-DRUNNER=$<TARGET_FILE:mg_job_run>")
+endif()
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
-                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.

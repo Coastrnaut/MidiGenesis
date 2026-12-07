@@ -1,0 +1,8 @@
+{
+ "error": {
+  "code": "studio.validation.x",
+  "message": "refused"
+ },
+ "ok": false,
+ "schema": "mg.studio.cli/1"
+}

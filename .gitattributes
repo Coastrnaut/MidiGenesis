@@ -137,4 +137,6 @@ docs/lab/engineering/rounds/round6/results/validity/** text eol=lf
 docs/lab/engineering/rounds/round6/validity-summary.md text eol=lf
 # MG-904 multiverse CLI inputs: the declarations pin the SHA-256 of the exact LF raw-table bytes
 tests/r6/stats/r7/data/multiverse-* -text
+# MG-929: the synthetic frozen level set is hashed byte for byte (E43 freeze_check reads raw bytes)
+tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
