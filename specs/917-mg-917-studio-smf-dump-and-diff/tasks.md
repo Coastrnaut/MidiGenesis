@@ -50,3 +50,7 @@ US1, US2 and US3 are independent after Phase 2. Parallel: T005, T007, T009 (one 
 ## Implementation strategy
 
 MVP: US1 (dump). Then US2 (diff) and US3 (write); polish proves equivalence and regenerates the catalogs.
+
+## Phase 7: Convergence
+
+- [x] T015 State the development set as 6 realised plans (reference, mixed_meter, pickup_compound, five_minute, layered, short_intro) and their re-imports in specs/917-mg-917-studio-smf-dump-and-diff/spec.md SC-001, matching tests/fixtures/r7/smf/manifest.json (extended.canonical does not compile and was replaced) per SC-001 (partial)

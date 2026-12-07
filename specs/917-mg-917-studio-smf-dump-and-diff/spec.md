@@ -188,7 +188,7 @@ Python's.
 
 ### Measurable Outcomes
 
-- **SC-001**: On every development fixture (5 realised plans, their re-imports) and the synthetic files, dump output
+- **SC-001**: On every development fixture (6 realised plans, their re-imports) and the synthetic files, dump output
   equals the Python's for 100% of events, notes and map entries.
 - **SC-002**: On at least 6 planted edits, the notes comparison equals e07's for every field, F1 included.
 - **SC-003**: For each of the four write layouts, the written bytes have the same sha256 as the Python's output on the
@@ -204,7 +204,7 @@ Python's.
   the same bytes to produce the pinned expected values; the script text and its outputs' hashes are in the feature's
   equivalence log, and it is not committed as tooling.
 - Development fixtures outside every registered set: tests/fixtures/mgl/compile/reference.mgl,
-  harmony/mixed_meter.mgl, harmony/pickup_compound.mgl, arrangement/five_minute.mgl and format/extended.canonical.mgl
-  (none in E07's census folders or tests/fixtures/r6).
+  harmony/mixed_meter.mgl, harmony/pickup_compound.mgl, arrangement/five_minute.mgl, register_planner/layered.mgl and robustness/short_intro.mgl
+  (none in E07's census folders or tests/fixtures/r6; format/extended.canonical.mgl was dropped because it does not compile in the current build).
 - The strict reader's refusals of malformed files are a known, listed difference (the product never writes such files).
 - Predecessor MG-752 (the studio client and operator) is passed; the client api block is regenerated from the catalog.
