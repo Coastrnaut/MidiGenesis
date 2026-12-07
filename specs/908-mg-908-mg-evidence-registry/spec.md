@@ -109,6 +109,8 @@ secret-like argument before it runs anything.
 - An entry text missing from the experiments file: listed in entry_hash_mismatch (stale) as in Python.
 - Reuse key when the evidence-build record lacks `source_commit`: null with the Python reason.
 - Selfcheck on a run folder that does not exist: exit 3.
+- `registry write` on a root whose experiments file is unreadable: exit 3 with the evidence.py message; nothing written.
+- A secret-like value given to `--help` or an unknown command is refused too (exit 5) before the help text.
 - A transcript line that is not JSON: `op.chain.not_json` at its line.
 - The outbound probe observer is unavailable (not Windows, or the tables cannot be read): outbound_probe fails with the
   observer error, as Python's poller error does.
@@ -148,15 +150,22 @@ secret-like argument before it runs anything.
   1-based word position, never its value.
 - **FR-009**: Results MUST be byte-identical on repeat; paths in results are relative to the root or run folder.
 - **FR-010**: Equivalence fixtures MUST include real-shaped inputs (condition 9): the repository's own registry and
-  experiments file, run folders produced by a real dev dry run of the planted pipeline with the slot binaries, real
-  `--version --json` output of the slot binaries, and sessions recorded by `studio.py op` against the real studio
-  host; a key-presence check fails when a field the port reads (result `outcome`, `reason`, `primary.interval`,
-  `primary.mde`, `exclusions`; attempts `seq`, `kind`; version fields `sourceCommit`, `buildType`, `fpMode`, `qt`,
-  `compiler`; transcript `seq`, `kind`, `sha256`, `prev_sha256`) is absent from every real fixture.
+  experiments file, the real E35 dev dry-run folders (MG-907 tests/evidence/equiv/real) and run folders produced by
+  the planted pipeline with the slot binaries, real `--version --json` output of the slot binaries, and sessions
+  recorded by `studio.py op studio` against the real studio host; a key-presence check
+  (tests/evidence/registry/keys.txt) fails when a field the port reads (result `outcome`, `reason`, `exclusions`;
+  attempts `seq`, `kind`; version fields `sourceCommit`, `buildType`, `fpMode`, `qt`, `compiler`; transcript `seq`,
+  `kind`, `sha256`, `prev_sha256`; observer record `endpoints`, `observer_error`) is absent from every real fixture.
+  `primary.interval` and `primary.mde`, which no dev run emits before the freeze, are checked in the producer source
+  (the runner's result check) instead.
 - **FR-011**: CTest MUST register `evidence.r7_registry`, `evidence.r7_selfcheck` and `evidence.r7_transcript`, each
-  comparing the port with the Python oracle on the cases above, with pass lines `<name without prefix>: OK`.
-- **FR-012**: Inputs MUST be D, S, P or recorded dev sessions only; no registered mode (no `--bin-root` in tests), no
-  holdout, no backup, no sealed brief.
+  comparing the port with the Python oracle (tests/evidence/registry/oracle.py) on the cases above, with pass lines
+  `<name without prefix>: OK`; the CTest logs are the evidence of rows O1, O4 and O6.
+- **FR-013**: Schemas for the results (registry check/order/reuse-key, selfcheck, transcript verdict) MUST be files under
+  docs/cli/schema/, naming the Python schema ids they reproduce.
+- **FR-012**: Inputs MUST be D, S, P or recorded dev sessions only. `--bin-root` appears in tests only on planted
+  roots with a planted evidence-build record and a planted copy of the slot binaries (as the MG-790 tests do), never on
+  real registered binaries or results. No holdout, no backup, no sealed brief.
 
 ### Key Entities
 
