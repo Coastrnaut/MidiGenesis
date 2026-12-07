@@ -47,12 +47,16 @@ set(_engine_patterns
 # CLI sources: the seam and cadence-checker patterns, allowed only as listed (path|pattern|count|reason).
 set(_cli_patterns
     "seam_metrics\\.h" "seamReport" "seamMetricIds" "computeSeamMetrics" "seamCadenceCounts" "\"seam\\.[a-z_]*\""
-    "\"seam\"" "checkCadences" "checkers_harmony\\.h")
+    "\"seam\"" "checkCadences" "checkers_harmony\\.h" "analyzeSeamsBlock")
 set(_cli_allow
     "src/cli/main.cpp|seam_metrics\\.h|1|analyze --all prints the seam report (FR-007)"
     "src/cli/main.cpp|seamReport|2|analyze --all prints the seam report (FR-007)"
     "src/cli/studio_theory.cpp|checkers_harmony\\.h|1|studio theory check runs the cadence checker (MG-757, analysis only)"
-    "src/cli/studio_theory.cpp|checkCadences|2|studio theory check runs the cadence checker and export-notes reads the chord-map phrase ends (MG-757, analysis only)")
+    "src/cli/studio_theory.cpp|checkCadences|2|studio theory check runs the cadence checker and export-notes reads the chord-map phrase ends (MG-757, analysis only)"
+    "src/cli/studio_analyze_seams.cpp|seam_metrics\\.h|1|studio analyze --all prints the seam report (MG-891, analysis only)"
+    "src/cli/studio_analyze_seams.cpp|seamReport|2|studio analyze --all prints the seam report (MG-891, analysis only)"
+    "src/cli/studio_analyze_seams.cpp|analyzeSeamsBlock|1|the seams block wrapper, defined here (MG-891, analysis only)"
+    "src/cli/studio_album_export.cpp|analyzeSeamsBlock|2|cmdAnalyze declares the wrapper and calls it once under --all (MG-891, analysis only)")
 # Engine and compiler sources allowed to match an engine pattern (path|pattern|count|reason).
 set(_engine_allow
     "src/mgl/harmony.cpp|classifyCadence|1|MGL lint mgl.harm.cadence_mismatch compares a declared CADENCE goal with the declared romans (theory.h classifier on chord names, not the MG-753 realised-notes checker), it changes no note")
@@ -405,10 +409,15 @@ selftest("NOT _w" "the real deviation 1 without owner approval passed against MG
 # entries (the passing real-record case above covers both), and removing only deviation 2's owner approval must fail
 # against MG-760's start (the M8 rule itself is unchanged).
 string(JSON _ndev ERROR_VARIABLE _e LENGTH "${_frozen_text}" deviations)
-selftest("NOT _ndev EQUAL 2" "the real freeze record does not hold exactly deviations 1 and 2 (${_ndev})")
+selftest("NOT _ndev EQUAL 3" "the real freeze record does not hold exactly deviations 1, 2 and 3 (${_ndev})")
 string(JSON _only2 ERROR_VARIABLE _e SET "${_frozen_text}" deviations 1 approved_by "\"lead, approval pending\"")
 hash_verdict(_w "${_sha}" "${_only2}" "2026-12-06T06:25:12Z" "${ROOT}")
 selftest("NOT _w" "the real deviation 2 without owner approval passed against MG-760's start")
+# MG-890 seam deviation 3 (owner approval 2026-12-06T19:14Z, "Approve deviation 3"): removing only deviation 3's owner
+# approval must fail against MG-760's start.
+string(JSON _only3 ERROR_VARIABLE _e SET "${_frozen_text}" deviations 2 approved_by "\"lead, approval pending\"")
+hash_verdict(_w "${_sha}" "${_only3}" "2026-12-06T06:25:12Z" "${ROOT}")
+selftest("NOT _w" "the real deviation 3 without owner approval passed against MG-760's start")
 # M7: engine start order and malformed times
 start_verdict(_w "MG-760" "2026-12-01T00:00:00+00:00" "2026-12-06T04:36:17Z")
 selftest("NOT _w" "an engine feature started before the freeze was accepted")
@@ -472,6 +481,19 @@ guard_verdict(_w "src/cli/main.cpp" "${_main}\nauto extra = analysis::seamReport
 selftest("NOT _w" "an extra seam call in an allowed CLI file was not found")
 guard_verdict(_w "src/cli/main.cpp" "${_main}" "${_cli_patterns}" "${_cli_allow}")
 selftest("_w" "the allowed CLI uses were refused: ${_w}")
+# MG-891 (research condition 3): the studio analysis source with one planted extra seam use is refused; as is fails nothing.
+file(READ "${ROOT}/src/cli/studio_analyze_seams.cpp" _seams_src)
+guard_verdict(_w "src/cli/studio_analyze_seams.cpp" "${_seams_src}\nauto extra = analysis::seamReport(score);\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "an extra seam call in studio_analyze_seams.cpp was not found")
+guard_verdict(_w "src/cli/studio_analyze_seams.cpp" "${_seams_src}" "${_cli_patterns}" "${_cli_allow}")
+selftest("_w" "the allowed studio analyze seam uses were refused: ${_w}")
+guard_verdict(_w "src/cli/studio_commands.cpp" "#include \"midigenesis/analysis/seam_metrics.h\"\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "a seam header in the snapshot source was not found")
+guard_verdict(_w "src/cli/studio_commands.cpp" "j[\"seams\"] = analyzeSeamsBlock(score);\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "a seams wrapper call from the snapshot source was not found")
+file(READ "${ROOT}/src/cli/studio_album_export.cpp" _export_src)
+guard_verdict(_w "src/cli/studio_album_export.cpp" "${_export_src}\nauto extra = analyzeSeamsBlock(score);\n" "${_cli_patterns}" "${_cli_allow}")
+selftest("NOT _w" "a second seams wrapper call in the analyze source was not found")
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "r6_seam_contract_frozen: ${_failures} failure(s)")

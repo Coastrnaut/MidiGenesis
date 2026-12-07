@@ -56,11 +56,28 @@ inline constexpr const char* kQuantisationGuardV2 = "v2_onset_pre1";
 // Grid steps and the window use integer division of `ppq`; a zero step disables that grid. Shared with MG-877.
 std::optional<Tick> snapOnsetPre1(Tick t, int ppq);
 
+// MG-890 (seam deviation 3): voice separation by theory-definitions version 2 V7 `sep/1`. None (default): MG-753
+// behaviour, byte-identical. Sep1: every voice track with two overlapping positive-duration notes is replaced in the
+// voice order by its monophonic lines "<track name>.<k>" before any reading of either mode; the quantisation guard still
+// reads the input notes; no report is diagnostic_polyphonic; reports record `voice_separation` and `separated_tracks`.
+enum class VoiceSeparation { None, Sep1 };
+inline constexpr const char* kVoiceSeparationSep1 = "sep/1";
+
+// sep/1 lines of one track (R-890-1, R-890-2): the line of a positive-duration note n is 1 + the number of the track's
+// positive-duration notes sounding at n's onset (onset <= t < end) that rank above n (a higher pitch, or the same pitch
+// earlier in the note list). Returns, per line k = 1..K, the note indexes of that line in onset order (ties by note
+// list order); inside a line each note ends at min(its end, the next onset in the line). Empty when no two
+// positive-duration notes of the track overlap (the track is not separated). Zero-duration notes are in no line.
+// `ranks`, when given, receives each returned line's pitch rank k (the line's name suffix; a rank no note takes is
+// skipped, so ranks can have gaps, as V7 names a line by its rank).
+std::vector<std::vector<std::size_t>> sep1Lines(const Track& t, std::vector<int>* ranks = nullptr);
+
 struct CadenceOptions {
     std::optional<std::vector<Tick>> phraseEnds;
     std::optional<std::vector<std::size_t>> voiceOrder;  // track indexes, highest first
     SpanLabelOptions label;
     QuantisationGuard quantisationGuard = QuantisationGuard::V1;
+    VoiceSeparation voiceSeparation = VoiceSeparation::None;  // MG-890
 };
 
 struct CadenceFinding {
@@ -92,6 +109,8 @@ struct CadenceModeReport {
     std::vector<int> polyphonicTracks;
     std::size_t offGridNotes = 0;
     QuantisationGuard quantisationGuard = QuantisationGuard::V1;  // the guard that set scope and offGridNotes
+    VoiceSeparation voiceSeparation = VoiceSeparation::None;      // MG-890
+    std::vector<int> separatedTracks;                             // MG-890: source track indexes, ascending
     std::vector<std::string> limitations;
     double coverageFloor = 0;
     Json spans = Json::array();  // realised: [start, end, label] per harmonic span

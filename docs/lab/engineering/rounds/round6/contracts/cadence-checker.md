@@ -78,6 +78,11 @@ The product's `classifyCadence` family is recorded as `family`; the frozen table
   PPQ/4 and PPQ/6 grids; count in `off_grid_notes`; takes precedence). `scope_flags` lists every flag.
 - M10: polyphonic reports are diagnostics, not product verdicts, until MG-874 item 2 (voice separation). Pop results are
   reported apart from chorale results and are a convention of the frozen definitions (section 16).
+  MG-890 adds the declared sep/1 option (`CadenceOptions::voiceSeparation`, theory v2 V7): with it each overlapping
+  voice track is split into lines by pitch rank at each onset (equal pitches in note-list order), so no report is
+  `diagnostic_polyphonic`; the report names `voice_separation` "sep/1" and the `separated_tracks`, and a finding on a
+  line names its source track in `composition_tracks`. The default (no separation) is unchanged; the seam measure
+  selects sep/1 under seam deviation 3.
 - M5: realised reports carry `limitations: ["appoggiatura_at_tc"]`: a non-chord tone at a chord change can change the
   labelled chord and so the finding (a non-chord tone filling a whole beat at a span onset counts as a chord tone by
   metrical weight). The chord-map top reading resolves an appoggiatura inside the final span (we-11f).
