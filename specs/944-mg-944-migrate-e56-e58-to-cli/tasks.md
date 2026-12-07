@@ -69,7 +69,8 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
   `--stage plan`, per accepted plan `snapshot` with the cell seed, then per engine seed `metrics`, `snapshot`, `adherence`,
   steps.json, one full analysis call; 50-120 lines
 - [ ] T010 [US1] Source-scan test in tests/evidence/entries/test_entries.cpp (or M1's shared step-list scan): both scripts
-  50-120 lines, no `import corpus`, no `import stats`, no `re`, `hashlib`, variance or pass-rate code
+  50-120 lines, no `import corpus`, no `import stats`, no `re`, `hashlib`, variance or pass-rate code; and a call-plan assertion that every recorded call of both entries (P runs) is an offline command (corpus,
+  snapshot, adherence, metrics, lab critique-loop) with no `--provider` other than none and no provider command (FR-005)
 
 ## Phase 4: User Story 2 - Equivalence proof (P1)
 
@@ -109,8 +110,9 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
   pooled; X8 mismatch gives contrary naming each count
 - [ ] T019 [P] [US3] E58 pinned test (funnel counts): per-arm funnel counts every cell, failed ones included (cells,
   requests, repairs, status counts, accepted, repairs_per_cell)
-- [ ] T020 [US3] Condition 9/10 tests: key-presence test over real captures (D or I intermediates) for every key e56.cpp and
-  e58.cpp read; planted missing required key (e.g. snapshot `result.sha256`, adherence `result.realised_key.key`) exits 5
+- [ ] T020 [US3] Condition 9/10 tests: key-presence test over committed real D captures (studio runs on dev plans under
+  tests/evidence/entries/e56/ and e58/) for every key e56.cpp and e58.cpp read; I captures are checked in place under
+  out/ only and never committed (hashes only); planted missing required key (e.g. snapshot `result.sha256`, adherence `result.realised_key.key`) exits 5
   naming key and file; optional keys keep old defaults; O10 refusals (unlisted, other run, missing, hash mismatch, extra
   or reordered call) give the MG-909 records in the MG-909 order
 - [ ] T021 [US3] Register research.r7_equiv_e56 (TIMEOUT 900) and research.r7_equiv_e58 (TIMEOUT 600) in

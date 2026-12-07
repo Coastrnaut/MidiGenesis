@@ -61,3 +61,10 @@ Base: M1 D1-D9; MG-942 R1, R8, R12; MG-943 S5 (`inputs_read`). Each decision is 
 ## U8. Oracle and old tests
 
 - Decision: oracle = merge-base before each rewrite; the old tests change only their `ANALYSIS =` path to the export.
+
+## U9. Analyze fixes
+
+- FR-005 gets an explicit call-plan assertion (T010): every recorded call is an offline command, no provider.
+- Key-presence captures (condition 9) are committed only from D runs on dev plans; captures from the real MG-286 corpus
+  (I) are checked in place under out/ and only their hashes are committed (T020).
+- Source: /speckit-analyze findings F1, F2 (MG-944).
