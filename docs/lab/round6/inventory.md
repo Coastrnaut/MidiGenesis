@@ -4,7 +4,7 @@ Research document, 2026-12-03. Research side, read-only on product code. It is a
 plan (RP-159..RP-162), not a commitment, and not a quality judgement. Round 6 stays backlog until the owner starts it.
 
 - **Pinned revision for every `path:line`:** `f008bc68` (branch `claude/research-round6-plan-582249`, research/paper line).
-- **Paper sources per claim:** `docs/lab/paper/lit/CXX.json` (revised claim and reasons, argument notes, gaps,
+- **Paper sources per claim:** `docs/lab/paper/evidence/literature/CXX.json` (revised claim and reasons, argument notes, gaps,
   counterargument), `argument-nodes/CXX.md`, the highest `lit/review-round*-CXX.json` plus grouped reviews,
   `lit/redteam-CXX.json`, `experiments.md`, `deviations.md`, `scope.md`, `preregistration.json`; lab notes
   `docs/lab/engineering-plan.md`, `production-strategy.md`, `ai-songwriting-agenda.md`; backlog proposals (C08 package

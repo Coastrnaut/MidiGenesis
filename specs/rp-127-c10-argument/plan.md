@@ -85,7 +85,7 @@ specs/rp-127-c10-argument/
 
 ```text
 docs/lab/paper/argument-nodes/C10.md      new: the node (written in Phase B after RP-074..077)
-docs/lab/paper/lit/C10.json               read only here
+docs/lab/paper/evidence/literature/C10.json               read only here
 docs/lab/paper/{claim-evidence-matrix.csv,counterarguments.md,experiments.md,argument-map.md}   read only
 ```
 

@@ -16,7 +16,7 @@ no-generator-roundtrip concessions stay. Research data only; no product code.
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: Crossref (DOIs 10.1145/3273024.3273027, 10.1038/s41597-025-04976-z), OpenAlex (bearer key
 file, header only), the Music Encoding Conference 2019 abstracts page for the DOI-less abstract
-**Storage**: `docs/lab/paper/lit/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C08-R4 has >= 3 counted full-text links, >= 1 direct; every merged item
 has revision 3, merged_from, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (shared with engineering; no git writes)
@@ -47,9 +47,9 @@ specs/rp-069-c08-r4-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C08.json                          reason C08-R4 only (links, argument_note)
-docs/lab/paper/lit/search-log-C08.jsonl              verification queries appended
-docs/lab/paper/lit/screening-C08.csv                 one row per candidate (claim_reason C08-R4)
+docs/lab/paper/evidence/literature/C08.json                          reason C08-R4 only (links, argument_note)
+docs/lab/paper/evidence/literature/search-log-C08.jsonl              verification queries appended
+docs/lab/paper/evidence/literature/screening-C08.csv                 one row per candidate (claim_reason C08-R4)
 docs/pdf/repro-napoles-encodingmatters-dlfm2018.pdf  cached (shared with RP-068)
 docs/pdf/repro-napoles-translation-mec2019.pdf       cached
 docs/pdf/repro-annotated-corpus-scidata2025.pdf      cached

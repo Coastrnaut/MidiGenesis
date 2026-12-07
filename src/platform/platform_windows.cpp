@@ -22,6 +22,7 @@
 #include <intrin.h>
 #include <psapi.h>
 #include <tlhelp32.h>
+#include <winver.h>
 
 namespace mg::platform {
 
@@ -117,6 +118,34 @@ bool unsetEnv(std::string_view name) {
 
 void suppressErrorDialogs() {
     SetErrorMode(kErrorModeFlags);
+}
+
+std::string mathRuntime() {
+    for (const wchar_t* name : {L"ucrtbase.dll", L"ucrtbased.dll"}) {
+        const HMODULE module = GetModuleHandleW(name);
+        if (!module) continue;
+        const std::string label = name[7] == L'd' ? "ucrtbased" : "ucrtbase";
+        // The version resource of the loaded module itself. GetFileVersionInfoW is not used: for a process without a
+        // Windows 10 compatibility manifest it reports system DLLs as 6.2 (the version lie), while Python reports the
+        // real file version, and the pins compare the two strings.
+        const HRSRC res = FindResourceW(module, MAKEINTRESOURCEW(VS_VERSION_INFO), MAKEINTRESOURCEW(16) /* RT_VERSION */);
+        const HGLOBAL loaded = res ? LoadResource(module, res) : nullptr;
+        const auto* bytes = loaded ? static_cast<const unsigned char*>(LockResource(loaded)) : nullptr;
+        const DWORD size = res ? SizeofResource(module, res) : 0;
+        const VS_FIXEDFILEINFO* info = nullptr;
+        for (DWORD at = 0; bytes && at + sizeof(VS_FIXEDFILEINFO) <= size; at += 4) {
+            DWORD signature = 0;
+            std::memcpy(&signature, bytes + at, sizeof signature);
+            if (signature == 0xFEEF04BDu) {
+                info = reinterpret_cast<const VS_FIXEDFILEINFO*>(bytes + at);
+                break;
+            }
+        }
+        if (!info) return label + " unknown";
+        return label + " " + std::to_string(HIWORD(info->dwFileVersionMS)) + "." + std::to_string(LOWORD(info->dwFileVersionMS)) + "." +
+               std::to_string(HIWORD(info->dwFileVersionLS)) + "." + std::to_string(LOWORD(info->dwFileVersionLS));
+    }
+    return "ucrtbase unknown";
 }
 
 bool errorDialogsSuppressed() {

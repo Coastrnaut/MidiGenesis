@@ -15,7 +15,7 @@ lit/screening-C08.csv."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C08.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C08.json`
 (after the review-fix pass 560379dd): C08-R3 status `narrowed`, 3 counted full-text links: Dong et al. 2020 (MusPy;
 `direct`), Cancino-Chacón et al. 2022 (Partitura; `direct`), Cuthbert and Ariza 2010 (music21, ISMIR; `indirect`),
 labels as in `claim-evidence-matrix.csv` (authoritative). Contrary: Foscarin et al. 2019 (one score can have many

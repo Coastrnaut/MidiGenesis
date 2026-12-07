@@ -66719,7 +66719,7 @@
       "attempts": 1,
       "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
       "started_utc": "2026-12-04T15:43:44+00:00",
-      "updated_utc": "2026-12-04T18:20:14+00:00",
+      "updated_utc": "2026-12-07T20:59:22+00:00",
       "checks": [
         {
           "name": "configure",
@@ -66796,12 +66796,22 @@
         "R6 proposal evidence_expected: [\"tests/r6/paper/citations/report-golden.json\"]",
         "R6 proposal files: [\"scripts/r6/paper/citation_integrity.py\",\"tests/r6/paper/citations/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "amendment note: Paper archive move 2026-12-07 (path_repins paper/lit, peer-review, review2, audit): amendment specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Paper archive move 2026-12-07: the check reads paper/evidence/literature and paper/archive/* after the move (path_repins); details in specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md",
+        "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+        "blobs": {
+          "spec.md": "7555f72bcd40325280763c942d5c0ce0392db0cb",
+          "plan.md": "cd1dbc5c7f20fa7c4778e5536efee804ee8c29f7"
+        },
+        "utc": "2026-12-07T20:57:45+00:00"
+      }
     },
     {
       "id": "MG-664",
@@ -88028,7 +88038,7 @@
       "attempts": 1,
       "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
       "started_utc": "2026-12-07T02:39:51+00:00",
-      "updated_utc": "2026-12-07T11:20:44+00:00",
+      "updated_utc": "2026-12-07T21:47:02+00:00",
       "checks": [
         {
           "name": "configure",
@@ -88102,7 +88112,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "C42 renamed CTest core.r7_stats_python_math (portable-math check name), no FR/SC change; plan text follows in the amendment window (autocreator.md:2261, round7-plan.md:109-110, ledger-amend-round7pre1206.json)",
+        "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
+        "blobs": {
+          "spec.md": "b3bf763c63285628c43342fbffdcc3577977aba7",
+          "plan.md": "d66a51f6cf125b4947173c6dcce570810c2a287d"
+        },
+        "utc": "2026-12-07T21:47:02+00:00"
+      }
     },
     {
       "id": "MG-899",
@@ -89712,7 +89731,7 @@
       "attempts": 1,
       "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
       "started_utc": "2026-12-07T02:52:30+00:00",
-      "updated_utc": "2026-12-07T11:21:26+00:00",
+      "updated_utc": "2026-12-07T21:46:37+00:00",
       "checks": [
         {
           "name": "configure",
@@ -89781,7 +89800,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "amendment note: C42/C30 CRT parity (reproduction-rules 2a) changes the lab-control evidence comparison: specs/919-mg-919-studio-lab-control-and-perturb/amendments/001.md"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -93439,7 +93459,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T20:25:39+00:00",
+  "updated_utc": "2026-12-07T21:47:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -93594,6 +93614,32 @@
       "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-round7pre1206.json",
       "plan": "docs/lab/engineering/autocreator.md",
       "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    }
+  ],
+  "path_repins": [
+    {
+      "from": "paper/lit",
+      "to": "paper/evidence/literature",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:22+00:00"
+    },
+    {
+      "from": "paper/peer-review",
+      "to": "paper/archive/review-wave1",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:25+00:00"
+    },
+    {
+      "from": "paper/review2",
+      "to": "paper/archive/review-wave2",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:29+00:00"
+    },
+    {
+      "from": "paper/audit",
+      "to": "paper/archive/reread-audit",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:33+00:00"
     }
   ]
 }

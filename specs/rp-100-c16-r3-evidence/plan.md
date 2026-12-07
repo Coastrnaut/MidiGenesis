@@ -19,7 +19,7 @@ concedes that quantized timing was rated as well or better. Research only; no pr
 **Primary Dependencies**: Crossref REST (plain User-Agent), OpenAlex (bearer header, never printed); cached PDFs
 `docs/pdf/nelias2022-commphys-swing.pdf`, `docs/pdf/datseris2019-scirep-swing.pdf`,
 `docs/pdf/senn2016-fpsyg-microtiming.pdf` (= `docs/pdf/fpsyg-2016.01487.pdf`, identical sha256); `pdftotext`
-**Storage**: `docs/lab/paper/lit/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv`; audit trace here
+**Storage**: `docs/lab/paper/evidence/literature/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv`; audit trace here
 **Testing**: JSON parses; merged items carry all fields; Senn appears once; note <= 4 sentences naming only counted or
 merged works; recomputed hashes equal recorded; `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -59,9 +59,9 @@ specs/rp-100-c16-r3-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C16.json              C16-R3.links (+Nelias), C16-R3.contrary (+Datseris, +Senn), argument_note
-docs/lab/paper/lit/search-log-C16.jsonl  verification queries (tag RP-100)
-docs/lab/paper/lit/screening-C16.csv     one decision row per work
+docs/lab/paper/evidence/literature/C16.json              C16-R3.links (+Nelias), C16-R3.contrary (+Datseris, +Senn), argument_note
+docs/lab/paper/evidence/literature/search-log-C16.jsonl  verification queries (tag RP-100)
+docs/lab/paper/evidence/literature/screening-C16.csv     one decision row per work
 docs/pdf/*.pdf                           read only (hash check, locator)
 ```
 

@@ -746,7 +746,7 @@ private:
         // An unknown tool and an over-long turn run nothing.
         Pipeline pipe2;
         if (claude) pipe2.consent->grant(pipe2.claudeConsent, ConsentScope::Session);
-        (claude ? pipe2.claudeScript : pipe2.qwenScript) = {toolUse({{"call_7", "export_midi", parse("{}")}}), endTurn("x")};
+        (claude ? pipe2.claudeScript : pipe2.qwenScript) = decltype(pipe2.claudeScript){toolUse({{"call_7", "export_midi", parse("{}")}}), endTurn("x")};
         mcp::RoleToolRun run2;
         auto tools2 = mcp::buildRoleClientTools(reg, kRole, svc, run2).value();
         auto chain2 = claude ? pipe2.claude(store, "gate-song") : pipe2.qwen(store, "gate-song");
@@ -759,7 +759,7 @@ private:
         ++tally().refusals["unknown_tool"];
         Pipeline pipe3;
         if (claude) pipe3.consent->grant(pipe3.claudeConsent, ConsentScope::Session);
-        (claude ? pipe3.claudeScript : pipe3.qwenScript) = {
+        (claude ? pipe3.claudeScript : pipe3.qwenScript) = decltype(pipe3.claudeScript){
             toolUse({{"c1", "song_read", parse("{}")}, {"c2", "song_read", parse("{}")}, {"c3", "song_read", parse("{}")}}), endTurn("x")};
         mcp::RoleToolRun run3;
         auto tools3 = mcp::buildRoleClientTools(reg, kRole, svc, run3).value();

@@ -55,8 +55,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C01 (Plan-and-compile architecture); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -65,8 +65,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C02 (Hierarchical representation); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -75,8 +75,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C03 (Procedural engines); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -85,8 +85,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C04 (Role specialization); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -95,8 +95,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C05 (Tool grounding); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -105,8 +105,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C06 (Bounded revision); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -115,8 +115,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C07 (Transactional edits); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -125,8 +125,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C08 (Representation interoperability); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -135,8 +135,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C09 (Persistence); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -145,8 +145,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C10 (Local-first architecture); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -155,8 +155,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C11 (Provider comparison); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -165,8 +165,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C12 (Resource governance); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -175,8 +175,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C13 (Metric validity); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -185,8 +185,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C14 (Multiobjective optimization); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -195,8 +195,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C15 (Harmony and motif); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -205,8 +205,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C16 (Rhythm and expression); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -215,8 +215,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C17 (Full-song structure); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -225,8 +225,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C18 (Album structure); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -235,8 +235,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C19 (Originality risk); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -245,8 +245,8 @@
    "acceptance": "Search, screen, read, independently review, and link 2â€“3 distinct scholarly works for each reason in C20 (Reproducibility); seek contrary findings and revise claim.",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/lit/",
-    "lit/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
+    "docs/lab/paper/evidence/literature/",
+    "evidence/literature/ + validation-report.md (2026-12-03 integration: 201 counted links, 79 of 80 reasons >=2, C04-R4 blocked)"
    ]
   },
   {
@@ -408,11 +408,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C01.json"
+     "evidence/literature/C01.json"
     ],
     "speckit": "closed by review-round8-C01: every review and red-team finding answered; counts R1 5/5 R2 4/2 R3 4/1 R4 4/4"
    },
@@ -436,11 +436,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C01.json"
+     "evidence/literature/C01.json"
     ],
     "speckit": "closed by review-round8-C01: every review and red-team finding answered; counts R1 5/5 R2 4/2 R3 4/1 R4 4/4"
    },
@@ -464,11 +464,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C01.json"
+     "evidence/literature/C01.json"
     ],
     "speckit": "closed by review-round8-C01: every review and red-team finding answered; counts R1 5/5 R2 4/2 R3 4/1 R4 4/4"
    },
@@ -492,11 +492,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C01.json"
+     "evidence/literature/C01.json"
     ],
     "speckit": "closed by review-round8-C01: every review and red-team finding answered; counts R1 5/5 R2 4/2 R3 4/1 R4 4/4"
    },
@@ -520,11 +520,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C02.json"
+     "evidence/literature/C02.json"
     ],
     "speckit": "closed by review-round5-C02 (fixes applied 2026-12-03); counts R1 3/3 R2 3/3 R3 5/4 R4 7/6"
    },
@@ -548,11 +548,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C02.json"
+     "evidence/literature/C02.json"
     ],
     "speckit": "closed by review-round5-C02 (fixes applied 2026-12-03); counts R1 3/3 R2 3/3 R3 5/4 R4 7/6"
    },
@@ -576,11 +576,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C02.json"
+     "evidence/literature/C02.json"
     ],
     "speckit": "closed by review-round5-C02 (fixes applied 2026-12-03); counts R1 3/3 R2 3/3 R3 5/4 R4 7/6"
    },
@@ -604,11 +604,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C02.json"
+     "evidence/literature/C02.json"
     ],
     "speckit": "closed by review-round5-C02 (fixes applied 2026-12-03); counts R1 3/3 R2 3/3 R3 5/4 R4 7/6"
    },
@@ -632,11 +632,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C03.json"
+     "evidence/literature/C03.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -660,11 +660,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C03.json"
+     "evidence/literature/C03.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -688,11 +688,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C03.json"
+     "evidence/literature/C03.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -716,11 +716,11 @@
     "verified": 4,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C03.json"
+     "evidence/literature/C03.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -744,11 +744,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C04.json"
+     "evidence/literature/C04.json"
     ],
     "speckit": "closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
    },
@@ -772,11 +772,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C04.json"
+     "evidence/literature/C04.json"
     ],
     "speckit": "closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
    },
@@ -800,11 +800,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C04.json"
+     "evidence/literature/C04.json"
     ],
     "speckit": "closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
    },
@@ -828,11 +828,11 @@
     "verified": 2,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C04.json"
+     "evidence/literature/C04.json"
     ],
     "speckit": "closed by review-round6-C04 (fixes R6-1..R6-4 applied 2026-12-03); counts R1 7/2 R2 8/3 R3 4/1 R4 3/2; OpenAlex identity of AECP/CooperBench pending"
    },
@@ -856,11 +856,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C05.json"
+     "evidence/literature/C05.json"
     ],
     "speckit": "closed by review-round6-C05 (fixes 1-7 applied 2026-12-03); counts R1 3/1 R2 4/2 R3 5/4 R4 4/4; OpenAlex identity of 3 contraries pending"
    },
@@ -884,11 +884,11 @@
     "verified": 2,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C05.json"
+     "evidence/literature/C05.json"
     ],
     "speckit": "closed by review-round6-C05 (fixes 1-7 applied 2026-12-03); counts R1 3/1 R2 4/2 R3 5/4 R4 4/4; OpenAlex identity of 3 contraries pending"
    },
@@ -912,11 +912,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C05.json"
+     "evidence/literature/C05.json"
     ],
     "speckit": "closed by review-round6-C05 (fixes 1-7 applied 2026-12-03); counts R1 3/1 R2 4/2 R3 5/4 R4 4/4; OpenAlex identity of 3 contraries pending"
    },
@@ -940,11 +940,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C05.json"
+     "evidence/literature/C05.json"
     ],
     "speckit": "closed by review-round6-C05 (fixes 1-7 applied 2026-12-03); counts R1 3/1 R2 4/2 R3 5/4 R4 4/4; OpenAlex identity of 3 contraries pending"
    },
@@ -968,11 +968,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C06.json"
+     "evidence/literature/C06.json"
     ],
     "speckit": "closed by review-round6-C06 (no required fixes; optional W1/W2 not applied); counts R1 3/3 R2 6/5 R3 7/6 R4 5/4; OpenAlex identity pending"
    },
@@ -996,11 +996,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C06.json"
+     "evidence/literature/C06.json"
     ],
     "speckit": "closed by review-round6-C06 (no required fixes; optional W1/W2 not applied); counts R1 3/3 R2 6/5 R3 7/6 R4 5/4; OpenAlex identity pending"
    },
@@ -1024,11 +1024,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C06.json"
+     "evidence/literature/C06.json"
     ],
     "speckit": "closed by review-round6-C06 (no required fixes; optional W1/W2 not applied); counts R1 3/3 R2 6/5 R3 7/6 R4 5/4; OpenAlex identity pending"
    },
@@ -1052,11 +1052,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C06.json"
+     "evidence/literature/C06.json"
     ],
     "speckit": "closed by review-round6-C06 (no required fixes; optional W1/W2 not applied); counts R1 3/3 R2 6/5 R3 7/6 R4 5/4; OpenAlex identity pending"
    },
@@ -1080,11 +1080,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C07.json"
+     "evidence/literature/C07.json"
     ],
     "speckit": "closed by review-round5-C07 (W1-W11 applied 2026-12-03); counts R1 4/1 R2 5/1 R3 3/0 R4 4/2"
    },
@@ -1108,11 +1108,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C07.json"
+     "evidence/literature/C07.json"
     ],
     "speckit": "closed by review-round5-C07 (W1-W11 applied 2026-12-03); counts R1 4/1 R2 5/1 R3 3/0 R4 4/2"
    },
@@ -1136,11 +1136,11 @@
     "verified": 5,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C07.json"
+     "evidence/literature/C07.json"
     ],
     "speckit": "closed by review-round5-C07 (W1-W11 applied 2026-12-03); counts R1 4/1 R2 5/1 R3 3/0 R4 4/2"
    },
@@ -1164,11 +1164,11 @@
     "verified": 4,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C07.json"
+     "evidence/literature/C07.json"
     ],
     "speckit": "closed by review-round5-C07 (W1-W11 applied 2026-12-03); counts R1 4/1 R2 5/1 R3 3/0 R4 4/2"
    },
@@ -1192,11 +1192,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C08.json"
+     "evidence/literature/C08.json"
     ],
     "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
@@ -1220,11 +1220,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C08.json"
+     "evidence/literature/C08.json"
     ],
     "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
@@ -1248,11 +1248,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C08.json"
+     "evidence/literature/C08.json"
     ],
     "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
@@ -1276,11 +1276,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C08.json"
+     "evidence/literature/C08.json"
     ],
     "speckit": "closed by review-round5-C08 (fixes applied 2026-12-03); counts R1 3/1 R2 4/1 R3 4/1 R4 4/4"
    },
@@ -1304,11 +1304,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C09.json"
+     "evidence/literature/C09.json"
     ],
     "speckit": "closed by review-round5-C09 (fixes applied 2026-12-03); counts R1 2/0 R2 5/3 R3 4/2 R4 3/0"
    },
@@ -1332,11 +1332,11 @@
     "verified": 5,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C09.json"
+     "evidence/literature/C09.json"
     ],
     "speckit": "closed by review-round5-C09 (fixes applied 2026-12-03); counts R1 2/0 R2 5/3 R3 4/2 R4 3/0"
    },
@@ -1360,11 +1360,11 @@
     "verified": 4,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C09.json"
+     "evidence/literature/C09.json"
     ],
     "speckit": "closed by review-round5-C09 (fixes applied 2026-12-03); counts R1 2/0 R2 5/3 R3 4/2 R4 3/0"
    },
@@ -1388,11 +1388,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C09.json"
+     "evidence/literature/C09.json"
     ],
     "speckit": "closed by review-round5-C09 (fixes applied 2026-12-03); counts R1 2/0 R2 5/3 R3 4/2 R4 3/0"
    },
@@ -1416,11 +1416,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C10.json"
+     "evidence/literature/C10.json"
     ],
     "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
@@ -1444,11 +1444,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C10.json"
+     "evidence/literature/C10.json"
     ],
     "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
@@ -1472,11 +1472,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C10.json"
+     "evidence/literature/C10.json"
     ],
     "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
@@ -1500,11 +1500,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C10.json"
+     "evidence/literature/C10.json"
     ],
     "speckit": "closed by review-round5-C10 (fixes applied 2026-12-03); counts R1 6/3 R2 6/2 R3 8/6 R4 4/2; rp-127 T017 heading form open for lead"
    },
@@ -1528,11 +1528,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C11.json"
+     "evidence/literature/C11.json"
     ],
     "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
@@ -1556,11 +1556,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C11.json"
+     "evidence/literature/C11.json"
     ],
     "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
@@ -1584,11 +1584,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C11.json"
+     "evidence/literature/C11.json"
     ],
     "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
@@ -1612,11 +1612,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C11.json"
+     "evidence/literature/C11.json"
     ],
     "speckit": "closed by review-round7-C11 (issues 1-10 applied 2026-12-03); counts R1 4/2 R2 4/4 R3 4/3 R4 3/3"
    },
@@ -1640,11 +1640,11 @@
     "verified": 4,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C12.json"
+     "evidence/literature/C12.json"
     ],
     "speckit": "closed by review-round6-C12 (fixes applied verbatim 2026-12-03); counts R1 10/5 R2 6/4 R3 6/2 R4 7/5"
    },
@@ -1668,11 +1668,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C12.json"
+     "evidence/literature/C12.json"
     ],
     "speckit": "closed by review-round6-C12 (fixes applied verbatim 2026-12-03); counts R1 10/5 R2 6/4 R3 6/2 R4 7/5"
    },
@@ -1696,11 +1696,11 @@
     "verified": 4,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C12.json"
+     "evidence/literature/C12.json"
     ],
     "speckit": "closed by review-round6-C12 (fixes applied verbatim 2026-12-03); counts R1 10/5 R2 6/4 R3 6/2 R4 7/5"
    },
@@ -1724,11 +1724,11 @@
     "verified": 4,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C12.json"
+     "evidence/literature/C12.json"
     ],
     "speckit": "closed by review-round6-C12 (fixes applied verbatim 2026-12-03); counts R1 10/5 R2 6/4 R3 6/2 R4 7/5"
    },
@@ -1752,11 +1752,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C13.json"
+     "evidence/literature/C13.json"
     ],
     "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
     "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
@@ -1781,11 +1781,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C13.json"
+     "evidence/literature/C13.json"
     ],
     "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
     "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
@@ -1810,11 +1810,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C13.json"
+     "evidence/literature/C13.json"
     ],
     "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
     "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
@@ -1839,11 +1839,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C13.json"
+     "evidence/literature/C13.json"
     ],
     "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
     "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
@@ -1868,11 +1868,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C14.json"
+     "evidence/literature/C14.json"
     ],
     "speckit": "closed by review-round6-C14 (fixes applied 2026-12-03); counts R1 2/1 R2 5/2 R3 4/1 R4 4/0"
    },
@@ -1896,11 +1896,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C14.json"
+     "evidence/literature/C14.json"
     ],
     "speckit": "closed by review-round6-C14 (fixes applied 2026-12-03); counts R1 2/1 R2 5/2 R3 4/1 R4 4/0"
    },
@@ -1924,11 +1924,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C14.json"
+     "evidence/literature/C14.json"
     ],
     "speckit": "closed by review-round6-C14 (fixes applied 2026-12-03); counts R1 2/1 R2 5/2 R3 4/1 R4 4/0"
    },
@@ -1952,11 +1952,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C14.json"
+     "evidence/literature/C14.json"
     ],
     "speckit": "closed by review-round6-C14 (fixes applied 2026-12-03); counts R1 2/1 R2 5/2 R3 4/1 R4 4/0"
    },
@@ -1980,11 +1980,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C15.json"
+     "evidence/literature/C15.json"
     ],
     "speckit": "closed by review-round6-C15 (required fixes applied 2026-12-03); counts R1 5/5 R2 3/3 R3 4/3 R4 3/2"
    },
@@ -2008,11 +2008,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C15.json"
+     "evidence/literature/C15.json"
     ],
     "speckit": "closed by review-round6-C15 (required fixes applied 2026-12-03); counts R1 5/5 R2 3/3 R3 4/3 R4 3/2"
    },
@@ -2036,11 +2036,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C15.json"
+     "evidence/literature/C15.json"
     ],
     "speckit": "closed by review-round6-C15 (required fixes applied 2026-12-03); counts R1 5/5 R2 3/3 R3 4/3 R4 3/2"
    },
@@ -2064,11 +2064,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C15.json"
+     "evidence/literature/C15.json"
     ],
     "speckit": "closed by review-round6-C15 (required fixes applied 2026-12-03); counts R1 5/5 R2 3/3 R3 4/3 R4 3/2"
    },
@@ -2092,11 +2092,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C16.json"
+     "evidence/literature/C16.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -2120,11 +2120,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C16.json"
+     "evidence/literature/C16.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -2148,11 +2148,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C16.json"
+     "evidence/literature/C16.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -2176,11 +2176,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C16.json"
+     "evidence/literature/C16.json"
     ],
     "speckit": "closed by review-round8-C03/C16: every review and red-team finding answered, counts pass; RP-120 waits on lead tasks T014 (map edges) and T025 (integrate claim_contrary)"
    },
@@ -2204,11 +2204,11 @@
     "verified": 3,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C17.json"
+     "evidence/literature/C17.json"
     ],
     "speckit": "closed by review-round6-C17 (fixes applied 2026-12-03); counts R1 4/4 R2 2/1 R3 7/5 R4 3/3"
    },
@@ -2232,11 +2232,11 @@
     "verified": 2,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C17.json"
+     "evidence/literature/C17.json"
     ],
     "speckit": "closed by review-round6-C17 (fixes applied 2026-12-03); counts R1 4/4 R2 2/1 R3 7/5 R4 3/3"
    },
@@ -2260,11 +2260,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C17.json"
+     "evidence/literature/C17.json"
     ],
     "speckit": "closed by review-round6-C17 (fixes applied 2026-12-03); counts R1 4/4 R2 2/1 R3 7/5 R4 3/3"
    },
@@ -2288,11 +2288,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C17.json"
+     "evidence/literature/C17.json"
     ],
     "speckit": "closed by review-round6-C17 (fixes applied 2026-12-03); counts R1 4/4 R2 2/1 R3 7/5 R4 3/3"
    },
@@ -2316,11 +2316,11 @@
     "verified": 4,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C18.json"
+     "evidence/literature/C18.json"
     ],
     "speckit": "closed by review-round6-C18 (fixes applied and lead-checked 2026-12-03); counts R1 4/3 R2 4/2 R3 4/0 R4 5/4"
    },
@@ -2344,11 +2344,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C18.json"
+     "evidence/literature/C18.json"
     ],
     "speckit": "closed by review-round6-C18 (fixes applied and lead-checked 2026-12-03); counts R1 4/3 R2 4/2 R3 4/0 R4 5/4"
    },
@@ -2372,11 +2372,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C18.json"
+     "evidence/literature/C18.json"
     ],
     "speckit": "closed by review-round6-C18 (fixes applied and lead-checked 2026-12-03); counts R1 4/3 R2 4/2 R3 4/0 R4 5/4"
    },
@@ -2400,11 +2400,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C18.json"
+     "evidence/literature/C18.json"
     ],
     "speckit": "closed by review-round6-C18 (fixes applied and lead-checked 2026-12-03); counts R1 4/3 R2 4/2 R3 4/0 R4 5/4"
    },
@@ -2428,11 +2428,11 @@
     "verified": 2,
     "direct": 0,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C19.json"
+     "evidence/literature/C19.json"
     ],
     "speckit": "closed by review-round5-C19 (fixes applied 2026-12-03); counts R1 3/0 R2 2/2 R3 4/1 R4 7/4"
    },
@@ -2456,11 +2456,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C19.json"
+     "evidence/literature/C19.json"
     ],
     "speckit": "closed by review-round5-C19 (fixes applied 2026-12-03); counts R1 3/0 R2 2/2 R3 4/1 R4 7/4"
    },
@@ -2484,11 +2484,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C19.json"
+     "evidence/literature/C19.json"
     ],
     "speckit": "closed by review-round5-C19 (fixes applied 2026-12-03); counts R1 3/0 R2 2/2 R3 4/1 R4 7/4"
    },
@@ -2512,11 +2512,11 @@
     "verified": 3,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C19.json"
+     "evidence/literature/C19.json"
     ],
     "speckit": "closed by review-round5-C19 (fixes applied 2026-12-03); counts R1 3/0 R2 2/2 R3 4/1 R4 7/4"
    },
@@ -2540,11 +2540,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C20.json"
+     "evidence/literature/C20.json"
     ],
     "speckit": "closed by review-round5-C20 (fixes applied 2026-12-03); counts R1 4/3 R2 4/4 R3 4/4 R4 6/2"
    },
@@ -2568,11 +2568,11 @@
     "verified": 2,
     "direct": 2,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C20.json"
+     "evidence/literature/C20.json"
     ],
     "speckit": "closed by review-round5-C20 (fixes applied 2026-12-03); counts R1 4/3 R2 4/4 R3 4/4 R4 6/2"
    },
@@ -2596,11 +2596,11 @@
     "verified": 3,
     "direct": 3,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C20.json"
+     "evidence/literature/C20.json"
     ],
     "speckit": "closed by review-round5-C20 (fixes applied 2026-12-03); counts R1 4/3 R2 4/4 R3 4/4 R4 6/2"
    },
@@ -2624,11 +2624,11 @@
     "verified": 3,
     "direct": 1,
     "argument_note": true,
-    "reviewed": "lit/review-round2-*.json",
-    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (lit/candidates/scout-*)",
+    "reviewed": "evidence/literature/review-round2-*.json",
+    "open": "apply reviewer argument-note/wording fixes; merge and re-review scout candidates (evidence/literature/candidates/scout-*)",
     "evidence": [
      "claim-evidence-matrix.csv",
-     "lit/C20.json"
+     "evidence/literature/C20.json"
     ],
     "speckit": "closed by review-round5-C20 (fixes applied 2026-12-03); counts R1 4/3 R2 4/4 R3 4/4 R4 6/2"
    },
@@ -2639,7 +2639,7 @@
    "title": "Argument C01: A structured planning and deterministic compilation pipeline can improve constraint adhere",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-138 (lit/redteam-C01.json) is answered in the node and in lit/C01.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C01 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-138 (evidence/literature/redteam-C01.json) is answered in the node and in evidence/literature/C01.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2655,7 +2655,7 @@
    "title": "Argument C02: Hierarchical musical plans can improve explicit long-form structural control.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-139 (lit/redteam-C02.json) is answered in the node and in lit/C02.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C02 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-139 (evidence/literature/redteam-C02.json) is answered in the node and in evidence/literature/C02.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2671,7 +2671,7 @@
    "title": "Argument C03: Procedural generators complement general-purpose LLMs without requiring specialized model ",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-140 (lit/redteam-C03.json) is answered in the node and in lit/C03.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C03 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-140 (evidence/literature/redteam-C03.json) is answered in the node and in evidence/literature/C03.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2687,7 +2687,7 @@
    "title": "Argument C04: Specialized agents may improve multitrack coordination under matched inference budgets.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-141 (lit/redteam-C04.json) is answered in the node and in lit/C04.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C04 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-141 (evidence/literature/redteam-C04.json) is answered in the node and in evidence/literature/C04.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2703,7 +2703,7 @@
    "title": "Argument C05: Executable musical tools can reduce unsupported revision diagnoses.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-142 (lit/redteam-C05.json) is answered in the node and in lit/C05.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C05 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-142 (evidence/literature/redteam-C05.json) is answered in the node and in evidence/literature/C05.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2719,7 +2719,7 @@
    "title": "Argument C06: Bounded critique and revision can improve specified constraints without necessarily improv",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-143 (lit/redteam-C06.json) is answered in the node and in lit/C06.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C06 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-143 (evidence/literature/redteam-C06.json) is answered in the node and in evidence/literature/C06.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2735,7 +2735,7 @@
    "title": "Argument C07: Revision-aware edit contracts can preserve accepted composition state under conflicting pr",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-144 (lit/redteam-C07.json) is answered in the node and in lit/C07.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C07 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-144 (evidence/literature/redteam-C07.json) is answered in the node and in evidence/literature/C07.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2751,7 +2751,7 @@
    "title": "Argument C08: Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-145 (lit/redteam-C08.json) is answered in the node and in lit/C08.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C08 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-145 (evidence/literature/redteam-C08.json) is answered in the node and in evidence/literature/C08.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2767,7 +2767,7 @@
    "title": "Argument C09: Versioned workspace persistence can improve computational recoverability and provenance.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-146 (lit/redteam-C09.json) is answered in the node and in lit/C09.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C09 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-146 (evidence/literature/redteam-C09.json) is answered in the node and in evidence/literature/C09.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2783,7 +2783,7 @@
    "title": "Argument C10: Explicit offline and remote execution boundaries can reduce unnecessary network disclosure",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-147 (lit/redteam-C10.json) is answered in the node and in lit/C10.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C10 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-147 (evidence/literature/redteam-C10.json) is answered in the node and in evidence/literature/C10.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2799,7 +2799,7 @@
    "title": "Argument C11: A provider-neutral layer enables scoped local-versus-remote comparison.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-148 (lit/redteam-C11.json) is answered in the node and in lit/C11.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C11 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-148 (evidence/literature/redteam-C11.json) is answered in the node and in evidence/literature/C11.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2815,7 +2815,7 @@
    "title": "Argument C12: Budget reservation and bounded calls can improve operational predictability.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-149 (lit/redteam-C12.json) is answered in the node and in lit/C12.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C12 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-149 (evidence/literature/redteam-C12.json) is answered in the node and in evidence/literature/C12.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2831,7 +2831,7 @@
    "title": "Argument C13: Symbolic metrics are diagnostics rather than universal musical-quality measures.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-150 (lit/redteam-C13.json) is answered in the node and in lit/C13.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-150 (evidence/literature/redteam-C13.json) is answered in the node and in evidence/literature/C13.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2848,7 +2848,7 @@
    "title": "Argument C14: Pareto search can retain distinct tradeoffs better than an unqualified single score.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-151 (lit/redteam-C14.json) is answered in the node and in lit/C14.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C14 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-151 (evidence/literature/redteam-C14.json) is answered in the node and in evidence/literature/C14.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2864,7 +2864,7 @@
    "title": "Argument C15: Explicit harmonic context and motifs can improve defined melody-structure measures.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-152 (lit/redteam-C15.json) is answered in the node and in lit/C15.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C15 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-152 (evidence/literature/redteam-C15.json) is answered in the node and in evidence/literature/C15.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2880,7 +2880,7 @@
    "title": "Argument C16: Explicit rhythmic and expressive parameters can improve control of measurable performance ",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-153 (lit/redteam-C16.json) is answered in the node and in lit/C16.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C16 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-153 (evidence/literature/redteam-C16.json) is answered in the node and in evidence/literature/C16.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2896,7 +2896,7 @@
    "title": "Argument C17: Section-level plans can improve measurable full-song brief adherence.",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-154 (lit/redteam-C17.json) is answered in the node and in lit/C17.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C17 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-154 (evidence/literature/redteam-C17.json) is answered in the node and in evidence/literature/C17.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2912,7 +2912,7 @@
    "title": "Argument C18: A shared album plan can coordinate measurable cross-track constraints while retaining dive",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-155 (lit/redteam-C18.json) is answered in the node and in lit/C18.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C18 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-155 (evidence/literature/redteam-C18.json) is answered in the node and in evidence/literature/C18.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2928,7 +2928,7 @@
    "title": "Argument C19: Provenance and similarity screening support auditable overlap-risk assessment, not proof o",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-156 (lit/redteam-C19.json) is answered in the node and in lit/C19.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C19 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-156 (evidence/literature/redteam-C19.json) is answered in the node and in evidence/literature/C19.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2944,7 +2944,7 @@
    "title": "Argument C20: An openly documented hybrid platform can serve as a reproducible computational research in",
    "kind": "argument",
    "priority": "P1",
-   "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-157 (lit/redteam-C20.json) is answered in the node and in lit/C20.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
+   "acceptance": "After the C20 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-157 (evidence/literature/redteam-C20.json) is answered in the node and in evidence/literature/C20.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
    "status": "done",
    "evidence": [],
    "blockers": [
@@ -2960,7 +2960,7 @@
    "title": "Red team C01: systematic opposing literature review against 'A structured planning and deterministic compilation pipeline can improve constraint adhere'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C01 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C01.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C01's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C01.json, lit/search-log-redteam-C01.jsonl, lit/screening-redteam-C01.csv. Every finding must be answered in RP-118 (rebut with evidence, narrow, concede or drop) before RP-118 closes.",
+   "acceptance": "An agent that did not build C01 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C01.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C01's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C01.json, evidence/literature/search-log-redteam-C01.jsonl, evidence/literature/screening-redteam-C01.csv. Every finding must be answered in RP-118 (rebut with evidence, narrow, concede or drop) before RP-118 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -2974,7 +2974,7 @@
    "title": "Red team C02: systematic opposing literature review against 'Hierarchical musical plans can improve explicit long-form structural control.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C02 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C02.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C02's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C02.json, lit/search-log-redteam-C02.jsonl, lit/screening-redteam-C02.csv. Every finding must be answered in RP-119 (rebut with evidence, narrow, concede or drop) before RP-119 closes.",
+   "acceptance": "An agent that did not build C02 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C02.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C02's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C02.json, evidence/literature/search-log-redteam-C02.jsonl, evidence/literature/screening-redteam-C02.csv. Every finding must be answered in RP-119 (rebut with evidence, narrow, concede or drop) before RP-119 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -2988,7 +2988,7 @@
    "title": "Red team C03: systematic opposing literature review against 'Procedural generators complement general-purpose LLMs without requiring specialized model '",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C03 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C03.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C03's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C03.json, lit/search-log-redteam-C03.jsonl, lit/screening-redteam-C03.csv. Every finding must be answered in RP-120 (rebut with evidence, narrow, concede or drop) before RP-120 closes.",
+   "acceptance": "An agent that did not build C03 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C03.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C03's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C03.json, evidence/literature/search-log-redteam-C03.jsonl, evidence/literature/screening-redteam-C03.csv. Every finding must be answered in RP-120 (rebut with evidence, narrow, concede or drop) before RP-120 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3002,7 +3002,7 @@
    "title": "Red team C04: systematic opposing literature review against 'Specialized agents may improve multitrack coordination under matched inference budgets.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C04 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C04.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C04's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C04.json, lit/search-log-redteam-C04.jsonl, lit/screening-redteam-C04.csv. Every finding must be answered in RP-121 (rebut with evidence, narrow, concede or drop) before RP-121 closes.",
+   "acceptance": "An agent that did not build C04 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C04.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C04's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C04.json, evidence/literature/search-log-redteam-C04.jsonl, evidence/literature/screening-redteam-C04.csv. Every finding must be answered in RP-121 (rebut with evidence, narrow, concede or drop) before RP-121 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3016,7 +3016,7 @@
    "title": "Red team C05: systematic opposing literature review against 'Executable musical tools can reduce unsupported revision diagnoses.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C05 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C05.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C05's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C05.json, lit/search-log-redteam-C05.jsonl, lit/screening-redteam-C05.csv. Every finding must be answered in RP-122 (rebut with evidence, narrow, concede or drop) before RP-122 closes.",
+   "acceptance": "An agent that did not build C05 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C05.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C05's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C05.json, evidence/literature/search-log-redteam-C05.jsonl, evidence/literature/screening-redteam-C05.csv. Every finding must be answered in RP-122 (rebut with evidence, narrow, concede or drop) before RP-122 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3030,7 +3030,7 @@
    "title": "Red team C06: systematic opposing literature review against 'Bounded critique and revision can improve specified constraints without necessarily improv'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C06 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C06.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C06's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C06.json, lit/search-log-redteam-C06.jsonl, lit/screening-redteam-C06.csv. Every finding must be answered in RP-123 (rebut with evidence, narrow, concede or drop) before RP-123 closes.",
+   "acceptance": "An agent that did not build C06 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C06.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C06's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C06.json, evidence/literature/search-log-redteam-C06.jsonl, evidence/literature/screening-redteam-C06.csv. Every finding must be answered in RP-123 (rebut with evidence, narrow, concede or drop) before RP-123 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3044,7 +3044,7 @@
    "title": "Red team C07: systematic opposing literature review against 'Revision-aware edit contracts can preserve accepted composition state under conflicting pr'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C07 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C07.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C07's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C07.json, lit/search-log-redteam-C07.jsonl, lit/screening-redteam-C07.csv. Every finding must be answered in RP-124 (rebut with evidence, narrow, concede or drop) before RP-124 closes.",
+   "acceptance": "An agent that did not build C07 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C07.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C07's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C07.json, evidence/literature/search-log-redteam-C07.jsonl, evidence/literature/screening-redteam-C07.csv. Every finding must be answered in RP-124 (rebut with evidence, narrow, concede or drop) before RP-124 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3058,7 +3058,7 @@
    "title": "Red team C08: systematic opposing literature review against 'Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C08 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C08.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C08's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C08.json, lit/search-log-redteam-C08.jsonl, lit/screening-redteam-C08.csv. Every finding must be answered in RP-125 (rebut with evidence, narrow, concede or drop) before RP-125 closes.",
+   "acceptance": "An agent that did not build C08 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C08.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C08's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C08.json, evidence/literature/search-log-redteam-C08.jsonl, evidence/literature/screening-redteam-C08.csv. Every finding must be answered in RP-125 (rebut with evidence, narrow, concede or drop) before RP-125 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3072,7 +3072,7 @@
    "title": "Red team C09: systematic opposing literature review against 'Versioned workspace persistence can improve computational recoverability and provenance.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C09 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C09.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C09's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C09.json, lit/search-log-redteam-C09.jsonl, lit/screening-redteam-C09.csv. Every finding must be answered in RP-126 (rebut with evidence, narrow, concede or drop) before RP-126 closes.",
+   "acceptance": "An agent that did not build C09 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C09.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C09's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C09.json, evidence/literature/search-log-redteam-C09.jsonl, evidence/literature/screening-redteam-C09.csv. Every finding must be answered in RP-126 (rebut with evidence, narrow, concede or drop) before RP-126 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3086,7 +3086,7 @@
    "title": "Red team C10: systematic opposing literature review against 'Explicit offline and remote execution boundaries can reduce unnecessary network disclosure'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C10 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C10.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C10's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C10.json, lit/search-log-redteam-C10.jsonl, lit/screening-redteam-C10.csv. Every finding must be answered in RP-127 (rebut with evidence, narrow, concede or drop) before RP-127 closes.",
+   "acceptance": "An agent that did not build C10 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C10.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C10's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C10.json, evidence/literature/search-log-redteam-C10.jsonl, evidence/literature/screening-redteam-C10.csv. Every finding must be answered in RP-127 (rebut with evidence, narrow, concede or drop) before RP-127 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3100,7 +3100,7 @@
    "title": "Red team C11: systematic opposing literature review against 'A provider-neutral layer enables scoped local-versus-remote comparison.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C11 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C11.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C11's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C11.json, lit/search-log-redteam-C11.jsonl, lit/screening-redteam-C11.csv. Every finding must be answered in RP-128 (rebut with evidence, narrow, concede or drop) before RP-128 closes.",
+   "acceptance": "An agent that did not build C11 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C11.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C11's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C11.json, evidence/literature/search-log-redteam-C11.jsonl, evidence/literature/screening-redteam-C11.csv. Every finding must be answered in RP-128 (rebut with evidence, narrow, concede or drop) before RP-128 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3114,7 +3114,7 @@
    "title": "Red team C12: systematic opposing literature review against 'Budget reservation and bounded calls can improve operational predictability.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C12 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C12.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C12's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C12.json, lit/search-log-redteam-C12.jsonl, lit/screening-redteam-C12.csv. Every finding must be answered in RP-129 (rebut with evidence, narrow, concede or drop) before RP-129 closes.",
+   "acceptance": "An agent that did not build C12 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C12.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C12's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C12.json, evidence/literature/search-log-redteam-C12.jsonl, evidence/literature/screening-redteam-C12.csv. Every finding must be answered in RP-129 (rebut with evidence, narrow, concede or drop) before RP-129 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3128,7 +3128,7 @@
    "title": "Red team C13: systematic opposing literature review against 'Symbolic metrics are diagnostics rather than universal musical-quality measures.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C13 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C13.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C13's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C13.json, lit/search-log-redteam-C13.jsonl, lit/screening-redteam-C13.csv. Every finding must be answered in RP-130 (rebut with evidence, narrow, concede or drop) before RP-130 closes.",
+   "acceptance": "An agent that did not build C13 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C13.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C13's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C13.json, evidence/literature/search-log-redteam-C13.jsonl, evidence/literature/screening-redteam-C13.csv. Every finding must be answered in RP-130 (rebut with evidence, narrow, concede or drop) before RP-130 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3143,7 +3143,7 @@
    "title": "Red team C14: systematic opposing literature review against 'Pareto search can retain distinct tradeoffs better than an unqualified single score.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C14 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C14.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C14's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C14.json, lit/search-log-redteam-C14.jsonl, lit/screening-redteam-C14.csv. Every finding must be answered in RP-131 (rebut with evidence, narrow, concede or drop) before RP-131 closes.",
+   "acceptance": "An agent that did not build C14 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C14.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C14's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C14.json, evidence/literature/search-log-redteam-C14.jsonl, evidence/literature/screening-redteam-C14.csv. Every finding must be answered in RP-131 (rebut with evidence, narrow, concede or drop) before RP-131 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3157,7 +3157,7 @@
    "title": "Red team C15: systematic opposing literature review against 'Explicit harmonic context and motifs can improve defined melody-structure measures.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C15 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C15.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C15's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C15.json, lit/search-log-redteam-C15.jsonl, lit/screening-redteam-C15.csv. Every finding must be answered in RP-132 (rebut with evidence, narrow, concede or drop) before RP-132 closes.",
+   "acceptance": "An agent that did not build C15 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C15.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C15's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C15.json, evidence/literature/search-log-redteam-C15.jsonl, evidence/literature/screening-redteam-C15.csv. Every finding must be answered in RP-132 (rebut with evidence, narrow, concede or drop) before RP-132 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3171,7 +3171,7 @@
    "title": "Red team C16: systematic opposing literature review against 'Explicit rhythmic and expressive parameters can improve control of measurable performance '",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C16 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C16.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C16's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C16.json, lit/search-log-redteam-C16.jsonl, lit/screening-redteam-C16.csv. Every finding must be answered in RP-133 (rebut with evidence, narrow, concede or drop) before RP-133 closes.",
+   "acceptance": "An agent that did not build C16 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C16.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C16's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C16.json, evidence/literature/search-log-redteam-C16.jsonl, evidence/literature/screening-redteam-C16.csv. Every finding must be answered in RP-133 (rebut with evidence, narrow, concede or drop) before RP-133 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3185,7 +3185,7 @@
    "title": "Red team C17: systematic opposing literature review against 'Section-level plans can improve measurable full-song brief adherence.'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C17 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C17.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C17's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C17.json, lit/search-log-redteam-C17.jsonl, lit/screening-redteam-C17.csv. Every finding must be answered in RP-134 (rebut with evidence, narrow, concede or drop) before RP-134 closes.",
+   "acceptance": "An agent that did not build C17 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C17.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C17's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C17.json, evidence/literature/search-log-redteam-C17.jsonl, evidence/literature/screening-redteam-C17.csv. Every finding must be answered in RP-134 (rebut with evidence, narrow, concede or drop) before RP-134 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3199,7 +3199,7 @@
    "title": "Red team C18: systematic opposing literature review against 'A shared album plan can coordinate measurable cross-track constraints while retaining dive'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C18 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C18.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C18's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C18.json, lit/search-log-redteam-C18.jsonl, lit/screening-redteam-C18.csv. Every finding must be answered in RP-135 (rebut with evidence, narrow, concede or drop) before RP-135 closes.",
+   "acceptance": "An agent that did not build C18 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C18.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C18's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C18.json, evidence/literature/search-log-redteam-C18.jsonl, evidence/literature/screening-redteam-C18.csv. Every finding must be answered in RP-135 (rebut with evidence, narrow, concede or drop) before RP-135 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3213,7 +3213,7 @@
    "title": "Red team C19: systematic opposing literature review against 'Provenance and similarity screening support auditable overlap-risk assessment, not proof o'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C19 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C19.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C19's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C19.json, lit/search-log-redteam-C19.jsonl, lit/screening-redteam-C19.csv. Every finding must be answered in RP-136 (rebut with evidence, narrow, concede or drop) before RP-136 closes.",
+   "acceptance": "An agent that did not build C19 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C19.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C19's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C19.json, evidence/literature/search-log-redteam-C19.jsonl, evidence/literature/screening-redteam-C19.csv. Every finding must be answered in RP-136 (rebut with evidence, narrow, concede or drop) before RP-136 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3227,7 +3227,7 @@
    "title": "Red team C20: systematic opposing literature review against 'An openly documented hybrid platform can serve as a reproducible computational research in'",
    "kind": "redteam",
    "priority": "P1",
-   "acceptance": "An agent that did not build C20 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C20.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C20's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C20.json, lit/search-log-redteam-C20.jsonl, lit/screening-redteam-C20.csv. Every finding must be answered in RP-137 (rebut with evidence, narrow, concede or drop) before RP-137 closes.",
+   "acceptance": "An agent that did not build C20 argues the opposite. Blind phase: from the claim and four reason texts only (no evidence/literature/C20.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C20's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output evidence/literature/redteam-C20.json, evidence/literature/search-log-redteam-C20.jsonl, evidence/literature/screening-redteam-C20.csv. Every finding must be answered in RP-137 (rebut with evidence, narrow, concede or drop) before RP-137 closes.",
    "status": "done",
    "evidence": [],
    "blockers": [],
@@ -3385,13 +3385,13 @@
    "title": "Full re-read audit of every counted evidence link: re-open all 373 hash-verified cached PDFs and check identity, locator, every quoted number, finding, entailment, directness and each manuscript sentence that cites the work; report defects with exact fixes",
    "kind": "audit",
    "priority": "P1",
-   "acceptance": "specs/rp-176-reread-audit: per-claim audit files docs/lab/paper/audit/reread-CXX.json covering 373/373 counted links (sha256 re-verified, per-link verdict ok/minor/major with exact fix), docs/lab/paper/audit/reread-summary.md, every major defect fixed in lit/*.json or the manuscript with a wording_log entry, register regenerated, 0 unticked checklist items",
+   "acceptance": "specs/rp-176-reread-audit: per-claim audit files docs/lab/paper/archive/reread-audit/reread-CXX.json covering 373/373 counted links (sha256 re-verified, per-link verdict ok/minor/major with exact fix), docs/lab/paper/archive/reread-audit/reread-summary.md, every major defect fixed in evidence/literature/*.json or the manuscript with a wording_log entry, register regenerated, 0 unticked checklist items",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/audit/reread-C01.json .. reread-C20.json (373/373 links, 0 hash failures, 207 ok / 158 minor / 8 major)",
-    "docs/lab/paper/audit/reread-summary.md",
-    "docs/lab/paper/audit/fixes-C01.md .. fixes-C20.md (196 applied, 1 adapted, 33 passed to lead or false match)",
-    "docs/lab/paper/lit/review-round14-C05.json (Diff-XYZ partial: uncounted)",
+    "docs/lab/paper/archive/reread-audit/reread-C01.json .. reread-C20.json (373/373 links, 0 hash failures, 207 ok / 158 minor / 8 major)",
+    "docs/lab/paper/archive/reread-audit/reread-summary.md",
+    "docs/lab/paper/archive/reread-audit/fixes-C01.md .. fixes-C20.md (196 applied, 1 adapted, 33 passed to lead or false match)",
+    "docs/lab/paper/evidence/literature/review-round14-C05.json (Diff-XYZ partial: uncounted)",
     "docs/lab/paper/evidence-register.json sha256 5baf8771c9354e0a (372 counted, 298 works, 372/372 hash-verified)"
    ],
    "blockers": [],
@@ -3435,13 +3435,13 @@
    "title": "Peer-review panel pass over all 20 claims: six discipline reviewers (MIR, LLM agents, HCI/co-creativity, evaluation statistics and reproducibility, software systems, ethics/law/creative practice) read the outline and manuscript as venue referees, run metered OpenAlex searches and forward-citation chasing for newer, contrary and supporting work, read the full text, and write objections with evidence; independent verifiers check every new link; the lead answers each objection (defend with evidence, narrow, concede) and records a per-claim strength register",
    "kind": "review",
    "priority": "P1",
-   "acceptance": "specs/rp-179-peer-review-panel: docs/lab/paper/peer-review/ with six reviewer reports (summary, strengths, objections with severity and evidence, questions, recommendation), oa-calls.jsonl metering every OpenAlex call within the pass cap, candidate links added to lit/CXX.json only with an independent lit/review-round15-*.json verdict, claim-strength.md grading every claim before and after with the strongest objection and its answer, counterarguments regenerated by integrate.py, a manuscript section answering the reviewer objections, 0 unticked checklist items",
+   "acceptance": "specs/rp-179-peer-review-panel: docs/lab/paper/archive/review-wave1/ with six reviewer reports (summary, strengths, objections with severity and evidence, questions, recommendation), oa-calls.jsonl metering every OpenAlex call within the pass cap, candidate links added to evidence/literature/CXX.json only with an independent evidence/literature/review-round15-*.json verdict, claim-strength.md grading every claim before and after with the strongest objection and its answer, counterarguments regenerated by integrate.py, a manuscript section answering the reviewer objections, 0 unticked checklist items",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/peer-review/ (six referee reports .json/.md: 63 objections, 29 major, 61 candidates; objections.md with lead decisions, all answered; answers-G1..G6.md; claim-strength.md before/after)",
-    "docs/lab/paper/peer-review/oa-calls.jsonl: 215 metered OpenAlex calls, 0.027 USD of the 0.60 pass cap, 0 refusals, key never logged (tools/oa.py selftest 8/8)",
-    "docs/lab/paper/lit/review-round15-{mir,agents,hci,stats,systems,ethics}.json: independent verification (14 false or overstated referee statements caught)",
-    "lit/CXX.json: 13 links counted only through round-15 supports (372 -> 385), 30 contrary/context entries, every objection recorded with answer_type (a 5, a+b 2, b 34, c 20, recorded 2)",
+    "docs/lab/paper/archive/review-wave1/ (six referee reports .json/.md: 63 objections, 29 major, 61 candidates; objections.md with lead decisions, all answered; answers-G1..G6.md; claim-strength.md before/after)",
+    "docs/lab/paper/archive/review-wave1/oa-calls.jsonl: 215 metered OpenAlex calls, 0.027 USD of the 0.60 pass cap, 0 refusals, key never logged (tools/oa.py selftest 8/8)",
+    "docs/lab/paper/evidence/literature/review-round15-{mir,agents,hci,stats,systems,ethics}.json: independent verification (14 false or overstated referee statements caught)",
+    "evidence/literature/CXX.json: 13 links counted only through round-15 supports (372 -> 385), 30 contrary/context entries, every objection recorded with answer_type (a 5, a+b 2, b 34, c 20, recorded 2)",
     "claim grades A/B/C/D before 4/11/5/0, after 3/12/5/0 (C12 A->B)",
     "manuscript.md: 7.1 Objections from a simulated review panel; abstract/thesis/conclusion, threats, limitations 9-12, claims not made, related work, provider wording, ethical considerations, AI statement",
     "checks: citation_integrity pass; governance/docs ctest 94/98 (4 fail only because this doc worktree has no product executables); T10 grep clean"
@@ -3454,17 +3454,17 @@
    "title": "Second review wave and fact audit: citation-health data for every cited work from OpenAlex (retractions, versions of record for preprints, citation counts, newest citing works), an independent fact check of every number, citation-attributed finding and code statement in the manuscript, and five new referee lenses (computational creativity and composition practice, programming languages and DSL design, research software and reproducibility, music copyright and licensing, DAW and music-production practice) with forward-citation chasing seeded by the citation-health data; independent verifiers; answers, integration, regrading and manuscript update",
    "kind": "review",
    "priority": "P1",
-   "acceptance": "specs/rp-180-review-wave-fact-audit: docs/lab/paper/review2/ with citation-health.json/.md covering every work in sources.json (retracted 0 or flagged, preprints with a found version of record listed), fact-check reports covering every manuscript section with each wrong statement fixed or justified, five referee reports, lit/review-round16-*.json verifications, every new objection answered with a type, claim-strength.md round-2 grades, manuscript 7.1 updated, metered OpenAlex spend within the pass cap, 0 unticked checklist items",
+   "acceptance": "specs/rp-180-review-wave-fact-audit: docs/lab/paper/archive/review-wave2/ with citation-health.json/.md covering every work in sources.json (retracted 0 or flagged, preprints with a found version of record listed), fact-check reports covering every manuscript section with each wrong statement fixed or justified, five referee reports, evidence/literature/review-round16-*.json verifications, every new objection answered with a type, claim-strength.md round-2 grades, manuscript 7.1 updated, metered OpenAlex spend within the pass cap, 0 unticked checklist items",
    "status": "done",
    "evidence": [
-    "docs/lab/paper/review2/citation-health.json/.md: 665 register works, 644 looked up (21 without identifier or not indexed), 0 retracted, 58 versions of record found, 0 reference changes needed (citation-health-lead.md), 302 counted works with a citing page, 285 with citing works from 2025 on",
-    "docs/lab/paper/review2/fact-audit-{A..E}.json: 586 statements (531 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
-    "docs/lab/paper/review2/{cc,pl,rse,law,daw}.{md,json}: 49 objections (20 major), every claim read by two referees; lit/review-round16-*.json: 58 candidates verified, 14 false or overstated referee statements",
-    "docs/lab/paper/review2/objections.md and answers-H1..H6.md: all 49 answered (a 2, a+b 1, b 32, c 14); 7 counted links added (385 to 392), 31 contrary or context entries; 20 claims x 4 reasons kept",
+    "docs/lab/paper/archive/review-wave2/citation-health.json/.md: 665 register works, 644 looked up (21 without identifier or not indexed), 0 retracted, 58 versions of record found, 0 reference changes needed (citation-health-lead.md), 302 counted works with a citing page, 285 with citing works from 2025 on",
+    "docs/lab/paper/archive/review-wave2/fact-audit-{A..E}.json: 586 statements (531 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
+    "docs/lab/paper/archive/review-wave2/{cc,pl,rse,law,daw}.{md,json}: 49 objections (20 major), every claim read by two referees; evidence/literature/review-round16-*.json: 58 candidates verified, 14 false or overstated referee statements",
+    "docs/lab/paper/archive/review-wave2/objections.md and answers-H1..H6.md: all 49 answered (a 2, a+b 1, b 32, c 14); 7 counted links added (385 to 392), 31 contrary or context entries; 20 claims x 4 reasons kept",
     "integrate.py, build_sources.py --offline, test_integrate_redteam.py and scripts/r6/paper/citation_integrity.py pass",
-    "docs/lab/paper/peer-review/claim-strength.md Round 2: A 0, B 15, C 5, D 0 (C06, C15, C16 A to B)",
+    "docs/lab/paper/archive/review-wave1/claim-strength.md Round 2: A 0, B 15, C 5, D 0 (C06, C15, C16 A to B)",
     "docs/lab/paper/manuscript.md: 7.1 covers both simulated waves (LLM agents, not people), citation health and the fact audit; lead items applied (validated-language wording, roundtrip as note serialisation, repair content, library reach, reproducibility and licence statements, AI marks, reference-overlap screening, production practice, limitations 13-14)",
-    "docs/lab/paper/review2/oa-calls.jsonl: 706 metered OpenAlex calls, 0.2842 USD of the 0.80 pass cap, 0 refused, no key in logs",
+    "docs/lab/paper/archive/review-wave2/oa-calls.jsonl: 706 metered OpenAlex calls, 0.2842 USD of the 0.80 pass cap, 0 refused, no key in logs",
     "Engineering handoff: 10 findings sent to the engineering session 2026-12-05 (chores #1 and #7, new Round 6 ids for the rest)"
    ],
    "blockers": [],
@@ -3475,7 +3475,7 @@
    "title": "Stale script instructions in research-owned docs/lab: classify the 1086 lines naming 204 deleted scripts as historical (kept) or run-instructions (updated to the C++/CMake successor)",
    "kind": "cleanup",
    "priority": "P2",
-   "acceptance": "specs/rp-181-stale-script-refs: docs/lab/process/stale-script-refs-rp181.md classifying every listed line (historical/updated/noted) with per-file counts; every run-instruction for a deleted script names its successor; no change to the manuscript, lit/, measured results or fixtures; governance/docs ctest passes or is stated as not run; 0 unticked checklist items",
+   "acceptance": "specs/rp-181-stale-script-refs: docs/lab/process/stale-script-refs-rp181.md classifying every listed line (historical/updated/noted) with per-file counts; every run-instruction for a deleted script names its successor; no change to the manuscript, evidence/literature/, measured results or fixtures; governance/docs ctest passes or is stated as not run; 0 unticked checklist items",
    "status": "done",
    "evidence": [
     "docs/lab/process/stale-script-refs-rp181.md",
@@ -3589,7 +3589,7 @@
   },
   {
    "date": "2026-12-03",
-   "event": "Owner decision: split into 100 Spec Kit features, one per ledger feature RP-038..RP-137 (specs/rp-NNN-cXX-...); each runs all eight Spec Kit skills (specify..converge). rp-001/rp-002 remain as umbrella packages. Wave 1 (C01-C06) started: Phase A specify..analyze; Phase B implement+converge after the review-fix pass releases lit/C##.json."
+   "event": "Owner decision: split into 100 Spec Kit features, one per ledger feature RP-038..RP-137 (specs/rp-NNN-cXX-...); each runs all eight Spec Kit skills (specify..converge). rp-001/rp-002 remain as umbrella packages. Wave 1 (C01-C06) started: Phase A specify..analyze; Phase B implement+converge after the review-fix pass releases evidence/literature/C##.json."
   },
   {
    "date": "2026-12-03",

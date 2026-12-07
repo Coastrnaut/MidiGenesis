@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C09.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C09-R4'][0];print(len(r['links']),len(r['contrary']),[l.get('merged_from') for l in r['links']+r['contrary']],'no_direct_search' in r)"`
+1. `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C09.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C09-R4'][0];print(len(r['links']),len(r['contrary']),[l.get('merged_from') for l in r['links']+r['contrary']],'no_direct_search' in r)"`
    Expected: 3 `scout-repro` entries in total; `links` grows by the number of candidates placed there. Report counts as
    "counted N + merged pending M" (counted = matrix-counted links only; ReproZip and Docker are in `links` but not
    counted).

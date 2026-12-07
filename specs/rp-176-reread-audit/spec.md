@@ -9,10 +9,10 @@
 **Input**: User description: "RP-176 full re-read audit of every counted evidence link. One reader per claim C01..C20
 re-opens every counted link's cached PDF (373 links; sha256 re-verified against sources.json), checks identity,
 locator, every number/quote in finding, entailment, directness, music_domain and each manuscript sentence citing the
-work; per-link verdict ok/minor/major with exact fix text; readers write only docs/lab/paper/audit/reread-CXX.json;
+work; per-link verdict ok/minor/major with exact fix text; readers write only docs/lab/paper/archive/reread-audit/reread-CXX.json;
 lead applies fixes in lit/*.json or manuscript with wording_log entries; major defects that change a counted verdict
 get review-round14-CXX.json; register regenerated with integrate.py and build_sources.py --offline; summary
-docs/lab/paper/audit/reread-summary.md; each reader records up to 3 engineering opportunities for RP-177."
+docs/lab/paper/archive/reread-audit/reread-summary.md; each reader records up to 3 engineering opportunities for RP-177."
 
 ## Clarifications
 
@@ -190,20 +190,20 @@ a work and a locator, so the engineering-directions survey (RP-177) starts from 
   file, including tables, captions, footnotes and appendices (at least every line the coverage check matches, plus any
   further citation the reader finds; a matched line that cites a different work is recorded as a false match), and check the work's reference list entry, with a verdict ok, minor or major and, for non-ok, the exact replacement
   sentence.
-- **FR-009**: Readers MUST write only their own claim's audit file under `docs/lab/paper/audit/` and MUST NOT edit link
+- **FR-009**: Readers MUST write only their own claim's audit file under `docs/lab/paper/archive/reread-audit/` and MUST NOT edit link
   records, review files, the manuscript, the registers or any other file.
 - **FR-010**: The lead MUST apply every major fix and every minor fix, or decline a minor fix with a reason recorded
-  in the summary, in `docs/lab/paper/lit/CXX.json` or `docs/lab/paper/manuscript.md`, with one wording-log entry per
+  in the summary, in `docs/lab/paper/evidence/literature/CXX.json` or `docs/lab/paper/manuscript.md`, with one wording-log entry per
   applied change naming the link, old text, new text and the audit file; when the current text differs from the
   pinned text the lead re-judges the fix and records it as applied, adapted or obsolete.
 - **FR-011**: For every defect marked as changing the counted verdict, an independent reviewer (one agent per affected
   claim that did not read that claim in the audit and re-reads the cached full text) MUST write a round-14 review
-  entry for that link in `docs/lab/paper/lit/review-round14-CXX.json` in the existing review format, and that entry, not a manual edit, MUST decide whether the link counts. When the
+  entry for that link in `docs/lab/paper/evidence/literature/review-round14-CXX.json` in the existing review format, and that entry, not a manual edit, MUST decide whether the link counts. When the
   reviewer rejects a reader's fix, the lead reverts that fix to the reviewed text with a wording-log entry and the
   summary records the disagreement; the defect then counts as resolved by review (SC-003).
 - **FR-012**: After all fixes the lead MUST regenerate the evidence register and the source register offline from the
   cached full texts, and every counted link MUST remain hash-verified.
-- **FR-013**: The lead MUST write `docs/lab/paper/audit/reread-summary.md` with: the pin, link counts per claim and per
+- **FR-013**: The lead MUST write `docs/lab/paper/archive/reread-audit/reread-summary.md` with: the pin, link counts per claim and per
   verdict, hash failures and their resolution, counted totals before and after, every applied, adapted, obsolete and declined fix, every
   manuscript change with old and new text, and the round-14 review outcomes.
 - **FR-014**: Each audit file MAY list up to 3 engineering opportunities, each with a title, at least one source work
@@ -218,7 +218,7 @@ a work and a locator, so the engineering-directions survey (RP-177) starts from 
 ### Key Entities
 
 - **Audit manifest**: the pin (commit, register sha256, date) and per claim the list of counted links with the fields
-  of FR-002 (`docs/lab/paper/audit/manifest.json`).
+  of FR-002 (`docs/lab/paper/archive/reread-audit/manifest.json`).
 - **Claim audit file** (`reread-CXX.json`): claim id, reader, date, manifest pin, link audit records, totals,
   engineering opportunities.
 - **Link audit record**: reason, work key, cached file, expected and recomputed sha256, the checks of FR-004, manuscript

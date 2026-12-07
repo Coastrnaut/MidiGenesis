@@ -174,7 +174,7 @@ conceded.
   the round-2 fix for SPP, and concede or answer the strongest counterevidence.
 - **FR-007**: Merged links MUST stay unreviewed (no verdict written by the worker) until the lead's independent
   re-review; the feature ends "implemented, awaiting re-review".
-- **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C04.json`, `search-log-C04.jsonl`, `screening-C04.csv`,
+- **FR-008**: Writes MUST be limited to `docs/lab/paper/evidence/literature/C04.json`, `search-log-C04.jsonl`, `screening-C04.csv`,
   new PDFs in gitignored `docs/pdf/`, and this feature directory; no git writes, no master-artifact edits.
 - **FR-009**: Quotes MUST be under 15 words; open access only; no provider spend; the OpenAlex key only as a bearer
   header, never printed or written.

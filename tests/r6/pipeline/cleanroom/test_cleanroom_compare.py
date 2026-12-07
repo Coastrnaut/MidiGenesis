@@ -1,7 +1,10 @@
 """MG-795 governance.r6_cleanroom_compare: `evidence.py cleanroom --reference A --candidate B` reports `identical` for
 two bundles of the same run folder, for a pair that differs only in a binary hash (named as the environment field
 binary_sha256_informational) and for a pair that differs only in run-log text and timestamps; the report files equal
-stdout and hold no absolute path; the summaries equal compare-golden.json."""
+stdout and hold no absolute path; the summaries equal compare-golden.json. Chore C43: the release configuration of an
+evidence-build record (configure preset in `preset`, build preset in `named_as`) resolves to the committed presets,
+where the old lookup (the configure preset looked up as a build preset) found none and the clean room stopped at
+configure."""
 import json
 import sys
 import tempfile
@@ -25,8 +28,29 @@ def plant_times(d: Path):
     C.replace(d / "E-81/manifest.json", b'"started_utc": "2026-12-05T10:00:00Z"', b'"started_utc": "2026-12-07T01:02:03Z"')
 
 
+def preset_checks():
+    """Chore C43 planted cases against the repository's CMakePresets.json."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("evidence_c43", C.EVIDENCE)
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    presets = json.loads((C.REPO / "CMakePresets.json").read_text(encoding="utf-8"))
+    record = {"preset": "windows-msvc", "named_as": "windows-msvc-release"}  # what config_record writes
+    f = []
+    if ev.cleanroom_presets(record, presets) != ("windows-msvc", "windows-msvc-release"):
+        f.append(f"C43: record {record} resolved to {ev.cleanroom_presets(record, presets)}")
+    old = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == record["preset"]), None)
+    if old is not None:
+        f.append("C43: the old lookup (configure preset as a build preset) was expected to find nothing")
+    if ev.cleanroom_presets({"preset": "windows-msvc-release"}, presets) != ("windows-msvc", "windows-msvc-release"):
+        f.append("C43: a record holding the build preset no longer resolves")
+    if ev.cleanroom_presets({"preset": "no-such-preset", "named_as": "windows-msvc-release"}, presets) != (None, None):
+        f.append("C43: an unknown preset must not resolve")
+    return f
+
+
 def main():
-    f, got = [], {}
+    f, got = preset_checks(), {}
     write = "--write-golden" in sys.argv
     tmp = Path(tempfile.mkdtemp(prefix="mg795c-"))
     try:
@@ -68,7 +92,7 @@ def main():
             f.append("summaries differ from compare-golden.json")
     finally:
         cleanup_temp(tmp)
-    return C.PP.report(NAME, f, "identical, binary-hash-only and timestamp-only pairs; golden summaries")
+    return C.PP.report(NAME, f, "identical, binary-hash-only and timestamp-only pairs; golden summaries; record presets resolve (C43)")
 
 
 if __name__ == "__main__":

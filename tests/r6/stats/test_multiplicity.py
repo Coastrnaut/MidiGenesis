@@ -144,6 +144,11 @@ def part_unregistered():
     reg = freeze.registry(entries)
     contrast = next(e for e in entries.values() if e.weight == "contrast" and e.family)
     census = next(e for e in entries.values() if e.weight == "census")
+    e15 = entries["E15"]
+
+    def arms(by_arm):
+        return {"outcome": "null", "primary": {"p_raw": None, "by_arm": by_arm}}
+
     cases = {
         "accepted": (result(), contrast, None),
         "unregistered p": (dict(result(), extra={"p_value": 0.03}), contrast, "extra.p_value"),
@@ -156,10 +161,15 @@ def part_unregistered():
                                         contrast, "secondaries.0.bh_adjusted: adjusted value"),
         "q value": (result(q_value=0.04), contrast, "primary.q_value: adjusted value"),
         "outcome from an adjusted p": (result(support_holm=True), contrast, "primary.support_holm: adjusted value"),
-        # an arm label naming the `studio stats adjust` command is a label, not an adjusted value; a key under it is checked
-        "catalog arm label": (result(by_arm={"catalog:stats adjust": {"units": 24}}), contrast, None),
-        "adjusted key under a catalog arm": (result(by_arm={"catalog:stats adjust": {"holm_p": 0.1}}), contrast,
+        # an arm label naming the `studio stats adjust` command is a label, not an adjusted value, only as the key of an
+        # arm block in the entry that registers catalog arms (E15, chore C30a); a key under it is checked
+        "catalog arm label": (arms({"catalog:stats adjust": {"units": 24}}), e15, None),
+        "adjusted key under a catalog arm": (arms({"catalog:stats adjust": {"holm_p": 0.1}}), e15,
                                              "primary.by_arm.catalog:stats adjust.holm_p: adjusted value"),
+        "number directly under a catalog key": (arms({"catalog:stats adjust": 0.1}), e15,
+                                                "primary.by_arm.catalog:stats adjust: adjusted value"),
+        "catalog key in another entry": (result(by_arm={"catalog:stats adjust": {"units": 24}}), contrast,
+                                         "primary.by_arm.catalog:stats adjust: adjusted value"),
     }
     seen = {}
     for what, (res, e, want) in cases.items():

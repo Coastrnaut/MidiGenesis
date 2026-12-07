@@ -22,7 +22,7 @@ windows-msvc-release -R "^(governance|docs)\." -j 8` (a Release build exists in 
 **Target Platform**: repository documents.
 **Project Type**: documentation cleanup (research-owned).
 **Performance Goals**: n/a.
-**Constraints**: no product changes; no edits to the manuscript, `docs/lab/paper/lit/`, result files, fixtures, JSON
+**Constraints**: no product changes; no edits to the manuscript, `docs/lab/paper/evidence/literature/`, result files, fixtures, JSON
 data, `docs/lab/engineering/`, or tool behaviour; quotes under 15 words; no attribution lines.
 **Scale/Scope**: 1086 lines, about 100 files, 204 script names.
 

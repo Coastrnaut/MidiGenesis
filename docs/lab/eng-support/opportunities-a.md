@@ -16,7 +16,7 @@ Literature queries: OpenAlex; "constraint programming music composition repetiti
 Open-access copies downloaded (gitignored, `C:/GIT/MidiGenesis/docs/lab/pdf/`, sha256 prefix):
 pachet2011-markov-constraints.pdf 8428f35b, rodler2022-quickxplain.pdf d94fdd1e, ijcai2025-1130-cp-chords.pdf 3019213f,
 ism2021-concept-albums.pdf 5e3186ef, arxiv-2003.03377.pdf 804113e3. Counted and red-team works were read from the
-hash-verified cache in `docs/lab/paper/audit/manifest.json` (`C:/GIT/MidiGenesis/docs/lab/pdf/`) with `pdftotext`.
+hash-verified cache in `docs/lab/paper/archive/reread-audit/manifest.json` (`C:/GIT/MidiGenesis/docs/lab/pdf/`) with `pdftotext`.
 
 Dedup base: all 184 features of docs/lab/round6/ledger-proposal.json searched by keyword (tie, pattern, neighbo*,
 annealing, refine, conflict, minimal, infeasible, relax, chord tone, contour, prechorus, chorus, arrival, development,

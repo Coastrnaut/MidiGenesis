@@ -15,7 +15,7 @@ lead's standing decisions (LLM-application directness for C12, `docs/pdf` cache,
 **Language/Version**: Python 3 stdlib (`python -I`) for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`MidiGenesis-research/0.1` UA), arXiv
 direct PDF only if a cached file is missing (>= 3 s spacing, 60 s on 429); `pdftotext` or equivalent for reading
-**Storage**: `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`
 (gitignored); audit trace `specs/rp-082-c12-r1-evidence/verification.md`
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md) checks; [quickstart.md](quickstart.md);
 optional `ctest --preset windows-msvc-release -R "^(governance|docs)\."` by the lead
@@ -53,9 +53,9 @@ specs/rp-082-c12-r1-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C12.json              reason C12-R1: links, contrary, argument_note
-docs/lab/paper/lit/search-log-C12.jsonl  appended verification queries (notes tag RP-082)
-docs/lab/paper/lit/screening-C12.csv     appended decisions (claim_reason C12-R1)
+docs/lab/paper/evidence/literature/C12.json              reason C12-R1: links, contrary, argument_note
+docs/lab/paper/evidence/literature/search-log-C12.jsonl  appended verification queries (notes tag RP-082)
+docs/lab/paper/evidence/literature/screening-C12.csv     appended decisions (claim_reason C12-R1)
 docs/pdf/                                cached PDFs (read-only check)
 ```
 **Structure Decision**: edit only the C12-R1 object in `C12.json`; RP-083..RP-085 edit the other reasons afterwards,

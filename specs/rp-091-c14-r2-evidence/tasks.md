@@ -3,39 +3,39 @@
 **Input**: Design documents from `specs/rp-091-c14-r2-evidence/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reason-evidence.md, quickstart.md
 **Tests**: none requested (research data); validation by quickstart.md checks.
-**Order**: runs after RP-090 T012; all C14 evidence features edit `docs/lab/paper/lit/C14.json` sequentially.
+**Order**: runs after RP-090 T012; all C14 evidence features edit `docs/lab/paper/evidence/literature/C14.json` sequentially.
 Phase B (implement) starts only after the lead's "proceed".
 
 ## Phase 1: Setup
 
-- [X] T001 Re-read `docs/lab/paper/lit/C14.json`, snapshot it to the scratchpad `sk-c14/C14.before-rp091.json`, confirm it parses, and re-derive the C14-R2 baseline (Akhter direct, Freitas and Guimaraes, Kapoor counted; contrary Akhter Sec 2.4 and Allmendinger et al.)
-- [X] T002 [P] Recompute sha256 of `docs/pdf/arxiv-2202.03728.pdf`, `docs/pdf/emmerich2018-natcomp.pdf`, `docs/pdf/arxiv-2209.11379.pdf`, `docs/pdf/pmlr-v119-zhang20i.pdf` and compare with `cache_sha256` in `docs/lab/paper/lit/candidates/scout-eval/C14-X7-context.json` and `docs/lab/paper/lit/candidates/scout-contra/C14.json`
+- [X] T001 Re-read `docs/lab/paper/evidence/literature/C14.json`, snapshot it to the scratchpad `sk-c14/C14.before-rp091.json`, confirm it parses, and re-derive the C14-R2 baseline (Akhter direct, Freitas and Guimaraes, Kapoor counted; contrary Akhter Sec 2.4 and Allmendinger et al.)
+- [X] T002 [P] Recompute sha256 of `docs/pdf/arxiv-2202.03728.pdf`, `docs/pdf/emmerich2018-natcomp.pdf`, `docs/pdf/arxiv-2209.11379.pdf`, `docs/pdf/pmlr-v119-zhang20i.pdf` and compare with `cache_sha256` in `docs/lab/paper/evidence/literature/candidates/scout-eval/C14-X7-context.json` and `docs/lab/paper/evidence/literature/candidates/scout-contra/C14.json`
 
 ## Phase 2: Foundational
 
-- [X] T003 [P] Resolve identities: Crossref 10.1145/3514233 and OpenAlex W4221016682 (Chen and Li); Crossref 10.1007/s11047-018-9685-y and OpenAlex W2807637204 (Emmerich and Deutz); Crossref/OpenAlex 10.52202/068431-0988 and arXiv 2209.11379 (Xin et al.); PMLR v119 page and OpenAlex search for arXiv 2006.04655 (Golovin and Zhang); log each query in `docs/lab/paper/lit/search-log-C14.jsonl` with notes starting "RP-091 C14-R2"
+- [X] T003 [P] Resolve identities: Crossref 10.1145/3514233 and OpenAlex W4221016682 (Chen and Li); Crossref 10.1007/s11047-018-9685-y and OpenAlex W2807637204 (Emmerich and Deutz); Crossref/OpenAlex 10.52202/068431-0988 and arXiv 2209.11379 (Xin et al.); PMLR v119 page and OpenAlex search for arXiv 2006.04655 (Golovin and Zhang); log each query in `docs/lab/paper/evidence/literature/search-log-C14.jsonl` with notes starting "RP-091 C14-R2"
 
 ## Phase 3: User Story 2 - Scalarization counterevidence merged and answered (P1)
 
 **Goal**: two contrary entries verified and merged or dropped. **Independent test**: quickstart steps 1-2.
 
 - [X] T004 [US2] Read the Xin et al. locator (Abstract; Sec 2; Sec 4) and the Golovin and Zhang locator (Abstract; Sec 1) with `pdftotext`; confirm the findings (swept scalarization matches specialized optimizers; random hypervolume scalarizations recover the front) and record their settings (training-time weighting; Bayesian optimization); edge cases: Xin et al.'s bearing is limited to "a weight sweep can stand in for Pareto selection in the convex case", and an arXiv and published version of one study are recorded once with both IDs (published preferred, version read stated)
-- [X] T005 [US2] For each passing contrary candidate: append to C14-R2 `contrary` in `docs/lab/paper/lit/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": false`, empty `openalex` filled only with the resolved ID; Xin et al.'s convex-case limit appended to the end of its `bearing` (never replacing scout text); arXiv/published versions recorded once with both IDs; skip a work_key already present
-- [X] T006 [US2] Write one row per contrary candidate to `docs/lab/paper/lit/screening-C14.csv` (stage full_text, decision include|exclude, reason, claim_reason C14-R2)
+- [X] T005 [US2] For each passing contrary candidate: append to C14-R2 `contrary` in `docs/lab/paper/evidence/literature/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": false`, empty `openalex` filled only with the resolved ID; Xin et al.'s convex-case limit appended to the end of its `bearing` (never replacing scout text); arXiv/published versions recorded once with both IDs; skip a work_key already present
+- [X] T006 [US2] Write one row per contrary candidate to `docs/lab/paper/evidence/literature/screening-C14.csv` (stage full_text, decision include|exclude, reason, claim_reason C14-R2)
 
 ## Phase 4: User Story 1 - Set-versus-point reason gains independent support (P2)
 
 **Goal**: two supporting links verified and merged or dropped. **Independent test**: quickstart steps 1-2.
 
 - [X] T007 [US1] Read the Chen and Li locator (Abstract; Sec 1 RQ findings, pp. 4-5; Sec 5.1, p. 18; Sec 5.2, pp. 21-24) and the Emmerich and Deutz locator (linear scalarization and Fig. 3, PDF p. 7); confirm the 604-comparison / up-to-77% result and the non-convexity statement
-- [X] T008 [US1] For each passing supporting candidate: append to C14-R2 `links` in `docs/lab/paper/lit/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-eval"`, `"music_domain": false`; append to the end of Emmerich and Deutz's `entailment` that it corroborates Akhter's mechanism rather than adding an independent finding (keep the scout text; analyze M1); skip duplicates
-- [X] T009 [US1] Write one row per supporting candidate to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R2)
+- [X] T008 [US1] For each passing supporting candidate: append to C14-R2 `links` in `docs/lab/paper/evidence/literature/C14.json` with all fields kept, `"revision": 3`, `"merged_from": "scout-eval"`, `"music_domain": false`; append to the end of Emmerich and Deutz's `entailment` that it corroborates Akhter's mechanism rather than adding an independent finding (keep the scout text; analyze M1); skip duplicates
+- [X] T009 [US1] Write one row per supporting candidate to `docs/lab/paper/evidence/literature/screening-C14.csv` (claim_reason C14-R2)
 
 ## Phase 5: User Story 3 - X7 stated honestly (P1)
 
 **Goal**: note answers the objections and states X7. **Independent test**: quickstart step 3.
 
-- [X] T010 [US3] Rewrite C14-R2 `argument_note` in `docs/lab/paper/lit/C14.json`: at most 4 sentences; Akhter (and Emmerich and Deutz, unreviewed) give the non-convexity result, Freitas and Guimaraes the music trade-off set, Kapoor the first conjunct only, Chen and Li (unreviewed) an empirical Pareto-versus-weighted comparison; answer Xin et al. and Golovin and Zhang by scope (one fixed weighting versus a sweep or randomized family); state X7 (median 8 of 10 nondominated, expected with 5 objectives on a pool of 10; 0.68 vs random 0.70; near-zero correlations, median |rho| <= 0.22, read as neither conflict nor agreement) as the paper's own counterevidence; quotes under 15 words
+- [X] T010 [US3] Rewrite C14-R2 `argument_note` in `docs/lab/paper/evidence/literature/C14.json`: at most 4 sentences; Akhter (and Emmerich and Deutz, unreviewed) give the non-convexity result, Freitas and Guimaraes the music trade-off set, Kapoor the first conjunct only, Chen and Li (unreviewed) an empirical Pareto-versus-weighted comparison; answer Xin et al. and Golovin and Zhang by scope (one fixed weighting versus a sweep or randomized family); state X7 (median 8 of 10 nondominated, expected with 5 objectives on a pool of 10; 0.68 vs random 0.70; near-zero correlations, median |rho| <= 0.22, read as neither conflict nor agreement) as the paper's own counterevidence; quotes under 15 words
 
 ## Phase 6: Polish
 
@@ -63,7 +63,7 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 - [X] T015 Set directness per the C14 rule: Akhter et al. (arxiv:2405.01480) direct -> indirect; Freitas and Guimaraes (R2) indirect -> direct for the first conjunct only; Kapoor et al. (arxiv:2407.01502) indirect -> direct (first conjunct only), each with a `directness_note` per review-round3-C14.json totals.directness_changed (contradicts)
 - [X] T016 Add to the Golovin and Zhang contrary entry the nuance that the method still returns the set of evaluated points scored by hypervolume per review-round3-C14.json contrary_reviews (partial)
 - [X] T017 Rewrite C14-R2 `argument_note` with the review's replacements (Emmerich and Deutz Proposition 9/Fig. 2 and Chebyshev; Chen and Li partial clause; drop "unreviewed" for Xin et al. and Golovin and Zhang; Golovin set nuance; X7 "nearly unrelated objectives (median |rho| <= 0.22; strongest pair weakly negative)"); stop reading conflict from 0.68 vs 0.70; <= 4 sentences; bump `argument_note_revision` per FR-007 (contradicts)
-- [X] T018 Validate `docs/lab/paper/lit/C14.json` parses and that only C14-R2 changed in this phase per FR-010 (partial)
+- [X] T018 Validate `docs/lab/paper/evidence/literature/C14.json` parses and that only C14-R2 changed in this phase per FR-010 (partial)
 
 ## Phase 8: Convergence
 
@@ -82,7 +82,7 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 
 ## Phase 10: Convergence
 
-- [X] T028 Append screening rows (stage full_text; include as contrary or link; reason "RP-091: red team RP-151 ...") for Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 and Hu et al. 2023 to `docs/lab/paper/lit/screening-C14.csv` (claim_reason C14-R2) per FR-009 (missing)
+- [X] T028 Append screening rows (stage full_text; include as contrary or link; reason "RP-091: red team RP-151 ...") for Kurin et al. 2022, Jakob and Blume 2014, Royer et al. 2023 and Hu et al. 2023 to `docs/lab/paper/evidence/literature/screening-C14.csv` (claim_reason C14-R2) per FR-009 (missing)
 
 ## Phase 11: Convergence
 
@@ -98,7 +98,7 @@ MVP = US2 (the strongest objections recorded). US1 adds support; US3 closes the 
 
 ## Phase 12: Convergence
 
-- [X] T038 Update the `docs/lab/paper/lit/screening-C14.csv` rows for Hu et al. 2023 (reviewed round 4, countable, unsupported points of a non-convex front) and Kurin et al. 2022 (in training; one model per arm; concurrent independent study) to match the round-4 C14.json state per FR-009 (partial)
+- [X] T038 Update the `docs/lab/paper/evidence/literature/screening-C14.csv` rows for Hu et al. 2023 (reviewed round 4, countable, unsupported points of a non-convex front) and Kurin et al. 2022 (in training; one model per arm; concurrent independent study) to match the round-4 C14.json state per FR-009 (partial)
 
 ## Phase 13: Convergence
 

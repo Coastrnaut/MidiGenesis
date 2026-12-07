@@ -13,15 +13,15 @@
 
 ## Phase 2: Foundational
 
-- [X] T003 Run all 37 preregistered queries (spec §Preregistered queries) via OpenAlex, store raw top-25 results in <scratchpad>/redteam-c02/oa/, append one log line per call `{ts, rp, reason, source, query, hits, screened}` to docs/lab/paper/lit/search-log-redteam-C02.jsonl
+- [X] T003 Run all 37 preregistered queries (spec §Preregistered queries) via OpenAlex, store raw top-25 results in <scratchpad>/redteam-c02/oa/, append one log line per call `{ts, rp, reason, source, query, hits, screened}` to docs/lab/paper/evidence/literature/search-log-redteam-C02.jsonl
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
 
 **Goal**: negation + strongest verified opposing argument per reason, without reading the paper's sources.
 **Independent test**: screening CSV complete; each reason has >=1 verified evidence item with sha256 and locator.
 
-- [X] T004 [US1] Screen top 15 hits per query from titles/abstracts; write docs/lab/paper/lit/screening-redteam-C02.csv (`work_key,title,year,reason,stance(opposes|supports|mixed|irrelevant),decision(include|exclude),exclusion_reason`), unique on (work_key, reason)
-- [X] T005 [US1] Resolve identity of each include candidate in OpenAlex + Crossref (DOI) or DataCite (arXiv DOI), logging identity calls to docs/lab/paper/lit/search-log-redteam-C02.jsonl
+- [X] T004 [US1] Screen top 15 hits per query from titles/abstracts; write docs/lab/paper/evidence/literature/screening-redteam-C02.csv (`work_key,title,year,reason,stance(opposes|supports|mixed|irrelevant),decision(include|exclude),exclusion_reason`), unique on (work_key, reason)
+- [X] T005 [US1] Resolve identity of each include candidate in OpenAlex + Crossref (DOI) or DataCite (arXiv DOI), logging identity calls to docs/lab/paper/evidence/literature/search-log-redteam-C02.jsonl
 - [X] T006 [US1] Download OA full text to docs/pdf/ (new files only), compute sha256, extract text to <scratchpad>/redteam-c02/txt/
 - [X] T007 [US1] Read locators; record method, sample, numeric result, quote (<15 words), direct, music_domain, bearing, limitations per evidence item in <scratchpad>/redteam-c02/evidence.json
 - [X] T008 [US1] Write per-reason opposing argument (passes why/because tests; weighs surveys/replications above single cases per FR-010) in <scratchpad>/redteam-c02/blind_case.md before unblinding
@@ -31,12 +31,12 @@
 **Goal**: unblinded audit per reason.
 **Independent test**: each reason has an audit block and an allowed verdict.
 
-- [X] T009 [US2] Read docs/lab/paper/lit/C02.json in full, docs/lab/paper/lit/review-round2-*.json (C02 parts), docs/lab/paper/lit/review-round3-C02.json if present, docs/lab/paper/argument-nodes/C02.md and the C02 section of docs/lab/paper/counterarguments.md
+- [X] T009 [US2] Read docs/lab/paper/evidence/literature/C02.json in full, docs/lab/paper/evidence/literature/review-round2-*.json (C02 parts), docs/lab/paper/evidence/literature/review-round3-C02.json if present, docs/lab/paper/argument-nodes/C02.md and the C02 section of docs/lab/paper/counterarguments.md
 - [X] T010 [US2] Compare against the red-team corpus: missed contrary, cherry-picking, overstated links, directness disputes, base-rate comment; verdict + proposed wording + must_answer per reason in <scratchpad>/redteam-c02/audit.json
 
 ## Phase 5: User Story 3 - Claim-level verdict (P2)
 
-- [X] T011 [US3] Assemble docs/lab/paper/lit/redteam-C02.json (claim, rp, date, blind_inputs, preregistered_queries, base_rate from CSV counts, reasons[], claim_verdict, strongest_counterargument, proposed_claim_wording); indent=1, UTF-8, LF
+- [X] T011 [US3] Assemble docs/lab/paper/evidence/literature/redteam-C02.json (claim, rp, date, blind_inputs, preregistered_queries, base_rate from CSV counts, reasons[], claim_verdict, strongest_counterargument, proposed_claim_wording); indent=1, UTF-8, LF
 
 ## Phase 6: Polish
 

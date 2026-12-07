@@ -23,7 +23,7 @@
 - Rationale: wrong drop-in commands are worse than a note.
 
 ## D4 Protected set
-- Decision: `docs/lab/paper/manuscript.md`, `docs/lab/paper/lit/**`, `docs/lab/paper/exp/**` results, any `*.json`,
+- Decision: `docs/lab/paper/manuscript.md`, `docs/lab/paper/evidence/literature/**`, `docs/lab/paper/exp/**` results, any `*.json`,
   `*.jsonl`, `*.csv` data, fixtures, `docs/lab/engineering/**`; research tools' code (not their docstrings/usage).
 - Rationale: FR-005.
 

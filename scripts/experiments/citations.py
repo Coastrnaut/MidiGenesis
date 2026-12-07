@@ -1,6 +1,6 @@
 """Citation integrity check of the paper (MG-663, R6-086): offline and read-only.
 
-  recount       counted links per reason from lit/C##.json and lit/review-*.json with the paper's own counting rule
+  recount       counted links per reason from evidence/literature/C##.json and evidence/literature/review-*.json with the paper's own counting rule
                 (`countable` of docs/lab/paper/tools/integrate.py, loaded by path), against the sources.json summary
                 and the SOURCES.md summary line
   cache_hashes  sha256 of every cached copy the register records; no cache directory gives `cache absent`, not a failure
@@ -111,7 +111,7 @@ def load_rule(rule_file):
 def load_reviews(inp, rule):
     """(reason, work key) -> review; later review rounds override earlier ones."""
     files = sorted((os.path.relpath(p, inp.paper).replace(os.sep, "/")
-                    for p in glob.glob(os.path.join(inp.paper, "lit", "review-*.json"))), key=rule.review_order)
+                    for p in glob.glob(os.path.join(inp.paper, "evidence", "literature", "review-*.json"))), key=rule.review_order)
     rev = {}
     for rel in files:
         d = inp.json(rel)
@@ -136,9 +136,9 @@ def recount(inp, rule, sources, reference):
     rev = load_reviews(inp, rule)
     uses, per_reason, linked, gated = [], {}, set(), 0
     for cid in CLAIMS:
-        if not inp.exists(f"lit/{cid}.json"):
+        if not inp.exists(f"evidence/literature/{cid}.json"):
             continue
-        d = inp.json(f"lit/{cid}.json")
+        d = inp.json(f"evidence/literature/{cid}.json")
         for r in d.get("reasons", []) if isinstance(d, dict) else []:
             rid = r.get("id")
             seen, seen_gated, nth = set(), set(), Counter()

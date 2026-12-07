@@ -15,7 +15,16 @@
 #   fixture EXPECTED/real.txt) [-DCOMMAND=<arg|arg...>] (arguments of cases without CASE_ARGS; default `validate`)
 #   [-DREPORT=<markdown file>] [-DPERTURB=<case.cmake applied to the input after the case>] (harness negative test)
 #   [-DRECORD=ON] (write the fixtures instead of comparing; for a deliberate behaviour change only, reviewed in the
-#   diff and listed in the parity record)
+#   diff and listed in the parity record) [-DRECORD_SUFFIX=.posix] (off Windows only, with RECORD: write the POSIX
+#   variant EXPECTED/<set>/<case>.posix.txt; refused on a Windows host so the shared fixtures never change there)
+#
+# POSIX variants (chore C47b-7, T9): off Windows a case uses EXPECTED/<set>/<case>.posix.txt when it exists, otherwise
+# the shared fixture; Windows always uses the shared fixture, so every Windows fixture stays byte-identical. Variants
+# exist only for cases whose output really differs on POSIX (native path separators that mg_ledger prints on purpose,
+# the console encoding of non-ASCII stdout, Windows-style input paths); each is listed with its cause in
+# tests/ledger_cpp/fixture-changes.md. A COMPARE_FILES output is written with platform newlines, so off Windows its
+# SHA-256 is taken over the bytes with CRLF line ends (the Windows form of the same text): the shared hash holds on
+# both platforms and the Windows fingerprint is unchanged.
 #
 # With LEDGER_REV every case also runs with MG_LEDGER_FROZEN_REV=<rev> (lint's frozen-spec part reads that commit,
 # not HEAD) and lint case 02 uses it as --base, so no case depends on commits after the pin (MG-870 follow-up).
@@ -42,6 +51,20 @@ foreach(_v MG_LEDGER REPO SCRATCH EXPECTED)
         message(FATAL_ERROR "ledger_cases.cmake: -D${_v}= is required")
     endif()
 endforeach()
+if(DEFINED RECORD_SUFFIX AND NOT "${RECORD_SUFFIX}" STREQUAL "")
+    if(NOT RECORD_SUFFIX STREQUAL ".posix" OR NOT RECORD)
+        message(FATAL_ERROR "ledger_cases.cmake: -DRECORD_SUFFIX accepts only .posix, together with -DRECORD=ON")
+    endif()
+    if(CMAKE_HOST_WIN32)
+        message(FATAL_ERROR "ledger_cases.cmake: -DRECORD_SUFFIX=.posix records POSIX variants and is refused on Windows")
+    endif()
+else()
+    set(RECORD_SUFFIX "")
+    if(RECORD AND NOT CMAKE_HOST_WIN32)
+        message(FATAL_ERROR "ledger_cases.cmake: off Windows record POSIX variants only (-DRECORD_SUFFIX=.posix); the "
+            "shared fixtures are recorded on Windows")
+    endif()
+endif()
 set(_command validate)
 if(DEFINED COMMAND AND NOT "${COMMAND}" STREQUAL "")
     string(REPLACE "|" ";" _command "${COMMAND}")
@@ -264,7 +287,13 @@ function(_mg_run_case case_file)
         string(APPEND fp "ledger changed: ${dlines} diff lines, sha256 ${dsha}\n")
     endif()
     foreach(f IN LISTS COMPARE_FILES)
-        if(EXISTS "${side}/${f}")
+        if(EXISTS "${side}/${f}" AND NOT CMAKE_HOST_WIN32)
+            file(READ "${side}/${f}" ftext)
+            string(REPLACE "\r\n" "\n" ftext "${ftext}")
+            string(REPLACE "\n" "\r\n" ftext "${ftext}")
+            string(SHA256 fh "${ftext}")
+            string(APPEND fp "file ${f}: sha256 ${fh}\n")
+        elseif(EXISTS "${side}/${f}")
             file(SHA256 "${side}/${f}" fh)
             string(APPEND fp "file ${f}: sha256 ${fh}\n")
         else()
@@ -292,6 +321,12 @@ function(_mg_run_case case_file)
         list(APPEND problems "a read-only command changed the ledger copy")
     endif()
     set(first "-")
+    if(NOT CMAKE_HOST_WIN32)
+        string(REGEX REPLACE "\\.txt$" ".posix.txt" fixture_posix "${fixture}")
+        if((RECORD AND RECORD_SUFFIX STREQUAL ".posix") OR (NOT RECORD AND EXISTS "${fixture_posix}"))
+            set(fixture "${fixture_posix}")
+        endif()
+    endif()
     if(RECORD)
         file(WRITE "${fixture}" "${fp}")
     elseif(NOT EXISTS "${fixture}")

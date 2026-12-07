@@ -1,6 +1,8 @@
 // MG-169 secure API credentials. Uses a uniquely named Windows Credential Manager target per test run and
 // deletes it afterwards; the secrets are fake values generated here (never real keys, never stored in fixtures).
 // No network call is made: the Claude adapter is pointed at a 127.0.0.1 mock server.
+// Chore C47a: off Windows the store cases run against the portable Secret Service store policy over an in-memory
+// keyring of this test (no real keyring is touched), and the malformed value is planted through that keyring.
 #include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
@@ -12,11 +14,15 @@
 #include "../support/mock_http_server.h"
 #include "midigenesis/qt/credentials.h"
 
+#include <memory>
+
+#if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #include <wincred.h>
+#endif
 
 using namespace mg;
 using namespace mg::ai;
@@ -27,6 +33,46 @@ namespace {
 // Fake secret generated per run: recognisable, never a real key.
 QString fakeKey() { return "sk-ant-test-" + QUuid::createUuid().toString(QUuid::Id128) + "-notreal"; }
 QString uniqueTarget() { return "MidiGenesis/test/" + QUuid::createUuid().toString(QUuid::Id128); }
+
+#if !defined(_WIN32)
+// In-memory keyring shared by the whole run, so a fresh store object reads what an earlier one wrote.
+class MemoryKeyring final : public SecretServiceBackend {
+public:
+    SecretReply lookup(const QString& target) override {
+        SecretReply r;
+        r.status = items_.contains(target) ? SecretStatus::Ok : SecretStatus::NotFound;
+        r.secret = items_.value(target);
+        return r;
+    }
+    SecretReply store(const QString& target, const QByteArray& secret) override {
+        items_.insert(target, secret);
+        SecretReply r;
+        r.status = SecretStatus::Ok;
+        return r;
+    }
+    SecretReply clear(const QString& target) override {
+        SecretReply r;
+        r.status = items_.remove(target) > 0 ? SecretStatus::Ok : SecretStatus::NotFound;
+        return r;
+    }
+
+private:
+    QMap<QString, QByteArray> items_;
+};
+std::shared_ptr<SecretServiceBackend> sharedKeyring() {
+    static const auto keyring = std::make_shared<MemoryKeyring>();
+    return keyring;
+}
+#endif
+
+// The store under test: the Windows Credential Manager on Windows (as before); elsewhere see the file comment.
+std::shared_ptr<CredentialStore> platformStore() {
+#if defined(_WIN32)
+    return std::make_shared<WindowsCredentialStore>();
+#else
+    return std::make_shared<SecretServiceCredentialStore>(sharedKeyring());
+#endif
+}
 }  // namespace
 
 class TestCredentials : public QObject {
@@ -48,7 +94,8 @@ private:
 };
 
 void TestCredentials::cleanupTestCase() {
-    WindowsCredentialStore store;
+    const auto storePtr = platformStore();
+    CredentialStore& store = *storePtr;
     for (const auto& t : targets_) (void)store.remove(t);
     for (const auto& t : targets_) QVERIFY(!store.read(t).has_value());
 }
@@ -66,7 +113,8 @@ void TestCredentials::validationRejectsInvalidKeys() {
 }
 
 void TestCredentials::roundTripAndDeleteInCredentialManager() {
-    WindowsCredentialStore store;
+    const auto storePtr = platformStore();
+    CredentialStore& store = *storePtr;
     const QString target = uniqueTarget();
     targets_ << target;
     const QString key = fakeKey();
@@ -85,7 +133,8 @@ void TestCredentials::roundTripAndDeleteInCredentialManager() {
 }
 
 void TestCredentials::invalidKeyIsNeverStored() {
-    WindowsCredentialStore store;
+    const auto storePtr = platformStore();
+    CredentialStore& store = *storePtr;
     const QString target = uniqueTarget();
     targets_ << target;
     auto w = store.write(target, "bad key with spaces 12345");
@@ -96,7 +145,7 @@ void TestCredentials::invalidKeyIsNeverStored() {
 }
 
 void TestCredentials::deletedKeyMeansCredentialMissingAndNoConnection() {
-    auto store = std::make_shared<WindowsCredentialStore>();
+    auto store = platformStore();
     const QString target = uniqueTarget();
     targets_ << target;
     const QString key = fakeKey();
@@ -129,7 +178,7 @@ void TestCredentials::deletedKeyMeansCredentialMissingAndNoConnection() {
     QCOMPARE(srv.connections, before);
     // A target that was never written yields no key and origin None.
     CredentialOrigin o2 = CredentialOrigin::CredentialManager;
-    auto src = makeCredentialSource(std::make_shared<WindowsCredentialStore>(), {uniqueTarget(), false}, &o2);
+    auto src = makeCredentialSource(platformStore(), {uniqueTarget(), false}, &o2);
     QCOMPARE(o2, CredentialOrigin::None);
     QVERIFY(!src().has_value());
 }
@@ -139,14 +188,14 @@ void TestCredentials::devEnvironmentOverrideIsOptIn() {
     qputenv(kDevKeyEnvironmentVariable, envKey.toUtf8());
     const QString target = uniqueTarget();  // nothing stored here
     CredentialOrigin o = CredentialOrigin::None;
-    auto off = makeCredentialSource(std::make_shared<WindowsCredentialStore>(), {target, false}, &o);
+    auto off = makeCredentialSource(platformStore(), {target, false}, &o);
     QVERIFY(!off().has_value());  // default: environment ignored
     QCOMPARE(o, CredentialOrigin::None);
-    auto on = makeCredentialSource(std::make_shared<WindowsCredentialStore>(), {target, true}, &o);
+    auto on = makeCredentialSource(platformStore(), {target, true}, &o);
     QCOMPARE(on().value_or(QString()), envKey);
     QCOMPARE(o, CredentialOrigin::DevEnvironment);
     qputenv(kDevKeyEnvironmentVariable, "not a key");
-    auto invalid = makeCredentialSource(std::make_shared<WindowsCredentialStore>(), {target, true}, &o);
+    auto invalid = makeCredentialSource(platformStore(), {target, true}, &o);
     QVERIFY(!invalid().has_value());
     qunsetenv(kDevKeyEnvironmentVariable);
     QVERIFY(!CredentialPolicy{}.allowDevEnvironmentOverride);
@@ -200,7 +249,8 @@ void TestCredentials::secretNeverPersistedInPlaintext() {
         saveNetworkSettings(s, n);
         s.sync();
     }
-    WindowsCredentialStore store;
+    const auto storePtr = platformStore();
+    CredentialStore& store = *storePtr;
     const QString target = uniqueTarget();
     targets_ << target;
     const QString key = fakeKey();
@@ -234,6 +284,7 @@ void TestCredentials::malformedStoredValueIsIgnored() {
     const QString target = uniqueTarget();
     targets_ << target;
     QByteArray blob = "not a valid key";
+#if defined(_WIN32)
     CREDENTIALW c{};
     c.Type = CRED_TYPE_GENERIC;
     c.TargetName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(target.utf16()));
@@ -241,7 +292,10 @@ void TestCredentials::malformedStoredValueIsIgnored() {
     c.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
     c.Persist = CRED_PERSIST_LOCAL_MACHINE;
     QVERIFY(CredWriteW(&c, 0));
-    auto store = std::make_shared<WindowsCredentialStore>();
+#else
+    QVERIFY(sharedKeyring()->store(target, blob).status == SecretStatus::Ok);  // written past the store's validation
+#endif
+    auto store = platformStore();
     QVERIFY(store->read(target).has_value());  // something is stored ...
     CredentialOrigin origin = CredentialOrigin::CredentialManager;
     auto src = makeCredentialSource(store, {target, false}, &origin);

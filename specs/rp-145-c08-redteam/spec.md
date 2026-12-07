@@ -15,7 +15,7 @@
 - Q: Is the screening unit a work per reason or a hit per query? → A: One CSV row per distinct work per reason (deduplicated within a reason); the log's `screened` field counts hits screened per call (>=15), so duplicates across queries are screened but recorded once.
 - Q: Which text does stance judge against, the original or the revised reason? → A: The original reason text; a work that only supports the revised (already-conceding) wording is "mixed".
 - Q: Can a work without open-access full text be included as evidence? → A: No; it is screened and excluded with reason "no OA full text" and may be named in the audit as a lead only.
-- Q: How is Phase 2 handled while another agent edits lit/C08.json? → A: Read `git show HEAD:docs/lab/paper/lit/C08.json` and the working copy; audit the working copy, note differences; never write it.
+- Q: How is Phase 2 handled while another agent edits lit/C08.json? → A: Read `git show HEAD:docs/lab/paper/evidence/literature/C08.json` and the working copy; audit the working copy, note differences; never write it.
 - Q: What does the base rate count? → A: Screened works per reason with stance opposes/supports/mixed (irrelevant counted in `screened` only).
 - Q (checklist review): How are sources named inside the revised reason texts treated in the blind phase? → A: As hints only: they are not added to the preregistered queries and are not counted in the blind base rate; they may be looked up as labelled known-item or snowball lookups after the preregistered queries are run and screened.
 - Q (checklist review): What do the verdicts mean? → A: `stands` = the original reason survives with its current support; `narrow` = it survives only with the scope the proposed wording states (named format, tool, metric or corpus); `concede` = the opposing evidence is accepted and the claim must say the reason does not hold as stated, keeping only the conceded remainder; `drop` = the reason is removed. Each verdict except `stands` carries proposed wording.
@@ -24,7 +24,7 @@
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C08.json`: fields `claim_text`, `revised_claim`, and `reasons[].text` / `reasons[].revised_text` only.
+- `docs/lab/paper/evidence/literature/C08.json`: fields `claim_text`, `revised_claim`, and `reasons[].text` / `reasons[].revised_text` only.
 - `docs/lab/paper/scope.md`.
 
 Claim: "Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection."

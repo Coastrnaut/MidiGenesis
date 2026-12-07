@@ -1,6 +1,6 @@
 # Quickstart / validation: RP-147
 
-1. `python -I -c "import json;json.load(open('docs/lab/paper/lit/redteam-C10.json',encoding='utf-8'))"` parses.
+1. `python -I -c "import json;json.load(open('docs/lab/paper/evidence/literature/redteam-C10.json',encoding='utf-8'))"` parses.
 2. Every line of `search-log-redteam-C10.jsonl` parses and has keys ts, rp, reason, source, query, hits, screened; each preregistered query appears; screened >= 15 per query (summed over its pages) unless hits < 15.
 3. `screening-redteam-C10.csv` has the 7 columns; stance/decision in allowed sets; exclude rows have a reason.
 4. For each evidence entry, `sha256(pdf_path)` equals `cache_sha256`; quote has < 15 words.

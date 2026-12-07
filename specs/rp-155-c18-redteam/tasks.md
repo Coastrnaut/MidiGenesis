@@ -13,8 +13,8 @@ Scratch: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae
 
 ## Phase 2: Foundational (blocking)
 
-- [X] T003 Run all 36 preregistered queries from specs/rp-155-c18-redteam/spec.md on Crossref and DataCite; append one SearchCall per page to docs/lab/paper/lit/search-log-redteam-C18.jsonl with `{"ts","rp":"RP-155","reason","source","query","hits","screened","note"}`
-- [X] T004 Screen every returned hit (dedup on work_key within a reason) into docs/lab/paper/lit/screening-redteam-C18.csv with header `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; every exclude has a reason
+- [X] T003 Run all 36 preregistered queries from specs/rp-155-c18-redteam/spec.md on Crossref and DataCite; append one SearchCall per page to docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl with `{"ts","rp":"RP-155","reason","source","query","hits","screened","note"}`
+- [X] T004 Screen every returned hit (dedup on work_key within a reason) into docs/lab/paper/evidence/literature/screening-redteam-C18.csv with header `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; every exclude has a reason
 
 ## Phase 3: User Story 1 - Blind opposing case per reason (P1)
 
@@ -33,12 +33,12 @@ Scratch: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae
 **Goal**: per-reason audit of lit/C18.json against the red-team corpus.
 **Independent test**: each reason has audit fields, verdict in {stands,narrow,concede,drop}, proposed_wording, must_answer.
 
-- [X] T011 [US2] Unblind: read docs/lab/paper/lit/C18.json in full, docs/lab/paper/lit/review-round2-*.json (C18 parts), docs/lab/paper/lit/review-round3-C18.json if present, docs/lab/paper/argument-nodes/C18.md and the C18 section of docs/lab/paper/counterarguments.md
+- [X] T011 [US2] Unblind: read docs/lab/paper/evidence/literature/C18.json in full, docs/lab/paper/evidence/literature/review-round2-*.json (C18 parts), docs/lab/paper/evidence/literature/review-round3-C18.json if present, docs/lab/paper/argument-nodes/C18.md and the C18 section of docs/lab/paper/counterarguments.md
 - [X] T012 [US2] Per reason: missed contrary works, cherry-picked/overstated links, directness disputes, base-rate comment, verdict, proposed wording, must_answer
 
 ## Phase 5: User Story 3 - Claim-level verdict (P2)
 
-- [X] T013 [US3] Write claim_verdict, strongest_counterargument and proposed_claim_wording; assemble docs/lab/paper/lit/redteam-C18.json (indent=1, UTF-8, LF)
+- [X] T013 [US3] Write claim_verdict, strongest_counterargument and proposed_claim_wording; assemble docs/lab/paper/evidence/literature/redteam-C18.json (indent=1, UTF-8, LF)
 
 ## Phase 6: Polish & validation
 
@@ -47,7 +47,7 @@ Scratch: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae
 
 ## Follow-up (open until OpenAlex budget resets)
 
-- [X] T016 After the OpenAlex daily budget resets (midnight UTC), rerun the 36 preregistered queries on OpenAlex (bearer key header only, per-page 10, pages 1-2), append calls to docs/lab/paper/lit/search-log-redteam-C18.jsonl with source `openalex`, screen new hits into docs/lab/paper/lit/screening-redteam-C18.csv, resolve OpenAlex ids for included works in docs/lab/paper/lit/redteam-C18.json, and report any base-rate change (done 2026-12-03: 72 calls, no 429; 606 new rows; base_rate replaced, old kept as base_rate_crossref_datacite; 4 new included works; node C18 updated); redone 2026-12-04 via the shared OpenAlex client: 72 calls HTTP 200, log specs/rp-155-c18-redteam/openalex-rerun-2026-12-04.jsonl; 8 new records screened (7 irrelevant, 1 mixed), none included; base_rate screened +3/+1/+1/+3, R4 mixed 24->25, opposes/supports unchanged, no verdict change; identities 13 verified, 6 DOI mismatches recorded
+- [X] T016 After the OpenAlex daily budget resets (midnight UTC), rerun the 36 preregistered queries on OpenAlex (bearer key header only, per-page 10, pages 1-2), append calls to docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl with source `openalex`, screen new hits into docs/lab/paper/evidence/literature/screening-redteam-C18.csv, resolve OpenAlex ids for included works in docs/lab/paper/evidence/literature/redteam-C18.json, and report any base-rate change (done 2026-12-03: 72 calls, no 429; 606 new rows; base_rate replaced, old kept as base_rate_crossref_datacite; 4 new included works; node C18 updated); redone 2026-12-04 via the shared OpenAlex client: 72 calls HTTP 200, log specs/rp-155-c18-redteam/openalex-rerun-2026-12-04.jsonl; 8 new records screened (7 irrelevant, 1 mixed), none included; base_rate screened +3/+1/+1/+3, R4 mixed 24->25, opposes/supports unchanged, no verdict change; identities 13 verified, 6 DOI mismatches recorded
 
 ## Dependencies
 

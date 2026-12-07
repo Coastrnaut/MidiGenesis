@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Written before any R3 query was run (T016, FR-001).
 
-Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/lit/C03.json` only `claim_text`, `revised_claim`
+Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/evidence/literature/C03.json` only `claim_text`, `revised_claim`
 and C03-R3 `text` / `revised_text`. Not read until Phase 2: R3 links, contrary, note, argument_note, closest_work, the
 C03 argument node, review files and the first-round `redteam-C03.json`.
 
