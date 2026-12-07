@@ -184,5 +184,19 @@ none of them is freeze-critical and no id is created for them. (c) was changed b
   MG-779's existing 2 tries with no wait, unchanged. No measured value, threshold, ordering or result field changed.
 - **Traceability**: every polled call in attempts.jsonl now carries `poller_start_attempts`, the number of poller start
   attempts for that unit. Each retry is also listed under Notes in deviations.md. result.json is unchanged.
-- **Equivalence** (research's conditions 1-3; E15 is a check entry, so there is no deviation row): see the evidence
-  line below.
+- **Equivalence** (research's conditions 1-3; E15 is a check entry, so there is no deviation row). Code and tests are
+  in commit a0086bb00 (first version 3f40e5f84).
+  - Tests: `research.r6_e15` passed (1331 s) on the slot's Release build. Its new planted part is
+    `start_retry_checks` in tests/r6/e15/test_e15.py. With 1 or 2 failed starts (an OSError, then exit 0xC0000142),
+    `bound_rows` returns the same rows as with no failure. With 3 failed starts it raises OSError. Through
+    `run_unit`: 0 or 1 failed start gives `observed` with 1 or 2 attempts; 3 failed starts give
+    `poller_unavailable` with error `poller start: ...` and 3 attempts. Every failed start was the start check on the
+    runner's own pid, and the poller was ready before the CLI launched (`ready_at <= launched_at`).
+  - Dev-fixture comparison: the E15 dry run on 2 dev songs and 2 dev briefs through main's runner and through this
+    branch's runner, with the same binaries. Both gave outcome not_estimable from 191 studio calls.
+    - result.json is identical once the run-to-run timing fields are masked (`achieved_interval_ms_max`, `sweeps`).
+    - deviations.md is identical apart from the run start time.
+    - result.md is byte-identical.
+    - attempts.jsonl is identical once timing, envelope hashes and the temporary root path are masked and
+      `poller_start_attempts` is dropped. The branch has `poller_start_attempts` 1 on all 190 polled calls.
+    - Endpoints, exits, ok flags and error codes are identical on every call.
