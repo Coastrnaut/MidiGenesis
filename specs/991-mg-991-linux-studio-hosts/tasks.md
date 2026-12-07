@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational (pins before any Linux branch is compiled in)
 
-- [ ] T002 Write tests/r7/linux_qt/linux_hosts.cmake: read the pins file (`<id> <platform> <sha256> <binary> <args...>`, `#` comments, `@FIXTURES@` replaced), run each applicable command with stdout to a file, require exit 0, compare file(SHA256) with the pin and fail naming the pin, command, got and want
+- [ ] T002 Write tests/r7/linux_qt/linux_hosts.cmake: read the pins file (`<id> <platform> <sha256> <binary> <args...>`, `#` comments), run each applicable command from the fixture directory with stdout to a file, require exit 0, compare file(SHA256) with the pin and fail naming the pin, command, got and want
 - [ ] T003 Planted check in tests/r7/linux_qt/linux_hosts.cmake: compare a copy of the first pin with one hex digit changed and fail with "planted pin change not detected" unless it is reported as differing
 - [ ] T004 Record tests/r7/linux_qt/host-pins.txt from the Windows build: core-catalog (all), ws-catalog, mgl-grammar-json, mgl-grammar-ebnf, mgl-validate-main-01 (windows)
 
