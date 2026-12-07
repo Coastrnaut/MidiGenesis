@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-help.schema.json",
+  "title": "mg_evidence --help --json result (MG-906, Round 7)",
+  "description": "The result object of `mg_evidence --help --json`: the fixed tool version, the envelope schema id, the R6-061 exit table and every registered command sorted by name.",
+  "type": "object",
+  "required": ["tool", "version", "envelope_schema", "exit_codes", "commands"],
+  "additionalProperties": false,
+  "properties": {
+    "tool": {"const": "mg_evidence"},
+    "version": {"type": "string"},
+    "envelope_schema": {"const": "mg.evidence.cli/1"},
+    "exit_codes": {"type": "object", "additionalProperties": {"type": "string"}},
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "summary", "schema", "usage"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "summary": {"type": "string"},
+          "schema": {"type": "string"},
+          "usage": {"type": "string"}
+        }
+      }
+    }
+  }
+}
