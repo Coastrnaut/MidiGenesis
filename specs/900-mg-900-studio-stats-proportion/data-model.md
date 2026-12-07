@@ -18,7 +18,8 @@ Exactly one form; keys of two forms, or none, exit 2. Booleans are not counts (e
 ## ProportionResult (mg.stats.proportion/1)
 
 Common: `schema`, `form` (single, paired, independent), `alternative`, `level`, `p` (the chosen alternative's p of
-the form's test; null when not estimable), `estimable` (bool), `reason` (string or null).
+the form's test as stats.py returns it; NaN as null), `estimable` (bool), `reason` (string or null),
+`overrides` (object; POWER_TARGET when mde_power is not 0.8).
 
 - single: `k`, `n`, `p0`, `estimate` (k / n or null), `wilson` [low, high], `clopper_pearson` [low, high],
   `binomial` {k, n, p0, p_two_sided, p_greater, p_less, reason?}, `rule_of_three` {upper, n, reason?}, `mde`
