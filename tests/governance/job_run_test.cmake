@@ -3,8 +3,12 @@
 # Inputs: ROOT (source dir), RUNNER (mg_job_run), PROBE (mg_error_mode_probe), WORK (scratch dir).
 #
 # A planted tree: outer.cmake starts writer.cmake, which sleeps 8 s and then writes a marker file. Each case starts the
-# tree and kills its top process after 3 s (execute_process TIMEOUT); a surviving writer would write its marker. Output
-# goes to files, never pipes, so a survivor cannot hold the caller's pipe open.
+# tree and kills its top process after 3 s; a surviving writer would write its marker. Output goes to files, never
+# pipes, so a survivor cannot hold the caller's pipe open.
+#
+# Chore C25: the probe's kill mode (mg_error_mode_probe --kill-after) does the kill, not execute_process TIMEOUT. CMake
+# 3.29 up to 3.31.9 (and 4.0.0-4.0.4, 4.1.0-4.1.2) leave the child running when TIMEOUT is reached, so on the hosted CI
+# runner the runner was never killed, the tree ran to its end and case 5 reported an orphan that no kill had made.
 cmake_minimum_required(VERSION 3.25)
 if(NOT CMAKE_HOST_WIN32)
     message(STATUS "job run: OK (not Windows: the runner execs the command; nothing to check)")
@@ -41,10 +45,18 @@ file(WRITE "${WORK}/outer.cmake"
      "execute_process(COMMAND \"${CMAKE_COMMAND}\" \"-DMARK=\${MARK}\" -P \"${WORK}/writer.cmake\")\n")
 
 function(_start_and_kill name)
-    execute_process(COMMAND ${ARGN} "${CMAKE_COMMAND}" "-DMARK=${WORK}/${name}.marker" -P "${WORK}/outer.cmake"
-                    TIMEOUT 3 RESULT_VARIABLE rc OUTPUT_FILE "${WORK}/${name}.out" ERROR_FILE "${WORK}/${name}.err")
-    message(STATUS "job run case '${name}': top process stopped (${rc})")
+    execute_process(COMMAND "${PROBE}" --kill-after 3000 ${ARGN} "${CMAKE_COMMAND}" "-DMARK=${WORK}/${name}.marker"
+                            -P "${WORK}/outer.cmake"
+                    TIMEOUT 60 RESULT_VARIABLE rc OUTPUT_FILE "${WORK}/${name}.out" ERROR_FILE "${WORK}/${name}.err")
+    if(NOT rc STREQUAL "0")
+        file(READ "${WORK}/${name}.out" out)
+        file(READ "${WORK}/${name}.err" err)
+        message(FATAL_ERROR "job run case '${name}': the top process was not running when the kill came (${rc})\n"
+                            "${out}\n${err}")
+    endif()
+    message(STATUS "job run case '${name}': top process killed after 3 s")
 endfunction()
+message(STATUS "job run: CMake ${CMAKE_VERSION}")
 
 # 5. Killing the runner ends the tree.
 _start_and_kill(runner_killed "${RUNNER}")
@@ -145,7 +157,10 @@ unset(ENV{MG_PROBE_RECORD})
 
 foreach(name runner_killed wrapper_killed leftover_ended)
     if(EXISTS "${WORK}/${name}.marker")
-        message(FATAL_ERROR "job run case '${name}': an orphaned process outlived the kill and wrote its marker")
+        file(READ "${WORK}/${name}.out" out)
+        file(READ "${WORK}/${name}.err" err)
+        message(FATAL_ERROR "job run case '${name}': an orphaned process outlived the kill and wrote its marker\n"
+                            "${out}\n${err}")
     endif()
 endforeach()
 foreach(name control_no_runner control_leftover)

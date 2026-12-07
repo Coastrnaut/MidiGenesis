@@ -1,6 +1,7 @@
 // MG-095 algorithm discovery lab.
 #include "midigenesis/evolution/lab.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 

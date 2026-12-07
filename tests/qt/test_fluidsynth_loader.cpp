@@ -224,8 +224,9 @@ private slots:
         double peak = 0;
         for (float v : buf.value().samples) peak = std::max(peak, std::abs(double(v)));
         QVERIFY(peak > 0.001);
-        // A changed file is no longer approved.
-        writeSf(d, "good.sf2", "changed");
+        // A changed file is no longer approved. The new content has a different length: the fingerprint cache keys on
+        // path, size and modification time, and a same-size rewrite within one timestamp tick would hit the cache.
+        writeSf(d, "good.sf2", "changed content");
         QCOMPARE(resolveBackend(s, {manifest}).code, QString("soundfont.unapproved"));
     }
 

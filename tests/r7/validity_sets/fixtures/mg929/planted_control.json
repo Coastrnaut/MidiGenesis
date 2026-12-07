@@ -1,0 +1,65 @@
+{
+ "stratum": "S",
+ "results": [
+  {
+   "song": "pc-01",
+   "seed": 20261203,
+   "file": "planted_control/pc-01-20261203.json"
+  },
+  {
+   "song": "pc-01",
+   "seed": 20261204,
+   "file": "planted_control/pc-01-20261204.json"
+  },
+  {
+   "song": "pc-01",
+   "seed": 20261205,
+   "file": "planted_control/pc-01-20261205.json"
+  },
+  {
+   "song": "pc-02",
+   "seed": 20261203,
+   "file": "planted_control/pc-02-20261203.json"
+  },
+  {
+   "song": "pc-02",
+   "seed": 20261204,
+   "file": "planted_control/pc-02-20261204.json"
+  },
+  {
+   "song": "pc-02",
+   "seed": 20261205,
+   "file": "planted_control/pc-02-20261205.json"
+  },
+  {
+   "song": "pc-03",
+   "seed": 20261203,
+   "file": "planted_control/pc-03-20261203.json"
+  },
+  {
+   "song": "pc-03",
+   "seed": 20261204,
+   "file": "planted_control/pc-03-20261204.json"
+  },
+  {
+   "song": "pc-03",
+   "seed": 20261205,
+   "file": "planted_control/pc-03-20261205.json"
+  },
+  {
+   "song": "pc-04",
+   "seed": 20261203,
+   "file": "planted_control/pc-04-20261203.json"
+  },
+  {
+   "song": "pc-04",
+   "seed": 20261204,
+   "file": "planted_control/pc-04-20261204.json"
+  },
+  {
+   "song": "pc-04",
+   "seed": 20261205,
+   "file": "planted_control/pc-04-20261205.json"
+  }
+ ]
+}

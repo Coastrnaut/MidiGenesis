@@ -53,9 +53,13 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/propose_only/propose_only.cma
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/toolsafety/fuzz/fuzz.cmake")  # MG-698
 # MG-835 (R6-259): exact CLI exit codes, test-suite honesty and end-user failure paths.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/end_user_paths/end_user_paths.cmake")
+# Round 7 G5b (MG-927..929): validity sets (critique set, paraphrase audit, plan fields, key batch, level checks).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r7/validity_sets/validity_sets.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
+# MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
+include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 
@@ -177,6 +181,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
+# Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.

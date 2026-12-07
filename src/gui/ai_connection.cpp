@@ -138,7 +138,7 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
       window_(window),
       policy_(policy),
       settingsFile_(std::move(settingsFile)),
-      store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
+      store_(store ? std::move(store) : qt::makePlatformCredentialStore()),
       ask_(std::move(ask)),
       claudeAccepted_(std::make_shared<std::atomic<bool>>(false)) {
     setObjectName(QStringLiteral("studioAiConnection"));

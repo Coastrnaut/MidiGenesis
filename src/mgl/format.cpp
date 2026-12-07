@@ -4,6 +4,7 @@
 #include "midigenesis/mgl/format.h"
 
 #include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <cmath>
 #include <cstdio>

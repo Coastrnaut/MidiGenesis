@@ -422,15 +422,23 @@ set_tests_properties(governance.msvc_flags_guard PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "msvc_flags_guard: OK [(]13 checks[)]"
                      FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
+# Chore C25: the test hands the wrapper this build's own mg_job_run (RUNNER), so it never depends on the runner lookup
+# finding a build tree by name (CI builds in build/windows-msvc-ci-ninja, which the lookup does not search).
+set(_mg_token_runner "")
+if(TARGET mg_job_run)
+    set(_mg_token_runner "-DRUNNER=$<TARGET_FILE:mg_job_run>")
+endif()
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
-                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
-foreach(_r7t repo_check_portable cmake_scripts_portable)
+# MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
+# contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")

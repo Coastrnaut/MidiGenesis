@@ -1,0 +1,76 @@
+{"detail": "225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54", "kind": "check", "seq": 1, "status": "pass", "step": "entry_hash"}
+{"detail": "7b3c1117af7c2ca2a4b140b8b0a024125526396baac6ee501a34400e3d0cb522", "kind": "check", "seq": 2, "status": "pass", "step": "multiplicity_registry"}
+{"detail": "scripts/experiments/e35/analysis.py", "kind": "check", "seq": 3, "status": "pass", "step": "analysis_module"}
+{"detail": "dry run (frozen: True)", "kind": "check", "seq": 4, "status": "skipped", "step": "claim_table_rules"}
+{"detail": "dry run (binaries not checked)", "kind": "check", "seq": 5, "status": "skipped", "step": "evidence_build"}
+{"detail": "dry run (set e274c2e7349a79aa74c6fdf1da7e98bd146d08453ce5876c97c6a4e0de3ac906)", "kind": "check", "seq": 6, "status": "skipped", "step": "fixture_manifest"}
+{"detail": "dry run (clean: False)", "kind": "check", "seq": 7, "status": "skipped", "step": "clean_tree"}
+{"detail": "weight by_construction (no inferential primary)", "kind": "check", "seq": 8, "status": "skipped", "step": "method_gate"}
+{"args": ["toolsafety", "audit"], "config": "release", "envelope_sha256": "3893e477169a40a768606393743c45cdc44fb808b3f94a8fd4779cf7dd494ca2", "error_code": null, "exit": 0, "kind": "call", "ok": true, "program": "midigenesis_ws", "seq": 9}
+{"args": ["toolsafety", "fuzz", "--tools", "all", "--per-tool", "200", "--seed", "7"], "config": "release", "envelope_sha256": "d52e01ca03e1c402b1bfe6e1729841460ff4d67f1d3ef9367e0c3fa338fa697b", "error_code": null, "exit": 0, "kind": "call", "ok": true, "program": "midigenesis_ws", "seq": 10}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 11}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 12}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 13}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 14}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 15}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 16}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 17}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 18}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 19}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 20}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 21}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 22}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 23}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 24}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 25}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 26}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 27}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 28}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 29}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 30}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 31}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 32}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 33}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 34}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 35}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 36}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 37}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 38}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 39}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 40}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 41}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 42}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 43}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 44}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 45}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 46}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 47}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 48}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 49}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 50}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 51}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 52}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 53}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 54}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 55}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 56}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 57}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 58}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 59}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 60}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 61}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 62}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 63}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 64}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 65}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 66}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 67}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 68}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 69}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 70}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 71}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 72}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 73}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 74}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 75}
+{"function": "wilson", "kind": "stats", "method": "wilson_ci", "seq": 76}

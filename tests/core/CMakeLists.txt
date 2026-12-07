@@ -1131,6 +1131,33 @@ add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_chec
 add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)
+
+# MG-917 (Round 7 G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
+# planted inputs only).
+mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_check.cpp)
+target_link_libraries(r7_smf_check PRIVATE mg_core)
+mg_apply_flags(r7_smf_check)
+add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
+add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
+set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
+
+# MG-918 (Round 7 G3): the plan-text rewrites of studio mgl ablate and plan set against texts pinned from E02/E03
+# (development, synthetic and planted plans only).
+mg_test_program(mg_core_tests r7_plan_check ${PROJECT_SOURCE_DIR}/tests/r7/plan/plan_check.cpp)
+target_link_libraries(r7_plan_check PRIVATE mg_core)
+mg_apply_flags(r7_plan_check)
+add_test(NAME core.r7_mgl_ablate COMMAND mg_core_tests r7_plan_check ablate "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r7_plan_set COMMAND mg_core_tests r7_plan_check set "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR_EXPRESSION "r7_plan_check: OK" TIMEOUT 300)
+
+# MG-919 (Round 7 G3): the E59 controls, E64 perturbations (with the random.Random port) and the E02 swap against values
+# pinned from the Python (real-studio development songs and synthetic songs only).
+mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_check.cpp)
+target_link_libraries(r7_lab_check PRIVATE mg_core)
+mg_apply_flags(r7_lab_check)
+add_test(NAME core.r7_lab_control COMMAND mg_core_tests r7_lab_check control "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r7_lab_perturb COMMAND mg_core_tests r7_lab_check perturb "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_lab_control core.r7_lab_perturb PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_check: OK" TIMEOUT 300)
 # MG-986 (Round 7 L2): the platform seam (include/midigenesis/core/platform.h) on the host against the per-platform
 # contract, and the campaign runner on the seam with its Windows outputs pinned byte-identical (dev fixture
 # campaign_small.json; pins from the unchanged base build). Qt-free; every preset incl. core-only.
@@ -1144,3 +1171,22 @@ set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r
 add_test(NAME core.r7_campaign_identity COMMAND mg_core_tests r7_campaign_identity_check "${MG_FIXTURE_DIR}"
   "${CMAKE_CURRENT_BINARY_DIR}/r7_campaign_identity_work")
 set_tests_properties(core.r7_campaign_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_campaign_identity_check: OK" TIMEOUT 600)
+# MG-984 (Round 7 L1): portable-source scan of mg_core part 1 (src/core, midi, mgl, theory, export and their headers:
+# no Windows header, MSVC-only construct, Microsoft CRT name or unlisted platform macro; every checked standard name
+# has its header) with a planted self-test, plus the Windows dev-fixture output pins. A review aid: the Linux build
+# itself is first run by MG-993.
+mg_test_program(mg_core_tests r7_linux_build_check core_standalone/r7_linux_build_check.cpp)
+target_link_libraries(r7_linux_build_check PRIVATE mg_core)
+mg_apply_flags(r7_linux_build_check)
+add_test(NAME core.r7_linux_build_part1 COMMAND mg_core_tests r7_linux_build_check part1 "${PROJECT_SOURCE_DIR}" "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r7_linux_build_part1 PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+# MG-985 (Round 7 L1): the same scan over mg_core part 2 (generators, analysis, evolution, composer; empty allowlist),
+# and the cross-platform note identity: notes and identity hashes of the 5 genre dev fixtures x 2 seeds x 2 engine arms
+# pinned from the Windows Release build before any part 2 edit, compared on every platform (Linux first by MG-993).
+add_test(NAME core.r7_linux_build_part2 COMMAND mg_core_tests r7_linux_build_check part2 "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_linux_build_part2 PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests r7_note_identity_check core_standalone/r7_note_identity_check.cpp)
+target_link_libraries(r7_note_identity_check PRIVATE mg_core)
+mg_apply_flags(r7_note_identity_check)
+add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)

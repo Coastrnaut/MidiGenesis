@@ -2,6 +2,7 @@
 #include "midigenesis/export/production_midi.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
