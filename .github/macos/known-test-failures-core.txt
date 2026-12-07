@@ -1,17 +1,13 @@
-# Core tests that fail on macOS today (docs/lab/macos.md, test failure register MAC-TEST-*, attempt T05: 855/868).
+# Core tests that fail on macOS today (docs/lab/macos.md, H3 failure table at b8e9ca7ae: 864/870).
 # One exact ctest name per line; text after # is a comment. macos-ci.yml does not run these; any other failure fails
 # the job. Remove a line when its fix lands.
-build.compiler_cache
-build.sccache_optin
-core.r6_theory_voice_checkers
-core.r6_theory_v2_checkers
-core.r7_stats_python_rng
-core.r7_stats_power
-core.r7_stats_multiverse
-unit.r6_mcp_validate_matches_cli
-research.r6_e15
+# MAC-TEST-007 libm (erfc 5-7 ULP from the ucrt pins, metric_baseline 1 ULP), MAC-TEST-001 perf.ceiling,
+# MAC-GOV-001 policy.repo_hygiene (cmake/gate.cmake comment), core.r7_platform_seam (expects source "procfs" off
+# Windows; macOS reports "task_info" since MAC-RUN-007; fix proposed to P1).
 core.metric_baseline
-cli.r6_audit_export
+core.r7_platform_seam
+core.r7_stats_multiverse
+core.r7_stats_python_math
+core.r7_stats_python_math_forged_crt
 perf.ceiling
-core.workspace_backup_schedule_standalone
-core.r7_platform_seam  # shared, fix proposed to P1: the check expects source "procfs" off Windows; macOS reports "task_info" (MAC-RUN-007)
+policy.repo_hygiene

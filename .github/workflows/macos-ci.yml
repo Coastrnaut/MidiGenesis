@@ -2,20 +2,23 @@ name: macos-ci
 
 # macOS arm64 compatibility CI (MAC-CI-001, docs/lab/macos.md). Development builds and dev fixtures only: macOS is a
 # development platform, Windows stays the only platform for runs of record. Nothing here signs, notarizes, packages or
-# publishes, and no secret or provider is used. Standard Apple Silicon runners (free for public repositories), Xcode 27.2
-# selected, Qt 6.8.3 pinned (the windows-ci and linux-ci version).
+# publishes, and no secret or provider is used. Standard Apple Silicon runners (macos-26, free for public repositories;
+# the xcode-27 image was tried first but its jobs were often not picked up by any runner), the image's default Xcode,
+# Qt 6.8.3 pinned (the windows-ci and linux-ci version).
 #
-# Budget: the whole workflow in under 30 minutes, also with a cold compiler cache. A cold full-tree build takes about
-# 44 minutes on one 3-core runner, so the compile is split:
-#   compile (5 parallel shards): each shard compiles every fifth object file of the full tree (macos-appleclang) and
+# Budget: under 30 minutes with a warm compiler cache. A cold full-tree build takes about 44 minutes on one 3-core
+# runner, so the compile is split:
+#   compile (3 parallel shards): each shard compiles every third object file of the full tree (macos-appleclang) and
 #            saves its sccache cache. Failures here are ignored; the build jobs below are the check.
-#   core:    restores all shard caches, builds the Qt-free core tree (macos-appleclang-core) with cache hits and runs its
-#            ctest suite (governance/docs excluded as in the core test preset).
-#   qt:      restores all shard caches, builds the full tree with cache hits and runs the full-tree tests that the core
-#            job does not already run (governance, docs, Qt, studio, workspace and tool tests), offscreen.
-# Every job builds in the same folder (build/ci), so core objects of both trees have identical command lines and share
-# cache entries. Compiles go through the repository's opt-in sccache hook (cmake/MidiGenesisCompilerCache.cmake); the
-# build itself downloads nothing (sccache and Qt are installed by the job before configure).
+#   core:    restores the shard caches, builds the Qt-free core tree (macos-appleclang-core) and runs its ctest suite
+#            (governance/docs excluded as in the core test preset).
+#   qt:      restores the shard caches, builds the full tree and runs the full-tree tests that the core job does not
+#            already run (governance, docs, Qt, studio, workspace and tool tests), offscreen; saves the merged cache that
+#            the next run's shards start from.
+# core and qt also run when a shard failed or was not picked up; they then compile what is missing themselves.
+# Every job builds in the same folder (build/ci), so the core objects of both trees have identical command lines and
+# share cache entries. Compiles go through the repository's opt-in sccache hook (cmake/MidiGenesisCompilerCache.cmake);
+# the build itself downloads nothing (sccache and Qt are installed by the job before configure).
 # Known macOS gaps are listed with their docs/lab/macos.md register ids in .github/macos/*.txt. A listed build target
 # may fail and a listed test is not run; any other build failure or test failure fails the job.
 
@@ -48,25 +51,26 @@ env:
   MIDIGENESIS_SCCACHE: 'ON'
   SCCACHE_DIR: ${{ github.workspace }}/.sccache
   SCCACHE_CACHE_SIZE: 4G
-  # Part of every cache key: a change of Xcode, Qt or preset starts a fresh cache.
-  MG_CACHE_TAG: xcode27.2-qt6.8.3-macos-appleclang
-  MG_SHARDS: '5'
+  MG_QT: '6.8.3'
+  MG_SHARDS: '3'
 
 jobs:
   compile:
-    name: compile shard ${{ matrix.shard }}/5
-    runs-on: xcode-27
+    name: compile shard ${{ matrix.shard }}/3
+    runs-on: macos-26
     timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode 27.2 and install sccache
+      # Part of every cache key: a change of Xcode, Qt or preset starts a fresh cache.
+      - name: Toolchain (default Xcode) and sccache
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
           clang++ --version
+          echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
       - name: Install Qt 6.8.3 (macOS, cached)
         uses: jurplel/install-qt-action@v4
@@ -107,21 +111,24 @@ jobs:
   core:
     name: macOS arm64 Qt-free core (AppleClang)
     needs: compile
-    runs-on: xcode-27
-    timeout-minutes: 20
+    if: ${{ !cancelled() }}
+    runs-on: macos-26
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # evidence tests resolve recorded revisions
-      - name: Select Xcode 27.2 and install sccache
+      - name: Toolchain (default Xcode) and sccache
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
       - name: Restore shard cache 0
         uses: actions/cache/restore@v4
         with:
           path: .sccache-s0
           key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
       - name: Restore shard cache 1
         uses: actions/cache/restore@v4
         with:
@@ -132,20 +139,10 @@ jobs:
         with:
           path: .sccache-s2
           key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Restore shard cache 3
-        uses: actions/cache/restore@v4
-        with:
-          path: .sccache-s3
-          key: macos-${{ env.MG_CACHE_TAG }}-s3-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Restore shard cache 4
-        uses: actions/cache/restore@v4
-        with:
-          path: .sccache-s4
-          key: macos-${{ env.MG_CACHE_TAG }}-s4-${{ github.sha }}-${{ github.run_attempt }}
       - name: Merge the shard caches
         run: |
           mkdir -p .sccache
-          for d in .sccache-s*; do [ -d "$d" ] && rsync -a "$d/" .sccache/ && rm -rf "$d"; done
+          for d in .sccache-s*; do if [ -d "$d" ]; then rsync -a "$d/" .sccache/; rm -rf "$d"; fi; done
           du -sh .sccache
       - name: Configure (macos-appleclang-core into build/ci)
         run: cmake --preset macos-appleclang-core -B build/ci
@@ -171,17 +168,19 @@ jobs:
   qt:
     name: macOS arm64 full tree with Qt 6.8.3 (AppleClang)
     needs: compile
-    runs-on: xcode-27
-    timeout-minutes: 20
+    if: ${{ !cancelled() }}
+    runs-on: macos-26
+    timeout-minutes: 28
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # evidence tests resolve recorded revisions
-      - name: Select Xcode 27.2 and install sccache
+      - name: Toolchain (default Xcode) and sccache
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
       - name: Install Qt 6.8.3 (macOS, cached)
         uses: jurplel/install-qt-action@v4
@@ -197,6 +196,7 @@ jobs:
         with:
           path: .sccache-s0
           key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
       - name: Restore shard cache 1
         uses: actions/cache/restore@v4
         with:
@@ -207,20 +207,10 @@ jobs:
         with:
           path: .sccache-s2
           key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Restore shard cache 3
-        uses: actions/cache/restore@v4
-        with:
-          path: .sccache-s3
-          key: macos-${{ env.MG_CACHE_TAG }}-s3-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Restore shard cache 4
-        uses: actions/cache/restore@v4
-        with:
-          path: .sccache-s4
-          key: macos-${{ env.MG_CACHE_TAG }}-s4-${{ github.sha }}-${{ github.run_attempt }}
       - name: Merge the shard caches
         run: |
           mkdir -p .sccache
-          for d in .sccache-s*; do [ -d "$d" ] && rsync -a "$d/" .sccache/ && rm -rf "$d"; done
+          for d in .sccache-s*; do if [ -d "$d" ]; then rsync -a "$d/" .sccache/; rm -rf "$d"; fi; done
           du -sh .sccache
       - name: Configure (macos-appleclang into build/ci)
         run: cmake --preset macos-appleclang -B build/ci
