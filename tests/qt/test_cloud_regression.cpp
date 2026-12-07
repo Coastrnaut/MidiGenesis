@@ -43,7 +43,7 @@ const QString kKeyC = "custom-FAKE-key-cccccccccccccccccccc-CT98";
 const char* kModel = "claude-fake-model";
 
 // Account labels are assembled at run time from a prefix and the reserved .invalid domain.
-QString acct(const char* who) { return QString("acct-%1").arg(QString::fromLatin1(who)) + QChar('@') + QStringLiteral("fixture.invalid"); }
+QString fixtureAccount(const char* who) { return QString("acct-%1").arg(QString::fromLatin1(who)) + QChar('@') + QStringLiteral("fixture.invalid"); }
 
 class MemoryStore : public CredentialStore {
 public:
@@ -120,7 +120,7 @@ QByteArray bodyOf(const QByteArray& raw) {
     return i < 0 ? QByteArray() : raw.mid(i + 4);
 }
 QByteArray keyFileText() {
-    return (acct("a") + "\n" + kKeyA + "\n\n" + acct("b") + "\n" + kKeyB + "\n\n" + acct("c") + "\n" + kKeyC + "\n").toUtf8();
+    return (fixtureAccount("a") + "\n" + kKeyA + "\n\n" + fixtureAccount("b") + "\n" + kKeyB + "\n\n" + fixtureAccount("c") + "\n" + kKeyC + "\n").toUtf8();
 }
 
 // The studio chain: privacy -> recording -> consent gate -> account failover -> budget -> Claude adapter -> transport.
@@ -217,12 +217,12 @@ void TestCloudRegression::unusableKeysFailOverInFileOrder() {
         QCOMPARE(n.kind, AccountNoticeKind::Switched);
         QVERIFY(!QString::fromStdString(n.text).contains("FAKE"));
     }
-    QVERIFY(QString::fromStdString(s.failover->notices()[0].text).contains(acct("a")));
-    QVERIFY(QString::fromStdString(s.failover->notices()[0].text).contains(acct("b")));
+    QVERIFY(QString::fromStdString(s.failover->notices()[0].text).contains(fixtureAccount("a")));
+    QVERIFY(QString::fromStdString(s.failover->notices()[0].text).contains(fixtureAccount("b")));
     const auto per = s.budget->ledger().perAccount();
-    QCOMPARE(per.at(acct("a").toStdString()).failures, 1);
-    QCOMPARE(per.at(acct("b").toStdString()).failures, 1);
-    QCOMPARE(per.at(acct("c").toStdString()).outputTokens, std::int64_t(3));
+    QCOMPARE(per.at(fixtureAccount("a").toStdString()).failures, 1);
+    QCOMPARE(per.at(fixtureAccount("b").toStdString()).failures, 1);
+    QCOMPARE(per.at(fixtureAccount("c").toStdString()).outputTokens, std::int64_t(3));
     QVERIFY(!QString::fromStdString(s.budget->ledger().summary()).contains("FAKE"));
 }
 
@@ -247,7 +247,7 @@ void TestCloudRegression::usageLimitsNeverSwitchAccounts() {
         QVERIFY(!r.ok);
         QCOMPARE(r.failure.kind, row.kind);
         QCOMPARE(keysSeen(s.srv), QStringList({kKeyA}));  // no automatic switch
-        QCOMPARE(QString::fromStdString(s.pool->activeEmail()), acct("a"));
+        QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));
         QCOMPARE(int(s.failover->notices().size()), 1);
         QCOMPARE(s.failover->notices()[0].kind, AccountNoticeKind::LimitReached);
         QVERIFY(!QString::fromStdString(s.failover->notices()[0].text).contains("FAKE"));
@@ -329,7 +329,7 @@ void TestCloudRegression::redirectsAreNeverFollowed() {
     }
     QCOMPARE(other.requests.size(), 0);
     QCOMPARE(other.connections, 0);
-    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), acct("a"));  // not a key problem: no failover
+    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));  // not a key problem: no failover
 }
 
 void TestCloudRegression::toolInjectionIsRefused() {
@@ -392,7 +392,7 @@ void TestCloudRegression::cancelBeforeSendingSendsNothing() {
     QCOMPARE(r.failure.kind, FailureKind::Cancelled);
     QCOMPARE(s.srv.requests.size(), 0);
     QCOMPARE(s.srv.connections, 0);
-    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), acct("a"));
+    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));
     QVERIFY(s.failover->notices().empty());
 }
 
@@ -415,7 +415,7 @@ void TestCloudRegression::cancellationIsPromptAndUncharged() {
     QCOMPARE(a.failureCode, std::string("provider.cancelled"));
     QCOMPARE(a.chargedOutput, std::int64_t(32));
     QVERIFY(!a.cost.known);
-    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), acct("a"));
+    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));
     QVERIFY(s.failover->notices().empty());
 }
 
