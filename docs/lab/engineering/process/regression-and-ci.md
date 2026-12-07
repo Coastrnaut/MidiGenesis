@@ -136,6 +136,50 @@ the note can be made before or after committing the edit). `validate` then accep
 still have the noted hashes and the identifier set is unchanged; any further edit needs a new note, and a note made for
 another gated revision does not count.
 
+### Folder moves: `mg_ledger repath` (chore C39, 2026-12-07)
+
+When an archive folder moves (owner decision 2026-12-07: research's paper archive folders move and every reference is
+updated, gated `specs/` folders included), record each path substitution once:
+
+```powershell
+mg_ledger repath --from paper/lit --to paper/evidence/literature --note "owner 2026-12-07: paper archive folders move (research move plan)"
+```
+
+The pair is stored in the ledger's top-level `path_repins` list (`from`, `to`, `note`, `utc`). The frozen-spec checks
+(`FROZEN-DRIFT` in `mg_ledger lint` and `mg_ledger premerge frozen`, `STALE` in `mg_ledger premerge check`, and the
+"stale evidence" rule of `mg_ledger validate`) then accept a changed file (status M) in a passed feature's spec folder
+when replacing every recorded NEW by its OLD gives back the gated blob byte for byte. Rules:
+
+- Matching is substring replacement where the match must be followed by a character outside `[A-Za-z0-9_-]` or by the
+  end of the text, so `paper/lit` covers `docs/lab/paper/lit/...` and `paper/lit/...` but never `paper/literature`.
+  Pairs are reversed longest `to` first.
+- Any other difference (one changed word) is still drift. Added, removed and renamed files are not covered; a
+  wording note still covers a real wording change of spec.md/plan.md. `validate` compares the committed (HEAD) file.
+- `repath` refuses a NEW that already occurs in any gated spec file at its gated revision (the reversal would be
+  ambiguous), a second pair with the same NEW, a path without `/`, and, by owner rule ("dont touch the experiment
+  registration"), any OLD or NEW that is, contains or is part of a registration path: `scripts/experiments/frozen.json`,
+  every tracked `*frozen.json`, every tracked path named inside one of those files (e.g. the claim-table rules and
+  `scripts/experiments/multiplicity_registry.json`), `docs/lab/round6/experiments-r6.md` (the entries frozen.json
+  hashes), `docs/lab/paper/v2/deviation-log.md` and `docs/lab/paper/deviations.md`, and any name containing
+  `frozen.json`, `deviation-log`, `deviations.md`, `experiments-r6.md`, `multiplicity_registry` or
+  `claim-table-rules`. A registration file never matches through a repath, and `validate` reports a recorded pair
+  that breaks these rules.
+- `premerge check` takes the pairs from the base ledger and from the branch's own ledger, so the move branch records
+  its pairs together with the move; `premerge frozen`, `lint` and `validate` read the ledger they check.
+- Only these spec-folder checks read `path_repins`. Other governed files (the plan documents, `ledger-append.json`,
+  the ledger's own text, style-band sources) are not frozen by these checks; their own governance tests still apply
+  and must pass with the moved paths.
+
+After the move, confirm the registration is byte-identical to the last commit before it:
+
+```powershell
+mg_ledger registration-unchanged --base <commit-before-the-move>
+```
+
+It prints `OK registration unchanged: ...` (exit 0), or one `REGISTRATION-CHANGED <path> (...)` line per changed,
+added or removed registration file and a `FAIL` line (exit 1). It is a lead command, not a CTest, because a gate has no
+stable pre-move base; CTest `governance.r6_ledger_repath` covers it on planted repositories.
+
 A feature that is `pass` is never moved back to another state: `mg_ledger set MG-XXX <state>` is refused and points
 to a new MG ID or the next round. Only the owner can override it with `--reopen-owner "<reason>"`; the reason is kept
 as a note and appears in the owner review.

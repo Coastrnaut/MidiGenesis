@@ -142,3 +142,5 @@ tests/evidence/** -text
 # MG-929: the synthetic frozen level set is hashed byte for byte (E43 freeze_check reads raw bytes)
 tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
+# MG-934 real studio captures (condition 9): manifest.json pins the SHA-256 of the exact LF bytes
+tests/evidence/entries/e59/real/*.json -text
