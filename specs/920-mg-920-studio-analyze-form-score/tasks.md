@@ -33,7 +33,13 @@
 ## Phase 6: Polish
 
 - [ ] T011 Regenerate the command catalog, studio action audit and studio client api block with `cmake -DREASON=... -DCLASS=catalogs -P cmake/goldens_update.cmake` (never by hand); docs/lab/reference/cli/command-catalog.md, scripts/experiments/studio.py
-- [ ] T012 Build Release, run `ctest -R "^(core\.r7_form_score|cli\.r7_form_score)$"` and the catalog/docs/governance checks; the full Release ctest runs once for the group after the final `git merge main`
+- [ ] T012 Confirm scripts/experiments/e02/analysis.py is unchanged in the branch diff (FR-013) and that the command writes nothing and opens no connection (FR-008: no output option, no network code in the command file); then build Release, run `ctest -R "^(core\.r7_form_score|cli\.r7_form_score)$"` and the catalog/docs/governance checks; the full Release ctest runs once for the group after the final `git merge main`
+
+## Requirement coverage
+
+FR-001 T005; FR-002 T004, T006, T007; FR-003 T002, T006; FR-004 T005, T008; FR-005 T009; FR-006 T005, T011; FR-007 T005, T008;
+FR-008 T012; FR-009 T004; FR-010 T006-T008; FR-011 T007; FR-012 T008; FR-013 T012. SC-001 T007, T008; SC-002 T007, T008;
+SC-003 T008; SC-004 T010; SC-005 T012.
 
 ## Dependencies
 
