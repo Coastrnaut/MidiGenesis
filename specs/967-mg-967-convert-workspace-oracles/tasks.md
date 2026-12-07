@@ -40,8 +40,8 @@ Order: smallest first. Each task ends with its commit (US3 rule).
 
 ## Phase 5 (optional, only if research accepts D2 before this feature's gate)
 
-- [ ] T013 [US2] Convert test_workspace_sqlite_oracle.py to tests/scripts/test_workspace_sqlite_oracle.cpp (mg_qt_tests, QSQLITE read-only, hand-written queries; WAL mode, application_id, user_version, integrity_check, foreign_key_check, table set, migration hash, blob content addresses, revision sequences, head chains, fixture counts, durability event) with evidence; delete the .py; update retained.md
-- [ ] T014 [US2] Convert test_workspace_fault_oracle.py likewise (canonical table digests excluding `_at` columns and durability.verified events; before/after classification per fault phase) with evidence; delete the .py; update retained.md
+- [X] T013 [US2] Convert test_workspace_sqlite_oracle.py to tests/scripts/test_workspace_sqlite_oracle.cpp (mg_qt_tests, QSQLITE read-only, hand-written queries; WAL mode, application_id, user_version, integrity_check, foreign_key_check, table set, migration hash, blob content addresses, revision sequences, head chains, fixture counts, durability event) with evidence; delete the .py; update retained.md. Outcome (2026-12-07): research accepted D2 with conditions (a)-(d); condition (b) is not met (the expected migration list is derived from the product DDL files at run time), so the oracle stays Python as recorded in evidence/retained.md; nothing converted
+- [X] T014 [US2] Convert test_workspace_fault_oracle.py likewise (canonical table digests excluding `_at` columns and durability.verified events; before/after classification per fault phase) with evidence; delete the .py; update retained.md. Outcome (2026-12-07): condition (c) is not met (faults are injected through the product's test-only statement hook, not at byte level), so the oracle stays Python as recorded in evidence/retained.md; nothing converted
 
 ## Phase 6: Polish
 
