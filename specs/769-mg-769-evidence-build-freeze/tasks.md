@@ -55,7 +55,7 @@ freeze once.
 - [ ] T020 Core-release check: the gate builds and tests the Release core (agents never build the core presets); the record's core-release configuration reports `qt: false` (open: needs the T016 record)
 - [ ] T021 Write .autonomy/evidence/MG-769/evidence-build-check.json (each command, exit code, outcome, log sha256, freeze commit, revision); never commit it (open: needs the freeze)
 - [X] T022 Checklist count: `grep -c "\- \[ \]" specs/769-mg-769-evidence-build-freeze/checklists/*.md` prints 0 for every file
-- [ ] T023 Full Release ctest after the final `git merge main`, then the final report (freeze commit, bin-root, outcomes, test counts) to the lead
+- [ ] T023 Full Release ctest after the final `git merge main`, then the final report (freeze commit, bin-root, outcomes, test counts) to the lead (pre-freeze part run: full Release ctest on 39e6412a8 after the final main merge, 1702/1703, the one failure governance.r6_premerge_freshness on wall-clock under load (10.6 s vs 10 s) and the rebuilt test_studio plus the three MG-769 tests rerun green; stays open for the post-freeze run and report)
 
 ## Dependencies
 
