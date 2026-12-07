@@ -7,8 +7,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Reuse MG-938 T001-T003 (merge, reconfigure, oracle sha, M3 test folder); note the oracle sha in docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md and e44.md
-- [ ] T002 Check whether a C++ corpus selection command (G6, MG-913) is on main; record the choice of research K5 in each step list's comment and in the e07/e44 reports
+- [X] T001 Reuse MG-938 T001-T003 (merge, reconfigure, oracle sha, M3 test folder); note the oracle sha in docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md and e44.md
+- [X] T002 Check whether a C++ corpus selection command (G6, MG-913) is on main; record the choice of research K5 in each step list's comment and in the e07/e44 reports
 
 ## Phase 2: Foundational
 
@@ -19,23 +19,23 @@
 
 **Independent test**: `research.r7_equiv_e01`.
 
-- [ ] T005 [US1] Implement E01 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, N_SEEDS, COMMANDS, ARMS, DECISIVE, PERTURBATIONS; overridable ENGINE_DIRS, SONG_IDS, N_SEEDS) in tools/evidence/entries/e01.cpp
-- [ ] T006 [US1] Implement E01 analysis from steps.json and recorded files: realisation status rules (timeout, crash exit 1 or non-zero without envelope excluded; refused; observed), hash tables with build-label headers, mismatch rows from `smf diff` (engine = first_difference.track_name), rates, by-engine counts, RT-C20-1, metric identity, outcome and reason text, writing hashes-<config>.tsv and mismatches.json in tools/evidence/entries/e01.cpp
-- [ ] T007 [US1] Rewrite scripts/experiments/e01/analysis.py as a step list (binaries and catalog checks, labels, four arms, five perturbations with env/cwd/spaced copy, one `smf diff --what events` per compared pair, metrics calls, steps.json, `entry analyze --entry E01`)
-- [ ] T008 [US1] Point tests/r6/e01/test_e01.py at the exported oracle (load path only)
-- [ ] T009 [P] [US1] Tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals, call-log extra and reordered call cases (FR-008, SC-003), overrides, snapshot output.sha256 equals the file sha256 (pinned), identity census across runs and configurations (pinned), key presence
-- [ ] T010 [US1] Equivalence step in tests/evidence/entries/m3/equiv_m3.cmake: D (one engine dir, 2 dev songs under main-NN names, 1 seed), P (planted core-release difference, crash), not_estimable (no core-release binaries), not_run (missing predecessor), class I (R6-004 snapshot hashes only); register `research.r7_equiv_e01`
+- [X] T005 [US1] Implement E01 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, N_SEEDS, COMMANDS, ARMS, DECISIVE, PERTURBATIONS; overridable ENGINE_DIRS, SONG_IDS, N_SEEDS) in tools/evidence/entries/e01.cpp
+- [X] T006 [US1] Implement E01 analysis from steps.json and recorded files: realisation status rules (timeout, crash exit 1 or non-zero without envelope excluded; refused; observed), hash tables with build-label headers, mismatch rows from `smf diff` (engine = first_difference.track_name), rates, by-engine counts, RT-C20-1, metric identity, outcome and reason text, writing hashes-<config>.tsv and mismatches.json in tools/evidence/entries/e01.cpp
+- [X] T007 [US1] Rewrite scripts/experiments/e01/analysis.py as a step list (binaries and catalog checks, labels, four arms, five perturbations with env/cwd/spaced copy, one `smf diff --what events` per compared pair, metrics calls, steps.json, `entry analyze --entry E01`)
+- [X] T008 [US1] Point tests/r6/e01/test_e01.py at the exported oracle (load path only)
+- [X] T009 [P] [US1] Tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals, call-log extra and reordered call cases (FR-008, SC-003), overrides, snapshot output.sha256 equals the file sha256 (pinned), identity census across runs and configurations (pinned), key presence
+- [X] T010 [US1] Equivalence step in tests/evidence/entries/m3/equiv_m3.cmake: D (one engine dir, 2 dev songs under main-NN names, 1 seed), P (planted core-release difference, crash), not_estimable (no core-release binaries), not_run (missing predecessor), class I (R6-004 snapshot hashes only); register `research.r7_equiv_e01`
 
 ## Phase 4: User Story 2 - E07 (P1)
 
 **Independent test**: `research.r7_equiv_e07`.
 
-- [ ] T011 [US2] Implement E07 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, SEED, COMMANDS, X8, DEVIATIONS, RT_C19_2_REASON; overridable ENGINE_DIRS, SONG_IDS) in tools/evidence/entries/e07.cpp
-- [ ] T012 [US2] Implement E07 analysis: rows from recorded export/reimport status and `smf diff --what notes` fields, census, recorded-path rows from the steps.json selection, path counts per provider, X8 rows, decompile path from the catalog, RT-C08-2, RT-C19-2, MusicXML deviation, units.json, roundtrip-paths.json, outcome in tools/evidence/entries/e07.cpp
-- [ ] T013 [US2] Rewrite scripts/experiments/e07/analysis.py as a step list (catalog, per unit export package and snapshot re-import, `smf diff --what notes [--drop-report]`, recorded-plan selection per K5 into steps.json, `entry analyze --entry E07`)
-- [ ] T014 [US2] Point tests/r6/e07/test_e07.py at the exported oracle (load path only)
-- [ ] T015 [P] [US2] Tests: describe census, refusals, call-log extra and reordered call cases, overrides, export roundtrip census pinned, missing drop report counts all differences unreported, key presence in tests/evidence/entries/m3/test_m3.cpp
-- [ ] T016 [US2] Equivalence step for E07: D (2 dev songs, one engine dir), P (planted re-import losing a note with and without a covering drop-report item, crash), recorded sources absent (not_estimable path), not_run; register `research.r7_equiv_e07`
+- [X] T011 [US2] Implement E07 constants and `describe` (ENGINE_DIRS, SONGS, SONG_IDS, SEED, COMMANDS, X8, DEVIATIONS, RT_C19_2_REASON; overridable ENGINE_DIRS, SONG_IDS) in tools/evidence/entries/e07.cpp
+- [X] T012 [US2] Implement E07 analysis: rows from recorded export/reimport status and `smf diff --what notes` fields, census, recorded-path rows from the steps.json selection, path counts per provider, X8 rows, decompile path from the catalog, RT-C08-2, RT-C19-2, MusicXML deviation, units.json, roundtrip-paths.json, outcome in tools/evidence/entries/e07.cpp
+- [X] T013 [US2] Rewrite scripts/experiments/e07/analysis.py as a step list (catalog, per unit export package and snapshot re-import, `smf diff --what notes [--drop-report]`, recorded-plan selection per K5 into steps.json, `entry analyze --entry E07`)
+- [X] T014 [US2] Point tests/r6/e07/test_e07.py at the exported oracle (load path only)
+- [X] T015 [P] [US2] Tests: describe census, refusals, call-log extra and reordered call cases, overrides, export roundtrip census pinned, missing drop report counts all differences unreported, key presence in tests/evidence/entries/m3/test_m3.cpp
+- [X] T016 [US2] Equivalence step for E07: D (2 dev songs, one engine dir), P (planted re-import losing a note with and without a covering drop-report item, crash), recorded sources absent (not_estimable path), not_run; register `research.r7_equiv_e07`
 
 ## Phase 5: User Story 3 - E44 (P1)
 
@@ -51,7 +51,7 @@
 ## Phase 6: User Story 4 - Evidence (P2)
 
 - [ ] T023 [US4] Write docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md, e44.md (oracle sha, inputs/classes, per-field verdicts, failure paths, constants census, code-identity fields, proposed path-map rows)
-- [ ] T024 [US4] `freeze --check` OK and frozen texts byte-unchanged
+- [X] T024 [US4] `freeze --check` OK and frozen texts byte-unchanged
 
 ## Phase 7: Polish
 
@@ -95,3 +95,22 @@
 - [ ] T031 Raise parity (FR-020, condition 5): for each old raise path of E07 (and E01/E44 where the old code raised),
   plant the input and compare the old record with the new exit-5 technical_failure record (crash stays crash, excluded
   stays excluded) in tests/evidence/entries/m3/; list the cases in the equivalence reports
+
+## Implementation notes (2026-12-07, /speckit-implement)
+
+- Done: E01 and E07 (T005-T016), the K5 choice (T002: no C++ corpus selection command on main; the E07 step list keeps
+  the R6-220 loader and writes the selection into steps.json, recorded in the step list comment and equivalence/e07.md),
+  T024 (`freeze --check` -> `frozen: OK`, registration files byte-unchanged), T001 (oracle
+  dfef02cdba6669f8ec4c95bb63091f7e72e209f5 in equivalence/e01.md and e07.md).
+- Results: `r7_equiv_e01: OK (81 checks)`, `r7_equiv_e07: OK (79 checks)`; old tests on the oracle export
+  `r6_e01: OK (29 checks)`, `r6_e07: OK (32 checks)` (direct runs on the slot build).
+- Partly done, left open: T003 and T004 (E01/E07 sources, registrations and captures done; e44.cpp and the
+  `validity matrix` captures not), T023 (e01.md and e07.md written; e44.md not), T025 (two of three scripts in range and
+  source-checked), T027 (E01/E07 required keys and planted missing-key cases done; E44 not).
+- Open (not started in this branch): E44, T017-T022 and T028; T030 reader parity on planted malformed SMFs; T031 raise
+  parity. Proposed to the lead as a split (cycle-time rule 7): the branch already ran past the 4-6 h group size, and E44
+  (cluster bootstrap, shuffle null, census C19/C29, dedup) needs its own 3+ h slot.
+- Divergences: the tests are the Python harness tests/evidence/entries/m3/equiv_m3.py (E59 model) instead of
+  test_m3.cpp; E01 refusals are planted on a unit's snapshot call (call 7) because a refused catalog, `reproduce` or
+  `metrics` read refuses the whole analysis (exit 7); PERTURBATION_ORDER added (not overridable) because mg::Json
+  objects are sorted maps.
