@@ -106,6 +106,8 @@ smf.write(rebuild(song, perturb(...))) of E64; swap with development plans and c
   divided by zero.
 - Jitter on a song whose notes all start at 0 with a negative draw: onsets stay at 0 and are not counted as moved.
 - Displace at a strength whose share rounds to 0 notes: nothing moves, the file is still written (moved 0).
+- Jitter on a drum-only song: applies (E64 jitters every note, drums included); displace and transpose-top are
+  `not_applicable` there.
 - `--strength` is ignored by swap; `--plan` is refused for the other kinds (exit 2).
 - A swap plan whose sections have ramp or non-number ENERGY: refused (exit 5), where E02's sections() raised.
 
@@ -124,7 +126,8 @@ smf.write(rebuild(song, perturb(...))) of E64; swap with development plans and c
   0.15, 0.30; transpose-top 1, 3, 6; jitter 1/24, 1/12, 1/6) and random.Random(S).
 - **FR-005**: `studio lab perturb --input F.mid --kind swap --plan PLAN --out G` MUST write E02's swap_notes bytes for
   the pair red_team_swap picks and the bar length E02's bar_ticks gives.
-- **FR-006**: A kind that does not apply (no pitched non-drum note; no swap pair) MUST report `not_applicable` and write
+- **FR-006**: A kind that does not apply (no pitched non-drum note, where drums are MIDI channel 10, index 9; no swap
+  pair) MUST report `not_applicable` and write
   nothing.
 - **FR-007**: Results MUST report kind, seed, strength level and value (perturb), the shape (control), notes moved,
   status, input and output names and sha256.
