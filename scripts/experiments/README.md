@@ -180,6 +180,13 @@ the frozen primary stays the reported result. The section also adds `sign_test` 
 `permutation_test` (sign-flip of the mean) and the Pratt zero method of `wilcoxon_signed_rank`. Test:
 `governance.r6_multiverse` (planted tables in `tests/r6/stats/multiverse_reference.json`).
 
+Chore C13 (amendment (h)): the source runners of the confirmatory primaries write `raw.json` with
+`stats.write_raw_table` (rows from `stats.raw_row` / `stats.raw_arm_rows`) and the runner lists its sha256 in the
+manifest's `raw_tables`; a runner whose primary the row form cannot represent sets `RAW_TABLE_NOT_REPRESENTABLE` and the
+manifest records `raw_tables` {"not_representable": reason}. Mapping:
+docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md. Checks: `raw_table_checks` in
+tests/r6/runner/entry_plant.py, used by research.r6_eNN.
+
 ## Method validation (MG-721)
 
 An entry's `methods` and `fallback` may name only the 20 ids of `stats.VALIDATED_METHODS`, each bound to one package

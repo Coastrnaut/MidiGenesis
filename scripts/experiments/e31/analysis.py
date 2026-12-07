@@ -211,6 +211,19 @@ def paired(ctx, cells, a, b, value, keep=lambda c: True):
             "interval_method": "percentile_bootstrap_ci"}
 
 
+def raw_table(ctx, cells):
+    """C13: E39's raw table of the primary: per album brief without a related pair and seed, link rate over chance of
+    A minus B; a seed where an arm did not run is a technical failure, a missing link value null (stats.raw_arm_rows,
+    as album_means)."""
+    rows = []
+    for album in dict.fromkeys(c["album"] for c in cells):
+        mine = [c for c in cells if c["album"] == album]
+        a, b = ({c["seed"]: link_value(c["arms"][x]) for c in mine if (c["arms"].get(x) or {}).get("status") == "ok"}
+                for x in ("A", "B"))
+        rows += stats.raw_arm_rows(album, "B", [c["seed"] for c in mine], a, b)
+    stats.write_raw_table(ctx.out_dir, rows, "B")
+
+
 def link_value(t):
     lk = t.get("links") or {}
     return lk.get("over_chance") if lk.get("status") == "ok" else None
@@ -273,6 +286,7 @@ def finish(ctx, briefs, cells):
         return {"outcome": "not_estimable", "reason": BLOCKER, "secondary": secondary, "secondaries": [],
                 "coverage": coverage, "limitation": LIMITATION}
     unrelated = lambda c: not c["related"]  # noqa: E731
+    raw_table(ctx, [c for c in cells if unrelated(c)])
     p = paired(ctx, cells, "A", "B", link_value, unrelated)
     secondary["sensitivity_with_related"] = paired(ctx, cells, "A", "B", link_value)
     secondaries = []

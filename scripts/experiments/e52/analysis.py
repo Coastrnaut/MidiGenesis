@@ -24,6 +24,13 @@ from pathlib import Path
 import stats
 import validity
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "binomial exact accuracy of the notes-only estimator on K1 at 8 bars against 0.90 (exact one-sided "
+    "binomial test); no paired units"
+)
+
 ESTIMATORS = {  # product estimators: `studio theory key` options
     "notes_only": ["--mode", "notes_only", "--profile", "kk", "--bass-weight", "2"],
     "notes_only_bass1": ["--mode", "notes_only", "--profile", "kk", "--bass-weight", "1"],

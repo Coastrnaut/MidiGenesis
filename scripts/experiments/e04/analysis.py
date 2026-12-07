@@ -19,6 +19,13 @@ import shutil
 import corpus
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "mean per-song recall tested against the fixed value 0.8 with a one-sided cluster-level t test; the "
+    "estimate is a level (recall), not a signed paired difference, and the t test is not an E39 level"
+)
+
 RELATED_SOURCE = "research/paper 2f4ad7b85, docs/lab/paper/v2/deviation-log.md"
 RELATED_BY_CONSTRUCTION = [("main-02", "main-03"), ("main-13", "main-15")]
 SONGS = "tests/fixtures/r6/main/songs"

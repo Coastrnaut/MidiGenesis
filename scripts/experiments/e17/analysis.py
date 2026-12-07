@@ -260,6 +260,18 @@ def seed_values(rec):
     return out
 
 
+def raw_table(ctx, records, population):
+    """C13: E39's raw table of the primary: per scored song (voids and out-of-scope songs are not in the population)
+    and seed, the boundary-aware minus default rate (null when a mode has no boundary); a seed without both
+    realisations is a technical failure (stats.raw_arm_rows over the paired seeds, as song_table)."""
+    rows = []
+    for s in population:
+        paired = [sd for sd in SEEDS if all(records.get((s, sd, m)) for m in MODES)]
+        a, b = ({sd: seed_values(records[(s, sd, m)])["rate"] for sd in paired} for m in ("boundary-aware", "default"))
+        rows += stats.raw_arm_rows(s, "default", SEEDS, a, b)
+    stats.write_raw_table(ctx.out_dir, rows, "default")
+
+
 def hl(diffs):
     row = stats.hodges_lehmann(diffs)
     return {"estimate": row["estimate"], "interval": list(row["interval"]), "n_units": row["n_units"],
@@ -508,6 +520,7 @@ def analyze(ctx):
         return refuse("sep1_missing", [{"unit": s, "status": "diagnostic scope, no sep/1"} for s in sorted(out_of_scope)],
                       strata=strata_block(table, live, out_of_scope), **common)
     scored = [s for s in live if s not in out_of_scope]
+    raw_table(ctx, records, [s for s in songs if s not in voids and s not in out_of_scope])
     mg766 = sorted({s for (s, _, m), r in records.items() if r and m == "boundary-aware" and r["mg766_differs"]})
     pb = primary_block(diffs_of(table, scored, "rate"))
     outcome, reason = grade(pb), None

@@ -18,7 +18,8 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+import entry_plant as EP  # noqa: E402
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
@@ -167,7 +168,10 @@ def run(mod, **kw):
         sim = Sim(tmp, **{k: v for k, v in kw.items() if k != "variants"})
         if kw.get("variants"):
             kw["variants"](tmp)
-        return mod.analyze(sim), sim
+        res = mod.analyze(sim)
+        raw = sim.out_dir / "raw.json"
+        sim.raw = json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None
+        return res, sim
     finally:
         cleanup_temp(tmp)
 
@@ -334,6 +338,8 @@ def main() -> int:
            "a failed seed is excluded and the song valued over the paired seeds")
     res, _ = run(mod, crash={("main-12", sd, "default", "snapshot") for sd in SEEDS})
     expect(res["excluded_technical"] == ["main-12"] and res["primary"]["n_units"] == 23, "a song with no paired seed")
+    EP.raw_table_checks(type("C", (), {"expect": staticmethod(expect)}), "E17", lambda: (lambda r: (r[0], r[1].raw))(
+        run(mod, plant=drift, crash={("main-12", sd, "default", "snapshot") for sd in SEEDS})), failed=["main-12"])
 
     # MG-766 off: transition counts, then a transition-off engine mode
     res, _ = run(mod, plant=lambda s, sd, m, k, env, v: env["result"]["transition_counts"].update(

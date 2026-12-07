@@ -116,6 +116,25 @@ def main(argv=None) -> int:
     c.expect(res["primary"]["test"] == "sign_test" and res["primary"]["p_raw"] < 1e-6,
              "the pre-named fallback (sign test) when the runner refuses the Wilcoxon test")
 
+    class Broken(Sim):  # C13: one crashed song (technical failure) and one without a scored pair at 0.15 (unknown)
+        def studio(self, config, program, args, request=None, timeout=300):
+            song = args[args.index("--song-id") + 1] if "--song-id" in args else None
+            if song == mod.SONGS[3]:
+                self.calls.append(list(args))
+                return 3221225477, None
+            code, env = Sim.studio(self, config, program, args, request, timeout)
+            if song == mod.SONGS[5]:
+                for p in env["result"]["pairs"]:
+                    p["arms"][mod.PRIMARY]["status"] = "not_applicable"
+            return code, env
+
+    def broken():
+        with tempfile.TemporaryDirectory() as td:
+            res = mod.analyze(Broken(Path(td), mod, lambda s, cls, z, arm: (s + z) % 3 == 0))
+            raw = Path(td) / "raw.json"
+            return res, (json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None)
+    EP.raw_table_checks(c, "E47", broken, failed=[mod.SONGS[3]], unknown=[mod.SONGS[5]])
+
     res, sim = run(lambda s, cls, z, arm: True, commands=False)
     c.expect(res["outcome"] == "not_estimable" and len(sim.calls) == 1, "missing counterfactual command -> not_estimable")
     res, _ = run(lambda s, cls, z, arm: True, mapping="0" * 64)

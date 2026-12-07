@@ -7,6 +7,8 @@ run_experiment.py. Descriptive census: no new run, no product binary, no provide
    (R6-123), read at run time. For each `ENN.primary` the source's recorded result and its per-unit raw table
    (results/E-NN/raw.json, `mg.multiverse.raw/1`, sha256 listed in the source manifest's `raw_tables`) are read and
    hash-checked; anything missing or different makes that primary `not_run` in E39 with the reason (deviation D2).
+   A source whose manifest declares `raw_tables` {"not_representable": reason} (chore C13) is listed as not covered
+   with that reason (no label: mixed under M-2).
 3. One declaration per primary with exactly E39's six dimensions and levels, the source's frozen level as
    `preregistered`; a dimension the source lists in `skipped` keeps only its frozen level and is listed as skipped.
    stats.specification_curve (MG-714) runs every specification (above 512 a stratified sample of 512, seed 20261203).
@@ -36,6 +38,24 @@ LEVELS = {"aggregation": ["seed_mean", "seed_median", "first_seed"], "zeros": ["
           "exclusions": ["as_registered", "failures_as_failures"], "unknown": ["exclude", "pessimistic", "incomparable"],
           "test": ["wilcoxon", "sign", "permutation"], "interval": ["percentile", "cluster_percentile"]}
 FAMILY = re.compile(r"C\d\d-R\d+")
+# Chore C13 (amendment (h); docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md; research conditions of
+# 2026-12-06). ZERO_SIGN: a frozen estimate within this of 0 has sign zero (never assigned by rounding).
+ZERO_SIGN = 1e-12
+# A primary without a runner yet whose registered form is known not to be representable (named with its reason).
+NOT_REPRESENTABLE_PENDING = {
+    "E32": "no runner on main yet; the registered primary (per-song recall against 0.8, one-sided cluster-level t test) "
+           "is a level against a fixed value, not a signed paired difference"}
+# A source whose frozen test is not an E39 level gets the level whose estimate is its estimand (the label uses the
+# sign only).
+SUBSTITUTE_TEST = {
+    "E50": "permutation is a substitute test level: its estimate (mean of the code means) is the source's estimand; the "
+           "source's p is the cluster-mean t test; the label depends on the sign only"}
+ZEROS_NOTE = ("the frozen estimate and raw p are the source's (result.json, copied read-only to frozen-beside.json); "
+              "the sources keep zero differences in the Hodges-Lehmann estimate and drop them in the Wilcoxon test, "
+              "while MG-714 uses one zeros choice for both, so the preregistered specification (zeros pratt) "
+              "reproduces the estimate and its p may differ from the source's; zero_differences counts them per "
+              "primary")
+M2_NOTE = "not covered: no label, counted as mixed under M-2"
 
 DEVIATIONS = [
     "E39 D1: stats.py's validated dimension table (MG-714) had aggregation {seed_mean, seed_median} and interval "
@@ -109,6 +129,18 @@ def summarise(curve, skipped):
             "skipped_dimensions": skipped}
 
 
+def zero_differences(raw):
+    """Units whose preregistered value (seed mean, or first seed, of the ok known rows) is exactly zero."""
+    first = (raw.get("preregistered") or {}).get("aggregation") == "first_seed"
+    per = {}
+    for r in raw.get("rows") or []:
+        vals = r.get("values") or {}
+        v = vals.get(raw["reference"]) if raw.get("reference") else next(iter(vals.values()), None)
+        if r.get("status") == "ok" and v is not None:
+            per.setdefault(str(r.get("unit")), []).append(v)
+    return sum(1 for v in per.values() if (v[0] if first else stats.mean(v)) == 0)
+
+
 def analyse(entry, key, raw, raw_sha256, frozen, min_clusters, out_dir):
     """(summary, None) or (None, reason) for one primary or control; writes curves/<name>.json and .svg."""
     decl, info = declaration(entry, key, raw, raw_sha256, min_clusters)
@@ -118,16 +150,19 @@ def analyse(entry, key, raw, raw_sha256, frozen, min_clusters, out_dir):
     problems = stats.validate_multiverse(decl, rows)
     if problems:
         return None, "raw table invalid: " + "; ".join(problems)
-    if frozen == 0:
-        return {"share": None, "label": "not_estimable", "reason": "frozen estimate is exactly zero (no sign)",
-                "skipped_dimensions": info}, None
+    if abs(frozen) <= ZERO_SIGN:
+        return {"share": None, "label": "not_estimable", "reason": f"frozen estimate within {ZERO_SIGN:g} of zero "
+                "(sign zero)", "skipped_dimensions": info}, None
     curve = stats.specification_curve(decl, rows, frozen, "result.json")
     folder = out_dir / "curves"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{entry}.json").write_bytes((json.dumps(curve, indent=1, sort_keys=True, allow_nan=False) + "\n")
                                            .encode("utf-8"))
     (folder / f"{entry}.svg").write_bytes(stats.curve_svg(curve).encode("utf-8"))
-    return summarise(curve, info), None
+    summ = dict(summarise(curve, info), zero_differences=zero_differences(raw))
+    if entry in SUBSTITUTE_TEST:
+        summ["substitute_test_level"] = SUBSTITUTE_TEST[entry]
+    return summ, None
 
 
 def primaries(root):
@@ -143,9 +178,14 @@ def primaries(root):
 
 
 def source(root, entry):
-    """(raw table, raw sha256, frozen estimate, frozen outcome) or (None, reason)."""
+    """(raw table, raw sha256, frozen estimate, frozen outcome, frozen raw p) or (None, reason)."""
     folder = root / RESULTS / f"E-{entry[1:]}"
     res, man = read_json(folder / "result.json"), read_json(folder / "manifest.json")
+    why = ((man or {}).get("raw_tables") or {}).get("not_representable")
+    if why is None and (res is None or man is None):
+        why = NOT_REPRESENTABLE_PENDING.get(entry)
+    if why:  # C13: declared by the source runner (or pending without one)
+        return None, f"not representable: {why} ({M2_NOTE})"
     if res is None or man is None:
         return None, "no recorded run (result.json and manifest.json)"
     outcome, est = res.get("outcome"), (res.get("primary") or {}).get("estimate")
@@ -169,7 +209,7 @@ def source(root, entry):
         return None, "raw table is not JSON"
     if not isinstance(raw, dict) or raw.get("schema") != "mg.multiverse.raw/1":
         return None, "raw table schema is not mg.multiverse.raw/1"
-    return (raw, got, est, outcome), None
+    return (raw, got, est, outcome, (res.get("primary") or {}).get("p_raw")), None
 
 
 def analyze(ctx):
@@ -187,14 +227,14 @@ def analyze(ctx):
                           "share": summ and summ["share"],
                           "most_influential_dimension": summ and summ.get("most_influential_dimension")}
         coverage.append({"unit": f"control-{name}", "status": "labelled" if summ else "not_analysed"})
-    per, not_run, secondary = [], [], {}
+    per, not_run, secondary, frozen_p = [], [], {}, {}
     for entry, key in primaries(root):  # 2-4. every registry primary
         src, why = source(root, entry)
         if src is None:
             not_run.append({"entry": entry, "key": key, "reason": why})
             coverage.append({"unit": key, "status": "not_run"})
             continue
-        raw, sha, est, outcome = src
+        raw, sha, est, outcome, frozen_p[entry] = src
         summ, why = analyse(entry, key, raw, sha, est, min_clusters, out)
         if summ is None:
             not_run.append({"entry": entry, "key": key, "reason": why})
@@ -211,14 +251,18 @@ def analyze(ctx):
         beside["family_table_sha256"] = hashlib.sha256((root / FAMILY_TABLE).read_bytes()).hexdigest()
         members = {m["id"]: m for f in ft.get("families", []) for m in f.get("members", [])}
         beside["rows"] = [{"entry": r["entry"], "frozen_outcome": r["frozen_outcome"],
+                           "frozen_estimate": r["frozen_estimate"], "frozen_p_raw": frozen_p.get(r["entry"]),
                            "holm_adjusted_p": (members.get(r["entry"]) or {}).get("adjusted_p")} for r in per]
     else:
-        beside["rows"] = [{"entry": r["entry"], "frozen_outcome": r["frozen_outcome"], "holm_adjusted_p": None}
-                          for r in per]
+        beside["rows"] = [{"entry": r["entry"], "frozen_outcome": r["frozen_outcome"],
+                           "frozen_estimate": r["frozen_estimate"], "frozen_p_raw": frozen_p.get(r["entry"]),
+                           "holm_adjusted_p": None} for r in per]
         beside["missing"] = "family-table.json not written yet (R6-090 runs after the primaries)"
     out.mkdir(parents=True, exist_ok=True)
     (out / "frozen-beside.json").write_bytes((json.dumps(beside, indent=1, sort_keys=True) + "\n").encode("utf-8"))
-    common = {"coverage": coverage, "controls": controls, "not_run": not_run, "family": None, "moves": []}
+    not_covered = [dict(r, m2="mixed") for r in not_run if r["reason"].startswith("not representable: ")]
+    common = {"coverage": coverage, "controls": controls, "not_run": not_run, "family": None, "moves": [],
+              "not_covered": not_covered, "zeros_note": ZEROS_NOTE}
     wrong = [n for n, c in controls.items() if c["label"] != c["expected"]]
     if wrong:
         return dict(common, outcome="not_estimable",
