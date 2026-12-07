@@ -21,6 +21,9 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "role_views_host.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -80,6 +83,9 @@ AiActivityView::AiActivityView(WorkspaceGetter workspace, QWidget* parent) : QWi
     hint->setWordWrap(true);
     lay->addWidget(hint);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refresh(); });
+#ifdef Q_OS_MACOS
+    enterActivates(tree_);  // MAC-RUN-011
+#endif
     connect(tree_, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem* item, int) { (void)activateRow(item); });
     (void)refresh();
 }

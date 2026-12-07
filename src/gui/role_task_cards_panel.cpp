@@ -15,6 +15,9 @@
 #include "midigenesis/orchestration/agent_viz.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_catalog_view.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -67,6 +70,9 @@ RoleTaskCardsPanel::RoleTaskCardsPanel(StudioDocument* doc, QWidget* parent) : Q
     connect(role_, &QComboBox::currentIndexChanged, this, [this](int) {
         if (!updating_) rebuild();
     });
+#ifdef Q_OS_MACOS
+    enterActivates(list_);  // MAC-RUN-011
+#endif
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { emit cardActivated(it->data(Qt::UserRole).toString()); });
     if (doc_) connect(doc_, &StudioDocument::changed, this, &RoleTaskCardsPanel::refresh);
     refresh();

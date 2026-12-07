@@ -111,16 +111,14 @@ test_workbench_workspace  # MAC-RUN-010, engineering: workspace store opens with
 ux.screenshot_inventory_plan  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 ux.studio2_first_song  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 gui.r6_promote_merges_main_edits  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
-test_agent_findings_panel  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
-test_ai_activity_view  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_ai_activity_view  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
 test_ai_song_flow  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_guided_tour  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_journey_followups  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
-test_mgl_editor  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_responsive_layout  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_responsive_layout_150  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_responsive_layout_200  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
-test_role_task_cards_panel  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_role_task_cards_panel  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
 test_start_screen  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 perf.workspace_scale_smoke  # MAC-TEST-018 class, engineering fix round: workspace_scale_bench not found where the script looks; recheck after the fix round
 test_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
@@ -139,8 +137,7 @@ test_crash_after_dispatch  # B3, engineering fix round: the crash helper process
 test_crash_before_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_crash_during_approval  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_first_run_accessibility  # MAC-RUN-010, engineering fix round: keyboardJourneyAttachedWorkspace opens a workspace under the /var temp folder (native key text fixed, MAC-TEST-022)
-test_keyboard_action_map  # MAC-RUN-012, engineering: palette refuses a Settings entry that carries a command (Models, Provider studio); MAC-RUN-011, Mac: Enter in the track list
-test_keyboard_journey  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_keyboard_action_map  # MAC-RUN-012, engineering: the command palette refuses a Settings entry that carries a command (Models, Provider studio)
 test_midi_input  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
 test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
 test_provider_panel  # MAC-TEST-024, engineering (windows_only candidate): apiKeyWindowsCredentialManagerRoundTrip uses qt::WindowsCredentialStore, a refusing stub off Windows; no Keychain access
