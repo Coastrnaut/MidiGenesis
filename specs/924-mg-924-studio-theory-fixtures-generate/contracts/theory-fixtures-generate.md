@@ -16,8 +16,7 @@ Result (`mg.studio.theory_fixtures_generate/1`, inside the mg.studio.cli/1 envel
  "set_sha256": "<hex>", "output": {"written": true, "files": 1605}, "outcome": "generated"}
 ```
 
-Exit codes: 0 ok; 1 internal (search exhausted, worked example disagrees); 2 usage (`studio.usage.params`,
-`studio.usage.split`); 3 io (`studio.io.output` missing out folder, `studio.io.definitions`); 7 refused
+Exit codes: 0 ok; 1 internal (`studio.internal`: search exhausted, worked example disagrees; nothing written); 2 usage (`studio.usage.params`); 3 io (`studio.io.output` missing out folder, `studio.io.definitions`); 7 refused
 (`studio.output.exists`: DIR/<split> non-empty without --overwrite; `studio.output.inside_project`).
 
 No clock, host or absolute path in the result; equal inputs give equal bytes. Files: `DIR/<split>/<relative path>`,

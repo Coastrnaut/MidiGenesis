@@ -111,8 +111,7 @@ the command through the host with `--json` and checks the envelope and usage err
 
 **Acceptance Scenarios**:
 
-1. **Given** no `--split`, **When** the command runs, **Then** exit 2 with `studio.usage.params` (or a `studio.usage.*`
-   code) and nothing is written.
+1. **Given** no `--split`, **When** the command runs, **Then** exit 2 with `studio.usage.params` and nothing is written.
 2. **Given** `--out` names a missing folder, **When** the command runs, **Then** exit 3 (`studio.io.output`).
 3. **Given** `DIR/<split>/` already holds files and `--overwrite` is not given, **When** the command runs, **Then** exit 7
    (`studio.output.exists`) and nothing is changed.
@@ -156,8 +155,13 @@ the command through the host with `--json` and checks the envelope and usage err
   repository path relative to the working directory); missing or unreadable is exit 3 (`studio.io.definitions`).
 - **FR-012**: Items MAY be built by at most 4 worker threads; the output MUST be assembled in plan order and be
   byte-identical for any thread count.
-- **FR-009**: Usage errors (missing or unknown split, missing --out) MUST exit 2 before anything is written; a missing
-  output parent folder exits 3; an existing non-empty `DIR/<split>/` without `--overwrite` exits 7.
+- **FR-009**: Usage errors (missing or unknown split, missing --out, unknown option) MUST exit 2 with
+  `studio.usage.params` before anything is written; a missing `--out` folder exits 3 (`studio.io.output`); a missing
+  definitions file exits 3 (`studio.io.definitions`); an existing non-empty `DIR/<split>/` without `--overwrite` exits 7
+  (`studio.output.exists`); a search past its restart limit or a worked example that disagrees with its text exits 1
+  (`studio.internal`), with nothing written.
+- **FR-013**: The byte-identity comparison (dev files, dev set hash, test groups and set hash, the planted case) MUST be
+  recorded in `specs/924-mg-924-studio-theory-fixtures-generate/equivalence-log.md` with the commit it ran on.
 - **FR-010**: Tests MUST use only the committed MG-725 fixtures and manifest (dev), regeneration of the test split into
   a temporary folder, synthetic and planted inputs; never registered evaluation inputs or out/r6-holdout.
 
