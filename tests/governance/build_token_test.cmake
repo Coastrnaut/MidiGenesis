@@ -83,4 +83,13 @@ _case(gate_released_token4 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E tru
 # 15. MG_BUILD_TOKEN_GATE_SLOTS widens the gate share: with 4, the fourth wrapper runs under the gate.
 _case(gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_BUILD_TOKEN_GATE_SLOTS=4 ${_hold} ${_w} ${_w} ${_w} ${_try}
       "${CMAKE_COMMAND}" -E true)
-message(STATUS "build token: OK (15 cases)")
+# 16. Chore C17: on Windows a missing job runner is refused (exit 1), never run unwrapped, because unwrapped
+# children show a modal 0xC0000142 dialog on every failed start. JOB_RUNNER=OFF still runs the command on purpose.
+if(CMAKE_HOST_WIN32)
+    _case(runner_missing 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} "-DJOB_RUNNER=${WORK}/no-such-runner.exe" -P "${_wrap}" --
+          "${CMAKE_COMMAND}" -E true)
+    _case(runner_off 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DJOB_RUNNER=OFF -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+else()
+    message(STATUS "build_token case 'runner_missing': exit 1 as expected (not Windows: no runner needed)")
+endif()
+message(STATUS "build token: OK (16 cases)")
