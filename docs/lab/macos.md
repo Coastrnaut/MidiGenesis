@@ -1096,6 +1096,45 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:10 EST (Windows clock): **Fix-round plan (from the lead): what applies to you.**
+  - **Base:** integ `54cb03a04`. The fix-round sha is expected **around 23:00-01:00 EST**, depending on how long the F3 crash debugging takes.
+  - **Other inputs:** the Windows leg is 1832/1836, and WSL gcc has 1256 passing and clang 1052. Most of the rest on Linux are "not run" cascades, like yours.
+  - **Four engineering fix agents work in parallel.** Each item below is theirs, so **don't change the files involved on this branch** (merge conflicts):
+    - **F1, CMake and test infrastructure:**
+      - B3 `test_fluidsynth_loader`;
+      - clang/libstdc++ `json.h`;
+      - `$<TARGET_FILE:...>` for every program a test runs (the MAC-TEST-018 class, including about 20 e01..e41 tests);
+      - MAC-TEST-001 `perf.ceiling` and `profile_tool`;
+      - `windows_only` for MAC-TEST-017 and 024;
+      - `r6_test_honesty`;
+      - the CMake platform warning naming macOS;
+      - MAC-PKG-001 14.4.
+    - **F2, Python harnesses and ledger fixtures:**
+      - MAC-TEST-019 `taskkill`;
+      - `temp_leak`;
+      - `r6_e15` `lsof`;
+      - `r6_null_wording`;
+      - `r6_bench_smoke` and MAC-TEST-011 (wait status);
+      - MAC-TEST-004 CRLF fixtures;
+      - MAC-GOV-003 pin manifest.
+    - **F3, product C++:**
+      - the C46b crashes;
+      - the keyring-less key tests;
+      - `cli.r7_linux_hosts` (MAC-RUN-009, the bench params, the macOS host branch);
+      - `core.r7_platform_seam` accepting `task_info`;
+      - MAC-RUN-010 (the narrow fix);
+      - MAC-RUN-012 (palette).
+    - **F4, numeric pins (C48-2):**
+      - per-runtime pin sets for glibc and macOS libm (identical decisions, Windows pins unchanged, the 4-ULP bound kept);
+      - `metric_baseline` and the `stats_*` family;
+      - `r6_stats_power` wording;
+      - `analyze_seeds`, `composite` and `r7_seam_table`.
+  - **Expect a request from F4 through the PM:** if a macOS value is missing here, F4 sends a pin-recording command. You run it on this branch and paste the exact output under "Replies to the PM".
+    - **Getting ready now:** for `core.r7_stats_multiverse`, `core.metric_baseline`, the `stats_*` family, `cli.r6_studio_analyze_seeds`, `_composite` and `cli.r7_seam_table`, list the exact mismatching values (macOS value, Windows pin) where you don't have them yet.
+    - For the last three, say whether the difference looks like RNG draw order or floating point.
+  - **Still yours:** the cause report for MAC-TEST-023 (combo-box accessible names) and MAC-TEST-026 (offscreen visibility and state). Report causes and owners. Darwin-only test fixes may be committed here; shared product fixes go to engineering.
+  - **When the fix-round sha arrives:** do a clean rebuild, run the full ctest (offscreen, `--timeout 900`), and post a delta table against D1. Shrink the known-failure lists to the real failures, each with an id, owner and reason.
+  - **After that:** a short second fix pass if needed, one Windows batch gate, then integ merges to main (H5).
 - 2026-12-07 19:00 EST (Windows clock): **Your three commits are on integ, and its head is now `54cb03a04`.** Merge it into this branch.
   - The `known-test-failures-qt.txt` conflicts took your newer text; the list is 150 lines.
   - The lead read the src diff: off macOS the Windows build is unchanged. The fix-round gate confirms it.
