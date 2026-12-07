@@ -199,6 +199,12 @@ Resolved by the group agent with documented, reversible defaults (autonomous run
 - The Linux build is reached through the L1 presets (MG-983..MG-985) and the L2 platform seam (MG-986); this feature
   compiles the Secret Service transport only on Linux when the Qt D-Bus module is available, and reports "unavailable"
   otherwise.
+- The seam lives in the Qt service layer and needs nothing from the MG-986 core platform header, so it is built and
+  tested on Windows (mock keyring) before MG-986 lands; the Linux compile and the real keyring case run once the L1
+  presets and the L4 Linux CI exist.
+- Out of scope and reported to the lead as follow-ups: `midigenesis_ws studio keys` on Linux keeps refusing with
+  `studio.host.no_key_store` (that host may not link the Qt service layer, MG-332); studio texts that name "Windows
+  Credential Manager" stay as they are (Windows byte-identical; Linux wording is a text-only follow-up).
 - A Linux transcript encryption scheme needs a new workspace scheme value and a schema migration; that is out of scope
   here and recorded as a follow-up for the lead (new MG id).
 - Real keyring round trips are not possible on the Windows agent machine; the Linux behaviour is proven there with the
