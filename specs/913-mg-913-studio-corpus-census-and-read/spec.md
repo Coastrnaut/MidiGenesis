@@ -15,6 +15,28 @@ feature gives the studio the same loader, census, record listing, attribute side
 holdout seal verification, so the migration waves (M5, M6, M7) can make the experiment scripts short lists of steps.
 corpus.py stays in place until MG-965 removes it; holdout unseal stays in corpus.py (it runs only after MG-769).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question answered with the recommended default; nothing asked.
+
+- Q: How does holdout-verify learn whether the unseal record is committed after the evidence-build commit, given that
+  studio commands launch no processes? → A: Only once an unseal record exists, it runs three read-only git queries with
+  fixed arguments and no shell (`log --diff-filter=A`, `status --porcelain`, `merge-base --is-ancestor`) through the
+  platform program runner on `--root`; this is the one declared process launch of the corpus group, listed in its
+  catalog row; git absent or failing gives exit 3 (FR-007, Edge Cases).
+- Q: What shape does `corpus read` print? → A: schema `mg.corpus.records/1`, count and records (each record exactly the
+  corpus.py record object, sorted keys), filtered by `--kind` and `--source` together when both are given (FR-004).
+- Q: Which text format do `--out`, `--json`, `--md` and `--write` produce? → A: The corpus.py file formats byte for
+  byte (indent 1, UTF-8 unescaped, LF, final newline; the source list keeps its key order when its pins are rewritten),
+  while the envelope printed on stdout stays canonical studio JSON (FR-003, FR-005, FR-006).
+- Q: How are rounded ratios (share_lower, share_upper, removal_rate) computed? → A: As Python round(x, 6) on the same
+  double (round-half-even on the binary value), printed as the shortest round-trip number, so the JSON values compare
+  equal (FR-003, FR-006).
+- Q: How large an input must the commands handle? → A: The recorded corpus as it is (under 5,000 records, under 2,000
+  files); the census over the recorded development sources finishes in under 60 seconds on the Release build (SC-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Census and records of the recorded corpus (Priority: P1)
@@ -138,8 +160,8 @@ corpus.py attributes.
 - **FR-003**: `corpus census` MUST give the corpus.py census document (schema midigenesis.r6.corpus_census.v1) as the
   result; `--out FILE` writes the corpus.py census text byte-identically; `--check FILE` reports outcome `equal` or
   `differs` (with the differing top-level keys) and exits 0.
-- **FR-004**: `corpus read` MUST list the records (all, or `--kind K`, or `--source ID`) in corpus.py record order with
-  the corpus.py record fields.
+- **FR-004**: `corpus read` MUST print schema `mg.corpus.records/1`, count and the records (all, or filtered by
+  `--kind K` and/or `--source ID`) in corpus.py record order with the corpus.py record fields.
 - **FR-005**: `corpus attributes` MUST regenerate both sidecars by rule r6-attr-1, report outcome `equal` or `differs`
   with the corpus.py reasons and the regenerated rows, and with `--write` write the sidecars and pins as corpus.py does.
 - **FR-006**: `corpus taxonomy` MUST give the corpus.py taxonomy document (schema midigenesis.r6.mgl_error_taxonomy.v1)
@@ -147,7 +169,8 @@ corpus.py attributes.
   canary in any read field, naming record and field only.
 - **FR-007**: `corpus holdout-verify` MUST give the corpus.py holdout_check document (schema
   midigenesis.r6.holdout_check.v1) with the same outcomes and problem lists, reading only tests/fixtures/r6/holdout,
-  the evidence-build record and, after an unseal record exists, the git history of the unseal record.
+  the evidence-build record and, after an unseal record exists, the git history of the unseal record through three
+  read-only git queries (the corpus group's one declared process launch).
 - **FR-008**: No corpus command MUST open, list, copy or hash out/r6-holdout or the holdout backup: a root, sources
   file or source path naming either is refused before any read.
 - **FR-009**: The loading, census, sidecar, taxonomy and seal logic MUST live in Qt-free mg_core; the studio commands
@@ -155,6 +178,8 @@ corpus.py attributes.
 - **FR-010**: Errors MUST map to the studio table: usage 2, unreadable file 3, invalid JSON 4, a loader refusal
   (unknown source, conflicting duplicate, wrong schema), an unredacted canary or a malformed seal record 5, a refused
   root or an existing output without `--overwrite` 7.
+- **FR-015**: Files written with `--out`, `--json`, `--md` or `--write` MUST use the corpus.py text formats byte for
+  byte; rounded ratios MUST equal Python round(x, 6) on the same double.
 - **FR-011**: Output MUST be canonical JSON with repository-relative paths and sha256 values only: no absolute path,
   clock, host or random draw.
 - **FR-012**: A governance check `governance.r7_corpus_single_reader` MUST fail when any code file outside the allowed
@@ -188,6 +213,7 @@ corpus.py attributes.
 - **SC-004**: The governance check fails on a planted second reader and passes on the repository.
 - **SC-005**: `ctest -R "^(core\.r7_corpus|cli\.r7_corpus|governance\.r7_corpus_single_reader|core\.r7_corpus_taxonomy|cli\.r7_corpus_holdout_verify)$"`
   passes on the Release build; a test asserts no path under out/r6-holdout is named by any test input or touched.
+- **SC-006**: The census over the recorded development sources finishes in under 60 seconds on the Release build.
 
 ## Assumptions
 
