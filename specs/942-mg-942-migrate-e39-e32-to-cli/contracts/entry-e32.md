@@ -31,15 +31,20 @@ succeeded.
 
 | step | key | class | emitter |
 |---|---|---|---|
-| catalog | result.commands[].id, params_schema.properties, lab plant transform.enum | required | studio help envelope (cited at implementation) |
+| catalog | result.commands, commands[].id, commands[].params_schema | required | src/cli/studio_catalog.cpp:172, :95, :102 |
+| catalog | params_schema.properties, lab plant transform.enum | optional (a schema may declare no properties), old default {} / [] kept | studio_catalog.cpp:102 (the command's own schema) |
 | any refusal | error.code | optional, old default null | envelope |
 | duplicates | result.report | required | src/cli/studio_album_duplicates.cpp:55 |
-| | report.pairs, report.thresholds, report.not_measured | required | src/analysis/album_duplicates.cpp:311, :338, pairs array |
+| | report.pairs, report.thresholds, report.not_measured | required | src/analysis/album_duplicates.cpp:401, :311, :338 |
 | | pair a, b, verdict, whole, span_max | required | album_duplicates.cpp:359-361, :364, :371 |
-| | pair reference.a_vs_b.outcome, reference.b_vs_a.outcome | required | album_duplicates.cpp:396-397 |
+| | pair reference.a_vs_b.outcome, reference.b_vs_a.outcome | required | album_duplicates.cpp:396-397 (sideJson :349) |
 | | threshold representation, whole | required | album_duplicates.cpp:301, :304 |
 | | threshold span | required, may be null (null skipped as before) | album_duplicates.cpp:305 |
 | | whole[].representation | required | similarity_representations.cpp:167 |
-| | whole[].resemblance | optional (omitted when not known), skipped as before | similarity_representations.cpp:175-176 |
+| | whole[].resemblance | optional (omitted when not known), skipped as before | similarity_representations.cpp:176 |
 | | pair fingerprint | optional (never emitted on this build), old None kept | none |
 | plant, create, add-track, auto album | exit code only | n/a | |
+
+Re-verified on 19d282eb1 (MG-942 T002). Implementation note (reversible lead decision 2026-12-07): a refused recorded
+read (MG-909 unlisted, missing, hash mismatch) refuses the E32 analysis with exit 7 `entry.refused.recorded.<reason>`
+instead of excluding one unit, because E32's call plan depends on every call (a failed plant drops its add-track).

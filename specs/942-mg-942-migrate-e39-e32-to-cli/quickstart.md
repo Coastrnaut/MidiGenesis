@@ -15,3 +15,17 @@ mg_evidence and midigenesis_ws in the slot (build slot only; this planning step 
    decision-rules.md or pre-run rows.
 6. Never: `--bin-root`, registered inputs, out/r6-holdout or its backup; any find/grep under out/ prunes out/r6-holdout
    first.
+
+## Implementation record (MG-942 T001, 2026-12-07)
+
+- Oracle revision: main 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa (the branch's merge of main before the rewrites; chores
+  C29 and C35 are on it, so the old E39 zero_differences is the C29-fixed count and E32 declares
+  RAW_TABLE_NOT_REPRESENTABLE). CTest fixtures `evidence.r7_oracle_e39`, `evidence.r7_oracle_e32`.
+- Divergence notes (reversible lead decisions): M1's E59 on main proves equivalence with a Python harness per entry
+  (tests/r6/e59/test_e59_entry.py), not a shared tests/evidence/entries/equiv_entry.cmake or test_entries.cpp; MG-942
+  follows main's pattern (tests/r6/e39/test_e39_entry.py, tests/r6/e32/test_e32_entry.py), comparing the oracle in
+  process with the new analysis field by field and file by file instead of through `mg_evidence equiv run`. The R1/R8
+  unit cases (missing --root, unknown stage, analysis_error type) are asserted there.
+- R1 is implemented in the shared `entry analyze` (`--root`, `--stage`, `--code`); M1 to M4 on their branches add
+  `entry step` but no root/stage argument, so R1 stays.
+- T005 (raw-table writer) is not needed by E39 or E32 and moves to MG-943 with E50, its only user in this group.
