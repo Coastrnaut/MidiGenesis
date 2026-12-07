@@ -119,7 +119,7 @@ CatalogInfo seamTableCatalog() {
         "plan": {"type": "object", "description": "file (last path component) and sha256"},
         "mode": {"type": "string", "enum": ["default", "boundary-aware"]},
         "seeds": {"type": "array", "items": {"type": "integer"}},
-        "records": {"type": "array", "items": {"type": "object", "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary"}},
+        "records": {"type": "array", "items": {"type": "object", "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary"},
             "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary"},
         "mg766_check": {"type": "object", "description": "C14: no transition-off mode and no transition_counts, so mg766_differs is null"}}})js");
     c.sideEffect = "read";
