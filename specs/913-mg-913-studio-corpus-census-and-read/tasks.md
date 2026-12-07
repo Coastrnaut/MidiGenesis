@@ -52,7 +52,7 @@ Independent test: the repository's sidecars check equal; a planted edit differs.
 - [X] T018 Run corpus.py once (scratch script, not committed) on the T001 roots and on the recorded development sources (census --check against the committed census, taxonomy --check against the committed taxonomy: I-intermediate counts only); commit expected outputs in tests/fixtures/r7/corpus/expected/; write specs/913-mg-913-studio-corpus-census-and-read/equivalence.md (script, inputs by class, per-field verdicts, path-map row proposals, known differences)
 - [X] T019 cli.r7_corpus in tests/r7/corpus/corpus_cli.cmake (MODE corpus): both hosts; census, read, taxonomy, attributes on the planted roots equal the expected outputs; exits 2, 3, 4, 5, 7; --out/--json-out/--md bytes; repeat byte-identical; no absolute path in output; the recorded-sources census --check runs only when the local sources exist (skip reason printed)
 - [X] T020 governance.r7_corpus_single_reader in tests/governance/r7/corpus_single_reader_test.cmake (research D6) with a planted second reader that must fail; registered in tests/governance/CMakeLists.txt
-- [ ] T021 Regenerate the command catalog, studio action audit and studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
+- [X] T021 Regenerate the command catalog, studio action audit and studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
 - [X] T022 Release build and the five named CTests through the build token
 - [ ] T023 Merge main, full Release ctest (group run), fix fallout; confirm corpus.py unchanged
 

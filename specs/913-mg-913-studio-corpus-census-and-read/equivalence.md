@@ -2,7 +2,7 @@
 
 Research equivalence-checklist section 1 (D/S/P inputs only), condition 9 (real-shaped inputs) and condition 10
 (emitter-cited required versus optional keys). The Python the commands replace (scripts/experiments/corpus.py) is
-unchanged in this branch (`git diff main -- scripts/experiments` is empty). The oracle scripts below imported or ran it
+unchanged in this branch (`git diff main -- scripts/experiments` touches only the generated client api block of studio.py, rewritten by the catalogs class of cmake/goldens_update.cmake). The oracle scripts below imported or ran it
 once, on 2026-12-07, with Python 3.12.10 (`python -I`); their outputs are committed under
 tests/fixtures/r7/corpus/expected/ (oracle_runs.json keeps every exit code and message). CTest never runs Python.
 
