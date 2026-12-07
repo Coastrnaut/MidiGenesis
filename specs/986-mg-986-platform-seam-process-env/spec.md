@@ -10,6 +10,18 @@
 
 Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, section "L2 — Linux platform seams (core and tools)". Predecessor MG-869 (pass).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default (CLAUDE.md "work autonomously").
+
+- Q: Which source of process CPU time should the POSIX implementation use? → A: The process resource usage (user and system time separated, source string `getrusage`); the former POSIX `std::clock` fallback is replaced. Windows keeps `GetProcessTimes` unchanged.
+- Q: How does the seam start a program on Windows? → A: Through the wide C runtime pipe with an outer quote pair around the whole command (as mg_ledger's runProgram does today), with UTF-8/WTF-8 arguments converted to UTF-16; no Win32 process API, no shell other than the platform shell the C runtime uses.
+- Q: Where do the identity pins come from? → A: From the unchanged build of this branch's base commit (main edd176914), recorded in the test source before any campaign code changes; the pins are SHA-256 hex strings.
+- Q: Is the CPU-time and UTC part of the seam in scope although the plan names only process start, environment, error mode and executable suffix? → A: Yes; they are the only operating-system calls of src/evolution/campaign.cpp, so FR-004 needs them in the seam.
+- Q: What does the seam do when a program start or quoting is not possible? → A: Return exit code -1 with empty output; never throw and never fall back to another mechanism.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One place for every operating-system difference (Priority: P1)
@@ -109,6 +121,7 @@ Qt or a network library into mg_core.
 - **FR-006**: CTest `core.r7_platform_seam` MUST check every seam function on the host (see User Story 1).
 - **FR-007**: CTest `core.r7_campaign_identity` MUST pin the hashes named in User Story 2 from the unchanged build and
   fail on any difference, printing the differing file.
+- **FR-009**: A failed program start or an unquotable argument MUST return exit code -1 with empty output, without throwing and without a fallback mechanism.
 - **FR-008**: The seam MUST NOT add an outbound network connection, a download or a new environment dependency; build
   flags stay within the determinism criteria (`-ffp-contract=off` for GCC/Clang, no `-ffast-math`, no
   `-march=native`).
