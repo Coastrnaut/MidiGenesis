@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio stats multiverse` (MG-904)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-903-905-stats-parity-2` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Ports the MG-714 specification-curve engine of scripts/experiments/stats.py (dimensions, validation, full factorial,
+stratified sample, per-specification analysis, curve and SVG) to the Qt-free core, reusing MG-899's sign test,
+permutation test, Wilcoxon, Walsh median and bootstrap functions and MG-902's BCa. Adds `studio stats multiverse` on
+both hosts with the stats.py `multiverse_main` checks (raw sha256 against the declaration, optional manifest
+`raw_tables`, schema, validation problems, frozen estimate from result.json / declaration / param); `core.r7_stats_
+multiverse` (planted labels, baseline identity); `cli.r7_stats_multiverse` (captures, refusals with reasons); grows
+`governance.r6_stats_parity` (curve and SVG bytes on every planted case and the edge cases).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC x64 primary); Python 3.12 standard library for the parity oracle only
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-898 (PyRandom sampleIndices, pyRepr, pymath), MG-899 (signTest, permutationTest,
+wilcoxonSignedRank, walshMedian, mean, median, percentileBootstrapCi, clusterBootstrapCi), MG-902 (bcaCi), core sha256,
+mg::Json
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; planted tables generated into the test work folder from tests/r6/stats/multiverse_reference.json
+and hand-built files under tests/r6/stats/r7/data/multiverse-*
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r7_stats_multiverse`, `cli.r7_stats_multiverse`, `governance.r6_stats_parity`; the stats.py test
+`governance.r6_multiverse` stays unchanged
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 dynamic C runtime (bit equality); other platforms under the Track B tolerance
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: core library + studio command + tests
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: 512 specifications under 60 s (SC-004)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: stats.py iteration order (declared dimensions first, then MULTIVERSE_DIMENSIONS order; itertools.product
+order; `sorted(per_unit)` on unit strings by code point; first_seed key tuples (0, seed, i) / (1, 0, i) with Python
+int/float comparison; stable sorts), `max(dims, key=...)` first-maximum rule, `sum(bools) / n` true division, Python
+format specs `.0f`, `.2f`, `.3f`, `.3g` and `html.escape`, compact `json.dumps(sort_keys=True, separators=(",", ":"))`
+with ensure_ascii for `declaration_sha256`
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 450 lines library, 200 lines command, 120 lines check, 150 lines parity growth
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: Qt-free, no network, seeded draws, no clock or path in output, reads only |
+| III Modular engines | pass |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: planted labels from construction, byte-equal SVG, raw hash refusal tests |
+| VI Honest quality claims | pass: descriptive note kept, no joint test, frozen primary read never written |
+| VII Provenance, privacy | pass: planted tables only |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/904-mg-904-studio-stats-multiverse/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/stats-multiverse.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/experiment_stats.h      # + multiverse declarations (MG-904 block)
+src/analysis/experiment_stats_multiverse.cpp         # new: dimensions, validate, enumerate, sample, analyse, curve, svg,
+                                                     #      pythonCompactJson (declaration hash)
+src/cli/studio_stats_multiverse.cpp                  # new: `stats multiverse` command, file checks, catalog record
+src/cli/studio_stats.cpp                             # one registration line
+src/cli/studio_core.cpp                              # --declaration, --raw, --manifest, --result option mapping
+tests/r6/stats/r7/r7_stats_check.cpp                 # + mode multiverse
+tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt  # core.r7_stats_multiverse, cli.r7_stats_multiverse
+tests/r6/stats/r7/cases/multiverse.txt, data/multiverse-*, captures/multiverse-*.json
+tests/r6/runner/test_stats_parity.py                 # curve + svg vs stats.py
+docs/lab/reference/cli/command-catalog.md, scripts/experiments/studio.py   # regenerated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one library file, one studio file (as MG-903).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
