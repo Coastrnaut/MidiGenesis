@@ -161,3 +161,11 @@ the current studio realises.
 | scripts/experiments/smf.py write; e64/analysis.py rebuild | `studio smf write [--like SONG]` | (this branch) | core.r7_smf_write, cli.r7_smf_write |
 | scripts/experiments/validity.py vlq, smf_bytes | `studio smf write --layout voices` | (this branch) | core.r7_smf_write, cli.r7_smf_write |
 | scripts/experiments/e59/analysis.py write_smf | `studio smf write --layout control` | (this branch) | core.r7_smf_write, cli.r7_smf_write |
+
+## Re-realisation after MG-894 (2026-12-07)
+
+Merging main brought MG-894 (section ENERGY scales velocity by (0.6+0.4e)/0.8), so reference, five_minute and layered
+and their re-imports realise to new bytes (mixed_meter, pickup_compound and short_intro are unchanged). The fixtures were
+realised again with their recorded commands, and the oracle scripts above were re-run against the unchanged Python on
+the new fixtures. The lab real outputs were recaptured as well. The realisation-derived fixtures are behaviour pins with
+their property tests, so a later product change regenerates them in the same way.

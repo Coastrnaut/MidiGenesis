@@ -151,3 +151,11 @@ missing (K1).
 | scripts/experiments/e59/analysis.py shape, triad, make_control (+ write_smf through MG-917) | `studio lab control --kind constant|arpeggio|random --like SONG --seed S` | core.r7_lab_control, cli.r7_lab_control |
 | scripts/experiments/e64/analysis.py perturb, KINDS strengths, random.Random(SEED + number), rebuild + smf.write | `studio lab perturb --kind displace|transpose-top|jitter --strength 1..3 --seed S` | core.r7_lab_perturb, cli.r7_lab_control |
 | scripts/experiments/e02/analysis.py swap_notes, bar_ticks, red_team_swap's pair rule | `studio lab perturb --kind swap --plan PLAN` | core.r7_lab_perturb, cli.r7_lab_control |
+
+## Re-realisation after MG-894 (2026-12-07)
+
+Merging main brought MG-894 (section ENERGY scales velocity by (0.6+0.4e)/0.8), so reference, five_minute and layered
+and their re-imports realise to new bytes (mixed_meter, pickup_compound and short_intro are unchanged). The fixtures were
+realised again with their recorded commands, and the oracle scripts above were re-run against the unchanged Python on
+the new fixtures. The lab real outputs were recaptured as well. The realisation-derived fixtures are behaviour pins with
+their property tests, so a later product change regenerates them in the same way.
