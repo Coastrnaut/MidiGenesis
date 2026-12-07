@@ -22,3 +22,7 @@ if(UNIX AND NOT APPLE)
         target_compile_definitions(mg_qtsupport PRIVATE MG_HAVE_QTDBUS=1)
     endif()
 endif()
+# MG-990: the optional FluidSynth and libprojectM loaders use dlopen on Linux (src/qt/native_library.cpp).
+if(UNIX)
+    target_link_libraries(mg_qtsupport PRIVATE ${CMAKE_DL_LIBS})
+endif()

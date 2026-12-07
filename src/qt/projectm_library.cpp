@@ -1,6 +1,7 @@
 // Runtime loader for a user-installed libprojectM 4.x (MG-296). No link-time dependency; nothing is downloaded.
 #include "midigenesis/qt/projectm_library.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cwctype>
 #include <filesystem>
@@ -19,6 +20,12 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#else
+#include <QByteArray>
+#include <QFile>
+#include <QString>
+
+#include "midigenesis/qt/native_library.h"
 #endif
 
 namespace mg::qt {
@@ -36,6 +43,11 @@ namespace fs = std::filesystem;
 template <class F>
 void resolve(HMODULE m, const char* name, F& out) {
     out = reinterpret_cast<F>(reinterpret_cast<void*>(GetProcAddress(m, name)));
+}
+#else
+template <class F>
+void resolve(void* m, const char* name, F& out) {
+    out = reinterpret_cast<F>(native::librarySymbol(m, name));
 }
 #endif
 }  // namespace
@@ -85,13 +97,46 @@ Result<std::unique_ptr<ProjectMLibrary>> ProjectMLibrary::load(const std::string
     }
     return lib;
 #else
-    return R::fail("projectm.unsupported", "runtime loading is implemented for Windows only");
+    // MG-990: Linux. Library name and ELF x86-64 shared-object image checked before dlopen (RTLD_NOW | RTLD_LOCAL).
+    namespace nl = native;
+    auto bytes = midi::readFileBytes(absolutePath, 512u * 1024u * 1024u);
+    if (!bytes) return R::fail("projectm.not_found", "cannot read " + absolutePath + ": " + bytes.error().message);
+    const auto& b = bytes.value();
+    const QByteArray head(reinterpret_cast<const char*>(b.data()), static_cast<qsizetype>(std::min<std::size_t>(b.size(), 4096)));
+    const QString fileName = QString::fromStdString(pathToUtf8(p.filename()));
+    if (!nl::hasLibraryFileName(fileName, nl::kHostLibraryFormat) || !nl::libraryImageProblem(head, nl::kHostLibraryFormat).isEmpty())
+        return R::fail("projectm.not_a_library", absolutePath + " is not a Linux shared library (ELF x86-64 image with a .so name)");
+    QString err;
+    void* m = nl::openLibrary(QString::fromStdString(absolutePath), &err);
+    if (!m) return R::fail("projectm.load_failed", "cannot load " + absolutePath + " (" + err.toStdString() + ")");
+    std::unique_ptr<ProjectMLibrary> lib(new ProjectMLibrary());
+    lib->module_ = m;
+    lib->path_ = absolutePath;
+    lib->sha256_ = sha256Hex(b);
+    auto& a = lib->api_;
+    resolve(m, "projectm_create", a.create);
+    resolve(m, "projectm_destroy", a.destroy);
+    resolve(m, "projectm_set_window_size", a.setWindowSize);
+    resolve(m, "projectm_pcm_add_float", a.pcmAddFloat);
+    resolve(m, "projectm_load_preset_file", a.loadPresetFile);
+    resolve(m, "projectm_set_preset_locked", a.setPresetLocked);
+    resolve(m, "projectm_opengl_render_frame", a.renderFrame);
+    resolve(m, "projectm_get_version_components", a.getVersionComponents);
+    resolve(m, "projectm_pcm_get_max_samples", a.pcmGetMaxSamples);
+    if (auto miss = exporter::missingProjectMEntryPoints(a); !miss.empty()) {
+        std::string names;
+        for (const auto& n : miss) names += (names.empty() ? "" : ", ") + n;
+        return R::fail("projectm.missing_entry_point", "library lacks entry points: " + names);  // lib dtor unloads
+    }
+    return lib;
 #endif
 }
 
 ProjectMLibrary::~ProjectMLibrary() {
 #ifdef _WIN32
     if (module_) FreeLibrary(static_cast<HMODULE>(module_));
+#else
+    native::closeLibrary(module_);
 #endif
 }
 
