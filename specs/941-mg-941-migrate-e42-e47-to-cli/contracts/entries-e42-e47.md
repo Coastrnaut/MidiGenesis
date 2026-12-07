@@ -15,9 +15,13 @@ Command shape, envelope, exits and refusal codes as the shared M1 contract and t
 
 ## steps.json additions
 
-- E42: `probe` {call, plan, plan_sha256}, `pairs` [{id, brief, original_call, original_plan, call, plan, plan_sha256}],
-  `mock` {status, rows: [{id, setup_calls, reply_call, mock_call, plan, plan_sha256}]}.
-- E47: `context.fallback_active`, `seed`, `songs` [{song, call}].
+- E42: `root`, `probe_call`, `docs` [{orig_call, paraphrases [{call or null}]}] in BRIEFS order, `mock`
+  {import_exit, consent_call, budget_call, rows [{id, reply_call, call}]} or null when no pair was observed. Plans are
+  read by name from `cells/<name>/plan.mgl` in the run folder. Steps `set` and `pair-fields` (class I parse records).
+- E47: `context.fallback_active`, `root`, `help_call`, `seed`, `songs` [{song, call}]. Step `notes` answers the
+  deviation notes the step list logs.
+
+(Wording note, MG-941 implement: the shapes above are the implemented ones; no FR or SC id changed.)
 
 ## Keys read from studio output (condition 9; condition 10 class from the emitter)
 

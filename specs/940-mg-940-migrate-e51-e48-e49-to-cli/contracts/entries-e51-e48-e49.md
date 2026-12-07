@@ -23,13 +23,16 @@ with `entry.validation.missing_key` naming the key and the recorded file.
 
 ## steps.json additions (schema mg.entry.steps/1)
 
-- E51: `split` (test or dev), `generate_call` (call number) or `dev_files` [{name, sha256}], `inputs.manifest_sha256`,
-  `passages` [{passage_id, label_file, voice_call, cadence_call, status_hint}], `reference` [{unit, path, sha256}],
-  `songs` [{unit, export_call, check_call}].
-- E48: `statements` [{id, song, class, label, call}], `stored` {items: [...], reason} or null when stage 2 is not
-  described, `mock` [{arm, song, call}], `critic` [{song, run_call, check_call}], `consistency` [{song, call}].
-- E49: `context.no_binaries`, `seed_documents` (short paths), `calls` [{call, arm, mode, seed, document}],
-  `short_of_target` [{arm, total, calls}], `roundtrip` [{document, short, call}].
+- E51: `root`, `help_call`, `generate_call` (call number, test split only; the dev split is read from the repository),
+  `passages` [{passage_id, voice_call, cad_call, reference {path, sha256}}], `songs` [{unit, export_call, check_call,
+  reference, notes}]. Step `passages` answers {bad_groups, source, passages [{passage_id, notes, mgl, voice, cad}]}.
+- E48: `root`, `help_call`, `statements` [{id, call}], `stored` {items, reason, calls [{item, call}]} or null when stage
+  2 is not described, `mock` [{arm, song, call}], `critic` [{song, run_call, check_call}], `consistency` [{song,
+  call}]. Steps `set`, `stage1`, `texts` and `critic` answer the step list's call-plan questions.
+- E49: `no_binaries`, `help_call`, `seed_documents` (short paths), `sequence` [{kind: fuzz {call, arm, mode, seed,
+  document} | short {arm, total, calls} | roundtrip {call, document, short}}] in call order.
+
+(Wording note, MG-940 implement: the shapes above are the implemented ones; no FR or SC id changed.)
 
 ## Keys read from studio output (condition 9 list; condition 10 class from the emitter)
 
@@ -42,8 +45,8 @@ The implementing agent confirms each src file:line at the merge-base and fills t
 | E51 | `theory fixtures generate` | `result.groups.<g>.sha256`, `result.files` | R (src/cli/studio_theory_fixtures.cpp output schema lines 213-218) |
 | E51 | `theory check` | `result.families.voice.findings`, `.error`; `result.families.cadence.chord_map.findings`, `.not_applicable[].tick`, `.error`; finding `rule_id`, `subtype`, `voices`, `tick`, `evidence.iac_reason`, `evidence.none_reason` | families present per requested rule: O by rule set (old default: family refused); `evidence.iac_reason`/`none_reason` O (cad.type only; old defaults `[]`/None) — lines to cite in src/cli/studio_theory.cpp |
 | E51 | `theory export-notes` | exit code, output file | R |
-| E48 | `critique check` | `ok`, `error.code`, `result.matches[].label`, `.fact_id` | `matches` R on success; `fact_id` O (absent for not-checkable parts; old default None) |
-| E48 | `critique run` | `result.report.findings[].value`, `.metric`, `.bar`, `.bars` | `bar`, `bars` O (old defaults 1, 1); `value`, `metric` O (finding skipped, as today) |
+| E48 | `critique check` | `ok`, `error.code`, `result.matches[].label`, `.fact_id` | `matches`, `label` R on success; `fact_id` R (always written, null for a not-checkable part: src/orchestration/critique_check_match.cpp:117; confirmed at implement) |
+| E48 | `critique run` | `result.report.findings[].value`, `.metric`, `.bar`, `.bars` | R (every finding writes id, metric, bar, bars, value: src/orchestration/agent_findings.cpp:86-92; confirmed at implement); a null or zero bar keeps the old `or 1` |
 | E48 | `critique consistency` | `result.totals.unchanged`, `.flips`, `result.repeat_identity.identical`, `result.pairs` | R (src/cli/studio_critique_consistency.cpp:91-97) |
 | E49 | `mgl fuzz` | `result.cases`, `result.finding_list[].index`, `.stage`, `.kind` | R (src/cli/studio_mgl.cpp:380-382 schema) |
 | E49 | `mgl fuzz` | `valid`, `invalid`, `production_coverage`, `alternative_coverage` | O: grammar/uniform branch only (src/cli/studio_mgl.cpp:201-206); default: absent from summary |

@@ -172,15 +172,16 @@ Plan plan(const EntryInput& in, const Reader& rd, const Json& call, const std::s
         p.status = "parse_failure";
         return p;
     }
-    // res.get("genre") or {}, genre.get("used"), genre.get("fallback_announced"): optional keys keep the old defaults
-    const Json& r = p.result;
-    const Json genre = truthy(r["genre"]) ? r["genre"] : Json::object();
-    const Json used = genre["used"];
+    // contract key table: result.genre.used and .fallback_announced are written on every exit-0 path of `song create`
+    // (src/cli/studio_song.cpp:526), so they are required (condition 10: a missing one fails the analysis, exit 5)
+    const Json& res = rd.result(c, "song create of " + name);
+    const Json& genre = needObject(res, "genre", "result", c.path);
+    const Json& used = need(genre, "used", "result.genre", c.path);
     auto fields = pf::planFields(readText(file), used);
     if (!fields.ok())  // the old plan_fields raised ValueError: the run fails (condition 5, a crash)
         throw EvidenceError(kExitValidation, "entry.validation.plan_fields", name + ": " + fields.error().message);
     p.fields = fields.value();
-    if (truthy(genre["fallback_announced"])) p.announced = {"genre"};
+    if (truthy(need(genre, "fallback_announced", "result.genre", c.path))) p.announced = {"genre"};
     p.status = "observed";
     return p;
 }
