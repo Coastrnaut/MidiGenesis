@@ -15,6 +15,29 @@ Ports of scripts/experiments/evidence.py `bundle` and `verify` (MG-791), the bun
 The clean-room checkout, build and pipeline run (`cleanroom --commit`) stay with the orchestration group. The Python
 stays the oracle until the removal features; this feature adds no caller switch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: Where does the `host` value of environment.json come from, and how do the byte-identity tests make both sides
+  equal? → A: From the environment variable COMPUTERNAME (Windows) or HOSTNAME (elsewhere), empty string when unset;
+  the oracle patches Python's `platform.node` to the same value and `platform.python_version` to return None, so
+  both bundles carry the same environment.json and the zip bytes can be compared whole (FR-004).
+- Q: Are volatile strings matched on bytes or on characters? → A: On Unicode code points, as Python's `re` on `str`
+  does (`\s` and `` with Python's Unicode classes), so a non-ASCII space or letter next to a path or time gives the
+  same split as Python (FR-002).
+- Q: Which root does `bundle compare` use for its default report folder? → A: `--root DIR`, default the current
+  directory (G1 convention for every root option); the default report folder is `<root>/out/cleanroom/compare-report`
+  (FR-005).
+- Q: What does a command print without `--json`? → A: The result object in the pretty form (G1 rule); equivalence is
+  measured on the result objects and the written files, not on the Python stdout text (the thin-wrapper row O9 is a
+  later group) (FR-009).
+- Q: What happens with files or archives that would need zip64 (4 GiB or more, or 65535 entries or more)? → A: The
+  command refuses with exit 3 `evidence.io.zip64` and writes nothing; development and mock runs stay far below that
+  (Python would write zip64 records there; a documented limit, not a silent difference) (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write and verify a deterministic run bundle (Priority: P1)
@@ -101,6 +124,8 @@ check those chains later.
   values; in text replaced by `<utc>` and `<path>`.
 - Non-ASCII file names: UTF-8 byte order of names and the zip UTF-8 name flag as Python's zipfile writes them.
 - Files named `bundle.zip`, `bundle-manifest.json` or ending in `.tmp` in the run folder are not bundled.
+- A run folder with a file of 4 GiB or more or 65535 entries or more: refused, exit 3 `evidence.io.zip64` (a
+  documented limit).
 - A lineage folder with no record gives `lineage_broken` with 0 records (Python's rule).
 
 ## Requirements *(mandatory)*
@@ -120,15 +145,15 @@ check those chains later.
   and report unlisted, missing, size, sha256 and root mismatches in evidence.py's order and wording, outcome
   `verified` or `bundle_mismatch`.
 - **FR-004**: environment/environment.json MUST hold the keys `host`, `python`, `raw_kept` and `whole` as in
-  evidence.py; `host` is the machine name from the environment and `python` is `null` (no Python runs). These two are
+  evidence.py; `host` is the machine name from COMPUTERNAME or HOSTNAME (empty when unset) and `python` is `null` (no Python runs). These two are
   the declared record-identity fields of this feature (equivalence-checklist 5.3): they and the values derived from
   them (environment_root, the manifest and zip bytes) are the only allowed differences; the byte-identity tests set
   them equal on both sides.
-- **FR-005**: `mg_evidence bundle compare --reference A --candidate B [--report-dir DIR]` MUST verify both bundles,
+- **FR-005**: `mg_evidence bundle compare --reference A --candidate B [--report-dir DIR] [--root DIR]` MUST verify both bundles,
   compare every entry and return the same report as evidence.py `cleanroom --reference A --candidate B` (mode
   `compare`; outcome `identical`, `content_differs` or `invalid_bundle`; content differences with path, kind and first
   differing offset; environment differences with path and dotted field names), and write cleanroom-report.json and
-  cleanroom-report.md (default folder `out/cleanroom/compare-report` under the repository root) byte-identical to
+  cleanroom-report.md (default folder `<root>/out/cleanroom/compare-report`, root default the current directory) byte-identical to
   Python's.
 - **FR-006**: `mg_evidence lineage write BUNDLE --tables LIST [--out DIR]` MUST validate the table list as
   evidence.py `table_items` and write one PROV-JSON record per table and number (default folder `lineage/` beside the
@@ -178,5 +203,4 @@ check those chains later.
 - The oracle tests run with the repository's Python as G1's oracles do; the Python is the reference, not the product.
 - The cleanroom report's `report_dir` and the run id come from the paths given; the tests use the same folder names on
   both sides.
-- Volatile-string matching follows Python's regular expressions on Unicode text; inputs with non-ASCII whitespace
-  inside a path are handled by code-point matching, not byte matching.
+- Volatile-string matching works on Unicode code points as Python's regular expressions do (Clarifications).
