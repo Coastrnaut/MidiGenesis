@@ -380,7 +380,7 @@ def find_command(catalog, words):
 
 def check_value(name, value, spec):
     t = spec.get("type")
-    if t == "boolean" and value not in (True, "true", "false"):
+    if t == "boolean" and not (isinstance(value, bool) or value in ("true", "false")):  # False from a --params object too
         return "expects true or false"
     if t == "integer" and not re.fullmatch(r"-?[0-9]+", str(value)):
         return "expects an integer"

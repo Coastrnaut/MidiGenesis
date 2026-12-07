@@ -12,8 +12,8 @@
       "class": "behaviour",
       "why": "MG-904 real-studio captures of `studio stats multiverse` on the planted robust table (condition 9): the curve's declaration_sha256, svg_sha256 and raw_sha256 are outputs; cli.r7_stats_multiverse regenerates them on both hosts and compares",
       "property_check": {
-        "test": "cli.r7_stats_multiverse",
-        "what": "both studio hosts rerun every captured case and compare the result with the capture, with key presence checked"
+        "test": "core.r7_stats_multiverse",
+        "what": "the C++ port recomputes the curve and SVG hashes of the planted robust table (multiverse_reference.json) that these captures hold; cli.r7_stats_multiverse also reruns every captured case on both hosts"
       }
     },
     {
@@ -5523,8 +5523,8 @@
       "class": "behaviour",
       "count": 4,
       "property_check": {
-        "test": "cli.r7_stats_multiverse",
-        "what": "both studio hosts rerun every captured case and compare the result with the capture, with key presence checked"
+        "test": "core.r7_stats_multiverse",
+        "what": "the C++ port recomputes the curve and SVG hashes of the planted robust table (multiverse_reference.json) that these captures hold; cli.r7_stats_multiverse also reruns every captured case on both hosts"
       },
       "why": "MG-904 real-studio captures of `studio stats multiverse` on the planted robust table (condition 9): the curve's declaration_sha256, svg_sha256 and raw_sha256 are outputs; cli.r7_stats_multiverse regenerates them on both hosts and compares"
     },
@@ -5533,8 +5533,8 @@
       "class": "behaviour",
       "count": 4,
       "property_check": {
-        "test": "cli.r7_stats_multiverse",
-        "what": "both studio hosts rerun every captured case and compare the result with the capture, with key presence checked"
+        "test": "core.r7_stats_multiverse",
+        "what": "the C++ port recomputes the curve and SVG hashes of the planted robust table (multiverse_reference.json) that these captures hold; cli.r7_stats_multiverse also reruns every captured case on both hosts"
       },
       "why": "MG-904 real-studio captures of `studio stats multiverse` on the planted robust table (condition 9): the curve's declaration_sha256, svg_sha256 and raw_sha256 are outputs; cli.r7_stats_multiverse regenerates them on both hosts and compares"
     },
@@ -5543,8 +5543,8 @@
       "class": "behaviour",
       "count": 4,
       "property_check": {
-        "test": "cli.r7_stats_multiverse",
-        "what": "both studio hosts rerun every captured case and compare the result with the capture, with key presence checked"
+        "test": "core.r7_stats_multiverse",
+        "what": "the C++ port recomputes the curve and SVG hashes of the planted robust table (multiverse_reference.json) that these captures hold; cli.r7_stats_multiverse also reruns every captured case on both hosts"
       },
       "why": "MG-904 real-studio captures of `studio stats multiverse` on the planted robust table (condition 9): the curve's declaration_sha256, svg_sha256 and raw_sha256 are outputs; cli.r7_stats_multiverse regenerates them on both hosts and compares"
     },

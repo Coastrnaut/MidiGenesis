@@ -1528,6 +1528,44 @@
         }
       ]
     },
+    "stats power": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_power.cpp",
+          "calls": [
+            "xstats::sizeEntry(",
+            "xstats::freezeProblem(",
+            "xstats::retrodesign("
+          ]
+        }
+      ]
+    },
+    "stats multiverse": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_multiverse.cpp",
+          "calls": [
+            "xstats::validateMultiverse(",
+            "xstats::specificationCurve(",
+            "xstats::curveSvg("
+          ]
+        }
+      ]
+    },
+    "stats validate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_validate.cpp",
+          "calls": [
+            "xstats::runSimulation(",
+            "xstats::validatedMethodsDocument("
+          ]
+        }
+      ]
+    },
     "smf dump": {
       "kind": "cli_only",
       "cli": [

@@ -55,3 +55,59 @@ green) before the switch commit, and the switch commit holds the file and its gu
 
 governance.r6_stats_parity prints "covered 20/20 validated ids" and lists the 19 ported power and multiverse functions;
 a planted drop of fisher_exact's cases is reported (self-check).
+
+## Per-method parity coverage of the 20 R6-127 ids (tests/r6/runner/test_stats_parity.py)
+
+Each studio command is compared field by field with stats.py on development, synthetic and planted inputs. The sections
+are `paired_checks` (:304), `proportion_checks` (:412), `association_checks` (:549), `adjust_bootstrap_checks` (:651),
+`power_checks` (:798) and `multiverse_checks` (:829). The line numbers are on this branch; on main before G7b they were
+:268, :373, :492, :584 and :627. The coverage report `coverage_report` (:935) wraps the stats.py functions while these
+sections run.
+
+| id | stats.py oracle | command | parity section | reference file / core test |
+|---|---|---|---|---|
+| sign_test | sign_test | stats paired | paired :304 | sign_test.json / core.r7_stats_paired |
+| wilcoxon_signed_rank_exact | wilcoxon_signed_rank | stats paired | paired :304 | core.r7_stats_paired |
+| hodges_lehmann | hodges_lehmann | stats paired | paired :304 | core.r7_stats_paired |
+| tost | tost_paired | stats paired | paired :304 | core.r7_stats_paired |
+| permutation_test | permutation_test | stats paired | paired :304 | core.r7_stats_paired |
+| exact_mcnemar | mcnemar_exact | stats proportion | proportion :412 | core.r7_stats_proportion |
+| exact_binomial | binomial_exact | stats proportion | proportion :412 (with the n = 1100 OverflowError case) | core.r7_stats_proportion |
+| fisher_exact | fisher_exact | stats proportion | proportion :412 | core.r7_stats_proportion |
+| wilson_ci | wilson | stats proportion | proportion :412 | core.r7_stats_proportion |
+| rule_of_three | rule_of_three | stats proportion | proportion :412 | core.r7_stats_proportion |
+| spearman | spearman | stats association | association :549 | core.r7_stats_association |
+| kendall_tau_b | kendall_tau_b | stats association | association :549 | core.r7_stats_association |
+| mann_whitney_auc | auc_mann_whitney | stats association | association :549 | core.r7_stats_association |
+| icc_oneway | icc1 | stats association | association :549 | core.r7_stats_association |
+| cohen_kappa | cohen_kappa | stats association | association :549 | core.r7_stats_association |
+| cluster_mean_t | cluster_mean_t | stats association | association :549 | core.r7_stats_association |
+| holm | holm | stats adjust | adjust/bootstrap :651 | core.r7_stats_adjust |
+| bh_fdr | bh | stats adjust | adjust/bootstrap :651 | core.r7_stats_adjust |
+| percentile_bootstrap_ci | percentile_bootstrap_ci | stats bootstrap | adjust/bootstrap :651 | core.r7_stats_bootstrap |
+| cluster_bootstrap_ci | cluster_bootstrap_ci | stats bootstrap | adjust/bootstrap :651 | core.r7_stats_bootstrap, core.r7_stats_validate (coverage simulation) |
+
+G7b closed three gaps that remained after G7a:
+
+- **Power and MDE beyond binomial_mde.** `power_checks` (:798) now covers the remaining power and MDE functions: the
+  design form of every test, every power_reference.json case, and size_entry/freeze_problem over every entry of
+  experiments-r6.md. core.r7_stats_power checks the 57 stats.py pins.
+- **The E39 multiverse.** `multiverse_checks` (:829) covers the planted cases, the edge tables and the multiverse_main/E39
+  refusals. core.r7_stats_multiverse and cli.r7_stats_multiverse also cover it.
+- **Validate and re-binding.** core.r7_stats_validate, cli.r7_stats_validate and governance.r7_stats_binding cover them.
+  test_validation.py compares the stats.py oracle with the file for each id.
+
+Nothing in this table is uncovered after G7b.
+
+## Oracle overflow: clean refusals
+
+stats.py raises OverflowError ("int too large to convert to float") in two places. In each case the port returns no
+value: it exits 1 with `studio.stats.oracle_error` and the same message. Each case has one planted refusal:
+
+| case | limit | where |
+|---|---|---|
+| `binomial_exact` | n above about 1,030 (comb(n, k) no longer fits a float) | parity proportion :412 (n = 1100), core.r7_stats_proportion (comb(1100, 550)) |
+| `power_mcnemar` with `search: true` | n_for_power searches up to n_max 2000, and comb(2000, k) overflows a float | cli.r7_stats_power (exit 1, expect the message), pins/power.json (`error`), parity power :798 |
+
+ZeroDivisionError ("float division by zero") gets the same treatment, as exit 1 `studio.stats.oracle_error`. It occurs
+in retrodesign with se 0, power_tost with sd 0 and effective_n when the design effect is 0.
