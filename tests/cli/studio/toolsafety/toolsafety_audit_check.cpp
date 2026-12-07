@@ -6,6 +6,9 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#ifndef _WIN32
+#include <sys/wait.h>
+#endif
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -222,7 +225,8 @@ int modeCli(const std::string& ws, const fs::path& golden) {
 #ifdef _WIN32
     const int code = _pclose(p);
 #else
-    const int code = pclose(p);
+    const int waitStatus = pclose(p);  // POSIX wait status: decode the exit code
+    const int code = WIFEXITED(waitStatus) ? WEXITSTATUS(waitStatus) : -1;
 #endif
     EXPECT(code == 0, "exit 0, got " + std::to_string(code));
     auto env = Json::parse(out);
