@@ -2,6 +2,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/memory_budget.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <filesystem>
