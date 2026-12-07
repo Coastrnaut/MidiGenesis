@@ -28,11 +28,10 @@
 
 ## D5 Number handling in the fold
 
-- **Decision**: `round(x, 6)` as Python (correctly rounded: format with 6 decimals via the shortest-repr digit
-  string, half-even on exact decimal ties of the double's exact value; implemented by Python's algorithm: repr-free,
-  using `%.6f`-style correctly rounded conversion then reparse, which equals Python `round` for doubles); NaN cells
-  from null; finiteness checks as `math.isfinite`; `support()` keeps integers as integers.
-- **Rationale**: card-results bytes include the rounded partner rho.
+- **Decision**: `round(x, 6)` as `strtod(snprintf("%.6f", x))`: Python's float `round` and the UCRT/glibc `%f`
+  conversion are both correctly rounded from the exact binary value (half-even on exact ties), so both give the same
+  double; NaN for null cells; finiteness as `math.isfinite`; `support()` keeps JSON integers as integers.
+- **Rationale**: card-results bytes include the rounded partner rho; the test plants values near 6-decimal ties.
 
 ## D6 Output forms
 

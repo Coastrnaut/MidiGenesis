@@ -127,6 +127,10 @@ two copies; compare every written file and the results.
   synthetic inputs, with a short `python -I` oracle importing evidence.py run on a copy, comparing files byte for byte
   and results as canonical JSON; `evidence.r7_cards` uses the studio program of the same build.
 
+- **FR-010**: registry.json MUST be Python's `json.dumps(indent=2, sort_keys=True, ensure_ascii=False)` + LF; the
+  card-results files and index.json `json.dumps(indent=1, sort_keys=True)` + LF (non-ASCII escaped); registry.md and
+  validity-summary.md UTF-8 text with LF.
+
 ### Key Entities
 
 - **Registry row**: id, title, weight, family, claims, moves, status, outcome, estimate, interval, p_raw, mde, reason,
