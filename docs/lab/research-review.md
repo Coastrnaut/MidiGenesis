@@ -671,6 +671,17 @@ The inspected public passages confirm numeric details of these four link entries
 
 This follow-up narrows outstanding work into concrete, auditable items and provides new primary-source evidence. It does **not** satisfy the owner's request to independently read all 548 paper files and every PDF in full. The complete review remains an unresolved deliverable, not a future result already performed. Use the existing one-shot below for local execution if the research session has authorized access. The GitHub-only review did not start or control that session.
 
+## 10B. Progress record (research lead)
+
+- **2026-12-07, REV-01 (archive reconciliation), done except three follow-ups:** [research-review-audit/rev01-archive-reconciliation.md](research-review-audit/rev01-archive-reconciliation.md), with the per-link ledger [rev01-link-ledger.csv](research-review-audit/rev01-link-ledger.csv). The pins are research/paper 6fb973372 and MG-doc 78819abaa.
+  - All 868 archive PDFs match `index.csv` on the actual bytes: 807 distinct contents and one empty file.
+  - All 392 counted links are located, and none is unavailable. The review's 29 unmatched or candidate-only links resolve: 18 by exact hash, to non-PDF full texts or working-folder copies outside MG-doc, and 11 to a single local edition.
+  - Follow-ups:
+    - back up 22 works to MG-doc (owner);
+    - record the 11 missing hashes after the folder move merges;
+    - rerun the stale `sources.json` cache summary.
+  - No source has been read in full yet. That is REV-02.
+
 ## 11. One-shot for the current research session — complete the full-text adversarial audit
 
 Paste this into the existing research lead session, not a new engineering session:
