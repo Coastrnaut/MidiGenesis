@@ -13,6 +13,16 @@ a named commit, the record's configurations, no shared build outputs, the pipeli
 compare of MG-910. Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5: row O7, inputs 5.1,
 record identity 5.3.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: The evidence-build record stores the configure preset (`windows-msvc`) in `configurations.release.preset`, while evidence.py's clean room looks that value up as a build preset name, so a registered clean room would stop at configure once the record exists; does the port fix this? → A: No. The port keeps evidence.py's lookup exactly (the oracle), and the mismatch is reported to the lead as finding F1 with a proposed fix (read `named_as` as the build preset) that changes old and new together under a new MG id after the port (reversible lead decision; a fix inside the port would make old and new differ).
+- Q: Which run-all driver runs inside the clean room? → A: In registered mode the clean room's own built `mg_evidence` (the target is added to the build list), so the commit's own driver runs as evidence.py runs the commit's own evidence.py; in development mode the calling `mg_evidence` executable, because development binaries need not include it. The executable path is never written into the report.
+- Q: Does adding the `mg_evidence` target to the registered build change any record field? → A: No. The report keeps only step names and exit codes, not the build command, so the extra target is declared in the path map as a code-identity change with no record field.
+- Q: How does the build run at below-normal priority on Linux? → A: Windows keeps evidence.py's `cmd /c start /belownormal /wait /b cmake --build ...` exactly; Linux uses `nice -n 10 cmake --build ...` behind a platform seam; runs of record stay Windows-only and the Windows bytes do not change.
+- Q: How are the wall-clock run id and the report folder compared old vs new? → A: No clock option is added; the tests pass `--report-dir` so the report location is fixed, and the comparator declares the run-id timestamp segment of `worktree` (and of the default report folder name) volatile, before merge in the path map.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rebuild a commit in a clean room and compare its bundle (Priority: P1)
@@ -133,7 +143,8 @@ repository root is refused before any process starts.
 - **FR-004**: In registered mode (no `--dev-bin`) the tool MUST read the release configuration of the evidence-build
   record (MG-916), take the build preset and target list from it with evidence.py's defaults, find the configure
   preset in the commit's own CMakePresets.json, configure and build in the worktree only (below-normal priority,
-  8 jobs, the commit's own build folder, no shared build output), and copy the Release folder of the first target to
+  8 jobs, the commit's own build folder, no shared build output; targets: the record's list plus `mg_evidence`; on
+  Linux `nice -n 10` replaces `start /belownormal`), and copy the Release folder of the first target to
   `<run>/bin/release`.
 - **FR-005**: The pipeline run MUST be `mg_evidence run-all --root <run>/src --out <run>/run` with `--dev-bin DIR` or
   `--bin-root <run>/bin`, started as a child process through the process helper; in registered mode the clean room's
@@ -155,6 +166,9 @@ repository root is refused before any process starts.
   mg.evidence.cli/1 envelope with its schema under docs/cli/schema/.
 - **FR-010**: Exit codes MUST be 0 when the command did its job (verdict in outcome, including cleanroom_failed and
   invalid_bundle), 2 usage, 3 io, 5 validation (a missing required key, FR-011, or a bundle with no valid manifest).
+- **FR-004a**: The build-preset lookup MUST equal evidence.py's (the record's `preset` value matched against build
+  preset names), even though the record writes a configure preset there (finding F1, Clarifications); the fix is a
+  later feature that changes old and new together.
 - **FR-011** (research condition 10): every key the clean room reads from another program's output MUST be classed
   required or optional from its emitter with a file:line citation in the contract. Optional keys keep evidence.py's
   default exactly: the record's `configurations.release.preset` (default `windows-msvc-release`) and `clis` (default
