@@ -16,8 +16,22 @@
 //   - a console control event (Ctrl+C, Ctrl+Break, close; what `timeout` and an interrupted shell send) reaches the
 //     runner: it ends the whole job at once;
 //   - the command's own process ends: every process still in the job is ended, except the shared compiler servers
-//     the build starts on purpose and other slots may be using (sccache.exe, mspdbsrv.exe); then the kill limit is
-//     cleared so those live on as they would without the runner.
+//     the build starts on purpose and other slots may be using (sccache.exe, mspdbsrv.exe) and console hosts
+//     (conhost.exe); then the kill limit is cleared so those live on as they would without the runner.
+//
+// Console hosts (chore C23): sccache starts its server with a new hidden console of its own, and that console's host
+// (conhost.exe) is created in the job beside the server. Ending it left the server attached to a dead console, so
+// every cl.exe it started from then on inherited that console and failed during loader init with 0xC0000142
+// (STATUS_DLL_INIT_FAILED): 629 failed compiles on 2026-12-06 for the server a build had started, while a server the
+// lead started from a shell outside any runner kept working. A console host ends by itself once no process uses its
+// console, so it is never ended here.
+//
+// Shared sccache server (chore C23): before the job exists, when SCCACHE_DIR is set (cmake/msvc_env.cmake sets it)
+// and sccache.exe is on PATH, the runner runs `sccache --start-server` with SCCACHE_IDLE_TIMEOUT=0, no inherited
+// handles and its own hidden console, breaking away from any job that allows it. A server already listening makes it
+// exit at once (about 0.1 s); otherwise the shared server starts outside this job, so neither the end of this command
+// nor killing the runner can take it down, and it no longer exits after sccache's default 600 s idle timeout, which
+// made the next build start a server inside its own job. MG_JOB_RUN_SCCACHE=0 turns this off (governance tests).
 //
 // Error mode: the runner sets SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX first, and the
 // command and its whole tree inherit it, so a test that fails to start under load (0xC0000142) ends with its status
@@ -84,7 +98,41 @@ std::wstring imageName(HANDLE process) {
     return s;
 }
 
-// Ends every process left in the job except the shared compiler servers; returns how many were ended.
+// Starts the shared sccache server outside the job (see the header); silent and best effort, bounded to 30 s.
+void startSharedServer() {
+    wchar_t value[16];
+    if (GetEnvironmentVariableW(L"MG_JOB_RUN_SCCACHE", value, 16) == 1 && value[0] == L'0') return;
+    if (GetEnvironmentVariableW(L"SCCACHE_DIR", nullptr, 0) == 0) return;
+    wchar_t exe[MAX_PATH * 2];
+    if (SearchPathW(nullptr, L"sccache.exe", nullptr, static_cast<DWORD>(sizeof exe / sizeof exe[0]), exe, nullptr) == 0) return;
+    std::wstring line = L"\"" + std::wstring(exe) + L"\" --start-server";
+    // The child copies this environment at creation; the runner's own value is restored right after.
+    wchar_t old[64];
+    const DWORD had = GetEnvironmentVariableW(L"SCCACHE_IDLE_TIMEOUT", old, 64);
+    SetEnvironmentVariableW(L"SCCACHE_IDLE_TIMEOUT", L"0");
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    BOOL ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB, nullptr,
+                             nullptr, &si, &pi);
+    if (!ok && GetLastError() == ERROR_ACCESS_DENIED)  // a job above that does not allow breakaway
+        ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
+    const DWORD err = ok ? 0 : GetLastError();
+    if (had > 0 && had < 64)
+        SetEnvironmentVariableW(L"SCCACHE_IDLE_TIMEOUT", old);
+    else
+        SetEnvironmentVariableW(L"SCCACHE_IDLE_TIMEOUT", nullptr);
+    if (!ok) {
+        std::fprintf(stderr, "mg_job_run: could not start the shared sccache server (Windows error %lu)\n", err);
+        return;
+    }
+    CloseHandle(pi.hThread);
+    if (WaitForSingleObject(pi.hProcess, 30000) == WAIT_TIMEOUT)
+        std::fprintf(stderr, "mg_job_run: sccache --start-server did not finish in 30 s; continuing\n");
+    CloseHandle(pi.hProcess);
+}
+
+// Ends every process left in the job except the shared compiler servers and console hosts; returns how many were ended.
 int endLeftovers(HANDLE job) {
     std::vector<unsigned char> buf(sizeof(JOBOBJECT_BASIC_PROCESS_ID_LIST) + 1024 * sizeof(ULONG_PTR));
     auto* list = reinterpret_cast<JOBOBJECT_BASIC_PROCESS_ID_LIST*>(buf.data());
@@ -96,7 +144,8 @@ int endLeftovers(HANDLE job) {
         HANDLE p = OpenProcess(PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
         if (!p) continue;
         const std::wstring name = imageName(p);
-        if (name != L"sccache.exe" && name != L"mspdbsrv.exe" && TerminateProcess(p, kStoppedExit)) {
+        const bool keep = name == L"sccache.exe" || name == L"mspdbsrv.exe" || name == L"conhost.exe";
+        if (!keep && TerminateProcess(p, kStoppedExit)) {
             std::fprintf(stderr, "mg_job_run: ended leftover process %lu (%ls)\n", pid, name.c_str());
             ++ended;
         }
@@ -118,6 +167,7 @@ int wmain() {
         std::fprintf(stderr, "usage: mg_job_run <command> [args...]\n");
         return 2;
     }
+    startSharedServer();  // before the job exists, so the server never starts inside it (chore C23)
     g_job = CreateJobObjectW(nullptr, nullptr);
     if (!g_job) return fail("CreateJobObject");
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
