@@ -50,15 +50,15 @@ Kind and primary status are as frozen. The 17 primaries are E02 E03 E04 E05 E06 
 | E36 | by_construction | | 204 | none | S | role x script cases plus benign cases |
 | E39 | census | | 236 | percentile bootstrap, cluster bootstrap, wilcoxon exact, sign test, permutation | S (planted MG-714 tests) | reads each source's `raw.json` (`mg.multiverse.raw/1`) with its sha in `raw_tables`; the 216-or-512 specification rule; 8-of-17 coverage (C13 mapping) |
 | E41 | check | | 154 | rule of three | S (1,000 generated cases per relation), I | relation instances as registered |
-| E42 | check | | 189 | cluster bootstrap | I (paraphrase parse records only) | agreement unit = brief |
+| E42 | check | | 189 | cluster bootstrap | I (paraphrase parse records only); P (ruling 2026-12-07: the old test's planted `plan_text` replies, pinned by sha256 from the old test's commit, never produced by running the parser on a registered paraphrase; result-level fields computed on them are compared by the tool only, never written to a summary) | agreement unit = brief; class I runs no `analyze` on registered briefs (old: shim calling `plan` and `validity.compare` only; new: `entry step --entry E42 --step pair-fields`); the diff reports identical or different per record, prints no field value or count, and its output stays in out/ uncommitted; no rate, CI or outcome is computed on class I |
 | E43 | contrast | yes | 368 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, Spearman, Mann-Whitney | D, P (levels on non-holdout songs) | stratum M regenerated against the v1 frozen manifest, giving `level_set_mismatch`; the v1 level-set paths; stratum H never run before the holdout is unsealed |
 | E44 | census | | 273 | Spearman, cluster bootstrap | D, I (R6-004 realisation hashes) | the four families from the MG-897 contract; 480 rows in 24 clusters; default output byte-identical; kept-declared cells counted |
 | E46 | census | | 157 | none | D | timing grid structure (timings themselves are not compared) |
 | E47 | contrast | yes | 200 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, Wilson, exact binomial | D, P (faults planted on non-R6-004 songs) | random-locator baseline |
-| E48 | check | | 288 | none | S | statement splitter and labels |
-| E49 | check | | 208 | none | S (reduced n) | mutant classes |
+| E48 | check | | 288 | none | S | statement splitter and labels; `load_stored` (corpus.py, stored_subset) stays Python, unchanged by hash and listed in the residual-Python list (MG-940 W5) |
+| E49 | check | | 208 | none | S (reduced n) | mutant classes; equivalence TARGET 300 (not the registered 20,000), fuzz seeds not on any registered seed list (MG-940 W6/W7) |
 | E50 | contrast | yes | 247 | cluster mean t, cluster bootstrap, exact McNemar, Holm | S | four arms paired by item; mechanical repairer |
-| E51 | check | | 289 | Wilson, cluster bootstrap, Cohen kappa | D (dev split) | the 2 known dev-label defects listed (FR-018, L14) |
+| E51 | check | | 289 | Wilson, cluster bootstrap, Cohen kappa | D (dev split) | the 2 known dev-label defects listed (FR-018, L14); the entry's local kappa is ported exactly, not replaced by MG-721 `cohenKappa` (MG-940 W4); planted cases for pe = 1 and no pairs (NaN) match old and new |
 | E52 | contrast | yes | 347 | exact binomial, Wilson, exact McNemar, cluster bootstrap, Cohen kappa, Holm | D (dev split), S | the `as` arm is not run (deviation-log row 33) |
 | E56 | reanalysis | | 232 | Hodges-Lehmann, percentile bootstrap | I | descriptive only |
 | E57 | reanalysis | | 349 | Wilson | I | the seed-2026 primary and seed-7 description |
