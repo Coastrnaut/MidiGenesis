@@ -1,0 +1,12 @@
+MGL 1
+// MG-918 synthetic plan S2 (original): CRLF line breaks, no drums track, a comment with é and —.
+COMPOSITION "Synthetic Two"
+TEMPO 90
+KEY A_MINOR
+METER 4/4
+SECTION INTRO 2 BARS { TYPE intro; ENERGY 0.2 }
+SECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.5 }
+SECTION OUTRO 3 BARS { TYPE outro }
+HARMONY { Am | Dm | E }
+TRACK PAD { ENGINE pad_sustain; ROLE pad; FOLLOW HARMONY }
+TRACK ARP { ENGINE arp_up; ROLE lead; REGISTER A3..A5 }

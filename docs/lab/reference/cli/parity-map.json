@@ -1516,6 +1516,85 @@
           ]
         }
       ]
+    },
+    "smf dump": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "sd::toJson("
+          ]
+        }
+      ]
+    },
+    "smf diff": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "sd::firstDifference(",
+            "sd::compareNotes("
+          ]
+        }
+      ]
+    },
+    "smf write": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "sd::write("
+          ]
+        }
+      ]
+    },
+    "mgl ablate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "rw::ablate("
+          ]
+        }
+      ]
+    },
+    "plan set": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "rw::planSet("
+          ]
+        }
+      ]
+    },
+    "lab control": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "lab::controlNotes("
+          ]
+        }
+      ]
+    },
+    "lab perturb": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_music_inputs.cpp",
+          "calls": [
+            "lab::perturb(",
+            "lab::swapNotes("
+          ]
+        }
+      ]
     }
   },
   "ia": {

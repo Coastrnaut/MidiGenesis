@@ -1379,10 +1379,6 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
-    def analyze_form_score(client, *words, branch: str = None, target: str = None, **host) -> Result:
-        return client.call("analyze form-score", *words, **given(locals()))
-
-    @staticmethod
     def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
 
@@ -1405,8 +1401,7 @@ class api:
         return client.call("auto faults", *words, **given(locals()))
 
     @staticmethod
-    def auto_log(client, *words, census_runs: str = None, run: int = None, trace: bool = None, trace_budget: int = None,
-                 **host) -> Result:
+    def auto_log(client, *words, run: int = None, **host) -> Result:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod
@@ -1557,9 +1552,9 @@ class api:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
-    def lab_attributes(client, *words, branch: str = None, brief: str = None, mode: str = None, plan: str = None,
-                       prompt_id: str = None, **host) -> Result:
-        return client.call("lab attributes", *words, **given(locals()))
+    def lab_control(client, *words, branch: str = None, kind: str = None, like: str = None, out: str = None,
+                    overwrite: bool = None, **host) -> Result:
+        return client.call("lab control", *words, **given(locals()))
 
     @staticmethod
     def lab_critic_ablation(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
@@ -1578,8 +1573,9 @@ class api:
         return client.call("lab detect", *words, **given(locals()))
 
     @staticmethod
-    def lab_lock_cases(client, *words, branch: str = None, mode: str = None, **host) -> Result:
-        return client.call("lab lock-cases", *words, **given(locals()))
+    def lab_perturb(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
+                    overwrite: bool = None, plan: str = None, strength: str = None, **host) -> Result:
+        return client.call("lab perturb", *words, **given(locals()))
 
     @staticmethod
     def lab_plant(client, *words, branch: str = None, compile_seed: str = None, labels_out: str = None,
@@ -1601,10 +1597,6 @@ class api:
     def lab_retry(client, *words, automatic: str = None, branch: str = None, max: str = None, script: str = None,
                   **host) -> Result:
         return client.call("lab retry", *words, **given(locals()))
-
-    @staticmethod
-    def lab_seam_table(client, *words, branch: str = None, mode: str = None, seeds: str = None, **host) -> Result:
-        return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
     def lock_add(client, *words, branch: str = None, chord: str = None, end_bar: str = None, kind: str = None,
@@ -1631,6 +1623,11 @@ class api:
     def metrics_card(client, *words, all: bool = None, id: str = None, markdown: str = None, overwrite: bool = None,
                      results: str = None, **host) -> Result:
         return client.call("metrics card", *words, **given(locals()))
+
+    @staticmethod
+    def mgl_ablate(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
+                   overwrite: bool = None, **host) -> Result:
+        return client.call("mgl ablate", *words, **given(locals()))
 
     @staticmethod
     def mgl_diagnostics(client, *words, explain: str = None, list: bool = None, **host) -> Result:
@@ -1668,6 +1665,12 @@ class api:
     @staticmethod
     def plan_lint(client, *words, mgl: str = None, **host) -> Result:
         return client.call("plan lint", *words, **given(locals()))
+
+    @staticmethod
+    def plan_set(client, *words, branch: str = None, energy: str = None, input: str = None, out: str = None,
+                 overwrite: bool = None, param: str = None, probe: bool = None, section: str = None, value: str = None,
+                 **host) -> Result:
+        return client.call("plan set", *words, **given(locals()))
 
     @staticmethod
     def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
@@ -1746,6 +1749,21 @@ class api:
     @staticmethod
     def screen(client, *words, branch: str = None, references: str = None, threshold: str = None, **host) -> Result:
         return client.call("screen", *words, **given(locals()))
+
+    @staticmethod
+    def smf_diff(client, *words, a: str = None, b: str = None, branch: str = None, drop_report: str = None,
+                 what: str = None, **host) -> Result:
+        return client.call("smf diff", *words, **given(locals()))
+
+    @staticmethod
+    def smf_dump(client, *words, branch: str = None, input: str = None, maps: bool = None, notes: bool = None,
+                 **host) -> Result:
+        return client.call("smf dump", *words, **given(locals()))
+
+    @staticmethod
+    def smf_write(client, *words, branch: str = None, from_: str = None, layout: str = None, like: str = None,
+                  out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("smf write", *words, **given(locals()))
 
     @staticmethod
     def snapshot(client, *words, branch: str = None, engine_mode: str = None, format: str = None, groove: str = None,

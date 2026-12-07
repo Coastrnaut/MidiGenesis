@@ -1,0 +1,533 @@
+{
+ "A_hex": "4d546864000000060001000101e04d54726b0000003600ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c000090405a83608040000090435a836080430000ff2f00",
+ "S1_dump": {
+  "format": 1,
+  "ppq": 96,
+  "tracks": [
+   {
+    "events": [
+     [
+      0,
+      "meta",
+      3,
+      "436f6ee9"
+     ],
+     [
+      0,
+      "tempo",
+      500000
+     ],
+     [
+      0,
+      "metre",
+      3,
+      8
+     ],
+     [
+      96,
+      "tempo",
+      1000000
+     ],
+     [
+      96,
+      "tempo",
+      1000000
+     ]
+    ],
+    "name": "Con\u00e9"
+   },
+   {
+    "events": [
+     [
+      0,
+      "meta",
+      3,
+      "626173"
+     ],
+     [
+      0,
+      "ctl",
+      194,
+      "05"
+     ],
+     [
+      0,
+      "on",
+      2,
+      60,
+      100
+     ],
+     [
+      0,
+      "on",
+      2,
+      60,
+      80
+     ],
+     [
+      48,
+      "off",
+      2,
+      60
+     ],
+     [
+      96,
+      "off",
+      2,
+      60
+     ],
+     [
+      96,
+      "off",
+      2,
+      62
+     ],
+     [
+      96,
+      "ctl",
+      240,
+      "7e7ff7"
+     ],
+     [
+      96,
+      "ctl",
+      178,
+      "0764"
+     ]
+    ],
+    "name": "bas"
+   }
+  ]
+ },
+ "S1_hex": "4d546864000000060001000200604d54726b0000002900ff0304436f6ee900ff510307a12000ff58040303180860ff51030f424000ff51030f424000ff2f004d54726b0000002b00ff030362617300c20500923c64003c5030923c0030823c4000823e4000f0037e7ff700b2076400ff2f00",
+ "S1_metre": [
+  [
+   0,
+   3,
+   8
+  ]
+ ],
+ "S1_notes": [
+  [
+   1,
+   0,
+   60,
+   48,
+   100,
+   2
+  ],
+  [
+   1,
+   0,
+   60,
+   96,
+   80,
+   2
+  ]
+ ],
+ "S1_rebuild_edit_notes": [
+  [
+   1,
+   0,
+   62,
+   48,
+   100,
+   2
+  ],
+  [
+   1,
+   24,
+   60,
+   96,
+   80,
+   2
+  ]
+ ],
+ "S1_rebuild_edit_sha": "01f798d67835a76fcad853ff4600faeb4ed037d88e03fe67a58718ecd962b8be",
+ "S1_rebuild_identity_sha": "d04dd5d2e8067697280ce61c6322f37d76ec13266ad4eafc75dbdfbab274635f",
+ "S1_tempo": [
+  [
+   0,
+   500000
+  ],
+  [
+   96,
+   1000000
+  ]
+ ],
+ "S1_write_sha": "1357045b0c240c6eff0d0299b60253521675b03aceb32b89a5de7699d8c6b081",
+ "cases": {
+  "added": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000003f00ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c000090405a83608040000090435a83608043000090455a836080450000ff2f00",
+   "compare": {
+    "added": 1,
+    "diffs": [
+     {
+      "count": 1,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ],
+    "drop_items": 1,
+    "exact": 3,
+    "f1": {
+     "f1": 0.857143,
+     "fn": 0,
+     "fp": 1,
+     "precision": 0.75,
+     "recall": 1.0,
+     "tp": 3,
+     "unmatched": 1
+    },
+    "lost": 0,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 4,
+    "reported": [],
+    "tempo_identical": true,
+    "unreported": [
+     {
+      "count": 1,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ]
+   },
+   "items": [
+    {
+     "kind": "note_dropped",
+     "target": "x.musicxml"
+    }
+   ]
+  },
+  "identical": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000003600ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c000090405a83608040000090435a836080430000ff2f00",
+   "compare": {
+    "added": 0,
+    "diffs": [],
+    "drop_items": 0,
+    "exact": 3,
+    "f1": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unmatched": 0
+    },
+    "lost": 0,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 3,
+    "reported": [],
+    "tempo_identical": true,
+    "unreported": []
+   },
+   "items": []
+  },
+  "lost": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000002d00ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c000090405a836080400000ff2f00",
+   "compare": {
+    "added": 0,
+    "diffs": [
+     {
+      "count": 1,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ],
+    "drop_items": 0,
+    "exact": 2,
+    "f1": {
+     "f1": 0.8,
+     "fn": 1,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 0.666667,
+     "tp": 2,
+     "unmatched": 1
+    },
+    "lost": 1,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 2,
+    "reported": [],
+    "tempo_identical": true,
+    "unreported": [
+     {
+      "count": 1,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ]
+   },
+   "items": []
+  },
+  "ppq960": {
+   "b_hex": "4d546864000000060001000103c04d54726b0000003600ff03046c65616400ff510307a12000ff58040402180800903c5a8740803c000090405a87408040000090435a874080430000ff2f00",
+   "compare": {
+    "added": 0,
+    "diffs": [],
+    "drop_items": 0,
+    "exact": 3,
+    "f1": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unmatched": 0
+    },
+    "lost": 0,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 3,
+    "reported": [],
+    "tempo_identical": true,
+    "unreported": []
+   },
+   "items": []
+  },
+  "shift": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000003600ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c001490405a834c90435a14804000834c80430000ff2f00",
+   "compare": {
+    "added": 1,
+    "diffs": [
+     {
+      "count": 2,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ],
+    "drop_items": 1,
+    "exact": 2,
+    "f1": {
+     "f1": 0.666667,
+     "fn": 1,
+     "fp": 1,
+     "precision": 0.666667,
+     "recall": 0.666667,
+     "tp": 2,
+     "unmatched": 2
+    },
+    "lost": 1,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 3,
+    "reported": [
+     {
+      "count": 2,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ],
+    "tempo_identical": true,
+    "unreported": []
+   },
+   "items": [
+    {
+     "kind": "note_dropped",
+     "target": "song/x.MID",
+     "trackName": "lead"
+    }
+   ]
+  },
+  "tempo": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000003600ff03046c65616400ff51030927c000ff58040402180800903c5a8360803c000090405a83608040000090435a836080430000ff2f00",
+   "compare": {
+    "added": 0,
+    "diffs": [
+     {
+      "count": 2,
+      "kind": "tempo",
+      "track": null
+     }
+    ],
+    "drop_items": 1,
+    "exact": 3,
+    "f1": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unmatched": 0
+    },
+    "lost": 0,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 3,
+    "reported": [
+     {
+      "count": 2,
+      "kind": "tempo",
+      "track": null
+     }
+    ],
+    "tempo_identical": false,
+    "unreported": []
+   },
+   "items": [
+    {
+     "kind": "tempo_changed",
+     "target": "song/full_composition.mid"
+    }
+   ]
+  },
+  "velocity": {
+   "b_hex": "4d546864000000060001000101e04d54726b0000003600ff03046c65616400ff510307a12000ff58040402180800903c5a8360803c000090404683608040000090435a836080430000ff2f00",
+   "compare": {
+    "added": 1,
+    "diffs": [
+     {
+      "count": 2,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ],
+    "drop_items": 0,
+    "exact": 2,
+    "f1": {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3,
+     "unmatched": 0
+    },
+    "lost": 1,
+    "metre_identical": true,
+    "notes_a": 3,
+    "notes_b": 3,
+    "reported": [],
+    "tempo_identical": true,
+    "unreported": [
+     {
+      "count": 2,
+      "kind": "notes",
+      "track": "lead"
+     }
+    ]
+   },
+   "items": []
+  }
+ },
+ "control_in": {
+  "den": 4,
+  "notes": [
+   [
+    0,
+    60,
+    480,
+    80
+   ],
+   [
+    0,
+    64,
+    480,
+    80
+   ],
+   [
+    480,
+    67,
+    240,
+    90
+   ],
+   [
+    720,
+    60,
+    240,
+    70
+   ],
+   [
+    480,
+    55,
+    480,
+    80
+   ]
+  ],
+  "num": 3,
+  "tempo": 600000
+ },
+ "control_sha": "32cbf413a55f1e21e89d763ed98edd2a651961efc9fc624acf595060f4fb204f",
+ "first_difference_ppq960": {
+  "a": [
+   1,
+   480
+  ],
+  "b": [
+   1,
+   960
+  ],
+  "event_index": null,
+  "tick": 0,
+  "track": null,
+  "track_name": "header"
+ },
+ "first_difference_velocity": {
+  "a": [
+   480,
+   "on",
+   0,
+   64,
+   90
+  ],
+  "b": [
+   480,
+   "on",
+   0,
+   64,
+   70
+  ],
+  "event_index": 5,
+  "tick": 480,
+  "track": 0,
+  "track_name": "lead"
+ },
+ "round": {
+  "0.0078125": 0.007812,
+  "0.0234375": 0.023438,
+  "0.6666666666666666": 0.666667,
+  "0.8571428571428571": 0.857143,
+  "1.0000005": 1.000001
+ },
+ "voices_doc": {
+  "voices": [
+   {
+    "name": "U",
+    "notes": [
+     {
+      "dur": 480,
+      "pitch": 72,
+      "tick": 0
+     },
+     {
+      "dur": 960,
+      "pitch": 74,
+      "tick": 480
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "notes": [
+     {
+      "dur": 1920,
+      "pitch": 48,
+      "tick": 0
+     },
+     {
+      "dur": 480,
+      "pitch": 43,
+      "tick": 1920
+     }
+    ]
+   }
+  ]
+ },
+ "voices_sha": "c33bb0984ca10228a6f5fa0530fb2bb55fdc8587f2878f764a65775d54dfb7f4"
+}

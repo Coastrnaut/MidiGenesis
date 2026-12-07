@@ -133,6 +133,11 @@ struct CommandRow {
     // MG-677: the command needs no song; without --project/--input it runs on an empty in-memory workspace and the
     // envelope's revision and content_hash are null. Trailing member, so existing row initialisers stay valid.
     bool songOptional = false;
+    // MG-917 (Round 7 G3): options that take no value for this command only (smf dump --notes --maps, plan set --probe);
+    // each given one is passed as params.<name> = true. Trailing, so existing row initialisers stay valid.
+    std::vector<std::string> flags;
+    // MG-917: --input FILE is the command's own file (params.input), not a song to open; the command runs songless.
+    bool inputIsFile = false;
 };
 
 class Registry {
@@ -199,6 +204,8 @@ void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (st
 void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
 void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
+// MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
+void addMusicInputCommands(Registry& r);
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
