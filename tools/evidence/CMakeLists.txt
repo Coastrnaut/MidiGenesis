@@ -52,12 +52,9 @@ add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
 
-# MG-915: the E15 endpoint poller is its own program (the guard below refuses network libraries in mg_evidence). It reads
-# the connection tables through the offline probe's platform layer (mg_offline_os, tools/repo_check) and links mg_core
-# only for JSON and the platform helpers.
-add_executable(mg_evidence_poll poll/poll_main.cpp)
-target_link_libraries(mg_evidence_poll PRIVATE mg_offline_os mg_core)
-mg_apply_flags(mg_evidence_poll)
+# MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence
+# links no network library.
+add_subdirectory(poll)
 
 include(MidiGenesisQtFreeGuard)
 cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL mg_assert_qt_free mg_evidence)
