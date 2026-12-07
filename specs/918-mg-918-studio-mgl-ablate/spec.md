@@ -16,6 +16,33 @@ tracks) sets one parameter of a plan to a grid level. This feature gives the stu
 plan text, so migration wave M3 (MG-930 for E02, MG-938 for E03) can call them instead. The Python stays in place until
 those features re-point the scripts.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Answers from the round plan, research's equivalence checklist and the lead's briefs; nothing asked.
+
+- Q: What status names does `mgl ablate` use? -> A: `ablated` and `not_applicable` (the ledger's names); E02 writes
+  `ablated` and `not_ablatable`. The mapping is fixed in the contract and the equivalence log (FR-002).
+- Q: Which kind names map to E02's arms? -> A: full = full, flat = flat, looped = looped, no-theme = theme,
+  no-register = register (FR-001).
+- Q: Is the probe track always added, as edit_plan does? -> A: Only with `--probe`; with it the file equals edit_plan's
+  text byte for byte, without it the probe line is left out. E03's migration passes `--probe` (FR-006).
+- Q: What line ending does `plan set` write? -> A: LF, as edit_plan returns (`"\n".join + "\n"`); E03 saved that text in
+  text mode, which on Windows wrote CRLF. Equivalence is on edit_plan's returned text, and the difference is recorded
+  (FR-007, Assumptions).
+- Q: How are values printed? -> A: Python `f"{v:g}"` for plan set (0.3, 1, 0.375) and `f"{e:.2f}"` for the flat ENERGY,
+  so the grid levels print as E03 and E02 print them (FR-005, FR-007).
+- Q: Which inputs prove equivalence? -> A: Only D (development plans outside every registered set: the compile,
+  harmony, arrangement and format fixtures under tests/fixtures/mgl), S (hand-written synthetic plans) and P (planted
+  edits of those); never the R6-004 songs, recorded LLM plans, the holdout or its backup (FR-010).
+- Q: How does condition 9 apply here? -> A: The plans read are real development plans, and the CLI outputs the E02 and
+  E03 migrations will read (status, sections_before, sections_after, sha256, changed, probe_track, out) are captured
+  from the real studio into committed fixtures; a key-presence test fails when a key the migrations read is missing
+  (FR-011).
+- Q: What value range does `--value` accept? -> A: 0..1 for density, energy, tension and swing and 0..2 for velocity
+  (E03's velocity grid is 0.25..1.5); `--energy` 0..1; anything else exits 2 (FR-006, Story 3).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Make an ablated plan as E02 does (Priority: P1)
