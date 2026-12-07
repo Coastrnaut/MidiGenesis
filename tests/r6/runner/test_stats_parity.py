@@ -507,6 +507,21 @@ def association_cases():
         ("matrix-effective", {**json.loads((data / "association-table.json").read_text(encoding="utf-8")),
                               "effective_number": True, "min_abs_rho": 0.5, "max_unknown": 0.25}),
         ("matrix-ci", {**json.loads((data / "association-table.json").read_text(encoding="utf-8")), "ci": True, "resamples": 60}),
+        # MG-901 T012: x and y of different lengths, tied linkage heights, MTMM with 3 traits and 2 methods
+        ("spearman-lengths", {"method": "spearman", "x": [1, 2, 3, 4], "y": [4, 3, 1]}),
+        ("kendall-lengths", {"method": "kendall", "x": [1, 2, 3], "y": [3, 1, 2, 5]}),
+        ("matrix-linkage-ties", {"method": "matrix", "effective_number": True, "min_abs_rho": 0.5,
+                                 "table": {"a": {"s1": 1, "s2": 2, "s3": 3, "s4": 4}, "b": {"s1": 1, "s2": 2, "s3": 3, "s4": 4},
+                                           "c": {"s1": 4, "s2": 3, "s3": 2, "s4": 1}, "d": {"s1": 2, "s2": 1, "s3": 4, "s4": 3}}}),
+        ("mtmm-3x2", {"method": "mtmm",
+                      "table": {f"{t}_{m}": {f"s{j}": float((j * (i + 2) + k * 3) % 7) for j in range(8)}
+                                for i, t in enumerate("abc") for k, m in enumerate(("m1", "m2"))},
+                      "traits": {f"{t}_{m}": t for t in "abc" for m in ("m1", "m2")},
+                      "methods": {f"{t}_{m}": m for t in "abc" for m in ("m1", "m2")}}),
+        # MG-901 T011: null and string entries are dropped by stats.py `_finite`, never refused or turned into a value
+        ("icc-nonnumbers", {"method": "icc", "groups": [[1, 2, None], [3, "x", 5], [2, 2]], "resamples": 30}),
+        ("auc-nonnumbers", {"method": "auc", "high": [1, "2", 3, None], "low": [0, 2]}),
+        ("cluster-t-nonnumbers", {"method": "cluster_mean_t", "clusters": [[1.0, None], ["x"], [2.5, 3.0], [0.5]]}),
     ]
     return out
 
