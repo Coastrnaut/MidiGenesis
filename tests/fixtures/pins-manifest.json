@@ -2364,6 +2364,12 @@
       "why": "MG-763 kPinnedHash: sha256 of the frozen failure taxonomy table (mg-763/1); a rename or meaning change must fail core.r6_auto_failure_taxonomy, an added code is a version bump with a new pin"
     },
     {
+      "path": "tests/r6/critique/matcher/validation-report.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-741 (R6-210): first scored run of the critique fact matcher; set_sha256 names the MG-701 input set it was scored on (provenance), compared byte for byte by core.r6_critique_match; kept, never regenerated (a matcher change is a new MG id)"
+    },
+    {
       "path": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "count": 19,
