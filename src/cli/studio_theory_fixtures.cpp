@@ -7,6 +7,9 @@
 //    and A2, new passages, manifest) written under DIR/fixtures-v2/, byte-identical to validity.py `theory write-v2`;
 //    reads the committed inputs under REPO. Contract:
 //    specs/925-mg-925-theory-fixtures-v2-relabel/contracts/theory-fixtures-generate-v2.md.
+//  - MG-926 check | check-definitions | write-manifest [--root REPO]: validity.py `theory check`, `check-definitions` and
+//    `write-manifest` with the same problem strings; verdicts in result.outcome (exit 0). Contract:
+//    specs/926-mg-926-studio-theory-fixtures-check/contracts/theory-fixtures-check.md.
 // Needs no song. No clock, host or absolute path in the result; equal inputs give equal bytes. Qt-free, offline: no
 // provider, no network, no process launch. The handler only parses options, calls the generator and writes files.
 #include <filesystem>
@@ -32,6 +35,7 @@ namespace fx = theory::fixtures;
 constexpr const char* kGenerateSchema = "mg.studio.theory_fixtures_generate/1";
 // The frozen MG-725 version 1 definitions (theory-definitions.md); the labels carry this sha256 unless --definitions
 // names a file, whose sha256 is then used (theory fixtures check-definitions, MG-926, checks the file against it).
+constexpr const char* kV1DefinitionsPath = "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md";
 constexpr const char* kV1DefinitionsSha256 = "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8";
 
 Json schemaOf(const char* text) {
@@ -231,6 +235,189 @@ CatalogInfo generateCatalog() {
     return c;
 }
 
+// ---------------------------------------------------------------- MG-926: check, check-definitions, write-manifest
+
+constexpr const char* kCheckSchema = "mg.studio.theory_fixtures_check/1";
+
+std::string rootOf(const Invocation& inv) { return inv.params["root"].isString() ? inv.params["root"].asString() : std::string("."); }
+
+// The committed version 1 inputs under --root: dev files by name, the manifest, the definitions bytes.
+struct V1Tree {
+    fx::FileMap dev;
+    Json manifest;
+    std::string definitions;
+};
+
+Result<V1Tree> readV1Tree(const std::string& root, bool needDev) {
+    V1Tree t;
+    std::error_code ec;
+    const fs::path fixtures = pathFromUtf8(root) / pathFromUtf8(fx::kV1FixturesDir);
+    auto man = readBytes(pathToUtf8(fixtures / "manifest.json"), "studio.io.inputs", std::string(fx::kV1FixturesDir) + "/manifest.json");
+    if (!man.ok()) return Result<V1Tree>(man.error());
+    auto parsed = Json::parse(man.value());
+    if (!parsed.ok()) return Result<V1Tree>::fail("studio.io.inputs", std::string(fx::kV1FixturesDir) + "/manifest.json does not parse");
+    t.manifest = parsed.value();
+    auto defs = readBytes(pathToUtf8(pathFromUtf8(root) / pathFromUtf8(kV1DefinitionsPath)), "studio.io.inputs", kV1DefinitionsPath);
+    if (!defs.ok()) return Result<V1Tree>(defs.error());
+    t.definitions = defs.value();
+    if (needDev && fs::is_directory(fixtures / "dev", ec))  // a missing dev folder is reported by the check itself
+        for (const auto& e : fs::directory_iterator(fixtures / "dev", ec)) {
+            if (!e.is_regular_file()) continue;
+            auto b = readBytes(pathToUtf8(e.path()), "studio.io.inputs", "fixture");
+            if (!b.ok()) return Result<V1Tree>(b.error());
+            t.dev[pathToUtf8(e.path().filename())] = b.value();
+        }
+    return t;
+}
+
+Json problemsJson(const std::vector<std::string>& probs) {
+    JsonArray a;
+    for (const auto& p : probs) a.push_back(Json(p));
+    return Json(std::move(a));
+}
+
+Json checkResult(const char* action, const std::vector<std::string>& probs, const std::string& defs) {
+    Json j = Json::object();
+    j["schema"] = kCheckSchema;
+    j["action"] = action;
+    j["outcome"] = probs.empty() ? "pass" : "fail";
+    j["problems"] = problemsJson(probs);
+    j["problem_count"] = Json(static_cast<std::int64_t>(probs.size()));
+    j["definitions_sha256"] = defs;
+    return j;
+}
+
+Result<Json> cmdCheck(Invocation& inv) {
+    auto tree = readV1Tree(rootOf(inv), true);
+    if (!tree.ok()) return Result<Json>(tree.error());
+    const V1Tree& t = tree.value();
+    const std::string defs = sha256Hex(t.definitions);
+    const bool regenerate = !inv.params["no_regenerate"].asBool();
+    const bool selfTest = inv.params["self_test"].asBool();
+    std::vector<std::string> probs;
+    try {
+        if (selfTest)
+            for (auto& p : fx::selfTestCheck(t.dev, t.manifest, defs)) probs.push_back(std::move(p));
+        for (auto& p : fx::checkV1(t.dev, t.manifest, defs, regenerate, 4)) probs.push_back(std::move(p));
+    } catch (const std::exception& e) {
+        return Result<Json>::fail("studio.internal", std::string("the fixture check stopped: ") + e.what());
+    }
+    Json j = checkResult("check", probs, defs);
+    j["regenerated"] = regenerate;
+    j["self_test"] = selfTest;
+    return j;
+}
+
+Result<Json> cmdCheckDefinitions(Invocation& inv) {
+    auto tree = readV1Tree(rootOf(inv), false);
+    if (!tree.ok()) return Result<Json>(tree.error());
+    const V1Tree& t = tree.value();
+    const std::string manifestSha = t.manifest["definitions"]["sha256"].asString();
+    const std::string defs = sha256Hex(t.definitions);
+    std::vector<std::string> probs = fx::definitionsProblems(t.definitions, manifestSha, defs);
+    const bool selfTest = inv.params["self_test"].asBool();
+    if (selfTest)
+        for (auto& p : fx::selfTestDefinitions(t.definitions, manifestSha)) probs.push_back(std::move(p));
+    Json j = checkResult("check-definitions", probs, defs);
+    j["self_test"] = selfTest;
+    return j;
+}
+
+Result<Json> cmdWriteManifest(Invocation& inv) {
+    auto tree = readV1Tree(rootOf(inv), false);
+    if (!tree.ok()) return Result<Json>(tree.error());
+    const V1Tree& t = tree.value();
+    const std::string defs = sha256Hex(t.definitions);
+    auto files = fx::writeManifestV1(t.manifest, defs, 4);
+    if (!files.ok()) {
+        if (files.error().code == "theory.fixtures.refused")
+            return Result<Json>::fail("studio.validation.fixtures", files.error().message + "; nothing was written");
+        return Result<Json>::fail("studio.internal", files.error().message + "; nothing was written");
+    }
+    // the dev files go under DIR/dev/, the manifest next to them as DIR/manifest.json
+    fx::FileMap dev;
+    for (const auto& [p, b] : files.value())
+        if (p.rfind("dev/", 0) == 0) dev[p.substr(4)] = b;
+    auto written = writeFiles(inv, inv.params["out"].asString(), "dev", dev);
+    if (!written.ok()) return written;
+    if (!inv.dryRun) {
+        const std::string& mb = files.value().at("manifest.json");
+        std::ofstream f(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", std::ios::binary | std::ios::trunc);
+        f.write(mb.data(), static_cast<std::streamsize>(mb.size()));
+        if (!f) return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
+    }
+    Json out = written.value();
+    out["files"] = Json(static_cast<std::int64_t>(files.value().size()));
+    Json j = Json::object();
+    j["schema"] = kCheckSchema;
+    j["action"] = "write-manifest";
+    j["outcome"] = "written";
+    j["problems"] = Json::array();
+    j["problem_count"] = Json(static_cast<std::int64_t>(0));
+    j["definitions_sha256"] = defs;
+    j["files"] = Json(static_cast<std::int64_t>(files.value().size()));
+    j["manifest_sha256"] = sha256Hex(files.value().at("manifest.json"));
+    j["output"] = out;
+    return j;
+}
+
+const char* kCheckOutputSchema = R"json({"type": "object", "required": ["schema", "action", "outcome", "problems", "problem_count", "definitions_sha256"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.studio.theory_fixtures_check/1"]},
+        "action": {"type": "string", "enum": ["check", "check-definitions", "write-manifest"]},
+        "outcome": {"type": "string", "enum": ["pass", "fail", "written"]},
+        "problems": {"type": "array", "items": {"type": "string"}, "description": "validity.py problem strings, in its order"},
+        "problem_count": {"type": "integer", "minimum": 0},
+        "definitions_sha256": {"type": "string"},
+        "regenerated": {"type": "boolean"},
+        "self_test": {"type": "boolean"},
+        "files": {"type": "integer", "minimum": 0},
+        "manifest_sha256": {"type": "string"},
+        "output": {"type": "object"}}})json";
+
+CatalogInfo checkCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "repository root holding tests/r6/theory/fixtures and the frozen definitions (default: the working directory)"},
+        "no_regenerate": {"type": "boolean", "description": "check the committed files only (no regeneration of the dev and test splits)"},
+        "self_test": {"type": "boolean", "description": "also plant validity.py's seven defects in memory copies and require each to be reported"}}})json");
+    c.output = schemaOf(kCheckOutputSchema);
+    c.outcomes = {"pass", "fail"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "theory", "fixtures", "check", "--root", "{outdir}/missing", "--json"}, 3,
+                   "a root without the committed fixtures is studio.io.inputs"}};
+    return c;
+}
+
+CatalogInfo checkDefinitionsCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "repository root holding the frozen definitions and the version 1 manifest (default: the working directory)"},
+        "self_test": {"type": "boolean", "description": "also check validity.py's three planted definitions defects"}}})json");
+    c.output = schemaOf(kCheckOutputSchema);
+    c.outcomes = {"pass", "fail"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "theory", "fixtures", "check-definitions", "--root", "{outdir}/missing", "--json"}, 3,
+                   "a root without the frozen definitions is studio.io.inputs"}};
+    return c;
+}
+
+CatalogInfo writeManifestCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
+        "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "repository root holding the existing manifest and the frozen definitions (default: the working directory)"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json"},
+        "overwrite": {"type": "boolean", "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)"}}})json");
+    c.output = schemaOf(kCheckOutputSchema);
+    c.outcomes = {"written"};
+    c.sideEffect = "read";  // writes outside any project; the song and workspace are never changed
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "theory", "fixtures", "write-manifest", "--root", "{outdir}/missing", "--out", "{outdir}", "--json"}, 3,
+                   "a root without the existing manifest is studio.io.inputs"}};
+    return c;
+}
+
 }  // namespace
 
 void addTheoryFixturesCommands(Registry& r) {
@@ -239,6 +426,21 @@ void addTheoryFixturesCommands(Registry& r) {
     gen.catalog = generateCatalog();
     gen.songOptional = true;
     r.add(std::move(gen));
+    CommandRow check{"theory fixtures check", "the MG-725 fixture manifest check from C++ (validity.py `theory check` problems; --no-regenerate, --self-test)",
+                     nullptr, false, {0, 1, 2, 3}, cmdCheck};
+    check.catalog = checkCatalog();
+    check.songOptional = true;
+    r.add(std::move(check));
+    CommandRow defs{"theory fixtures check-definitions", "the frozen theory definitions check from C++ (validity.py `theory check-definitions`; --self-test)",
+                    nullptr, false, {0, 1, 2, 3}, cmdCheckDefinitions};
+    defs.catalog = checkDefinitionsCatalog();
+    defs.songOptional = true;
+    r.add(std::move(defs));
+    CommandRow wm{"theory fixtures write-manifest", "the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `theory write-manifest`)",
+                  nullptr, false, {0, 1, 2, 3, 5, 7}, cmdWriteManifest};
+    wm.catalog = writeManifestCatalog();
+    wm.songOptional = true;
+    r.add(std::move(wm));
 }
 
 }  // namespace mg::studio
