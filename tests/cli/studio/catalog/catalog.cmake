@@ -21,6 +21,7 @@ add_test(NAME governance.r6_studio_catalog_covers_entries COMMAND mg_core_tests 
          "${PROJECT_SOURCE_DIR}" "${_mg_r6_cat_dir}/planted" --report "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_covers.txt")
 set_tests_properties(governance.r6_studio_catalog_docs governance.r6_studio_catalog_covers_entries PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK")
+set_property(TEST governance.r6_studio_catalog_docs APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
 
 # Both hosts through their executables.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
