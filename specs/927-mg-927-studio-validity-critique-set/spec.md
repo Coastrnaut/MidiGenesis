@@ -13,6 +13,27 @@ proven equivalent to the Python on the committed set and planted inputs, with th
 critique checker (research inventory review I3), checked by the new list-driven CTest
 `governance.r7_generator_independence`.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Resolved by the agent with documented defaults (autonomous run, CLAUDE.md "never stop a run to ask"); reversible.
+
+- Q: Which inputs does write take: fixed repository paths or explicit files? -> A: Explicit `--facts FILE`,
+  `--templates FILE` and `--out DIR`; check takes `--set DIR` (holding facts.json, statements.jsonl, README.md,
+  manifest.json) and `--templates FILE`. The manifest keeps the fixed repository-relative names of MG-701.
+- Q: How is equivalence with the Python proven? -> A: By the committed MG-701 files (the Python's own output, frozen)
+  as sha256-pinned expected bytes, plus the planted cases of the Python self-test with the Python's problem wording;
+  the evidence log goes in the feature's equivalence.md (inputs: D committed set, P planted copies).
+- Q: Does check return a non-zero exit when the set differs? -> A: No: a verdict of a check that ran is
+  `result.outcome` (`matches` | `differs`) with exit 0, as every studio check; usage, input and parse errors keep
+  their codes (2, 3, 4) and an impossible regeneration is 5.
+- Q: Where does the "link graph" part of the independence check come from? -> A: The generator sources may not name a
+  forbidden checker symbol (function or type name) even without its header; together with the transitive include
+  graph this covers a dependency reached through a forward declaration.
+- Q: Does the command echo statement texts? -> A: No; the result holds counts, hashes, problems and written-file
+  records; the files themselves are the statements.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Regenerate the frozen critique validation set (Priority: P1)
