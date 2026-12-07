@@ -10,7 +10,6 @@ import hashlib
 import importlib.util
 import json
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -19,13 +18,16 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
 SONGS = [f"main-{i:02d}" for i in range(1, 25)]
 PPQ, BAR = 480, 1920
 SEEDS = [20261203, 20261204, 20261205, 20261206, 20261207]
-FULL_PARAMS = {"snapshot": {p: {} for p in ("input", "seed", "out", "humanize", "groove")},
-               "analyze": {p: {} for p in ("input", "all", "seeds", "engine_mode", "humanize", "groove")}}
+# The MG-891 catalog: --input and --seed are global studio options, so no command lists them in its params_schema.
+FULL_PARAMS = {"snapshot": {p: {} for p in ("out", "humanize", "groove")},
+               "analyze": {p: {} for p in ("all", "seeds", "engine_mode", "humanize", "groove")}}
 
 
 def load():
@@ -79,12 +81,13 @@ BARS = [4, 5, 6, 7, 8]  # bar k (1..4) starts boundary k: a = (4 + k) / 4, b = (
 class Sim:
     """A simulated studio CLI and runner context. `plant(song, seed, mode, kind, env)` may change an envelope."""
 
-    def __init__(self, tmp, cat=None, seeds=None, plant=None, crash=(), smf_plant=None):
+    def __init__(self, tmp, cat=None, seeds=None, plant=None, crash=(), smf_plant=None, plant_route=None):
         self.root, self.out_dir = tmp, tmp / "out"
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.bin_dirs, self.seeds = {"release": tmp}, list(seeds or SEEDS + [20261208])
         self.cat = cat or catalog()
         self.plant, self.crash, self.smf_plant = plant, set(crash), smf_plant
+        self.plant_route = plant_route  # plants on the snapshot envelope (kind snapshot)
         self.calls, self.excluded, self.checks = [], [], []
         songs = tmp / "tests/fixtures/r6/main/songs"
         songs.mkdir(parents=True, exist_ok=True)
@@ -108,8 +111,10 @@ class Sim:
             return 0, self.cat
         opt = {args[i]: args[i + 1] for i in range(1, len(args) - 1) if args[i].startswith("--")}
         song, mode = Path(opt["--input"]).stem, opt["--engine-mode"]
-        seed = int(opt.get("--seed") or opt.get("--seeds"))
+        seed = int(opt["--seed"])  # MG-891: the global --seed selects the realisation
         variant = "e17-transition-variants" in opt["--input"]
+        real = {"source": "mgl_plan", "seed": seed, "engine_mode": mode, "humanize": "off", "groove": 0,
+                "notes_sha256": "n" * 64}  # the notes the realisation holds (the planted seams report the same)
         if (song, seed, mode, args[0]) in self.crash:
             return None, None
         if args[0] == "snapshot":
@@ -117,11 +122,16 @@ class Sim:
             if self.smf_plant:
                 data = self.smf_plant(song, seed, mode, data)
             Path(opt["--out"]).write_bytes(data)
-            return 0, {"ok": True, "result": {"written": opt["--out"]}}
-        unhum = opt.get("--humanize") == "off"
-        env = {"ok": True, "result": {"seams": seams(song, mode, variant), "metrics": {
-            "seam.pitch_jump": {"normalised": 0.4}, "m.flow": {"normalised": 0.51 if mode == "boundary-aware" else 0.5}},
-            "realisation": {"humanize": not unhum, "groove": 0 if unhum else 0.5, "seed": seed, "engine_mode": mode},
+            env = {"ok": True, "result": {"written": opt["--out"], "realisation": dict(real),
+                                          "output": {"overlap_rewrites": 2 if song == "main-13" else 0}}}
+            if self.plant_route:
+                self.plant_route(song, seed, mode, "snapshot", env, variant)
+            return 0, env
+        unhum = opt.get("--humanize") == "off"  # the .mgl route never humanises: both calls report humanize off
+        env = {"ok": True, "result": {"seams": seams(song, mode, variant), "report": {"metrics": [  # the real shape
+            {"id": "seam.pitch_jump", "value": 0.4, "unknown": False},
+            {"id": "m.flow", "value": 0.51 if mode == "boundary-aware" else 0.5, "unknown": False}]},
+            "realisation": dict(real),
             "transition_counts": {"transition.tr_lift": 3 if variant and mode == "boundary-aware" else 0},
             "warnings": []}}
         if self.plant:
@@ -159,7 +169,7 @@ def run(mod, **kw):
             kw["variants"](tmp)
         return mod.analyze(sim), sim
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
 
 
 def plant_variants(tmp, tamper=None):
@@ -219,7 +229,17 @@ def main() -> int:
            "B3: PAC/IAC/HC from the subtype; PC, DC, none and undefined count 0; registry song value ignored")
     expect(pb["fallback_sign_counts"] == {"positive": 20, "negative": 0, "zeros": 4}, "sign-test counts reported")
     expect(RX.validate(res, Entry, reg) == [], f"result passes the runner validation: {RX.validate(res, Entry, reg)}")
-    expect(not any(a[:1] == ["analyze"] and "--humanize" not in a for a in sim.calls), "every analyze names humanize")
+    an = [a for a in sim.calls if a[:1] == ["analyze"] and "--engine-mode" in a]
+    expect(an and all("--seed" in a and "--seeds" not in a for a in an), "every plan analyze passes --seed S (no --seeds)")
+    expect(len([a for a in an if "--humanize" in a]) == 240 and all(a[a.index("--humanize") + 1] == "off" for a in an
+                                                                    if "--humanize" in a)
+           and not any("on" in a for a in sim.calls), "scored analyses name humanize off; no --humanize on anywhere")
+    expect(len([a for a in an if "--humanize" not in a]) == 240, "one default user realisation per unit (step 6)")
+    expect(all("--seed" in a for a in sim.calls if a != ["--help"]), "every call passes --seed explicitly")
+    expect(res["identity_check"] == "holds by construction", f"step 6 reported: {res.get('identity_check')}")
+    ov = res.get("smf_overlap_rewrites") or {}
+    expect(ov.get("by_song") == {"main-13": 20} and ov.get("total") == 20 and ov.get("units_reported") == 240,
+           f"shortened same-pitch overlaps counted per song (2 x 5 seeds x 2 modes) and in total: {ov}")
     sc = [a for a in sim.calls if a[:1] == ["snapshot"]]
     expect(len(sc) == 240 and all(a[a.index("--humanize") + 1] == "off" and a[a.index("--groove") + 1] == "0"
                                   for a in sc), "M4a: 240 unhumanised snapshots (24 x 5 x 2)")
@@ -256,7 +276,7 @@ def main() -> int:
     recs.append(r)
     expect(all(close(b["density_step_signed"], 0.25) and close(b["density_step_abs"], 0.25) for b in r["boundaries"]),
            f"signed density a - b = 0.25 notes per beat at every boundary: {r['boundaries']}")
-    shutil.rmtree(sim2.root, ignore_errors=True)
+    cleanup_temp(sim2.root)
 
     def wrong_density(song, seed, mode, kind, env, variant):
         if song == "main-04":
@@ -294,6 +314,13 @@ def main() -> int:
                  if (s, sd, k) == ("main-07", SEEDS[2], "unhumanised") else None)
     expect(res["outcome"] == "not_estimable" and res["reason"] == "m4a_assertion_missing" and res["coverage"],
            "M4a: humanize not asserted off -> not_estimable")
+    res, _ = run(mod, plant_route=lambda s, sd, m, k, env, v: env["result"]["realisation"].update(seed=1)
+                 if (s, sd, k) == ("main-04", SEEDS[1], "snapshot") else None)
+    expect(res["reason"] == "m4a_assertion_missing", "a snapshot realisation of another seed -> not_estimable")
+    res, _ = run(mod, plant_route=lambda s, sd, m, k, env, v: env["result"]["realisation"].update(notes_sha256="m" * 64)
+                 if (s, sd, m, k) == ("main-05", SEEDS[3], "boundary-aware", "snapshot") else None)
+    expect(res["outcome"] == "not_estimable" and res["reason"] == "notes_sha256_mismatch",
+           f"analysed notes differ from the snapshot's realised notes -> not_estimable: {res.get('reason')}")
 
     def drift(song, seed, mode, kind, env, variant):
         if song == "main-09" and kind == "default" and mode == "default":
@@ -347,7 +374,7 @@ def main() -> int:
 
     def fallback(song, seed, mode, kind, env, variant):
         if variant and song == "main-10":
-            env["result"]["warnings"] = [{"code": "mgl.compile.engine_fallback", "section": "TRANSITION"}]
+            env["warnings"] = ["input: mgl.compile.engine_fallback: TRANSITION in CHORUS fell back"]  # studio text form
     res, sim = run(mod, plant=fallback, variants=lambda t: holder.update(h=plant_variants(t)))
     expect(res["exploratory"]["status"] == "refused", "set hash differs from the registered value -> refused")
     mod.VARIANT_SET_SHA256 = None

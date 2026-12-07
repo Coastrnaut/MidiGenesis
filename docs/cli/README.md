@@ -329,6 +329,13 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../lab/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-relations) |
 | `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../lab/reference/cli/command-catalog.md#studio-album-sequence) |
+| `studio auto run` | autonomous loop run on a new draft branch auto/run-N (--plan FILE --provider offline, or --mock-script FILE --provider mock; --arm loop/best-of-n/single/resample/greedy); never promotes | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-run) |
+| `studio auto status` | outcome, counters, branch and state check of autonomous run N (--run N) | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-status) |
+| `studio auto log` | decision records of autonomous run N with the hash-chain check | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-log) |
+| `studio auto curve` | anytime-quality points of autonomous run N | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-curve) |
+| `studio auto faults` | fault counts per taxonomy code (mg-763/1) of autonomous run N | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-faults) |
+| `studio auto stop` | record the person's stop on autonomous run N; later runs on it are refused | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-stop) |
+| `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes | [catalog](../lab/reference/cli/command-catalog.md#studio-auto-album) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-bench-run) |
 | `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-metrics-card) |
 | `studio screen` | near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-screen) |
@@ -439,6 +446,17 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |
+| orch.auto.provider_refused | 7 |
+| orch.auto.limit | 7 |
+| orch.auto.not_started | 7 |
+| orch.auto.budget_cap | 9 |
+| orch.auto.run_unknown | 5 |
+| orch.auto.loop.* | 5 |
+| orch.auto.log.* | 5 |
+| orch.session.corrupt | 5 |
+| orch.session.* | 7 |
+| orch.controls.* | 7 |
+| orch.cancel.* | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

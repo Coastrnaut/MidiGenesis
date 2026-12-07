@@ -1,0 +1,24 @@
+{
+  "schema": "mg.auto.mock_script/1",
+  "id": "malformed_reply",
+  "description": "The mock replies with text that is not valid MGL.",
+  "seed": 1,
+  "max_iterations": 1,
+  "limits": {
+    "requests": 10,
+    "seconds": 3600,
+    "cost_micros": 0
+  },
+  "provider_repairs": false,
+  "located": [],
+  "recurrence_ceiling": null,
+  "responses": [
+    {
+      "kind": "malformed",
+      "text": "MGL 1\nTRACK KEYS { ENGINE comp_block; ROLE\n"
+    }
+  ],
+  "expect_codes": [
+    "auto.process.malformed_reply"
+  ]
+}

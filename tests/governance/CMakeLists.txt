@@ -150,6 +150,9 @@ if(Python3_FOUND)
     # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
     add_test(NAME governance.r6_results_registry COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" results test)
     set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK" TIMEOUT 300)
+    # MG-807 (R6-071): validity summary counts equal the counts on metric-cards/index.md (no binary needed).
+    add_test(NAME docs.r6_validity_summary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" validity summary-check)
+    set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK" TIMEOUT 300)
     # MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
@@ -425,7 +428,7 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]53 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]58 self-test cases[)]")
 # MG-760 (R6-200): the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
 add_test(NAME governance.r6_boundary_engine_heldout
@@ -450,3 +453,27 @@ add_test(NAME governance.r6_order_profiles_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/order_profiles_frozen.cmake")
 set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_order_profiles_frozen: OK [(]5 self-test cases[)]")
+
+# MG-807 (R6-071): E41/E43/E44 results folded into card-results files and the metric cards re-rendered by the shipped
+# renderer; every cited field chains to the results registry; planted breaks (edited result, edited card, stale summary,
+# unregistered metric) are caught, then the committed fold is checked.
+if(Python3_FOUND AND TARGET midigenesis_ws)
+    add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py"
+             validity test --studio $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
+endif()
+# Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
+# the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). RUN_SERIAL: it starts about ten tests
+# itself; with -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count.
+set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
+    governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
+string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
+add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
+         "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
+                     PASS_REGULAR_EXPRESSION "temp_leak: OK")

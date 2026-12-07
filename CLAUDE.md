@@ -115,7 +115,9 @@ Engineering plans, round folders, release, security, research register and repor
   `cmake --build` or full `ctest` runs: agents run them through the machine-wide build token
   (`cmake -P cmake/build_token.cmake -- <command>`, tokens under `.claude/worktrees/build-tokens/`, released when the
   process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
-  stays; gates take no token and keep priority. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  stays; gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
+  3 of the 5 tokens (the gate holds `gate.lock` in the token folder and never waits; agents already holding token 4
+  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
   /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).
@@ -242,6 +244,13 @@ class names in a spec are.
   path on research/paper), the proposed change, an acceptance test and a suggested placement (chore now, new Round 6 MG
   id, or owner decision). Add Round 6 items to the plan generator too, and reflect landed commits in the paper's post-pin
   table and `docs/lab/round6/paper-code-mismatches.md`. Research still never implements product changes.
+- Stay busy while waiting (owner, 2026-12-06: "stay busy, start work on other things while waiiting"): when a task
+  waits on engineering shas, gates or the candidate SHA, list what is blocked and start the next unblocked research
+  task in the same turn (paper narrative, Round 7 draft, reproduction plan, limitation wording, literature). Never end
+  a turn only to wait. Pick up pending verifications when their shas arrive. Freeze, no-peek and role limits still hold.
+- Before asking engineering to merge research commits that touch the plan generator or other governed docs, run
+  `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` against the merged result (lesson 2026-12-06:
+  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL).
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

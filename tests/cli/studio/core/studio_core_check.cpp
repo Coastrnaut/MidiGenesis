@@ -473,7 +473,7 @@ int modeExitTable(const fs::path& doc) {
         if (section == "Exit codes" && c.size() == 6 && !c[0].empty() && std::isdigit(static_cast<unsigned char>(c[0][0]))) {
             rows[std::stoi(c[0])] = DocRow{c[1], c[2] == "yes", c[3] == "yes", c[4] == "yes"};
         }
-        if (section == "Error codes" && c.size() == 2 && c[0].rfind("studio.", 0) == 0) errorRows[c[0]] = std::stoi(c[1]);
+        if (section == "Error codes" && c.size() == 2 && (c[0].rfind("studio.", 0) == 0 || c[0].rfind("orch.", 0) == 0)) errorRows[c[0]] = std::stoi(c[1]);
     }
     CHECK_MSG(!rows.empty(), "no exit-code table in " + doc.string());
     // Each code table equals the doc's column, key for key.

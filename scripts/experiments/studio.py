@@ -1363,8 +1363,8 @@ class api:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod
-    def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, mgl: str = None,
-                revision: str = None, seeds: str = None, weights: str = None, **host) -> Result:
+    def analyze(client, *words, all: bool = None, branch: str = None, engine_mode: str = None, groove: str = None,
+                humanize: str = None, mgl: str = None, revision: str = None, seeds: str = None, **host) -> Result:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
@@ -1375,6 +1375,37 @@ class api:
     def audit_export(client, *words, audit: str = None, out: str = None, overwrite: bool = None, prices: list = None,
                      **host) -> Result:
         return client.call("audit export", *words, **given(locals()))
+
+    @staticmethod
+    def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
+                   passes: int = None, provider: str = None, scripts: str = None, stop: str = None, **host) -> Result:
+        return client.call("auto album", *words, **given(locals()))
+
+    @staticmethod
+    def auto_curve(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto curve", *words, **given(locals()))
+
+    @staticmethod
+    def auto_faults(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto faults", *words, **given(locals()))
+
+    @staticmethod
+    def auto_log(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto log", *words, **given(locals()))
+
+    @staticmethod
+    def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
+                 mock_script: str = None, n: int = None, plan: str = None, provider: str = None, stop: str = None,
+                 **host) -> Result:
+        return client.call("auto run", *words, **given(locals()))
+
+    @staticmethod
+    def auto_status(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto status", *words, **given(locals()))
+
+    @staticmethod
+    def auto_stop(client, *words, run: int = None, **host) -> Result:
+        return client.call("auto stop", *words, **given(locals()))
 
     @staticmethod
     def bench_run(client, *words, grid: str = None, iterations: int = None, merge: list = None, out: str = None,
@@ -1687,8 +1718,8 @@ class api:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
-    def snapshot(client, *words, branch: str = None, format: str = None, out: str = None, overwrite: bool = None,
-                 revision: str = None, **host) -> Result:
+    def snapshot(client, *words, branch: str = None, engine_mode: str = None, format: str = None, groove: str = None,
+                 humanize: str = None, out: str = None, overwrite: bool = None, revision: str = None, **host) -> Result:
         return client.call("snapshot", *words, **given(locals()))
 
     @staticmethod

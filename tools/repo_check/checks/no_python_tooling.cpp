@@ -86,6 +86,9 @@ const std::vector<Entry>& realAllowlist() {
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
             // is tests/r6/runner/entry_plant.py).
             {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
+            // MG-769: planted-repository tests of evidence.py build-freeze and build-check.
+            {"tests/r6/evidence_build/", Kind::Permanent, "",
+             "tests of the evidence build freeze in scripts/experiments/evidence.py"},
             {"tests/r6/e01/", Kind::Permanent, "", "tests of the E01 analysis in scripts/experiments/"},
             {"tests/r6/e02/", Kind::Permanent, "", "tests of the E02 analysis in scripts/experiments/"},
             {"tests/r6/e07/", Kind::Permanent, "", "tests of the E07 analysis in scripts/experiments/"},
@@ -108,6 +111,9 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e14/", Kind::Permanent, "", "tests of the E14 analysis in scripts/experiments/"},
             {"tests/r6/e15/", Kind::Permanent, "", "tests of the E15 analysis and the runner's endpoint poller"},
             {"tests/r6/e17/", Kind::Permanent, "", "tests of the E17 analysis in scripts/experiments/"},
+            {"tests/r6/e26/", Kind::Permanent, "", "tests of the E26 analysis in scripts/experiments/"},
+            {"tests/r6/e39/", Kind::Permanent, "", "tests of the E39 analysis in scripts/experiments/"},
+            {"tests/r6/release/", Kind::Permanent, "", "tests of the MG-826 evidence release in scripts/experiments/evidence.py"},
             // MG-789/790/791: the journal, self-check and bundle tests sit beside the orchestrator's (resume/,
             // selfcheck/, bundle/), so the whole pipeline test folder is allowed.
             {"tests/r6/pipeline/", Kind::Permanent, "",
@@ -130,6 +136,8 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/e10/", Kind::Permanent, "", "tests of the E10 analysis in scripts/experiments/"},
             {"tests/r6/e52/", Kind::Permanent, "", "tests of the E52 analysis in scripts/experiments/"},
             {"tests/r6/e34/", Kind::Permanent, "", "tests of the E34 analysis in scripts/experiments/"},
+            {"tests/r6/e29/", Kind::Permanent, "", "tests of the E29 analysis in scripts/experiments/"},
+            {"tests/r6/e31/", Kind::Permanent, "", "tests of the E31 analysis in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };

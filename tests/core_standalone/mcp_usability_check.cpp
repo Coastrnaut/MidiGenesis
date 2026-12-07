@@ -11,6 +11,7 @@
 //    the LEAD in the sections it plays in and the stored candidate reads within the band and passes the gate, in at
 //    most 8 MCP calls with no failed call. Symbolic metric movement only; no listening and no quality judgement.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -69,8 +70,9 @@ struct Harness {
         server.emplace(mcp::builtinRegistry(), std::move(o));
     }
     ~Harness() {
-        std::error_code ec;
-        fs::remove_all(root, ec);
+        server.reset();
+        sessions.reset();
+        mgtest::cleanupTemp(root);  // chore C11: read-only files and brief holds no longer leave the folder behind
     }
     void write(const std::string& name, const std::string& text) { std::ofstream(root / name, std::ios::binary) << text; }
     void copyCorpus(const std::string& name) {

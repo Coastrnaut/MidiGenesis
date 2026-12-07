@@ -2,15 +2,18 @@
 # MG-859, R6-284). Runs the programs; `mg_repo_check goldens update --step ...` makes every decision and writes every
 # golden, snapshot and report.
 #
-#   cmake -DREASON=TEXT [-DCLASS=mcp,regression,journeys,pins] [-DBUILD_DIR=DIR] [-DCONFIG=Release] [-DREPORT=FILE]
-#         [-DROOT=DIR] [-DMCP_SERVER="exe|arg|..."] [-DVERSION=X] [-DREPO_CHECK=mg_repo_check] [-DWORK=DIR]
+#   cmake -DREASON=TEXT [-DCLASS=mcp,regression,journeys,catalogs,pins] [-DBUILD_DIR=DIR] [-DCONFIG=Release]
+#         [-DREPORT=FILE] [-DPYTHON=EXE] [-DROOT=DIR] [-DMCP_SERVER="exe|arg|..."] [-DVERSION=X]
+#         [-DREPO_CHECK=mg_repo_check] [-DWORK=DIR]
 #         -P cmake/goldens_update.cmake
 #   cmake -DCHECK_PINS=ON [-DROOT=DIR] -P cmake/goldens_update.cmake
 #
 # Classes (default all, in this order): mcp (tests/fixtures/mcp/interop goldens and tools.catalog.txt, written by
 # tests/cmake/mcp_stdio_test.cmake in write mode from the built midigenesis_mcp), regression (`regression_tool check`;
 # only when it fails `regression_tool repin` writes a new library version with the reason), journeys
-# (`round5_journeys_check --write-oracles`), pins (tests/fixtures/pins-manifest.json). Refusals exit 2 and write
+# (`round5_journeys_check --write-oracles`), catalogs (C7: the studio catalogs from the built mg_core_tests, midigenesis
+# and midigenesis_ws: docs/lab/reference/cli/command-catalog.md, studio-action-audit.json/.md and the generated api block
+# of scripts/experiments/studio.py; PYTHON or python on PATH), pins (tests/fixtures/pins-manifest.json). Refusals exit 2 and write
 # nothing: missing or empty REASON, an unknown class, a dirty tree, a missing or stale binary. MCP_SERVER replaces the
 # command that serves MCP (planted tests); staleness is still judged on the build folder's midigenesis_mcp. The JSON
 # diff report (mg.goldens.report/1) goes to REPORT (default out/goldens-report.json under the root). CHECK_PINS checks
@@ -228,6 +231,39 @@ foreach(_cls IN LISTS _gu_classes)
         list(SORT _orc)
         foreach(_f IN LISTS _orc)
             file(APPEND "${_gu_written}" "${_f}\n")
+        endforeach()
+    elseif(_cls STREQUAL "catalogs")
+        # C7: every studio catalog from the built programs in one go: the command catalog page, the studio action
+        # audit and the Python client's generated api block (studio.py client-api write).
+        if(NOT DEFINED PYTHON OR PYTHON STREQUAL "")
+            find_program(PYTHON NAMES python3 python)
+        endif()
+        if(NOT PYTHON)
+            _gu_say("update_goldens: FAIL python not found for studio.py client-api write; pass -DPYTHON")
+            _gu_finish(1)
+            return()
+        endif()
+        get_filename_component(_ws_dir "${_gu_p_ws_exe}" DIRECTORY)
+        set(_steps
+            "command catalog|${_gu_p_tests_exe}|r6_studio_catalog_check|docs|${ROOT}/docs/lab/reference/cli/command-catalog.md|--write"
+            "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${_gu_p_mg_exe}|-DMG_WS_EXE=${_gu_p_ws_exe}|-DRC_EXE=${REPO_CHECK}|-DROOT=${ROOT}|-DWORK=${_gu_work}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
+            "client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${_ws_dir}")
+        foreach(_step IN LISTS _steps)
+            string(REPLACE "|" ";" _cmd "${_step}")
+            list(POP_FRONT _cmd _what)
+            execute_process(COMMAND ${_cmd} WORKING_DIRECTORY "${ROOT}" RESULT_VARIABLE rc OUTPUT_VARIABLE out
+                ERROR_VARIABLE err TIMEOUT 1800)
+            if(NOT rc EQUAL 0)
+                _gu_say("update_goldens: FAIL ${_what} write failed (exit ${rc}):
+${out}${err}")
+                _gu_finish(1)
+                return()
+            endif()
+        endforeach()
+        foreach(_f docs/lab/reference/cli/command-catalog.md docs/lab/reference/cli/studio-action-audit.json
+                   docs/lab/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
+            file(APPEND "${_gu_written}" "${_f}
+")
         endforeach()
     elseif(_cls STREQUAL "pins")
         _gu_list_files(files_args)

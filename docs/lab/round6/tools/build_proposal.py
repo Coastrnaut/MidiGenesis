@@ -869,6 +869,12 @@ def studio_owner(by, i, cmd):
     return None
 
 
+# Prompts-only owner suffix for a studio command that another feature owns (governance.r6_studio_catalog_covers_entries,
+# engineering 1544305a, 2026-12-06). Applied to the plan prompt only; the same design text renders unchanged into the
+# pinned proposal and round6-plan.md.
+PROMPT_OWNER_SUFFIX = {"R6-145": ("`studio validity levels`", "R6-139"), "R6-151": ("`studio run --script`", "R6-070")}
+
+
 def prompts(f, ctx):
     i = rid(f["n"])
     by, hashes = ctx["by"], ctx["hashes"]
@@ -922,6 +928,9 @@ def prompts(f, ctx):
         lines.append("Registered analysis: from %s per P6." % refs)
     lines.append("Deliverables: %s. Evidence: %s." % (", ".join(dl) or "the files above", ", ".join(ev) or "test logs"))
     p["plan"] = "\n".join(lines)
+    if i in PROMPT_OWNER_SUFFIX:
+        cmd, owner = PROMPT_OWNER_SUFFIX[i]
+        p["plan"] = p["plan"].replace(cmd, "%s (%s)" % (cmd, owner), 1)
     p["checklist"] = "%s Domain sets: %s." % (head("checklist", "S4"), domains(f, recorded))
     if prefixes:
         tests_txt = "Existing suites %s stay green%s." % (", ".join(t + "*" for t in prefixes),

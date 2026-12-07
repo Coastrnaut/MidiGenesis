@@ -17,6 +17,8 @@ FIX = HERE / "fixtures"
 RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
+sys.path.insert(0, str(HERE))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 GIT_ID = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.autocrlf=false",
           "-c", "commit.gpgsign=false"]
@@ -137,7 +139,7 @@ class Planted:
         return self
 
     def __exit__(self, *exc):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.tmp)
         return False
 
 

@@ -79,19 +79,22 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         if (format != "mid" && format != "mgproj" && format != "json")
             return Result<Json>::fail("studio.usage.format", "unknown output format; use --format mid, mgproj or json (or a .mid, .mgproj or .json name)");
         std::string bytes;
+        midi::SmfExportReport smfReport;  // MG-891: same-pitch overlaps the SMF writer shortened
         if (format == "mgproj") {
             bytes = projectText(score);
         } else if (format == "json") {
             bytes = toJson(score).dump();  // canonical score bytes (sorted keys); hash = the version's score hash
         } else {
-            const auto smf = midi::writeSmf(midi::compositionToSmf(score));
+            const auto smf = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3, &smfReport));
             bytes.assign(smf.begin(), smf.end());
         }
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
         auto written = inv.writeOutput(path, bytes, format);
         if (!written.ok()) return written;
         j["output"] = written.value();
+        if (format == "mid") j["output"]["overlap_rewrites"] = Json(static_cast<std::uint64_t>(smfReport.rewrites.size()));
     }
+    if (inv.mglRealisation) j["realisation"] = realisationJson(inv, score);  // MG-891
     return j;
 }
 
@@ -157,14 +160,19 @@ CatalogInfo snapshotCatalog() {
         "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision token instead of a branch head"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output file outside the project"},
         "format": {"type": "string", "enum": ["mid", "mgproj", "json"], "description": "output format, default from the file name"},
-        "overwrite": {"type": "boolean", "description": "replace an existing output file"}}})");
+        "overwrite": {"type": "boolean", "description": "replace an existing output file"},
+        "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode; MGL plan inputs only, MG-891"},
+        "humanize": {"type": "string", "enum": ["off"], "description": "assert the unhumanised realisation; MGL plan inputs only"},
+        "groove": {"type": "string", "enum": ["0"], "description": "assert no groove; MGL plan inputs only"}}})");
     c.output = schemaOf((std::string(R"({"type": "object", "required": ["branch", "revision", "sequence", "content_hash", "score_hash", "tracks", "notes"],
         "properties": {)") +
                          kHeadProps + R"(, "score_hash": {"type": "string"}, "tracks": {"type": "integer", "minimum": 0},
         "notes": {"type": "integer", "minimum": 0},
         "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
             "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
-            "written": {"type": "boolean"}}}}})")
+            "written": {"type": "boolean"},
+            "overlap_rewrites": {"type": "integer", "minimum": 0, "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there"}}},
+        "realisation": {"type": "object", "description": "MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"}}})")
                             .c_str());
     c.sideEffect = "read";  // the song is never changed; --out writes a copy outside the project
     c.examples = {{{"studio", "snapshot", "--input", "{song}", "--out", "{outdir}/song.mid", "--json"}, 0,
@@ -232,6 +240,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumMotifMapCommand(r);  // MG-703
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
+    addAutoCommands(r);      // MG-767
 }
 
 }  // namespace mg::studio

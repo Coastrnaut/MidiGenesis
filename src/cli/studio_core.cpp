@@ -103,6 +103,17 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
+        {"orch.auto.provider_refused", kExitRefused},  // MG-767: auto group, offline and mock only
+        {"orch.auto.limit", kExitRefused},             // MG-767: the run's session is stopped or at a limit
+        {"orch.auto.not_started", kExitRefused},       // MG-767
+        {"orch.auto.budget_cap", kExitBudget},         // MG-767: budget outside the CLI caps
+        {"orch.auto.run_unknown", kExitValidation},    // MG-767: no such autonomous run
+        {"orch.auto.loop.*", kExitValidation},         // MG-767: loop option and brief refusals
+        {"orch.auto.log.*", kExitValidation},          // MG-767: decision log refusals
+        {"orch.session.corrupt", kExitValidation},     // MG-767
+        {"orch.session.*", kExitRefused},              // MG-767: closed, paused, not_found, branch, actor
+        {"orch.controls.*", kExitRefused},             // MG-767
+        {"orch.cancel.*", kExitRefused},               // MG-767
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -138,6 +149,15 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.budget.")) return kExitBudget;
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
+    }
+    // MG-767 (R6-096): the studio auto group and the session and loop codes it passes through (no new exit code).
+    if (startsWith(code, "orch.auto.") || startsWith(code, "orch.session.") || startsWith(code, "orch.controls.") ||
+        startsWith(code, "orch.cancel.")) {
+        if (code == "orch.auto.budget_cap") return kExitBudget;
+        if (code == "orch.auto.run_unknown" || startsWith(code, "orch.auto.loop.") || startsWith(code, "orch.auto.log.") ||
+            code == "orch.session.corrupt")
+            return kExitValidation;
+        return kExitRefused;  // provider_refused, limit, not_started, session closed/paused/not_found, controls, cancel
     }
     // MG-871/872 key ring and key shape codes.
     if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {
@@ -246,6 +266,27 @@ const Registry& builtinRegistry() {
 }
 
 // ---------------- invocation helpers ----------------
+Json realisationJson(const Invocation& inv, const Composition& score) {
+    std::string all;
+    for (const auto& t : score.tracks) {
+        std::vector<Note> notes = t.notes;
+        std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        std::string lines;
+        for (const auto& n : notes)
+            lines += std::to_string(n.start) + ":" + std::to_string(n.duration) + ":" + std::to_string(n.pitch) + ":" +
+                     std::to_string(n.velocity) + "\n";
+        all += sha256Hex(lines) + "\n";
+    }
+    Json r = Json::object();
+    r["notes_sha256"] = sha256Hex(all);
+    r["source"] = "mgl_plan";
+    r["seed"] = Json(static_cast<std::uint64_t>(inv.seed.value_or(1)));
+    r["engine_mode"] = gen::engineModeName(inv.engineMode);
+    r["humanize"] = "off";
+    r["groove"] = Json(static_cast<std::int64_t>(0));
+    return r;
+}
+
 std::string Invocation::branch() const {
     const Json& b = params["branch"];
     return b.isString() && !b.asString().empty() ? b.asString() : std::string("main");
@@ -308,6 +349,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
 struct Parsed {
     std::vector<std::string> words;
     std::map<std::string, std::string> opts;
+    std::set<std::string> repeated;  // MG-891: options given more than once (the last value is kept in opts)
     std::optional<Error> error;
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k) const {
@@ -322,6 +364,7 @@ Parsed parse(const std::vector<std::string>& args) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
+            if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k)) {
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
@@ -603,6 +646,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
             if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
             if (p.has("humanize")) params["humanize"] = p.get("humanize");  // MG-757 red-team M1
+            if (p.has("groove")) params["groove"] = p.get("groove");  // MG-891: analyze and snapshot
             for (const char* k : {"script", "transcript"})  // MG-697: studio run / replay
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
@@ -628,6 +672,18 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 auto j = Json::parse(p.get("max-turns"));
                 params["max_turns"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("max-turns"));
             }
+            // MG-767: studio auto group (--plan, --brief, --budget, --arm, --provider are mapped above).
+            if (p.has("mock-script")) params["mock_script"] = p.get("mock-script");
+            if (p.has("stop")) params["stop"] = p.get("stop");
+            for (const char* k : {"album-brief", "scripts"})  // MG-768: studio auto album
+                if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
+            if (row->name.rfind("auto ", 0) == 0)
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
+                                                                                         {"album-patience", "album_patience"}})
+                    if (p.has(opt)) {
+                        auto j = Json::parse(p.get(opt));
+                        params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));
+                    }
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
@@ -639,6 +695,37 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));
+            }
+        }
+
+        // ---- MG-891: realisation options of analyze and snapshot; MGL plan inputs only, checked before the schema ----
+        const bool realises = row->name == "analyze" || row->name == "snapshot";
+        gen::EngineMode engineMode = gen::EngineMode::Default;
+        if (realises) {
+            for (const auto& [opt, code] : {std::pair<const char*, const char*>{"engine-mode", "studio.usage.engine_mode"},
+                                            {"humanize", "studio.usage.humanize"}, {"groove", "studio.usage.groove"}})
+                if (p.repeated.count(opt)) return fail(code, std::string("--") + opt + " was given more than once");
+            if (p.has("engine-mode")) {
+                auto m = gen::engineModeFromName(p.get("engine-mode"));
+                if (!m) return fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
+                engineMode = *m;
+            }
+            if (p.has("humanize") && p.get("humanize") != "off")
+                return fail("studio.usage.humanize", "--humanize takes only off: an MGL plan realisation never humanises");
+            if (p.has("groove") && p.get("groove") != "0")
+                return fail("studio.usage.groove", "--groove takes only 0: an MGL plan realisation applies no groove");
+            const char* songOpt = p.has("project") ? nullptr
+                                  : p.has("input") ? "input"
+                                  : p.has("score") ? "score"
+                                  : p.has("spec")  ? "spec"
+                                  : p.has("mgl")   ? "mgl"
+                                                   : nullptr;
+            const auto songFmt = songOpt ? legacyFormatForPath(p.get(songOpt)) : std::nullopt;
+            if (!(songFmt && *songFmt == LegacyFormat::Mgl)) {
+                const std::string why = " applies only to realising an MGL plan (--input PLAN.mgl, --mgl or --spec)";
+                if (p.has("engine-mode")) return fail("studio.usage.engine_mode", "--engine-mode" + why);
+                if (p.has("humanize")) return fail("studio.usage.humanize", "--humanize" + why);
+                if (p.has("groove")) return fail("studio.usage.groove", "--groove" + why);
             }
         }
 
@@ -710,6 +797,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         ProjectAccess access;
         std::optional<WorkspaceService> svc;
         std::string projectDir;
+        bool mglSong = false;  // MG-891: the song is the realisation of an MGL plan
         if (hasProject) {
             projectDir = p.get("project");
             auto a = host.openProject(projectDir, write, o.dryRun);
@@ -737,7 +825,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : mglAsInput ? p.get("mgl") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
-            auto read = readLegacy(input, *fmt, seed.value_or(1));
+            mglSong = *fmt == LegacyFormat::Mgl;
+            auto read = readLegacy(input, *fmt, seed.value_or(1), engineMode);  // MG-891: the mode reaches the realisation only
             if (!read.ok()) return fail(read.error().code, read.error().message);
             memory = std::make_unique<MemoryWorkspaceStore>();
             auto s = WorkspaceService::create(*memory, read->title.empty() ? std::string("studio") : read->title, ids, clock);
@@ -752,6 +841,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.dryRun = o.dryRun;
         inv.baseRevision = baseRevision;
         inv.seed = seed;  // MG-686
+        inv.engineMode = engineMode;  // MG-891
+        inv.mglRealisation = mglSong;
         inv.ids = &ids;
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");
@@ -849,6 +940,9 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         inv.clock = options.clock;
         inv.inputPath = options.inputPath;
         inv.registry = &registry;
+        inv.store = options.store;  // MG-767
+        inv.ids = options.ids;
+        inv.now = options.now;
         if (request.contains("base_revision")) inv.baseRevision = request["base_revision"].asString();
         const std::string branch = inv.branch();
         if (inv.baseRevision) {

@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402
 import evidence  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_bundle_volatile_split"
 
@@ -67,7 +69,7 @@ def main():
                 if "environment/raw/journal.jsonl" not in names or "content/journal.jsonl" in names:
                     f.append("the journal is not an environment file")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return PP.report(NAME, f, "content free of volatile keys, timestamps and paths; environment holds them")
 
 

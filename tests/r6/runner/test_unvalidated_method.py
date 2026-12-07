@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import plant as P  # noqa: E402
 import stats as S  # noqa: E402  (plant.py put scripts/experiments on sys.path)
+from tmpclean import cleanup_temp, remove_tree  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_runner_refuses_unvalidated_method"
 CLUSTER_ANALYSIS = '''import _common
@@ -81,7 +82,7 @@ def main(argv):
                 analysis = pl.root / "scripts/experiments/e94/analysis.py"
                 for clusters, want in ((k - 1, "refused"), (k, "passed")):
                     # same size and same second as the previous write: drop the cached bytecode so it is not reused
-                    shutil.rmtree(analysis.parent / "__pycache__", ignore_errors=True)
+                    remove_tree(analysis.parent / "__pycache__")
                     analysis.write_bytes(CLUSTER_ANALYSIS.format(k=clusters).encode("utf-8"))
                     r = pl.run("E94", "--dry-run")
                     d = pl.dry_dir("E94")
@@ -97,7 +98,7 @@ def main(argv):
                     elif r.returncode != 0 or res.get("outcome") != "support":
                         f.append(f"{clusters} clusters (the minimum) refused: exit {r.returncode} {res}")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     if evidence:
         evidence.parent.mkdir(parents=True, exist_ok=True)
         evidence.write_bytes((json.dumps({"test": NAME, "failures": f, "runs": log}, indent=2, sort_keys=True)

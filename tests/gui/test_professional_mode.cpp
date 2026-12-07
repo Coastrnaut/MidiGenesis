@@ -57,6 +57,15 @@ Composition song() {
     c.tracks.push_back(t);
     return c;
 }
+// Load-robust (chore C8, 2026-12-06): test_professional_mode failed under parallel ctest and build load and passed
+// alone. The studio folds panel areas automatically (MG-402) 60 ms after a level or page change when the window is
+// too small for them; on a quiet machine the checks ran before that debounced fold, under load after it, so the
+// visible docks differed from the default layout (reproduced by a 150 ms wait in settle()). The window now has room
+// for every area, so no automatic fold can change what the checks see, however late it runs.
+void showRoomy(QWidget& w) {
+    w.resize(2400, 1500);
+    w.show();
+}
 void settle() {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
@@ -91,7 +100,7 @@ private slots:
 void TestProfessionalMode::levelSwitchKeepsTheSameProject() {
     QTemporaryDir d;
     MainWindow w(opts(d));
-    w.show();
+    showRoomy(w);
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     StudioShell* s = w.studioShell();
     w.document()->setComposition(song(), "seed");
@@ -146,7 +155,7 @@ void TestProfessionalMode::levelSwitchKeepsTheSameProject() {
 void TestProfessionalMode::defaultLayoutsPerWorkspaceAndLevel() {
     QTemporaryDir d;
     MainWindow w(opts(d));
-    w.show();
+    showRoomy(w);
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     StudioShell* s = w.studioShell();
     for (Level l : {Level::Simple, Level::Professional}) {
@@ -165,7 +174,7 @@ void TestProfessionalMode::defaultLayoutsPerWorkspaceAndLevel() {
 void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
     QTemporaryDir d;
     MainWindow w(opts(d));
-    w.show();
+    showRoomy(w);
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     StudioShell* s = w.studioShell();
     int opened = 0;
@@ -228,7 +237,7 @@ void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
 void TestProfessionalMode::professionalPartsOfTheEditPage() {
     QTemporaryDir d;
     MainWindow w(opts(d));
-    w.show();
+    showRoomy(w);
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     StudioShell* s = w.studioShell();
     w.document()->setComposition(song(), "seed");
@@ -253,7 +262,7 @@ void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
     QTemporaryDir d;
     {
         MainWindow w(opts(d));
-        w.show();
+        showRoomy(w);
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         StudioShell* s = w.studioShell();
         QVERIFY(s->setLevel(Level::Professional));
@@ -272,7 +281,7 @@ void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
     }
     {
         MainWindow w(opts(d));  // restart with the same per-user settings
-        w.show();
+        showRoomy(w);
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         StudioShell* s = w.studioShell();
         QCOMPARE(w.presentation()->model().level(), Level::Professional);  // level restored
