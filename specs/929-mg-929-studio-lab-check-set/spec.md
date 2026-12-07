@@ -123,7 +123,9 @@ stand-in songs and compare the song rows, metric rows and control verdicts with 
 - **FR-008**: Results MUST be canonical JSON (sorted keys, LF, shortest round-trip floats) with no clock, host or
   absolute path.
 - **FR-009**: Tests MUST use only committed development fixtures, synthetic stand-in songs and planted copies; never
-  registered evaluation inputs, out/r6-holdout or its backup.
+  registered evaluation inputs, out/r6-holdout or its backup. The 24 main-set songs of the MG-717 level set enter only
+  as class I (intermediate artifacts): their planted-piece hashes are compared with the frozen manifest and no
+  statistic, interval or verdict is computed on them (research equivalence checklist 1.3).
 - **FR-010**: The equivalence evidence MUST be committed in the feature's `equivalence.md`: inputs and classes (D, S,
   P), the old (Python) and new (C++) results per case and the verdict identical or within tolerance.
 
