@@ -5,6 +5,7 @@
 
 #include "process.h"
 #include "pyfmt.h"
+#include "repath.h"
 #include "sha256.h"
 #include "text.h"
 
@@ -331,6 +332,12 @@ private:
     void dependencyRules();
     void round2Rules(const Value& f, bool haveGit);
     std::string wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp);
+    // chore C39: true when every changed spec.md/plan.md in `changed` (HEAD blob, recorded repaths reversed) equals
+    // its blob at the gated revision; one git cat-file call for all features on first use
+    bool repathExplains(const std::string& rev, const std::string& changed);
+    void repathPrefetch();
+    bool repathDone_ = false;
+    std::map<std::string, bool> repathOk_;  // "<rev> <path>" -> accepted
     std::string idSetChange(const std::string& sp, const std::string& rev) { return idSetChangeAt(root_, sp, rev); }
     std::optional<std::string> docBlob(const std::string& rel) const { return docBlobAt(root_, rel); }
     std::shared_ptr<Value> readManifest(const fs::path& p);
@@ -378,6 +385,10 @@ std::vector<std::string> Validator::run() {
     head_ = head;
     if (rc_ == 0) prefetch();
     body();
+    if (d_.isObject() && d_.find("path_repins")) {  // chore C39: recorded repaths are well formed, never registration
+        const std::vector<std::string> reg = rc_ == 0 ? registrationPaths(root_, "HEAD") : kRegistrationFixed;
+        for (const auto& e : repinProblems(d_, reg)) err(e);
+    }
     return errs_;
 }
 
@@ -739,7 +750,7 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
         const std::string spRaw = pyStr(pyItem(f, "spec_path"));
         const std::string r = pyStr(*rev);
         auto [rc, out] = git({"diff", "--name-only", r, "HEAD", "--", spRaw + "/spec.md", spRaw + "/plan.md"});
-        if (rc == 0 && !out.empty()) {
+        if (rc == 0 && !out.empty() && !repathExplains(r, out)) {
             std::string why = wordingDriftProblem(f, r, spRaw);
             if (!why.empty()) {
                 std::string joined;
@@ -752,6 +763,42 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
             }
         }
     }
+}
+
+void Validator::repathPrefetch() {
+    repathDone_ = true;
+    if (!hasRepins(d_) || rc_ != 0) return;
+    std::vector<RepathItem> items;
+    std::vector<std::string> keys;
+    for (const Value* fp : feats_) {
+        const Value& f = *fp;
+        if (!eqStr(&pyItem(f, "state"), "pass") || idNumber(pyItem(f, "id")) < ROUND2_FIRST) continue;
+        const Value* rev = pyGet(f, "source_revision");
+        const Value* spv = pyGet(f, "spec_path");
+        if (!truthyOpt(rev) || !rev->isString() || !truthyOpt(spv) || !spv->isString() ||
+            pathFromUtf8(spv->text).is_absolute())
+            continue;
+        const std::string& r = rev->text;
+        auto [rc, out] = git({"diff", "--name-only", r, "HEAD", "--", spv->text + "/spec.md", spv->text + "/plan.md"});
+        if (rc != 0 || out.empty()) continue;
+        for (const auto& w : pySplitWs(wtf8ToU32(out))) {
+            const std::string p = u32ToWtf8(w);
+            items.push_back({r + ":" + p, "HEAD:" + p, p});
+            keys.push_back(r + " " + p);
+        }
+    }
+    const std::vector<bool> ok = repathAccepts(root_, d_, "HEAD", items);
+    for (size_t i = 0; i < keys.size(); ++i) repathOk_[keys[i]] = ok[i];
+}
+
+bool Validator::repathExplains(const std::string& rev, const std::string& changed) {
+    if (!repathDone_) repathPrefetch();
+    if (repathOk_.empty()) return false;
+    for (const auto& w : pySplitWs(wtf8ToU32(changed))) {
+        auto it = repathOk_.find(rev + " " + u32ToWtf8(w));
+        if (it == repathOk_.end() || !it->second) return false;
+    }
+    return true;
 }
 
 std::string Validator::wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp) {
