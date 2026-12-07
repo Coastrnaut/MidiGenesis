@@ -262,7 +262,10 @@ class names in a spec are.
   a turn only to wait. Pick up pending verifications when their shas arrive. Freeze, no-peek and role limits still hold.
 - Before asking engineering to merge research commits that touch the plan generator or other governed docs, run
   `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` against the merged result (lesson 2026-12-06:
-  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL).
+  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL). Run it only through the build
+  token, at below-normal priority (owner 2026-12-06: "tell research not to run governvnsce and doc checks eithout
+  taking  b build token"): `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start
+  /belownormal /wait /b ctest ..."`, with `-DMODE=try` to keep doing doc work while every token is taken.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
