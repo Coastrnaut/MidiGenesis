@@ -317,22 +317,12 @@ int cmdAnalyze(const Args& a) {
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }
-    // MG-634: explicit weights, else the project's preset, else the announced default; every preset has a profile.
-    std::string genre = a.get("weights");
-    std::string source = "explicit";
-    if (!a.has("weights")) {
-        auto p = c.value().metadata.find("preset");
-        if (p != c.value().metadata.end() && analysis::weightProfileFor(p->second)) {
-            genre = p->second;
-            source = "project";
-        } else {
-            genre = gen::kPromptFallbackPreset;
-            source = "default";
-            out["profileNote"] = p == c.value().metadata.end()
-                                     ? std::string("no preset recorded in the file; scored with the default profile ") + gen::kPromptFallbackPreset
-                                     : "the recorded preset '" + p->second + "' has no weight profile; scored with the default profile " + gen::kPromptFallbackPreset;
-        }
-    }
+    // MG-634, MG-895: explicit weights, else the project's preset, else the announced default; every preset has a profile.
+    // The rule is shared with `studio analyze --composite` (analysis::chooseCompositeProfile).
+    const auto choice = analysis::chooseCompositeProfile(c.value(), a.has("weights") ? std::optional<std::string>(a.get("weights")) : std::nullopt);
+    const std::string& genre = choice.profile;
+    const std::string& source = choice.source;
+    if (!choice.note.empty()) out["profileNote"] = choice.note;
     auto w = analysis::weightProfileFor(genre);
     if (w) {
         auto s = analysis::compositeScore(metrics, w.value());

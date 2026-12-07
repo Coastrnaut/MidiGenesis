@@ -1,6 +1,6 @@
 {
  "command": "analyze seeds",
- "content_hash": "923b95be16735f4a9e78df65aef4d49de2e178dd1b22dd088e21ab7c9e66bfaa",
+ "content_hash": "79488cf34eb2f8a9b6e8a4353bd25811e691a539e4d0b335b135b34f582c8d4e",
  "dry_run": false,
  "ok": true,
  "result": {
@@ -275,15 +275,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.6570505566751299,
-    "ci_low": 0.6334574895342185,
+    "ci_high": 0.6769195377705117,
+    "ci_low": 0.655211315409787,
     "evidence_status": "unchecked",
     "family": "baseline.rhythm",
     "id": "rhythm.accent_alignment",
     "kind": "conformance",
     "known": 5,
-    "mean": 0.6446159058483183,
-    "sd": 0.015124062123730209,
+    "mean": 0.6658701484403318,
+    "sd": 0.013991320376929791,
     "unknown": 0,
     "unknown_all": false
    },
@@ -457,28 +457,28 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.33700787401574805,
-    "ci_low": 0.33070866141732286,
+    "ci_high": 0.3480314960629921,
+    "ci_low": 0.33858267716535434,
     "evidence_status": "unchecked",
     "family": "baseline.expression",
     "id": "expression.velocity_range",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.3338582677165355,
-    "sd": 0.004312776043347757,
+    "mean": 0.34173228346456697,
+    "sd": 0.0070427337874009,
     "unknown": 0,
     "unknown_all": false
    },
    {
-    "ci_high": 0.022504503292672406,
-    "ci_low": 0.013269905709799832,
+    "ci_high": 0.01821131960098425,
+    "ci_low": 0.010003556714242997,
     "evidence_status": "unchecked",
     "family": "baseline.expression",
     "id": "expression.velocity_arc",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.01788720450123612,
-    "sd": 0.006137822118778523,
+    "mean": 0.014614801544778417,
+    "sd": 0.0053330467344539605,
     "unknown": 0,
     "unknown_all": false
    },
@@ -509,15 +509,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.4476965271233266,
-    "ci_low": 0.3567208414295725,
+    "ci_high": 0.991656115214566,
+    "ci_low": 0.9875087790311952,
     "evidence_status": "unchecked",
     "family": "baseline.expression",
     "id": "expression.dynamic_arc_fit",
     "kind": "conformance",
     "known": 5,
-    "mean": 0.39202677588979506,
-    "sd": 0.06178772798925614,
+    "mean": 0.9896283103119006,
+    "sd": 0.0026453914964229405,
     "unknown": 0,
     "unknown_all": false
    },
@@ -964,15 +964,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.9428258432258293,
-    "ci_low": 0.9390640968673267,
+    "ci_high": 0.9277553410882508,
+    "ci_low": 0.9233950373373668,
     "evidence_status": "unchecked",
     "family": "rhythm.ext",
     "id": "rhythm.metric_accent_alignment",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.9409449700465778,
-    "sd": 0.0025060150966379415,
+    "mean": 0.9255268628889844,
+    "sd": 0.0027882735435053293,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1003,15 +1003,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.7392433293016241,
-    "ci_low": 0.40876750902933773,
+    "ci_high": 0.7626453426897799,
+    "ci_low": 0.3496415014912392,
     "evidence_status": "unchecked",
     "family": "groove",
     "id": "groove.accent_agreement",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.5615368067494512,
-    "sd": 0.2086286882341387,
+    "mean": 0.563268707513838,
+    "sd": 0.2787654669759817,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1276,28 +1276,28 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.4466862617634749,
-    "ci_low": 0.311214805588493,
+    "ci_high": 0.7969024368750577,
+    "ci_low": 0.7049530830861217,
     "evidence_status": "unchecked",
     "family": "expressive",
     "id": "expressive.velocity_contour_correlation",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.36886667357209235,
-    "sd": 0.0904943568657628,
+    "mean": 0.7475367668000514,
+    "sd": 0.06039707442104386,
     "unknown": 0,
     "unknown_all": false
    },
    {
-    "ci_high": 0.10318335208098987,
-    "ci_low": 0.08629329987597702,
+    "ci_high": 0.17791131371736427,
+    "ci_low": 0.17443016991297144,
     "evidence_status": "unchecked",
     "family": "expressive",
     "id": "expressive.dynamic_range",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.09531986386317093,
-    "sd": 0.010706055924621073,
+    "mean": 0.17617074181516784,
+    "sd": 0.0022432438628635296,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1341,41 +1341,41 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.30049143264930767,
-    "ci_low": 0.28244747139134896,
+    "ci_high": 0.26761080514363844,
+    "ci_low": 0.2540466780611326,
     "evidence_status": "unchecked",
     "family": "expressive",
     "id": "expressive.accent_consistency",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.29078522811371565,
-    "sd": 0.01162673475648571,
+    "mean": 0.2605089014856435,
+    "sd": 0.008942554775252371,
     "unknown": 0,
     "unknown_all": false
    },
    {
-    "ci_high": 0.6722443341560164,
-    "ci_low": 0.6712578636944448,
+    "ci_high": 0.6842399443041767,
+    "ci_low": 0.6833065537282048,
     "evidence_status": "unchecked",
     "family": "audio",
     "id": "audio.rms_dbfs",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.671754486996413,
-    "sd": 0.0006474557473319159,
+    "mean": 0.6837917452602086,
+    "sd": 0.0006030509482665629,
     "unknown": 0,
     "unknown_all": false
    },
    {
-    "ci_high": 0.9196548391029941,
-    "ci_low": 0.9118035487963108,
+    "ci_high": 0.9300117872344101,
+    "ci_low": 0.9258790483822497,
     "evidence_status": "unchecked",
     "family": "audio",
     "id": "audio.peak_dbfs",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.9158931101735662,
-    "sd": 0.0050785644293523235,
+    "mean": 0.9278196602353631,
+    "sd": 0.00263338600302133,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1393,15 +1393,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.6998617579610837,
-    "ci_low": 0.691237483825575,
+    "ci_high": 0.7158137523457844,
+    "ci_low": 0.7128644009319256,
     "evidence_status": "unchecked",
     "family": "audio",
     "id": "audio.crest_factor_db",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.6951561707286029,
-    "sd": 0.005564542464744322,
+    "mean": 0.7141888057778855,
+    "sd": 0.0019006185446578709,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1420,27 +1420,27 @@
    },
    {
     "ci_high": 0.007817996361844473,
-    "ci_low": 0.006514996968203728,
+    "ci_low": 0.0060806638369901465,
     "evidence_status": "unchecked",
     "family": "audio",
     "id": "audio.transient_density",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.007238885520226365,
-    "sd": 0.0008865787915488074,
+    "mean": 0.007094107809821839,
+    "sd": 0.0011894702671876494,
     "unknown": 0,
     "unknown_all": false
    },
    {
-    "ci_high": 0.21909880433905035,
-    "ci_low": 0.2177527085248947,
+    "ci_high": 0.21897309339548499,
+    "ci_low": 0.21763030904951783,
     "evidence_status": "unchecked",
     "family": "audio",
     "id": "audio.spectral_centroid_hz",
     "kind": "descriptor",
     "known": 5,
-    "mean": 0.21846641340830728,
-    "sd": 0.0009037302293306169,
+    "mean": 0.2183459710298205,
+    "sd": 0.0008969592822028007,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1536,15 +1536,15 @@
     "unknown_all": false
    },
    {
-    "ci_high": 0.7408493612578494,
-    "ci_low": 0.7279159670154126,
+    "ci_high": 0.7728579010109671,
+    "ci_low": 0.7629460667188304,
     "evidence_status": "unchecked",
     "family": "song",
     "id": "song.energy_curve_fit",
     "kind": "guard",
     "known": 5,
-    "mean": 0.7346394975106543,
-    "sd": 0.008181956802657785,
+    "mean": 0.7685248265742386,
+    "sd": 0.006405308977979186,
     "unknown": 0,
     "unknown_all": false
    },
@@ -1629,23 +1629,23 @@
   ],
   "realisations": [
    {
-    "score_hash": "fca4e9448c3d86208cb36a168015d64388689bb60a10611c55b1b54f69210016",
+    "score_hash": "2caed4fe36c50addf7c3585da2728dbf1c1c477bebbe9758c0bf8331d0d80e2f",
     "seed": 1
    },
    {
-    "score_hash": "ab77f09911f7385299b7d6c0c466c0387ae49c96205b0d1101f1782ee2cc996f",
+    "score_hash": "9431cd46ed4fd232b5904eba1a3f80dfd72f1448f2e442807b3481acf30f8e79",
     "seed": 2
    },
    {
-    "score_hash": "48750c1f1f62159aeeee5f839b10167ff5ce469f1aef069ef533a69ceb05a945",
+    "score_hash": "0fcf143bb356009e0dc2b0f8e87ccecb5b2c369f5f74b3edbc3af21d9116fbfd",
     "seed": 3
    },
    {
-    "score_hash": "6babe3c5c32ea2bae4f44b6c2c8ff67db691300acc9bcd13d0a2a91e29c76fca",
+    "score_hash": "b9a7f3eddee22874de216d244ea2b6d5dba48ab1729b85e00359c215cd061f38",
     "seed": 4
    },
    {
-    "score_hash": "3f23ff182d6f973650ee3d8472490d8dfec77e86cc79afd73ec4b7f36bd2613e",
+    "score_hash": "d369989986c6056bf959a188c18120a01bd45631e9f78552efbe85c9ce30a2e4",
     "seed": 5
    }
   ],

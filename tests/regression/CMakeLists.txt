@@ -87,18 +87,18 @@ set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "qual
 # ---- RP-180 #7 X1 census in CI (rse-02, rse-05) ----
 # The paper's X1 determinism census (20 lab MGL fixtures x seeds 1-3 through `mgl compile`, 24 held-out briefs x
 # seeds 1-3 through `generate --prompt`) is compiled with this build and every input and SMF hash is compared with the
-# committed table tests/fixtures/x1_census/hashes_v1.tsv (re-write with -DWRITE/-DREASON, see the driver header).
+# committed table tests/fixtures/x1_census/hashes_v2.tsv (re-write with -DWRITE/-DREASON, see the driver header).
 # regression.x1_census_negative plants one changed SMF hash and one changed input hash in a copy of the table and
 # requires exactly those two defects. midigenesis links mg_core only (no Qt).
 if(TARGET midigenesis)
     add_test(NAME regression.x1_census
         COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
-                "-DTABLE=${MG_FIXTURE_DIR}/x1_census/hashes_v1.tsv" "-DWORK=${CMAKE_BINARY_DIR}/x1_census"
+                "-DTABLE=${MG_FIXTURE_DIR}/x1_census/hashes_v2.tsv" "-DWORK=${CMAKE_BINARY_DIR}/x1_census"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/x1_census.cmake")
     set_tests_properties(regression.x1_census PROPERTIES PASS_REGULAR_EXPRESSION "x1_census: OK 132 outputs" TIMEOUT 900)
     add_test(NAME regression.x1_census_negative
         COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
-                "-DTABLE=${MG_FIXTURE_DIR}/x1_census/hashes_v1.tsv" "-DWORK=${CMAKE_BINARY_DIR}/x1_census_negative"
+                "-DTABLE=${MG_FIXTURE_DIR}/x1_census/hashes_v2.tsv" "-DWORK=${CMAKE_BINARY_DIR}/x1_census_negative"
                 "-DCENSUS=${CMAKE_CURRENT_SOURCE_DIR}/cmake/x1_census.cmake"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/x1_census_negative.cmake")
     set_tests_properties(regression.x1_census_negative PROPERTIES PASS_REGULAR_EXPRESSION "x1_census negative: OK" TIMEOUT 900)
