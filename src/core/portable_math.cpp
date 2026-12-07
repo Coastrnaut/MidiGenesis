@@ -9,6 +9,13 @@
 #include <cstdint>
 #include <limits>
 
+// Chore C18: src/CMakeLists.txt compiles this file with precise floating point in every configuration (/fp:precise;
+// -fno-fast-math -ffp-contract=off). The pragmas below keep it precise even if it is built with fast-math anyway:
+// float_control(precise) restores value-safe semantics (no reassociation, no contraction) up to the matching pop at
+// the end of the file.
+#if defined(_MSC_VER) || defined(__clang__)
+#pragma float_control(precise, on, push)
+#endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #pragma fp_contract(off)
 #elif defined(__clang__)
@@ -16,7 +23,12 @@
 #endif
 
 static_assert(std::numeric_limits<double>::is_iec559, "portable_math needs IEEE 754 binary64 doubles");
+#if defined(_MSC_VER) && !defined(__clang__) && FLT_EVAL_METHOD == -1 && (defined(_M_X64) || defined(_M_ARM64))
+// /fp:fast reached this file despite the per-file /fp:precise: FLT_EVAL_METHOD is then -1 (indeterminate), but x64
+// and ARM64 have no x87 unit and float_control(precise) above forbids wider or reassociated evaluation.
+#else
 static_assert(FLT_EVAL_METHOD == 0, "portable_math needs binary64 evaluation (no x87 extended precision)");
+#endif
 
 namespace mg::pmath {
 namespace {
@@ -148,3 +160,7 @@ double boxMuller(double u1, double u2) {
 }
 
 }  // namespace mg::pmath
+
+#if defined(_MSC_VER) || defined(__clang__)
+#pragma float_control(pop)
+#endif
