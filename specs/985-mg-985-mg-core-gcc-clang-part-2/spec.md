@@ -1,131 +1,162 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: mg_core part 2 portable for GCC and Clang, and cross-platform note identity
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-983-985-linux-build` (group L1; spec directory `specs/985-mg-985-mg-core-gcc-clang-part-2`)
 
-**Created**: [DATE]
+**Created**: 2026-12-07
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-985 (Round 7 L1): Portable fixes in src/generators, src/analysis, src/evolution and
+src/composer; scheduled after G4, G5b and G7b merge. A CTest pins notes_sha256 and identity_sha256 of the dev fixture
+songs, seeds and arms, so the Windows and the Linux build must give the same realised notes (reproduction-rules.md: no
+tolerance for notes). Determinism criteria (lead decision 2026-12-06). Acceptance: Windows Release outputs
+byte-identical on the dev fixtures (pinned note and SMF hashes); Linux build warning-clean; the pinned hashes pass on
+Windows and on Linux, and the Linux CI job (MG-993) runs this comparison; a mismatch caused by a tie is reported with
+the comparator site and fixed in its own scoped feature (MG-994..MG-999 reserved), never by changing the pinned Windows
+hashes; a planted change fails; `ctest --preset windows-msvc-release -R
+\"^(core\.r7_linux_build_part2|core\.r7_note_identity)$\"` passes."
+
+Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, group L1 and section 3 (c). Predecessors:
+MG-984 (same branch; supplies the portable-source scan), MG-922 (G4), MG-928 (G5b) and MG-905 (G7b). G4, G5b and G7b
+are not on main at specify time; they add part 2 files, so the scan and the pins are re-run after the final
+`git merge main`.
+
+**Verification limit (stated plainly)**: this host has no GCC, Clang or CMake on Linux and nothing may be installed.
+The fixes are made by review. A Linux build of these libraries, its warning state and the Linux side of the note
+identity comparison are **unverified** by this feature and are first exercised by the Linux CI job (MG-993). This
+feature never claims a warning-clean Linux build or a Linux note-identity pass.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Part 2 sources carry no Windows-only or MSVC-only code (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The Linux build (MG-993) compiles the generators, analysis, evolution and composer sources. A Windows header, an
+MSVC-only keyword or pragma, a Microsoft-only CRT name or an unguarded platform macro there would stop that build.
+Part 2 must have none; since the platform seam (MG-986) moved the one platform-conditional site in src/evolution, part 2
+needs no allowlist.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: these constructs fail the Linux build outright.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r7_linux_build_part2` runs the planted self-test, then scans part 2 and reports 0 findings.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the part 2 sources, **When** the scan runs, **Then** it reports no Windows header, no MSVC-only
+   construct, no Microsoft-only CRT name and no platform macro (the part 2 allowlist is empty).
+2. **Given** the planted texts of MG-984 (one per rule, plus one whose violations sit only in comments and literals),
+   **When** the self-test runs in part 2 mode, **Then** each rule's text is reported with that rule and the
+   comment/literal text is not reported.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every standard-library name in part 2 has its header (Priority: P1)
 
-[Describe this user journey in plain language]
+MSVC's standard library pulls many headers in through others; libstdc++ and libc++ do not. Every standard-library name
+on MG-984's checked list used in a part 2 file must come from its own header in the file's include closure.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: missing headers are the most common cause of a first Linux build failing.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same scan's header rule reports 0 findings on part 2.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** part 2 after the fixes, **When** the header rule runs, **Then** every listed name used in a file is
+   covered by its header in the file's include closure.
+2. **Given** review found about 21 candidate sites with an exploratory map before the fixes, **When** the fixes land,
+   **Then** every site the final header map reports gets the direct include and nothing else in those files changes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The same realised notes on every platform (Priority: P1)
 
-[Describe this user journey in plain language]
+A reproduction on Linux (reproduction-rules.md) allows no tolerance for notes: the same song, seed and engine arm must
+give exactly the same notes as the Windows build. Pinned note hashes, taken from the Windows Release build before any
+part 2 source edit, are compared on every platform, so a standard-library difference (for example an unstable sort
+that orders equal keys differently) shows up as a named cell, not as a silent drift.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: it is the evidence that a Linux reproduction is a reproduction at all, and it proves the part 2
+include fixes leave Windows outputs byte-identical.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r7_note_identity` compiles each dev fixture song for each seed and arm, computes both note
+hashes and compares them with the pins; a planted one-note change fails.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the 5 dev fixture songs in `tests/fixtures/mgl/genres`, the 2 seeds and the 2 arms (20 cells), **When**
+   the test runs on Windows, **Then** all 40 hashes (notes and identity per cell) equal their pins.
+2. **Given** one cell's realised notes with one note's velocity changed by one (planted), **When** its hashes are
+   compared, **Then** the comparison fails and the report names that cell (song, seed, arm) and which hash differs.
+3. **Given** a run on another platform whose hashes differ in a cell, **When** the test reports, **Then** it fails
+   naming the cell; the cause is fixed in the comparator in its own scoped feature (MG-994..MG-999), never by changing
+   a Windows pin.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Part 2 files added by G4, G5b or G7b after specify time: the scan covers whatever part 2 files exist after the final
+  `git merge main`, and new findings are fixed in this feature with include lines only.
+- A new merged file changes a pinned cell on Windows: that is not a portability matter; the pins stay those of the
+  base build, and the change is reported to the lead as a byte-identity regression of the merged feature.
+- A song that fails to parse or compile: a failure naming the song, never a skipped cell.
+- A result that depends on library behaviour (for example the order of equal keys under an unstable sort) and differs
+  between platforms: reported library_unspecified for that cell (not reproduced), never a pass.
+- Violations inside comments or string literals: not reported (MG-984's scan).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Part 2 is every `.h` and `.cpp` file under `src/generators`, `src/analysis`, `src/evolution`,
+  `src/composer` and `include/midigenesis/{generators,analysis,evolution,composer}`.
+- **FR-002**: Part 2 MUST satisfy MG-984's rules win-header, msvc-construct and ms-crt (MG-984 FR-002..FR-004), with
+  the same rule definitions.
+- **FR-003**: Part 2 MUST contain no platform macro (`_WIN32`, `_WIN64`, `_MSC_VER`, `__MINGW*`); its allowlist is
+  empty.
+- **FR-004**: Every standard-library name on MG-984's checked list used in a part 2 file MUST be covered by its header
+  in the file's include closure (MG-984 FR-006, the same header map).
+- **FR-005**: Every site the final header map reports MUST get the direct standard include; the fixes add include
+  lines only.
+- **FR-006**: CTest `core.r7_linux_build_part2` (Qt-free, core test runner) MUST run MG-984's planted self-test and then
+  the part 2 scan; it reports OK only when both pass.
+- **FR-007**: CTest `core.r7_note_identity` (Qt-free, core test runner) MUST, for each song in
+  `tests/fixtures/mgl/genres` (lofi_hiphop, pop, rnb, rock, trap), each seed (1 and 20261203) and each engine arm
+  (default and boundary-aware), compile the song and compute the seam's notes hash and identity hash (the scored-notes
+  rule of the metric seam), giving 20 cells and 40 hashes.
+- **FR-008**: The 40 pins MUST be taken from the Windows Release build of this branch before any part 2 source edit,
+  recorded in the test source with that revision, registered in `tests/fixtures/pins-manifest.json` as determinism
+  pins, and compared on every platform with no tolerance.
+- **FR-009**: The note identity test MUST run a planted case first: one realised note's velocity changed by one in one
+  cell must make that cell's comparison fail; the test reports OK only when the planted case fails and all 40 pins
+  match.
+- **FR-010**: A mismatch MUST be reported with the cell (song, seed, arm), the hash kind (notes or identity), the
+  computed and the pinned value; the fix belongs to its own scoped feature (MG-994..MG-999), never a pin change.
+- **FR-011**: Windows Release outputs MUST stay byte-identical: the 40 note pins and MG-984's 4 pins pass and the full
+  Windows Release ctest passes after the fixes.
+- **FR-012**: The spec, plan and report MUST state the Linux build, its warning state and the Linux side of the note
+  identity as unverified until MG-993.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Cell**: song, seed, arm; carries a notes hash and an identity hash.
+- **Pin**: cell and hash kind to SHA-256, taken on Windows Release before part 2 edits.
+- **Part 2 scan**: MG-984's rules and header map applied to the part 2 directories with an empty allowlist.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: `ctest --preset windows-msvc-release -R "^(core\.r7_linux_build_part2|core\.r7_note_identity)$"` passes.
+- **SC-002**: The part 2 scan reports 0 findings; the self-test catches 6 of 6 planted rule cases and leaves the
+  comment/literal case unreported.
+- **SC-003**: All 40 note pins (20 cells x 2 hashes) match on Windows after the fixes; the planted one-note change
+  fails; the full Windows Release ctest passes.
+- **SC-004**: The fix diff in part 2 sources consists of added `#include` lines only (0 other changed lines).
+- **SC-005**: 0 claims of Linux build, warning or note-identity results; each is named unverified until MG-993.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Adding a standard include does not change MSVC's generated code for code that already compiled; the 40 note pins
+  and MG-984's 4 pins prove it on the dev fixtures.
+- The seam's scored-notes rule (per track, notes in stable onset order; identity = pitch sequence; notes =
+  start:duration:pitch:velocity lines; sha256 over the per-track hashes) is the reproduction-rules.md note identity.
+- The dev fixture songs are non-registered dev inputs; nothing from out/r6-holdout is read.
+- G4, G5b and G7b add part 2 files only; their own tests cover their outputs.
