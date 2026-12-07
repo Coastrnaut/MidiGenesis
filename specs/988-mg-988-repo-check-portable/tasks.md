@@ -39,3 +39,7 @@
 ## Dependencies
 
 T002..T004 parallel -> T005. T006 -> T007 -> T008 -> T009. T010 -> T011..T013 parallel -> T014 -> T016. T015 gated on C23. MVP: US1 + US2.
+
+## Phase 7: Convergence
+
+- [ ] T019 State the reason when cmake/gate.cmake skips the job runner off Windows and refuse the win64 `zip-check` step off Windows with a stated reason per US3 (partial)
