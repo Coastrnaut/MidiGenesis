@@ -1,113 +1,79 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence claims holm/table` and `tables render/drift` (MG-911)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-910-912-evidence-pack` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/911-mg-911-mg-evidence-claims/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four commands on G1's `mg_evidence`: `claims holm` and `claims table` (family and claim tables over the MG-902 Holm,
+the frozen-rules refusal, inventory parsing and the R2 status rules), `tables render` (table specs, rows from the
+results registry and the family table, half-even rendering, marked fragments and numbers.md) and `tables drift` (the
+manuscript scan). They read the experiments file through a shared freeze.py port (`entries.h`: entries in file order
+with fields, weight, family, moves, support rule and text hash; rules hash; frozen.json) and the results registry
+build of MG-912 (`results.h`), both in this branch. Nothing here writes the multiplicity registry or any frozen text.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC presets; portable standard C++); CMake 3.25 script mode for tests
+**Primary Dependencies**: G1 mg_evidence_lib (cli, canonjson, files, experiments); MG-912 results build (same
+branch); mg_core `mg::analysis::holm` (MG-902), `mg::Json`, sha256
+**Storage**: files under `--root` / `--out` only
+**Testing**: CTest `evidence.r7_claims`, `evidence.r7_tables` (cmake -P; oracle.py beside each)
+**Target Platform**: Windows x64 primary; portable
+**Project Type**: repository tooling CLI
+**Performance Goals**: each command under 1 s on a 70-entry experiments file
+**Constraints**: no Qt, no network, no process start; read-only frozen inputs (FR-005)
+**Scale/Scope**: about 1000 lines C++, 350 lines CMake tests, 150 lines oracle, 4 schema files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++20 and CMake; Python only as the oracle of the code it replaces |
+| II Offline, deterministic | pass: no network, no clock; byte-identical outputs |
+| III Modular, safe integrations | pass: pack files on G1's library; Holm from mg_core, no second copy |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: two named CTests with planted roots and byte comparison; read-only hashes before/after |
+| VI Honest quality | pass: not_run members named with p = 1; no claim is computed beyond the frozen rules |
+| VII Provenance, license | pass: MIT unchanged |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/911-mg-911-mg-evidence-claims/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/claims-tables-cli.md
+└── checklists/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/
+├── entries.h / entries.cpp          # freeze.load, rules_sha256, read_frozen, _list (shared with MG-912)
+├── pyfmt.h / pyfmt.cpp              # Python %.Ng, Decimal(repr) half-even quantize, _cell, render_value helpers
+├── claims.h / claims.cpp            # family_table, inventory_reasons, status_after, claim_table, claim_table_md
+├── claims_commands.cpp              # claims holm|table
+├── tables.h / tables.cpp            # table_specs, table_rows, fragments, numbers, drift
+├── tables_commands.cpp              # tables render|drift
+├── commands.h / commands.cpp        # + claimsCommands(), tablesCommands()
+└── CMakeLists.txt                   # + sources
+docs/cli/schema/evidence-claims-holm.schema.json, evidence-claims-table.schema.json,
+                evidence-tables-render.schema.json, evidence-tables-drift.schema.json
+tests/evidence/claims/claims.cmake, claims/oracle.py
+tests/evidence/tables/tables.cmake, tables/oracle.py
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: shared parsing (entries, Python number formatting) in their own pack files so MG-912 and later
+groups reuse them; command files stay thin.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Hand regex replacements for inventory and drift patterns | std::regex lacks lookbehind (`(?<!\\)\|`, `(?<![\w.\-])`) and lazy `.*?` semantics differ | ECMAScript regex cannot express the lookbehinds |
