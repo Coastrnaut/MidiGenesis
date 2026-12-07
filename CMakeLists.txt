@@ -35,7 +35,7 @@ endif()
 # real code, and below 3.29 every non-zero code would become 1. Windows keeps the 3.25 minimum (guarded fallbacks).
 # Nothing is downloaded: the person installs a newer CMake.
 if(NOT WIN32 AND CMAKE_VERSION VERSION_LESS 3.29)
-    message(FATAL_ERROR "Linux builds need CMake 3.29 or newer (found ${CMAKE_VERSION}; the agent, gate and test "
+    message(FATAL_ERROR "Builds off Windows (Linux, macOS) need CMake 3.29 or newer (found ${CMAKE_VERSION}; the agent, gate and test "
                         "scripts use cmake_language(EXIT)). Ubuntu 24.04's apt CMake is 3.28: install a newer CMake "
                         "yourself (Kitware APT repository or the official release).")
 endif()

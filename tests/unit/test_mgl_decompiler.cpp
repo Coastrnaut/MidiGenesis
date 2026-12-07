@@ -165,7 +165,7 @@ void TestMglDecompiler::generatedSongsRoundtrip() {
 }
 
 void TestMglDecompiler::compileFixturesRoundtrip() {
-    for (const QString rel : {QStringLiteral("compile/exact.mgl"), QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl")}) {
+    for (const QString& rel : {QStringLiteral("compile/exact.mgl"), QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl")}) {
         auto p = mgl::parseAny(readFile(fixture(rel)));
         QVERIFY(p.ok());
         mgl::CompileOptions o;

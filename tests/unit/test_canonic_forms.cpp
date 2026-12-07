@@ -35,7 +35,7 @@ bool consonantIc(int c) { return c == 0 || c == 3 || c == 4 || c == 7 || c == 8 
 
 Tick barT(const StrategyInput& in, int k) { return in.ctx.barTick(in.startBar + k); }
 Tick beatT(const StrategyInput& in) { return in.ctx.timeMap.ticksPerBeat(in.startBar); }
-int beatsPerBar(const StrategyInput& in) { return in.ctx.timeMap.meterAtBar(in.startBar).numerator; }
+[[maybe_unused]] int beatsPerBar(const StrategyInput& in) { return in.ctx.timeMap.meterAtBar(in.startBar).numerator; }
 
 // Diatonic index written here: position of the pitch among the key's pitches 0..127 (-1 if chromatic).
 int dIdx(const StrategyInput& in, int p) {

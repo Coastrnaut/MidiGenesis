@@ -129,7 +129,7 @@ struct Truth {
 };
 
 enum class Verdict { Detected, Benign, Silent };
-const char* verdictName(Verdict v) { return v == Verdict::Detected ? "detected" : v == Verdict::Benign ? "benign" : "silent"; }
+[[maybe_unused]] const char* verdictName(Verdict v) { return v == Verdict::Detected ? "detected" : v == Verdict::Benign ? "benign" : "silent"; }
 
 // The independent reader. `why` names the first detection (or the silent difference).
 Verdict judge(const QString& path, const Truth& truth, std::string* why) {

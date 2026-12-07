@@ -49,7 +49,7 @@ Composition compose(const PieceSpec& p) {
     r.title = std::string("MG-294 evidence ") + p.preset;
     return gen::composeSong(r).value();
 }
-double dbfs(double v) { return v > 0 ? 20.0 * std::log10(v) : -120.0; }
+[[maybe_unused]] double dbfs(double v) { return v > 0 ? 20.0 * std::log10(v) : -120.0; }
 
 struct Rendered { Json j; bool nonSilent = false; std::string sha; };
 Rendered renderOne(const Composition& c, const SynthBackend& b, const std::string& path) {

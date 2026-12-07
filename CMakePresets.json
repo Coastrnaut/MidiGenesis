@@ -143,7 +143,6 @@
       "binaryDir": "${sourceDir}/build/linux-gcc",
       "installDir": "${sourceDir}/out/install/linux-gcc",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++"
       }
     },
@@ -166,7 +165,6 @@
       "binaryDir": "${sourceDir}/build/linux-clang",
       "installDir": "${sourceDir}/out/install/linux-clang",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++"
       }
     },
@@ -177,6 +175,50 @@
       "description": "Proves the composition core, CLI and core tests build without Qt on Linux with Clang.",
       "binaryDir": "${sourceDir}/build/linux-clang-core",
       "installDir": "${sourceDir}/out/install/linux-clang-core",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "OFF"
+      }
+    },
+    {
+      "name": "macos-base",
+      "hidden": true,
+      "displayName": "macOS arm64 base (compatibility work, docs/lab/macos.md)",
+      "description": "Common settings of the macOS presets: native Apple Silicon (arm64) with AppleClang, Ninja Multi-Config with Debug and Release, shown only on macOS hosts. Not an authorized platform of record: development builds and dev fixtures only, the run of record stays on Windows. Qt 6 comes from the existing discovery order: Homebrew Qt under /opt/homebrew is found with no settings; another kit is chosen with CMAKE_PREFIX_PATH (command line or CMakeUserPresets.json). No deployment target is set, so binaries need the build host's macOS or newer.",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "MIDIGENESIS_BUILD_QT": "ON",
+        "MIDIGENESIS_BUILD_TESTS": "ON",
+        "MIDIGENESIS_WARNINGS_AS_ERRORS": "ON",
+        "CMAKE_SUPPRESS_REGENERATION": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "macos-appleclang",
+      "inherits": "macos-base",
+      "displayName": "macOS arm64 AppleClang (Ninja Multi-Config, Qt 6)",
+      "description": "macOS arm64 build with the selected Xcode's AppleClang (clang++ from xcode-select; no version pin).",
+      "binaryDir": "${sourceDir}/build/macos-appleclang",
+      "installDir": "${sourceDir}/out/install/macos-appleclang",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "macos-appleclang-core",
+      "inherits": "macos-appleclang",
+      "displayName": "macOS arm64 AppleClang core only (no Qt)",
+      "description": "Proves the composition core, CLI and core tests build without Qt on macOS.",
+      "binaryDir": "${sourceDir}/build/macos-appleclang-core",
+      "installDir": "${sourceDir}/out/install/macos-appleclang-core",
       "cacheVariables": {
         "MIDIGENESIS_BUILD_QT": "OFF"
       }
@@ -321,6 +363,34 @@
     {
       "name": "linux-clang-install",
       "configurePreset": "linux-clang",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "macos-appleclang-debug",
+      "configurePreset": "macos-appleclang",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos-appleclang-release",
+      "configurePreset": "macos-appleclang",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-appleclang-core-debug",
+      "configurePreset": "macos-appleclang-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos-appleclang-core-release",
+      "configurePreset": "macos-appleclang-core",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-appleclang-install",
+      "configurePreset": "macos-appleclang",
       "configuration": "Release",
       "targets": [
         "install"
@@ -633,6 +703,37 @@
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "macos-appleclang-release",
+      "configurePreset": "macos-appleclang",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 8,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "macos-appleclang-core-release",
+      "configurePreset": "macos-appleclang-core",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 8,
         "timeout": 600
       }
     }

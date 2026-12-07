@@ -2,13 +2,17 @@
 
 ## Core Principles
 
-### I. Native Windows Toolchain
+### I. Native Toolchains (Windows of Record)
 
 MidiGenesis MUST build natively on Windows x64 with C++20, MSVC, target-based CMake presets and Qt 6
 (Core, Gui, Widgets, Network, Multimedia, Sql, Test) using a Qt distribution whose MSVC x64 ABI
 matches the compiler. WSL, MinGW, Electron, cross-compilation or a Python GUI MUST NOT substitute for
 the native build. Personal absolute paths and credentials MUST NOT be committed; toolchain discovery
 uses vswhere, presets or `CMAKE_PREFIX_PATH`.
+
+Linux x64 (GCC and Clang presets, Qt 6 for Linux, linux-ci) and macOS arm64 (Apple Clang presets, Qt 6 for
+macOS, macos-ci) are development platforms: they MUST build and pass their CI, through platform seams that leave
+Windows outputs byte-identical. Native Windows x64 remains the only platform for runs of record.
 
 ### II. Local-First, Offline, Deterministic Core
 
@@ -99,4 +103,9 @@ uncertain requests). Principle II is unchanged: the composition core still works
 asked for an AI-first studio with a visible offline fallback. Verified by `mg_repo_check online-offer-docs` (CTest
 `docs.online_offer_policy`) and the offline probe's `pre-acceptance` check.
 
-**Version**: 2.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-01
+Amendment 2.3.0 (2026-12-07): owner amendment for Round 7. Principle I adds Linux x64 and macOS arm64 as
+development platforms with their own CI (linux-ci, macos-ci), built through platform seams that keep Windows outputs
+byte-identical; native Windows x64 stays the only platform for runs of record. Rationale: the owner asked for all three
+platforms building and green on CI before the MG-769 freeze (Linux reproduction Track B and the macOS evaluation).
+
+**Version**: 2.3.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-07
