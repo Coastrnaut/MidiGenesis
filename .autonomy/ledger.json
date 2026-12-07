@@ -66719,7 +66719,7 @@
       "attempts": 1,
       "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
       "started_utc": "2026-12-04T15:43:44+00:00",
-      "updated_utc": "2026-12-04T18:20:14+00:00",
+      "updated_utc": "2026-12-07T20:59:22+00:00",
       "checks": [
         {
           "name": "configure",
@@ -66796,12 +66796,22 @@
         "R6 proposal evidence_expected: [\"tests/r6/paper/citations/report-golden.json\"]",
         "R6 proposal files: [\"scripts/r6/paper/citation_integrity.py\",\"tests/r6/paper/citations/\"]",
         "R6 proposal kind: build",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "Paper archive move 2026-12-07 (path_repins paper/lit, peer-review, review2, audit): amendment specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md"
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Paper archive move 2026-12-07: the check reads paper/evidence/literature and paper/archive/* after the move (path_repins); details in specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md",
+        "source_revision": "e6e3e50ae38f44310650eee68c74217f4c65369a",
+        "blobs": {
+          "spec.md": "7555f72bcd40325280763c942d5c0ce0392db0cb",
+          "plan.md": "cd1dbc5c7f20fa7c4778e5536efee804ee8c29f7"
+        },
+        "utc": "2026-12-07T20:57:45+00:00"
+      }
     },
     {
       "id": "MG-664",
@@ -93439,7 +93449,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T20:25:39+00:00",
+  "updated_utc": "2026-12-07T20:59:24+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -93594,6 +93604,32 @@
       "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-round7pre1206.json",
       "plan": "docs/lab/engineering/autocreator.md",
       "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    }
+  ],
+  "path_repins": [
+    {
+      "from": "paper/lit",
+      "to": "paper/evidence/literature",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:22+00:00"
+    },
+    {
+      "from": "paper/peer-review",
+      "to": "paper/archive/review-wave1",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:25+00:00"
+    },
+    {
+      "from": "paper/review2",
+      "to": "paper/archive/review-wave2",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:29+00:00"
+    },
+    {
+      "from": "paper/audit",
+      "to": "paper/archive/reread-audit",
+      "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
+      "utc": "2026-12-07T20:57:33+00:00"
     }
   ]
 }
