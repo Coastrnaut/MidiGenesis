@@ -64,7 +64,7 @@ below-normal priority with `-j 8` and `--timeout 900`.
 
 - [ ] T022 `git merge main`, commit, one full Release ctest through the build token and the governance/docs subset (shared with MG-940 T029); report per feature
   - Note (implement): Owner 2026-12-07 targeted-test rule replaces the full agent ctest.
-- [ ] T023 Confirm 0 unchecked checklist items in specs/941-*/checklists and no attribution line or home path in committed files and no test, fixture or script naming out/r6-holdout or its backup
+- [X] T023 Confirm 0 unchecked checklist items in specs/941-*/checklists and no attribution line or home path in committed files and no test, fixture or script naming out/r6-holdout or its backup
 
 ## Dependencies
 

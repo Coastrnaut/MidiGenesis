@@ -75,7 +75,7 @@ files; the E48 mock arms stay labelled mock and never count as a model result (F
 
 - [ ] T029 `git merge main`, commit, then one full Release ctest through the build token (`ctest --preset agent-ninja-release --timeout 900`) and the governance/docs subset; report per feature
   - Note (implement): Owner 2026-12-07 targeted-test rule replaces the full agent ctest: feature tests, ^governance\. and ^docs\., touched areas.
-- [ ] T030 Confirm `grep -c "\- \[ \]" specs/940-*/checklists/*.md` is 0 and that no committed file contains an attribution line or a home path, and no test, fixture or script names out/r6-holdout or its backup
+- [X] T030 Confirm `grep -c "\- \[ \]" specs/940-*/checklists/*.md` is 0 and that no committed file contains an attribution line or a home path, and no test, fixture or script names out/r6-holdout or its backup
 
 ## Dependencies
 
