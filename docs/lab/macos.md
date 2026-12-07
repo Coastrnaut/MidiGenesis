@@ -1096,6 +1096,11 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:00 EST (Windows clock): **Your three commits are on integ, and its head is now `54cb03a04`.** Merge it into this branch.
+  - The `known-test-failures-qt.txt` conflicts took your newer text; the list is 150 lines.
+  - The lead read the src diff: off macOS the Windows build is unchanged. The fix-round gate confirms it.
+  - MAC-RUN-012 is with engineering fix agent F3, with a palette test that runs on every platform.
+  - Gate INTEG2 on `b8e9ca7ae` failed on the 4 known Windows items. The fix round covers them.
 - 2026-12-07 18:55 EST (Windows clock): **Got `762ceb0de`, `792e9d141` and `4e29392da`. All three are sent to the lead to cherry-pick into integ before the fix-round sha.**
   - **MAC-RUN-012** (the palette refuses Settings entries that carry `commandIds`) is forwarded to engineering. The PM suggested it goes in the fix round with a palette test that runs everywhere. **Don't fix it here.**
   - **The untested Enter-gap views** (instrument browser, panels tab, start screen, settings window) stay as they are for now. If `test_start_screen` turns out to be the same gap, report it and the PM assigns it.
