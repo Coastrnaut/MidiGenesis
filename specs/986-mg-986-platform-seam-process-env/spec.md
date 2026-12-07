@@ -90,7 +90,7 @@ Qt or a network library into mg_core.
 ### Edge Cases
 
 - An environment variable that is not set is reported as absent (not as an empty string); a set-but-empty variable is
-  reported as empty.
+  reported as empty on POSIX, while on Windows the C runtime stores an empty value as unset (contract table).
 - A child program that cannot be started returns exit code -1 (POSIX: a shell that reports 127 is passed through as
   the child's exit code, as before).
 - Process CPU time unavailable: the source string names the failure and the times are 0 (Windows: the existing
@@ -121,10 +121,11 @@ Qt or a network library into mg_core.
 - **FR-006**: CTest `core.r7_platform_seam` MUST check every seam function on the host (see User Story 1).
 - **FR-007**: CTest `core.r7_campaign_identity` MUST pin the hashes named in User Story 2 from the unchanged build and
   fail on any difference, printing the differing file.
-- **FR-009**: A failed program start or an unquotable argument MUST return exit code -1 with empty output, without throwing and without a fallback mechanism.
 - **FR-008**: The seam MUST NOT add an outbound network connection, a download or a new environment dependency; build
   flags stay within the determinism criteria (`-ffp-contract=off` for GCC/Clang, no `-ffast-math`, no
   `-march=native`).
+- **FR-009**: A failed program start or an unquotable argument MUST return exit code -1 with empty output, without throwing and without a fallback mechanism.
+- **FR-010**: The seam MUST NOT log or print environment values or command lines; callers decide what to report.
 
 ### Key Entities
 
