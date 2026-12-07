@@ -400,6 +400,8 @@ EntryOutput analyze(const EntryInput& in) {
         res["coverage"] = cov;
         return out;
     }
+    if (!in.recorded->hasListing() && needArray(steps, "cells", "", "steps.json").size())
+        throw EvidenceError(kExitRefused, "entry.refused.recorded.no_manifest", "the run folder has no recorded listing");
     const bool fallback = get(ctxJ, "fallback_active").isBool() && get(ctxJ, "fallback_active").asBool();
     std::vector<Brief> briefs;
     std::map<std::string, Json> songsOf;

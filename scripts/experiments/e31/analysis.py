@@ -1,18 +1,13 @@
-"""E31 album coherence: album loop vs shared bible vs independent songs (MG-788, R6-104): the step list, run by
-run_experiment.py.
+"""E31 album coherence (MG-788, R6-104): the step list, run by run_experiment.py.
 
 Round 7 MG-937 moved the analysis to C++ (tools/evidence/entries/e31.cpp). This file derives the album briefs (album
-i = songs main-i..main-(i+5), wrapping at 24; keys and tempos from the songs' KEY and TEMPO lines) and makes the
-studio calls of the registered analysis, in the old order, per brief and the runner's first SEEDS_USED seeds:
-arm A `studio auto album` (then `auto log`, the song exports, `album links`); arms B (shared bible) and C (widest valid
-bible) `album create`, `album add-track` per song, `album arc`, `album relations`, `album duplicates`, `album links`
-and the exports. A failed step ends its arm, as before; a build without `auto album` ends the run. steps.json lists
-the call numbers and the workspace-import exits; `mg_evidence entry analyze --entry E31` reads the recorded results
-(MG-909) and writes albums.json, conformance.json, orders.json, raw.json and the result. Constants and deviations:
-`mg_evidence entry describe --entry E31`.
+i = songs main-i..main-(i+5), wrapping; keys and tempos from the songs' KEY and TEMPO lines) and makes the old studio
+calls in the old order per brief and seed: arm A `auto album`, `auto log`, the exports, `album links`; arms B (shared
+bible) and C (widest bible) `album create`, `add-track` per song, `arc`, `relations`, `duplicates`, `links`, exports.
+A failed step ends its arm; no `auto album` ends the run. steps.json lists the call numbers and import exits; `entry
+analyze --entry E31` writes the run files and the result (constants: `mg_evidence entry describe --entry E31`).
 """
 import json
-import os
 import re
 import shutil
 import tempfile
@@ -21,19 +16,16 @@ from pathlib import Path
 EVIDENCE_ENTRY = "E31"  # the runner reads the deviations from `entry describe`
 BASE = 'MGL 1\nCOMPOSITION "E31 base"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 1 BARS { TYPE VERSE; ENERGY 0.5 }\n'
 
-
 def constants(ctx):
     code, env = ctx.evidence(["entry", "describe", "--entry", EVIDENCE_ENTRY])
     if code != 0:
         raise RuntimeError(f"mg_evidence entry describe --entry {EVIDENCE_ENTRY}: exit {code}")
     return {name: c["value"] for name, c in env["result"]["constants"].items()}
 
-
 def song_fields(text):
     key = re.search(r"^KEY\s+([A-G][#b]?)_(MAJOR|MINOR)\s*$", text, re.M)
     tempo = re.search(r"^TEMPO\s+(\d+)", text, re.M)
     return (f"{key.group(1)} {key.group(2).lower()}" if key else "C major"), int(tempo.group(1)) if tempo else 120
-
 
 def album_briefs(root, k):
     """The derived album briefs: id, songs, related pairs, the mg.album/1 album and the MGL plan per track."""
@@ -51,14 +43,12 @@ def album_briefs(root, k):
                     "related": [p for p in k["RELATED"] if p[0] in songs and p[1] in songs]})
     return out
 
-
 def call(ctx, args):
     """One studio call: (exit, envelope, error code, its MG-909 call number)."""
     code, env = ctx.studio("release", "midigenesis_ws", args)
     return code, env, ((env or {}).get("error") or {}).get("code"), ctx.calls
 
-
-def keep(ctx, ws, branches, arm, b, seed, tmp, rec):
+def keep(ctx, ws, branches, arm, b, seed, tmp):
     for j, branch in enumerate(branches):
         out = tmp / f"export-{b['id']}-{seed}-{arm}-{j}"
         out.mkdir(parents=True, exist_ok=True)
@@ -66,7 +56,6 @@ def keep(ctx, ws, branches, arm, b, seed, tmp, rec):
         mids = sorted(out.glob("*.mid")) if code == 0 else []
         if mids:
             ctx.keep_song(mids[0], arm, f"{b['id']}-{b['songs'][j]}", seed, command=f"studio export --branch {branch}")
-
 
 def arm(ctx, b, seed, tmp, name, root):
     """The calls of one arm in the old order; a failed step ends the arm. Returns its call record."""
@@ -84,7 +73,7 @@ def arm(ctx, b, seed, tmp, name, root):
             return rec
         r = env["result"]
         rec["auto_log"] = call(ctx, ["auto", "log", "--project", str(ws), "--run", str(r.get("log_run"))])[3]
-        keep(ctx, ws, r.get("track_branches") or [], "A", b, seed, tmp, rec)
+        keep(ctx, ws, r.get("track_branches") or [], "A", b, seed, tmp)
         rec["links"] = call(ctx, ["album", "links", "--project", str(ws)])[3]
         return rec
     album = b["album"] if name == "B" else dict(b["album"], bible={"motifs": [], "harmonic_signature": "", "palette": [], "tempo_band": {"min": 20, "max": 300}, "keys": b["album"]["bible"]["keys"]})
@@ -99,9 +88,8 @@ def arm(ctx, b, seed, tmp, name, root):
     if rec["adds"]:
         for step, args in (("arc", ["--order-profile", "classic-v1"]), ("relations", []), ("duplicates", []), ("links", [])):
             rec[step] = call(ctx, ["album", step, "--project", str(ws)] + args)[3]
-        keep(ctx, ws, [f"album-{t['id']}" for t in b["album"]["tracks"]], name, b, seed, tmp, rec)
+        keep(ctx, ws, [f"album-{t['id']}" for t in b["album"]["tracks"]], name, b, seed, tmp)
     return rec
-
 
 def analyze(ctx):
     k = constants(ctx)
