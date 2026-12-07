@@ -504,6 +504,20 @@ def write(ctx, name, obj):
     (ctx.out_dir / name).write_text(json.dumps(clean(obj), indent=1, sort_keys=True), encoding="utf-8")
 
 
+def raw_table(ctx, s3, rows):
+    """C13: E39's raw table of the primary: per S3 song and seed, full minus flat form score (null when the brief has no
+    section order); a seed where either arm was not scored is a technical failure."""
+    at = {(r["unit"], r["arm"], r["seed"]): r for r in rows if r["stratum"] == "S3"}
+    out = []
+    for u in s3:
+        for seed in u["seeds"]:
+            a, b = at.get((u["unit"], "full", seed)), at.get((u["unit"], "flat", seed))
+            ok = bool(a and b and a["status"] == b["status"] == "scored")
+            value = a["score"] - b["score"] if ok and "score" in a and "score" in b else None
+            out.append(stats.raw_row(u["unit"], "flat", value, seed, ok))
+    stats.write_raw_table(ctx.out_dir, out, "flat")
+
+
 def counts(records):
     out = {}
     for r in records:
@@ -531,6 +545,7 @@ def analyze(ctx):
             rows += r
         write(ctx, "ablations.json", {"analysis_sha256": analysis_sha, "plans": records})
         write(ctx, "realisations.json", rows)
+        raw_table(ctx, s3, rows)
         s3_vals = done.get("S3", [])
         red = {"RT-C15-1": red_team_loop(s3_vals), "RT-C17-1": red_team_swap(ctx, s3, work)}
     finally:
