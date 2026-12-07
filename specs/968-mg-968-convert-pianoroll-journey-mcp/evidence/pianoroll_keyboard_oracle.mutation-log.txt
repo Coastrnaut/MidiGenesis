@@ -1,0 +1,14 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case usage-inv-1 kind=mutation old=fail new=fail agree=yes
+case run-inv-1 kind=mutation old=fail new=fail agree=yes
+case parse-inv-1 kind=mutation old=fail new=fail agree=yes
+case parse-inv-2 kind=mutation old=fail new=fail agree=yes
+case parse-inv-3 kind=mutation old=fail new=fail agree=yes
+case parse-inv-4 kind=mutation old=fail new=fail agree=yes
+case compare-inv-1 kind=mutation old=fail new=fail agree=yes
+case compare-inv-2 kind=mutation old=fail new=fail agree=yes
+case compare-inv-3 kind=mutation old=fail new=fail agree=yes
+case compare-inv-4 kind=mutation old=fail new=fail agree=yes
+case coverage-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=13
