@@ -72,6 +72,7 @@ Kind and primary status are as frozen. The 17 primaries are E02 E03 E04 E05 E06 
 1. Port the statistics module first, entry-independent, against the MG-721 fixtures.
 2. Then the input builders named in `docs/lab/round7/python-simplification-input.md` (e02, e06, e17, e29, e59).
 3. Then the rest.
+4. The orchestration groups of section 5 come after the stats module and the first five entries (owner "all recommended", relayed by the PM 2026-12-07). Each lands before the freeze.
 
 An entry migrates only after every method it uses has passed step 1.
 
@@ -85,3 +86,37 @@ For each migration group:
 - `freeze --check` OK.
 
 A group with any "different" field, or with inputs outside 1.3, is returned before merge.
+
+## 5. Orchestration groups (run-all, clean-room, reproduce, release, operator transcript, lint)
+
+Scope: the owner decision "all recommended" (relayed by the PM, 2026-12-07) moves experiment orchestration into `mg_evidence` as well. The repository's experiment, freeze and tool Python becomes thin wrappers over the executables, and the test harnesses stay Python. Orchestration does not compute outcomes, but it decides which entries run, in what order, with which inputs, and what goes into the record. So a silent change can alter every entry. Conditions 1, 2, 4 and 8 of section 1 apply unchanged. The input rule of 1.3 applies with the additions below.
+
+### 5.1 Inputs for orchestration tests
+
+- Runs only in `--dry-run` or `--mock` mode, on D and S inputs. No registered-mode run (`--bin-root` without `--dry-run`/`--mock`), no run on the holdout, its backup or the sealed briefs.
+- Recorded operator sessions from development use only (existing dev transcripts), plus planted copies of them.
+- Bundles built from those dev or mock runs, plus planted copies.
+- The registry and the entries file may be read in full: reuse keys, order and freeze hashes come from the frozen text, not from outcomes.
+
+### 5.2 Rows
+
+| Row | Group | Required match (old vs new) | Planted cases (each must give the same verdict and record in old and new) |
+|---|---|---|---|
+| O1 | `freeze check\|write`, registry `order` and reuse keys | `freeze --check` OK with the same 42 entry hashes; `frozen.json` and `multiplicity_registry.json` byte-identical from `write` on a copy; the dependency order and every reuse key identical for all 42 entries | a synthetic entries file with: one changed byte in a frozen entry (refused), an underpowered entry (refused), a bad claim family (refused), a new entry (added, add-only) |
+| O2 | `run-all` and its journal | on a mock run of every entry: the same stage sequence and the same per-entry status (ran, reused, not_run, technical_failure); journal records byte-identical after removing only the volatile fields declared before migration (clock time, duration, process id, host); run manifests byte-identical apart from the code-identity fields named in the path map | a kill after each journal stage, then `--resume`: the same final outputs and no stage run twice; a planted technical failure in one entry (the rest still run, same record); a missing predecessor (the dependent entry is `not_run` with the same reason) |
+| O3 | preflight checks (freeze, analysis hash, rules, build, fixture, clean tree, validated methods) and result validation | the same pass/fail per check and the same problem codes on a valid mock result | one planted fault per check (7 cases); a result with an adjusted p in the raw field, an unknown registry key, and a cluster count below the minimum (3 cases) |
+| O4 | operator transcript `verify` and `replay`, secret-argument refusal | on each dev session: the same `chain_ok`, the same head hash and the same normalised replay output | one flipped byte, one reordered line, one dropped line and one appended line (the same rejection class and line number); one secret-like argument (refused before any call) |
+| O5 | reproducibility lint (`op new-experiment\|freeze`) and the wording lint | the same findings, in the same order, on the current repository files | one planted lint case per rule, and one null-result sentence with each banned wording |
+| O6 | `bundle write\|verify` and `selfcheck` | the same content root, file list (path and sha256) and volatile split from the same run folder; `bundle.zip` byte-identical; selfcheck reports 0 outbound connections and the same findings | a changed file inside a bundle (`verify` fails on the same path); a planted outbound connection attempt in a mock step (both report it) |
+| O7 | clean-room compare and `reproduce` | the same verdict for each bundle pair (identical, or different with the same first differing offset per file, environment fields listed apart) | an identical pair; a pair that differs in one content byte; a pair that differs only in volatile fields (identical verdict); `reproduce` on a mock run on the same build (identical) |
+| O8 | `release assemble\|check`, lineage, claims tables and drift | the release manifest, README, PROV-JSON lineage records, claim and family tables and `numbers.md` byte-identical from the same mock results | a missing file and an altered file in a release (same `check` failure); a broken lineage link; a manuscript number that differs from its fragment (same drift item) |
+| O9 | thin wrappers | the same command-line arguments, exit codes and stdout/stderr contract as the old scripts for every path the runbooks and the `r6-*` skills call | one error case per exit code in the table |
+
+### 5.3 Record identity
+
+The path map lists, before the group merges, every manifest or journal field whose value changes only because the code moved (script hashes, tool version, executable identity). Only those fields may differ in O2, O6 and O8. Any other difference is "different" under section 4, and the group is returned before merge.
+
+### 5.4 What stays out
+
+- Test harnesses (Python) are not checked here. Their results feed the tests above.
+- The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply unchanged to any generator that moves along with these groups.
