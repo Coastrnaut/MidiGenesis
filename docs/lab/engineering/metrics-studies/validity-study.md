@@ -117,3 +117,12 @@ The JSON report was regenerated after the MG-286 benchmark re-run (inline-form f
 stable" above no longer holds: O4 is now the only stable full ranking, and the O3 ordering flips between the
 near-tied arms A1 and A2. The failure count stays 11 (rankings O1, O3, O5 now unstable). Backlog RB-010 proposes
 pairwise stability instead of full-ranking agreement; see [round2-iteration-1.md](../research/round2-iteration-1.md).
+
+## Updated by MG-894 (section ENERGY velocity factor)
+
+The JSON report was regenerated (`validity_tool run . --out docs/lab/engineering/metrics-studies/validity-study.json`)
+after the round-2 comparative benchmark was re-run on the MG-894 build (velocities only; see the MG-894 note in
+round2-comparative-tuning.md). Sections 2-4 are unchanged. Section 5 bootstrap agreement: O1 0.55, O2 1.00, O3 **0.36**
+(was 0.51), O4 **0.88** (was 0.81), O5 **0.41** (was 0.49); O3 mean seed rank agreement 0.78 (was 0.56). O4 stays the
+only stable full ranking and the unstable rankings are still O1, O3 and O5; the O3 ranking now places A3 before A0 (A3, A0, A2, A1). No
+statement of the MG-290 update above changes.

@@ -319,6 +319,9 @@ PlanLoad loadPlanSource(std::string_view text) {
         if (!m.ok()) return out;
         auto l = fromJson(*m.json);
         out.diagnostics.insert(out.diagnostics.end(), l.diagnostics.begin(), l.diagnostics.end());
+        // Migration and loading each cap their own list; the combined list keeps the same bound as the text path
+        // (ParseLimits::maxDiagnostics, 100), so a JSON plan never reports more (found by the MGL fuzz campaign).
+        if (out.diagnostics.size() > ParseLimits{}.maxDiagnostics) out.diagnostics.resize(ParseLimits{}.maxDiagnostics);
         out.document = std::move(l.document);
         return out;
     }

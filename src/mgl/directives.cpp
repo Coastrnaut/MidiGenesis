@@ -86,6 +86,19 @@ void applyEnergyRamp(std::vector<Note>& notes, Tick s0, Tick s1, double e0, doub
     }
 }
 
+void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, double b) {
+    if (a == 0.5 && b == 0.5) return;  // factor 1: exact no-op
+    // The MG-637 ramp's curve, relative to the neutral energy 0.5 (docs/mgl/grammar.md, SECTION; MG-894).
+    const auto gain = [](double e) { return 0.6 + 0.4 * std::clamp(e, 0.0, 1.0); };
+    const double g0 = gain(0.5);
+    for (auto& n : notes) {
+        const double t = s1 > s0 ? std::clamp(double(n.start - s0) / double(s1 - s0), 0.0, 1.0) : 0.0;
+        const double e = a + (b - a) * t;
+        const long v = std::lround(double(n.velocity) * gain(e) / g0);
+        n.velocity = static_cast<int>(std::clamp<long>(v, 1, 127));
+    }
+}
+
 void applyVariation(std::vector<Note>& notes, double amount, bool percussive, const std::vector<ChordEvent>& chords, const KeySignature& key, int low,
                     int high, RandomStream rng) {
     if (!(amount > 0.0) || notes.empty()) return;
