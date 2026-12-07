@@ -70,7 +70,7 @@
       "name": "compile_session_candidate",
       "obs": {
         "notes": 191,
-        "revision": "r1-3c416513f9e0502993a34fb4e84c14ebec25fc622fb36a4c6dc2e27a841f07d2",
+        "revision": "r1-2da2ad2a247d4e781b8f2fd9d9cfdcffea547024bf71287bb579df83150652d2",
         "target": "session"
       },
       "stage": "compile",
@@ -147,7 +147,7 @@
       "name": "compile_revised_session_candidate",
       "obs": {
         "notes": 203,
-        "revision": "r1-c48bfaf8f33ef518eece69e88e0c2fbe61e76ef19128979323a82099ef12f564",
+        "revision": "r1-d9714a0adf20c20530f524049ce7a5dc810c70f5b366f2588015febe11ae9038",
         "target": "session"
       },
       "stage": "compile",
@@ -236,7 +236,7 @@
         "mcp_calls": 18,
         "mgl_sha256": "5ae8dc6d6088e3afa4460f0a0676861fafa46da8aabb0012665c1773c79a01af",
         "midi_bytes": 1904,
-        "midi_sha256": "d3e5fec0cb75fd23c9ae8bc070844c5ce4dd2498ad0274f794b2b6527dc79873",
+        "midi_sha256": "c903de2ffcbc683677dbca5ff9d7e6c53c02902c6a8b8de89378e76795b52f65",
         "smf_parses": true,
         "smf_tracks": 4,
         "written_to_disk": false

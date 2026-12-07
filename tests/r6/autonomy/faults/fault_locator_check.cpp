@@ -1,6 +1,7 @@
 // MG-763 (R6-094) core.r6_auto_fault_locator: the taxonomy locator scored on the MG-681 seeded-fault answer key and
 // on the process-fault mock scripts.
-//  Seeded part (US1, SC-001): every non-refused pair of tests/r6/faults/answer-key.json is rebuilt with the MG-681
+//  Seeded part (US1, SC-001): every non-refused pair of tests/r6/faults-v2/answer-key.json (version 2 of the key,
+//  MG-894 velocity factor) is rebuilt with the MG-681
 //  planting library (output hash compared with the key), evaluated with the plan's own declarations as the brief (and
 //  the key's recurrence ceiling for the recurrence class), and located: exactly one fault of the class's code, equal to
 //  the key's track (null for the song-level classes), bar, bar_last and section. Every unfaulted song (the 24 inputs,
@@ -89,7 +90,7 @@ MG_TEST_MAIN_ARGS(r6_auto_fault_locator_check, int argc, char** argv) {
                                            "auto.music.tempo", "auto.music.recurrence"};
 
     // ---------------- seeded part ----------------
-    auto key = Json::parse(readFile(root / "tests/r6/faults/answer-key.json"));
+    auto key = Json::parse(readFile(root / "tests/r6/faults-v2/answer-key.json"));
     CHECK(key.ok());
     struct SongCtx {
         std::string text;
