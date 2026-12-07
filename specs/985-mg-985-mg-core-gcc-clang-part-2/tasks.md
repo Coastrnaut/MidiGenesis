@@ -31,8 +31,8 @@
 ## Phase 5: Polish
 
 - [ ] T010 After the final `git merge main` (G4, G5b, G7b), re-run both tests and fix new part 2 findings with include lines only; a changed Windows cell is reported to the lead, never re-pinned
-- [ ] T011 Show `git diff <pin revision> -- src/generators src/analysis src/evolution src/composer include/midigenesis` is added `#include` lines only (SC-004)
-- [ ] T012 Full Windows Release ctest through the token; report Linux build, warnings and Linux note identity as unverified until MG-993 (SC-005)
+- [X] T011 Show `git diff <pin revision> -- src/generators src/analysis src/evolution src/composer include/midigenesis` is added `#include` lines only (SC-004)
+- [X] T012 Full Windows Release ctest through the token; report Linux build, warnings and Linux note identity as unverified until MG-993 (SC-005)
 
 ## Dependencies
 

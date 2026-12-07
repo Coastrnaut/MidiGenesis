@@ -29,7 +29,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Run `ctest -R "^(governance|docs)\."` (pin manifest and honesty checks) and record that the Linux build stays unverified until MG-993 (SC-005)
+- [X] T010 Run `ctest -R "^(governance|docs)\."` (pin manifest and honesty checks) and record that the Linux build stays unverified until MG-993 (SC-005)
 
 ## Dependencies
 

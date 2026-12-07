@@ -31,7 +31,7 @@
 ## Phase 5: User Story 3 - Windows unchanged (P1)
 
 - [X] T010 [US3] Top-level CMakeLists.txt: FATAL_ERROR on MINGW; warning only when neither Windows MSVC nor Linux GCC/Clang (FR-008); MSVC configure prints nothing new
-- [ ] T011 [US3] Re-run `cmake --preset windows-msvc-ninja`, build agent-ninja-release through the token, run `ctest -R "^(governance\.r7_linux_presets|governance\.qt_free_core|governance\.r7_fp_flags)$"` (SC-001)
+- [X] T011 [US3] Re-run `cmake --preset windows-msvc-ninja`, build agent-ninja-release through the token, run `ctest -R "^(governance\.r7_linux_presets|governance\.qt_free_core|governance\.r7_fp_flags)$"` (SC-001)
 - [X] T012 [US3] `git diff main -- CMakePresets.json` shows added lines only (SC-004)
 
 ## Phase 6: Polish
