@@ -534,7 +534,7 @@ void addMusicInputCommands(Registry& r) {
     const std::string rec = kFileRec;
     addRow(r, "smf dump", "the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --notes, --maps for notes and tempo/metre maps)",
            false, cmdSmfDump,
-           info("\"input\": " + file("Standard MIDI File (.mid)") + ", \"notes\": " + kBool + ", \"maps\": " + kBool, "[\"input\"]",
+           info("\"input\": " + file("Standard MIDI File (.mid)") + ", \"notes\": " + kBool + ", \"maps\": " + kBool, "[]",
                 R"({"type": "object", "required": ["schema", "input", "format", "ppq", "tracks"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.dump/1"]},
                     "input": )" + rec + R"(, "format": {"type": "integer"}, "ppq": {"type": "integer"},
                     "tracks": {"type": "array", "items": {"type": "object", "required": ["name", "events"], "properties": {"name": {"type": "string"}, "events": {"type": "array", "items": {"type": "array"}}}}},
@@ -552,9 +552,9 @@ void addMusicInputCommands(Registry& r) {
                     ", \"what\": " + choice("\"events\", \"notes\", \"maps\"", "what to compare (default events)") +
                     ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers"),
                 "[\"a\", \"b\"]",
-                R"({"type": "object", "required": ["schema", "what", "inputs", "identical", "outcome"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.diff/1"]},
+                R"({"type": "object", "description": "first_difference (events) is an object, or null when the files are identical", "required": ["schema", "what", "inputs", "identical", "outcome"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.diff/1"]},
                     "what": {"type": "string"}, "inputs": {"type": "object"}, "identical": {"type": "boolean"}, "outcome": {"type": "string", "enum": ["identical", "different"]},
-                    "first_difference": {}, "notes_a": {"type": "integer"}, "notes_b": {"type": "integer"}, "exact": {"type": "integer"},
+                    "notes_a": {"type": "integer"}, "notes_b": {"type": "integer"}, "exact": {"type": "integer"},
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array"}, "unreported": {"type": "array"},
                     "drop_items": {"type": "integer"}}})",
@@ -568,8 +568,8 @@ void addMusicInputCommands(Registry& r) {
                     ", \"layout\": " + choice("\"events\", \"voices\", \"control\"", "input layout (default events)") +
                     ", \"like\": " + file("SMF whose non-note events are kept; --from is then {notes: [[track, onset, pitch, duration, velocity, channel]]}"),
                 "[\"from\", \"out\"]",
-                R"({"type": "object", "required": ["schema", "layout", "from", "out", "sha256", "bytes", "written", "tracks", "notes"], "properties": {
-                    "schema": {"type": "string", "enum": ["mg.smf.write/1"]}, "layout": {"type": "string"}, "from": )" + rec + R"(, "like": {},
+                R"({"type": "object", "description": "like is {name, sha256} of --like, or null without it", "required": ["schema", "layout", "from", "out", "sha256", "bytes", "written", "tracks", "notes"], "properties": {
+                    "schema": {"type": "string", "enum": ["mg.smf.write/1"]}, "layout": {"type": "string"}, "from": )" + rec + R"(,
                     "out": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}, "written": {"type": "boolean"},
                     "tracks": {"type": "integer"}, "notes": {"type": "integer"}}})",
                 {},
@@ -580,11 +580,11 @@ void addMusicInputCommands(Registry& r) {
            true, cmdMglAblate,
            info("\"input\": " + file("MGL plan (.mgl), read as UTF-8 text and never compiled") + ", \"out\": " + file("ablated plan output (.mgl)") +
                     ", \"overwrite\": " + kBool + ", \"kind\": " + choice("\"full\", \"flat\", \"looped\", \"no-theme\", \"no-register\"", "the ablation (E02 arms full, flat, looped, theme, register)"),
-                "[\"input\", \"kind\", \"out\"]",
-                R"({"type": "object", "required": ["schema", "kind", "status", "outcome", "input", "sections_before", "sections_after", "out", "sha256", "bytes", "written"], "properties": {
+                "[\"kind\", \"out\"]",
+                R"({"type": "object", "description": "out and sha256 are strings, or null when not_applicable (nothing written)", "required": ["schema", "kind", "status", "outcome", "input", "sections_before", "sections_after", "bytes", "written"], "properties": {
                     "schema": {"type": "string", "enum": ["mg.mgl.ablate/1"]}, "kind": {"type": "string"}, "status": {"type": "string", "enum": ["ablated", "not_applicable"]},
                     "outcome": {"type": "string", "enum": ["ablated", "not_applicable"]}, "input": )" + rec + R"(, "sections_before": {"type": "integer"}, "sections_after": {"type": "integer"},
-                    "out": {}, "sha256": {}, "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
+                    "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
                 {"ablated", "not_applicable"},
                 {{{"studio", "mgl", "ablate", "--kind", "flat", "--out", "{outdir}/x.mgl", "--json"}, 2, "--input is required"},
                  {{"studio", "mgl", "ablate", "--input", "{outdir}/missing.mgl", "--kind", "flat", "--out", "{outdir}/x.mgl", "--json"}, 3, "a plan that does not exist cannot be read"}}));
@@ -597,10 +597,10 @@ void addMusicInputCommands(Registry& r) {
                     ", \"energy\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32, \"description\": \"also set ENERGY on the SECTION lines (0..1; E03 interaction arm)\"}" +
                     ", \"section\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 256, \"description\": \"edit only SECTION lines of this name\"}" +
                     ", \"probe\": " + kBool,
-                "[\"input\", \"param\", \"value\", \"out\"]",
-                R"({"type": "object", "required": ["schema", "param", "value", "energy", "section", "probe", "probe_track", "changed", "input", "out", "sha256", "bytes", "written"], "properties": {
-                    "schema": {"type": "string", "enum": ["mg.plan.set/1"]}, "param": {"type": "string"}, "value": {"type": "number"}, "energy": {}, "section": {},
-                    "probe": {"type": "boolean"}, "probe_track": {}, "changed": {"type": "array", "items": {"type": "object", "required": ["line", "before", "after"]}},
+                "[\"param\", \"value\", \"out\"]",
+                R"({"type": "object", "description": "energy (number), section (string) and probe_track (string) are null when not given or not added", "required": ["schema", "param", "value", "probe", "changed", "input", "out", "sha256", "bytes", "written"], "properties": {
+                    "schema": {"type": "string", "enum": ["mg.plan.set/1"]}, "param": {"type": "string"}, "value": {"type": "number"},
+                    "probe": {"type": "boolean"}, "changed": {"type": "array", "items": {"type": "object", "required": ["line", "before", "after"]}},
                     "input": )" + rec + R"(, "out": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
                 {},
                 {{{"studio", "plan", "set", "--param", "energy", "--value", "0.5", "--out", "{outdir}/x.mgl", "--json"}, 2, "--input is required"},
@@ -626,11 +626,11 @@ void addMusicInputCommands(Registry& r) {
                     ", \"kind\": " + choice("\"displace\", \"transpose-top\", \"jitter\", \"swap\"", "the perturbation") +
                     ", \"strength\": " + choice("\"1\", \"2\", \"3\"", "the E64 strength level (not for swap)") +
                     ", \"plan\": " + file("MGL plan whose sections define the swap pair (swap only)"),
-                "[\"input\", \"kind\", \"out\"]",
-                R"({"type": "object", "required": ["schema", "kind", "status", "outcome", "input", "plan", "pair", "level", "strength", "seed", "moved", "out", "sha256", "bytes", "written"], "properties": {
+                "[\"kind\", \"out\"]",
+                R"({"type": "object", "description": "plan ({name, sha256}) and pair (swap), level, strength and seed (graded kinds), out and sha256 (written) are null when they do not apply", "required": ["schema", "kind", "status", "outcome", "input", "moved", "bytes", "written"], "properties": {
                     "schema": {"type": "string", "enum": ["mg.lab.perturb/1"]}, "kind": {"type": "string"}, "status": {"type": "string", "enum": ["perturbed", "not_applicable"]},
-                    "outcome": {"type": "string", "enum": ["perturbed", "not_applicable"]}, "input": )" + rec + R"(, "plan": {}, "pair": {}, "level": {}, "strength": {}, "seed": {},
-                    "moved": {"type": "integer"}, "out": {}, "sha256": {}, "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
+                    "outcome": {"type": "string", "enum": ["perturbed", "not_applicable"]}, "input": )" + rec + R"(,
+                    "moved": {"type": "integer"}, "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
                 {"perturbed", "not_applicable"},
                 {{{"studio", "lab", "perturb", "--kind", "jitter", "--strength", "1", "--seed", "1", "--out", "{outdir}/p.mid", "--json"}, 2, "--input is required"},
                  {{"studio", "lab", "perturb", "--input", "{outdir}/missing.mid", "--kind", "jitter", "--strength", "1", "--seed", "1", "--out", "{outdir}/p.mid", "--json"}, 3, "a song that does not exist cannot be read"}}));

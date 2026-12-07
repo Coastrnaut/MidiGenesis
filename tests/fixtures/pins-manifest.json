@@ -8,6 +8,36 @@
   ],
   "rules": [
     {
+      "glob": "tests/fixtures/r7/smf/expected/*.json",
+      "class": "determinism",
+      "why": "MG-917 smf dump/diff/write equivalence: values pinned once from the unchanged Python (smf.py, e07 compare, e64 rebuild, validity smf_bytes, e59 write_smf) on development, synthetic and planted inputs only; core.r7_smf_dump/core.r7_smf_write and cli.r7_smf/cli.r7_smf_write compare byte for byte; a change needs a new oracle run with a reason (specs/917 equivalence.md)"
+    },
+    {
+      "glob": "tests/fixtures/r7/smf/manifest.json",
+      "class": "determinism",
+      "why": "MG-917 real-studio fixtures (condition 9): sha256 of the SMF files the real studio realised from the development plans and their re-imports; cli.r7_smf regenerates them and compares"
+    },
+    {
+      "glob": "tests/fixtures/r7/plan/expected/*.json",
+      "class": "determinism",
+      "why": "MG-918 mgl ablate and plan set equivalence: E02 rewrite and E03 edit_plan texts and sha256 pinned once from the unchanged Python on development, synthetic and planted plans only; core.r7_mgl_ablate/core.r7_plan_set and cli.r7_mgl_ablate/cli.r7_plan_set compare byte for byte (specs/918 equivalence.md)"
+    },
+    {
+      "glob": "tests/fixtures/r7/plan/real/*.json",
+      "class": "determinism",
+      "why": "MG-918 real-studio output fixture (condition 9): both commands' outputs on development plans; cli.r7_mgl_ablate/cli.r7_plan_set regenerate and compare them and check key presence"
+    },
+    {
+      "glob": "tests/fixtures/r7/lab/expected/*.json",
+      "class": "determinism",
+      "why": "MG-919 lab control and lab perturb equivalence: E59 control, E64 perturbation and E02 swap sha256 pinned once from the unchanged Python on real-studio development songs and synthetic songs only; core.r7_lab_control/core.r7_lab_perturb and cli.r7_lab_control compare byte for byte (specs/919 equivalence.md)"
+    },
+    {
+      "glob": "tests/fixtures/r7/lab/real/*.json",
+      "class": "determinism",
+      "why": "MG-919 real-studio output fixture (condition 9): both commands' outputs on development songs; cli.r7_lab_control regenerates and compares them and checks key presence"
+    },
+    {
       "glob": "tests/r6/e17/test_e17.py",
       "class": "input",
       "why": "MG-785 E17 analysis test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance; research.r6_e17 checks the module constant equals it, not an output pin"

@@ -382,6 +382,13 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-matrix) |
+| `studio smf dump` | the events of a Standard MIDI File as smf.py reads them (--input FILE; --notes, --maps add notes and tempo/metre maps; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-dump) |
+| `studio smf diff` | compare two MIDI files (--a, --b): first differing event, the e07 note comparison with F1 (--what notes) or the tempo and metre maps | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-diff) |
+| `studio smf write` | write a MIDI file from JSON (--from, --out): a dumped song, notes rebuilt into --like SONG, validity voices or an E59 control | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-write) |
+| `studio mgl ablate` | the E02 ablation of an MGL plan as text (--kind full, flat, looped, no-theme, no-register; FOLLOW HARMONY kept): ablated or not_applicable | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-ablate) |
+| `studio plan set` | set one parameter of an MGL plan as text, as E03 edit_plan does (--param, --value [--energy] [--section] [--probe]) | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-set) |
+| `studio lab control` | an E59 control song shaped like --like SONG (constant, arpeggio or random; seeded, byte-identical to E59) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-control) |
+| `studio lab perturb` | an E64 graded perturbation of a song (displace, transpose-top, jitter at --strength 1-3) or the E02 section swap (swap --plan) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-perturb) |
 
 ## Campaigns
 
