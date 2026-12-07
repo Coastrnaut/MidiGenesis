@@ -36,6 +36,7 @@
 #include "checks/offline_probe_os.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::repo_check {
 namespace {
@@ -422,9 +423,7 @@ bool hasOffscreenPlugin(const fs::path& d) {
     if (!fs::is_directory(pl, ec)) return false;
     for (fs::directory_iterator it(pl, ec), end; !ec && it != end; it.increment(ec)) {
         std::string n = utf8(it->path().filename());
-#ifdef _WIN32
-        n = asciiLower(n);
-#endif
+        if constexpr (mg::platform::kCaseInsensitiveFileNames) n = asciiLower(n);
         if (n.rfind("qoffscreen", 0) == 0 && py::endsWith(n, ".dll")) return true;
     }
     return false;
