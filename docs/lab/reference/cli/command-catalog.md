@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 125
+Catalog version: mg.studio.catalog/1 minor 130
 
-Commands: 125. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 130. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -15740,6 +15740,531 @@ Output schema (`result`):
     "moved",
     "bytes",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio corpus census
+
+the source census of the recorded-plan corpus (corpus.py census); --out writes the census text, --check compares; outcome equal | differs
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `equal`, `differs`
+
+Examples:
+
+- `studio corpus census --root {outdir} --json` -> exit 3: a root without a source list is studio.io.corpus
+- `studio corpus census --out {outdir}/census.json --check {outdir}/census.json --json` -> exit 2: --out together with --check is studio.usage.corpus
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "check": {
+      "description": "compare with this census file; outcome equal | differs",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "write the census text (corpus.py format) to this file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --out file",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "the repository root the corpus paths are relative to (default .)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sources": {
+      "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "differing_keys": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "equal",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.corpus_census.v1"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "loader_version",
+    "basis",
+    "sources",
+    "metadata_files",
+    "records",
+    "accepted_plans",
+    "hash_mismatches",
+    "grades",
+    "a4",
+    "report_offline_cells",
+    "output_caps",
+    "unlisted_recorded_dirs",
+    "prompt_checks",
+    "sidecars"
+  ],
+  "type": "object"
+}
+```
+
+## studio corpus read
+
+the corpus loader's records (one per recorded cell, call, stage or session), filtered by --kind and --source
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio corpus read --root {outdir} --kind cell --json` -> exit 3: a root without a source list is studio.io.corpus
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "kind": {
+      "description": "only records of this kind",
+      "enum": [
+        "cell",
+        "call",
+        "stage",
+        "session"
+      ],
+      "type": "string"
+    },
+    "root": {
+      "description": "the repository root the corpus paths are relative to (default .)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "source": {
+      "description": "only records of this source id",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sources": {
+      "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "records": {
+      "items": {
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "file",
+          "label",
+          "grade"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.corpus.records/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "count",
+    "records"
+  ],
+  "type": "object"
+}
+```
+
+## studio corpus attributes
+
+regenerate the frozen prompt attribute sidecars by rule r6-attr-1 and compare them with the files and pins; outcome equal | differs
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `equal`, `differs`
+
+Examples:
+
+- `studio corpus attributes --root {outdir} --json` -> exit 3: a root without the prompt sets is studio.io.corpus
+- `studio corpus attributes --write --json` -> exit 2: --write is refused: the sidecars are frozen
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "root": {
+      "description": "the repository root the corpus paths are relative to (default .)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sources": {
+      "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "write": {
+      "description": "refused (exit 2): the sidecars are frozen",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "equal",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.corpus.attributes/1"
+      ],
+      "type": "string"
+    },
+    "sidecars": {
+      "items": {
+        "required": [
+          "file",
+          "sha256_lf",
+          "pin",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "reasons",
+    "sidecars"
+  ],
+  "type": "object"
+}
+```
+
+## studio corpus taxonomy
+
+the MGL diagnostic taxonomy of the recorded attempts (MG-739): codes, locators and counts; --json-out / --md files, --check compares
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `equal`, `differs`
+
+Examples:
+
+- `studio corpus taxonomy --root {outdir} --json` -> exit 5: a root without a source list is studio.validation.corpus.source
+- `studio corpus taxonomy --check --json` -> exit 2: --check without --json-out or --md is studio.usage.corpus
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "check": {
+      "description": "compare with the --json-out / --md files instead of writing; outcome equal | differs",
+      "type": "boolean"
+    },
+    "json_out": {
+      "description": "--json-out FILE: the taxonomy JSON (corpus.py format)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "md": {
+      "description": "the taxonomy markdown",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing files",
+      "type": "boolean"
+    },
+    "p1": {
+      "description": "the P1 results file (default <root>/docs/lab/p1/RESULTS.md) or none",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "registry": {
+      "description": "the diagnostic registry (default <root>/docs/mgl/grammar/diagnostics.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "root": {
+      "description": "the repository root the corpus paths are relative to (default .)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sources": {
+      "description": "the source list (default <root>/scripts/experiments/corpus_sources.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "differing_files": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "equal",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.mgl_error_taxonomy.v1"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "basis",
+    "inputs",
+    "records",
+    "codes",
+    "unregistered",
+    "families",
+    "turn_rules"
+  ],
+  "type": "object"
+}
+```
+
+## studio corpus holdout-verify
+
+verify the unsealed holdout set in tests/fixtures/r6/holdout against sealed.sha256, the evidence-build record and the unseal commit (MG-776)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `sealed`, `holdout_files_unexpected`, `holdout_files_missing`, `holdout_hash_mismatch`, `unseal_not_after_freeze`, `unseal_not_committed`, `verified`
+
+Examples:
+
+- `studio corpus holdout-verify --root {outdir} --json` -> exit 3: a root without sealed.sha256 is studio.io.corpus
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "root": {
+      "description": "the repository root the corpus paths are relative to (default .)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "evidence_source_commit": {
+      "type": "string"
+    },
+    "excluded": {
+      "type": "array"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "not_estimable": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "sealed",
+        "holdout_files_unexpected",
+        "holdout_files_missing",
+        "holdout_hash_mismatch",
+        "unseal_not_after_freeze",
+        "unseal_not_committed",
+        "verified"
+      ],
+      "type": "string"
+    },
+    "problems": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "midigenesis.r6.holdout_check.v1"
+      ],
+      "type": "string"
+    },
+    "set_sha256": {
+      "type": "string"
+    },
+    "unseal_commit": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "files",
+    "set_sha256",
+    "problems"
   ],
   "type": "object"
 }
