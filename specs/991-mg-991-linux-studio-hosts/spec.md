@@ -142,7 +142,7 @@ Resolved by the group agent with documented, reversible defaults (autonomous run
 - Q: Which commands are pinned for Windows byte-identity? → A: Commands whose output depends only on the binary and
   committed dev fixtures (no clock, host, path or version string): `midigenesis_studio_core studio --help --json`,
   `midigenesis_ws studio --help --json`, the MGL grammar in JSON and EBNF from `midigenesis`, and `midigenesis` MGL
-  validation of a committed dev fixture. Pins live in tests/r7/linux_qt/host-pins.txt (FR-001).
+  validation of the committed dev fixture tests/fixtures/r6/main/songs/main-01.mgl. Pins live in tests/r7/linux_qt/host-pins.txt (FR-001).
 - Q: "SetErrorMode kept on Windows": should the hosts start suppressing dialogs? → A: No behaviour change. No studio host
   entry point sets the Windows error mode today (only mg_job_run, owned by L2), so nothing is added or removed; a later
   feature may add it through the seam (FR-005).
