@@ -21,5 +21,5 @@ mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi p
     TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
 mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"
     TESTS governance.qt_tests_headless)
-mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) built only on Windows; the Linux loader path is covered by MG-990 tests"
+mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) built only on Windows, the Linux loader path is covered by MG-990 tests"
     TESTS visualhost.render_missing_package)
