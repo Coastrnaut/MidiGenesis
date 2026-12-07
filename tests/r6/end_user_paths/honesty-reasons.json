@@ -123,6 +123,7 @@
         "r6_studio_adherence.cmake",
         "r6_studio_album_arc.cmake",
         "r6_studio_analyze.cmake",
+        "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
