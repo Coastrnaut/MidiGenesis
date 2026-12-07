@@ -99,6 +99,30 @@ describe.
 - Recorded files unlisted, from another run, missing, or with another sha256: refused with the MG-909 reason and a
   technical-failure record.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: The plan says traces come from `studio auto log --trace`, but row O10 needs today's `auto log` call and file
+  byte-identical, and the guards, seams and faults are read from the full log records that the trace omits. How are
+  both met? -> A: The old `auto log` call stays with its argv; a second call `auto log --run N --trace
+  --trace-budget B` follows it and is declared in the expected call plan; the analysis reads evaluations, seams and
+  faults from the old log and the trace, AUC, first_full, stop rule D and plan_ok_at_first from the trace, and a test
+  shows the trace equals the old Python trace for every run (reversible lead decision).
+- Q: The census k is over the O realisations of every seed of a brief, which run in separate workspaces, while
+  `auto log --census-runs` covers runs of one workspace. Where is k computed? -> A: In the E29 analysis command from
+  the recorded trace note shares of every O run of the brief, with the same distinct-share rule as the MG-922 census
+  (reversible lead decision).
+- Q: How can old and new be compared on the full computation when E29 reads the 24 R6-004 briefs, which are
+  registered inputs? -> A: On a planted root, development plans (tests/fixtures/mgl/genres and similar) and synthetic
+  sidecars are placed at the brief paths the entry reads; the brief list (SONG_IDS) is overridden to those ids on both
+  sides (old: module constant set by the oracle harness, as the old test does; new: test-overrides) and the runner
+  seeds are development seeds; only the new result's `overrides` block may differ and it is listed in the report.
+- Q: Which revision is the oracle? -> A: The last group-branch commit before the E29 script is rewritten (the
+  merge-base with main at implementation time), named in the report; the old test loads its export.
+- Q: What is E29's not_run case? -> A: The runner's own not_run record (a dry run whose preflight stops the entry
+  before analysis), the same old and new.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -171,5 +195,7 @@ describe.
   command (MG-930) are on main or in this group before implementation.
 - The recorded-plan stratum's record selection stays in corpus.py (a shared module migrated by its own group); the
   step list passes the selected records to the runs, and the stratum's aggregation moves to the analysis command.
+- Development and synthetic inputs are placed on a planted root at tests/fixtures/r6/main/songs and sidecars paths with
+  development ids; the repository's R6-004 folder is never a run input.
 - The old script stays in git history as the oracle; shared Python modules are untouched.
 - E29 keeps no entry-specific `realise`; songs are kept through the runner as today.
