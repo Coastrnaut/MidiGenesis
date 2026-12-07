@@ -1,113 +1,80 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio stats adjust` and `studio stats bootstrap` (MG-902)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-898-902-stats-parity-1` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Ports the multiplicity and bootstrap part of scripts/experiments/stats.py to the Qt-free core (MG-898 port
+namespace): `holm`, `bh`, `adjust_families` and `bca_ci` (percentile_bootstrap_ci and cluster_bootstrap_ci exist from
+MG-899). Adds `studio stats adjust` (registry form and list form) and `studio stats bootstrap` (percentile, cluster,
+BCa of mean or median) on both hosts; `core.r7_stats_adjust` and `core.r7_stats_bootstrap` (reference files);
+extends `core.r7_stats_draw_order` so the pinned 1,000 indices are recorded inside the C++ percentile, cluster and BCa
+functions (plus a new BCa pin from make_pins.py); `cli.r7_stats_adjust` and `cli.r7_stats_bootstrap` (real captures,
+key presence, refusals, registry bytes unchanged); grows `governance.r6_stats_parity`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC x64 primary); Python 3.12 standard library for the parity oracle and the pins
+generator only (`python -I`)
+**Primary Dependencies**: MG-898 base (pymath, pySum, drawIndices, drawClusterUnits, DrawRecordScope, RandomStream);
+MG-899 bootstrap engine (bootValues, limits, quantile7, mean, median, phi, phiInv, effectRow,
+percentileBootstrapCi, clusterBootstrapCi); mg::Json; studio registry (studio_stats.cpp, mergeData)
+**Storage**: none; captures under tests/r6/stats/r7/captures/, hand-built registries under tests/r6/stats/r7/data/
+**Testing**: `core.r7_stats_adjust`, `core.r7_stats_bootstrap`, `core.r7_stats_draw_order`, `cli.r7_stats_adjust`,
+`cli.r7_stats_bootstrap`, `governance.r6_stats_parity`
+**Target Platform**: Windows x64 dynamic C runtime (bit equality); other platforms under the Track B tolerance
+**Project Type**: core library + studio commands + tests
+**Performance Goals**: 10,000 resamples over 200 units under 10 s (SC-005)
+**Constraints**: stats.py operation order (stable `sorted` by p, `max(running, min(1.0, k * p))` in Python min/max
+argument order, BH `min(running, m * p / rank)`, CPython sum for the jackknife moments, `den ** 1.5` and `** 3` through
+pymath::pow, `share` as an int/int true division); draws exactly as `_draw` / `_resample`; registry read only;
+portable_math.cpp and the mg_core per-file compile options untouched (chore C18)
+**Scale/Scope**: about 150 lines library, 300 lines commands, 80 lines check, 150 lines parity growth
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++/CMake; Python only as the parity oracle and pins generator |
+| II Offline, deterministic core | pass: Qt-free, no network, seeded draws only, no clock or path in output |
+| III Modular engines | pass: no engine touched |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: reference fixtures, draw-order pins, parity on every case, planted perturbation |
+| VI Honest quality claims | pass: BCa reason rows kept; not-run members listed |
+| VII Provenance, privacy | pass: synthetic data and hand-built registries only |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/902-mg-902-studio-stats-adjust-and-bootstrap/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/stats-adjust.md, contracts/stats-bootstrap.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/experiment_stats.h      # + holm, bh, adjustFamilies, bcaCi
+src/analysis/experiment_stats_adjust.cpp             # new: holm, bh, adjustFamilies, bcaCi
+src/cli/studio_stats.cpp                             # + stats adjust, stats bootstrap
+src/cli/studio_core.cpp                              # --registry, --p, --correction, --statistic mapping
+tests/r6/stats/r7/r7_stats_check.cpp                 # + modes adjust, bootstrap; draw_order through the functions
+tests/r6/stats/r7/make_pins.py, pins/draw_order.json # + bca pin (existing pins unchanged)
+tests/core/CMakeLists.txt                            # core.r7_stats_adjust, core.r7_stats_bootstrap
+tests/r6/stats/r7/cases/adjust.txt, bootstrap.txt, data/adjust-*.json, captures/
+tests/r6/stats/r7/stats_cli.cmake                    # registry byte check for the adjust group
+tests/cli/CMakeLists.txt                             # adjust, bootstrap in the cli.r7_stats_ foreach
+tests/r6/runner/test_stats_parity.py                 # adjust and bootstrap cases vs stats.py
+docs/lab/reference/cli/command-catalog.md, scripts/experiments/studio.py   # regenerated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new library file; the commands live beside the others in studio_stats.cpp.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
