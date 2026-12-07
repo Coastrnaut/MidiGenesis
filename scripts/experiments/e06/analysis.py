@@ -30,6 +30,13 @@ from pathlib import Path
 
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "binomial false-refusal rate of the adjacent locks-on pairs against 0.10 (exact one-sided binomial test); "
+    "no paired units"
+)
+
 SONGS = "tests/fixtures/r6/main/songs"
 SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]
 SEED = 20261203
