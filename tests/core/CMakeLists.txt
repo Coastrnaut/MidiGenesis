@@ -1107,3 +1107,12 @@ mg_apply_flags(r7_smf_check)
 add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
+
+# MG-918 (Round 7 G3): the plan-text rewrites of studio mgl ablate and plan set against texts pinned from E02/E03
+# (development, synthetic and planted plans only).
+mg_test_program(mg_core_tests r7_plan_check ${PROJECT_SOURCE_DIR}/tests/r7/plan/plan_check.cpp)
+target_link_libraries(r7_plan_check PRIVATE mg_core)
+mg_apply_flags(r7_plan_check)
+add_test(NAME core.r7_mgl_ablate COMMAND mg_core_tests r7_plan_check ablate "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r7_plan_set COMMAND mg_core_tests r7_plan_check set "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR_EXPRESSION "r7_plan_check: OK" TIMEOUT 300)

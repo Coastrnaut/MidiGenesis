@@ -1,0 +1,20 @@
+MGL 1
+// MG-918 synthetic plan S1 (original): THEME statements and clauses inside IN blocks, FOLLOW HARMONY, REGISTER,
+// a drums_ engine with PARAM velocity, DENSITY before and after IN, a ramp ENERGY and a multi-line track.
+COMPOSITION "Synthetic One"
+TEMPO 100
+KEY C_MAJOR
+METER 3/4
+SECTION A 4 BARS { TYPE VERSE; ENERGY 0.25 }
+SECTION B 4 BARS { TYPE CHORUS; ENERGY 0.4..0.9; TENSION 0.3 }
+SECTION C 6 BARS
+SECTION D 4 BARS { TYPE VERSE }
+HARMONY { C | Am | F | G }
+THEME HOOK { MOTIF C5 E5 G5; RHYTHM 1/4 1/4 1/2 }
+TRACK KEYS { ENGINE chords_block; ROLE pad; FOLLOW HARMONY; REGISTER C3..C5; DENSITY 0.4 }
+TRACK LEAD { ENGINE contour_arch; ROLE lead; THEME HOOK; IN B { THEME HOOK; ENGINE contour_wave }; IN C { THEME HOOK } }
+TRACK BEAT { ENGINE drums_rock; ROLE drums; PARAM velocity = 0.8; PARAM fill = 0.2 }
+TRACK BASS {
+  ENGINE bass_root;   // root notes
+  ROLE bass; SECTIONS A B; IN D { DENSITY 0.9 }
+}
