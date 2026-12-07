@@ -10,50 +10,50 @@ core.r7_corpus_taxonomy, cli.r7_corpus_holdout_verify).
 
 ## Phase 2: Foundational
 
-- [ ] T002 Header include/midigenesis/analysis/corpus.h: Corpus (records as Json sorted by identity, raw rows, per-source file hashes, metadata, duplicate and uncertain counts, mismatches, offline report cells, MG-286 prompts, sources), load(root, sourcesPath), census, recordsOf(kind, source), holdout path guard, error codes corpus.source / corpus.conflict / corpus.io / corpus.parse / corpus.unredacted / corpus.holdout_path
-- [ ] T003 Loader and census in src/analysis/corpus.cpp: schema check `midigenesis.r6.corpus_sources.v1`, the six readers, duplicate comparison by value (research D4), labels (empty model -> null, `unrecorded-model`, `offline`), A4 plan sharing, output caps with pyjson::round(x, 6) and threshold 0.20, unlisted `real-*` folders, prompt checks and sidecar pins, census text via pyjson::dumps(v, 1) + LF
-- [ ] T004 Holdout path guard (research D7): refuse any root, sources file or source path containing the segments `out/r6-holdout` or the backup folder name, before any filesystem call, in src/analysis/corpus.cpp
-- [ ] T005 Studio registration: `void addCorpusCommands(Registry& r);` in src/cli/studio_core.h and one call in src/cli/studio_commands.cpp; handler file src/cli/studio_corpus.cpp with shared option parsing (`--root` default ".", `--sources`) and core-error to studio-code mapping per contracts/corpus-cli.md
+- [X] T002 Header include/midigenesis/analysis/corpus.h: Corpus (records as Json sorted by identity, raw rows, per-source file hashes, metadata, duplicate and uncertain counts, mismatches, offline report cells, MG-286 prompts, sources), load(root, sourcesPath), census, recordsOf(kind, source), holdout path guard, error codes corpus.source / corpus.conflict / corpus.io / corpus.parse / corpus.unredacted / corpus.holdout_path
+- [X] T003 Loader and census in src/analysis/corpus.cpp: schema check `midigenesis.r6.corpus_sources.v1`, the six readers, duplicate comparison by value (research D4), labels (empty model -> null, `unrecorded-model`, `offline`), A4 plan sharing, output caps with pyjson::round(x, 6) and threshold 0.20, unlisted `real-*` folders, prompt checks and sidecar pins, census text via pyjson::dumps(v, 1) + LF
+- [X] T004 Holdout path guard (research D7): refuse any root, sources file or source path containing the segments `out/r6-holdout` or the backup folder name, before any filesystem call, in src/analysis/corpus.cpp
+- [X] T005 Studio registration: `void addCorpusCommands(Registry& r);` in src/cli/studio_core.h and one call in src/cli/studio_commands.cpp; handler file src/cli/studio_corpus.cpp with shared option parsing (`--root` default ".", `--sources`) and core-error to studio-code mapping per contracts/corpus-cli.md
 
 ## Phase 3: User Story 1 - census and records (P1)
 
 Independent test: census and records of the planted root equal the corpus.py oracle.
 
-- [ ] T006 [US1] `corpus census` (--out, --check, --overwrite; --check with --out exit 2) and `corpus read` (--kind, --source; schema `mg.corpus.records/1`, count, records) handlers and catalog rows in src/cli/studio_corpus.cpp
-- [ ] T007 [P] [US1] core.r7_corpus in tests/r7/corpus/corpus_check.cpp: census of planted/ equals expected/census.json (JSON value equality) and its text equals expected/census.txt bytes; records equal expected/records.jsonl; conflict/ and badsource/ refuse with the oracle messages; holdout guard refuses before reading; registered in tests/core/CMakeLists.txt
+- [X] T006 [US1] `corpus census` (--out, --check, --overwrite; --check with --out exit 2) and `corpus read` (--kind, --source; schema `mg.corpus.records/1`, count, records) handlers and catalog rows in src/cli/studio_corpus.cpp
+- [X] T007 [P] [US1] core.r7_corpus in tests/r7/corpus/corpus_check.cpp: census of planted/ equals expected/census.json (JSON value equality) and its text equals expected/census.txt bytes; records equal expected/records.jsonl; conflict/ and badsource/ refuse with the oracle messages; holdout guard refuses before reading; registered in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - taxonomy (P1)
 
 Independent test: taxonomy of the planted taxonomy root equals corpus.py; the canary root refuses.
 
-- [ ] T008 [US2] Taxonomy in src/analysis/corpus_taxonomy.cpp: guard (canaries `MG739-CANARY-UNREDACTED`, `sk-ant-`), parse_line (lint and compiler forms), stage strings, diagnostics_of, p1_records, attempts_of with turn and next rules, code rows, families, records by class/source/grade/provider, inputs, markdown taxonomy_md
-- [ ] T009 [US2] `corpus taxonomy` handler (--registry, --p1 FILE|none, --json-out, --md, --check, --overwrite) and catalog row in src/cli/studio_corpus.cpp
-- [ ] T010 [P] [US2] core.r7_corpus_taxonomy in tests/r7/corpus/corpus_check.cpp: JSON and markdown equal expected/taxonomy.json and expected/taxonomy.md bytes; canary refusal names record and field only (the message holds no canary text); registered in tests/core/CMakeLists.txt
+- [X] T008 [US2] Taxonomy in src/analysis/corpus_taxonomy.cpp: guard (canaries `MG739-CANARY-UNREDACTED`, `sk-ant-`), parse_line (lint and compiler forms), stage strings, diagnostics_of, p1_records, attempts_of with turn and next rules, code rows, families, records by class/source/grade/provider, inputs, markdown taxonomy_md
+- [X] T009 [US2] `corpus taxonomy` handler (--registry, --p1 FILE|none, --json-out, --md, --check, --overwrite) and catalog row in src/cli/studio_corpus.cpp
+- [X] T010 [P] [US2] core.r7_corpus_taxonomy in tests/r7/corpus/corpus_check.cpp: JSON and markdown equal expected/taxonomy.json and expected/taxonomy.md bytes; canary refusal names record and field only (the message holds no canary text); registered in tests/core/CMakeLists.txt
 
 ## Phase 5: User Story 3 - holdout verify (P1)
 
 Independent test: on a synthetic stand-in in a planted git root each state gives the corpus.py verdict.
 
-- [ ] T011 [US3] Seal verification in src/analysis/corpus_holdout.cpp: sealed.sha256 parse (line and set patterns, sorted unique paths, set hash, CR refused; io -> exit 3, malformed -> exit 5), compare, extra files, evidence-build record, the seven verdicts with not_estimable, GitQuery interface (research D5)
-- [ ] T012 [US3] `corpus holdout-verify` handler with a GitQuery over core::runCommand("git", {"-C", root, ...}) (log --diff-filter=A --format=%H, status --porcelain, merge-base --is-ancestor), git failure -> exit 3, and catalog row in src/cli/studio_corpus.cpp
-- [ ] T013 [P] [US3] Fake-GitQuery verdict cases (sealed, unexpected, missing, mismatch, not_committed, not_after_freeze, verified, malformed x4, unreadable) in tests/r7/corpus/corpus_check.cpp (case `holdout`, part of core.r7_corpus)
-- [ ] T014 [US3] cli.r7_corpus_holdout_verify in tests/r7/corpus/corpus_cli.cmake (MODE holdout): build a synthetic stand-in (30 briefs, 30 sidecars, 12 songs, as tests/r6/holdout/standin.py) and a planted git root in WORK, walk the states and compare outcome and problems with the corpus.py verdicts recorded in expected/holdout.json; assert no argument or output names the holdout folder; registered in tests/cli/CMakeLists.txt for both hosts
+- [X] T011 [US3] Seal verification in src/analysis/corpus_holdout.cpp: sealed.sha256 parse (line and set patterns, sorted unique paths, set hash, CR refused; io -> exit 3, malformed -> exit 5), compare, extra files, evidence-build record, the seven verdicts with not_estimable, GitQuery interface (research D5)
+- [X] T012 [US3] `corpus holdout-verify` handler with a GitQuery over core::runCommand("git", {"-C", root, ...}) (log --diff-filter=A --pretty=oneline --no-abbrev-commit, since the process helper refuses a literal %; status --porcelain, merge-base --is-ancestor), git failure -> exit 3, and catalog row in src/cli/studio_corpus.cpp
+- [X] T013 [P] [US3] Fake-GitQuery verdict cases (sealed, unexpected, missing, mismatch, not_committed, not_after_freeze, verified, malformed x4, unreadable) in tests/r7/corpus/corpus_check.cpp (case `holdout`, part of core.r7_corpus)
+- [X] T014 [US3] cli.r7_corpus_holdout_verify in tests/r7/corpus/corpus_cli.cmake (MODE holdout): build a synthetic stand-in (30 briefs, 30 sidecars, 12 songs, as tests/r6/holdout/standin.py) and a planted git root in WORK, walk the states and compare outcome and problems with the corpus.py verdicts recorded in expected/holdout.json; assert no argument or output names the holdout folder; registered in tests/cli/CMakeLists.txt for both hosts
 
 ## Phase 6: User Story 4 - attribute sidecars (P2)
 
 Independent test: the repository's sidecars check equal; a planted edit differs.
 
-- [ ] T015 [US4] Rule r6-attr-1 in src/analysis/corpus_attributes.cpp: prompt_attributes (KEY_RE, METRE_RE, hint source text/hint), sidecar documents with the frozen WRITTEN_BY and RULE_TEXT, holdout_hash_ok, check with the two corpus.py reasons
-- [ ] T016 [US4] `corpus attributes` handler (check-only; --write exit 2) and catalog row in src/cli/studio_corpus.cpp
-- [ ] T017 [P] [US4] Attribute cases in tests/r7/corpus/corpus_check.cpp (repository sidecars regenerate byte-identical; a planted edit gives both reasons)
+- [X] T015 [US4] Rule r6-attr-1 in src/analysis/corpus_attributes.cpp: prompt_attributes (KEY_RE, METRE_RE, hint source text/hint), sidecar documents with the frozen WRITTEN_BY and RULE_TEXT, holdout_hash_ok, check with the two corpus.py reasons
+- [X] T016 [US4] `corpus attributes` handler (check-only; --write exit 2) and catalog row in src/cli/studio_corpus.cpp
+- [X] T017 [P] [US4] Attribute cases in tests/r7/corpus/corpus_check.cpp (repository sidecars regenerate byte-identical; a planted edit gives both reasons)
 
 ## Phase 7: Polish and cross-cutting
 
 - [ ] T018 Run corpus.py once (scratch script, not committed) on the T001 roots and on the recorded development sources (census --check against the committed census, taxonomy --check against the committed taxonomy: I-intermediate counts only); commit expected outputs in tests/fixtures/r7/corpus/expected/; write specs/913-mg-913-studio-corpus-census-and-read/equivalence.md (script, inputs by class, per-field verdicts, path-map row proposals, known differences)
-- [ ] T019 cli.r7_corpus in tests/r7/corpus/corpus_cli.cmake (MODE corpus): both hosts; census, read, taxonomy, attributes on the planted roots equal the expected outputs; exits 2, 3, 4, 5, 7; --out/--json-out/--md bytes; repeat byte-identical; no absolute path in output; the recorded-sources census --check runs only when the local sources exist (skip reason printed)
-- [ ] T020 governance.r7_corpus_single_reader in tests/governance/r7/corpus_single_reader_test.cmake (research D6) with a planted second reader that must fail; registered in tests/governance/CMakeLists.txt
+- [X] T019 cli.r7_corpus in tests/r7/corpus/corpus_cli.cmake (MODE corpus): both hosts; census, read, taxonomy, attributes on the planted roots equal the expected outputs; exits 2, 3, 4, 5, 7; --out/--json-out/--md bytes; repeat byte-identical; no absolute path in output; the recorded-sources census --check runs only when the local sources exist (skip reason printed)
+- [X] T020 governance.r7_corpus_single_reader in tests/governance/r7/corpus_single_reader_test.cmake (research D6) with a planted second reader that must fail; registered in tests/governance/CMakeLists.txt
 - [ ] T021 Regenerate the command catalog, studio action audit and studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
-- [ ] T022 Release build and the five named CTests through the build token
+- [X] T022 Release build and the five named CTests through the build token
 - [ ] T023 Merge main, full Release ctest (group run), fix fallout; confirm corpus.py unchanged
 
 ## Dependencies
