@@ -25,7 +25,9 @@
 - Decision: parse the matched number with std::from_chars (Python float()); compare > 0.
 
 ## D6 Tests
-- Decision: cmake -P script with planted roots built from copies of the repository's experiments file, frozen.json,
-  registry and rules (read-only originals): changed byte, removed entry, rules edit, registry edit, synthetic new
-  entries (adequate, underpowered, bad family x4, two p-values, no margin), deviation entry; compare exit code,
-  stdout and file bytes with freeze.py live (Python found) — the G1 pattern.
+- Decision: `evidence.r7_freeze` (no Python) builds planted roots from copies of the repository's experiments file,
+  frozen.json, registry and rules (originals read-only): changed byte, removed entry, rules edit, registry edit,
+  synthetic new entries (adequate, underpowered, bad family x4, two p-values, no margin), deviation entry; it compares
+  exit code, stdout and file bytes with expectations pinned once from freeze.py (tests/evidence/freeze/expected/).
+  `governance.r7_freeze_parity` (Python found) runs freeze.py live on the repository (check) and on a copy (write) and
+  on the same planted roots, so a later freeze.py change cannot leave the pins stale unnoticed.
