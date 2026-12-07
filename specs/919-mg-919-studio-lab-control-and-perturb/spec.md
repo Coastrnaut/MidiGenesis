@@ -17,6 +17,31 @@ red_team_swap's pair rule) swaps the notes of two equal-length sections. This fe
 that write the same bytes, so migration wave M3 (MG-934 for E59, MG-938 for E64, MG-930 for E02) can call them. The
 Python stays in place until those features re-point the scripts.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Answers from the round plan, research's equivalence checklist and the lead's briefs; nothing asked.
+
+- Q: Which seed does `lab perturb` take, given E64 seeds each cell with SEED + song number? -> A: The final seed
+  (`--seed` = 20261203 + number); the migration computes it. One generator per command run, as E64 makes one per cell
+  (FR-004).
+- Q: Is `--strength` a level or a value? -> A: A level 1..3 naming E64's frozen strengths; the result reports both
+  (FR-004, FR-007).
+- Q: What is "constant"? -> A: E59's "chord" kind (one random diatonic triad repeated on every beat); the name follows
+  the ledger (FR-001).
+- Q: Does swap need a seed or strength? -> A: No; it draws nothing. `--plan` names the MGL plan whose sections define
+  the pair; `--seed` is optional and ignored for swap (FR-005).
+- Q: Which inputs prove equivalence? -> A: D (songs realised by the real studio from development plans outside every
+  registered set: tests/fixtures/mgl/compile/reference.mgl, harmony/mixed_meter.mgl, harmony/pickup_compound.mgl,
+  arrangement/five_minute.mgl, format/extended.canonical.mgl), S (synthetic songs, e.g. drum-only and empty) and P
+  (planted cases); never the R6-004 songs, the holdout or its backup (FR-009).
+- Q: How does condition 9 apply? -> A: The --like and --input songs are real studio realisations (MG-917's committed
+  fixtures), and the keys the migrations read (status, sha256, out, moved, notes, shape) appear in a committed fixture
+  captured from the real CLI, checked by a key-presence test (FR-010).
+- Q: What happens when random.Random's port and the shared MG-898 port disagree? -> A: This feature's draw test pins
+  random.Random outputs (getrandbits, randbelow, sample, randint) for several seeds; MG-898 must keep them (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write an E59 trivial control (Priority: P1)
