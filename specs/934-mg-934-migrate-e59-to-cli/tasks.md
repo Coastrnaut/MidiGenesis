@@ -8,31 +8,31 @@ MG-930 (its T003-T006), then `git merge main` and reconfigure `cmake --preset wi
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main once the predecessors are on main, resolve and commit in one go, reconfigure the slot preset; record the oracle revision (merge-base before the E59 rewrite) in specs/934-mg-934-migrate-e59-to-cli/quickstart.md
-- [ ] T002 Reuse the MG-930 oracle export fixture (tests/evidence/entries/CMakeLists.txt) for scripts/experiments/e59 and add the E59 oracle harness that sets the module SONGS (and, if the comparator refuses them, SEEDS) to development values, as the old test sets module constants (H7)
+- [x] T001 Merge main once the predecessors are on main, resolve and commit in one go, reconfigure the slot preset; record the oracle revision (merge-base before the E59 rewrite) in specs/934-mg-934-migrate-e59-to-cli/quickstart.md
+- [x] T002 Reuse the MG-930 oracle export fixture (tests/evidence/entries/CMakeLists.txt) for scripts/experiments/e59 and add the E59 oracle harness that sets the module SONGS (and, if the comparator refuses them, SEEDS) to development values, as the old test sets module constants (H7)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Confirm the shared entry command and recorded-input reader (tools/evidence/entries/entry.cpp, recorded.cpp) read steps.json `items`, `controls` and `cards_call` ("MG-909 call numbers or null"); extend the loader only if E59 needs it
-- [ ] T004 Make the analysis envelope able to carry `cluster_bootstraps` and the step list hand them to the runner's MG-721 check (tools/evidence/entries/entry.cpp, scripts/experiments/e59/analysis.py) (H5)
+- [x] T003 Confirm the shared entry command and recorded-input reader (tools/evidence/entries/entry.cpp, recorded.cpp) read steps.json `items`, `controls` and `cards_call` ("MG-909 call numbers or null"); extend the loader only if E59 needs it
+- [x] T004 Make the analysis envelope able to carry `cluster_bootstraps` and the step list hand them to the runner's MG-721 check (tools/evidence/entries/entry.cpp, scripts/experiments/e59/analysis.py) (H5)
 
 ## Phase 3: User Story 1 - short step list (P1)
 
-- [ ] T005 [US1] Implement items in tools/evidence/entries/e59.cpp: score status from the listing exit code and envelope (`observed`, `no_report`, `excluded:timeout`, `excluded:exit N`, `refused:exit N`), metric values from `result.report.metrics[]`, the old composite reader (`result.composite.score`, else a `composite` report metric), directions from `metrics card --all` (conformance and guard claim higher)
-- [ ] T006 [US1] Implement controls.json in tools/evidence/entries/e59.cpp from the recorded `lab control` results (unit, old kind name, song, seed, shape {tempo_usec, metre, quarters in Python float form}, sha256; `generator_seed_family` BOOT_SEED; indent 1, sort_keys) (H3)
-- [ ] T007 [US1] Port `separation`, `rank_auc` and the bootstrap loop literally in tools/evidence/entries/e59.cpp (one RandomStream(BOOT_SEED) per row, ref then ctrl draws, clusters then units when clustered, 10,000 resamples, quantile7 at 0.025/0.975, Python round to 6 places, share at or below 0.75, method text) (H4)
-- [ ] T008 [US1] Implement `table`, the recorded-plan sets per provider (never pooled; prompt counts and notes against 30), per-metric.json, the secondaries with ids and raw p, the secondary block (headline list and source, headline_not_estimable, prompt clusters, permutation note D4, composite_by_generator), coverage, and the outcome rule with every old reason text in tools/evidence/entries/e59.cpp
-- [ ] T009 [US1] Constants table and `describe` in tools/evidence/entries/e59.cpp (contracts/entry-e59.md list, deviations D1-D8); SONGS and SEEDS overridable in test mode only
-- [ ] T010 [US1] Rewrite scripts/experiments/e59/analysis.py as the step list (50-120 lines): reference snapshots (old argv), one declared `lab control --kind constant|arpeggio|random --like REF.mid --seed S --out controls/<kind>-<song>-s<seed>.mid` per control in the old order, keep_song for controls, `metrics card --all`, `analyze --all --input` per item (no `--composite`), recorded plans through corpus.py, steps.json, then `mg_evidence entry analyze --entry E59`
+- [x] T005 [US1] Implement items in tools/evidence/entries/e59.cpp: score status from the listing exit code and envelope (`observed`, `no_report`, `excluded:timeout`, `excluded:exit N`, `refused:exit N`), metric values from `result.report.metrics[]`, the old composite reader (`result.composite.score`, else a `composite` report metric), directions from `metrics card --all` (conformance and guard claim higher)
+- [x] T006 [US1] Implement controls.json in tools/evidence/entries/e59.cpp from the recorded `lab control` results (unit, old kind name, song, seed, shape {tempo_usec, metre, quarters in Python float form}, sha256; `generator_seed_family` BOOT_SEED; indent 1, sort_keys) (H3)
+- [x] T007 [US1] Port `separation`, `rank_auc` and the bootstrap loop literally in tools/evidence/entries/e59.cpp (one RandomStream(BOOT_SEED) per row, ref then ctrl draws, clusters then units when clustered, 10,000 resamples, quantile7 at 0.025/0.975, Python round to 6 places, share at or below 0.75, method text) (H4)
+- [x] T008 [US1] Implement `table`, the recorded-plan sets per provider (never pooled; prompt counts and notes against 30), per-metric.json, the secondaries with ids and raw p, the secondary block (headline list and source, headline_not_estimable, prompt clusters, permutation note D4, composite_by_generator), coverage, and the outcome rule with every old reason text in tools/evidence/entries/e59.cpp
+- [x] T009 [US1] Constants table and `describe` in tools/evidence/entries/e59.cpp (contracts/entry-e59.md list, deviations D1-D8); SONGS and SEEDS overridable in test mode only
+- [x] T010 [US1] Rewrite scripts/experiments/e59/analysis.py as the step list (50-120 lines): reference snapshots (old argv), one declared `lab control --kind constant|arpeggio|random --like REF.mid --seed S --out controls/<kind>-<song>-s<seed>.mid` per control in the old order, keep_song for controls, `metrics card --all`, `analyze --all --input` per item (no `--composite`), recorded plans through corpus.py, steps.json, then `mg_evidence entry analyze --entry E59`
 - [ ] T011 [US1] Source check in tests/evidence/entries/test_entries.cpp: the E59 script has 50-120 lines and no SMF-writing, generator, shape, AUC, bootstrap, table or outcome function (fails on a planted one)
 
 ## Phase 4: User Story 2 - equivalence proof (P1)
 
 - [ ] T012 [P] [US2] Capture real studio outputs on development songs (snapshot, `lab control` for each kind, `analyze --all --input`, `analyze --all --composite --input`, `metrics card --all`) into tests/evidence/entries/e59/real/ with a sha256 manifest; key-presence test over the contracts/entry-e59.md key list (condition 9)
-- [ ] T013 [US2] Point tests/r6/e59/test_e59.py `ANALYSIS` at the oracle export (load path only, no assertion edit); its 35 assertions pass
+- [x] T013 [US2] Point tests/r6/e59/test_e59.py `ANALYSIS` at the oracle export (load path only, no assertion edit); its 35 assertions pass
 - [ ] T014 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake: `mg_evidence equiv run --entry E59 --old-rev <oracle> --inputs synthetic --dev-bin` (at most 3 development songs of non-R6-004 lengths, the overrides of H7 on both sides) and `equiv compare --class I` of the R6-004 realised references and their controls (no statistic); require 0 different fields besides the listed `overrides` block; the declared `lab control` calls are the only call-plan additions
 - [ ] T015 [US2] Failure paths in tests/evidence/entries/test_entries.cpp and equiv_entry.cmake (planted cases only here): a crash or timeout of a call (technical failure), an unobserved item and a missing composite (not_estimable), the runner not_run record; the five MG-909 refusals and the planted extra and reordered calls give their record
-- [ ] T016 [US2] Register CTest `research.r7_equiv_e59` (label research, timeout 900) in tests/evidence/entries/CMakeLists.txt
+- [x] T016 [US2] Register CTest `research.r7_equiv_e59` (label research, timeout 900) in tests/evidence/entries/CMakeLists.txt
 - [ ] T017 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e59.md: inputs and classes, per-field verdicts (from `mg_evidence equiv report`), failure records, constants census, the `overrides` note, code-identity fields, proposed path-map rows, and the H1 proposal to research (`--composite` in the registered run)
 
 ## Phase 5: User Story 3 - pinned behaviours and constants (P1)
