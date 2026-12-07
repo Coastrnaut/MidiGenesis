@@ -32,5 +32,4 @@
 ## Notes
 
 - Product-facing names (the workflow file name, preset names, CTest names, the runbook path, `mg_evidence` command names) and constitution-mandated constraints (C++ tooling, no paid runners, offline build) are not implementation details under the project rule in CLAUDE.md.
-  no Python check) are not implementation details under the project rule in CLAUDE.md.
 - The Linux green run (SC-001) is confirmed by the lead after merge; recorded as an assumption.
