@@ -139,7 +139,8 @@ describe.
   per generator, the recorded-plan sets per provider (never pooled) with prompt-cluster counts and notes,
   per-metric.json, the secondaries with raw p and ids, the permutation note (not computed, D4), and the outcome rule
   (not_estimable for unobserved items or a missing composite; contrary, support, null with the binding generator)
-  with every old field and reason text.
+  with every old field and reason text, and the prompt-cluster counts used by cluster bootstraps, handed to the
+  runner's MG-721 check as today.
 - **FR-004**: Every analysis read MUST be of a listed recorded file of the same run with a matching sha256, refusing
   otherwise with the MG-909 reasons and a technical-failure record.
 - **FR-005**: The E59 analysis command MUST report every registered constant through `describe` (SONGS, SONG_DIR,
@@ -153,7 +154,9 @@ describe.
 - **FR-008**: Equivalence MUST be mechanical (`mg_evidence equiv run|compare`) on synthetic inputs (development songs
   of non-R6-004 lengths, at most 3 songs x the three seeds per dry run) and class I intermediates of the R6-004 songs
   (realised references and controls only, no statistic), plus planted cases used only for the failure paths and
-  refusals that section 1 requires; never registered mode, the holdout, its backup or the sealed briefs; estimates on
+  refusals that section 1 requires; SONGS is overridden to the development ids on both sides and SEEDS to development
+  seeds if the comparator refuses the registered generator seeds (only `overrides` may differ); the controls pin over
+  the registered SEEDS is a direct comparison with no statistic; never registered mode, the holdout, its backup or the sealed briefs; estimates on
   these inputs are not written to a report or message beyond the comparator's per-field verdict; numbers differ only
   within reproduction-rules.md Track B tolerances where floating-point order differs.
 - **FR-009**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e59.md: inputs and classes,
@@ -177,7 +180,8 @@ describe.
 ### Measurable Outcomes
 
 - **SC-001**: The E59 script is 50-120 lines with zero SMF-writing, generator or statistics functions.
-- **SC-002**: 100% of compared fields on S and P inputs identical; 0 different; class I references and controls 100%
+- **SC-002**: 100% of compared fields on S and P inputs identical (the `overrides` block excepted and listed); 0
+  different; class I references and controls 100%
   byte-identical.
 - **SC-003**: 3 of 3 failure-path cases and 5 of 5 refusals plus the extra and reordered call cases give their records.
 - **SC-004**: 3 of 3 pinned behaviours have passing tests (the control pin over 3 kinds x 3 seeds on every shape
