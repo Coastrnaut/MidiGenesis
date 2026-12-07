@@ -31,7 +31,7 @@ Recursive Git tree at the pinned commit, 2,654 tracked files and 48,761,186 byte
 | agents/ | 8 | 0.09 | Current role prompts, steering, readiness; internal process, not a new public claim |
 | research-review.md | 1 | 0.09 | Independent advisory review; maintain a clear status label |
 | round7/ | 5 | 0.03 | Next-round study/migration planning; current direction, not completed evidence |
-| Remaining folders/root files | 70 | 0.34 | Cookbook, design, owner workflow, examples, plans and other documents; inventory individually before moving |
+| Remaining folders/root files | 54 | 0.34 | Cookbook, design, owner workflow, examples, plans and other documents; inventory individually before moving |
 
 The first three directory families account for about 89.6% of bytes. Paper and engineering alone account for 2,324 files (87.6%). Focus first on navigation to these areas. Do not assume the 1,134 small engineering/research files or 355 paper/lit files are useless because they are numerous; they contain machine-readable history or source-level evidence.
 
