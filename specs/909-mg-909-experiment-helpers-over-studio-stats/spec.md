@@ -151,7 +151,7 @@ manifest lists every file, and that the run's other outputs equal those of the r
   attempt log writes them, so no absolute path inside the root and only the file name of a path outside it) and exit
   code (`timeout` on a timeout). The Context's return values and attempt-log lines
   MUST be unchanged.
-- **FR-009**: The run manifest MUST carry a `recorded` block with the run id, the listing path, the listing's sha256
+- **FR-009**: The run manifest MUST carry a `recorded_inputs` block with the run id, the listing path, the listing's sha256
   and the count of recorded files (equal to `studio_calls`). No other manifest field changes value. The block MUST NOT
   add a top-level key ending in `_sha256`, so the MG-907 comparator's identity fields stay the same set.
 - **FR-010**: run_experiment.py MUST provide a reader that, given a run folder, a path and the expected run id, returns
@@ -208,6 +208,9 @@ manifest lists every file, and that the run's other outputs equal those of the r
 
 ## Assumptions
 
+- Bundle placement (D7, reversible lead decision): recorded envelopes carry the studio's time-based `revision`
+  id, so files under a `recorded/` folder go to the bundle's environment part whole and `recorded_inputs` is a
+  volatile manifest key; the content root stays deterministic. The C++ bundle port (MG-910) mirrors this rule.
 - MG-899 and MG-900 are on main before implementation; their contracts (specs/899 and specs/900 contracts and
   data-model on their branch, field names as in the captures) are fixed and used here as given.
 - The run id is the name of the run's songs folder (`out/experiments/E-NN/<stamp>[-n]`), which the runner already

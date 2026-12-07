@@ -1435,7 +1435,7 @@ class Run:
             "claim_table_rules_sha256": self.rules_sha256, "claim_table_rules_frozen": self.rules_frozen,
             "checks": self.checks, "studio_calls": self.ctx.calls, "exclusions": self.ctx.exclusions,
             "songs": self.ctx.songs_record(),
-            "recorded": self.ctx.recorded_record(),
+            "recorded_inputs": self.ctx.recorded_record(),
             "started_utc": self.started, "ended_utc": self.a.clock or utc_now(),
             "outcome": outcome, "exit_code": exit_code,
             "reuse_key": ["entry_sha256", "evidence_source_commit", "preset", "compiler", "seeds",

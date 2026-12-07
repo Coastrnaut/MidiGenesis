@@ -30,7 +30,7 @@ Goal: helpers that equal the old copies. Independent test: `research.r7_helpers`
 Goal: every studio call recorded and listed. Independent test: `research.r7_recording_step`.
 
 - [X] T011 [US2] In `Context.studio`, after the attempt line: write stdout bytes to `recorded/call-NNNN.json` and append the listing line {run_id, call, seq, path, sha256, program, config, argv: [program, "studio", *shortened args], exit (int or "timeout")} to `recorded/index.jsonl` (canonical JSON, sorted keys); return values and attempt lines unchanged (FR-008)
-- [X] T012 [US2] Add the `recorded` block {run_id, index ("recorded/index.jsonl" or null), index_sha256 (or null), count} to `Run.manifest`; no new top-level `_sha256` key (FR-009)
+- [X] T012 [US2] Add the `recorded_inputs` block {run_id, index ("recorded/index.jsonl" or null), index_sha256 (or null), count} to `Run.manifest`; no new top-level `_sha256` key (FR-009)
 - [X] T013 [US2] Add `RecordedRefusal`, `read_recorded(run_dir, path, run_id)` (order: `recorded.no_manifest`, `recorded.unlisted`, `recorded.other_run`, `recorded.missing`, `recorded.hash_mismatch`) and `Context.recorded(path)` appending `{kind: "technical_failure", source: "recorded_input", path, reason}` and returning None on refusal (FR-010)
 - [X] T014 [US2] Add `call_log_difference(expected, listing)` returning None or {position, kind: extra|missing|reordered|changed, expected, actual} (FR-011)
 - [X] T015 [US2] Write tests/r6/r7/planted_e93.py: a census analysis that calls `S("info", ...)` twice, `paired_test`, `proportion_test` and `write`, then reads its own recorded files back through `ctx.recorded` and returns a census result

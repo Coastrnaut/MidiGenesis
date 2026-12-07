@@ -13,7 +13,7 @@
 | argv | array of string | [program, "studio", *shortened args] (attempt line `args`) |
 | exit | int or "timeout" | as in the attempt line |
 
-## Manifest block `recorded`
+## Manifest block `recorded_inputs`
 
 | field | type |
 |---|---|

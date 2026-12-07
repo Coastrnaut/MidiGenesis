@@ -69,7 +69,7 @@ def check_planted(run):
     files = sorted(p.name for p in (run / "recorded").glob("call-*.json"))
     expect(len(calls) == man["studio_calls"] == len(listing) == len(files) >= 4,
            f"calls {len(calls)}, studio_calls {man['studio_calls']}, listing {len(listing)}, files {len(files)}")
-    block = man.get("recorded") or {}
+    block = man.get("recorded_inputs") or {}
     expect(block.get("count") == len(listing) and block.get("index") == R.RECORDED_INDEX,
            f"manifest recorded block {block}")
     expect(block.get("index_sha256") == hashlib.sha256((run / R.RECORDED_INDEX).read_bytes()).hexdigest(),

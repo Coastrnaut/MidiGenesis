@@ -13,7 +13,7 @@ One helper block at the end of the Context section of scripts/experiments/run_ex
   when `ctx.fallback_active`, else `wilcoxon`. They return the studio result unchanged.
 - **Views** `one_sided_of`, `shift_of`, `mde_of`, `tost_row_of`: the old helpers' shapes from that result.
 - **Recording step** (row O10) inside `Context.studio`: after the call, the stdout bytes go to
-  `recorded/call-NNNN.json` and one line goes to `recorded/index.jsonl`. `Run.manifest` gets the `recorded` block.
+  `recorded/call-NNNN.json` and one line goes to `recorded/index.jsonl`. `Run.manifest` gets the `recorded_inputs` block (D7).
 - **Reader** `read_recorded(run_dir, path, run_id)` and `Context.recorded(path)`: refusals in the order
   no_manifest, unlisted, other_run, missing, hash_mismatch; the Context form appends a technical-failure line.
 - **Call-log check** `call_log_difference(expected, listing)`.

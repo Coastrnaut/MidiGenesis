@@ -44,3 +44,16 @@
 - Decision: tests/r6/r7/keys.txt lists each key the helpers, views and reader read (envelope `ok`, `result`, `error`,
   `code`; paired and proportion fields). The test checks each against the MG-899/900 real captures and the planted
   run's recorded files (real studio output); a key in no real file fails.
+
+## D7 Bundle placement of recorded files
+
+- Decision (reversible lead decision, after the first full suite): files under a `recorded/` folder go to the bundle's
+  environment part whole (raw kept, like `run.log` and `journal.jsonl`), and the manifest block is named
+  `recorded_inputs` and listed in the bundle's volatile keys.
+- Rationale: every studio envelope carries a time-based `revision` id, so the recorded bytes, their sha256 values in
+  the listing and the listing's sha256 in the manifest differ between two runs of the same entry. Kept in the content
+  part they broke the content-root equality the journal, reproduce, cleanroom and bundle tests rely on. The plain key
+  `recorded` is not made volatile because studio.py and citations.py use it for other data.
+- Alternatives rejected: stripping `revision` from the recorded bytes (row O10 needs the stdout bytes unchanged);
+  canonicalising the envelopes in the content part (the listing hashes would still differ).
+- Consequence: the C++ bundle port (MG-910) must mirror the `recorded/` environment rule and the volatile key.
