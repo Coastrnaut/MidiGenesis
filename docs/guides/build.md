@@ -1,7 +1,8 @@
 # Build, test, install and package (Windows 11 x64)
 
-This walkthrough starts from a clean Windows 11 x64 machine. The only supported target is native Windows x64 with
-MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses them.
+This walkthrough starts from a clean Windows 11 x64 machine. Native Windows x64 with MSVC is the primary platform and
+the only one for runs of record. MinGW and 32-bit Qt kits are not supported, and configure refuses them. Linux x64
+(GCC or Clang) is a second development platform; see [Linux (second platform)](#6-linux-second-platform).
 
 ## 1. Prerequisites
 
@@ -116,3 +117,34 @@ cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cma
 The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. A launch on a
 clean Windows machine without Qt or Visual Studio has not been verified yet, and no release has been published.
 Launch smoke tests and the other package-check options are in the [full build guide](../lab/reference/guides/build.md).
+
+## 6. Linux (second platform)
+
+Linux x64 is a second platform for development and continuous integration (owner decision of 2026-12-06). It uses dev
+fixtures only, and the run of record stays on Windows. Linux builds are unverified until the `linux-ci` workflow
+(`.github/workflows/linux-ci.yml`, Ubuntu, GCC, Release) passes on main.
+
+| Tool | Version | Notes |
+|---|---|---|
+| GCC or Clang | as packaged by the distribution (no version pin) | C++20 |
+| CMake | 3.25 or newer | |
+| Ninja | any | The Linux presets use the Ninja Multi-Config generator |
+| Qt | 6.5 or newer for Linux x64 (`gcc_64`/`linux_gcc_64` kit) | Same modules as on Windows. Older distribution packages (for example Qt 6.4) are too old |
+| Python | 3.10 or newer, optional | Development tests |
+| xkbcommon headers | `libxkbcommon-dev` (Debian/Ubuntu) | Qt 6 Gui needs the XKB development files at configure time; the other libraries Qt loads are listed in `.github/workflows/linux-ci.yml` |
+
+Configure finds Qt through `CMAKE_PREFIX_PATH` or `Qt6_DIR`, the `QTDIR` or `MIDIGENESIS_QT_DIR` environment variable,
+or a system Qt. Nothing is downloaded.
+
+```sh
+cmake --preset linux-gcc                       # or linux-clang
+cmake --build --preset linux-gcc-release
+QT_QPA_PLATFORM=offscreen ctest --preset linux-gcc-release
+```
+
+The Qt-free core builds with `cmake --preset linux-gcc-core` and the `linux-gcc-core-release` build and test presets
+(also `linux-clang-core`). Tests that check a Windows-only facility (for example Windows data protection or the Windows
+job-object runner) carry the `windows_only` label and are reported as not run on Linux, with the reason in the test
+property `MG_SKIP_REASON` (`ctest --preset linux-gcc-release -N -L windows_only` lists them). The Linux build compiles
+with `-ffp-contract=off` and without fast-math or host-specific code generation, so dev-fixture outputs can be compared
+with Windows (`core.r7_note_identity`).

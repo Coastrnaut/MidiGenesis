@@ -5,13 +5,87 @@ folders, release and security records, the research source register, protocol an
 reports. It is engineering-owned; the rest of `docs/lab/` belongs to the research session. Documentation for people
 who use or build MidiGenesis stays in [docs/](../../README.md).
 
+## Where to start
+
+| You want | Go to |
+|---|---|
+| The active plan (Round 6 and the Round 7 amendment, every MG entry with scope and acceptance) | [autocreator.md](autocreator.md) |
+| The Round 7 plan (stats parity, `mg_evidence`, experiment CLI, migration, harnesses, Linux; before the MG-769 freeze) | [rounds/round7/round7-plan.md](rounds/round7/round7-plan.md) |
+| Round 6 feature entries with MG ids (generated) | [rounds/round6/round6-plan.md](rounds/round6/round6-plan.md) |
+| The research Round 6 plan, prompts and preregistration (research-owned) | [../round6/round6-plan.md](../round6/round6-plan.md), [../round6/prompts.md](../round6/prompts.md), [../round6/experiments-r6.md](../round6/experiments-r6.md) |
+| The equivalence checklist for Round 7 migrations (research-owned) | [../paper/v2/equivalence-checklist.md](../paper/v2/equivalence-checklist.md) |
+| The execution ledger | [`.autonomy/ledger.json`](../../../.autonomy/ledger.json) (validate with `mg_ledger validate`) |
+| Per-feature evidence and the owner review (generated) | [reports/feature-evidence.md](reports/feature-evidence.md), [rounds/round2/owner-review.md](rounds/round2/owner-review.md) |
+| Release readiness and the quality gate (generated) | [release/release-readiness.md](release/release-readiness.md), [release/quality-gate.md](release/quality-gate.md) |
+| Round 6 experiment results and their registry | [rounds/round6/results/README.md](rounds/round6/results/README.md) |
+| Plan amendments waiting for the next window | [rounds/round6/amendment-queue.md](rounds/round6/amendment-queue.md) |
+
+## Top-level folders and files
+
+| Path | What it holds |
+|---|---|
+| [autocreator.md](autocreator.md) | Active AutoCreator plan: Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
+| [benchmarks/](benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
+| [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). |
+| [metrics-studies/](metrics-studies/) | Metric validity study (data and write-up), baseline audit, Round 2 metric families. |
+| [owner-tools/](owner-tools/) | Owner-only helpers: a Hyper-V clean-VM script and DAW import checks (REAPER script, Ableton check). |
+| [process/](process/) | Regression gates and CI evidence process (MG-570). |
+| [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
+| [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
+| [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
+| [research/](research/) | Source register: [source-register.md](research/source-register.md) (readable) and `register/` (one JSON per source in `register/sources/`, one per feature in `register/feature-map/`; keep the feature-map stubs, tools read them), Round 2 research and backlog, research-session runbook. The old single `sources.json` was split into `register/` (c3305b025); older notes that name `research/sources.json` mean `register/sources/`. |
+| [rounds/](rounds/) | One folder per round (below). |
+| [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
+
+## Round folders
+
+| Path | What it holds |
+|---|---|
+| [rounds/archive/](rounds/archive/) | Archived AutoCreator plans for Rounds 1-5 and the retired Round 1 model candidates. Frozen as written: their links use the pre-move paths. |
+| [rounds/round2/](rounds/round2/) | Round 2 activation record, generated Round 1 baseline reconciliation and generated owner review (the owner review covers every round). |
+| [rounds/round3/](rounds/round3/) | Studio 2.0: ADR, architecture, design system and icons, evaluation records, performance gate, about 260 UX and HCI research notes, UX records, handoff, ledger append. |
+| [rounds/round4/](rounds/round4/) | AI-first studio: [round4-plan.md](rounds/round4/round4-plan.md), accessibility gate, panel reference, role toolsets, scripted journeys, research notes, UX catalogue, handoff. |
+| [rounds/round5/](rounds/round5/) | [round5-plan.md](rounds/round5/round5-plan.md), MG-642 real run, song-craft research notes, handoff, ledger append. |
+| [rounds/round6/](rounds/round6/) | Paper v2 evidence pack: [round6-plan.md](rounds/round6/round6-plan.md) (generated), `ledger-append.json` and `ledger-amend-*.json` (data the ledger tool reads), `id-map.json`, contracts (theory, metrics, CLI; `*.frozen.json` are frozen), metric cards (generated), operator guides, red-team dispositions, results, evidence release, bench schema, claim-table rules (frozen), process rules, amendment queue. |
+| [rounds/round7/](rounds/round7/) | [round7-plan.md](rounds/round7/round7-plan.md), the Python-to-C++ inventory, the Track B (Linux/WSL reproduction) runbook and the research-opportunity backlog. |
+
+## Generated files: do not hand-edit
+
+Regenerate these with their tool; the header of each names it. Some headers still name a Python script from before
+the C++ tooling (MG-836..869): where a C++ tool replaced it, that tool writes the same header; files whose generator
+was retired (MG-867) are kept as records and are not regenerated.
+
+- [reports/feature-evidence.md](reports/feature-evidence.md): `mg_ledger evidence`
+- [rounds/round2/owner-review.md](rounds/round2/owner-review.md): `mg_ledger owner-review --write` (CTest `governance.owner_review` fails when stale)
+- [rounds/round2/baseline.md](rounds/round2/baseline.md): `mg_ledger baseline report`
+- [rounds/round6/round6-plan.md](rounds/round6/round6-plan.md): `mg_ledger` plan section
+- [release/release-readiness.md](release/release-readiness.md): `mg_repo_check release-readiness write`
+- [release/quality-gate.md](release/quality-gate.md): `mg_repo_check quality-gate run`
+- [release/final-reconciliation.md](release/final-reconciliation.md) and its JSON: generator retired by MG-867, kept as the MG-301/MG-580 record
+- [rounds/round3/ux/usability-baseline.md](rounds/round3/ux/usability-baseline.md): `mg_repo_check ux-baseline write`
+- [rounds/round4/role-toolsets.md](rounds/round4/role-toolsets.md): `mg_repo_check role-toolsets-doc write`
+- [rounds/round4/scripted-journeys.md](rounds/round4/scripted-journeys.md): `mg_repo_check round4-journeys --write`
+- [rounds/round4/panel-reference.md](rounds/round4/panel-reference.md) and [rounds/round4/ux/ia-catalogue.md](rounds/round4/ux/ia-catalogue.md): from `ia-catalogue.json`
+- [rounds/round6/metric-validity.md](rounds/round6/metric-validity.md): `mg_repo_check metric-validity-table write`
+- [rounds/round6/metric-relations.md](rounds/round6/metric-relations.md) and [rounds/round6/mgl-diagnostic-quality.md](rounds/round6/mgl-diagnostic-quality.md): `mg_core_tests ... --write`
+- [rounds/round6/mgl-error-taxonomy.md](rounds/round6/mgl-error-taxonomy.md), [rounds/round6/validity-summary.md](rounds/round6/validity-summary.md), [rounds/round6/results/registry.md](rounds/round6/results/registry.md)
+- `rounds/round6/metric-cards/*.md`: `midigenesis_ws studio metrics card --all --markdown`
+- [rounds/round6/evidence-release/](rounds/round6/evidence-release/) reports (`cli.md`, `citation-integrity.md` and JSON)
+- [security/threat-model.md](security/threat-model.md): from `threat-register.json`
+- [benchmarks/round1-audit.md](benchmarks/round1-audit.md): generator retired by MG-867, kept as the MG-141 record
+
+Frozen or hashed records are never edited, only superseded: `rounds/archive/`, `rounds/round6/claim-table-rules.md`,
+`rounds/round6/contracts/*.frozen.json`, and every `ledger-append.json` / `ledger-amend-*.json` already applied.
+
+## Move record (2026-12-03)
+
 The move was made on 2026-12-03 (owner request: "the doc folder should have just files useful for the users and
 developers, the lab folder holds all steering and other research documentation"). Every file was moved with
 `git mv`, so `git log --follow` shows its history. Scripts, CTest, CMake, C++ test helpers, docs links and the ledger's
 round-block paths were updated to the new locations. Historical evidence under `.autonomy/` and the Spec Kit
 artifacts under `specs/` were left as written; they name the old paths as they were at the time.
 
-## Mapping (old path -> new path)
+### Mapping (old path -> new path)
 
 441 files moved.
 
@@ -56,7 +130,7 @@ as real-validation evidence (final reconciliation rule R5 checks its path and SH
 ledger path and hash update by the lead. It still names `docs/licenses/packaging-review.md`, now at
 `docs/lab/engineering/licenses-review/packaging-review.md`.
 
-## Notes
+### Notes
 
 - The ledger's round blocks keep `plan: autocreator.md` as the name of the active plan; the file itself is
   `docs/lab/engineering/autocreator.md`. The historical lookups `git show <rev>:autocreator.md` in the migration
