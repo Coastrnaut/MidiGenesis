@@ -1735,8 +1735,43 @@ class api:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod
+    def stats_adjust(client, *words, alpha: float = None, correction: str = None, data: str = None, ids: list = None,
+                     p: object = None, q: float = None, registry: str = None, **host) -> Result:
+        return client.call("stats adjust", *words, **given(locals()))
+
+    @staticmethod
+    def stats_association(client, *words, ci: bool = None, clusters: list = None, data: str = None,
+                          effective_number: bool = None, groups: list = None, high: list = None, interval: bool = None,
+                          level: float = None, low: list = None, max_unknown: float = None, method: str = None,
+                          methods: dict = None, min_abs_rho: float = None, mu: float = None, pearson: bool = None,
+                          rater1: list = None, rater2: list = None, records: list = None, resamples: int = None,
+                          seed: int = None, songs: list = None, table: dict = None, traits: dict = None, x: list = None,
+                          y: list = None, **host) -> Result:
+        return client.call("stats association", *words, **given(locals()))
+
+    @staticmethod
+    def stats_bootstrap(client, *words, clusters: list = None, data: str = None, effect: str = None,
+                        level: float = None, method: str = None, resamples: int = None, seed: int = None,
+                        statistic: str = None, units: list = None, **host) -> Result:
+        return client.call("stats bootstrap", *words, **given(locals()))
+
+    @staticmethod
     def stats_describe(client, *words, **host) -> Result:
         return client.call("stats describe", *words, **given(locals()))
+
+    @staticmethod
+    def stats_paired(client, *words, alpha: float = None, alternative: str = None, clusters: list = None,
+                     data: str = None, diffs: list = None, hl: bool = None, level: float = None,
+                     mde_power: float = None, reps: int = None, resamples: int = None, seed: int = None,
+                     test: str = None, tost_margin: float = None, zero_method: str = None, **host) -> Result:
+        return client.call("stats paired", *words, **given(locals()))
+
+    @staticmethod
+    def stats_proportion(client, *words, a: int = None, alpha: float = None, alternative: str = None, b: int = None,
+                         c: int = None, d: int = None, data: str = None, k: int = None, k1: int = None, k2: int = None,
+                         level: float = None, mde_power: float = None, n: int = None, n1: int = None, n2: int = None,
+                         p0: float = None, **host) -> Result:
+        return client.call("stats proportion", *words, **given(locals()))
 
     @staticmethod
     def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,

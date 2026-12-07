@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 104
+Catalog version: mg.studio.catalog/1 minor 109
 
-Commands: 104. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 109. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -13458,6 +13458,893 @@ Output schema (`result`):
     "validated_methods",
     "tolerance",
     "generators"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats paired
+
+paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (no song needed)
+
+**Incomplete catalog record**: missing or invalid examples
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats paired --params {"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5]} --json` -> exit 0: Wilcoxon signed-rank test of paired differences
+- `studio stats paired --params {"diffs": [0.4, -0.1, 0.7], "test": "ttest"} --json` -> exit 2: an unknown test is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "alpha": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "alternative": {
+      "enum": [
+        "two-sided",
+        "greater",
+        "less"
+      ],
+      "type": "string"
+    },
+    "clusters": {
+      "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap",
+      "items": {
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "data": {
+      "description": "JSON object file with the same params; its keys fill the ones not given inline",
+      "type": "string"
+    },
+    "diffs": {
+      "description": "paired differences (non-finite and non-numeric entries are dropped, as stats.py _finite)",
+      "type": "array"
+    },
+    "hl": {
+      "type": "boolean"
+    },
+    "level": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "mde_power": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "reps": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "resamples": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "seed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "test": {
+      "enum": [
+        "wilcoxon",
+        "sign",
+        "permutation"
+      ],
+      "type": "string"
+    },
+    "tost_margin": {
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "zero_method": {
+      "enum": [
+        "wilcox",
+        "pratt",
+        "drop"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "alternative": {
+      "type": "string"
+    },
+    "estimable": {
+      "type": "boolean"
+    },
+    "hl": {
+      "description": "stats.py hodges_lehmann row",
+      "type": "object"
+    },
+    "mde": {
+      "description": "MDE of the one-sided Wilcoxon test (value, reached, note, n, target, alpha, reps, seed, bound, tol)",
+      "type": "object"
+    },
+    "method": {
+      "description": "validated method id (wilcoxon_signed_rank_exact, sign_test, permutation_test)",
+      "type": "string"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "overrides": {
+      "description": "registered constants given another value: {NAME: {registered, given}}",
+      "type": "object"
+    },
+    "p": {
+      "description": "the p value of the chosen alternative",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p_greater": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p_less": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p_two_sided": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pairs": {
+      "type": "integer"
+    },
+    "reason": {
+      "description": "why the input is not estimable (no units; no non-zero differences)",
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.paired/1"
+      ],
+      "type": "string"
+    },
+    "test": {
+      "enum": [
+        "wilcoxon",
+        "sign",
+        "permutation"
+      ],
+      "type": "string"
+    },
+    "test_result": {
+      "description": "the full stats.py output of the test",
+      "type": "object"
+    },
+    "tost": {
+      "description": "stats.py tost_paired row",
+      "type": "object"
+    },
+    "zero_method": {
+      "type": "string"
+    },
+    "zeros": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "test",
+    "method",
+    "alternative",
+    "n",
+    "pairs",
+    "zeros",
+    "p_two_sided",
+    "p_greater",
+    "p_less",
+    "p",
+    "test_result",
+    "estimable"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats proportion
+
+Wilson, Clopper-Pearson, exact binomial, rule of three, McNemar, Fisher, Newcombe and binomial MDE equal to stats.py (no song needed)
+
+**Incomplete catalog record**: missing or invalid examples
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats proportion --params {"k": 3, "n": 20} --json` -> exit 0: Wilson and Clopper-Pearson intervals, exact binomial test and rule of three of 3 in 20
+- `studio stats proportion --params {"k": 3} --json` -> exit 2: a count form needs all its counts
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "description": "paired table: both arms succeed",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "alpha": {
+      "description": "single form: MDE level (default 0.05)",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "alternative": {
+      "enum": [
+        "two-sided",
+        "greater",
+        "less"
+      ],
+      "type": "string"
+    },
+    "b": {
+      "description": "paired table: arm 1 only",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "c": {
+      "description": "paired table: arm 2 only",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "d": {
+      "description": "paired table: neither",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "data": {
+      "description": "JSON object file with the same params; its keys fill the ones not given inline",
+      "type": "string"
+    },
+    "k": {
+      "description": "single form: successes",
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "k1": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "k2": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "level": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "mde_power": {
+      "description": "single form: binomial MDE at this power",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "n": {
+      "description": "single form: trials",
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "n1": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "n2": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "p0": {
+      "description": "single form: null rate of the binomial test (default 0.5)",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "a": {
+      "type": "integer"
+    },
+    "alternative": {
+      "type": "string"
+    },
+    "b": {
+      "type": "integer"
+    },
+    "binomial": {
+      "description": "stats.py binomial_exact output",
+      "type": "object"
+    },
+    "c": {
+      "type": "integer"
+    },
+    "clopper_pearson": {
+      "description": "stats.py clopper_pearson [low, high]",
+      "type": "array"
+    },
+    "d": {
+      "type": "integer"
+    },
+    "estimable": {
+      "type": "boolean"
+    },
+    "estimate": {
+      "description": "k / n",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fisher": {
+      "description": "stats.py fisher_exact output",
+      "type": "object"
+    },
+    "form": {
+      "enum": [
+        "single",
+        "paired",
+        "independent"
+      ],
+      "type": "string"
+    },
+    "k": {
+      "type": "integer"
+    },
+    "k1": {
+      "type": "integer"
+    },
+    "k2": {
+      "type": "integer"
+    },
+    "level": {
+      "type": "number"
+    },
+    "mcnemar": {
+      "description": "stats.py mcnemar_exact {p, p_two_sided, p_greater, p_less, b, c, n_discordant}",
+      "type": "object"
+    },
+    "mde": {
+      "description": "binomial MDE {value, power, alpha, p0, n, note}",
+      "type": "object"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "n1": {
+      "type": "integer"
+    },
+    "n2": {
+      "type": "integer"
+    },
+    "odds_ratio": {
+      "description": "stats.py mcnemar_odds_ratio row",
+      "type": "object"
+    },
+    "overrides": {
+      "description": "registered constants given another value: {NAME: {registered, given}}",
+      "type": "object"
+    },
+    "p": {
+      "description": "p of the chosen alternative from the form's test (binomial, McNemar, Fisher)",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "p0": {
+      "type": "number"
+    },
+    "reason": {
+      "description": "no trials; no pairs; an arm is empty",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "risk_difference": {
+      "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row",
+      "type": "object"
+    },
+    "rule_of_three": {
+      "description": "stats.py rule_of_three output",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.proportion/1"
+      ],
+      "type": "string"
+    },
+    "wilson": {
+      "description": "stats.py wilson [low, high]",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "form",
+    "alternative",
+    "level",
+    "p",
+    "estimable",
+    "reason",
+    "overrides"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats association
+
+Spearman, Kendall, ICC(1), AUC, Cliff's delta, kappa, cluster mean t, correlation matrix, effective number and MTMM equal to stats.py (no song needed)
+
+**Incomplete catalog record**: missing or invalid examples
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats association --params {"method": "spearman", "x": [1, 2, 3, 4], "y": [2, 1, 4, 3]} --json` -> exit 0: Spearman rho of four pairs
+- `studio stats association --params {"method": "pearsonish"} --json` -> exit 2: an unknown method is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ci": {
+      "type": "boolean"
+    },
+    "clusters": {
+      "description": "spearman/kendall: lists of [x, y] pairs; cluster_mean_t: lists of values",
+      "type": "array"
+    },
+    "data": {
+      "description": "JSON object file with the same params; its keys fill the ones not given inline",
+      "type": "string"
+    },
+    "effective_number": {
+      "type": "boolean"
+    },
+    "groups": {
+      "description": "icc: values per cluster",
+      "type": "array"
+    },
+    "high": {
+      "type": "array"
+    },
+    "interval": {
+      "description": "spearman/kendall: bootstrap row",
+      "type": "boolean"
+    },
+    "level": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "low": {
+      "type": "array"
+    },
+    "max_unknown": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "method": {
+      "enum": [
+        "spearman",
+        "kendall",
+        "icc",
+        "auc",
+        "cliff",
+        "kappa",
+        "cluster_mean_t",
+        "matrix",
+        "mtmm"
+      ],
+      "type": "string"
+    },
+    "methods": {
+      "type": "object"
+    },
+    "min_abs_rho": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "mu": {
+      "type": "number"
+    },
+    "pearson": {
+      "type": "boolean"
+    },
+    "rater1": {
+      "type": "array"
+    },
+    "rater2": {
+      "type": "array"
+    },
+    "records": {
+      "description": "[{song, metric, value}] averaged per song (stats.py song_means)",
+      "type": "array"
+    },
+    "resamples": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "seed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "songs": {
+      "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)",
+      "type": "array"
+    },
+    "table": {
+      "description": "{metric: {song: number or null}}",
+      "type": "object"
+    },
+    "traits": {
+      "type": "object"
+    },
+    "x": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "y": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "clusters": {
+      "description": "stats.py clusters_at",
+      "type": "array"
+    },
+    "effective_number": {
+      "description": "stats.py effective_number",
+      "type": "object"
+    },
+    "effective_number_ci": {
+      "description": "stats.py effective_number_ci row",
+      "type": "object"
+    },
+    "estimate": {
+      "description": "spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "kappa": {
+      "description": "stats.py cohen_kappa",
+      "type": "object"
+    },
+    "known_groups": {
+      "description": "stats.py known_groups",
+      "type": "object"
+    },
+    "linkage": {
+      "description": "stats.py average_linkage merges [members_a, members_b, height]",
+      "type": "array"
+    },
+    "matrix": {
+      "description": "stats.py correlation_matrix",
+      "type": "object"
+    },
+    "method": {
+      "type": "string"
+    },
+    "mtmm": {
+      "description": "stats.py mtmm",
+      "type": "object"
+    },
+    "n": {
+      "description": "number of (x, y) pairs",
+      "type": "integer"
+    },
+    "overrides": {
+      "description": "registered constants given another value: {NAME: {registered, given}}",
+      "type": "object"
+    },
+    "row": {
+      "description": "stats.py spearman_row, kendall_row or icc1 row",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.association/1"
+      ],
+      "type": "string"
+    },
+    "test": {
+      "description": "stats.py cluster_mean_t",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "method",
+    "overrides"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats adjust
+
+Holm per confirmatory family and BH per exploratory family of a multiplicity registry, or Holm/BH over a p list, equal to stats.py (no song needed)
+
+**Incomplete catalog record**: missing or invalid examples
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats adjust --params {"correction": "holm", "p": [0.01, 0.04, 0.03]} --json` -> exit 0: Holm over three p values
+- `studio stats adjust --params {"correction": "bonferroni", "p": [0.1]} --json` -> exit 2: an unknown correction is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "alpha": {
+      "description": "holm, default 0.05",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "correction": {
+      "description": "list form",
+      "enum": [
+        "holm",
+        "bh"
+      ],
+      "type": "string"
+    },
+    "data": {
+      "description": "JSON object file with the same params; its keys fill the ones not given inline",
+      "type": "string"
+    },
+    "ids": {
+      "description": "list form row ids (default: integer index)",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "p": {
+      "description": "registry form: p file path or object {key: number or null}; list form: list of numbers or null"
+    },
+    "q": {
+      "description": "bh, default 0.05",
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "registry": {
+      "description": "multiplicity registry file (read, never written); registry form",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "families": {
+      "description": "stats.py adjust_families: {family: {kind, correction, rows}}",
+      "type": "object"
+    },
+    "form": {
+      "enum": [
+        "registry",
+        "list"
+      ],
+      "type": "string"
+    },
+    "rows": {
+      "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}",
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.adjust/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "form"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats bootstrap
+
+Percentile, cluster and BCa bootstrap intervals of the mean or median equal to stats.py (no song needed)
+
+**Incomplete catalog record**: missing or invalid examples
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats bootstrap --params {"method": "percentile", "units": [1, 2, 3, 4]} --resamples 200 --json` -> exit 0: percentile interval of the mean over 200 resamples
+- `studio stats bootstrap --params {"method": "percentile", "clusters": [[1]]} --json` -> exit 2: percentile takes units
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "clusters": {
+      "description": "cluster, bca",
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "data": {
+      "description": "JSON object file with the same params; its keys fill the ones not given inline",
+      "type": "string"
+    },
+    "effect": {
+      "description": "row label, default statistic",
+      "type": "string"
+    },
+    "level": {
+      "exclusiveMaximum": 1,
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "method": {
+      "enum": [
+        "percentile",
+        "cluster",
+        "bca"
+      ],
+      "type": "string"
+    },
+    "resamples": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "seed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "statistic": {
+      "enum": [
+        "mean",
+        "median"
+      ],
+      "type": "string"
+    },
+    "units": {
+      "description": "percentile, bca",
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "method": {
+      "type": "string"
+    },
+    "overrides": {
+      "description": "registered constants given another value: {NAME: {registered, given}}",
+      "type": "object"
+    },
+    "row": {
+      "description": "stats.py percentile_bootstrap_ci, cluster_bootstrap_ci or bca_ci row",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.bootstrap/1"
+      ],
+      "type": "string"
+    },
+    "statistic": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "method",
+    "statistic",
+    "row",
+    "overrides"
   ],
   "type": "object"
 }
