@@ -74,3 +74,11 @@ test_entries.cpp/equiv_entry.cmake: the numerics are proven by P and S equality 
 separate goldens; T018 needs no temp-folder placeholder (the runner records only file names outside the root); T022
 was the shared setup commit 28ac6f3b5 (old tests already load the oracle export, unchanged). Commits: fd7daf059,
 b969cc7e8, 23e9fa0a7, b0e55ed88.
+
+## Phase 7: Convergence
+
+- [ ] T025 Amend spec.md FR-001, FR-003 and FR-006 to the Implementation revision (per-passage `theory key` calls kept, briefs derived in the step list as input preparation) per FR-001/FR-003/FR-006 (contradicts)
+- [ ] T026 Amend spec.md FR-002 and FR-014 to the revision (test split materialised by the old builder in the step list; no class I generator check in this feature) per FR-002/FR-014 (contradicts)
+- [ ] T027 Record BAR_P0 (test only) among the E52 overridable constants in spec.md FR-010 per FR-010 (unrequested)
+- [ ] T028 Add a source assertion that the E52 step list loads the finder from scripts/experiments/theory_reference/theory_reference.py in tests/r6/e52/test_e52_entry.py per FR-004 (partial)
+- [ ] T029 Declare in spec.md FR-011 and equivalence/e52.md that the old unit assertions of old functions are covered by P/D equality of every result using them per FR-011 (partial)
