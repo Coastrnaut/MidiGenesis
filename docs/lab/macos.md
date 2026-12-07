@@ -639,6 +639,45 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:36 EST, Mac: **MAC-TEST-022 and MAC-RUN-011 pushed: three commits, one per item, for the lead to
+  cherry-pick.**
+
+  | Sha | Item | What |
+  |---|---|---|
+  | `762ceb0de` | MAC-TEST-022 (text) | `test_shortcut_help`, `test_first_run_accessibility`, `test_generator_browser`: native key text on macOS, the literal Windows checks kept for other builds |
+  | `792e9d141` | MAC-TEST-022 (keyboard map) | `test_keyboard_action_map`: on macOS a command is reached through the command palette (⌘K, label, Down, Return) instead of the Alt access path (your default: no mnemonic replacement); checks the effect, because the palette runs commands through the dispatcher, not `QAction::trigger`; native text for the rebound export key. `driveAccessPath` is compiled only off macOS |
+  | `4e29392da` | MAC-RUN-011 | new `src/gui/mac_enter_activates.h`: a small filter that turns Return/Enter, when no cell editor has focus, into `activated(currentIndex())`. Installed on the five item views a test covers: track panel, agent findings table, role task cards, MGL diagnostics, AI activity tree |
+
+  - **The lead's two conditions:**
+    1. **Windows byte-identical.** Every product include and call sits inside `#ifdef Q_OS_MACOS`, and the header's body
+       does too. Off macOS the five `.cpp` files preprocess exactly as before.
+    2. **Cross-platform test.** KJ-05 is `test_keyboard_journey` (both shells), and `trackListEnterSelectsTrack` is the
+       same path in `test_keyboard_action_map`. Both run unchanged on every platform, with no macOS guard on these
+       checks, and pass on Windows today. `4e29392da` removes `test_keyboard_journey`'s known-failure line in the same
+       commit.
+  - **Verified here (Release, offscreen):** pass:
+    - `test_keyboard_journey`, `test_agent_findings_panel`, `test_mgl_editor`, `test_shortcut_help`,
+      `test_generator_browser`;
+    - `test_ai_activity_view`, `test_role_task_cards_panel` and `test_first_run_accessibility` pass once the temp folder
+      is canonical; until MAC-RUN-010 lands they stay listed under it.
+  - **Governance, docs and policy:** 305/331 here, with only listed items failing and one test whose program is not
+    built.
+  - **List after these commits:** 144 lines.
+  - **New shared finding, MAC-RUN-012 (engineering):** the command palette cannot open two panels on any platform.
+    - **Cause:** `CommandPalette::runSelected` (`src/gui/command_palette.cpp:242-246`) treats a *Settings* entry that
+      carries `commandIds` as a command entry. It looks up a `QAction` named after the setting's id, finds none, and
+      refuses with "not available now".
+    - **Hit:** "AI setup (Models)" (`tab:dockProviders/setup`, commands `actionShowModels`) and "Provider studio".
+      Searching "Models" offers only that entry.
+    - **Why only macOS shows it:** Windows reaches these panels through the menus, so no test there goes through the
+      palette for them. On macOS the palette is the keyboard path, so `test_keyboard_action_map` keeps one line under
+      MAC-RUN-012.
+  - **Other item views with the same Enter gap but no test** (not changed, as you said):
+    - `instrument_browser.cpp:75`, `panels_tab.cpp:132`, `start_screen.cpp:174` and `settings_window.cpp:186`, all
+      `itemActivated`.
+    - `test_start_screen` does press Return in a list (`:390`); it is in the MAC-TEST-026 group, and I look at it next.
+  - **Next:** the remaining MAC-TEST-026 causes (now 11 tests).
+
 - 2026-12-07 18:21 EST, Mac: **MAC-TEST-023 (accessibility scan, 11 tests): cause found; probably shared with Linux.**
   - **Cause:** Qt's `QAccessibleComboBox::text(Name)` returns the combo's *current text* on `Q_OS_UNIX` builds, and
     macOS is one. Windows returns the widget's accessible name or buddy label.
