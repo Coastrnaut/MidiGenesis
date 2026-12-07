@@ -28,8 +28,8 @@ Autonomous run: each question answered with the recommended default; nothing ask
   catalog row; git absent or failing gives exit 3 (FR-007, Edge Cases).
 - Q: What shape does `corpus read` print? → A: schema `mg.corpus.records/1`, count and records (each record exactly the
   corpus.py record object, sorted keys), filtered by `--kind` and `--source` together when both are given (FR-004).
-- Q: Which text format do `--out`, `--json`, `--md` and `--write` produce? → A: The corpus.py file formats byte for
-  byte (indent 1, UTF-8 unescaped, LF, final newline; the source list keeps its key order when its pins are rewritten),
+- Q: Which text format do `--out`, `--json` and `--md` produce? → A: The corpus.py file formats byte for
+  byte (indent 1, UTF-8 unescaped, LF, final newline; `corpus attributes` is check-only, so the source list is never rewritten),
   while the envelope printed on stdout stays canonical studio JSON (FR-003, FR-005, FR-006).
 - Q: How are rounded ratios (share_lower, share_upper, removal_rate) computed? → A: As Python round(x, 6) on the same
   double (round-half-even on the binary value), printed as the shortest round-trip number, so the JSON values compare
@@ -129,8 +129,8 @@ corpus.py attributes.
    and the result lists both sidecars with their regenerated rows.
 2. **Given** a sidecar with one changed byte, **Then** outcome is `differs` with the corpus.py reasons (regeneration
    and pin).
-3. **Given** `--write` on a planted root, **Then** both sidecars and the pins in the source list are written
-   byte-identical to corpus.py attributes --write.
+3. **Given** `--write`, **Then** the command refuses with a usage error (exit 2): the sidecars are frozen before
+   scoring and only corpus.py (kept until MG-965) may rewrite them, so the studio port is check-only.
 
 ### Edge Cases
 
@@ -163,7 +163,7 @@ corpus.py attributes.
 - **FR-004**: `corpus read` MUST print schema `mg.corpus.records/1`, count and the records (all, or filtered by
   `--kind K` and/or `--source ID`) in corpus.py record order with the corpus.py record fields.
 - **FR-005**: `corpus attributes` MUST regenerate both sidecars by rule r6-attr-1, report outcome `equal` or `differs`
-  with the corpus.py reasons and the regenerated rows, and with `--write` write the sidecars and pins as corpus.py does.
+  with the corpus.py reasons and the regenerated rows; it is check-only (no write option: the sidecars are frozen).
 - **FR-006**: `corpus taxonomy` MUST give the corpus.py taxonomy document (schema midigenesis.r6.mgl_error_taxonomy.v1)
   and markdown, with `--registry`, `--p1 FILE|none`, `--json`, `--md` and `--check`; the redaction guard MUST refuse a
   canary in any read field, naming record and field only.
@@ -178,7 +178,7 @@ corpus.py attributes.
 - **FR-010**: Errors MUST map to the studio table: usage 2, unreadable file 3, invalid JSON 4, a loader refusal
   (unknown source, conflicting duplicate, wrong schema), an unredacted canary or a malformed seal record 5, a refused
   root or an existing output without `--overwrite` 7.
-- **FR-015**: Files written with `--out`, `--json`, `--md` or `--write` MUST use the corpus.py text formats byte for
+- **FR-015**: Files written with `--out`, `--json` or `--md` MUST use the corpus.py text formats byte for
   byte; rounded ratios MUST equal Python round(x, 6) on the same double.
 - **FR-011**: Output MUST be canonical JSON with repository-relative paths and sha256 values only: no absolute path,
   clock, host or random draw.
