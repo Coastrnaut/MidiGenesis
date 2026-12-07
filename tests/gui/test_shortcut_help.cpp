@@ -155,8 +155,14 @@ void TestShortcutHelp::keysFollowLocale() {
         KeyboardReferenceDialog* ref = w.keyboardReference();
         const QString saveKeys = ref->table()->item(rowOf(ref, QStringLiteral("actionSave")), 2)->text();
         QCOMPARE(saveKeys, QKeySequence(QKeySequence::Save).toString(QKeySequence::NativeText));
+#ifndef Q_OS_MACOS
+        // MAC-TEST-022: macOS native key text is the untranslated symbol form (for example ⌘S), so the German "Strg"
+        // appears only on other platforms; the native comparison above holds everywhere.
         QVERIFY2(saveKeys.contains(QStringLiteral("Strg")), qPrintable(saveKeys));
         QVERIFY(w.findChild<QAction*>("actionSave")->toolTip().contains(QStringLiteral("Strg")));
+#else
+        QVERIFY(w.findChild<QAction*>("actionSave")->toolTip().contains(saveKeys));
+#endif
     }
     QCoreApplication::removeTranslator(&de);
 }
