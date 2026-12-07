@@ -51,8 +51,9 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 
 ## Generated files: do not hand-edit
 
-Regenerate these with their tool; the header of each names it. A few headers still name a Python script that the
-C++ tools replaced (MG-836..869); the C++ tool writes the same header, so the name stays until the generator changes.
+Regenerate these with their tool; the header of each names it. Some headers still name a Python script from before
+the C++ tooling (MG-836..869): where a C++ tool replaced it, that tool writes the same header; files whose generator
+was retired (MG-867) are kept as records and are not regenerated.
 
 - [reports/feature-evidence.md](reports/feature-evidence.md): `mg_ledger evidence`
 - [rounds/round2/owner-review.md](rounds/round2/owner-review.md): `mg_ledger owner-review --write` (CTest `governance.owner_review` fails when stale)
@@ -60,7 +61,7 @@ C++ tools replaced (MG-836..869); the C++ tool writes the same header, so the na
 - [rounds/round6/round6-plan.md](rounds/round6/round6-plan.md): `mg_ledger` plan section
 - [release/release-readiness.md](release/release-readiness.md): `mg_repo_check release-readiness write`
 - [release/quality-gate.md](release/quality-gate.md): `mg_repo_check quality-gate run`
-- [release/final-reconciliation.md](release/final-reconciliation.md) and its JSON
+- [release/final-reconciliation.md](release/final-reconciliation.md) and its JSON: generator retired by MG-867, kept as the MG-301/MG-580 record
 - [rounds/round3/ux/usability-baseline.md](rounds/round3/ux/usability-baseline.md): `mg_repo_check ux-baseline write`
 - [rounds/round4/role-toolsets.md](rounds/round4/role-toolsets.md): `mg_repo_check role-toolsets-doc write`
 - [rounds/round4/scripted-journeys.md](rounds/round4/scripted-journeys.md): `mg_repo_check round4-journeys --write`
@@ -71,7 +72,7 @@ C++ tools replaced (MG-836..869); the C++ tool writes the same header, so the na
 - `rounds/round6/metric-cards/*.md`: `midigenesis_ws studio metrics card --all --markdown`
 - [rounds/round6/evidence-release/](rounds/round6/evidence-release/) reports (`cli.md`, `citation-integrity.md` and JSON)
 - [security/threat-model.md](security/threat-model.md): from `threat-register.json`
-- [benchmarks/round1-audit.md](benchmarks/round1-audit.md)
+- [benchmarks/round1-audit.md](benchmarks/round1-audit.md): generator retired by MG-867, kept as the MG-141 record
 
 Frozen or hashed records are never edited, only superseded: `rounds/archive/`, `rounds/round6/claim-table-rules.md`,
 `rounds/round6/contracts/*.frozen.json`, and every `ledger-append.json` / `ledger-amend-*.json` already applied.
