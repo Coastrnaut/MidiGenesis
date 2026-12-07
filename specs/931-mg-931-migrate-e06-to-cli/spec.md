@@ -100,7 +100,7 @@ visible test mode; the pinned behaviours each have a test.
 ### Session 2026-12-07
 
 - Q: How does an adaptive entry call the C++ code per pair? -> A: `mg_evidence entry step --entry E06 --step
-  plan|propose|row --run DIR --case ID`, each reading only listed recorded files and step files of the same run and
+  plan|propose|row --run DIR --case ID [--tag TAG]` (`--tag` names the proposal for `propose`), each reading only listed recorded files and step files of the same run and
   printing its answer as canonical JSON, recorded in the run folder; the final `entry analyze` reads the recorded step
   answers (reversible lead decision, extends the shared design of MG-930 D2).
 - Q: Studio output files (snapshot song JSON) and MCP responses are not stdout recordings (MG-909 records stdout of

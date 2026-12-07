@@ -18,7 +18,7 @@ own_present, locked_intact, semantic_flags, lock, note, and concurrent_refused w
 `excluded: <step>`, `not_observed: <reason>`.
 
 ## steps.json additions
-calls[] entries with step `case`, `snapshot_start|pre|final`, `info`, `lock_add`, `lock_remove`, `concurrent`,
+calls[] entries with step `cases` (the `lab lock-cases` call), `help`, `snapshot_start|pre|final`, `info`, `lock_add`, `lock_remove`, `concurrent`,
 `proposal`, `mcp_read|mcp_propose|mcp_promote`, `plan|propose|row`; step files with sha256 and producer.
 
 ## Run files
