@@ -112,7 +112,9 @@ int runOwnedTree(int argc, char** argv);
 std::optional<double> hostCpuLoad(std::chrono::milliseconds window);
 
 struct ProcessMemory {
-    std::int64_t privateBytes = 0;      // memory private to this process now (Windows PrivateUsage, Linux RssAnon)
+    std::int64_t privateBytes = 0;      // memory private to this process now (Windows PrivateUsage, which equals
+                                        // PagefileUsage, the commit charge; Linux RssAnon)
+    std::int64_t workingSet = 0;        // resident set now (Windows WorkingSetSize, Linux VmRSS)
     std::int64_t peakWorkingSet = 0;    // peak resident set (Windows PeakWorkingSetSize, Linux VmHWM)
     std::int64_t peakPrivateBytes = 0;  // peak commit (Windows PeakPagefileUsage, Linux VmPeak)
     std::string source;                 // "GetProcessMemoryInfo" | "procfs" | "<source> failed" | "unavailable"
@@ -120,6 +122,14 @@ struct ProcessMemory {
 };
 // Memory counters of this process.
 ProcessMemory processMemory();
+
+// Installed physical memory in bytes; nullopt when unknown. Windows: GlobalMemoryStatusEx ullTotalPhys. POSIX:
+// sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGESIZE).
+std::optional<std::int64_t> physicalMemoryBytes();
+
+// The compiler that built the platform library, for report metadata: "MSVC <_MSC_FULL_VER>" (as the benches wrote it,
+// also under clang-cl), "Clang <major.minor.patch>", "GCC <major.minor.patch>", otherwise "unknown".
+std::string compilerDescription();
 
 // Processor brand string, trimmed of surrounding spaces. nullopt when the platform does not report one.
 // Windows and x86-64 Linux: CPUID leaves 0x80000002..4; other Linux: `model name` of /proc/cpuinfo.

@@ -210,11 +210,20 @@ ProcessMemory processMemory() {
         return m;
     }
     m.privateBytes = static_cast<std::int64_t>(pmc.PrivateUsage);
+    m.workingSet = static_cast<std::int64_t>(pmc.WorkingSetSize);
     m.peakWorkingSet = static_cast<std::int64_t>(pmc.PeakWorkingSetSize);
     m.peakPrivateBytes = static_cast<std::int64_t>(pmc.PeakPagefileUsage);
     m.source = "GetProcessMemoryInfo";
     m.ok = true;
     return m;
+}
+
+std::optional<std::int64_t> physicalMemoryBytes() {
+    // Moved from the benches' metadata (GlobalMemoryStatusEx ullTotalPhys).
+    MEMORYSTATUSEX mem{};
+    mem.dwLength = sizeof(mem);
+    if (!::GlobalMemoryStatusEx(&mem)) return std::nullopt;
+    return static_cast<std::int64_t>(mem.ullTotalPhys);
 }
 
 std::optional<std::string> cpuBrand() {

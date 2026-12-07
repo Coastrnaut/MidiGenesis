@@ -44,7 +44,7 @@ endif()
 # 3 repetitions on the offscreen platform, then the checker on its report.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests studio_baseline tools/studio_baseline.cpp)
-    target_link_libraries(studio_baseline PRIVATE mg_gui Qt6::Widgets psapi)
+    target_link_libraries(studio_baseline PRIVATE mg_gui Qt6::Widgets)  # memory counters through mg_platform (chore C47a)
     target_compile_definitions(studio_baseline PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(studio_baseline)
     add_test(NAME perf.studio_baseline_smoke
@@ -83,7 +83,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-546: workspace database scale (Qt Core + Qt Sql through mg_workspace_qt); smoke with 60/120 versions.
     mg_test_program(mg_qt_tests workspace_scale_bench tools/workspace_scale_bench.cpp)
-    target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql psapi)
+    target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql)
     target_compile_definitions(workspace_scale_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(workspace_scale_bench)
     add_test(NAME perf.workspace_scale_smoke
@@ -109,7 +109,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-548: memory budgets (song copies, scene, workspace versions, legacy history with and without the cap, audio).
     mg_test_program(mg_studio_tests memory_budget_bench tools/memory_budget_bench.cpp)
-    target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets psapi)
+    target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets)
     target_compile_definitions(memory_budget_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(memory_budget_bench)
     # perf.memory_budget_checker and perf.memory_budget_record: tests/repo_check/batches/r6-276.cmake (MG-852).

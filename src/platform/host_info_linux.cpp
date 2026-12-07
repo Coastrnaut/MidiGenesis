@@ -88,13 +88,15 @@ ProcessMemory processMemory() {
     ss << in.rdbuf();
     const std::string text = ss.str();
     const std::int64_t priv = statusKiB(text, "RssAnon");
+    const std::int64_t rss = statusKiB(text, "VmRSS");
     const std::int64_t hwm = statusKiB(text, "VmHWM");
     const std::int64_t peak = statusKiB(text, "VmPeak");
-    if (priv < 0 || hwm < 0 || peak < 0) {
+    if (priv < 0 || rss < 0 || hwm < 0 || peak < 0) {
         m.source = "procfs failed";
         return m;
     }
     m.privateBytes = priv;
+    m.workingSet = rss;
     m.peakWorkingSet = hwm;
     m.peakPrivateBytes = peak;
     m.source = "procfs";

@@ -82,11 +82,18 @@ PipeResult runShellPipe(const std::string& commandLine) {
     return res;
 }
 
-// ---- process end and the named lock (chore C47a) ---------------------------------------------------------------------
+// ---- process end, physical memory and the named lock (chore C47a) ---------------------------------------------------
 
 [[noreturn]] void terminateNow(int code) {
     // A kill, not an exit: no stdio flush, no atexit handler, no destructor (as TerminateProcess on Windows).
     ::_exit(code);
+}
+
+std::optional<std::int64_t> physicalMemoryBytes() {
+    const long pages = ::sysconf(_SC_PHYS_PAGES);
+    const long pageSize = ::sysconf(_SC_PAGESIZE);
+    if (pages <= 0 || pageSize <= 0) return std::nullopt;
+    return static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
 }
 
 struct NamedProcessLock::Impl {
