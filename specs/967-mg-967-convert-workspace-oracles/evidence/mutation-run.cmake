@@ -1,6 +1,6 @@
 # MG-967 evidence runner: plants the inputs of one converted file into WORK (never into the tree), then runs the
 # MG-966 mutation driver on evidence/<STEM>.mutation-cases.txt and writes evidence/<STEM>.mutation-log.txt.
-#   cmake -DSTEM=<stem> -DROOT=<repo root> -DBIN=<tests build dir> -DPYTHON=<python> -DWORK=<scratch dir>
+#   cmake -DSTEM=<stem> -DROOT=<repo root> -DBIN=<folder of the built executables (mg_tool_standin)> -DPYTHON=<python> -DWORK=<scratch dir>
 #         [-DCORE_TESTS=<mg_core_tests>] [-DQT_TESTS=<mg_qt_tests>] -P specs/967-.../evidence/mutation-run.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v STEM ROOT WORK PYTHON)
@@ -31,6 +31,53 @@ if(STEM STREQUAL "timeline_readonly_check")
     file(WRITE "${WORK}/comment/src/timeline/c.cpp"
          "// a comment naming saveProject( and #include <QWidget> is ignored\nint c() { return 1; } // fopen( here too\n")
     file(WRITE "${WORK}/empty/src/CMakeLists.txt" "set(MG_CORE_MODULES core timeline)\n")
+endif()
+
+if(STEM STREQUAL "test_baseline_tool")
+    # Planted roots for the old harness, which finds its root from its own path (parents[2]): each gets a copy of the
+    # script under tests/scripts, its tmpclean helper and the two documents (bl_nofix lacks the catalog fixtures).
+    foreach(_n bl_full bl_nofix)
+        set(_r "${WORK}/${_n}")
+        file(MAKE_DIRECTORY "${_r}/tests/scripts" "${_r}/tests/r6/runner" "${_r}/docs/lab/engineering/benchmarks"
+             "${_r}/docs/catalog")
+        file(COPY_FILE "${ROOT}/tests/scripts/test_baseline_tool.py" "${_r}/tests/scripts/test_baseline_tool.py")
+        file(COPY_FILE "${ROOT}/tests/r6/runner/tmpclean.py" "${_r}/tests/r6/runner/tmpclean.py")
+        file(COPY_FILE "${ROOT}/docs/lab/engineering/benchmarks/round1-baseline.json"
+             "${_r}/docs/lab/engineering/benchmarks/round1-baseline.json")
+    endforeach()
+    file(COPY_FILE "${ROOT}/docs/catalog/fixtures.json" "${WORK}/bl_full/docs/catalog/fixtures.json")
+endif()
+
+if(STEM STREQUAL "test_workspace_envelope")
+    # A good dump from the real check program, then one planted dump per defect (each a copy of the good one).
+    execute_process(COMMAND "${CORE_TESTS}" workspace_envelope_core_check "${WORK}/env_good" RESULT_VARIABLE _rc
+                    OUTPUT_QUIET)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "mutation-run: workspace_envelope_core_check failed (${_rc})")
+    endif()
+    foreach(_n hash count json schema field plan canonical)
+        file(COPY "${WORK}/env_good/" DESTINATION "${WORK}/env_${_n}")
+    endforeach()
+    file(GLOB _f "${WORK}/env_hash/score-*.bin")
+    file(APPEND "${_f}" "x")                                                    # component bytes no longer match
+    file(GLOB _f "${WORK}/env_count/envelope-*.bin")
+    file(REMOVE ${_f})                                                         # no envelope component
+    file(GLOB _f "${WORK}/env_json/envelope-*.bin")
+    file(WRITE "${_f}" "not json")                                             # envelope is not JSON
+    file(GLOB _f "${WORK}/env_field/locks-*.bin")
+    file(REMOVE ${_f})                                                         # locks component missing
+    foreach(_case schema plan canonical)
+        file(GLOB _f "${WORK}/env_${_case}/envelope-*.bin")
+        file(READ "${_f}" _t)
+        if(_case STREQUAL "schema")
+            string(REPLACE "mg.revision.envelope/1" "mg.revision.envelope/2" _t "${_t}")
+        elseif(_case STREQUAL "plan")
+            string(REPLACE "\"plan\":null" "\"plan\":\"0\"" _t "${_t}")     # plan hash with plan_state none
+        else()
+            string(REPLACE "{\"constraints\"" "{ \"constraints\"" _t "${_t}") # insignificant whitespace
+        endif()
+        file(WRITE "${_f}" "${_t}")
+    endforeach()
 endif()
 
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"

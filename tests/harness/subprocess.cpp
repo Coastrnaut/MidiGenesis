@@ -227,7 +227,12 @@ bool start(Session::Impl& im, const RunSpec& spec) {
         env = environmentBlock(spec.env);
     }
     const std::wstring cwd = widen(spec.workingDir);
-    const std::wstring app = widen(spec.program);
+    std::wstring app = widen(spec.program);
+    // As CreateProcess does for a searched name, a path without an extension that names no file gets ".exe".
+    if (GetFileAttributesW(app.c_str()) == INVALID_FILE_ATTRIBUTES &&
+        GetFileAttributesW((app + L".exe").c_str()) != INVALID_FILE_ATTRIBUTES) {
+        app += L".exe";
+    }
 
     PROCESS_INFORMATION pi{};
     const DWORD flags = CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW;
