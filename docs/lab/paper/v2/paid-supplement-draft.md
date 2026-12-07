@@ -1,6 +1,6 @@
 # Paid evidence supplement, 500 USD: draft for the owner (research lead, 2026-12-07)
 
-Status: DRAFT. Nothing is approved, registered or spent. The owner's split "Evidence 500, MIDI 400" was relayed by the PM and needs the owner's own confirmation in the research session before it becomes a cap. The MIDI production work (about 400 USD) is engineering's and is not evidence.
+Status: DRAFT design, owner-approved in principle (decisions below); not yet registered, nothing spent. The owner's split "Evidence 500, MIDI 400" was relayed by the PM and needs the owner's own confirmation in the research session before it becomes a cap. The MIDI production work (about 400 USD) is engineering's and is not evidence.
 
 ## 1. What money can and cannot buy
 
@@ -76,3 +76,13 @@ The newest Opus may cost more. The preflight (section 4) caps n from the route's
 4. Arm D (matched budget) in or out. It answers C04 and costs about 90 USD at worst case.
 
 Registration (if approved): a dated deviation-log row with this file's final sha256 and the evidence-build commit, written before MG-769 and before any call.
+
+## 7. Owner decisions (research session, 2026-12-07)
+
+Answers given by the owner in the research session:
+1. Evidence cap: "Confirm 500 USD". Runs Dec 10-12 on the evidence build, hard stop the evening of Dec 12.
+2. Study type: "Tests, own family (Recommended)".
+3. Briefs: "30 tuning prompts (Recommended)".
+4. Arm D: "Include (Recommended)".
+
+Before any call: engineering raises the research share in the C15 key ring to 500 USD before MG-769; the deviation-log registration row is written before MG-769; then step 0 and the no-send real-path probe.
