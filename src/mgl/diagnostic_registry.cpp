@@ -333,6 +333,9 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},
+        {"mgl.ablate.bars", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},
+        {"mgl.ablate.energy", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},
+        {"mgl.ablate.zero_bars", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},
     };
     return k;
 }

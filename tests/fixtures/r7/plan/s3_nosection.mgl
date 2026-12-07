@@ -1,0 +1,8 @@
+MGL 1
+// MG-918 synthetic plan S3 (original): no SECTION, no THEME, no REGISTER (every ablation but full is not applicable).
+COMPOSITION "Synthetic Three"
+TEMPO 120
+KEY G_MAJOR
+METER 4/4
+HARMONY { G | C | D }
+TRACK PAD { ENGINE pad_sustain; ROLE pad }

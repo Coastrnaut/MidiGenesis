@@ -1,0 +1,7 @@
+MGL 1
+// MG-918 planted plan P2: an ENERGY value that is not a number (flat refuses; E02's float() raised).
+COMPOSITION "Planted Two"
+TEMPO 120
+METER 4/4
+SECTION V 4 BARS { TYPE VERSE; ENERGY 0.5.5 }
+TRACK PAD { ENGINE pad_sustain; ROLE pad }
