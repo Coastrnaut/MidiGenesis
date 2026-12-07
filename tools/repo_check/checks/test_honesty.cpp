@@ -51,6 +51,13 @@ std::string programKey(const mg::Json& command) {
     return exe;
 }
 
+// Comparison key: a program key without a trailing ".exe", so the reasons file (written on Windows with .exe names)
+// matches the same runners on Linux and macOS. Both sides already lower-case; messages keep the key as found.
+std::string matchKey(std::string key) {
+    if (key.size() > 4 && key.compare(key.size() - 4, 4, ".exe") == 0) key.resize(key.size() - 4);
+    return key;
+}
+
 struct Entry {
     std::string id;
     std::optional<std::regex> match;
@@ -118,7 +125,7 @@ int run(const Context& ctx) {
             for (const auto& p : r["programs"].asArray()) {
                 const std::string key = asciiLower(p.asString());
                 e.programs.push_back(key);
-                const auto [it, fresh] = byProgram.emplace(key, entries.size());
+                const auto [it, fresh] = byProgram.emplace(matchKey(key), entries.size());
                 if (!fresh)
                     rep.defect(reasonsShown, e.line,
                                "program '" + key + "' is in reasons '" + entries[it->second].id + "' and '" + e.id + "'");
@@ -148,7 +155,7 @@ int run(const Context& ctx) {
             continue;
         }
         const std::string key = programKey(t["command"]);
-        const auto it = byProgram.find(key);
+        const auto it = byProgram.find(matchKey(key));
         if (it == byProgram.end()) {
             rep.defect(reasonsShown, 1,
                        "test '" + name + "' (program '" + key + "') passes on its output pattern alone and has no reason");
@@ -211,6 +218,16 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runCase(base, good);
         c.expect("all-reasoned-passes", o.exit == kExitOk && o.contains("test honesty: OK tests=3 reasons=2"),
                  "three pass-pattern tests with reasons pass; the exit-code test is not selected");
+    }
+    {
+        const std::vector<std::string> posix = {
+            testJson("core.a", "/b/mg_core_tests", {"a"}, true),
+            testJson("governance.b", "/usr/bin/cmake", {"-DX=1", "-P", "/src/tests/b_check.cmake"}, true),
+            testJson("governance.c", "/usr/bin/python3", {"-I", "/src/tests/c_check.py", "--all"}, true),
+        };
+        const auto o = runCase(posix, good);
+        c.expect("posix-runner-matches-exe-reason", o.exit == kExitOk && o.contains("test honesty: OK tests=3 reasons=2"),
+                 "a runner without the .exe suffix matches the reason listed with it");
     }
     {
         auto t = base;
