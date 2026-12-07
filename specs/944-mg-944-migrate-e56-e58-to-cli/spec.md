@@ -117,6 +117,17 @@ docs/lab/engineering/rounds/round7/equivalence/e56.md and e58.md.
 - Q: What inputs are compared? → A: P (the old tests' planted synthetic corpora over dev plans) for every field; I (the
   real MG-286 recorded corpus) for intermediates only, as the rows allow; never the holdout, its backup or the sealed
   briefs.
+- Q: How are Python's `round(x, 6)` and `round(x, 9)` reproduced? → A: With the stats port's Python-compatible rounding
+  (pyRound6, and the same correctly rounded decimal rule for 9 places), never printf-style rounding; the equivalence
+  test includes values on a rounding boundary.
+- Q: What tolerance applies where only floating-point order differs? → A: The reproduction-rules.md Track B tolerance
+  per field via `mg_evidence equiv`; outcomes, counts, statuses, X8 agreement and every record exactly equal.
+- Q: Where do E58's engine seeds come from? → A: steps.json `context.seeds` (the runner's seeds, D2), first N_SEEDS 5;
+  the step list loops over the same list and the analysis reads it from steps.json, so both agree.
+- Q: How are the per-cell runner exclusions reproduced? → A: The analysis applies the old rules to each recorded call's
+  exit and envelope (timeout, exit 1, nonzero without an envelope: excluded with "timeout" or "crash exit N"; other
+  nonzero: refused) and returns the exclusions in the envelope in call order, plus the plan-hash-mismatch exclusions
+  first, as the old scripts did.
 
 ## Requirements *(mandatory)*
 
