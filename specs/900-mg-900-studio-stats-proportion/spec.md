@@ -11,6 +11,26 @@ docs/lab/engineering/rounds/round7/round7-plan.md section 6, MG-900; research co
 binomial, McNemar and rule of three are among the methods an entry may use only after its stats feature passes);
 docs/lab/paper/v2/equivalence-checklist.md section 1 (conditions 7 and 9).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: Does the command take `--clusters` as the plan sketch lists? → A: No: no stats.py proportion function takes
+  clusters; a clustered proportion interval is a cluster bootstrap of the 0/1 values and goes through
+  `studio stats bootstrap` (MG-902). An unknown `clusters` param exits 2 (FR-001, FR-009).
+- Q: Which Wilson z is used at level 0.95? → A: The registered constant 1.959963984540054 (stats.py's default
+  argument); at any other level `_z(level)`, as stats.py's risk-difference functions do (FR-005).
+- Q: How is the MDE rounded? → A: As stats.py: Python `round(x, 6)` (correctly rounded to six decimals); null with
+  the note "no test of size n can reject at this power" when stats.py returns None (FR-002).
+- Q: How is `p` chosen for the paired form when stats.py's McNemar returns one p per alternative? → A: The command
+  calls `mcnemar_exact(b, c, alternative)` once for the chosen alternative and also reports all three under
+  `mcnemar.p_two_sided`, `p_greater`, `p_less` so a caller never needs a second call (FR-003).
+- Q: What does the result hold for `p` in the independent form? → A: Fisher's p of the chosen alternative; the
+  risk-difference interval has no p (FR-004, FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One call gives every proportion result an analysis needs (Priority: P1)
@@ -92,10 +112,10 @@ exact_mcnemar, exact_binomial, fisher_exact, rule_of_three and wilson_ci with th
   (`k1`, `n1`, `k2`, `n2`), on both studio hosts, without a song.
 - **FR-002**: For the single form the result MUST hold estimate k / n, `wilson` [low, high], `clopper_pearson`
   [low, high], `binomial` (the stats.py binomial_exact output), `rule_of_three` (the stats.py output) and, with
-  `mde_power`, `mde` (stats.py binomial_mde at `alpha`, default 0.05; null with a note when no test of that size can
-  reject).
-- **FR-003**: For the paired form the result MUST hold `mcnemar` {p, alternative, b, c, n_discordant} from
-  stats.py mcnemar_exact, `risk_difference` (stats.py paired_risk_difference row) and `odds_ratio` (stats.py
+  `mde_power`, `mde` (stats.py binomial_mde at `alpha`, default 0.05, rounded to six decimals as stats.py; null with
+  the note "no test of size n can reject at this power" when stats.py returns None).
+- **FR-003**: For the paired form the result MUST hold `mcnemar` {p, p_two_sided, p_greater, p_less, b, c,
+  n_discordant} from stats.py mcnemar_exact (one call per alternative), `risk_difference` (stats.py paired_risk_difference row) and `odds_ratio` (stats.py
   mcnemar_odds_ratio row).
 - **FR-004**: For the independent form the result MUST hold `risk_difference` (stats.py risk_difference row) and
   `fisher` (stats.py fisher_exact output on [[k1, n1 - k1], [k2, n2 - k2]]).
