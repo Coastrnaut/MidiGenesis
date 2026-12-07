@@ -19,7 +19,7 @@ struct Heads {
     std::vector<std::string> branches, hashes;
 };
 
-Heads headsOf(AlbumWorld& aw, const AlbumRun& r) {
+[[maybe_unused]] Heads headsOf(AlbumWorld& aw, const AlbumRun& r) {
     Heads h;
     h.branches = r.trackBranches;
     for (const auto& b : r.trackBranches) h.hashes.push_back(aw.hashOf(b));

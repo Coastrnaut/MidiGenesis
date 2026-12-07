@@ -1,5 +1,10 @@
 """Download the paper's source PDFs listed in sources.json (tools/build_sources.py) into docs/lab/pdf (gitignored).
 
+docs/lab/pdf is a folder junction to the pdf/ folder of a local clone of the private MG-doc repository, which is the
+single copy of the cache (owner 2026-12-07). A missing docs/lab/pdf stops the tool with setup steps; it is never
+created. New files are added to MG-doc's index.csv (file, bytes, sha256, work metadata), and the tool prints the git
+commands to commit and push MG-doc. Subfolders are refused: the folder stays flat.
+
 Only the pdf_url values recorded in sources.json are fetched. An arXiv work with no recorded URL is resolved through
 OpenAlex (doi 10.48550/arXiv.<id>; optional API key read from --openalex-key-file or OPENALEX_KEY_FILE and sent only
 as a bearer header, never printed or stored) and fetched directly from https://arxiv.org/pdf/<id>; the arXiv
@@ -18,6 +23,7 @@ usage: python -I tools/downloads.py [--out DIR] [--dry-run] [--verify] [--only W
                                     [--retries N] [--timeout S] [--report PATH] [--openalex-key-file F]
 """
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -31,7 +37,10 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAPER = os.path.dirname(HERE)
 REPO = os.path.abspath(os.path.join(PAPER, "..", "..", ".."))
-DEFAULT_OUT = os.path.join(REPO, "docs", "lab", "pdf")  # gitignored (docs/lab/pdf/.gitignore); never git-add it
+DEFAULT_OUT = os.path.join(REPO, "docs", "lab", "pdf")  # junction to MG-doc/pdf, ignored by docs/lab/.gitignore; never git-add it
+MGDOC_SETUP = ("  git clone https://github.com/Coastrnaut/MG-doc.git C:\\GIT\\MG-doc\n"
+               "  cmd /c mklink /J {path} C:\\GIT\\MG-doc\\pdf\n(see docs/lab/README.md)")
+INDEX_FIELDS = ["file", "bytes", "sha256", "work_key", "doi", "title", "license", "source_url"]
 DEFAULT_REPORT = os.path.join(os.environ.get("TEMP", PAPER), "downloads-report.json")
 UA = "MidiGenesis-research-downloader/1.0"
 ARXIV_HOSTS = ("arxiv.org", "export.arxiv.org", "www.arxiv.org")
@@ -73,6 +82,43 @@ def sha256_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def pdf_root(path):
+    """(real folder, MG-doc index.csv or None) for the cache folder. Stops with setup steps if the folder is missing
+    or has subfolders; never creates it. A plain folder (not linked to MG-doc) works but is reported as not backed up."""
+    if not os.path.isdir(path):
+        sys.exit(f"{path} is missing. It must be a junction to the pdf folder of the private MG-doc clone:\n"
+                 + MGDOC_SETUP.format(path=path))
+    real = os.path.realpath(path)
+    nested = sorted(d for d in os.listdir(real) if os.path.isdir(os.path.join(real, d)))
+    if nested:
+        sys.exit(f"{path} must be flat (no subfolders); move the files up one level first: {nested[:10]}")
+    index = os.path.join(os.path.dirname(real), "index.csv")
+    if not os.path.isfile(index):
+        print(f"warning: {path} is not linked to the MG-doc clone; files written here are not backed up:\n"
+              + MGDOC_SETUP.format(path=path))
+        return real, None
+    return real, index
+
+
+def update_index(real, index, by_file):
+    """Append an index.csv row for every file in the folder that has none. Returns the new file names."""
+    with open(index, encoding="utf-8", newline="") as f:
+        known = {r["file"] for r in csv.DictReader(f)}
+    rows = []
+    for n in sorted(os.listdir(real)):
+        p = os.path.join(real, n)
+        if n in known or n.endswith(".part") or n.startswith(".") or not os.path.isfile(p):
+            continue
+        w = by_file.get(n, {})
+        rows.append({"file": n, "bytes": os.path.getsize(p), "sha256": sha256_file(p), "work_key": w.get("work_key", ""),
+                     "doi": w.get("doi", ""), "title": w.get("title", ""), "license": w.get("license") or "",
+                     "source_url": w.get("pdf_url", "")})
+    if rows:
+        with open(index, "a", encoding="utf-8", newline="") as f:
+            csv.DictWriter(f, fieldnames=INDEX_FIELDS, lineterminator="\n").writerows(rows)
+    return [r["file"] for r in rows]
 
 
 def target_name(w):
@@ -147,7 +193,8 @@ def main():
     a = ap.parse_args()
 
     src = json.load(open(a.sources, encoding="utf-8"))
-    out = os.path.abspath(a.out)
+    out, index = pdf_root(os.path.abspath(a.out))
+    by_file = {}
     works = select(src["works"], a)
     report = {"tool": "downloads.py", "date": time.strftime("%Y-%m-%d %H:%M:%S"), "out": out,
               "mode": "verify" if a.verify else ("dry-run" if a.dry_run else "download"), "items": []}
@@ -181,10 +228,10 @@ def main():
         if a.dry_run:
             add({**base, "status": "would-download" + ("" if st == "missing" else "-" + st)})
             continue
-        if not os.path.isdir(out):
-            os.makedirs(out, exist_ok=True)
         dest = os.path.join(out, name)
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        stem_name = name[:-4] if name.lower().endswith(".pdf") else name
+        for n in (name, stem_name + ".mismatch.pdf", stem_name + ".unverified.pdf"):
+            by_file[n] = w
         part = dest + ".part"
         err, body = None, None
         for attempt in range(a.retries + 1):
@@ -228,6 +275,14 @@ def main():
             add({**base, "status": "downloaded-unverified", "sha256": got, "bytes": len(body),
                  "kept_as": os.path.relpath(final, out).replace(os.sep, "/")})
 
+    if index and not (a.verify or a.dry_run):
+        added = update_index(out, index, by_file)
+        if added:
+            mg = os.path.dirname(index)
+            print(f"MG-doc: {len(added)} new file(s) added to index.csv. Commit and push the private archive:\n"
+                  f"  git -C {mg} add pdf index.csv\n"
+                  f"  git -C {mg} commit -m \"Add {len(added)} source file(s)\"\n"
+                  f"  git -C {mg} push")
     report["counts"] = counts
     report["selected"] = len(works)
     os.makedirs(os.path.dirname(os.path.abspath(a.report)), exist_ok=True)

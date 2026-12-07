@@ -6,7 +6,7 @@ set(_mg871_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey")
 mg_test_program(mg_core_tests r6_multikey_check "${_mg871_dir}/multikey_check.cpp")
 target_link_libraries(r6_multikey_check PRIVATE mg_core)
 mg_apply_flags(r6_multikey_check)
-foreach(_m IN ITEMS rollover caps no_resend)
+foreach(_m IN ITEMS rollover caps no_resend hard_stop)  # hard_stop: chore C32
     add_test(NAME core.r6_multikey_${_m} COMMAND mg_core_tests r6_multikey_check ${_m} "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/${_m}")
     set_tests_properties(core.r6_multikey_${_m} PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_check: OK ${_m}")
 endforeach()

@@ -75,7 +75,7 @@ const Track* trackNamed(const Composition& c, const std::string& name) {
     return nullptr;
 }
 
-std::string sectionLabel(const Section& s, int index) {
+[[maybe_unused]] std::string sectionLabel(const Section& s, int index) {
     std::string l = s.label.empty() ? "section" + std::to_string(index + 1) : s.label;
     if (l.size() > 64) l.resize(64);
     return l;

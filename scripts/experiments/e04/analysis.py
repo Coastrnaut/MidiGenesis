@@ -74,13 +74,18 @@ def mg286_plans(root):
 
 
 # ------------------------------------------------------------------------------------------------- studio calls
-def call(ctx, unit, args):
+def call(ctx, unit, args, refusals=None):
+    """The result of one studio call, or None (excluded). A refusal (exit 1..10) is appended to `refusals` as
+    (exit code, error code) when a list is given (chore C36: the refused plantings)."""
     code, env = ctx.studio("release", "midigenesis_ws", args)
     if code is None or not 0 <= code <= 10:
         ctx.exclude(unit, "timeout" if code is None else f"crash exit {code}")
         return None
     if code != 0:
-        ctx.exclude(unit, f"refused exit {code} {((env or {}).get('error') or {}).get('code')}")
+        err = ((env or {}).get('error') or {}).get('code')
+        ctx.exclude(unit, f"refused exit {code} {err}")
+        if refusals is not None:
+            refusals.append((code, err))
         return None
     return (env or {}).get("result") or {}
 
@@ -135,6 +140,34 @@ def recall_row(cases, det):
     row = stats.cluster_bootstrap_ci(list(by_song.values()), resamples=RESAMPLES, effect=f"{det} recall")
     est = sum(per_song.values()) / len(per_song) if per_song else float("nan")
     return dict(row, estimate=est, per_song=per_song, n_songs=len(per_song))
+
+
+def refused_listing(cases):
+    """Chore C36 (deviation-log E04 row of 2026-12-05): the refused plantings by song, each with its transform, size
+    and refusal code. They are excluded from the primary's per-song recall."""
+    out = {}
+    for c in cases:
+        if "refusal" in c:
+            out.setdefault(c["song"], []).append({"case": c["id"], "transform": c["transform"], "size": c["level"],
+                                                  "refusal_code": c["refusal"]["code"], "exit": c["refusal"]["exit"]})
+    return out
+
+
+def refusals_as_misses(cases, primary_estimate):
+    """Chore C36: the registered sensitivity. Per-song recall of the motif finder over every planting (672 in the run
+    of record) with a refused planting counted as a miss; other unobserved cases stay excluded as in the primary.
+    Estimate and interval only; a disagreement with the primary (the two on different sides of 0.8) is named."""
+    rows = [dict(c, motif={"flag": False}) if "refusal" in c else c for c in cases]
+    row = recall_row(rows, "motif")
+    n = sum(1 for c in rows if c["motif"] is not None)
+    out = {"metric": "mean per-song recall of the motif finder, refused plantings counted as misses",
+           "denominator": n, "planned": len(cases), "refused": sum("refusal" in c for c in cases),
+           "estimate": row["estimate"], "interval": row["interval"], "interval_method": "cluster_bootstrap_ci",
+           "per_song": row["per_song"], "n_songs": row["n_songs"], "disagreement": None}
+    if primary_estimate is not None and row["n_songs"] and (row["estimate"] > MU) != (primary_estimate > MU):
+        out["disagreement"] = (f"primary estimate {primary_estimate:.6g} and sensitivity estimate {row['estimate']:.6g} "
+                               f"fall on different sides of {MU}")
+    return out
 
 
 def rate(k, n):
@@ -204,7 +237,7 @@ def analyze(ctx):
              for e in json.loads((ctx.root / SEEDS).read_text(encoding="utf-8"))["entries"]}
     mg286 = mg286_plans(ctx.root)
     work = ctx.out_dir / "cases"
-    cases, negs = [], []
+    cases, negs, refusals = [], [], {}  # refusals: case id -> {exit, code} (chore C36; kept out of cases.json)
     for song in BRIEFS:
         src = ctx.root / SONGS / f"{song}.mgl"
         for t in USE_TRANSFORMS:
@@ -216,10 +249,13 @@ def analyze(ctx):
                 case = {"id": cid, "song": song, "transform": t, "level": level, "seed": seeds[(song, t)],
                         "targets": None, **{k: None for k in DETECTORS}}
                 cases.append(case)
+                refused = []
                 r = call(ctx, cid + "|plant", ["lab", "plant", "--song", str(src), "--transform", t, "--level",
                                                str(level), "--seed", str(case["seed"]), "--out", str(d / "p.mgproj"),
-                                               "--labels-out", str(d / "labels.json"), "--overwrite"])
+                                               "--labels-out", str(d / "labels.json"), "--overwrite"], refused)
                 if r is None:
+                    if refused:
+                        refusals[cid] = {"exit": refused[0][0], "code": refused[0][1]}
                     continue
                 occ = json.loads((d / "labels.json").read_text(encoding="utf-8")).get("occurrences") or []
                 if not occ:
@@ -273,6 +309,9 @@ def analyze(ctx):
         secondary["calibrated"][det] = calibrate(cases, unrelated, det, fold)
     rec = secondary["recall"]["motif"]
     per_song = rec["per_song"]
+    marked = [dict(c, refusal=refusals[c["id"]]) if c["id"] in refusals else c for c in cases]
+    secondary["refused_plantings"] = refused_listing(marked)
+    secondary["recall_refusals_as_misses"] = refusals_as_misses(marked, rec["estimate"] if per_song else None)
     if len(per_song) < 2:
         return {"outcome": "not_estimable", "reason": f"{len(per_song)} song(s) with an observed motif-finder recall",
                 "coverage": [{"unit": c["id"], "status": "observed" if c["motif"] else "excluded"} for c in cases],

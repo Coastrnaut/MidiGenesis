@@ -248,6 +248,17 @@
         }
       ]
     },
+    "keys import": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_keys.cpp",
+          "calls": [
+            "ai::saveKeyRingLedger("
+          ]
+        }
+      ]
+    },
     "keys caps": {
       "kind": "cli_only",
       "cli": [
@@ -1568,6 +1579,44 @@
             "xstats::percentileBootstrapCi(",
             "xstats::clusterBootstrapCi(",
             "xstats::bcaCi("
+          ]
+        }
+      ]
+    },
+    "stats power": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_power.cpp",
+          "calls": [
+            "xstats::sizeEntry(",
+            "xstats::freezeProblem(",
+            "xstats::retrodesign("
+          ]
+        }
+      ]
+    },
+    "stats multiverse": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_multiverse.cpp",
+          "calls": [
+            "xstats::validateMultiverse(",
+            "xstats::specificationCurve(",
+            "xstats::curveSvg("
+          ]
+        }
+      ]
+    },
+    "stats validate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats_validate.cpp",
+          "calls": [
+            "xstats::runSimulation(",
+            "xstats::validatedMethodsDocument("
           ]
         }
       ]

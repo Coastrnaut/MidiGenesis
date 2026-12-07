@@ -275,6 +275,7 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
     if (j["keys"].size() > 64) return corrupt("too many keys");
     KeyRingLedger l;
     l.combinedCapMicros = j["combined_cap_micros"].asInt();
+    if (l.combinedCapMicros == kLegacyCombinedCapMicros) l.combinedCapMicros = kCombinedCapMicros;  // chore C32 (owner 2026-12-07)
     std::set<std::string> seen;
     for (const auto& o : j["keys"].asArray()) {
         if (!closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed"})) return corrupt("key fields");
@@ -348,6 +349,24 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
         return bad("keyring.ledger_write", "the key-ring ledger could not be replaced; nothing was sent");
     }
     return okStatus();
+}
+
+// ---------------- hard stop (chore C32) ----------------
+bool keyRingHardStopReached(std::string_view t) {
+    // "YYYY-MM-DDTHH:MM:SS" then optional ".fff..." and a final 'Z'.
+    static constexpr std::string_view shape = "dddd-dd-ddTdd:dd:dd";
+    if (t.size() < shape.size() + 1 || t.back() != 'Z') return true;
+    for (std::size_t i = 0; i < shape.size(); ++i) {
+        const char c = t[i];
+        if (shape[i] == 'd' ? (c < '0' || c > '9') : c != shape[i]) return true;
+    }
+    const std::string_view rest = t.substr(shape.size(), t.size() - shape.size() - 1);
+    if (!rest.empty()) {
+        if (rest.front() != '.' || rest.size() < 2) return true;
+        for (std::size_t i = 1; i < rest.size(); ++i)
+            if (rest[i] < '0' || rest[i] > '9') return true;
+    }
+    return t.substr(0, shape.size()) >= std::string_view(kKeyRingHardStopUtc).substr(0, shape.size());
 }
 
 // ---------------- decision ----------------
@@ -492,6 +511,15 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     return okStatus();
 }
 
+Status KeyRingSession::checkHardStop() {
+    std::lock_guard<std::mutex> g(m_);
+    if (!keyRingHardStopReached(clock_())) return okStatus();
+    noticeLocked(KeyRingNotice{"stop", std::string("Paid Claude work stopped: the key-ring hard stop of ") + kKeyRingHardStopText +
+                                           " has passed. Nothing was sent; the studio continues offline."});
+    return bad("keyring.hard_stop", std::string("the key-ring hard stop of ") + kKeyRingHardStopText +
+                                        " has passed; nothing was sent and the studio continues offline");
+}
+
 Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     std::lock_guard<std::mutex> g(m_);
     const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
@@ -591,6 +619,8 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
         return failedResponse(*this, makeFailure(FailureKind::SpendLimit, "keyring.unreservable",
                                                  "the worst-case cost of this request is unknown (no complete price for the model), so it cannot be "
                                                  "reserved against the key caps; nothing was sent"));
+    if (!inner_.isMock())
+        if (auto hs = session_.checkHardStop(); !hs.ok()) return failedResponse(*this, makeFailure(FailureKind::SpendLimit, hs.error().code, hs.error().message));
     const std::int64_t worst = std::max<std::int64_t>(0, worstMicros(pre.cost.amount));
     auto label = session_.preflight(worst);
     if (!label.ok()) return failedResponse(*this, makeFailure(FailureKind::SpendLimit, label.error().code, label.error().message));

@@ -1,6 +1,6 @@
 # MG-303 research note: task analysis
 
-Source: S303. The full record is in [sources.json](../../../research/sources.json) and the
+Source: S303. The full record is in [register/sources/](../../../research/register/sources/) and the
 [source register](../../../research/source-register.md).
 
 | Source | Section | Paraphrase | Design hypothesis | Alternative considered | Test |

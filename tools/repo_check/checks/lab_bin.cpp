@@ -234,12 +234,20 @@ std::optional<fs::path> findQtBin(const fs::path& buildDir, const std::optional<
 }
 
 // ------------------------------------------------------------------------------------------------------ helpers
-std::int64_t unixTime(const fs::file_time_type& t) {
-    const auto sys = std::chrono::clock_cast<std::chrono::system_clock>(t);
+// file_clock -> system_clock. libc++ has no std::chrono::clock_cast; it offers file_clock::to_sys instead.
+std::chrono::system_clock::time_point toSystemClock(const fs::file_time_type& t) {
+#if defined(_LIBCPP_VERSION)
+    return std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::file_clock::to_sys(t));
+#else
+    return std::chrono::clock_cast<std::chrono::system_clock>(t);
+#endif
+}
+[[maybe_unused]] std::int64_t unixTime(const fs::file_time_type& t) {
+    const auto sys = toSystemClock(t);
     return std::chrono::duration_cast<std::chrono::seconds>(sys.time_since_epoch()).count();
 }
 double unixTimeExact(const fs::file_time_type& t) {
-    const auto sys = std::chrono::clock_cast<std::chrono::system_clock>(t);
+    const auto sys = toSystemClock(t);
     return std::chrono::duration<double>(sys.time_since_epoch()).count();
 }
 
@@ -427,7 +435,7 @@ int prepare(const Context& ctx) {
                   << dirty.size() << " paths outside docs/lab/)\n";
         std::cout << "build dir " << nativePath(buildDir) << " preset " << preset << "\n";
         for (const auto& p : exes) {
-            const auto t = std::chrono::clock_cast<std::chrono::system_clock>(fs::last_write_time(p));
+            const auto t = toSystemClock(fs::last_write_time(p));
             const std::string n = utf8(p.filename());
             std::cout << "  exe " << n << " " << fs::file_size(p) << " bytes mtime " << utcText(t, false)
                       << (std::find(stale.begin(), stale.end(), n) != stale.end() ? " STALE" : "") << "\n";

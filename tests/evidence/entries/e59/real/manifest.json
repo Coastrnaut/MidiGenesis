@@ -1,0 +1,17 @@
+{
+ "schema": "mg.r7.captures/1",
+ "source": "midigenesis_ws studio, slot Release build, development song tests/fixtures/mgl/genres/pop.mgl realised with --seed 11; metrics_card.json keeps the first 5 of the real cards (the whole output is 600 KB, every card has the same keys); no R6-004 input, no holdout",
+ "commands": [
+  "studio snapshot --input tests/fixtures/mgl/genres/pop.mgl --seed 11 --out pop.mid --overwrite",
+  "studio lab control --kind constant --like pop.mid --seed 11 --out ctl.mid",
+  "studio analyze --all --composite --input pop.mid",
+  "studio metrics card --all"
+ ],
+ "full_metrics_card_sha256": "a66cec1ab2a42b06aa3518fbd7ece307c3f3dda94df57ebe13e3e9b15a70ffab",
+ "files": {
+  "analyze_composite": "1c969dac5702ecab722d06772122d6bf043404a0b0005fe73e927742fa31be0d",
+  "lab_control": "ceaf76f6d1153ee0857f1cc41cbcc78e841b261d6f487560e4d16fc8690117d5",
+  "metrics_card": "cdcf6541bd8046f58cae516c1709075dede1184c8a6e716b070f1b10f8f80116",
+  "snapshot": "9fdf36faf6d273bebdebdb460e5c1b22566190c193705bd41e05b084c400e22f"
+ }
+}

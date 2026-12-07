@@ -228,6 +228,20 @@ def boundary_rows(seams, smf_bytes, problems):
     return rows
 
 
+def sep1_of(seams, unit):
+    """Whether the seam report names voice separation sep/1. Chore C21: studio analyze --all prints
+    cadence_voice_separation (src/analysis/metric_seam.cpp:303, always written); voice_separation (the checker's name,
+    src/theory/checkers_harmony.cpp:1110) is accepted too. Chore C29: when NEITHER key is present the seam report is not
+    the one studio writes, so that is a runner failure (the analysis raises, run_experiment records not_run), never
+    "no sep/1". cadence_scope_flags (always written, metric_seam.cpp:299) is required the same way."""
+    names = ("cadence_voice_separation", "voice_separation")
+    if not any(k in seams for k in names):
+        raise KeyError(f"studio analyze --all seams for {unit}: neither cadence_voice_separation nor voice_separation")
+    if "cadence_scope_flags" not in seams:
+        raise KeyError(f"studio analyze --all seams for {unit}: no cadence_scope_flags")
+    return "sep/1" in [seams[k] for k in names if k in seams] or "sep/1" in seams["cadence_scope_flags"]
+
+
 def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
     """Snapshot plus the two analyses of one (plan, seed, mode); None on a technical failure (excluded, listed)."""
     unit = f"{plan_set}/{song}/s{seed}/{mode}"
@@ -263,9 +277,7 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         "overlap_rewrites": (find(envs[0], "output") or {}).get("overlap_rewrites"),
         "identity_check": "holds by construction" if by_construction and identity else "computed",
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
-        # chore C21: studio analyze --all prints cadence_voice_separation (metric_seam.cpp); voice_separation kept too
-        "sep1": "sep/1" in (seams.get("cadence_voice_separation"), seams.get("voice_separation"))
-        or "sep/1" in (seams.get("cadence_scope_flags") or []),
+        "sep1": sep1_of(seams, unit),
         "boundaries": boundary_rows(seams, smf_bytes, problems),
         "metrics": {k: v.get("normalised") for k, v in metric_values(envs[1]).items()
                     if not k.startswith("seam.") and isinstance(v, dict)

@@ -21,7 +21,8 @@ optional arXiv version checks against https://arxiv.org/pdf/<id>), so reruns are
 OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer header; it is never printed, logged or written.
 
 usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
-Cached copies are looked up in docs/lab/pdf first (gitignored, one flat folder without subfolders; filled by tools/downloads.py), then in the
+Cached copies are looked up in docs/lab/pdf first (a junction to the private MG-doc clone's flat pdf folder, see docs/lab/README.md;
+filled by tools/downloads.py; a missing folder stops the run), then in the
 research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
 (run from anywhere; paths are resolved relative to this file)
 """
@@ -57,6 +58,7 @@ MANUAL_CACHE_NAMES = {
 
 sys.path.insert(0, HERE)
 import integrate  # noqa: E402  (reuse load_reviews / countable / norm_key)
+import downloads  # noqa: E402  (pdf_root: the MG-doc cache folder check)
 
 ARXIV_RE = re.compile(r"^(?:arxiv-|ax-)?((?:\d{4}\.\d{4,5})|(?:[a-z\-]+_\d{7}))(v\d+)?\.pdf$", re.I)
 
@@ -373,12 +375,10 @@ def main():
     print("hashing cache ...")
     by_sha, by_name = {}, {}
     for ri, rdir in enumerate(roots):
+        if ri == 0:  # docs/lab/pdf: junction to the MG-doc clone's flat pdf folder; missing or nested stops the run
+            downloads.pdf_root(rdir)
         if not os.path.isdir(rdir):
             continue
-        if ri == 0:  # docs/lab/pdf holds all PDFs in one flat folder (owner 2026-12-06): refuse subfolders
-            nested = [os.path.relpath(os.path.join(r, f), rdir) for r, _, fs in os.walk(rdir) if r != rdir for f in fs]
-            if nested:
-                sys.exit(f"docs/lab/pdf must be flat; move these files up one level first: {sorted(nested)[:10]}")
         for root, _, files in os.walk(rdir):
             for fn in files:
                 if fn.startswith(".git") or fn.endswith(".part"):

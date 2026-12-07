@@ -90,7 +90,7 @@ bool reassignable(TaskState s) {
     return s == TaskState::Queued || s == TaskState::Ready || s == TaskState::Failed || s == TaskState::Interrupted;
 }
 
-std::string stateWords(TaskState s) {
+[[maybe_unused]] std::string stateWords(TaskState s) {
     switch (s) {
         case TaskState::WaitingApproval: return "waiting for approval";
         case TaskState::Uncertain: return "uncertain (a request may have been sent)";
