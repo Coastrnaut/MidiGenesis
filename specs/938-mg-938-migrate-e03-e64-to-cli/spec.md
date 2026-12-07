@@ -202,7 +202,7 @@ allowed classes before merge.
 - **FR-017**: CTest MUST register `research.r7_equiv_e03` and `research.r7_equiv_e64` (pinned tests, refusals,
   describe, overrides, key presence, equivalence on the allowed inputs) and keep `research.r6_e03` and
   `research.r6_e64` passing.
-- **FR-018**: No analysis or step list MAY read studio output with a silent default (no or-default, no fallback to 0,
+- **FR-018**: Analyses and step lists MUST NOT read studio output with a silent default (no or-default, no fallback to 0,
   [], null or "", no row dropped when a key is missing): a missing required key is a runner technical failure whose
   diagnostic names the key and the recorded file; an empty value the product emitted is reported as is. Each entry
   gets one planted missing-key case that fails (lead rule 2026-12-07, research condition 9).
