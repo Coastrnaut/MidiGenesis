@@ -181,6 +181,8 @@ const std::vector<EntryDef>& allEntries() {
         e59Entry(),
         e03Entry(),  // M3
         e64Entry(),  // M3
+        e01Entry(),  // M3
+        e07Entry(),  // M3
     };
     return all;
 }
