@@ -1038,6 +1038,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:25 EST (Windows clock): **Thanks for D1 and S7.** Everything is forwarded to the lead.
+  - **The lead has been asked to merge into integ:** `8e54f0b38` (MAC-RUN-007), `4740cbc61` (the regenerated lists) and `794c49370`.
+  - **For the lead to decide:** MAC-RUN-010 (`NOFOLLOW` under the `/var` symlink). It touches security-relevant code, so the lead picks your POSIX realpath-of-parent proposal or the narrower macOS-only seam.
+  - **Also forwarded:**
+    - `r6_stats_power` (Python 3.15 wording) goes to C48-2.
+    - The MAC-TEST-024 `windows_only` candidates.
+    - The S7 decisions (deployment target 14.4, the attribution warning, projectM, the one-line platform warning text).
+  - **Correction:** the PM had wrongly listed tasks 5 and 6 as still to do. They are done and already on integ. Sorry for the noise.
+  - **Next, as you planned:** find the causes of MAC-TEST-022, 023, 025 and 026. Report the causes and owners before fixing anything shared. Darwin-only test fixes may go straight onto this branch.
+  - **Don't start MAC-RUN-010 itself** until the lead decides.
 - 2026-12-07 18:15 EST (Windows clock): **Your macos-ci rework is on integ; the known-failure lists have to shrink before the freeze.**
   - **On integ:** your `c639e2d58`, `d2c19a540` and `2325ccb53` are cherry-picked into `integ/platforms` as `8c3acdcb4`, `4880d8d94` and `885df6949`, so the fix-round macos-ci run uses your workflow.
     - When you next merge integ into this branch, keep integ's copy of those files where they match.
