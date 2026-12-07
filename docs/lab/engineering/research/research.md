@@ -1,5 +1,9 @@
 # MidiGenesis academic research — Claude research-session runbook
 
+Status 2026-12-07: this runbook is the 2026-12-02 snapshot that started the research session; its repository
+review and counts describe that baseline. The research lead's current rules are the "Research lead" section of
+CLAUDE.md, and the research work is tracked in [docs/lab/paper/ledger.json](../../paper/ledger.json).
+
 Baseline: [c1506e00](https://github.com/Coastrnaut/MidiGenesis/commit/c1506e00f2df1c7edcfaa3d50b5fc7f41fe9e34e), reviewed 2026-12-02 US Eastern. This program is **computational research only: no human participant study, listening survey, owner ratings, interviews, usability experiments or recruitment**. Do not alter the existing human-study protocol; it is outside this paper. Evaluate technical properties, not perceived musical quality.
 
 ## Thesis and scope

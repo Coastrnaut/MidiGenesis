@@ -3,7 +3,7 @@
 Snapshot: 6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb; initial research 2026-11-30. Sources R01–R15 and R18–R20 were surfaced through web research; R16–R17 are official documentation starting points to verify at implementation. This is a literature triage, not a completed full-text systematic review. No code or data copied. Claude must retrieve original full texts where available, identify exact sections, distinguish hypotheses from evidence, and expand the register to 40+ reviewed sources. Store PDFs only in a local ignored cache where permitted, record URL/hash/date and never commit restricted copies. No external music models or copyrighted corpus needed.
 
 **MG-140 status (2026-11-30):** the verified register now lives in [source-register.md](source-register.md)
-(human-readable) and [sources.json](sources.json) (machine-readable, checked by `python -I scripts/research_check.py`
+(human-readable) and [sources.json](register/sources/) (machine-readable, since split into one file per entry under `register/`; checked by `python -I scripts/research_check.py`
 and CTest `governance.research_register`). It holds 86 sources verified by live retrieval, maps all 165 active
 features MG-137..MG-301 to sources or explicit rationales, and records
 excluded candidates. `sources.json` supersedes the `round2-sources.json` name proposed in the method section
