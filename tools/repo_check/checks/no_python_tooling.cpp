@@ -86,6 +86,9 @@ const std::vector<Entry>& realAllowlist() {
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
             // is tests/r6/runner/entry_plant.py).
             {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
+            // MG-769: planted-repository tests of evidence.py build-freeze and build-check.
+            {"tests/r6/evidence_build/", Kind::Permanent, "",
+             "tests of the evidence build freeze in scripts/experiments/evidence.py"},
             {"tests/r6/e01/", Kind::Permanent, "", "tests of the E01 analysis in scripts/experiments/"},
             {"tests/r6/e02/", Kind::Permanent, "", "tests of the E02 analysis in scripts/experiments/"},
             {"tests/r6/e07/", Kind::Permanent, "", "tests of the E07 analysis in scripts/experiments/"},

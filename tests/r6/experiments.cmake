@@ -408,3 +408,21 @@ set_tests_properties(research.r6_e29_dry_run PROPERTIES LABELS research PASS_REG
 add_test(NAME research.r6_e31 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e31/test_e31.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e31: OK" TIMEOUT 900)
+
+# MG-769 (R6-230): evidence build freeze checks (scripts/experiments/evidence.py build-check, build-freeze
+# --check-only) on planted git repositories, ledgers and records in a scratch folder under the build tree, then the
+# live check on this repository (pre_freeze until the record exists); the configurations test also copies the slot's
+# CLIs for the runner's same-version rebuild and wrong_build checks. Offline, never of record.
+foreach(_mg_r6x IN ITEMS record after_products configurations)
+    if(_mg_r6x STREQUAL "configurations")
+        set(_mg769_bins ${_mg_r6x_bins})
+    else()
+        set(_mg769_bins)
+    endif()
+    string(REPLACE "_" "-" _mg769_check "${_mg_r6x}")
+    add_test(NAME governance.r6_evidence_build_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/evidence_build/test_evidence_build_${_mg_r6x}.py" ${_mg769_bins}
+             --scratch "${CMAKE_BINARY_DIR}/r6_evidence_build")
+    set_tests_properties(governance.r6_evidence_build_${_mg_r6x} PROPERTIES LABELS governance TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "evidence build ${_mg769_check}: OK")
+endforeach()
