@@ -137,3 +137,12 @@ planted root produces the old run files.
 ## Implementation Strategy
 
 MVP: E39 (T007, T010, T020) since it has no studio calls; then E32. Commit per task; one full ctest at the end.
+
+## Phase 7: Convergence
+
+- [ ] T026 Add a planted E32 raising case to tests/r6/e32/test_e32_entry.py (a recorded input that drives the McNemar
+  overflow, or a test-mode throw hook in tools/evidence/entries/e32.cpp) and check the runner records not_run
+  "analysis_error: OverflowError" as the old analysis does per FR-012 (partial)
+- [ ] T027 Record and compare the E32 D class (real studio recordings on dev songs placed as main-NN on a planted root
+  with a planted pair fixture and briefs) old vs new, or keep it listed as not yet proven in
+  docs/lab/engineering/rounds/round7/equivalence/e32.md with the follow-up named per US2 / plan: inputs D, P (partial)
