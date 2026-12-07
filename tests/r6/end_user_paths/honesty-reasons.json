@@ -144,6 +144,7 @@
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
         "r6_studio_lab_plant_detect_rank.cmake",
+        "r6_studio_lab_rank_pools.cmake",
         "r6_studio_metric_card.cmake",
         "r6_studio_screen.cmake",
         "r6_validity_batch.cmake",
