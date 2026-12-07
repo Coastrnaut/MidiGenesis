@@ -1,0 +1,55 @@
+{
+ "command": "theory key",
+ "content_hash": "f9dc969570a1b7d04ebc8d4685d8af167dc2fcf8aa1208e5e965782b2b858bbf",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "key": {
+   "bass_weight": 2.0,
+   "defined": true,
+   "final_root_boost": null,
+   "final_root_boost_applied": false,
+   "input": "duration",
+   "key": {
+    "mode": "major",
+    "tonic": 0
+   },
+   "legacy_key": {
+    "mode": "major",
+    "tonic": 0
+   },
+   "legacy_score": 0.9696105101212856,
+   "margin": 0.34407228220152675,
+   "match": "pearson",
+   "mode": "notes_only",
+   "profile": "kk",
+   "profile_status": "agreed_implementations",
+   "reason": "",
+   "runner_up": {
+    "key": {
+     "mode": "minor",
+     "tonic": 0
+    },
+    "score": 0.6255382279197589
+   },
+   "score": 0.9696105101212856,
+   "tied": false,
+   "tied_keys": [
+    {
+     "mode": "major",
+     "tonic": 0
+    }
+   ]
+  },
+  "options": {
+   "bass_weight": 2.0,
+   "mode": "notes_only",
+   "profile": "kk"
+  },
+  "outcome": "defined",
+  "schema": "mg.studio.theory_key/1"
+ },
+ "revision": "rev_01a25289-abeb-7952-bf89-b0ad565491ce",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
