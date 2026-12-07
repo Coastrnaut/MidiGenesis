@@ -103,7 +103,7 @@ void TestStream::fragmentedStreamsGiveIdenticalResults() {
 }
 
 void TestStream::lineEndingVariants() {
-    for (const std::string nl : {std::string("\r\n"), std::string("\r"), std::string("\n")}) {
+    for (const std::string& nl : {std::string("\r\n"), std::string("\r"), std::string("\n")}) {
         const std::string s = textStream(nl);
         for (std::size_t piece : {std::size_t(1), std::size_t(4), s.size()}) {
             const auto r = runAll(s, piece);

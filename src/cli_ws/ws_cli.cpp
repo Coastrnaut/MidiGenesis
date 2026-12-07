@@ -795,7 +795,11 @@ bool isLinkOrJunction(const fs::directory_entry& e) {
     std::error_code ec;
     const auto st = e.symlink_status(ec);
     if (ec) return true;
-    return fs::is_symlink(st) || st.type() == fs::file_type::junction;
+#if defined(_WIN32)
+    return fs::is_symlink(st) || st.type() == fs::file_type::junction;  // junction: MSVC extension
+#else
+    return fs::is_symlink(st);  // libc++/libstdc++ have no junction file type (Linux brief C45-4 proposes a seam)
+#endif
 }
 
 // Breadth-first scan below `root`; workspaces are not descended into; links and junctions are never followed.

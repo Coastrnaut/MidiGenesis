@@ -54,7 +54,7 @@ std::int64_t addAudit(WorkspaceStore& store) {
     return s.ok() ? s.value() : -1;
 }
 
-mg::Composition song(int pitch) {
+[[maybe_unused]] mg::Composition song(int pitch) {
     mg::Composition c;
     c.title = "Controls";
     mg::Track t;

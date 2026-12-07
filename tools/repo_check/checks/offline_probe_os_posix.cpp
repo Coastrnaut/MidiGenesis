@@ -6,6 +6,11 @@
 // pipes; the proxy sink and the self-test helpers use BSD sockets on 127.0.0.1. No root rights, no firewall rules and
 // no network contact beyond loopback. A /proc table that cannot be read reports the observer unavailable (exit 2),
 // never a clean result. Sockets of other users' processes, whose fd links cannot be read, are reported with pid 0.
+// macOS (docs/lab/macos.md MAC-SEC-002) has no /proc: there the rows come from libproc (proc_listallpids, the socket
+// descriptors of each process with PROC_PIDLISTFDS and their addresses with PROC_PIDFDSOCKETINFO) and the process tree
+// from PROC_PIDTBSDINFO (orphans are reparented to launchd, so the same rule applies). Without root rights macOS shows
+// only the current user's processes; their rows are complete, other users' sockets are not listed. The child, the proxy
+// sink and the helpers are the same BSD code on both systems.
 #include "offline_probe_os.h"
 
 #include <arpa/inet.h>
@@ -19,6 +24,12 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <libproc.h>
+#include <mach-o/dyld.h>
+#include <netinet/tcp_fsm.h>
+#include <sys/proc_info.h>
+#endif
 
 #include <atomic>
 #include <cerrno>
@@ -39,6 +50,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
+#if !defined(__APPLE__)
 // Linux TCP states (include/net/tcp_states.h) under the names the Windows layer reports.
 std::string tcpState(unsigned st) {
     switch (st) {
@@ -72,6 +84,7 @@ bool hexWords(const std::string& hex, unsigned char* out, std::size_t words) {
     }
     return true;
 }
+#endif
 
 std::string ip4(const unsigned char* b) {
     return std::to_string(b[0]) + "." + std::to_string(b[1]) + "." + std::to_string(b[2]) + "." + std::to_string(b[3]);
@@ -111,6 +124,7 @@ std::string ip6(const unsigned char* b) {
     return out;
 }
 
+#if !defined(__APPLE__)
 // "ADDR:PORT" of a /proc/net table into (text address, port).
 bool endpoint(const std::string& field, bool v6, std::string& addr, int& port) {
     const auto colon = field.find(':');
@@ -175,6 +189,73 @@ void readTable(const char* path, const std::string& proto, bool tcp, bool v6, co
         out.push_back(std::move(r));
     }
 }
+#else
+// BSD TCP states (netinet/tcp_fsm.h) under the names the Windows layer reports.
+std::string tcpState(int st) {
+    switch (st) {
+        case TCPS_CLOSED: return "CLOSED";
+        case TCPS_LISTEN: return "LISTEN";
+        case TCPS_SYN_SENT: return "SYN_SENT";
+        case TCPS_SYN_RECEIVED: return "SYN_RCVD";
+        case TCPS_ESTABLISHED: return "ESTABLISHED";
+        case TCPS_CLOSE_WAIT: return "CLOSE_WAIT";
+        case TCPS_FIN_WAIT_1: return "FIN_WAIT1";
+        case TCPS_CLOSING: return "CLOSING";
+        case TCPS_LAST_ACK: return "LAST_ACK";
+        case TCPS_FIN_WAIT_2: return "FIN_WAIT2";
+        case TCPS_TIME_WAIT: return "TIME_WAIT";
+        default: return std::to_string(st);
+    }
+}
+
+// Every pid libproc lists (the list may grow between the two calls, hence the headroom).
+std::vector<pid_t> allPids() {
+    const int n = proc_listallpids(nullptr, 0);
+    if (n <= 0) return {};
+    std::vector<pid_t> pids(static_cast<std::size_t>(n) + 64);
+    const int got = proc_listallpids(pids.data(), static_cast<int>(pids.size() * sizeof(pid_t)));
+    pids.resize(got > 0 ? static_cast<std::size_t>(got) : 0);
+    return pids;
+}
+
+std::string addrText(const in_sockinfo& in, bool local, bool v6) {
+    if (v6 && !(in.insi_vflag & INI_IPV4)) return ip6(local ? in.insi_laddr.ina_6.s6_addr : in.insi_faddr.ina_6.s6_addr);
+    const in_addr a = local ? in.insi_laddr.ina_46.i46a_addr4 : in.insi_faddr.ina_46.i46a_addr4;
+    return ip4(reinterpret_cast<const unsigned char*>(&a));
+}
+
+// The TCP and UDP sockets of one process (none when its descriptors cannot be read).
+void socketsOf(pid_t pid, std::vector<Row>& out) {
+    const int bytes = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nullptr, 0);
+    if (bytes <= 0) return;
+    std::vector<proc_fdinfo> fds(static_cast<std::size_t>(bytes) / sizeof(proc_fdinfo) + 16);
+    const int got = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, fds.data(), static_cast<int>(fds.size() * sizeof(proc_fdinfo)));
+    if (got <= 0) return;
+    fds.resize(static_cast<std::size_t>(got) / sizeof(proc_fdinfo));
+    for (const auto& fd : fds) {
+        if (fd.proc_fdtype != PROX_FDTYPE_SOCKET) continue;
+        socket_fdinfo si{};
+        if (proc_pidfdinfo(pid, fd.proc_fd, PROC_PIDFDSOCKETINFO, &si, sizeof si) != static_cast<int>(sizeof si)) continue;
+        const int family = si.psi.soi_family;
+        if (family != AF_INET && family != AF_INET6) continue;
+        const bool tcp = si.psi.soi_kind == SOCKINFO_TCP;
+        if (!tcp && !(si.psi.soi_kind == SOCKINFO_IN && si.psi.soi_protocol == IPPROTO_UDP)) continue;
+        const in_sockinfo& in = tcp ? si.psi.soi_proto.pri_tcp.tcpsi_ini : si.psi.soi_proto.pri_in;
+        const bool v6 = family == AF_INET6;
+        Row r;
+        r.proto = std::string(tcp ? "tcp" : "udp") + (v6 ? "6" : "4");
+        r.pid = static_cast<unsigned long>(pid);
+        r.local = addrText(in, true, v6);
+        r.lport = ntohs(static_cast<std::uint16_t>(in.insi_lport));
+        if (tcp) {
+            r.remote = addrText(in, false, v6);
+            r.rport = ntohs(static_cast<std::uint16_t>(in.insi_fport));
+            r.state = tcpState(si.psi.soi_proto.pri_tcp.tcpsi_state);
+        }
+        out.push_back(std::move(r));
+    }
+}
+#endif
 
 // Close-on-exec descriptors. Linux has the atomic SOCK_CLOEXEC, pipe2 and accept4; macOS has none of them, so there
 // the flag is set right after creation (the probe starts its child only from this thread).
@@ -244,6 +325,40 @@ std::string resolveProgram(const std::string& prog) {
 // ---- Observer ------------------------------------------------------------------------------------------------------
 struct Observer::Impl {};
 
+#if defined(__APPLE__)
+Observer::Observer() : impl_(std::make_unique<Impl>()) {
+    if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
+}
+Observer::~Observer() = default;
+
+std::vector<Row> Observer::rows() {
+    const auto pids = allPids();
+    if (pids.empty()) throw Unavailable("libproc lists no processes");
+    std::vector<Row> out;
+    for (pid_t pid : pids)
+        if (pid > 0) socketsOf(pid, out);
+    return out;
+}
+
+std::set<unsigned long> Observer::descendants(unsigned long root) {
+    std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
+    for (pid_t pid : allPids()) {
+        proc_bsdinfo bi{};
+        if (pid <= 0 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bi, sizeof bi) != static_cast<int>(sizeof bi)) continue;
+        parent.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
+    }
+    std::set<unsigned long> found = {root};
+    for (bool grew = true; grew;) {
+        grew = false;
+        for (const auto& [pid, ppid] : parent)
+            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
+                found.insert(pid);
+                grew = true;
+            }
+    }
+    return found;
+}
+#else
 Observer::Observer() : impl_(std::make_unique<Impl>()) {
     if (access("/proc/net/tcp", R_OK) != 0) throw Unavailable("cannot read /proc/net/tcp");
 }
@@ -287,6 +402,7 @@ std::set<unsigned long> Observer::descendants(unsigned long root) {
     }
     return found;
 }
+#endif
 
 // ---- Child ---------------------------------------------------------------------------------------------------------
 struct Child::Impl {
@@ -500,8 +616,17 @@ Env currentEnvironment() {  // names keep their case (Python os.environ on POSIX
 }
 
 std::string selfPath() {
+#if defined(__APPLE__)
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string image(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(image.data(), &size) != 0) return std::string();
+    std::error_code ec;
+    const fs::path p = fs::canonical(fs::path(image.c_str()), ec);
+#else
     std::error_code ec;
     const fs::path p = fs::read_symlink("/proc/self/exe", ec);
+#endif
     return ec ? std::string() : p.string();
 }
 

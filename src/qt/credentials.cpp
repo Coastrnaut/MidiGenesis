@@ -73,6 +73,8 @@ Result<bool> WindowsCredentialStore::remove(const QString&) { return false; }
 std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
 #ifdef _WIN32
     return std::make_shared<WindowsCredentialStore>();
+#elif defined(__APPLE__)
+    return std::make_shared<KeychainCredentialStore>(makeKeychainBackend());
 #else
     return std::make_shared<SecretServiceCredentialStore>(makeSecretServiceBackend());
 #endif

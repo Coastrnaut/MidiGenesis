@@ -235,7 +235,7 @@ void TestMglCompiler::exactIsSeedIndependent() {
 }
 
 void TestMglCompiler::deterministicMidi() {
-    for (const QString rel : {QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl"), QStringLiteral("compile/exact.mgl")}) {
+    for (const QString& rel : {QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl"), QStringLiteral("compile/exact.mgl")}) {
         const auto d = fixtureDoc(rel);
         auto json = mgl::loadJson(mgl::dumpCanonical(d));
         QVERIFY(json.ok());
@@ -306,7 +306,7 @@ void TestMglCompiler::referenceStructure() {
 }
 
 void TestMglCompiler::sourceMapCoverage() {
-    for (const QString rel : {QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl"), QStringLiteral("compile/exact.mgl")}) {
+    for (const QString& rel : {QStringLiteral("compile/reference.mgl"), QStringLiteral("arrangement/five_minute.mgl"), QStringLiteral("compile/exact.mgl")}) {
         const auto d = fixtureDoc(rel);
         checkSourceMap(compileOk(d, 3), d);
     }
