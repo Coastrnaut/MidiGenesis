@@ -113,7 +113,6 @@ ux.studio2_first_song  # MAC-RUN-010, engineering: workspace store opens with QS
 gui.r6_promote_merges_main_edits  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
 test_ai_activity_view  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
 test_ai_song_flow  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
-test_guided_tour  # MAC-TEST-026 cause A, Mac (Darwin-only test fix): no Alt mnemonics on macOS
 test_journey_followups  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
 test_responsive_layout  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
 test_responsive_layout_150  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
