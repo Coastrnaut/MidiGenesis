@@ -22,7 +22,7 @@
 **Independent test**: evidence.r7_build_record MODE check (>=12 planted cases, every outcome).
 
 - [ ] T006 [US1] Add the check cases to tests/evidence/build_record/build_record.cmake comparing outcome and problems with evidence.py (live when Python is present, else pinned expectations in tests/evidence/build_record/expected.json); register evidence.r7_build_record in tests/evidence/CMakeLists.txt
-- [ ] T007 [US1] Implement check record (git log --format... replaced by a %-free form if proc.h uses the shell; history_missing), check after-products and check configurations (absolute paths, fp and Qt split, one compiler, bin_root layout, parser decisions, runner check when the local bin root exists) in tools/evidence/build_record.cpp
+- [ ] T007 [US1] Implement check record (proc.h refuses a literal %, so `git log --name-only --pretty=oneline --no-abbrev-commit SC..HEAD` replaces `--format=%H`: a line starting with 40 hex and a space or line end is a commit; history_missing), check after-products and check configurations (absolute paths, fp and Qt split, one compiler, bin_root layout, parser decisions, runner check when the local bin root exists) in tools/evidence/build_record.cpp
 - [ ] T008 [US1] Implement `build check <which>` in tools/evidence/build_commands.cpp (pre_freeze without a record; exit 5 for invalid JSON, 3 for a missing ledger; text line `evidence build <check>: OK`)
 
 ## Phase 4: User Story 2 - Check-only freeze verdict (P1)
