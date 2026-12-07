@@ -17,9 +17,10 @@ Build slot only; this planning step is doc-only.
 
 - Oracle revision: 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa (main before the M5 rewrites, the same export revision as
   MG-942); CTest fixture `evidence.r7_oracle_e50`; `research.r6_e50` loads the oracle through MG_R7_ORACLE.
-- Divergence (T001): MG-913 (`studio corpus census|read`) is not on main, so E04 (T006, T009 and its parts of
+- Divergence (T001): MG-913 (`corpus census|read`) was not on main when the group started (it reached main at
+  c4cffbeea, the G6 merge, after E50 was done), so E04 (T006, T009 and its parts of
   T011-T021) is parked: the old Python stays the E04 analysis and the oracle of nothing yet. T003/T004 (the
-  `inputs_read` envelope) serve only E04's studio-written files and are parked with it. E50 is complete.
+  `inputs_read` envelope) serve only E04's studio-written files and are parked with it. E50 is complete (research.r7_equiv_e50: 109 checks OK; research.r6_e50 on the oracle).
 - Reversible lead decisions: E50's stages are `catalog`, `codes`, `seed --code C`, `reachable --code C` and `items`
   (the call plan depends on recorded replies; the stages answer each question so the step list holds no logic); the
   `reachable` stage writes the song candidates only when the example is kept (the old flow wrote them only then); a
