@@ -109,8 +109,10 @@ clean text, give the same findings (line, rule, text) and the same deviation lin
   manifest.json. RUNNER_VERSION stays r6-runner/1.0.0, because it is part of the reuse key and of frozen.json. Every
   other difference returns the group.
 - **FR-006** (research condition 10): MG-952 reads no studio output. It reads the analysis result's keys:
-  - Required, because the finish adds them on every path (run_experiment.py:1449-1453): outcome, entry, entry_sha256
-    and mode.
+  - Required: entry, entry_sha256 and mode, which the finish adds on every path (run_experiment.py:1447-1451), and
+    outcome, which MG-915's result check has already required (a result without it is invalid_result, exit 5).
+    weight, family, moves, support_rule, exclusions, paper_consequence and margin are also always added, but they may
+    be null, so render_md's null text is kept.
   - Optional (render_md reads them with defaults), each keeping render_md's default text exactly: weight, family,
     moves, support_rule, reason, coverage, primary (metric, estimate, interval, interval_method, p_raw, test, sided,
     mde, mde_unit, n), margin, equivalence (outcome, interval90, p_tost, method), paper_consequence and exclusions.
