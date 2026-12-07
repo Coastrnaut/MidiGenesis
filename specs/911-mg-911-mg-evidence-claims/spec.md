@@ -14,6 +14,30 @@ of MG-912. Acceptance row of docs/lab/paper/v2/equivalence-checklist.md section 
 numbers.md, drift), on mock or dry-run development and synthetic inputs only (5.1). The Python stays the oracle until
 the removal features; this feature adds no caller switch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: In which order are entries, family members and reasons listed? → A: In experiments-file order (the order of the
+  first `## Exx` heading of each entry, as Python's dict keeps it), never sorted by id; families sorted by name and
+  inventory reasons in inventory order, as Python (FR-001, FR-003).
+- Q: Which root and default folders do the commands use? → A: `--root DIR`, default the current directory (G1
+  convention); defaults below the root: evidence-release/ for claims, evidence-release/tables/ and
+  evidence-release/family-table.json for tables, docs/lab/paper/manuscript.md and evidence-release/tables/ for drift;
+  `tables drift` gains `--root` (Python takes its script's repository) (FR-001, FR-006, FR-007).
+- Q: How are numbers formatted where Python uses `%.6g` (claim-table.md) and `Decimal(repr(v))` (fragments)? → A:
+  Exactly as Python: `%.6g` with Python's exponent form (`1e-05`), and half-even quantisation of the shortest
+  round-trip decimal string of the float (the same digits Python's repr gives); integers in numeric columns are
+  quantised the same way (FR-003, FR-006).
+- Q: Is the result printed by the claims and tables commands compared byte for byte with Python's stdout? → A: No;
+  results are compared as canonical JSON (Python prints `json.dumps(sort_keys=True)` there); written files are
+  compared byte for byte (FR-008, FR-009).
+- Q: Does any command read the multiplicity registry? → A: No command of this feature reads or writes it; the test
+  hashes it with frozen.json, the rules, the experiments file and the inventory before and after each run to show it
+  stays byte-unchanged (FR-005, SC-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Family table and claim table (Priority: P1)
@@ -100,7 +124,7 @@ rendered fragment, lists numerals typed by hand inside marked results sections a
 ### Functional Requirements
 
 - **FR-001**: `mg_evidence claims holm [--root DIR] [--out DIR]` MUST write family-table.json (default folder
-  docs/lab/engineering/rounds/round6/evidence-release/) byte-identical to evidence.py `claims holm`: one Holm
+  `<root>/docs/lab/engineering/rounds/round6/evidence-release/`, root default the current directory) byte-identical to evidence.py `claims holm`: one Holm
   adjustment per family over every contrast member with that family (members in experiments-file order), one across
   all registered primaries, unrun members at p = 1 named in `p1_named`, thresholds from each support predicate.
 - **FR-002**: The Holm adjustment MUST be the MG-902 C++ port of stats.py `holm`; no second implementation.
@@ -115,7 +139,7 @@ rendered fragment, lists numerals typed by hand inside marked results sections a
 - **FR-006**: `mg_evidence tables render [--root DIR] [--out DIR] [--family-table FILE]` MUST write one fragment per
   table spec and numbers.md (default folder evidence-release/tables/) byte-identical to evidence.py `tables`, with
   the same validation refusals, and refuse an output folder under docs/lab/paper/ (exit 2).
-- **FR-007**: `mg_evidence tables drift [--manuscript FILE] [--tables DIR]` MUST return the same report as
+- **FR-007**: `mg_evidence tables drift [--manuscript FILE] [--tables DIR] [--root DIR]` MUST return the same report as
   evidence.py `drift-check` (outcome clean or drift, items, coverage, regions, warnings) and the same exit 3 refusals;
   it reads only.
 - **FR-008**: Every command MUST use the mg_evidence envelope and exit table; result objects have schemas under
