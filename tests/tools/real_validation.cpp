@@ -2453,9 +2453,9 @@ int cmdBench(const Args& a) {
         std::map<std::string, std::pair<std::string, std::string>> expected;
         for (const auto& r : copyRows) {
             std::string d;
-            const auto& sl = rec["seeds"].asArray();
-            for (std::size_t i = 0; i < sl.size(); ++i)
-                if (static_cast<std::uint64_t>(sl[i].asInt()) == r.kept.seed) d = std::to_string(i + 1);
+            const auto& recSeeds = rec["seeds"].asArray();
+            for (std::size_t i = 0; i < recSeeds.size(); ++i)
+                if (static_cast<std::uint64_t>(recSeeds[i].asInt()) == r.kept.seed) d = std::to_string(i + 1);
             const auto u = usdOf.find(r.kept.arm + "|" + r.kept.unit + "|" + std::to_string(r.kept.seed));
             expected[r.kept.rel.toStdString()] = {u == usdOf.end() ? std::string("missing") : u->second, d};
         }
