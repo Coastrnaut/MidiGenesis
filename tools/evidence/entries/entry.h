@@ -62,6 +62,8 @@ struct EntryDef {
 };
 
 EntryDef e59Entry();  // MG-934
+EntryDef e03Entry();  // MG-938 (M3)
+EntryDef e64Entry();  // MG-938 (M3)
 
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
@@ -79,5 +81,6 @@ const mg::Json& needString(const mg::Json& obj, const std::string& key, const st
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);
 
 std::vector<Command> entryCommands();
+Command entryStepCommand();  // `entry step` (m3step.cpp, MG-938: E64's steps that pick the next call)
 
 }  // namespace mgevidence::entries

@@ -179,6 +179,8 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
         e59Entry(),
+        e03Entry(),  // M3
+        e64Entry(),  // M3
     };
     return all;
 }
@@ -229,6 +231,6 @@ void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& nam
     out.written[name] = mg::Json(*fileSha256(in.runDir / pathFromUtf8(name)));
 }
 
-std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), checkResultCommand()}; }
+std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), checkResultCommand(), entryStepCommand()}; }
 
 }  // namespace mgevidence::entries
