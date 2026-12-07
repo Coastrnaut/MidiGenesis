@@ -19,7 +19,7 @@ if(TARGET midigenesis_ws)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_critique_set_cli" -P "${_g5b_dir}/critique_set_cli.cmake")
     set_tests_properties(cli.r7_critique_set PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_critique_set: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # The validity-set generators include and call nothing of the checkers they are judged against (list-driven; G5a adds a
@@ -45,12 +45,12 @@ if(TARGET midigenesis_ws)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_paraphrase_audit_cli" -P "${_g5b_dir}/paraphrase_audit_cli.cmake")
     set_tests_properties(cli.r7_paraphrase_audit PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_paraphrase_audit: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     add_test(NAME cli.r7_key_batch
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_key_batch_cli" -P "${_g5b_dir}/key_batch_cli.cmake")
     set_tests_properties(cli.r7_key_batch PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_key_batch: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # MG-929: lab check-set and validity levels --summary rho (Qt-free core checks; Python goldens in fixtures/mg929).
@@ -68,10 +68,10 @@ if(TARGET midigenesis_ws)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_check_set_cli" -P "${_g5b_dir}/check_set_cli.cmake")
     set_tests_properties(cli.r7_check_set PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_check_set: OK" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     add_test(NAME cli.r7_levels_summary
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_levels_summary_cli" -P "${_g5b_dir}/levels_summary_cli.cmake")
     set_tests_properties(cli.r7_levels_summary PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_levels_summary: OK" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()

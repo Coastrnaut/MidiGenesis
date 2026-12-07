@@ -30,8 +30,9 @@ if(Python3_FOUND AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARG
              --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json" --python "${Python3_EXECUTABLE}"
         PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
 endif()
-if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND WIN32)
-    # MG-585: the launched studio with the AI offer pending (not accepted) opens no outbound connection.
+if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_studio)
+    # MG-585: the launched studio with the AI offer pending (not accepted) opens no outbound connection. Registered on
+    # every platform so the batch keeps its test names; listed in tests/windows_only.cmake (disabled off Windows).
     mg_add_repo_check(NAME release.offline_pre_acceptance CHECK offline-probe
         ARGS pre-acceptance --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
              --out "${CMAKE_CURRENT_BINARY_DIR}/offline_pre_acceptance_$<CONFIG>.json"

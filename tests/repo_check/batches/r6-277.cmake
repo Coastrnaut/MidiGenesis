@@ -38,7 +38,7 @@ _mg_r6_277_jobs_test(NAME docs.check CHECK docs-check TIMEOUT 900
          --program metric_tool ${_mg_docs_ws_args}
     PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
 # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
-set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 _mg_r6_277_jobs_test(NAME docs.check_negative CHECK docs-check TIMEOUT 900
     ARGS --midigenesis $<TARGET_FILE:midigenesis> --self-test
     PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")

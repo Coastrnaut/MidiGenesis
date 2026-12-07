@@ -54,7 +54,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/studio_baseline_smoke.cmake")
     set_tests_properties(perf.studio_baseline_smoke PROPERTIES PASS_REGULAR_EXPRESSION "studio_baseline smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-544: frame budget under scroll/zoom/overlay (raster and, where a context exists, OpenGL); smoke on song160.
     mg_test_program(mg_studio_tests frame_budget_bench tools/frame_budget_bench.cpp)
     target_link_libraries(frame_budget_bench PRIVATE mg_gui Qt6::Widgets)
@@ -67,7 +67,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/frame_budget_smoke.cmake")
     set_tests_properties(perf.frame_budget_smoke PROPERTIES PASS_REGULAR_EXPRESSION "frame_budget smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-545: interaction latency through real mouse events on a durable workspace; smoke on song160.
     mg_test_program(mg_studio_tests interaction_latency_bench tools/interaction_latency_bench.cpp)
     target_link_libraries(interaction_latency_bench PRIVATE mg_gui Qt6::Widgets)
@@ -80,7 +80,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/interaction_latency_smoke.cmake")
     set_tests_properties(perf.interaction_latency_smoke PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-546: workspace database scale (Qt Core + Qt Sql through mg_workspace_qt); smoke with 60/120 versions.
     mg_test_program(mg_qt_tests workspace_scale_bench tools/workspace_scale_bench.cpp)
     target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql psapi)
@@ -92,7 +92,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      "-DCHECK=$<TARGET_FILE:mg_repo_check>" "-DSUB=workspace-scale" "-DROOT=${PROJECT_SOURCE_DIR}"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/workspace_scale_smoke.cmake")
     set_tests_properties(perf.workspace_scale_smoke PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale smoke: OK" TIMEOUT 900
-        RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-550: startup/resume latency (open, open after an unclean session, .mgproj, SMF and archive import).
     mg_test_program(mg_studio_tests startup_resume_bench tools/startup_resume_bench.cpp)
     target_link_libraries(startup_resume_bench PRIVATE mg_gui Qt6::Widgets)
@@ -106,7 +106,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/startup_resume_smoke.cmake")
     set_tests_properties(perf.startup_resume_smoke PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-548: memory budgets (song copies, scene, workspace versions, legacy history with and without the cap, audio).
     mg_test_program(mg_studio_tests memory_budget_bench tools/memory_budget_bench.cpp)
     target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets psapi)
@@ -120,7 +120,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/memory_budget_smoke.cmake")
     set_tests_properties(perf.memory_budget_smoke PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-551: performance gate. The benchmarks themselves run through cmake/perf_gate.cmake (MG-864; tens of minutes),
 # never in CTest; perf.performance_gate_checker, perf.performance_gate_record and perf.performance_gate_rerun_record

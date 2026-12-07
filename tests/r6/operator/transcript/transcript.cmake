@@ -13,6 +13,6 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
                          -P "${_mg737}/transcript_${_name}.cmake")
         set_tests_properties(governance.r6_operator_transcript_${_name} PROPERTIES LABELS governance TIMEOUT 600
             PASS_REGULAR_EXPRESSION "r6_operator_transcript_${_name}: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()

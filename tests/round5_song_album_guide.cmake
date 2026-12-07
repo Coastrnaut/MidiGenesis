@@ -21,7 +21,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_mc
         PASS_REGULAR_EXPRESSION "song album guide selftest: all [0-9]+ defects detected")
     # midigenesis_ws and midigenesis_ws_mcp need the Qt runtime and its SQL driver plugin (as docs.check).
     set_tests_properties(docs.song_album_guide_mg640 docs.song_album_guide_negative PROPERTIES
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "docs.song_album_guide_mg640\tsong-album-guide")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "docs.song_album_guide_negative\tsong-album-guide")
 endif()

@@ -38,7 +38,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(fluidsynth_tool PRIVATE mg_qtsupport)
     mg_apply_flags(fluidsynth_tool)
     add_dependencies(fluidsynth_tool fake_fluidsynth)
-    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME fluidsynth.tool_selftest COMMAND mg_qt_tests fluidsynth_tool selftest --library $<TARGET_FILE:fake_fluidsynth>)
     set_tests_properties(fluidsynth.tool_selftest PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_tool: selftest OK" ENVIRONMENT "${_mg_qt_env}")
 
