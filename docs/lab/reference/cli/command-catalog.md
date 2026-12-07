@@ -13479,20 +13479,14 @@ Output schema (`result`):
     },
     "tracks": {
       "items": {
+        "description": "events is the track's list of event lists [tick, kind, fields] in file order",
         "properties": {
-          "events": {
-            "items": {
-              "type": "array"
-            },
-            "type": "array"
-          },
           "name": {
             "type": "string"
           }
         },
         "required": [
-          "name",
-          "events"
+          "name"
         ],
         "type": "object"
       },
@@ -13622,6 +13616,9 @@ Output schema (`result`):
       "type": "string"
     },
     "reported": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "schema": {
@@ -13634,6 +13631,9 @@ Output schema (`result`):
       "type": "boolean"
     },
     "unreported": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "what": {
@@ -14007,6 +14007,17 @@ Output schema (`result`):
     },
     "changed": {
       "items": {
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
         "required": [
           "line",
           "before",
@@ -14177,6 +14188,23 @@ Output schema (`result`):
       "type": "string"
     },
     "shape": {
+      "properties": {
+        "bars": {
+          "type": "number"
+        },
+        "metre": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "quarters": {
+          "type": "number"
+        },
+        "tempo_usec": {
+          "type": "integer"
+        }
+      },
       "required": [
         "tempo_usec",
         "metre",
