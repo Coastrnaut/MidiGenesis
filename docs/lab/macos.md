@@ -200,16 +200,17 @@ Read in source. Not observed as a failure yet, or not reachable until MAC-CC-010
 |---|---|---|---|
 | MAC-CFG-001 | `CMakePresets.json` | Every preset except `gate` is limited to Windows or Linux | **fixed**: `macos-appleclang` and `macos-appleclang-core` presets (Darwin only) |
 | MAC-CFG-002 | `CMakeLists.txt:27` | Unsupported-toolchain warning on Darwin | Keep until macOS is authorized |
-| MAC-CFG-003 | `src/cli_ws/CMakeLists.txt:61` | Looks for windeployqt | Use `macdeployqt` on Darwin when packaging is wanted |
-| MAC-CFG-004 | `cmake/MidiGenesisInstall.cmake:38,105`; `MidiGenesisQt.cmake` `MG_QT_PREFIX` | Qt license and attribution files are expected at `<prefix>/Licenses` and `<prefix>/Docs/Qt-x`, which the Homebrew layout lacks | Look them up under `$(brew --prefix qt)/share/doc` or make them optional off Windows |
-| MAC-CFG-005 | `cmake/host_platform.cmake` | Every non-Windows host maps to the `linux-gcc` preset family | Add a Darwin branch |
+| MAC-CFG-003 | `src/cli_ws/CMakeLists.txt:61` | Looks for windeployqt | **fixed** `5368163b2`/`98a746a3c`: an `elseif(APPLE)` branch, because macOS binaries load Qt from their load commands, not PATH; `cli.r6_ws_starts_without_qt_path` passes. `macdeployqt` stays for future app-bundle packaging |
+| MAC-CFG-004 | `cmake/MidiGenesisInstall.cmake:38,105`; `MidiGenesisQt.cmake` `MG_QT_PREFIX` | Qt license and attribution files are expected at `<prefix>/Licenses` and `<prefix>/Docs/Qt-x`, which the Homebrew layout lacks | **Proposal only.** Homebrew Qt 6.12.1 ships no license texts and no `Docs/` folder; it ships only `sbom.spdx.json`. A macOS package would need the LGPL/FDL texts from the Qt source release, and that is a download, so the owner decides. Until then the two configure warnings are expected on macOS |
+| MAC-CFG-005 | `cmake/host_platform.cmake` | Every non-Windows host maps to the `linux-gcc` preset family | **fixed** `8b37a6f4d`: a real Darwin host maps to `macos-appleclang`; the simulated posix host stays `linux-gcc` (`governance.r7_cmake_scripts_portable` passes) |
 | MAC-RUN-004 | `include/midigenesis/qt/native_library.h:18-20` | `kHostLibraryFormat` is LinuxX64 on every non-Windows host, so the FluidSynth and projectM loaders would refuse a `.dylib` | **fixed** `3417ab786`: `LibraryFormat::MacOSArm64` (thin arm64 MH_DYLIB or universal with an arm64 slice, `*.dylib`) |
-| MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | `_NSGetExecutablePath` + `realpath`; `sysctlbyname("machdep.cpu.brand_string")` |
+| MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | **fixed** `61f8f451f`: `_NSGetExecutablePath` + canonical path, sysctl host facts, `ru_maxrss` in bytes. Verified: transcript `binary_sha256` equals `shasum -a 256` of the binary; bench host = Apple M5 Max, 18, 48 GiB, macOS 27.2.1. The MCP `--print-config` path could not be shown, see MAC-RUN-009 |
 | MAC-RUN-007 | proposed C47a seam bodies | `hostCpuLoad`, `processMemory`, `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock` read `/proc` | Give them macOS bodies: `host_statistics`, `task_info`, `sysctl`, `proc_listpids`/`proc_pidpath`, `flock` |
 | MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | A Security.framework (`SecItem*`) backend behind the same seam, tested only with a throwaway service name, never the owner's keychain items |
 | MAC-SEC-002 | `offline_probe_os_posix.cpp` | The offline probe reads `/proc/net`; on macOS it reports "observer unavailable" (exit 2), so the zero-outbound guarantee is not verified on macOS | A libproc (`proc_pidfdinfo` socket info) observer |
 | MAC-SEC-003 | `offline_probe_os_posix.cpp` (MAC-CC-007 fix) | Without `SOCK_CLOEXEC` the close-on-exec flag is set by a second call, leaving a short race if another thread forks | Acceptable in this single-threaded test probe; noted |
-| MAC-PKG-001 | binaries | No `CMAKE_OSX_DEPLOYMENT_TARGET`, so minos is the SDK (27.2) | Set a deployment target once the supported macOS range is decided |
+| MAC-RUN-009 | `src/mcp/host_config.cpp:91-99` `validateHostPath` | Accepts only Windows drive paths (`C:\\...`). So `midigenesis_mcp --print-config` refuses every POSIX path with `mcp.hostconfig.relative_path`, on Linux and macOS alike, even an explicit absolute `--exe`. No Linux brief covers it | **Proposal for engineering** (shared Linux/macOS behaviour, not changed here): off `_WIN32` accept a path that starts with one `/`, keep the `//` refusal; add POSIX cases to the host-config tests |
+| MAC-PKG-001 | binaries | No `CMAKE_OSX_DEPLOYMENT_TARGET`, so minos is the SDK (27.2) | **Proposal:** `CMAKE_OSX_DEPLOYMENT_TARGET` 14.0 in `macos-base`. Homebrew Qt 6.12 itself targets the build host's macOS, so a lower target only helps with a Qt built for it (Qt 6.8 supports macOS 12+). Decide together with the packaging route; nothing set |
 
 ## Research integrity notes
 
@@ -341,6 +342,7 @@ Windows machine (owner's request): check that the three commits now on main do n
 
 | Date | Change |
 |---|---|
+| 2026-12-07 17:40 EST | Mac: task 4 (RUN-004/005, CFG-003/005 fixed; CFG-004, PKG-001 proposals; MAC-RUN-009 new) |
 | 2026-12-07 16:45 EST | Mac: task 1 evidence (fixtures 292/292 with the branch order), metamorphic probe for Windows, C53 site list, crash groups on macOS, MAC-TEST-018, MAC-RUN-004 fixed |
 | 2026-12-07 | Clean Qt preset build and tests (A20, T04) added |
 | 2026-12-07 | First record: inventory, baselines A01-A05, compatibility fixes, determinism fixes, test triage, presets, clean preset runs |
@@ -416,7 +418,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
 
     Engineering takes it on Windows/Linux next to C49.
   - **Off limits:** product code paths and the settings keys themselves.
-- [ ] **4. Darwin-only runtime fixes.** Each goes behind `__APPLE__` or `if(APPLE)`, with a unit test where possible.
+- [x] **4. Darwin-only runtime fixes.** (Mac 2026-12-07 17:40 EST: RUN-004, RUN-005, CFG-005, CFG-003 fixed; CFG-004 and PKG-001 are proposals; new finding MAC-RUN-009. See Replies.) Each goes behind `__APPLE__` or `if(APPLE)`, with a unit test where possible.
   - MAC-RUN-004: a MachO arm64 format in `include/midigenesis/qt/native_library.h`, so the FluidSynth and projectM
     loaders accept a `.dylib`. Done when `test_fluidsynth_loader` or the loader unit test accepts a MachO file and
     refuses ELF and PE files.
@@ -479,6 +481,16 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 17:40 EST, Mac: **Task 4 done** on the branch. Every change is Darwin-only (`__APPLE__`, `elseif(APPLE)`, `CMAKE_HOST_APPLE`), and the Windows and Linux lines are untouched:
+  - `3417ab786` MAC-RUN-004: Mach-O arm64 library format. The new test slot `macOSLibraryImages` also runs on Windows and Linux in `qt.r7_linux_services`.
+  - `61f8f451f` MAC-RUN-005: exe path, transcript image sha, bench host facts.
+  - `8b37a6f4d` MAC-CFG-005: `host_platform.cmake` maps a real Darwin host to `macos-appleclang`.
+  - `5368163b2` + `98a746a3c` MAC-CFG-003: no windeployqt step on macOS; `cli.r6_ws_starts_without_qt_path` passes.
+  - Proposals only: MAC-CFG-004 (Homebrew Qt has no license texts, and getting them is a download) and MAC-PKG-001 (deployment target).
+  - **New finding MAC-RUN-009, for engineering** (Linux too): `validateHostPath` accepts only `C:\\` paths, so `midigenesis_mcp --print-config` cannot work on any POSIX host.
+  - Also seen: `cli.r6_bench_smoke` fails on macOS (and Linux, presumably) with "iterations 1: exit 512", the same raw-wait-status defect as MAC-TEST-011. Add it to C47c.
+  - **Next on the Mac:** tasks 5 (Keychain) and 6 (libproc observer), unless you reorder them. Task 7 waits for C47a.
 
 - 2026-12-07 16:45 EST, Mac: **Task 1 (MAC-DET-001): the reverted commit did not change Windows bytes. Please re-check what changed `hp_circle_of_fifths`.**
   - `sparseComping` is a file-static function in `src/generators/accompaniment_textures.cpp`, used only by the `at_*` texture strategies in that file. `hp_circle_of_fifths` is in `src/generators/harmonic_progressions.cpp` and cannot reach it. None of the product files `54f0f6ea0` touched is on that path either.
