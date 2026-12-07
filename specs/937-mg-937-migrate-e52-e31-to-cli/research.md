@@ -46,7 +46,7 @@ Shared design D1-D9 (group M1) and MG-935 R1 (in-process mg_core code) apply. Re
 
 ## R5. Kappa with the variant-cluster bootstrap
 
-- Decision: each (a, b) key pair is encoded as a double (key code tonic*2+mode, null -1; pair code ca*64+cb) so the
+- Decision: each (a, b) key pair is encoded as a double (key code tonic*2+mode, null -1; pair code (ca+1)*64+(cb+1), non-negative and decodable) so the
   G7a `clusterBootstrapCi` (vector of double clusters) draws the same indices; the statistic decodes and applies the
   old local kappa (categories as a set, `po`, `pe` loops in the old order, `1.0 if pe == 1`). Output dict as stats.py
   `cluster_bootstrap_ci(effect="cohen_kappa")`.
