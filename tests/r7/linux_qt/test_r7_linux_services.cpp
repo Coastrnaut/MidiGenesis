@@ -24,7 +24,7 @@ QByteArray peHeader(int machine = 0x8664) {
     QByteArray b(512, '\0');
     b[0] = 'M';
     b[1] = 'Z';
-    b[60] = char(0x80);  // e_lfanew = 0x80
+    b[60] = '\x80';  // e_lfanew = 0x80
     b[0x80] = 'P';
     b[0x81] = 'E';
     b[0x84] = char(machine & 0xff);
