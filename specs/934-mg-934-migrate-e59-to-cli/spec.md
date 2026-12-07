@@ -97,6 +97,29 @@ describe.
 - Recorded files unlisted, from another run, missing, or with another sha256: refused with the MG-909 reason and a
   technical-failure record.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: The plan says the composite comes from `studio analyze` (MG-895), but MG-895 prints it only with the opt-in
+  `--composite`, today's E59 call has no such option, and row O10 needs today's argv. Does the migrated script add
+  `--composite`? -> A: No. The call keeps its argv (`analyze --all --input F`); the analysis reads `result.composite.score`
+  (else a `composite` report metric) exactly as the old reader did, so on a build without the block the primary stays
+  not_estimable (D2/D7). Adding `--composite` changes the registered run's outcome on the evidence build and is
+  proposed to research in e59.md, not done here (reversible lead decision).
+- Q: Which inputs prove the controls pin, given SONGS are the R6-004 songs (registered)? -> A: Class S: development
+  songs of other lengths and metres placed on a planted root at the song paths, realised with the old snapshot call;
+  class I: controls made at the shapes of the R6-004 realised references, compared byte for byte with no score. Every
+  kind (chord = `lab control --kind constant`, arpeggio, random) and every seed of SEEDS is covered.
+- Q: How are the controls listing fields reproduced when `lab control` reports a shape with an extra `bars` key and
+  the old listing printed `quarters` as a Python float? -> A: The analysis writes the old listing keys only (tempo_usec,
+  metre, quarters) from the recorded `lab control` result and prints quarters in the Python float form (for example
+  16.0); the sha256 is the recorded file's.
+- Q: Which revision is the oracle? -> A: The last group-branch commit before the E59 script is rewritten (the
+  merge-base with main at implementation time), named in the report; the old test loads its export.
+- Q: What is E59's not_run case? -> A: The runner's own not_run record (a dry run whose preflight stops the entry
+  before analysis), the same old and new.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
