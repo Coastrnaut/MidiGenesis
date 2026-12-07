@@ -14,7 +14,7 @@ a `counterarguments.md` entry or an `experiments.md` result. No product code, no
 
 ## Technical Context
 **Language/Version**: Markdown; Python 3 stdlib (`python -I`) one-liners for word counts and matrix lookups
-**Primary Dependencies**: `docs/lab/paper/lit/C13.json` (reasons, revised claim), `claim-evidence-matrix.csv`
+**Primary Dependencies**: `docs/lab/paper/evidence/literature/C13.json` (reasons, revised claim), `claim-evidence-matrix.csv`
 (`counted = True` rows), `counterarguments.md` § C13, `experiments.md` X1-X7, `argument-map.md` (read only),
 `lit/C05.json`, `lit/C06.json`, `lit/C14.json`, `lit/C19.json` (edge checks, read only)
 **Storage**: `docs/lab/paper/argument-nodes/C13.md` (new), `specs/rp-130-c13-argument/trace.md` (new)

@@ -15,7 +15,7 @@ the argument note so it answers the scalarization objections by scope (one fixed
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), DataCite for arXiv DOIs, arXiv PDF host (>= 3 s, 60 s on 429), `pdftotext`
-**Storage**: `docs/lab/paper/lit/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C14-R2 keeps 3 counted links; merged items carry revision 3, merged_from, music_domain and a matching sha256; argument_note <= 4 sentences and contains the X7 numbers
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
 **Project Type**: research documentation (doc/research-only: no native build)
@@ -45,9 +45,9 @@ specs/rp-091-c14-r2-evidence/
 ```
 ### Research artifacts touched (Phase B)
 ```text
-docs/lab/paper/lit/C14.json              reason C14-R2 only (links, contrary, argument_note)
-docs/lab/paper/lit/search-log-C14.jsonl  verification queries, tagged RP-091
-docs/lab/paper/lit/screening-C14.csv     one row per screened candidate
+docs/lab/paper/evidence/literature/C14.json              reason C14-R2 only (links, contrary, argument_note)
+docs/lab/paper/evidence/literature/search-log-C14.jsonl  verification queries, tagged RP-091
+docs/lab/paper/evidence/literature/screening-C14.csv     one row per screened candidate
 docs/pdf/arxiv-2202.03728.pdf, emmerich2018-natcomp.pdf, arxiv-2209.11379.pdf, pmlr-v119-zhang20i.pdf   cached (present)
 ```
 **Structure Decision**: edit only C14-R2; worked after RP-090 in the same session, never concurrently. Audit trace

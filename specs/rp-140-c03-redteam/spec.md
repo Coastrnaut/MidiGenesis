@@ -11,11 +11,11 @@ literature review against claim C03 'Procedural generators complement general-pu
 specialized model training' (reasons R1 rules encode known constraints; R2 parameters permit controlled variation; R3
 algorithm families have differing inductive biases; R4 seeded sampling enables reproducible exploration). Blind phase
 from claim/reason text and scope.md only ... Unblinded phase: audit lit/C03.json selection ... output
-docs/lab/paper/lit/redteam-C03.json. No git writes, no edits to lit/C03.json, argument nodes or ledger."
+docs/lab/paper/evidence/literature/redteam-C03.json. No git writes, no edits to lit/C03.json, argument nodes or ledger."
 
 ## Context (blind inputs only)
 
-Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/lit/C03.json` only the fields `claim_text`,
+Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/evidence/literature/C03.json` only the fields `claim_text`,
 `revised_claim` and each reason's `text` / `revised_text`. Nothing else of C03 (links, contrary, notes,
 argument_note, screening, search logs, argument node, counterarguments.md, review files) is read until Phase 2.
 
@@ -208,7 +208,7 @@ proposed wording.
 - **FR-007**: Phase 2 MUST audit lit/C03.json, review files, argument node C03 and counterarguments.md C03 section and
   report missed contrary, cherry-picking, overstated links, directness disputes and base-rate comment per reason.
 - **FR-008**: Each reason MUST get a verdict (stands / narrow / concede / drop), proposed wording and a must_answer.
-- **FR-009**: Output `docs/lab/paper/lit/redteam-C03.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
+- **FR-009**: Output `docs/lab/paper/evidence/literature/redteam-C03.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-010**: No writes outside the spec dir, the three red-team lit files (plus the three `redteam-C03-R3` files of
   the supplementary R3 round, `r3-supplement.md`) and new PDFs in docs/pdf; no git writes; no Semantic Scholar, no
   paywall bypass, no LLM/provider calls; the OpenAlex key only in the Authorization header, never printed, logged or

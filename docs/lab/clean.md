@@ -320,3 +320,18 @@ Deferred, with the reason and the earliest safe time:
   - a `paper/v2/` reorganisation, because it holds the pre-run rows and the paid-supplement registration;
   - the concise manuscript, which needs Round 6 results;
   - `engineering/`, which engineering is cleaning up itself.
+
+### 12.2 Paper folder moves (owner decision 2026-12-07, branch research/paper-moves)
+
+- Owner, relayed by the PM: "move the folder and edit the sealed records", then "dont touch the experiment regrestration".
+- Owner, in the research session: `paper/v2/decision-rules.md` "Leave unedited"; root notes "Keep them in place".
+- Moved with `git mv`, history kept:
+  - `paper/lit` → `paper/evidence/literature`
+  - `paper/peer-review` → `paper/archive/review-wave1`
+  - `paper/review2` → `paper/archive/review-wave2`
+  - `paper/audit` → `paper/archive/reread-audit`
+
+  The full map and the files left naming an old path are in [process/cleanup-2026-12/path-map.md](process/cleanup-2026-12/path-map.md). Sections 12 and 12.1 above keep the old names as a dated record.
+- References were rewritten as clean prefix pairs, in every research-owned file. This covers the research specs `specs/rp-*`, which no frozen check covers, the research ledger, the paper tools (including four tools that built paths from folder names), and the Round 6 generator sources and outputs. The outputs got path-only edits; the entry hashes are unchanged and `validate_round6.py` reports 0 errors.
+- Engineering-owned files change in the same merge, through chore C39's `mg_ledger repath`. No registration file cites or hashes these folders, so nothing registered changed.
+- Before and after: `integrate.py` and `build_sources.py --offline` were rerun on the moved tree. The 13 views differ from the pre-move views in 4 lines, all explained by the path mapping, and the source register still has 697 works. A first run caught 4 tools that build paths from folder names (`os.path.join("lit", ...)`): `build_sources.py` had found 17 works instead of 697. They were fixed before this result.

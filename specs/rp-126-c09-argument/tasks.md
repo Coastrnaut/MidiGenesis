@@ -5,7 +5,7 @@
 **Tests**: none beyond the quickstart checks (research feature).
 
 **Gate**: Phase B only, after the lead's "proceed" and after RP-070..RP-073 are implemented (their reason texts and
-notes are final in `docs/lab/paper/lit/C09.json`).
+notes are final in `docs/lab/paper/evidence/literature/C09.json`).
 
 Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-126-c09-argument`,
 `SPECIFY_FEATURE_NO_PERSIST=1`.
@@ -17,7 +17,7 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 
 ## Phase 2: Foundational
 
-- [X] T003 Extract from `docs/lab/paper/lit/C09.json` the `revised_claim`, each reason's `revised_text`/`text` and `argument_note`, and which links are counted (matrix) vs "awaiting re-review", into scratch `sk-c09/rp126-inputs.md`
+- [X] T003 Extract from `docs/lab/paper/evidence/literature/C09.json` the `revised_claim`, each reason's `revised_text`/`text` and `argument_note`, and which links are counted (matrix) vs "awaiting re-review", into scratch `sk-c09/rp126-inputs.md`
 - [X] T004 [P] Extract the C09 entry of `docs/lab/paper/counterarguments.md`, the X1 and X4 results and the X4 scope sentence from `docs/lab/paper/experiments.md`, and the P4 / C06 → C09 lines of `docs/lab/paper/argument-map.md` into `sk-c09/rp126-inputs.md`
 
 ## Phase 3: User Story 1 - Complete C09 node (P1)
@@ -62,7 +62,7 @@ Edges; C09 → C19 kept as a new, proposed edge (lead decision 5); `argument-map
 
 ## Phase 7: Convergence
 
-Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json` (node acceptable after the Hentschel,
+Source: round-3 independent re-review `docs/lab/paper/evidence/literature/review-round3-C09.json` (node acceptable after the Hentschel,
 pending-marker and edge fixes). Red team RP-146 attacks C09 later.
 
 - [X] T014 Replace the Hentschel qualifier in `docs/lab/paper/argument-nodes/C09.md` with the reviewer's wording (versioned score-corpus releases, reuse untested; not counted) per FR-009 (contradicts)
@@ -72,31 +72,31 @@ pending-marker and edge fixes). Red team RP-146 attacks C09 later.
 
 ## Phase 8: Convergence
 
-Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` claim level (claim_verdict narrow, strongest_counterargument,
-proposed_claim_wording) and the per-reason answers now recorded in `docs/lab/paper/lit/C09.json` (RP-070..RP-073 Phase
+Source: red team RP-146 `docs/lab/paper/evidence/literature/redteam-C09.json` claim level (claim_verdict narrow, strongest_counterargument,
+proposed_claim_wording) and the per-reason answers now recorded in `docs/lab/paper/evidence/literature/C09.json` (RP-070..RP-073 Phase
 9/8/9/9). The node may not close while a red-team finding is unanswered (ledger acceptance).
 
-- [X] T018 Replace `revised_claim` in `docs/lab/paper/lit/C09.json` with a design-rationale claim scoped to stored score data (recovery to the last committed state, exact restoration, isolation and promotion, data-only transfer), naming the measured failure rates and the tested/untested MidiGenesis scope, with a `wording_log` entry citing RP-146, per RP-146 claim_verdict and proposed_claim_wording (contradicts)
-- [X] T019 Replace `counterargument` in `docs/lab/paper/lit/C09.json` with the red team's strongest counterargument (mechanisms the measured literature finds unreliable; no MidiGenesis measurement) and the honest answer, per RP-146 strongest_counterargument and FR-004 (contradicts)
-- [X] T020 Update `gaps` in `docs/lab/paper/lit/C09.json` with the RP-146 merges awaiting re-review, the per-reason counts and the engineering tests vs missing measurements, per RP-146 and FR-009 (partial)
+- [X] T018 Replace `revised_claim` in `docs/lab/paper/evidence/literature/C09.json` with a design-rationale claim scoped to stored score data (recovery to the last committed state, exact restoration, isolation and promotion, data-only transfer), naming the measured failure rates and the tested/untested MidiGenesis scope, with a `wording_log` entry citing RP-146, per RP-146 claim_verdict and proposed_claim_wording (contradicts)
+- [X] T019 Replace `counterargument` in `docs/lab/paper/evidence/literature/C09.json` with the red team's strongest counterargument (mechanisms the measured literature finds unreliable; no MidiGenesis measurement) and the honest answer, per RP-146 strongest_counterargument and FR-004 (contradicts)
+- [X] T020 Update `gaps` in `docs/lab/paper/evidence/literature/C09.json` with the RP-146 merges awaiting re-review, the per-reason counts and the engineering tests vs missing measurements, per RP-146 and FR-009 (partial)
 - [X] T021 Rewrite `docs/lab/paper/argument-nodes/C09.md`: final claim as design rationale; warrant with narrowed R1-R4; qualifiers with counts and pending items marked "(pending re-review)"; counterargument field states the red team's strongest counterargument and the honest answer; experiments (no X tests recovery, restoration, branching or transfer; engineering tests are not experiments); edges; at most 275 words (target 250) per FR-001..FR-011, SC-003, SC-004 and RP-146 (contradicts)
 - [X] T022 Self-audit the node: every factual statement traces to a counted link, a merged item marked pending, or an engineering test record; word count recorded per SC-002 and SC-003 (partial)
 
 ## Phase 9: Convergence
 
-Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (claim_wording, node_review,
+Source: independent round-4 re-review `docs/lab/paper/evidence/literature/review-round4-C09.json` (claim_wording, node_review,
 engineering_citation_audit) after the RP-070..073 round-4 fixes.
 
-- [X] T023 Fix `revised_claim` in `docs/lab/paper/lit/C09.json`: "under 10% of commits buildable in half of 80 Java projects" -> "in half of 79 re-built Java projects"; add the R4 schema condition (reading the archive tables needs the MidiGenesis schema); `wording_log` entry citing review round 4 per review-round4 claim_wording.revised_claim_issue (1, 4) (contradicts)
+- [X] T023 Fix `revised_claim` in `docs/lab/paper/evidence/literature/C09.json`: "under 10% of commits buildable in half of 80 Java projects" -> "in half of 79 re-built Java projects"; add the R4 schema condition (reading the archive tables needs the MidiGenesis schema); `wording_log` entry citing review round 4 per review-round4 claim_wording.revised_claim_issue (1, 4) (contradicts)
 - [X] T024 Fix the claim `counterargument`: "fewer than 10% of past commits buildable in half of 80 projects" -> "half of 79 re-built Java projects" per review-round4 claim_wording.revised_claim_issue (1) (contradicts)
 - [X] T025 Rewrite `docs/lab/paper/argument-nodes/C09.md`: Ryan "(expert Delphi, formats only)"; drop every "(pending re-review)" and "RP-146 merges pending re-review"; build figure "under 10% of commits buildable in half of 79 Java projects"; Qualifiers add "R4 needs the MidiGenesis schema to read the tables" and "re-executing code or environments" instead of "executable archives"; C07 edge "Gray, Haerder-Reuter; Pillai contrary in both; count once"; Check line updated; at most 275 words per review-round4 node_review.issues and FR-001..FR-011 (contradicts)
 - [X] T026 Self-audit the node and claim fields against the counted links (R1 2/0, R2 5/3, R3 4/2, R4 3/0) and record the word count per SC-002 and SC-003 (partial)
 
 ## Phase 10: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
+Source: independent round-5 re-review `docs/lab/paper/evidence/literature/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
-- [X] T027 Add a claim-level `redteam_response` with CL-01 (claim_verdict narrow, b), CL-02 (strongest_counterargument, c) and CL-03 (proposed_claim_wording, b) to `docs/lab/paper/lit/C09.json` per review-round5 redteam_response_audit.proposed_answer_types.claim-level (missing)
+- [X] T027 Add a claim-level `redteam_response` with CL-01 (claim_verdict narrow, b), CL-02 (strongest_counterargument, c) and CL-03 (proposed_claim_wording, b) to `docs/lab/paper/evidence/literature/C09.json` per review-round5 redteam_response_audit.proposed_answer_types.claim-level (missing)
 - [X] T028 Align `revised_claim` and the node Qualifiers with the R4 schema fix ("interpreting" the tables needs the MidiGenesis schema; word-neutral) and log the claim change in `wording_log` per review-round5 argument_notes[C09-R4] (contradicts)
 - [X] T029 Update the node Check line to "round-5 re-review applied; lead re-check pending"; keep the node at most 275 words (whole-file `wc -w`, the rule of earlier rounds); decide the optional '20% (same-agent)' counterargument wording without weakening the stated counterargument per review-round5 node_review.issues (partial)
 - [X] T030 Self-audit: counts unchanged (R1 2/0, R2 5/3, R3 4/2, R4 3/0) by simulating tools/integrate.py; every link keeps source_url/access/sha256 as before; record in trace.md per SC-002, SC-003 (partial)

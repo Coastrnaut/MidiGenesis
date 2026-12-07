@@ -3,7 +3,7 @@
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
 1. JSON parses and shows the reason:
-   `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R1'][0];print(len(r['links']),len(r['contrary']),sum(1 for l in r['links'] if l.get('merged_from')))"`
+   `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R1'][0];print(len(r['links']),len(r['contrary']),sum(1 for l in r['links'] if l.get('merged_from')))"`
    Expected: links >= 5 (5 before plus merged), contrary >= 3, merged count equals the merges in `verification.md`.
 2. Every merged item has `revision` 3, `merged_from`, `music_domain`, `directness`, `review_status` "awaiting re-review".
 3. For each merged item, the sha256 of its `docs/pdf/` file equals `cache_sha256`.

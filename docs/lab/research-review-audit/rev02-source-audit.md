@@ -174,14 +174,14 @@ None of these reasons lacks support, but each states more than its links carry:
 ## What follows
 
 1. **Register corrections (done, 2026-12-07).**
-   - Five fixer agents applied the corrections to `docs/lab/paper/lit/C01.json` to `C20.json`, logging each change in the claim's `wording_log` and in `rev02-fixes-C01.md` to `rev02-fixes-C20.md`:
+   - Five fixer agents applied the corrections to `docs/lab/paper/evidence/literature/C01.json` to `C20.json`, logging each change in the claim's `wording_log` and in `rev02-fixes-C01.md` to `rev02-fixes-C20.md`:
      - narrowed findings, entailments and locators;
      - the two corrected numbers;
      - the missed limitations and contrary results;
      - the directness changes.
    - The lead made two corrections by hand: link 116's stale directness sentence, and link 213's counterevidence, which miscast the paper.
    - Nine entailments (links 180, 181, 184, 216, 217, 230, 233, 280, 296) already stated the narrowing their audit note asks for, so they stay as written. Link 50's locator stays, because the note confirms its pages; its overstatement was fixed in the finding. Each is recorded with its reason under `exemptions` in the review round.
-   - `docs/lab/paper/lit/review-round17-rev02.json` records the REV-02 verdicts for all 392 links. It was written only after a check that every flagged link's wording had changed or is an exemption. The verdict `supports` applies to the wording as narrowed.
+   - `docs/lab/paper/evidence/literature/review-round17-rev02.json` records the REV-02 verdicts for all 392 links. It was written only after a check that every flagged link's wording had changed or is an exemption. The verdict `supports` applies to the wording as narrowed.
    - Regenerated with `tools/integrate.py`:
      - the counted set is unchanged (392 links), and all 80 reasons still have at least two counted links;
      - indirect counted links rose from 179 to 196.

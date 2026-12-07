@@ -12,8 +12,8 @@ Ordering rule: every Phase 1 (blind) task completes before any Phase 2 (unblind,
 
 ## Phase 2: Foundational (blind search)
 
-- [X] T003 Run OpenAlex queries R1..R4 (per_page=10, pages 1-2) and Crossref (X) queries (rows=15); append each call to docs/lab/paper/lit/search-log-redteam-C13.jsonl as `{"ts","rp":"RP-150","reason","source","query","hits","screened"}`
-- [X] T004 Screen every returned hit (title + abstract) into docs/lab/paper/lit/screening-redteam-C13.csv with `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; "Unique on (work_key, reason)"; every exclude has a reason
+- [X] T003 Run OpenAlex queries R1..R4 (per_page=10, pages 1-2) and Crossref (X) queries (rows=15); append each call to docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl as `{"ts","rp":"RP-150","reason","source","query","hits","screened"}`
+- [X] T004 Screen every returned hit (title + abstract) into docs/lab/paper/evidence/literature/screening-redteam-C13.csv with `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in opposes|supports|mixed|irrelevant; "Unique on (work_key, reason)"; every exclude has a reason
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
 
@@ -28,13 +28,13 @@ Ordering rule: every Phase 1 (blind) task completes before any Phase 2 (unblind,
 
 **Goal**: per-reason audit, verdict and wording. **Independent test**: filled audit, verdict in stands|narrow|concede|drop.
 
-- [X] T009 [US2] Read docs/lab/paper/lit/C13.json in full, lit/review-round2-*.json (C13 entries), lit/review-round3-C13.json if present, docs/lab/paper/argument-nodes/C13.md and the C13 section of docs/lab/paper/counterarguments.md
+- [X] T009 [US2] Read docs/lab/paper/evidence/literature/C13.json in full, lit/review-round2-*.json (C13 entries), lit/review-round3-C13.json if present, docs/lab/paper/argument-nodes/C13.md and the C13 section of docs/lab/paper/counterarguments.md
 - [X] T010 [US2] Compare to the red-team corpus: missed contrary works, cherry-picked/overstated links, directness disputes, base-rate comment per reason
 - [X] T011 [US2] Assign verdicts, proposed wording and must_answer per reason
 
 ## Phase 5: User Story 3 - Claim-level verdict (P2)
 
-- [X] T012 [US3] Write claim_verdict, strongest_counterargument and proposed_claim_wording; assemble docs/lab/paper/lit/redteam-C13.json (indent=1, UTF-8, LF)
+- [X] T012 [US3] Write claim_verdict, strongest_counterargument and proposed_claim_wording; assemble docs/lab/paper/evidence/literature/redteam-C13.json (indent=1, UTF-8, LF)
 
 ## Final Phase: Polish
 
@@ -54,7 +54,7 @@ MVP = US1 (blind opposing case). US2/US3 complete the deliverable; all three are
 
 ## Phase 6: Convergence
 
-- [X] T014 Re-run the 36 preregistered queries on OpenAlex works search (per_page 10, pages 1-2) after the key budget resets, log them to docs/lab/paper/lit/search-log-redteam-C13.jsonl, screen new hits into screening-redteam-C13.csv and update base_rate in redteam-C13.json per plan: Primary Dependencies (OpenAlex) and T003 (partial; blocked until the daily budget resets at midnight UTC). Rerun 2 (2026-12-04, shared oa.py client, 72 calls, 0 errors; log specs/rp-150-c13-redteam/openalex-rerun-2026-12-04.jsonl): 42/72 id lists identical to the 00:11Z run, 10 new rows screened (R1 +1, R3 +7, R4 +2), no new opposing row, verdicts unchanged
+- [X] T014 Re-run the 36 preregistered queries on OpenAlex works search (per_page 10, pages 1-2) after the key budget resets, log them to docs/lab/paper/evidence/literature/search-log-redteam-C13.jsonl, screen new hits into screening-redteam-C13.csv and update base_rate in redteam-C13.json per plan: Primary Dependencies (OpenAlex) and T003 (partial; blocked until the daily budget resets at midnight UTC). Rerun 2 (2026-12-04, shared oa.py client, 72 calls, 0 errors; log specs/rp-150-c13-redteam/openalex-rerun-2026-12-04.jsonl): 42/72 id lists identical to the 00:11Z run, 10 new rows screened (R1 +1, R3 +7, R4 +2), no new opposing row, verdicts unchanged
 
 ## Phase 7: Convergence (review-round5-C13)
 

@@ -36,9 +36,9 @@ Post-design re-check: PASS.
 ## Project Structure
 ```text
 specs/rp-047-c03-r2-evidence/  spec.md plan.md research.md data-model.md quickstart.md contracts/ checklists/ tasks.md
-docs/lab/paper/lit/C03.json              reason C03-R2 only
-docs/lab/paper/lit/search-log-C03.jsonl  gap-search queries
-docs/lab/paper/lit/screening-C03.csv     screened hits
+docs/lab/paper/evidence/literature/C03.json              reason C03-R2 only
+docs/lab/paper/evidence/literature/search-log-C03.jsonl  gap-search queries
+docs/lab/paper/evidence/literature/screening-C03.csv     screened hits
 ```
 **Structure Decision**: same per-claim file as RP-046/048/049; edits are sequential, one reason at a time.
 

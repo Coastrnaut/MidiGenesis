@@ -2,7 +2,7 @@
 
 Run from the repository root (Git Bash):
 
-1. Parse check: `python -I -c "import json;json.load(open('docs/lab/paper/lit/redteam-C01.json',encoding='utf-8'))"` exits 0.
+1. Parse check: `python -I -c "import json;json.load(open('docs/lab/paper/evidence/literature/redteam-C01.json',encoding='utf-8'))"` exits 0.
 2. Query count: each of R1..R4 has >=8 distinct OpenAlex queries in `search-log-redteam-C01.jsonl`, each matching a preregistered query in spec.md.
 3. Screening: every logged query screened min(15, hits) works; CSV header matches the contract; stance/decision values in the allowed sets.
 4. Base rate: per-reason counts in `redteam-C01.json` equal CSV counts.

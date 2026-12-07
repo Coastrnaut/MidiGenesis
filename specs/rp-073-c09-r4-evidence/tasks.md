@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only, after the lead's "proceed" and after RP-072 has finished writing `docs/lab/paper/lit/C09.json`
+**Gate**: Phase B only, after the lead's "proceed" and after RP-072 has finished writing `docs/lab/paper/evidence/literature/C09.json`
 (serial writer order RP-070 → RP-073).
 
 Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-073-c09-r4-evidence`,
@@ -12,12 +12,12 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp073/` with sha256
-- [X] T002 Re-read C09-R4 in `docs/lab/paper/lit/C09.json` and list existing link and contrary `work_key`s in `sk-c09/rp073-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp073/` with sha256
+- [X] T002 Re-read C09-R4 in `docs/lab/paper/evidence/literature/C09.json` and list existing link and contrary `work_key`s in `sk-c09/rp073-existing.txt`
 
 ## Phase 2: Foundational
 
-- [X] T003 Load the three items of `docs/lab/paper/lit/candidates/scout-repro/C09-R4.json` (doi:10.1038/s41597-025-04976-z, doi:10.1017/S1355771806001543, doi:10.1162/comj_a_00147); skip any already in `sk-c09/rp073-existing.txt` and log the skip in `lit/screening-C09.csv`
+- [X] T003 Load the three items of `docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R4.json` (doi:10.1038/s41597-025-04976-z, doi:10.1017/S1355771806001543, doi:10.1162/comj_a_00147); skip any already in `sk-c09/rp073-existing.txt` and log the skip in `lit/screening-C09.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
@@ -27,30 +27,30 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 - [X] T004 [P] [US1] Resolve the three DOIs via Crossref (UA `MidiGenesis-research/0.1`) and record title, authors, year, venue in `sk-c09/rp073-verify.json`
 - [X] T005 [US1] Hash `docs/pdf/repro-annotated-corpus-scidata2025.pdf`, `docs/pdf/repro-timetorewire-os2006.pdf`, `docs/pdf/repro-gesturefollowing-cmj2012.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` into `docs/pdf/`; record in `sk-c09/rp073-verify.json`
 - [X] T006 [US1] Extract text and read the locators (Hentschel: Background pp. 2-3, Methods release steps p. 4, Data Records p. 5; Polfreman: Sec 1 pp. 229-230, Sec 2 p. 231, Sec 6 pp. 241-242; Boutard: abstract p. 59, Discussion pp. 74-75); confirm or correct findings (<= 2 sentences, quotes < 15 words); for Polfreman record whether the text reports re-realisation from a self-describing record (research D3) in `sk-c09/rp073-verify.json`
-- [X] T007 [US1] Merge Hentschel et al. into C09-R4 `links` in `docs/lab/paper/lit/C09.json`: all scout fields, `"directness": "direct"` with `limitations` noting a deployment report without measured reuse, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004-T006 passed)
-- [X] T008 [US1] Merge Polfreman et al. into C09-R4 `links` (indirect) or `contrary` (with `bearing`) per the T006 decision, with `"directness": "indirect"`, `"scout_directness": "direct"`, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/lit/C09.json`
-- [X] T009 [US1] Merge Boutard and Guastavino into C09-R4 `contrary` with `bearing` (a-posteriori documentation misses process knowledge), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/lit/C09.json`
-- [X] T010 [US1] Append one row per candidate decision (stage `full_text`, `claim_reason` C09-R4, placement and reason) to `docs/lab/paper/lit/screening-C09.csv`
+- [X] T007 [US1] Merge Hentschel et al. into C09-R4 `links` in `docs/lab/paper/evidence/literature/C09.json`: all scout fields, `"directness": "direct"` with `limitations` noting a deployment report without measured reuse, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004-T006 passed)
+- [X] T008 [US1] Merge Polfreman et al. into C09-R4 `links` (indirect) or `contrary` (with `bearing`) per the T006 decision, with `"directness": "indirect"`, `"scout_directness": "direct"`, `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/evidence/literature/C09.json`
+- [X] T009 [US1] Merge Boutard and Guastavino into C09-R4 `contrary` with `bearing` (a-posteriori documentation misses process knowledge), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` in `docs/lab/paper/evidence/literature/C09.json`
+- [X] T010 [US1] Append one row per candidate decision (stage `full_text`, `claim_reason` C09-R4, placement and reason) to `docs/lab/paper/evidence/literature/screening-C09.csv`
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note from counted plus merged links; ReproZip not used as support; concessions named.
 **Independent test**: quickstart step 3.
 
-- [X] T011 [US2] Rewrite C09-R4 `argument_note` in `docs/lab/paper/lit/C09.json` in at most 4 sentences per research D5: RO-Crate and CDE base; Hentschel et al. (pending re-review) as music-domain deployment without measured reuse; concession (Guercio et al., Boutard and Guastavino, Polfreman if contrary, CDE limitations; ReproZip partial); no measured transfer study in music
+- [X] T011 [US2] Rewrite C09-R4 `argument_note` in `docs/lab/paper/evidence/literature/C09.json` in at most 4 sentences per research D5: RO-Crate and CDE base; Hentschel et al. (pending re-review) as music-domain deployment without measured reuse; concession (Guercio et al., Boutard and Guastavino, Polfreman if contrary, CDE limitations; ReproZip partial); no measured transfer study in music
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Goal**: >= 6 logged no-direct queries; `no_direct_search` only if no direct link survived.
 **Independent test**: quickstart step 4.
 
-- [X] T012 [US3] Run >= 6 queries over OpenAlex and Crossref (plus one chaining step from RO-Crate) per research D6; append each to `docs/lab/paper/lit/search-log-C09.jsonl` with notes tag `RP-073 no-direct`
-- [X] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C09.csv`; report any direct transfer study to the lead instead of merging unverified
-- [X] T014 [US3] If Hentschel et al. was dropped at T007, add `no_direct_search` (one-line string: query count, sources, result, date, trail tag RP-073) to C09-R4 in `docs/lab/paper/lit/C09.json`; otherwise record in `sk-c09/rp073-verify.json` that the field was not needed
+- [X] T012 [US3] Run >= 6 queries over OpenAlex and Crossref (plus one chaining step from RO-Crate) per research D6; append each to `docs/lab/paper/evidence/literature/search-log-C09.jsonl` with notes tag `RP-073 no-direct`
+- [X] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/evidence/literature/screening-C09.csv`; report any direct transfer study to the lead instead of merging unverified
+- [X] T014 [US3] If Hentschel et al. was dropped at T007, add `no_direct_search` (one-line string: query count, sources, result, date, trail tag RP-073) to C09-R4 in `docs/lab/paper/evidence/literature/C09.json`; otherwise record in `sk-c09/rp073-verify.json` that the field was not needed
 
 ## Phase 6: Polish
 
-- [X] T015 Validate `docs/lab/paper/lit/C09.json` parses and run the quickstart checks in `specs/rp-073-c09-r4-evidence/quickstart.md`
+- [X] T015 Validate `docs/lab/paper/evidence/literature/C09.json` parses and run the quickstart checks in `specs/rp-073-c09-r4-evidence/quickstart.md`
 - [X] T016 Record in the converge section of `specs/rp-073-c09-r4-evidence/tasks.md`: merges and drops, directness labels needing the lead's re-review (Hentschel provisional direct), status "implemented, awaiting re-review"
 
 ## Dependencies
@@ -80,26 +80,26 @@ named only as partial, not support; Guercio, Polfreman, Boutard and CDE limits c
 (OpenAlex 4 plus a cites-chain from RO-Crate, Crossref 3; tag RP-073); `no_direct_search` not written because
 Hentschel survives as provisional direct; if the re-review downgrades it, add the field from that trail.
 
-- [X] T017 Independent re-review (lead) of the three merged C09-R4 items, Hentschel's provisional "direct" label and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-011 and SC-002 (partial)
+- [X] T017 Independent re-review (lead) of the three merged C09-R4 items, Hentschel's provisional "direct" label and the rewritten `argument_note` in `docs/lab/paper/evidence/literature/C09.json` per FR-011 and SC-002 (partial)
 
 ## Phase 8: Convergence
 
-Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json`: Hentschel et al. downgraded to
+Source: round-3 independent re-review `docs/lab/paper/evidence/literature/review-round3-C09.json`: Hentschel et al. downgraded to
 partial, indirect, not counted (C09-R4 2 counted / 0 direct); Polfreman and Boutard accepted as contrary with
 rewording. The re-review completes T017.
 
-- [X] T018 Update the Hentschel et al. link in `docs/lab/paper/lit/C09.json`: `directness` "indirect", `verdict` "partial", not counted, `venue` "Scientific Data 12:685"; correct `limitations` (each package is a ZIP of five TSV tables plus a JSON descriptor; tests only schema conformance; reuse not evaluated) per FR-010 and the review (contradicts)
-- [X] T019 Add the reviewer's `no_direct_search` one-line string to C09-R4 in `docs/lab/paper/lit/C09.json` per FR-007/FR-013 (missing)
-- [X] T020 Append one line to `docs/lab/paper/lit/search-log-C09.jsonl` (tag RP-073 correction) superseding the earlier "merged as provisional direct" notes, without editing them, and one correcting row in `docs/lab/paper/lit/screening-C09.csv` per FR-005 (missing)
-- [X] T021 Correct Polfreman et al. in `docs/lab/paper/lit/C09.json`: Integra transfer problems are at the end of Sec 4, p. 239, and second-hand (Bullock and Coccioli 2005); locator and verification updated; bearing says "report" not "found" per FR-002 (contradicts)
-- [X] T022 Correct Boutard and Guastavino in `docs/lab/paper/lit/C09.json`: bearing says the authors argue from one grounded-theory case (not test) that a-posteriori documentation misses process knowledge; "libraries and versions" locator pp. 65-66 added; weak qualifier per FR-002 (contradicts)
-- [X] T023 Rewrite the C09-R4 `argument_note` in `docs/lab/paper/lit/C09.json` with the reviewer's Hentschel sentence, "report" for Polfreman, "argue from one grounded-theory case" for Boutard, no "pending re-review", final sentence kept; at most 4 sentences per FR-006 (contradicts)
-- [X] T024 Set `review_status` of the three merged R4 items to their round-3 verdicts in `docs/lab/paper/lit/C09.json` per FR-011 (partial)
+- [X] T018 Update the Hentschel et al. link in `docs/lab/paper/evidence/literature/C09.json`: `directness` "indirect", `verdict` "partial", not counted, `venue` "Scientific Data 12:685"; correct `limitations` (each package is a ZIP of five TSV tables plus a JSON descriptor; tests only schema conformance; reuse not evaluated) per FR-010 and the review (contradicts)
+- [X] T019 Add the reviewer's `no_direct_search` one-line string to C09-R4 in `docs/lab/paper/evidence/literature/C09.json` per FR-007/FR-013 (missing)
+- [X] T020 Append one line to `docs/lab/paper/evidence/literature/search-log-C09.jsonl` (tag RP-073 correction) superseding the earlier "merged as provisional direct" notes, without editing them, and one correcting row in `docs/lab/paper/evidence/literature/screening-C09.csv` per FR-005 (missing)
+- [X] T021 Correct Polfreman et al. in `docs/lab/paper/evidence/literature/C09.json`: Integra transfer problems are at the end of Sec 4, p. 239, and second-hand (Bullock and Coccioli 2005); locator and verification updated; bearing says "report" not "found" per FR-002 (contradicts)
+- [X] T022 Correct Boutard and Guastavino in `docs/lab/paper/evidence/literature/C09.json`: bearing says the authors argue from one grounded-theory case (not test) that a-posteriori documentation misses process knowledge; "libraries and versions" locator pp. 65-66 added; weak qualifier per FR-002 (contradicts)
+- [X] T023 Rewrite the C09-R4 `argument_note` in `docs/lab/paper/evidence/literature/C09.json` with the reviewer's Hentschel sentence, "report" for Polfreman, "argue from one grounded-theory case" for Boutard, no "pending re-review", final sentence kept; at most 4 sentences per FR-006 (contradicts)
+- [X] T024 Set `review_status` of the three merged R4 items to their round-3 verdicts in `docs/lab/paper/evidence/literature/C09.json` per FR-011 (partial)
 
 ## Phase 9: Convergence
 
-Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R4 (verdict narrow). Answers are recorded in a
-`redteam_response` list on C09-R4 in `docs/lab/paper/lit/C09.json`. Red-team merges carry `merged_from: "redteam-RP-146"`
+Source: red team RP-146 `docs/lab/paper/evidence/literature/redteam-C09.json` reason C09-R4 (verdict narrow). Answers are recorded in a
+`redteam_response` list on C09-R4 in `docs/lab/paper/evidence/literature/C09.json`. Red-team merges carry `merged_from: "redteam-RP-146"`
 (FR-003 names scout merges only).
 
 - [X] T025 Verify (Crossref, sha256 of the docs/pdf copy, locator read) and merge Trisovic et al. Scientific Data 2022 (74% / 56% of archived R files failed) into C09-R4 `contrary`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] and FR-002 (missing)
@@ -115,7 +115,7 @@ Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R4 (ver
 
 ## Phase 10: Convergence
 
-Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R4 links[Ryan 2014],
+Source: independent round-4 re-review `docs/lab/paper/evidence/literature/review-round4-C09.json` (C09-R4 links[Ryan 2014],
 contrary_reviews[Shabani, Berweck], argument_notes[C09-R4], engineering_citation_audit.minor[0],
 no_direct_search_review[C09-R4], claim_wording.r4_revised_text_proposal). Every fact re-read in the cached PDFs.
 
@@ -129,7 +129,7 @@ no_direct_search_review[C09-R4], claim_wording.r4_revised_text_proposal). Every 
 
 ## Phase 11: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
+Source: independent round-5 re-review `docs/lab/paper/evidence/literature/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T042 Fix the Ryan 2014 `limitations` (two Delphi panels, 21 experts in all; 25 recruited as 12 and 13; no MIDI or notation formats, audio formats such as .mp3 and .wav were rated), `locator` (Table 3.5.1.1 on pp. 71-73) and `verification.locator` (25 recruited, 21 took part); re-read Sec 3.6 and the table first per review-round5 links[Ryan 2014] and wording_proposals[0-3] (contradicts)
 - [X] T043 Fix the schema wording: `argument_note` "whose tables any SQLite reader can open but only the documented MidiGenesis schema explains"; `revised_text` and `note` "interpreting" instead of "reading" per review-round5 argument_notes[C09-R4] and wording_proposals[10,11] (contradicts)

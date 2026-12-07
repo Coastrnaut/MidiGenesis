@@ -49,7 +49,7 @@ specs/rp-039-c01-r2-evidence/
 └── tasks.md
 ```
 
-Research artifacts touched in Phase B: `docs/lab/paper/lit/C01.json` (C01-R2.contrary, C01-R2.argument_note),
+Research artifacts touched in Phase B: `docs/lab/paper/evidence/literature/C01.json` (C01-R2.contrary, C01-R2.argument_note),
 `lit/search-log-C01.jsonl`, `lit/screening-C01.csv`; `docs/pdf/arxiv-2405.21047.pdf` read only.
 
 **Structure Decision**: Same as RP-038; the merge contract is identical.

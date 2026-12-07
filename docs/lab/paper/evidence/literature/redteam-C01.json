@@ -1,0 +1,685 @@
+{
+ "claim": "C01",
+ "rp": "RP-138",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C01.json: claim_text, revised_claim, reasons[].text and reasons[].revised_text only",
+  "docs/lab/paper/scope.md"
+ ],
+ "blind_phase_note": "Negations and 34 queries recorded in specs/rp-138-c01-redteam/spec.md before the first search call; opposing case drafted at 2026-12-03T15:07Z before C01 links, contrary entries, notes, argument node, reviews or counterarguments.md were read.",
+ "sources": "OpenAlex works search (bearer header) for all 34 queries; Crossref cross-check for the first two queries per reason (8 calls); identity via OpenAlex plus Crossref or DataCite; PDFs from arxiv.org/pdf.",
+ "preregistered_queries": {
+  "R1": [
+   "two-stage text-to-music generation attribute control accuracy",
+   "end-to-end text-to-symbolic music generation outperforms",
+   "large language model symbolic music generation evaluation failure",
+   "MuseCoco attribute-conditioned symbolic music generation",
+   "plan-and-execute LLM agent planning failure error propagation",
+   "controllable music generation survey limitations",
+   "LLM ABC notation music generation constraint following",
+   "text-controlled symbolic music generation benchmark",
+   "intermediate representation does not improve large language model performance"
+  ],
+  "R2": [
+   "format restrictions degrade large language model performance",
+   "grammar-constrained decoding large language models",
+   "structured output JSON large language model reasoning quality",
+   "constrained decoding distorts distribution language model",
+   "large language model ABC notation syntactic validity",
+   "LLM generated code syntax errors versus semantic errors",
+   "symbolic music generation language model invalid tokens",
+   "domain-specific language LLM code generation validity",
+   "type-constrained code generation language models"
+  ],
+  "R3": [
+   "nondeterminism large language models temperature zero",
+   "reproducibility of large language model outputs",
+   "LLM output variance repeated runs evaluation",
+   "non-determinism ChatGPT code generation",
+   "reproducibility crisis machine learning music generation",
+   "deterministic seed random generation diversity trade-off",
+   "random seed variance deep learning results",
+   "reproducible music generation evaluation"
+  ],
+  "R4": [
+   "music infilling model evaluation",
+   "symbolic music inpainting",
+   "LLM over-editing code editing unintended changes",
+   "music infilling coherence boundary",
+   "local editing language model preserves context",
+   "interactive music generation editing user control",
+   "text infilling language models limitations",
+   "controllable music variation generation preserving structure"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 141,
+   "opposes": 1,
+   "supports": 17,
+   "mixed": 16,
+   "irrelevant": 107
+  },
+  "R2": {
+   "screened": 159,
+   "opposes": 2,
+   "supports": 22,
+   "mixed": 13,
+   "irrelevant": 122
+  },
+  "R3": {
+   "screened": 147,
+   "opposes": 0,
+   "supports": 1,
+   "mixed": 31,
+   "irrelevant": 115
+  },
+  "R4": {
+   "screened": 142,
+   "opposes": 0,
+   "supports": 10,
+   "mixed": 7,
+   "irrelevant": 125
+  }
+ },
+ "base_rate_overall": {
+  "screened": 589,
+  "opposes": 3,
+  "supports": 50,
+  "mixed": 67,
+  "irrelevant": 469
+ },
+ "reasons": [
+  {
+   "reason": "C01-R1",
+   "negation": "Explicit intermediate attributes do not reliably raise adherence: direct or end-to-end generators trained against the same targets match or beat attribute/plan layers, and learned generators follow explicit attributes only partially.",
+   "opposing_argument": "Why would explicit attributes improve adherence over direct generation? Because, says C01, they give checkable targets. But the measured literature shows the checks, not the plan layer, are what move adherence: a 4B general LLM trained only on verifier rewards rises from 0.160 to 0.797 on mixed musical constraints and beats Llama-3.1-70B (MusicRLVR, 2,180 items), and an end-to-end text-to-MIDI model beats the two-stage MuseCoco on key adherence 33.6% vs 13.7% (Text2midi). Explicit attributes in learned systems are followed only partially (bar-level chords 65-78%, MuseBarControl). The single head-to-head favouring an attribute layer over direct LLM writing is MuseCoco: 21 prompts through a web UI. So the evidence supports \"untrained general LLMs writing notes directly miss explicit constraints\" (now strongly: 0.044 all-satisfied at four constraints), not \"a structured plan layer is the better remedy\"; no study tests a deterministic compiler.",
+   "evidence": [
+    {
+     "work_key": "openalex:W7214058364",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "authors": [
+      "Haoyue Liu",
+      "Xiaoying Tang"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.23665",
+     "arxiv": "2609.23665",
+     "openalex": "https://openalex.org/W7214058364",
+     "url": "https://arxiv.org/abs/2609.23665",
+     "pdf_path": "docs/pdf/2609.23665.pdf",
+     "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+     "locator": "Abstract and Sec 1, Fig. 1 (PDF p.1); results tables (PDF pp.6, 8) (arXiv v3)",
+     "method": "MusicConstraintBench: 2,180 ABC-generation items over eight programmatically verified constraint families (key, metre, length, range, final note, rhythm, motion, form); direct LLM generation scored by deterministic verifiers; MusicRLVR trains Qwen3-4B/8B with GRPO on verifier rewards only.",
+     "finding": "Untrained direct generation fails multi-constraint briefs: Llama-3.1-70B all-satisfied 0.630 at one constraint, 0.044 at four. A 4B general LLM trained only on verifier rewards (no plan layer, no music SFT) rises from 0.160 to 0.797 on mixed constraints after 300 GRPO updates, outperforming Llama-3.1-70B, and generalises to unseen combinations and more constraints.",
+     "quote": "Llama-3.1-70B satisfies 0.630 of single-constraint items but only 0.044 of four-constraint ones",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed. Supports the premise far more strongly than MuseCoco (2,180 items vs 21 prompts): general LLMs writing notes directly miss explicit constraints, increasingly so as constraints stack. Opposes the remedy: a directly generating LLM trained on checkers (no intermediate plan, no compiler) closes most of the gap, so adherence can come from training against the checks rather than from a structured pipeline.",
+     "limitations": "Preprint (Oct 2026), single group; ABC monophonic tunes, not multitrack; constraint families are verifier-friendly by design; uses a hard validation gate itself (a checkable target), so it does not show checks are useless, only that a plan/compiler stage is not required.",
+     "identity": "OpenAlex W7214058364 + datacite 10.48550/arxiv.2609.23665 (titles match)"
+    },
+    {
+     "work_key": "openalex:W4409362600",
+     "title": "Text2midi: Generating Symbolic Music from Captions",
+     "authors": [
+      "Keshav Bhandari",
+      "Abhinaba Roy",
+      "Kyra Wang",
+      "Geeta Puri",
+      "Simon Colton",
+      "Dorien Herremans"
+     ],
+     "year": 2025,
+     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+     "doi": "10.1609/aaai.v39i22.34516",
+     "arxiv": "2412.16526",
+     "openalex": "https://openalex.org/W4409362600",
+     "url": "https://arxiv.org/abs/2412.16526",
+     "pdf_path": "docs/pdf/2412.16526.pdf",
+     "cache_sha256": "2238f644cd5c38652f8fd2cc8fd18b16a606900b60ae35322cd774573797178d",
+     "locator": "Sec \"Objective results\" and Table 2 (PDF p.7); \"Subjective results\" Table 1 (PDF p.7) (arXiv 2412.16526)",
+     "method": "End-to-end caption-to-MIDI model (FLAN-T5 encoder + autoregressive decoder) vs the two-stage text-to-attribute-to-music MuseCoco (xlarge) on 100 random MidiCaps test captions; music21 tempo/key extraction against ground truth.",
+     "finding": "Text2midi beat MuseCoco on tempo bin 39.70 vs 21.71% (p=0.11), tempo bin with tolerance 65.80 vs 54.63% (p=0.21), correct key 33.60 vs 13.70% and key with duplicates 35.60 vs 14.59% (both p<0.0001), with one fifth of MuseCoco's training data; inference 55 s vs 120 s.",
+     "quote": "text2midi consistently surpasses MuseCoco on all objective metrics",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes R1 as a general proposition: the only widely cited explicit-attribute two-stage system loses on attribute adherence to a trained end-to-end model.",
+     "limitations": "Test set is in-distribution for Text2midi (trained on MidiCaps) but not for MuseCoco; tempo differences not significant; key adherence is low for both (below 36%); not a general-purpose LLM, so it does not test the paper's scoped baseline. Already a C01 contrary entry (C01 quotes CKD 35.60 vs 14.59; CK is 33.60 vs 13.70).",
+     "identity": "OpenAlex W4409362600 + crossref 10.1609/aaai.v39i22.34516 (titles match)"
+    },
+    {
+     "work_key": "openalex:W4400434698",
+     "title": "MuseBarControl: Enhancing Fine-Grained Control in Symbolic Music Generation through Pre-Training and Counterfactual Loss",
+     "authors": [
+      "Yangyang Shu",
+      "Xu, Haiming",
+      "Ziqin Zhou",
+      "Anton van den Hengel",
+      "Lingqiao Liu"
+     ],
+     "year": 2024,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2407.04331",
+     "arxiv": "2407.04331",
+     "openalex": "https://openalex.org/W4400434698",
+     "url": "https://arxiv.org/abs/2407.04331",
+     "pdf_path": "docs/pdf/2407.04331.pdf",
+     "cache_sha256": "4a8b65f9b6f86ca83cd9ef1af27c00a3138a89c01a85faa859a12cdfa34017e4",
+     "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
+     "method": "Bar-level chord control on top of MuseCoco: bar-level fine-tuning (BFT) vs BFT plus control pre-training and counterfactual loss; chord accuracy and global attribute accuracy on held-out prompts; 20 pieces rated by 16 piano teachers.",
+     "finding": "MuseCoco cannot follow per-bar chords at all; fine-tuning with bar-level chord attributes reached 65.27% chord accuracy, 78.33% with the proposed losses; global attribute accuracy 78.14% (MuseCoco), 81.54% (BFT), 82.55%.",
+     "quote": "The model often fails to respond adequately to new, fine-grained bar-level control signals.",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed/opposes the warrant \"explicit attributes are followed targets\": learned generators follow explicit attributes only partially (one in five to one in three bar chords missed), and the MuseCoco attribute layer itself ignores bar-level attributes.",
+     "limitations": "Preprint; one dataset; concerns learned conditioning, not a deterministic compiler (where a requested chord is realised by construction); does not compare with direct LLM generation.",
+     "identity": "OpenAlex W4400434698 + datacite 10.48550/arxiv.2407.04331 (titles match)"
+    },
+    {
+     "work_key": "openalex:W7163990266",
+     "title": "Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding",
+     "authors": [
+      "Matteo Spanio",
+      "Mohammad Torabi",
+      "Andrea Poltronieri",
+      "Antonio Rodà"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2606.08722",
+     "arxiv": "2606.08722",
+     "openalex": "https://openalex.org/W7163990266",
+     "url": "https://arxiv.org/abs/2606.08722",
+     "pdf_path": "docs/pdf/2606.08722.pdf",
+     "cache_sha256": "7302a46646a4628a43645fc69d36af29e159deb8daa7850b703d96d3b931317a",
+     "locator": "Sec 4.1 \"Generation results\" and Table 2 (PDF p.3)",
+     "method": "LilyBench: 200 generation prompts; four open-weight code LLMs write LilyPond zero-shot, with train-derived few-shot demos, and with hand-written demos; compile rate via the LilyPond binary, MusPy JS similarity and FMD.",
+     "finding": "Zero-shot compile rate 69-79% for three of four models (48.6% for the fourth); train-derived demos lowered compile to 19.9-45.2% while improving FMD; hand-written demos raised compile to 97-100% while worsening FMD (1.754-1.980).",
+     "quote": "The zero-shot baseline is already usable",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed. Validity of direct LLM symbolic output is far from guaranteed (21-31% fail to compile zero-shot), which supports checking; but validity near 100% is reachable by prompting alone, and it trades against fidelity, so validity is not adherence.",
+     "limitations": "Preprint; open-weight 7-22B models, not frontier models; Baroque reference; no constraint-adherence measure.",
+     "identity": "OpenAlex W7163990266 + datacite 10.48550/arxiv.2606.08722 (titles match)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "openalex:W7214058364 (arXiv 2609.23665)",
+      "locator": "Abstract, Fig. 1 (PDF p.1)",
+      "why": "Largest measurement of direct general-LLM constraint adherence (2,180 items); premise-supporting AND shows verifier-trained direct generation reaches 0.797 without a plan layer. C01 never cites it."
+     },
+     {
+      "work_key": "openalex:W4400434698 (arXiv 2407.04331)",
+      "locator": "Table 1 (PDF p.7)",
+      "why": "Explicit bar-level attributes followed only 65-78% by the attribute-conditioned MuseCoco lineage; undercuts the FIGARO/Dai \"followed targets\" warrant."
+     },
+     {
+      "work_key": "openalex:W7163990266 (arXiv 2606.08722)",
+      "locator": "Sec 4.1, Table 2 (PDF p.3)",
+      "why": "Direct LLM symbolic validity 69-79% zero-shot, 97-100% with demos; validity trades against fidelity."
+     }
+    ],
+    "cherry_picking": [
+     "MuseCoco is the only \"versus direct LLM\" link and C01 cites its favourable arm (77.59 vs 57.64%) from 21 prompts generated via a manual GPT-4 web UI; C01 concedes this, but the larger and newer MusicConstraintBench result was not found (C01 screened 33 works in total across four reasons).",
+     "FIGARO and Dai et al. are in-distribution trained generators conditioned on their own description format; using them for \"explicit attributes are followed targets\" selects the arm where the generator was trained on the attributes.",
+     "Text2midi contrary entry quotes key-with-duplicates (35.60 vs 14.59%); exact-key is 33.60 vs 13.70%. Not cherry-picked against the paper, but cite both."
+    ],
+    "overstated_links": [
+     "revised_text and argument node imply attribute layers help adherence \"for general-purpose LLMs\"; the evidence is one GPT-4 web-UI comparison; the general-LLM baseline is now better measured elsewhere and points to training as the remedy."
+    ],
+    "directness_disputes": [
+     "C01.json leaves direct/music_domain null on all R1 links; FIGARO and Dai et al. are music-direct for \"attributes are followed\" but indirect for \"plan layer beats direct LLM note writing\"; only MuseCoco is direct for the comparison."
+    ],
+    "base_rate_comment": "Red team screened 141 unique works for R1: 17 supports, 16 mixed, 1 opposes, 107 irrelevant. The supports are almost all attribute-conditioned trained generators reporting control without any direct-LLM baseline; head-to-head comparisons split (MuseCoco for, Text2midi against). C01's 3 links vs 2 contrary is a plausible ratio, but its support set is weaker than it reads and it missed the strongest recent work, which cuts both ways."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because general-purpose LLMs writing notes directly satisfy explicit musical constraints poorly, and worse as constraints stack (Llama-3.1-70B: 0.630 of single-constraint and 0.044 of four-constraint items), an explicit attribute plan gives checkable targets; one small preprint (MuseCoco, 21 prompts) reports higher attribute adherence for an attribute layer than for direct GPT-4 writing, while music-trained direct generators (Text2midi, verifier-reward training) match or beat two-stage systems and learned generators follow explicit attributes only partially.",
+   "must_answer": "Answer MusicRLVR (arXiv 2609.23665): if verifier-trained direct generation reaches 0.797 without a plan layer, what does the plan layer add for adherence beyond the checks? Cite it as both premise support and as the alternative remedy."
+  },
+  {
+   "reason": "C01-R2",
+   "negation": "Typed/grammar constraints do not improve the outcome that matters: capable LLMs already emit mostly valid symbolic text, enforcing format can lower content quality, and valid output can still be wrong or degenerate.",
+   "opposing_argument": "Why should typed constraints help adherence? Because, says C01, they expose invalid events. Detection is true by construction, but (i) the exposed class is syntactic: rule-valid output can be musically degenerate (twelve-tone harness: raw models produce superficially legal scores; even with checks 51.9% of runs abstain), (ii) enforcing a strict format can lower the quality of what the LLM writes (Tam et al.: 38-point loss at 0.148% parse error; constrained decoding drives locally valid, semantically wrong outputs, DCCD +24 points when drafting first), and (iii) validity near 100% is reachable by prompting or training without a typed layer (LilyBench hand-written demos 97-100%; ChatMusician 99.6%). Typed output therefore makes one error class visible; it is not evidence of higher adherence.",
+   "evidence": [
+    {
+     "work_key": "openalex:W4404783537",
+     "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
+     "authors": [
+      "Zhi Rui Tam",
+      "Cheng-Kuang Wu",
+      "Yi-Lin Tsai",
+      "Chieh-Yen Lin",
+      "Hung-yi Lee",
+      "Yun-Nung Chen"
+     ],
+     "year": 2024,
+     "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+     "doi": "10.18653/v1/2024.emnlp-industry.91",
+     "arxiv": "2408.02442",
+     "openalex": "https://openalex.org/W4404783537",
+     "url": "https://arxiv.org/abs/2408.02442",
+     "pdf_path": "docs/pdf/2408.02442.pdf",
+     "cache_sha256": "172930a8e9166ded9df95bb9ec41aafb7f43907969d14ea2dd05240d2c902f75",
+     "locator": "Abstract (PDF p.1); Sec 4.1 (PDF p.4); Sec 5.3 and Table 3 (PDF p.5) (arXiv v3)",
+     "method": "Five LLMs (GPT-3.5-turbo, Claude-3-Haiku, Gemini-1.5-Flash, LLaMA-3-8B, Gemma-2-9B) on GSM8K, Last Letter, Shuffled Objects and four classification sets under JSON-mode, format-restricting instructions, NL-to-format and free text.",
+     "finding": "Strict format restriction lowered reasoning accuracy; for LLaMA-3-8B on Last Letter the JSON gap was 38.15 points with only 0.148% parsing errors; 100% of GPT-3.5 JSON-mode answers put the answer key before the reasoning key. Classification accuracy improved under JSON-mode.",
+     "quote": "a significant decline in LLMs' reasoning abilities under format restrictions",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Opposes R2 as a net benefit: making a general LLM write a strict typed format can cost the quality of what it writes, independent of parse errors. Effect is task-dependent (helps answer-selection tasks).",
+     "limitations": "Industry-track paper; text reasoning/classification, not music planning; small and older models; MidiGenesis plans are not JSON-mode decoded, so transfer is indirect. Already a C01 contrary entry.",
+     "identity": "OpenAlex W4404783537 + crossref 10.18653/v1/2024.emnlp-industry.91 (titles match)"
+    },
+    {
+     "work_key": "openalex:W4415798509",
+     "title": "Grammar-Aligned Decoding",
+     "authors": [
+      "Kanghee Park",
+      "Jiayu Wang",
+      "Taylor Berg-Kirkpatrick",
+      "Nadia Polikarpova",
+      "Loris D’Antoni"
+     ],
+     "year": 2024,
+     "venue": "neural information processing systems",
+     "doi": "10.52202/079017-0774",
+     "arxiv": "2405.21047",
+     "openalex": "https://openalex.org/W4415798509",
+     "url": "https://arxiv.org/abs/2405.21047",
+     "pdf_path": "docs/pdf/2405.21047.pdf",
+     "cache_sha256": "a5cb8a149be6e006c2e24307e419bbabd15be3b96e267fd7397c3cdf27bf32b4",
+     "locator": "Abstract and Sec 1 (PDF p.1)",
+     "method": "Formal analysis plus experiments on SyGuS code synthesis and constituency parsing comparing grammar-constrained decoding (GCD) with the proposed ASAp sampler.",
+     "finding": "GCD guarantees grammatical output but samples with likelihoods not proportional to the LLM's grammar-conditioned distribution; ASAp gets closer on most benchmarks.",
+     "quote": "outputs that are grammatical but appear with likelihoods that are not proportional",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed: prevention by decoding-time grammar costs distribution fidelity; detection after generation (MidiGenesis) avoids this but then needs retries.",
+     "limitations": "Code/parsing tasks; task correctness mixed across benchmarks. Already a C01 contrary entry.",
+     "identity": "OpenAlex W4415798509 + crossref 10.52202/079017-0774 (titles match)"
+    },
+    {
+     "work_key": "openalex:W7133891395",
+     "title": "The Hidden Cost of Structured Generation in LLMs: Draft-Conditioned Constrained Decoding",
+     "authors": [
+      "Avinash Reddy",
+      "Thayne T. Walker",
+      "James Ide",
+      "Amrit Singh Bedi"
+     ],
+     "year": 2026,
+     "venue": "International Conference on Machine Learning",
+     "doi": "10.48550/arxiv.2603.03305",
+     "arxiv": "2603.03305",
+     "openalex": "https://openalex.org/W7133891395",
+     "url": "https://arxiv.org/abs/2603.03305",
+     "pdf_path": "docs/pdf/2603.03305.pdf",
+     "cache_sha256": "3cf7053fac8f546c993cf0abc2ccd82adc49875b0de39a3c855ca23d52f8ed8b",
+     "locator": "Abstract and Fig. 1 (PDF p.1); Sec 1 (PDF pp.1-2)",
+     "method": "Structured reasoning benchmarks (e.g., GSM8K under JSON schema) with 1B-14B models; standard constrained decoding vs Draft-Conditioned Constrained Decoding (unconstrained draft, then constrained rewrite).",
+     "finding": "Standard constrained decoding pushes models toward locally valid but semantically wrong outputs; drafting first raised strict structured accuracy by up to 24 points (15.2% to 39.0% on GSM8K with a 1B model).",
+     "quote": "pushing decoding toward locally valid yet semantically incorrect trajectories",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed. Opposes \"typed constraints\" as costless (validity enforcement lowers correctness); supports decoupling free planning from structural enforcement, which is closer to plan-then-compile than to typed one-shot output.",
+     "limitations": "ICML 2026; math/text tasks; small models; not music.",
+     "identity": "OpenAlex W7133891395 + datacite 10.48550/arxiv.2603.03305 (titles match)"
+    },
+    {
+     "work_key": "openalex:W7168327706",
+     "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
+     "authors": [
+      "Congren Dai",
+      "Danni Zhao",
+      "Enyang Liu",
+      "Michael Ching Yam",
+      "Zhancheng Guo",
+      "Siyi Gu",
+      "Wentao Yang",
+      "Bo Dai",
+      "Xiaobing Li",
+      "Maosong Sun"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2607.11334",
+     "arxiv": "2607.11334",
+     "openalex": "https://openalex.org/W7168327706",
+     "url": "https://arxiv.org/abs/2607.11334",
+     "pdf_path": "docs/pdf/2607.11334.pdf",
+     "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
+     "locator": "Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7)",
+     "method": "LLM proposer plus deterministic verifier and repair in a generate-verify-repair-trace loop for two-voice twelve-tone composition; 40 controlled tasks, four paired models, adversarial briefs, five-expert blind pairwise study.",
+     "finding": "Constraint-checked delivery rose from 13.3% (raw generation) to 48.1% with the harness, which abstained on 51.9% of runs; a narrower consistency check rose 33.5% to 58.3%; raw models produced nominally legal but degenerate scores.",
+     "quote": "Large language models can produce superficially legal twelve-tone scores that collapse into degenerate textures",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed. Supports a symbolic check layer around an LLM (closest published analogue to plan, compile, verify) but shows that rule validity is not musical adequacy, and that even with checks most runs could not be delivered.",
+     "limitations": "Preprint; one rule system (serialism) unusually hard to enforce; abstention counts as non-delivery; small expert study is descriptive.",
+     "identity": "OpenAlex W7168327706 + datacite 10.48550/arxiv.2607.11334 (titles match)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "openalex:W7168327706 (arXiv 2607.11334)",
+      "locator": "Abstract (PDF p.1)",
+      "why": "Closest published analogue (LLM proposer + symbolic verifier + repair) in music: checks raise delivered validity 13.3% to 48.1% but 51.9% abstain and legal output can be degenerate."
+     },
+     {
+      "work_key": "openalex:W7133891395 (arXiv 2603.03305)",
+      "locator": "Abstract, Fig. 1 (PDF p.1)",
+      "why": "Quantifies the cost of hard structural constraints; up to +24 points when free drafting precedes enforcement."
+     },
+     {
+      "work_key": "openalex:W7214754139 (arXiv 2609.34994)",
+      "locator": "Sec 4.1, Table 1 (PDF pp.8-9)",
+      "why": "Music-direct measurement that a general instruction LLM's ABC is mostly not even admissible to a checker (29.37%); premise support C01 lacks (it relies on ChatMusician alone)."
+     }
+    ],
+    "cherry_picking": [
+     "ChatMusician is cited for GPT-3.5 65.4% parseable; its GPT-4 94.6% means the malformed fraction for a frontier model is about 5%, a small absolute exposure benefit; the argument should state the frontier-model rate as the operative baseline."
+    ],
+    "overstated_links": [
+     "revised_text: \"constraining output to a typed language removes whole classes of such errors\" rests on Synchromesh and PICARD, which constrain decoding; MidiGenesis validates after generation, which detects but does not remove errors (it removes them only via rejection and retry, with cost). The argument_note concedes this but the reason text does not."
+    ],
+    "directness_disputes": [
+     "Synchromesh and PICARD should be marked indirect (SQL, code, not music, decoding-time). C01.json has null directness fields on R2 links."
+    ],
+    "base_rate_comment": "R2 screened 159 unique works: 22 supports, 13 mixed, 2 opposes (one a duplicate record of Tam et al.), 122 irrelevant. The constrained-decoding literature overwhelmingly supports validity gains but is code/SQL/JSON; the mixed group is the cost literature (distortion, projection tax, format restriction). C01's 3 links vs 4 contrary is fair on balance; it under-represents the music-direct mixed evidence (twelve-tone harness, LilyBench)."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because a typed, parse-checked plan makes malformed LLM output detectable (general LLMs write unparseable or inadmissible symbolic text in roughly 5-70% of cases depending on model), and decoding-time grammar constraints prevent such errors in code and SQL; post-hoc validation detects rather than removes errors, rule-valid output can still be musically degenerate, and strict formats can cost content quality.",
+   "must_answer": "State the post-hoc-validation vs decoding-time distinction in the reason text, give the frontier-model malformed rate (about 5%, GPT-4 94.6% parseable) as the operative baseline, and answer the twelve-tone harness finding that legal output can be degenerate."
+  },
+  {
+   "reason": "C01-R3",
+   "negation": "Seeded execution does not isolate variance: the dominant variance is upstream in the LLM plan, a fixed seed makes one draw repeatable without making results representative, and repeatability can be had by other means.",
+   "opposing_argument": "Why would seeded execution isolate variance? The compiler has no variance to isolate: it is deterministic by design, so the reason is a tautology about the compiler and silent about the pipeline. The pipeline variance sits in the LLM plan (Atil: up to 15% accuracy swings at temperature 0; Ouyang: 47.6-75.8% of tasks with no equal outputs), which a downstream seed cannot fix; and the variance literature (Picard; Bouthillier et al.) warns that a single fixed seed is one draw whose result can be an outlier, so X1 (one seed, one machine) shows repeatability, not robustness. The reason has no bearing on constraint adherence.",
+   "evidence": [
+    {
+     "work_key": "openalex:W4402385990",
+     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+     "authors": [
+      "Berk Atil",
+      "Sarp Aykent",
+      "Alexa Chittams",
+      "Fu, Lisheng",
+      "Rebecca J. Passonneau",
+      "Evan Radcliffe",
+      "Rajagopal, Guru Rajan",
+      "Adam Sloan",
+      "Tomasz Tudrej",
+      "Ferhan Türe",
+      "Wu, Zhe",
+      "Xu, Lixinyu",
+      "Breck Baldwin"
+     ],
+     "year": 2024,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2408.04667",
+     "arxiv": "2408.04667",
+     "openalex": "https://openalex.org/W4402385990",
+     "url": "https://arxiv.org/abs/2408.04667",
+     "pdf_path": "docs/pdf/2408.04667.pdf",
+     "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
+     "locator": "Abstract (PDF p.1); results (PDF pp.4-5, 8)",
+     "method": "Five LLMs configured deterministic (temperature 0, fixed seed) on eight tasks, 10 runs each, zero- and few-shot; total agreement rates on raw and parsed output.",
+     "finding": "Accuracy varied up to 15% across runs, best-to-worst gap up to 70%; no model gave repeatable accuracy on all tasks, let alone identical strings.",
+     "quote": "none of the LLMs consistently delivers repeatable accuracy across all tasks",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed: supports the premise that the LLM stage varies; opposes the inference that a seeded downstream stage makes the pipeline reproducible, because the plan that the compiler receives is itself irreproducible.",
+     "limitations": "Hosted APIs, 2024 models, text tasks. Already a C01 link.",
+     "identity": "OpenAlex W4402385990 + datacite 10.48550/arxiv.2408.04667 (titles match)"
+    },
+    {
+     "work_key": "openalex:W4402860127",
+     "title": "An Empirical Study of the Non-Determinism of ChatGPT in Code Generation",
+     "authors": [
+      "Shuyin Ouyang",
+      "Jie M. Zhang",
+      "Mark Harman",
+      "Meng Wang"
+     ],
+     "year": 2025,
+     "venue": "ACM Transactions on Software Engineering and Methodology",
+     "doi": "10.1145/3697010",
+     "arxiv": "2308.02828",
+     "openalex": "https://openalex.org/W4402860127",
+     "url": "https://arxiv.org/abs/2308.02828",
+     "pdf_path": "docs/pdf/2308.02828.pdf",
+     "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f",
+     "locator": "Abstract (PDF p.1); RQ1 results (PDF pp.8-10)",
+     "method": "829 code-generation problems (CodeContests, APPS, HumanEval), five requests each to ChatGPT; semantic, syntactic and structural similarity; temperature 0 and 1.",
+     "finding": "Tasks with zero equal test output across requests: 75.76%, 51.00%, 47.56%; temperature 0 reduced but did not remove nondeterminism.",
+     "quote": "setting the temperature to 0 does not guarantee determinism in code generation",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed, same bearing as Atil et al.: upstream variance dominates end-to-end reproducibility.",
+     "limitations": "One hosted model family; code. Already a C01 link.",
+     "identity": "OpenAlex W4402860127 + crossref 10.1145/3697010 (titles match)"
+    },
+    {
+     "work_key": "openalex:W7196924653",
+     "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
+     "authors": [
+      "Jiayi Yuan",
+      "Hao Jie Li",
+      "Xinheng Ding",
+      "Wenya Xie",
+      "Yu-Jhe Li",
+      "Wentian Zhao",
+      "Kun Wan",
+      "Jing Shi",
+      "Xia Hu",
+      "Zirui Liu"
+     ],
+     "year": 2025,
+     "venue": "neural information processing systems",
+     "doi": "10.52202/085713-5653",
+     "arxiv": "2506.09501",
+     "openalex": "https://openalex.org/W7196924653",
+     "url": "https://arxiv.org/abs/2506.09501",
+     "pdf_path": "docs/pdf/2506.09501.pdf",
+     "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
+     "locator": "Abstract (PDF p.1); Sec 3.2-3.3 (PDF pp.6-8)",
+     "method": "Controlled serving experiments across GPU type, GPU count, batch size and precision, greedy decoding, fixed seed.",
+     "finding": "In BF16 a 7B reasoning model varied up to 9% in accuracy and 9,000 tokens in length across settings; FP32 made it near-deterministic.",
+     "quote": "minor rounding differences in early tokens can cascade into divergent chains of thought",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed: shows variance is a controllable serving property, so a seeded compiler is not the only route to repeatability (store the plan, or serve deterministically).",
+     "limitations": "Self-hosted open models; math/code. Already a C01 link (indirect).",
+     "identity": "OpenAlex W7196924653 + crossref 10.52202/085713-5653 (titles match)"
+    },
+    {
+     "work_key": "openalex:W3199892937",
+     "title": "Torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision",
+     "authors": [
+      "David Picard"
+     ],
+     "year": 2021,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2109.08203",
+     "arxiv": "2109.08203",
+     "openalex": "https://openalex.org/W3199892937",
+     "url": "https://arxiv.org/abs/2109.08203",
+     "pdf_path": "docs/pdf/2109.08203.pdf",
+     "cache_sha256": "14381e48ae7c94965b2792f8dace53c2d13c3dbbeafe091a947d9554c0d596ab",
+     "locator": "Sec \"Results\" and conclusions (PDF p.8)",
+     "method": "Scan of 10^4 random seeds training ResNet-type models on CIFAR-10 and fewer seeds with pretrained models on ImageNet.",
+     "finding": "Max-min accuracy across seeds close to 2% on CIFAR-10 and about 0.5% on ImageNet, above what the field treats as significant; outlier seeds are easy to find.",
+     "quote": "surprisingly easy to find an outlier that performs much better or much worse",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes reading a fixed-seed result as representative: seeding makes one draw repeatable, it does not isolate or remove variance; a single-seed X1 shows repeatability, not robustness across seeds.",
+     "limitations": "Single-author non-peer-reviewed arXiv note; training-time seeds in vision, not generation seeds in a compiler.",
+     "identity": "OpenAlex W3199892937 + datacite 10.48550/arxiv.2109.08203 (titles match)"
+    },
+    {
+     "work_key": "openalex:W3135261467",
+     "title": "Accounting for Variance in Machine Learning Benchmarks",
+     "authors": [
+      "Xavier Bouthillier",
+      "Pierre Delaunay",
+      "Mirko Bronzi",
+      "Assya Trofimov",
+      "Brennan Nichyporuk",
+      "Justin Szeto",
+      "Naz Sepah",
+      "Edward Raff",
+      "Kanika Madan",
+      "Vikram Voleti",
+      "Samira Ebrahimi Kahou",
+      "Vincent Michalski",
+      "Dmitriy Serdyuk",
+      "Tal Arbel",
+      "Christopher Pal",
+      "Gael P. Varoquaux",
+      "Pascal Vincent"
+     ],
+     "year": 2021,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2103.03098",
+     "arxiv": "2103.03098",
+     "openalex": "https://openalex.org/W3135261467",
+     "url": "https://arxiv.org/abs/2103.03098",
+     "pdf_path": "docs/pdf/2103.03098.pdf",
+     "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+     "locator": "Abstract and Sec 1 (PDF p.1)",
+     "method": "Model of the full benchmarking process across five deep-learning tasks, decomposing variance from data sampling, initialisation, augmentation and hyperparameters.",
+     "finding": "Variance from data sampling, parameter initialisation and hyperparameter choice changes conclusions markedly; randomising more sources gives a better estimator at 51x lower cost than exhaustive search.",
+     "quote": "variance due to data sampling, parameter initialization and hyperparameter choice impact markedly the results",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes fixing seeds as a method for comparison: sound comparison randomises sources of variation and reports across them rather than pinning one.",
+     "limitations": "Training benchmarks, not inference pipelines; transfer to a deterministic compiler is by analogy only.",
+     "identity": "OpenAlex W3135261467 + datacite 10.48550/arxiv.2103.03098 (titles match)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "openalex:W3199892937 (arXiv 2109.08203)",
+      "locator": "PDF p.8",
+      "why": "Single fixed seeds can be outliers; seed choice moves results by more than conventional significance thresholds."
+     },
+     {
+      "work_key": "openalex:W3135261467 (arXiv 2103.03098)",
+      "locator": "Abstract (PDF p.1)",
+      "why": "Sound comparison randomises sources of variation; pinning seeds hides variance."
+     }
+    ],
+    "cherry_picking": [
+     "All four R3 links document LLM variance (the premise); none tests whether a seeded downstream stage makes the pipeline reproducible, and C01 records zero contrary entries for R3."
+    ],
+    "overstated_links": [
+     "argument_note: \"repeatability has to come from a downstream seeded stage\" does not follow; Yuan et al. (a C01 link) show FP32 serving makes greedy local inference near-deterministic, and storing the plan artefact gives repeatable realisation without any seed argument. The seeded compiler is one route, not a necessity.",
+     "Music Atelier is labelled direct, but sampling settings are unstated (round-3 review), so it cannot support \"even at temperature 0 and fixed seed\"."
+    ],
+    "directness_disputes": [
+     "Music Atelier: direct only for \"LLM output varies across runs\" in music, not for the temperature-0 clause."
+    ],
+    "base_rate_comment": "R3 screened 147 unique works: 1 supports, 31 mixed, 0 opposes, 115 irrelevant. The relevant literature is almost entirely 'LLM/ML results vary' (mixed for this reason: supports the premise, undercuts any end-to-end reproducibility reading). Nothing tests seeded downstream compilation. C01's 4:0 ratio overstates the support because it counts premise evidence as support for the reason."
+   },
+   "verdict": "drop",
+   "proposed_wording": "Drop from C01 (does not bear on adherence). If kept under a reproducibility claim: \"Because LLM outputs vary across runs, the realisation of a stored plan is made repeatable by a seeded deterministic compiler (X1: one build, input, seed, machine); this does not make end-to-end output reproducible, and results are reported across several seeds, not one.\"",
+   "must_answer": "Either move R3 out of C01 or show why seeded compilation bears on adherence; replace \"repeatability has to come from a downstream seeded stage\" with \"is one route\"; report X1 across several seeds."
+  },
+  {
+   "reason": "C01-R4",
+   "negation": "Localized regeneration does not preserve the piece: fixed-context infills can break form and coherence at the edit, and LLM editors change material outside the requested span.",
+   "opposing_argument": "Why would localized edits preserve unaffected material in a way that matters for adherence? Preservation is by construction for region-scoped regeneration, but what the literature measures is the cost: structure-agnostic fixed-context infills are locally smooth and structurally wrong (MOS structureness 2.75-3.12 vs 3.40), and a general-purpose LLM editing score text directly passes the preservation checker in only 29% of turns before fine-tuning. The reason supports an edit-locality property (and actually argues for engine-enforced locks over LLM text edits), not adherence.",
+   "evidence": [
+    {
+     "work_key": "openalex:W7214754139",
+     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+     "authors": [
+      "Andre Ricardo Ducca Fernandes",
+      "Jean-Pierre Briot",
+      "Simone Diniz Junqueira Barbosa",
+      "Hélio Lopes"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2609.34994",
+     "arxiv": "2609.34994",
+     "openalex": "https://openalex.org/W7214754139",
+     "url": "https://arxiv.org/abs/2609.34994",
+     "pdf_path": "docs/pdf/2609.34994.pdf",
+     "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+     "locator": "Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9)",
+     "method": "Llama 3.1 8B Instruct, base vs LoRA fine-tuned on 496,038 operation-aware dialogues over persistent ABC (Irish tunes); 500 dialogues per model, 1,750 output states; operation checkers test what may change and what must be preserved.",
+     "finding": "Base model: 29.37% of outputs admitted to the checker, 72.05% of admitted outputs compliant. Fine-tuned: 99.37% admitted, 97.98% compliant; inpainting preserved 8,886 of 9,043 compared non-target bars (98.3%) and modified 1,168 of 1,230 target bars; chord addition preserved 4,639 of 4,644 melody bars.",
+     "quote": "Inpainting preserves 8,886 of 9,043 compared non-target bars",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed. Contradicts C01's gap statement that preservation of unaffected material is never measured. Shows a general-purpose LLM editing score text directly does not preserve reliably (supports engine-enforced locality) but that a fine-tuned direct editor gets close to it without a compiler; locality by construction is still stronger than 98.3%.",
+     "limitations": "Preprint; one dataset (Irish monophonic ABC); preservation measured at bar level by the authors' checkers; fine-tuned model is not a general LLM.",
+     "identity": "OpenAlex W7214754139 + datacite 10.48550/arxiv.2609.34994 (titles match)"
+    },
+    {
+     "work_key": "openalex:W4303647705",
+     "title": "Melody Infilling with User-Provided Structural Context",
+     "authors": [
+      "Chih-Pin Tan",
+      "Alvin W.Y. Su",
+      "Yi‐Hsuan Yang"
+     ],
+     "year": 2022,
+     "venue": "arXiv",
+     "doi": "10.48550/arxiv.2210.02829",
+     "arxiv": "2210.02829",
+     "openalex": "https://openalex.org/W4303647705",
+     "url": "https://arxiv.org/abs/2210.02829",
+     "pdf_path": "docs/pdf/2210.02829.pdf",
+     "cache_sha256": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
+     "locator": "Abstract and Sec 1 (PDF p.1); Sec 5-6, Table 3 (PDF pp.5-6)",
+     "method": "Structure-aware Transformer infilling of 4 bars between 6 fixed past and 6 fixed future bars (POP909, 156 test cases) vs two structure-agnostic infilling models; objective metrics and a 91-listener MOS study (12 professionals).",
+     "finding": "Structure-agnostic infilling (VLI, Hsu and Chang) connects locally but ignores form: MOS structureness 3.12 and 2.75 vs 3.40 structure-aware and 3.62 real; overall 2.97 and 2.64 vs 3.42 and 3.66.",
+     "quote": "may therefore generate overly smooth results",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed/opposes the implied benefit of R4: leaving context fixed guarantees the rest is unchanged but not that the edited span fits the piece's form; locality is not coherence.",
+     "limitations": "Listener ratings are human-subject evidence from the source, not MidiGenesis evidence; monophonic pop melodies; structure labels supplied by the user.",
+     "identity": "OpenAlex W4303647705 + datacite 10.48550/arxiv.2210.02829 (titles match)"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "openalex:W7214754139 (arXiv 2609.34994)",
+      "locator": "Sec 4.1, Table 1 (PDF pp.8-9)",
+      "why": "Measures preservation of non-target bars (98.3% after fine-tuning; base model mostly inadmissible). Falsifies C01's gap statement that preservation is still unmeasured anywhere."
+     },
+     {
+      "work_key": "openalex:W4303647705 (arXiv 2210.02829)",
+      "locator": "Abstract (PDF p.1); Table 3 (PDF p.6)",
+      "why": "Fixed-context infilling is locally smooth but structurally wrong; structure-agnostic MOS structureness 2.75-3.12 vs 3.40."
+     }
+    ],
+    "cherry_picking": [
+     "All six R4 links are mechanism or infill-quality papers chosen for the capability; none reports a failure of locality, and C01 records zero contrary entries though it concedes infills rate below originals."
+    ],
+    "overstated_links": [
+     "Gap statement \"preservation of unaffected material is still unmeasured anywhere\" is now false (W7214754139)."
+    ],
+    "directness_disputes": [
+     "DeepBach, Anticipatory MT and MMM are mechanism descriptions; they are direct only for \"the mechanism exists\", not for any measured effect."
+    ],
+    "base_rate_comment": "R4 screened 142 unique works: 10 supports, 7 mixed, 0 opposes, 125 irrelevant. Supports are capability papers; mixed ones report structure/coherence limits. C01's 6:0 ratio is plausible for the mechanism but hides the coherence limitation as a concession instead of contrary evidence."
+   },
+   "verdict": "drop",
+   "proposed_wording": "Drop from C01 (does not bear on adherence). If kept under an edit-locality claim: \"Because region-scoped regeneration holds unselected material fixed by construction, edits leave the rest of the score unchanged; it does not guarantee that the regenerated span fits the piece's form, and an LLM editing score text directly preserves non-target bars only after fine-tuning (98.3%).\"",
+   "must_answer": "Move R4 out of C01; correct the gap statement (preservation has been measured: arXiv 2609.34994) and add fixed-context infill coherence limits (Tan et al. 2022) as contrary evidence."
+  }
+ ],
+ "claim_verdict": "narrow. Clause (a) survives only as: for general-purpose LLMs without music training, direct note writing misses explicit constraints (now strongly measured) and an explicit typed plan gives checkable targets and detectable malformed output; the claimed improvement in adherence from a plan layer rests on one small preprint, is not tested for a deterministic compiler, and has a measured alternative (training the direct generator against the same checks). R3 and R4 should leave C01; they are separate repeatability and locality properties, and C01's R4 gap statement is now factually wrong.",
+ "strongest_counterargument": "Adherence comes from checking and training, not from planning and compilation: the largest measurement of the scoped baseline (MusicConstraintBench, 2,180 items) shows general LLMs fail multi-constraint briefs (0.044 at four constraints), and the same paper shows a 4B general LLM trained only on the verifiers reaches 0.797 and beats Llama-3.1-70B with no plan layer; Text2midi beats two-stage MuseCoco on key adherence. The only evidence that an explicit layer beats direct LLM writing is 21 web-UI prompts, and no study tests a deterministic compiler. A typed plan therefore buys detectability, which is equally available to a direct generator with the same checkers.",
+ "proposed_claim_wording": "For general-purpose LLMs used without music training, direct note writing satisfies explicit musical constraints poorly, and worse as constraints accumulate; an explicit typed plan gives the system checkable attribute targets and makes malformed output detectable. One small preprint associates an explicit attribute layer with higher adherence than direct LLM note writing; the literature does not test a deterministic compiler, music-trained or verifier-trained direct generators can match or exceed two-stage systems, and strict output formats can cost content quality. (Repeatability of a stored plan's realisation and edit locality are separate design properties, argued elsewhere.)"
+}

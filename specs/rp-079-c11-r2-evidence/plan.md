@@ -21,7 +21,7 @@ absorb format variability (Verma). Research only; no native build.
 **Primary Dependencies**: Crossref REST (plain User-Agent), OpenAlex (bearer header from `openalex_key`, never
 printed), ACL Anthology pages for the two ACL works, cached PDFs in `docs/pdf/` (all four present; hash prefixes
 a14799a5, 176ef94d, 52d96500, 6fff4d5e match the records)
-**Storage**: `docs/lab/paper/lit/C11.json` (C11-R2 links/contrary/note; C11-R3 contrary for CoIn),
+**Storage**: `docs/lab/paper/evidence/literature/C11.json` (C11-R2 links/contrary/note; C11-R3 contrary for CoIn),
 `lit/search-log-C11.jsonl`, `lit/screening-C11.csv`
 **Testing**: JSON parses; merged items carry candidate fields plus added fields; hashes match; note <= 4 sentences;
 no budget statement cites a non-measuring work; governance/docs ctest unaffected
@@ -63,10 +63,10 @@ specs/rp-079-c11-r2-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C11.json              C11-R2.links (+Verma, +ReasonIF?), C11-R2.contrary (+ToolBeHonest),
+docs/lab/paper/evidence/literature/C11.json              C11-R2.links (+Verma, +ReasonIF?), C11-R2.contrary (+ToolBeHonest),
                                          C11-R2.argument_note, C11-R3.contrary (+CoIn)
-docs/lab/paper/lit/search-log-C11.jsonl  verification queries tagged RP-079
-docs/lab/paper/lit/screening-C11.csv     4 candidate decisions
+docs/lab/paper/evidence/literature/search-log-C11.jsonl  verification queries tagged RP-079
+docs/lab/paper/evidence/literature/screening-C11.csv     4 candidate decisions
 docs/pdf/arxiv-2610.33949.pdf, acl-2026.findings-acl.1456.pdf, arxiv-2505.13778.pdf, acl-2024.emnlp-main.637.pdf
 ```
 

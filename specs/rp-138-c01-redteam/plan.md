@@ -7,14 +7,14 @@
 
 A blind, preregistered opposing literature review against claim C01 (structured planning plus deterministic
 compilation improves constraint adherence over direct note generation), followed by an unblinded audit of C01's own
-evidence selection. Deliverables are three files under `docs/lab/paper/lit/` (red-team JSON, search log JSONL,
+evidence selection. Deliverables are three files under `docs/lab/paper/evidence/literature/` (red-team JSON, search log JSONL,
 screening CSV) plus cached open-access PDFs in `docs/pdf/`. No product code, no builds.
 
 ## Technical Context
 
 **Language/Version**: Python 3 (stdlib only, run with `-I`) for search calls, logging, hashing and JSON validation; scripts live in the scratch directory, not the repo
 **Primary Dependencies**: OpenAlex works API (bearer key header), Crossref REST API, DataCite REST API, arXiv PDF endpoint; `curl`
-**Storage**: JSON/JSONL/CSV files under `docs/lab/paper/lit/`; PDFs under gitignored `docs/pdf/`
+**Storage**: JSON/JSONL/CSV files under `docs/lab/paper/evidence/literature/`; PDFs under gitignored `docs/pdf/`
 **Testing**: JSON parse check, CSV column check, count checks (>=8 queries per reason, >=15 screened per query), quote length < 15 words, sha256 recomputation of cached PDFs
 **Target Platform**: Windows shared checkout (Git Bash)
 **Project Type**: research/documentation (literature review)
@@ -53,9 +53,9 @@ specs/rp-138-c01-redteam/
 ### Outputs (repository root)
 
 ```text
-docs/lab/paper/lit/redteam-C01.json
-docs/lab/paper/lit/search-log-redteam-C01.jsonl
-docs/lab/paper/lit/screening-redteam-C01.csv
+docs/lab/paper/evidence/literature/redteam-C01.json
+docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C01.csv
 docs/pdf/<work_key>.pdf          (gitignored cache)
 ```
 
