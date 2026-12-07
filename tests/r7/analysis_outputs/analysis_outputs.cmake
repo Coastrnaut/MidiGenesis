@@ -18,3 +18,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_cli: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+
+# ---- MG-923: studio lab attributes ----
+mg_test_program(mg_core_tests r7_lab_attributes_check "${_r7g4_dir}/lab_attributes_check.cpp")
+target_link_libraries(r7_lab_attributes_check PRIVATE mg_core)
+mg_apply_flags(r7_lab_attributes_check)
+add_test(NAME core.r7_lab_attributes COMMAND mg_core_tests r7_lab_attributes_check "${MG_FIXTURE_DIR}/r7/lab_attributes/oracle.json")
+set_tests_properties(core.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_check: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_lab_attributes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_attributes"
+                -P "${_r7g4_dir}/lab_attributes_cli.cmake")
+    set_tests_properties(cli.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
