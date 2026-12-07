@@ -101,8 +101,21 @@ jobs:
           cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
             if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
           }
+      # install-qt-action puts its own Python (>= 3.14) first on PATH. The repository's Python oracles and their pins
+      # (tests/r6/stats/r7/pins, "CPython 3.12") need the 3.12 interpreter that local gates use: take the runner's
+      # preinstalled 3.12 (no download) and hand it to configure, so the tests' Python3_EXECUTABLE is 3.12 too.
+      - name: Python 3.12 for the tests (preinstalled on the runner)
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python" -Directory | Where-Object Name -like '3.12.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $py) { throw "no preinstalled Python 3.12 under $env:RUNNER_TOOL_CACHE\Python" }
+          $dir = Join-Path $py.FullName 'x64'
+          (Join-Path $dir 'Scripts'), $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          "MG_PYTHON3=$((Join-Path $dir 'python.exe') -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          & (Join-Path $dir 'python.exe') --version
       - name: Configure
-        run: cmake --preset windows-msvc-ci-ninja
+        shell: pwsh
+        run: cmake --preset windows-msvc-ci-ninja "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
       - name: Build Release
         run: cmake --build --preset windows-msvc-ci-ninja-release -j 4
       - name: sccache statistics
@@ -131,10 +144,10 @@ jobs:
           retention-days: 1
           compression-level: 1
           if-no-files-found: error
-  # The full Release suite, split by test number into 8 interleaved shards (ctest -I <n>,,8; the long r6 entry tests
-  # are numbered next to each other, so they land on different shards). RUN_SERIAL tests stay serial inside their
-  # shard; shards run on separate runners with separate checkouts, so tests that share files never meet. ctest adds the
-  # fixture setup tests a selected test requires to its shard.
+  # The full Release suite in 8 shards balanced by the previous run's test durations (see "Select this shard's
+  # tests"). RUN_SERIAL tests stay serial inside their shard; shards run on separate runners with separate checkouts,
+  # so tests that share files never meet. ctest adds the fixture setup tests a selected test requires to its shard;
+  # a test that needs another test's output must say so with FIXTURES_REQUIRED, not only DEPENDS.
   test:
     needs: build-release
     runs-on: windows-2022
@@ -154,6 +167,14 @@ jobs:
           arch: win64_msvc2022_64
           modules: qtmultimedia
           cache: true
+      - name: Python 3.12 for the tests (preinstalled on the runner; see build-release)
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python" -Directory | Where-Object Name -like '3.12.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $py) { throw "no preinstalled Python 3.12 under $env:RUNNER_TOOL_CACHE\Python" }
+          $dir = Join-Path $py.FullName 'x64'
+          (Join-Path $dir 'Scripts'), $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          & (Join-Path $dir 'python.exe') --version
       - name: MSVC developer environment (configure-time test fixtures need cl)
         shell: pwsh
         run: |
