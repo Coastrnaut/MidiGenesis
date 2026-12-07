@@ -11,7 +11,8 @@ port of stats.py `holm`, on main) and MG-908 (G1 mg_evidence core). Ports of scr
 `claims holm` and `claims table` (MG-820), `tables` (MG-821) and `drift-check` (MG-824), with the parts of freeze.py
 they read (entry parsing `load`, `rules_sha256`, `read_frozen`). Inside the group it reads the results registry build
 of MG-912. Acceptance row of docs/lab/paper/v2/equivalence-checklist.md section 5: O8 (claim and family tables,
-numbers.md, drift), on mock or dry-run development and synthetic inputs only (5.1). The Python stays the oracle until
+numbers.md, drift), on mock or dry-run development and synthetic inputs only (5.1). The release cases of O8 (a missing or altered
+release file) belong to the orchestration group's `release check`. The Python stays the oracle until
 the removal features; this feature adds no caller switch.
 
 ## Clarifications
@@ -147,6 +148,10 @@ rendered fragment, lists numerals typed by hand inside marked results sections a
 - **FR-009**: Equivalence MUST be shown by CTests `evidence.r7_claims` and `evidence.r7_tables` that build planted
   roots from synthetic inputs only, run a short `python -I` oracle importing evidence.py on a copy, and compare written
   files byte for byte and results as canonical JSON; the tests also hash the read-only files before and after.
+
+- **FR-010**: family-table.json and claim-table.json MUST use Python's `json.dumps(indent=2, sort_keys=True)` + LF
+  (non-ASCII escaped, `allow_nan=False`); claim-table.md, fragments and numbers.md are UTF-8 text with LF.
+- **FR-011**: The commands MUST link no Qt and no network library and start no process.
 
 ### Key Entities
 
