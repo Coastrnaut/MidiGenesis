@@ -1,5 +1,9 @@
-// MG-325: per-project lock (Win32 byte-range lock + holder description). See
+// MG-325: per-project lock (operating-system byte-range lock + holder description). See
 // include/midigenesis/workspace_qt/project_lock.h and specs/325-mg-325-per-project-locking/contracts/project-lock.md.
+// MG-990: one source, two lock implementations: Windows LockFileEx (unchanged) and POSIX open-file-description locks
+// (F_OFD_SETLK, owned by each open of the file, so two opens in one process conflict as on Windows). The description
+// format and every diagnosis sentence are shared.
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -7,6 +11,16 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#else
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE  // F_OFD_SETLK
+#endif
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "midigenesis/workspace_qt/project_lock.h"
 
@@ -20,33 +34,20 @@
 namespace mg::ws {
 
 struct ProjectLock::Handle {
+#ifdef _WIN32
     HANDLE file = INVALID_HANDLE_VALUE;
+#else
+    int fd = -1;
+#endif
 };
 
 namespace {
 
 // The locked byte lies far beyond the description, so other processes can still read the description (S474: an
 // exclusive range lock only denies access to that range; locking beyond end of file is allowed).
-constexpr DWORD kLockOffsetHigh = 0x100;  // offset 2^40
-constexpr DWORD kMaxDescription = 4096;
+constexpr std::size_t kMaxDescriptionBytes = 4096;
 
-std::string lastErrorText(const char* what) { return std::string(what) + " (Windows error " + std::to_string(GetLastError()) + ")"; }
-
-std::wstring lockPathOf(const std::string& dir) {
-    return QDir(QString::fromUtf8(dir.c_str())).filePath(QString::fromLatin1(kLockFileName)).toStdWString();
-}
-
-Result<std::string> readDescription(HANDLE h) {
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_BEGIN)) return Result<std::string>::fail("ws.lock.io", lastErrorText("seek failed"));
-    std::string buf(kMaxDescription, '\0');
-    DWORD got = 0;
-    if (!ReadFile(h, buf.data(), kMaxDescription, &got, nullptr)) return Result<std::string>::fail("ws.lock.io", lastErrorText("read failed"));
-    buf.resize(got);
-    return buf;
-}
-
-Status writeDescription(HANDLE h, const LockHolder& self) {
+std::string descriptionText(const LockHolder& self) {
     Json j = Json::object();
     j["schema"] = kLockSchema;
     j["pid"] = Json(static_cast<std::int64_t>(self.pid));
@@ -55,14 +56,7 @@ Status writeDescription(HANDLE h, const LockHolder& self) {
     j["startedAt"] = formatUtc(self.startedAt);
     j["session"] = self.session;
     j["state"] = self.released ? "released" : "held";
-    const std::string text = j.dump();
-    LARGE_INTEGER zero{};
-    DWORD written = 0;
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_BEGIN) ||
-        !WriteFile(h, text.data(), static_cast<DWORD>(text.size()), &written, nullptr) || written != text.size() || !SetEndOfFile(h) ||
-        !FlushFileBuffers(h))
-        return Status::fail("ws.lock.io", lastErrorText("cannot write the lock description"));
-    return okStatus();
+    return j.dump();
 }
 
 // nullopt + readable=true when empty; nullopt + readable=false when unparseable.
@@ -100,12 +94,129 @@ std::string newSession() {
     return hex;
 }
 
+// ---- diagnosis shared by both platforms (MG-990) ----
+void diagnoseHeldByOther(LockAttempt& out, const std::optional<LockHolder>& described) {
+    out.diagnosis.status = LockStatus::HeldByOther;
+    out.diagnosis.message = described ? "The workspace is open in another MidiGenesis session (" + describe(*described) +
+                                            "); it is opened read-only."
+                                      : "The workspace is open in another session; it is opened read-only.";
+}
+
+void diagnoseAcquired(LockAttempt& out, bool readable, const std::optional<LockHolder>& described) {
+    out.diagnosis.status = LockStatus::Acquired;
+    if (!readable) {
+        out.diagnosis.message = "The previous lock description was unreadable; this session now holds the workspace.";
+    } else if (described && !described->released) {
+        out.diagnosis.previousSessionCrashed = true;
+        out.diagnosis.message = "The previous session (" + describe(*described) +
+                                ") ended without closing the workspace; check for unsaved work before continuing.";
+    } else if (described) {
+        out.diagnosis.message = "The previous session closed the workspace normally.";
+    } else {
+        out.diagnosis.message = "This session holds the workspace.";
+    }
+}
+
+LockHolder makeSelf(std::uint32_t pid, const std::string& appVersion) {
+    LockHolder self;
+    self.pid = pid;
+    self.app = "MidiGenesis";
+    self.appVersion = appVersion.substr(0, 32);
+    self.startedAt = utcNow();
+    self.session = newSession();
+    return self;
+}
+
+void describeProbe(LockProbe& out) {
+    if (out.held)
+        out.message = out.holder ? "The workspace is open in another MidiGenesis session (" + describe(*out.holder) + ")."
+                                 : "The workspace is open in another session.";
+    else if (out.holder && !out.holder->released)
+        out.message = "No session holds the workspace; the previous session (" + describe(*out.holder) + ") ended without closing it.";
+    else
+        out.message = "No session holds the workspace.";
+}
+
+#ifdef _WIN32
+constexpr DWORD kLockOffsetHigh = 0x100;  // offset 2^40
+constexpr DWORD kMaxDescription = static_cast<DWORD>(kMaxDescriptionBytes);
+
+std::string lastErrorText(const char* what) { return std::string(what) + " (Windows error " + std::to_string(GetLastError()) + ")"; }
+
+std::wstring lockPathOf(const std::string& dir) {
+    return QDir(QString::fromUtf8(dir.c_str())).filePath(QString::fromLatin1(kLockFileName)).toStdWString();
+}
+
+Result<std::string> readDescription(HANDLE h) {
+    LARGE_INTEGER zero{};
+    if (!SetFilePointerEx(h, zero, nullptr, FILE_BEGIN)) return Result<std::string>::fail("ws.lock.io", lastErrorText("seek failed"));
+    std::string buf(kMaxDescription, '\0');
+    DWORD got = 0;
+    if (!ReadFile(h, buf.data(), kMaxDescription, &got, nullptr)) return Result<std::string>::fail("ws.lock.io", lastErrorText("read failed"));
+    buf.resize(got);
+    return buf;
+}
+
+Status writeDescription(HANDLE h, const LockHolder& self) {
+    const std::string text = descriptionText(self);
+    LARGE_INTEGER zero{};
+    DWORD written = 0;
+    if (!SetFilePointerEx(h, zero, nullptr, FILE_BEGIN) ||
+        !WriteFile(h, text.data(), static_cast<DWORD>(text.size()), &written, nullptr) || written != text.size() || !SetEndOfFile(h) ||
+        !FlushFileBuffers(h))
+        return Status::fail("ws.lock.io", lastErrorText("cannot write the lock description"));
+    return okStatus();
+}
+#else
+constexpr off_t kLockOffset = off_t(1) << 40;
+
+std::string errnoText(const char* what, int err) { return std::string(what) + " (" + std::strerror(err) + ")"; }
+
+std::string lockPathOf(const std::string& dir) {
+    return QDir(QString::fromUtf8(dir.c_str())).filePath(QString::fromLatin1(kLockFileName)).toLocal8Bit().toStdString();
+}
+
+// F_OFD_SETLK on the lock byte: type F_WRLCK, F_RDLCK or F_UNLCK. Returns 0 or the errno value.
+int lockByte(int fd, short type) {
+    struct flock fl {};
+    fl.l_type = type;
+    fl.l_whence = SEEK_SET;
+    fl.l_start = kLockOffset;
+    fl.l_len = 1;
+    fl.l_pid = 0;  // required for open-file-description locks
+    return fcntl(fd, F_OFD_SETLK, &fl) == 0 ? 0 : errno;
+}
+
+Result<std::string> readDescription(int fd) {
+    std::string buf(kMaxDescriptionBytes, '\0');
+    ssize_t got = 0;
+    do {
+        got = pread(fd, buf.data(), buf.size(), 0);
+    } while (got < 0 && errno == EINTR);
+    if (got < 0) return Result<std::string>::fail("ws.lock.io", errnoText("read failed", errno));
+    buf.resize(static_cast<std::size_t>(got));
+    return buf;
+}
+
+Status writeDescription(int fd, const LockHolder& self) {
+    const std::string text = descriptionText(self);
+    ssize_t written = 0;
+    do {
+        written = pwrite(fd, text.data(), text.size(), 0);
+    } while (written < 0 && errno == EINTR);
+    if (written != static_cast<ssize_t>(text.size()) || ftruncate(fd, static_cast<off_t>(text.size())) != 0 || fsync(fd) != 0)
+        return Status::fail("ws.lock.io", errnoText("cannot write the lock description", errno));
+    return okStatus();
+}
+#endif
+
 }  // namespace
 
 ProjectLock::ProjectLock(std::unique_ptr<Handle> h, LockHolder self) : handle_(std::move(h)), self_(std::move(self)) {}
 
 ProjectLock::~ProjectLock() { (void)release(); }
 
+#ifdef _WIN32
 bool ProjectLock::held() const { return handle_ && handle_->file != INVALID_HANDLE_VALUE; }
 
 Status ProjectLock::release() {
@@ -144,30 +255,11 @@ Result<LockAttempt> ProjectLock::tryAcquire(const std::string& workspaceDir, con
         CloseHandle(h);
         if (lockError != ERROR_LOCK_VIOLATION && lockError != ERROR_IO_PENDING)
             return R::fail("ws.lock.io", "cannot lock the workspace (Windows error " + std::to_string(lockError) + ")");
-        out.diagnosis.status = LockStatus::HeldByOther;
-        out.diagnosis.message = described ? "The workspace is open in another MidiGenesis session (" + describe(*described) +
-                                                "); it is opened read-only."
-                                          : "The workspace is open in another session; it is opened read-only.";
+        diagnoseHeldByOther(out, described);
         return out;
     }
-    out.diagnosis.status = LockStatus::Acquired;
-    if (!readable) {
-        out.diagnosis.message = "The previous lock description was unreadable; this session now holds the workspace.";
-    } else if (described && !described->released) {
-        out.diagnosis.previousSessionCrashed = true;
-        out.diagnosis.message = "The previous session (" + describe(*described) +
-                                ") ended without closing the workspace; check for unsaved work before continuing.";
-    } else if (described) {
-        out.diagnosis.message = "The previous session closed the workspace normally.";
-    } else {
-        out.diagnosis.message = "This session holds the workspace.";
-    }
-    LockHolder self;
-    self.pid = static_cast<std::uint32_t>(GetCurrentProcessId());
-    self.app = "MidiGenesis";
-    self.appVersion = appVersion.substr(0, 32);
-    self.startedAt = utcNow();
-    self.session = newSession();
+    diagnoseAcquired(out, readable, described);
+    LockHolder self = makeSelf(static_cast<std::uint32_t>(GetCurrentProcessId()), appVersion);
     if (auto s = writeDescription(h, self); !s.ok()) {
         UnlockFileEx(h, 0, 1, 0, &ov);
         CloseHandle(h);
@@ -209,15 +301,89 @@ Result<LockProbe> probeLock(const std::string& workspaceDir) {
     out.holder = text.ok() ? parseDescription(text.value(), readable) : std::nullopt;
     out.descriptionReadable = text.ok() && readable;
     out.held = !shared;
-    if (out.held)
-        out.message = out.holder ? "The workspace is open in another MidiGenesis session (" + describe(*out.holder) + ")."
-                                 : "The workspace is open in another session.";
-    else if (out.holder && !out.holder->released)
-        out.message = "No session holds the workspace; the previous session (" + describe(*out.holder) + ") ended without closing it.";
-    else
-        out.message = "No session holds the workspace.";
+    describeProbe(out);
     return out;
 }
+#else
+bool ProjectLock::held() const { return handle_ && handle_->fd >= 0; }
+
+Status ProjectLock::release() {
+    if (!held()) return okStatus();
+    LockHolder done = self_;
+    done.released = true;
+    Status s = writeDescription(handle_->fd, done);
+    (void)lockByte(handle_->fd, F_UNLCK);
+    ::close(handle_->fd);
+    handle_->fd = -1;
+    if (s.ok()) self_.released = true;
+    return s;
+}
+
+Result<LockAttempt> ProjectLock::tryAcquire(const std::string& workspaceDir, const std::string& appVersion) {
+    using R = Result<LockAttempt>;
+    if (!QFileInfo(QString::fromUtf8(workspaceDir.c_str())).isDir()) return R::fail("ws.lock.dir", "the workspace directory does not exist");
+    const std::string path = lockPathOf(workspaceDir);
+    const int fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    if (fd < 0) return R::fail("ws.lock.io", errnoText("cannot open the workspace lock file", errno));
+    const int lockError = lockByte(fd, F_WRLCK);
+    const bool locked = lockError == 0;
+    auto text = readDescription(fd);
+    LockAttempt out;
+    bool readable = true;
+    std::optional<LockHolder> described = text.ok() ? parseDescription(text.value(), readable) : std::nullopt;
+    if (!text.ok()) readable = false;
+    out.diagnosis.holder = described;
+    out.diagnosis.descriptionReadable = readable;
+    if (!locked) {
+        ::close(fd);
+        if (lockError != EAGAIN && lockError != EACCES) return R::fail("ws.lock.io", errnoText("cannot lock the workspace", lockError));
+        diagnoseHeldByOther(out, described);
+        return out;
+    }
+    diagnoseAcquired(out, readable, described);
+    LockHolder self = makeSelf(static_cast<std::uint32_t>(::getpid()), appVersion);
+    if (auto s = writeDescription(fd, self); !s.ok()) {
+        (void)lockByte(fd, F_UNLCK);
+        ::close(fd);
+        return s.error();
+    }
+    auto handle = std::make_unique<Handle>();
+    handle->fd = fd;
+    out.lock.reset(new ProjectLock(std::move(handle), std::move(self)));
+    return out;
+}
+
+Result<LockProbe> probeLock(const std::string& workspaceDir) {
+    using R = Result<LockProbe>;
+    if (!QFileInfo(QString::fromUtf8(workspaceDir.c_str())).isDir()) return R::fail("ws.lock.dir", "the workspace directory does not exist");
+    LockProbe out;
+    const std::string path = lockPathOf(workspaceDir);
+    // Read access only, never O_CREAT or O_TRUNC: the probe never creates, truncates or writes the lock file.
+    const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        if (errno == ENOENT) {
+            out.message = "No session holds the workspace.";
+            return out;
+        }
+        return R::fail("ws.lock.io", errnoText("cannot open the workspace lock file", errno));
+    }
+    out.lockFileExists = true;
+    // A shared lock fails immediately while a writer holds the exclusive lock; when it succeeds it is released at once.
+    const int lockError = lockByte(fd, F_RDLCK);
+    const bool shared = lockError == 0;
+    if (shared) (void)lockByte(fd, F_UNLCK);
+    auto text = readDescription(fd);
+    ::close(fd);
+    if (!shared && lockError != EAGAIN && lockError != EACCES)
+        return R::fail("ws.lock.io", errnoText("cannot probe the workspace lock", lockError));
+    bool readable = true;
+    out.holder = text.ok() ? parseDescription(text.value(), readable) : std::nullopt;
+    out.descriptionReadable = text.ok() && readable;
+    out.held = !shared;
+    describeProbe(out);
+    return out;
+}
+#endif
 
 Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std::string& appVersion) {
     auto attempt = ProjectLock::tryAcquire(dir, appVersion);

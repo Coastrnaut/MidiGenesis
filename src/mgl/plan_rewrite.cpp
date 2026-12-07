@@ -2,6 +2,7 @@
 // midigenesis/mgl/plan_rewrite.h). Each function follows the Python it replaces line for line; the comments name it.
 #include "midigenesis/mgl/plan_rewrite.h"
 
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <regex>

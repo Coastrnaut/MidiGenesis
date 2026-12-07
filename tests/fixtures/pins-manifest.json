@@ -233,6 +233,11 @@
       }
     },
     {
+      "glob": "tests/r7/validity_sets/fixtures/mg929/**",
+      "class": "input",
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
       "glob": "tests/r6/operator/replay/*.cmake",
       "class": "input",
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
@@ -543,6 +548,36 @@
       "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
       "class": "input",
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/real/e35/a/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/real/e35/b/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "glob": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
     }
   ],
   "files": [
@@ -836,6 +871,61 @@
       "why": "MG-986: SHA-256 of the campaign outputs of tests/fixtures/campaign_small.json (campaign.json, 4 best.mid, 4 result.json and the checkpoint.json projections without timing fields), taken from the build before campaign.cpp moved onto the platform seam (main edd176914); must stay byte-exact on Windows"
     },
     {
+      "path": "tests/core_standalone/r7_linux_build_check.cpp",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b",
+        "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6",
+        "d4be283553bf74a023f58ff8acbfff8e052950929014809894df593cc72df376"
+      ],
+      "why": "MG-984: SHA-256 of the canonical MIDI of tests/fixtures/mgl/compile/exact.mgl and reference.mgl and of the canonical MGL text of tests/fixtures/mgl/format/extended.loose.mgl and extended.canonical.mgl (the two format pins are the same text), taken from the Windows x64 MSVC Release build before any mg_core part 1 source edit (base main 3b357b5b3 plus MG-983); the include-only portability fixes must leave them byte-exact"
+    },
+    {
+      "path": "tests/core_standalone/r7_note_identity_check.cpp",
+      "class": "determinism",
+      "count": 40,
+      "values": [
+        "0541a9ac0ee4756d7ba3fe5eb1f230afe2193da10e0dd411d51998d00e2c536a",
+        "0ef0c886aa7f9b461f6724000d709513dbb052b9d1c8949579e05a1508867c69",
+        "1cfe347bfd3be0eff23191fa45a7d9a4f4972c38fdb39d939ac7de499f0a6440",
+        "21fe8d2d018f88c877c0453f22b36a63c219c02e1068e0c31b64105b113063b1",
+        "2aa5dd4c37ea030b8a2cb9a8d9c1b270de4f55f94875ab3addebda2192df52c0",
+        "2ddd84795f75a207f260bc67148e8ab0004e8ef60760fc1f0820f9baaa217544",
+        "37f915426010bbaa21ee24b82e95420e36b8177bf74d7cacceb9c2d7e087a43e",
+        "4b73fc74d04170cb1fc28adca4d244ebc4de5e462d6865b011489bdb39a16513",
+        "50ce6c9355668d201c3e3f1ed9ebb012f0b031d952093f7fc3f1539774b60921",
+        "534e21d0f377cbf2870cd374184f3b65c094a1c0a3d6036cb271d5855f099360",
+        "631ed0b3fb0d0c47a21637f3a7f5fa024792d7c65afc425a25ad80eaf67a0898",
+        "70314943d9e27904a23eafd95f6ed7ff976fa337bbd8d04a3538a1cd0dcc7549",
+        "7741c4154048df9c828f9c115cbb7014db002fd314ca77d45e49e48c26b15ac0",
+        "81d6657fcc1a5e7396d9f22a8c7f1ba9f2da438bf1e40543e9e3f1ad888d9aa8",
+        "851ecd306739ae75681dcdc85a66367650203cff027dde2a209ba4cd81e0ca53",
+        "863f0c9b79026cbcf4f063b902280407ea2b0106364dcc5a204b96b1ae0803f4",
+        "879954c1bd1a58cec9d41c388c5a2dfe2ca2f69745e1ca0fa8c1f9ecb998adb6",
+        "8936e15b38b6365d67d7f6f6c4d5e4bbdc9d4cad4b53c5196c6a8bbb6b4a4958",
+        "8a79976b0230014d6a21c418492cb85b7f23e76358c5441952c98c4825d5bc65",
+        "9d68eb1fdd0dd2d24fd948ea9ea5417474ce9765c178529e1c73451eaf59f583",
+        "9ec352383f177769479327e26959bab1e644232ce2bdfbdf4f386bd41a5fdcf4",
+        "a9129bbb338208a9b34079878391f829c727f1f87cc4a6bff83b296f752dc7e4",
+        "a9760424258d14d6493e026bb392720f9dd73395b4bd545c816c06a2270370f1",
+        "aa65fa789e0181effd269e16162dd7c0eb65034175b715ac2010c4cc70aaa690",
+        "aa9eef65f62619b73ddc1894685365bc81639e4299f9faf91cb3400ed1c99ddc",
+        "ae4100704c4af55dc19c378a2c15a6c167e50d46bbdb9e433ae9fe1dd08d204c",
+        "b1159915c252029d3a6073e7300e3b2c21cbfafa01020909b14980ff7badc7cb",
+        "b1f38886c6908355974467b986b0f9dc18c96dca1b8b50efebc51233e0968dcb",
+        "c4ddb9a742a31afea9f1ec5ed54c5aca82476d2b64f6036a205a113183fe8df3",
+        "cb74721d7d53e70b14d482c9cdad421cd7d1180951e023533fe700b00272c7c1",
+        "cd07fe1b3922b6f3ab8687dd25b7fe4115bb0933c1a4c76ec15e3cff560ab99e",
+        "ceb59a10e0aba9529cdcdcc041c066cc9faa4edab3952b83fc8c8ee5ebbd1ae8",
+        "ef7d9246b7774d172372284fda8e863fb9ead9e8aa42422f034d323c30762201",
+        "fbce7dc0a3797c5443e11bf139c9e25f6470283ef45a6aaa04f68bc098e639fb",
+        "fce56dec948e4f27a7e3c57477207c856e5a504278dfcec017759b90bf5274a3",
+        "fd4ae274f646b20148b6dde152775b694f3adfec2babc6be818faeebb95032bf"
+      ],
+      "why": "MG-985: scored-notes and identity SHA-256 (metric seam rule) of the 5 genre dev fixtures (tests/fixtures/mgl/genres) x seeds 1 and 20261203 x engine arms default and boundary-aware, taken from the Windows x64 MSVC Release build after the MG-984 part 1 fixes and before any mg_core part 2 source edit; compared on every platform with no tolerance (reproduction-rules.md); a mismatch is fixed in its own feature (MG-994..MG-999), never by changing a pin"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
@@ -883,6 +973,90 @@
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
+    },
+    {
+      "path": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "count": 4,
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
     },
     {
       "path": "tests/fixtures/catalog_baseline_118.json",
@@ -10641,6 +10815,281 @@
         "ffda212c69eb2b84849904efdd905b3400670b84627b2fe6442eb6dc37b7c016"
       ],
       "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
+    },
+    {
+      "path": "tests/r7/linux_qt/host-pins.txt",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
+      ],
+      "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches; must stay byte-exact on Windows (cli.r7_linux_hosts)"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/goldens.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/frozen-wrong.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/frozen.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/levels/manifest.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-01-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-02-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-03-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261203.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261204.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/planted_control/pc-04-20261205.json",
+      "class": "input",
+      "count": 12,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-01-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-02-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-03-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-04-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-05-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded/syn-05-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-01-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-02-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-03-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261204.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-04-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-05-20261203.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
+    },
+    {
+      "path": "tests/r7/validity_sets/fixtures/mg929/recorded_planted/syn-05-20261205.json",
+      "class": "input",
+      "count": 36,
+      "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",

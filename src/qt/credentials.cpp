@@ -69,6 +69,15 @@ Result<bool> WindowsCredentialStore::write(const QString&, const QString&) { ret
 Result<bool> WindowsCredentialStore::remove(const QString&) { return false; }
 #endif
 
+// MG-989: the one place that picks the platform's credential store.
+std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
+#ifdef _WIN32
+    return std::make_shared<WindowsCredentialStore>();
+#else
+    return std::make_shared<SecretServiceCredentialStore>(makeSecretServiceBackend());
+#endif
+}
+
 CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, CredentialPolicy policy, CredentialOrigin* origin) {
     if (origin) *origin = CredentialOrigin::None;
     // Resolve the origin eagerly for status text; the key itself is fetched lazily on every use.

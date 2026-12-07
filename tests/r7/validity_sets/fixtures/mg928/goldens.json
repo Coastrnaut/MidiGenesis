@@ -1,0 +1,1439 @@
+{
+ "audit": {
+  "added bars": {
+   "problems": [
+    "explicit mentions differ: lost (counts), added num:64"
+   ],
+   "targets": {
+    "brief_id": "main-01",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords. It runs 64 bars."
+  },
+  "changed key": {
+   "problems": [
+    "explicit mentions differ: lost key:C major, added key:D major"
+   ],
+   "targets": {
+    "brief_id": "main-01",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in D major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  "changed targets": {
+   "problems": [
+    "targets differ from the sidecar"
+   ],
+   "targets": {
+    "brief_id": "x",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "Here is my brief. I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  "changed tempo": {
+   "problems": [
+    "explicit mentions differ: lost num:124, added num:125",
+    "tempo 124 no longer stated"
+   ],
+   "targets": {
+    "brief_id": "main-01",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 125 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  "dropped metre": {
+   "problems": [
+    "explicit mentions differ: lost metre:4/4, added (counts)"
+   ],
+   "targets": {
+    "brief_id": "main-01",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  "unchanged text": {
+   "problems": [
+    "text equals the original"
+   ],
+   "targets": {
+    "brief_id": "main-01",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C major"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 124
+    }
+   },
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  }
+ },
+ "fields": {
+  "plan_a": {
+   "genre": "pop",
+   "key": [
+    0,
+    "major"
+   ],
+   "length_bars": 40,
+   "metre": "4/4",
+   "section_count": 6,
+   "section_names": [
+    "INTRO",
+    "VERSE_1",
+    "CHORUS_1",
+    "VERSE_2",
+    "CHORUS_2",
+    "OUTRO"
+   ],
+   "tempo": 124
+  },
+  "plan_b": {
+   "genre": "Pop",
+   "key": [
+    0,
+    "major"
+   ],
+   "length_bars": 41,
+   "metre": "4/4",
+   "section_count": 6,
+   "section_names": [
+    "INTRO",
+    "VERSE_1",
+    "CHORUS_1",
+    "VERSE_2",
+    "CHORUS_2",
+    "OUTRO"
+   ],
+   "tempo": 124
+  },
+  "plan_c": {
+   "genre": "jazz",
+   "key": [
+    10,
+    "minor"
+   ],
+   "length_bars": 32,
+   "metre": "3/4",
+   "section_count": 2,
+   "section_names": [
+    "A",
+    "B"
+   ],
+   "tempo": 96
+  },
+  "plan_d": {
+   "genre": null,
+   "key": null,
+   "length_bars": 8,
+   "metre": null,
+   "section_count": 1,
+   "section_names": [
+    "ONLY"
+   ],
+   "tempo": null
+  },
+  "probe": {
+   "genre": "pop",
+   "key": [
+    0,
+    "major"
+   ],
+   "length_bars": 24,
+   "metre": "4/4",
+   "section_count": 4,
+   "section_names": [
+    "INTRO",
+    "VERSE_1",
+    "CHORUS_1",
+    "OUTRO"
+   ],
+   "tempo": 120
+  }
+ },
+ "hits": [
+  {
+   "acceptable": [
+    {
+     "mode": "major",
+     "tonic_pc": 0
+    },
+    {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   ],
+   "hit": true,
+   "key": [
+    0,
+    "major"
+   ],
+   "tied": []
+  },
+  {
+   "acceptable": [
+    {
+     "mode": "major",
+     "tonic_pc": 0
+    },
+    {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   ],
+   "hit": false,
+   "key": [
+    7,
+    "major"
+   ],
+   "tied": []
+  },
+  {
+   "acceptable": [
+    {
+     "mode": "major",
+     "tonic_pc": 0
+    },
+    {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   ],
+   "hit": true,
+   "key": [
+    7,
+    "major"
+   ],
+   "tied": [
+    [
+     9,
+     "minor"
+    ]
+   ]
+  },
+  {
+   "acceptable": [],
+   "hit": true,
+   "key": null,
+   "tied": []
+  },
+  {
+   "acceptable": [],
+   "hit": false,
+   "key": [
+    0,
+    "major"
+   ],
+   "tied": []
+  },
+  {
+   "acceptable": [
+    {
+     "mode": "major",
+     "tonic_pc": 0
+    },
+    {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   ],
+   "hit": false,
+   "key": null,
+   "tied": []
+  },
+  {
+   "acceptable": [
+    {
+     "mode": "major",
+     "tonic_pc": 0
+    },
+    {
+     "mode": "minor",
+     "tonic_pc": 9
+    }
+   ],
+   "hit": true,
+   "key": [
+    12,
+    "major"
+   ],
+   "tied": []
+  }
+ ],
+ "key_parts": {
+  "": null,
+  "Bb_MAJOR": [
+   10,
+   "major"
+  ],
+  "Cb_major": [
+   11,
+   "major"
+  ],
+  "E dorian": [
+   4,
+   "dorian"
+  ],
+  "F# minor": [
+   6,
+   "minor"
+  ],
+  "H major": null,
+  "c_major": [
+   0,
+   "major"
+  ]
+ },
+ "mentions": [
+  {
+   "mentions": [
+    "genre:pop",
+    "key:C major",
+    "metre:4/4",
+    "num:1",
+    "num:124",
+    "section:hook"
+   ],
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  {
+   "mentions": [
+    "genre:hip-hop",
+    "key:Eb major",
+    "key:F# minor",
+    "metre:4/4",
+    "metre:6/8",
+    "num:124",
+    "section:chorus",
+    "section:verse"
+   ],
+   "text": "In common time at one hundred twenty-four beats per minute, F-sharp minor, 6/8 and Eb major; hip hop chorus verse."
+  },
+  {
+   "mentions": [
+    "genre:pop",
+    "key:C major",
+    "metre:4/4",
+    "num:1",
+    "num:124",
+    "section:hook"
+   ],
+   "text": "I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords."
+  },
+  {
+   "mentions": [
+    "genre:pop",
+    "key:D major",
+    "metre:4/4",
+    "num:105",
+    "num:40",
+    "section:groove"
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "mentions": [
+    "genre:pop",
+    "key:G major",
+    "metre:4/4",
+    "num:113",
+    "num:4",
+    "num:4",
+    "num:40",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "section:chorus",
+    "section:chorus",
+    "section:chorus",
+    "section:intro",
+    "section:outro",
+    "section:verse",
+    "section:verse"
+   ],
+   "text": "Write a pop number in G major, 4/4, at 113 BPM, exactly 40 bars long. Lay it out as follows: a 4-bar intro with just keys; an 8-bar verse where the melody stays low; an 8-bar chorus that lifts; a second verse of 8 bars; the chorus once more for 8 bars; and a 4-bar outro that fades on the tonic. The chorus tune should be the most memorable idea in the piece."
+  },
+  {
+   "mentions": [
+    "genre:rock",
+    "key:G major",
+    "metre:4/4",
+    "num:150"
+   ],
+   "text": "Give me a driving rock instrumental at 150 BPM. Four beats to the bar, home key G major. Big open power-chord energy, a busy kick and snare, and a bass that locks to the guitars. Think of a track that opens a live set."
+  },
+  {
+   "mentions": [
+    "genre:rock",
+    "key:A minor",
+    "metre:4/4",
+    "num:137",
+    "num:44"
+   ],
+   "text": "A heavier, darker rock cut, please: A minor, 137 bpm, 4/4 throughout. It should last 44 bars from first hit to last. Start with a gritty riff, let the band crash in, and keep a sense of forward push; no slow ballad moments."
+  },
+  {
+   "mentions": [
+    "genre:rock",
+    "key:A mixolydian",
+    "metre:4/4",
+    "num:1",
+    "num:145",
+    "num:4",
+    "num:52",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "section:chorus",
+    "section:chorus",
+    "section:chorus",
+    "section:intro",
+    "section:solo",
+    "section:verse",
+    "section:verse"
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 BPM, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud."
+  },
+  {
+   "mentions": [
+    "genre:jazz",
+    "key:F major",
+    "metre:3/4",
+    "num:170",
+    "num:170"
+   ],
+   "text": "Picture a quick jazz waltz for a late club set: 3/4, around 170 on the metronome (170 BPM exactly), F major. Walking bass, brushed drums, comping piano, and a horn-like lead that plays with the swing of the triple meter."
+  },
+  {
+   "mentions": [
+    "genre:jazz",
+    "key:F major",
+    "num:154",
+    "num:52",
+    "section:head"
+   ],
+   "text": "A lighter jazz piece in waltz time, please, F major at 154 BPM, running 52 bars. Elegant rather than showy: a melodic head played warmly, room for an improvised-sounding middle, and a gentle landing."
+  },
+  {
+   "mentions": [
+    "genre:jazz",
+    "key:Bb major",
+    "metre:3/4",
+    "num:16",
+    "num:16",
+    "num:16",
+    "num:4",
+    "num:52",
+    "num:88",
+    "section:chorus",
+    "section:head",
+    "section:head",
+    "section:intro",
+    "section:return",
+    "section:solo"
+   ],
+   "text": "Compose a relaxed jazz waltz in B-flat major, 3/4 at 88 BPM, 52 bars overall. Form: a 4-bar intro from the piano alone, then the head stated over 16 bars, a solo chorus of 16 bars over the same changes, and the head again for 16 bars to close. The melody needs a clear, singable shape so its return is easy to recognise."
+  },
+  {
+   "mentions": [
+    "genre:folk",
+    "key:A minor",
+    "metre:4/4",
+    "num:90"
+   ],
+   "text": "A plain folk tune in A minor, 4/4, 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "mentions": [
+    "genre:folk",
+    "key:E dorian",
+    "metre:6/8",
+    "num:40",
+    "num:40",
+    "num:93"
+   ],
+   "text": "I'd like a lilting folk dance in E dorian, six-eight time, 93 BPM. Forty bars in all, so write 40 bars and stop there. Light percussion, a drone-like bass under the tune, and a melody that keeps circling back to E."
+  },
+  {
+   "mentions": [
+    "genre:folk",
+    "key:D major",
+    "metre:6/8",
+    "num:1",
+    "num:40",
+    "num:79",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "section:refrain",
+    "section:refrain",
+    "section:refrain",
+    "section:verse",
+    "section:verse",
+    "section:verse"
+   ],
+   "text": "Folk ballad specification: D major, 6/8, 79 BPM, 40 bars. First comes a verse of 8 bars, then a second verse of 8 bars with a small variation, followed by the refrain for 8 bars; after that a third verse, 8 bars, and the refrain one final time over 8 bars. Keep the accompaniment fingerpicked and the refrain melody higher than the verses."
+  },
+  {
+   "mentions": [
+    "genre:ambient",
+    "key:Eb major",
+    "metre:3/4",
+    "num:83"
+   ],
+   "text": "Something slow and spacious for an ambient set: three beats to the bar at 83 BPM, centred on E-flat major. Long pad chords, very little percussion, and a sparse melody that leaves silence between its notes."
+  },
+  {
+   "mentions": [
+    "genre:ambient",
+    "key:C# minor",
+    "num:32",
+    "num:65",
+    "section:drift"
+   ],
+   "text": "An ambient cue for a night scene, 65 BPM, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "mentions": [
+    "genre:ambient",
+    "key:Eb major",
+    "metre:4/4",
+    "num:16",
+    "num:16",
+    "num:40",
+    "num:79",
+    "num:8",
+    "section:bloom",
+    "section:drift",
+    "section:drift"
+   ],
+   "text": "Ambient piece, Eb major, 4/4, 79 BPM, 40 bars long. The shape: a drift section of 16 bars with only pads, a bloom section of 16 bars where a gentle arpeggio and melody appear, then a second drift of 8 bars that thins back down to a single chord. Keep dynamics low throughout."
+  },
+  {
+   "mentions": [
+    "genre:house",
+    "key:F minor",
+    "metre:4/4",
+    "num:127",
+    "num:4",
+    "section:hook"
+   ],
+   "text": "Club track request: house music at 127 BPM in F minor, straight four-on-the-floor in 4/4. Rolling bass, crisp hats, a stab chord riff and a short lead hook. It should feel built for a peak-time dance floor."
+  },
+  {
+   "mentions": [
+    "genre:house",
+    "key:D minor",
+    "metre:4/4",
+    "num:120",
+    "num:48",
+    "section:groove"
+   ],
+   "text": "A deeper house groove: D minor, common time, tempo 120. Make the arrangement 48 bars from top to tail. Warm chords, a steady kick, a syncopated bassline, and a pared-back lead that enters later on."
+  },
+  {
+   "mentions": [
+    "genre:house",
+    "key:D minor",
+    "metre:4/4",
+    "num:122",
+    "num:16",
+    "num:16",
+    "num:48",
+    "num:8",
+    "num:8",
+    "section:break",
+    "section:groove",
+    "section:groove",
+    "section:intro"
+   ],
+   "text": "House arrangement in D minor at 122 BPM, 4/4, 48 bars total. Order of parts: an 8-bar intro of kick and hats, a groove passage of 16 bars with bass and chords, an 8-bar break where the kick drops out, and the groove again for 16 bars with the full lead on top."
+  },
+  {
+   "mentions": [
+    "genre:hip-hop",
+    "key:D minor",
+    "metre:4/4",
+    "num:95"
+   ],
+   "text": "Make a laid-back hip-hop beat in D minor at 95 BPM, 4/4. Dusty drums with a lazy snare, a deep bass, and a mellow keys loop with a short melodic motif that repeats."
+  },
+  {
+   "mentions": [
+    "genre:hip-hop",
+    "key:C minor",
+    "metre:4/4",
+    "num:52",
+    "num:92",
+    "section:head"
+   ],
+   "text": "Hip-hop instrumental, C minor, 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "mentions": [
+    "genre:hip-hop",
+    "key:F# minor",
+    "metre:4/4",
+    "num:36",
+    "num:4",
+    "num:77",
+    "num:8",
+    "num:8",
+    "num:8",
+    "num:8",
+    "section:hook",
+    "section:hook",
+    "section:outro",
+    "section:verse",
+    "section:verse"
+   ],
+   "text": "Hip-hop track in F-sharp minor, 77 BPM, common time, 36 bars long. Lay it out as an 8-bar verse with sparse drums; an 8-bar hook with a melodic lead; a second verse, 8 bars, with busier hats; the hook again for 8 bars; and a 4-bar outro where the beat drops away to keys alone."
+  },
+  {
+   "mentions": [
+    "genre:chamber",
+    "key:Bb major",
+    "metre:4/4",
+    "num:79"
+   ],
+   "text": "A small chamber piece for strings and piano in Bb major, 4/4, at 79 BPM. Imitative lines that pass a short motif between the voices, a clear bass line, and a calm, balanced character."
+  },
+  {
+   "mentions": [
+    "genre:chamber",
+    "key:Bb major",
+    "metre:3/4",
+    "num:103",
+    "num:28"
+   ],
+   "text": "Write a chamber minuet-like movement in B-flat major, 3/4, 103 BPM, lasting 28 bars. Graceful phrases, a cello-like bass, a piano accompaniment, and a lead voice with ornament-free, clean contours."
+  },
+  {
+   "mentions": [
+    "genre:chamber",
+    "key:E minor",
+    "num:103",
+    "num:28",
+    "num:4",
+    "num:8",
+    "num:8",
+    "num:8",
+    "section:coda",
+    "section:episode",
+    "section:exposition",
+    "section:return"
+   ],
+   "text": "Chamber miniature in E minor, waltz time at 103 BPM, 28 bars. Structure: an exposition of 8 bars presenting the main motif, an episode of 8 bars that develops it in a related key area, a return of 8 bars bringing the motif back, and a short coda of 4 bars ending on the tonic."
+  }
+ ],
+ "number_words": {
+  "0": "zero",
+  "100": "one hundred",
+  "124": "one hundred twenty-four",
+  "19": "nineteen",
+  "20": "twenty",
+  "200": "two hundred",
+  "21": "twenty-one",
+  "99": "ninety-nine"
+ },
+ "pairs": [
+  {
+   "a": "plan_a",
+   "announced": [],
+   "b": "plan_b",
+   "fields": {
+    "genre": {
+     "original": "pop",
+     "paraphrase": "Pop",
+     "stated": true,
+     "target": "pop",
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "key": {
+     "original": [
+      0,
+      "major"
+     ],
+     "paraphrase": [
+      0,
+      "major"
+     ],
+     "stated": true,
+     "target": [
+      0,
+      "major"
+     ],
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "length_bars": {
+     "original": 40,
+     "paraphrase": 41,
+     "stated": false,
+     "target": 40,
+     "target_check": "not_stated",
+     "verdict": "same"
+    },
+    "metre": {
+     "original": "4/4",
+     "paraphrase": "4/4",
+     "stated": true,
+     "target": "4/4",
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "section_count": {
+     "original": 6,
+     "paraphrase": 6,
+     "stated": false,
+     "target": 6,
+     "target_check": "not_stated",
+     "verdict": "same"
+    },
+    "section_names": {
+     "original": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "paraphrase": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "stated": false,
+     "target": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "target_check": "not_stated",
+     "verdict": "same"
+    },
+    "tempo": {
+     "original": 124,
+     "paraphrase": 124,
+     "stated": true,
+     "target": 124,
+     "target_check": "match",
+     "verdict": "same"
+    }
+   },
+   "genre_a": "pop",
+   "genre_b": "Pop",
+   "verdicts": {
+    "genre": "same",
+    "key": "same",
+    "length_bars": "same",
+    "metre": "same",
+    "section_count": "same",
+    "section_names": "same",
+    "tempo": "same"
+   }
+  },
+  {
+   "a": "plan_a",
+   "announced": [],
+   "b": "plan_c",
+   "fields": {
+    "genre": {
+     "original": "pop",
+     "paraphrase": "jazz",
+     "stated": true,
+     "target": "pop",
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "key": {
+     "original": [
+      0,
+      "major"
+     ],
+     "paraphrase": [
+      10,
+      "minor"
+     ],
+     "stated": true,
+     "target": [
+      0,
+      "major"
+     ],
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "length_bars": {
+     "original": 40,
+     "paraphrase": 32,
+     "stated": false,
+     "target": 40,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "metre": {
+     "original": "4/4",
+     "paraphrase": "3/4",
+     "stated": true,
+     "target": "4/4",
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "section_count": {
+     "original": 6,
+     "paraphrase": 2,
+     "stated": false,
+     "target": 6,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "section_names": {
+     "original": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "paraphrase": [
+      "A",
+      "B"
+     ],
+     "stated": false,
+     "target": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "tempo": {
+     "original": 124,
+     "paraphrase": 96,
+     "stated": true,
+     "target": 124,
+     "target_check": "miss",
+     "verdict": "flip"
+    }
+   },
+   "genre_a": "pop",
+   "genre_b": "jazz",
+   "verdicts": {
+    "genre": "flip",
+    "key": "flip",
+    "length_bars": "flip",
+    "metre": "flip",
+    "section_count": "flip",
+    "section_names": "flip",
+    "tempo": "flip"
+   }
+  },
+  {
+   "a": "plan_a",
+   "announced": [
+    "genre"
+   ],
+   "b": "plan_d",
+   "fields": {
+    "genre": {
+     "original": "pop",
+     "paraphrase": null,
+     "stated": true,
+     "target": "pop",
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "key": {
+     "original": [
+      0,
+      "major"
+     ],
+     "paraphrase": null,
+     "stated": true,
+     "target": [
+      0,
+      "major"
+     ],
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "length_bars": {
+     "original": 40,
+     "paraphrase": 8,
+     "stated": false,
+     "target": 40,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "metre": {
+     "original": "4/4",
+     "paraphrase": null,
+     "stated": true,
+     "target": "4/4",
+     "target_check": "miss",
+     "verdict": "flip"
+    },
+    "section_count": {
+     "original": 6,
+     "paraphrase": 1,
+     "stated": false,
+     "target": 6,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "section_names": {
+     "original": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "paraphrase": [
+      "ONLY"
+     ],
+     "stated": false,
+     "target": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "tempo": {
+     "original": 124,
+     "paraphrase": null,
+     "stated": true,
+     "target": 124,
+     "target_check": "miss",
+     "verdict": "flip"
+    }
+   },
+   "genre_a": "pop",
+   "genre_b": null,
+   "verdicts": {
+    "genre": "flip",
+    "key": "flip",
+    "length_bars": "flip",
+    "metre": "flip",
+    "section_count": "flip",
+    "section_names": "flip",
+    "tempo": "flip"
+   }
+  },
+  {
+   "a": "plan_c",
+   "announced": [],
+   "b": "plan_a",
+   "fields": {
+    "genre": {
+     "original": "jazz",
+     "paraphrase": "pop",
+     "stated": true,
+     "target": "pop",
+     "target_check": "match",
+     "verdict": "flip"
+    },
+    "key": {
+     "original": [
+      10,
+      "minor"
+     ],
+     "paraphrase": [
+      0,
+      "major"
+     ],
+     "stated": true,
+     "target": [
+      0,
+      "major"
+     ],
+     "target_check": "match",
+     "verdict": "flip"
+    },
+    "length_bars": {
+     "original": 32,
+     "paraphrase": 40,
+     "stated": false,
+     "target": 40,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "metre": {
+     "original": "3/4",
+     "paraphrase": "4/4",
+     "stated": true,
+     "target": "4/4",
+     "target_check": "match",
+     "verdict": "flip"
+    },
+    "section_count": {
+     "original": 2,
+     "paraphrase": 6,
+     "stated": false,
+     "target": 6,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "section_names": {
+     "original": [
+      "A",
+      "B"
+     ],
+     "paraphrase": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "stated": false,
+     "target": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "tempo": {
+     "original": 96,
+     "paraphrase": 124,
+     "stated": true,
+     "target": 124,
+     "target_check": "match",
+     "verdict": "flip"
+    }
+   },
+   "genre_a": "jazz",
+   "genre_b": "pop",
+   "verdicts": {
+    "genre": "flip",
+    "key": "flip",
+    "length_bars": "flip",
+    "metre": "flip",
+    "section_count": "flip",
+    "section_names": "flip",
+    "tempo": "flip"
+   }
+  },
+  {
+   "a": "plan_a",
+   "announced": [],
+   "b": "probe",
+   "fields": {
+    "genre": {
+     "original": "pop",
+     "paraphrase": "pop",
+     "stated": true,
+     "target": "pop",
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "key": {
+     "original": [
+      0,
+      "major"
+     ],
+     "paraphrase": [
+      0,
+      "major"
+     ],
+     "stated": true,
+     "target": [
+      0,
+      "major"
+     ],
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "length_bars": {
+     "original": 40,
+     "paraphrase": 24,
+     "stated": false,
+     "target": 40,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "metre": {
+     "original": "4/4",
+     "paraphrase": "4/4",
+     "stated": true,
+     "target": "4/4",
+     "target_check": "match",
+     "verdict": "same"
+    },
+    "section_count": {
+     "original": 6,
+     "paraphrase": 4,
+     "stated": false,
+     "target": 6,
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "section_names": {
+     "original": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "paraphrase": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "OUTRO"
+     ],
+     "stated": false,
+     "target": [
+      "INTRO",
+      "VERSE_1",
+      "CHORUS_1",
+      "VERSE_2",
+      "CHORUS_2",
+      "OUTRO"
+     ],
+     "target_check": "not_stated",
+     "verdict": "flip"
+    },
+    "tempo": {
+     "original": 124,
+     "paraphrase": 120,
+     "stated": true,
+     "target": 124,
+     "target_check": "silent_default",
+     "verdict": "flip"
+    }
+   },
+   "genre_a": "pop",
+   "genre_b": "pop",
+   "verdicts": {
+    "genre": "same",
+    "key": "same",
+    "length_bars": "flip",
+    "metre": "same",
+    "section_count": "flip",
+    "section_names": "flip",
+    "tempo": "flip"
+   }
+  }
+ ],
+ "section_name": {
+  "  outro!  ": "OUTRO",
+  "1st": "S_1ST",
+  "Pre-Chorus": "PRE_CHORUS",
+  "Verse 1": "VERSE_1"
+ }
+}

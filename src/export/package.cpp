@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
+#include <iterator>
 #include <ostream>
 #include <set>
 #include <sstream>

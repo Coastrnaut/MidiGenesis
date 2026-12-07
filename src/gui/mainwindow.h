@@ -65,7 +65,7 @@ public:
         QString extensionDir;   // empty = <app>/extensions
         int autosaveMs = 60000;
         bool audioDevice = true;  // false = transport logic without opening an output device (tests)
-        std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
+        std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = the platform store (MG-989)
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
         // MG-521: MIDI input interface; empty = native WinMM. Tests inject qt::MockMidiInputPort (MOCK evidence).

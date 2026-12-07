@@ -130,7 +130,7 @@ ConnectClaudeDialog::~ConnectClaudeDialog() {
 
 ConnectClaudeDialog* ConnectClaudeDialog::forStudio(QWidget* parent) {
     auto models = std::make_shared<qt::HttpClaudeModelsPort>();
-    auto commit = std::make_shared<qt::StudioConnectCommitPort>(std::make_shared<qt::WindowsCredentialStore>(), std::make_shared<qt::ConsentStore>());
+    auto commit = std::make_shared<qt::StudioConnectCommitPort>(qt::makePlatformCredentialStore(), std::make_shared<qt::ConsentStore>());
     auto* d = new ConnectClaudeDialog(models, commit, parent);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>());
     return d;
