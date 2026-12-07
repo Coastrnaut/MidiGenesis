@@ -4,6 +4,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                 "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures"
                 "-DDEFINITIONS=${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md"
+                "-DREPO=${PROJECT_SOURCE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_theory_fixtures_generate"
                 -P "${PROJECT_SOURCE_DIR}/tests/r7/theory_fixtures/theory_fixtures_cli.cmake")
     set_tests_properties(cli.r7_theory_fixtures_generate PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_generate: OK" TIMEOUT 900

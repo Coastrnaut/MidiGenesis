@@ -7,8 +7,13 @@
 #  - --dry-run reports the result with output.written false and writes nothing;
 #  - usage: no --split, an unknown split -> 2 studio.usage.params; a missing --out folder -> 3 studio.io.output;
 #  - no result carries the scratch folder path.
+# MG-925 (--version 2):
+#  - --version 2 --root <repo>: exit 0, 317 files, manifest.json and every dev file byte-identical to
+#    tests/r6/theory/fixtures-v2, set_sha256 equal to its manifest; the Qt-free host gives the same result object;
+#  - --version 2 with --split test or --definitions -> 2; --version 3 -> 2; a root without the inputs -> 3
+#    studio.io.inputs.
 # Inputs: -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DFIXTURES=<tests/r6/theory/fixtures>
-#         -DDEFINITIONS=<theory-definitions.md> -DWORK=<scratch dir>
+#         -DDEFINITIONS=<theory-definitions.md> -DREPO=<source root> -DWORK=<scratch dir>
 cmake_minimum_required(VERSION 3.25)
 set(_failures 0)
 macro(fail msg)
@@ -102,6 +107,56 @@ endif()
 expect_error("no --split" 2 studio.usage.params --out "${WORK}/dry")
 expect_error("unknown split" 2 studio.usage.params --split train --out "${WORK}/dry")
 expect_error("missing --out folder" 3 studio.io.output --split dev --out "${WORK}/missing")
+
+# ---- MG-925: version 2
+file(MAKE_DIRECTORY "${WORK}/v2ws" "${WORK}/v2core")
+set(_v2ref "${REPO}/tests/r6/theory/fixtures-v2")
+file(READ "${_v2ref}/manifest.json" _man2)
+string(JSON _v2_set GET "${_man2}" set_sha256)
+run("${WS}" _o2 _rc2 --version 2 --split dev --root "${REPO}" --out "${WORK}/v2ws")
+string(JSON _res2 ERROR_VARIABLE _e GET "${_o2}" result)
+if(NOT _rc2 EQUAL 0 OR _e)
+    fail("ws generate --version 2: exit ${_rc2} ${_o2}")
+else()
+    string(JSON _set2 GET "${_res2}" set_sha256)
+    string(JSON _n2 GET "${_res2}" files)
+    if(NOT _set2 STREQUAL _v2_set OR NOT _n2 EQUAL 317)
+        fail("version 2: files ${_n2}, set ${_set2} (manifest ${_v2_set})")
+    endif()
+    file(GLOB_RECURSE _ref2 RELATIVE "${_v2ref}" "${_v2ref}/*")
+    file(GLOB_RECURSE _got2 RELATIVE "${WORK}/v2ws/fixtures-v2" "${WORK}/v2ws/fixtures-v2/*")
+    list(LENGTH _ref2 _nref2)
+    list(LENGTH _got2 _ngot2)
+    set(_bad2 0)
+    foreach(_p IN LISTS _ref2)
+        file(SHA256 "${_v2ref}/${_p}" _want)
+        if(NOT EXISTS "${WORK}/v2ws/fixtures-v2/${_p}")
+            math(EXPR _bad2 "${_bad2} + 1")
+            continue()
+        endif()
+        file(SHA256 "${WORK}/v2ws/fixtures-v2/${_p}" _got)
+        if(NOT _got STREQUAL _want)
+            math(EXPR _bad2 "${_bad2} + 1")
+        endif()
+    endforeach()
+    if(_bad2 OR NOT _nref2 EQUAL _ngot2)
+        fail("version 2 files: ${_bad2} differ, ${_ngot2} written, ${_nref2} committed")
+    endif()
+    string(FIND "${_o2}" "${REPO}" _leak2)
+    if(NOT _leak2 EQUAL -1)
+        fail("the version 2 result carries the repository path")
+    endif()
+    message(STATUS "ws version 2: ${_nref2} files byte-identical, set ${_set2}")
+endif()
+run("${CORE}" _o2c _rc2c --version 2 --root "${REPO}" --out "${WORK}/v2core" --split dev)
+string(JSON _res2c ERROR_VARIABLE _e GET "${_o2c}" result)
+if(NOT _rc2c EQUAL 0 OR NOT _res2c STREQUAL _res2)
+    fail("version 2: the Qt-free host's result differs (exit ${_rc2c})")
+endif()
+expect_error("version 2 test split" 2 studio.usage.params --version 2 --split test --root "${REPO}" --out "${WORK}/dry")
+expect_error("version 2 --definitions" 2 studio.usage.params --version 2 --split dev --root "${REPO}" --out "${WORK}/dry" --definitions "${DEFINITIONS}")
+expect_error("version 3" 2 studio.usage.params --version 3 --split dev --out "${WORK}/dry")
+expect_error("version 2 missing inputs" 3 studio.io.inputs --version 2 --split dev --root "${WORK}/dry" --out "${WORK}/dry")
 
 if(_failures)
     message(FATAL_ERROR "r7_theory_fixtures_generate: ${_failures} failure(s)")
