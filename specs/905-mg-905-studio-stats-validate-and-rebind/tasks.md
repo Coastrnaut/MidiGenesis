@@ -47,3 +47,17 @@ T010 beside T005/T006 (different files); T002's pins beside T003.
 
 MVP: validation of 20 ids in C++ (core test), then the simulation bytes, then the command, then the single re-binding
 commit with its guards, then the coverage report.
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| A1 | HIGH | FR-010 and the contract named the refusal code `studio.usage.args`, which no studio command uses; G7a's stats commands refuse with `studio.usage.params` | spec FR-010 and contracts/stats-validate.md now say `studio.usage.params` (wording only, no FR/SC id changed; before any gate) |
+| A2 | MEDIUM | side effect "write" (FR-011) versus the theory-fixtures command, which says "read" for files written outside a project | kept "write": the album export commands use "write" for files they create, and the catalog validator accepts it; nothing is written without `--out`/`--record-out` |
+| A3 | MEDIUM | cli.r7_stats_* hashes tests/r6/stats/r7/data/*.json before and after; a captured `--out` case must not write there | T006 writes only under the test's WORK folder |
+| A4 | LOW | the G7a renames (`pair_clusters`, `p_file`/`p_map`) touch the command names used in the binding table only by command, not by parameter | none needed; T003 binds by command name |
+
+Coverage: FR-001 T005; FR-002 T003-T004; FR-003 T002-T004; FR-004 T003, T005; FR-005 T008; FR-006 T008; FR-007 T010;
+FR-008 T007, T009; FR-009 T008; FR-010 T006; FR-011 T005-T006, T011; FR-012 T013; FR-013 T012; SC-001 T004; SC-002
+T004; SC-003 T013; SC-004 T008; SC-005 T013. No constitution conflict, no duplication, no unresolved placeholder.
+13 requirements, 5 success criteria, 13 tasks, coverage 100%, critical issues 0.

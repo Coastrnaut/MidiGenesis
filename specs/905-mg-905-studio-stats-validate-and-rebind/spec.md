@@ -160,7 +160,7 @@ power or multiverse function ported in MG-903/MG-904, has no parity case.
 - **FR-009**: tests/r6/stats/test_validation.py MUST keep its checks against the stats.py oracle, comparing status,
   cases, failures and min_clusters with the file instead of the whole bytes (the bytes are checked by
   governance.r7_stats_binding).
-- **FR-010**: Refusals exit 2 (`studio.usage.args` for unknown options or `--record-out` without `--simulate`,
+- **FR-010**: Refusals exit 2 (`studio.usage.params` for unknown options or `--record-out` without `--simulate`,
   `studio.usage.data` for an unwritable output); an id that fails validation is reported in the document with exit 0
   (as stats.py), never hidden.
 - **FR-011**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema, side
