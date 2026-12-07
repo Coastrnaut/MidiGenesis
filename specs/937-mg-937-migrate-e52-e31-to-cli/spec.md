@@ -161,7 +161,7 @@ behaviours of both rows.
   reordered or changed call.
 - **FR-008**: The E31 analysis MUST compute, equal to the old result: albums.json, conformance, orders, order
   percentiles, evaluations used, the diversity not_estimable record, the blocker rule, the C13 raw table of unrelated
-  album briefs (run of record only), the primary (Wilcoxon or sign test under the fallback, Hodges-Lehmann, MDE), the
+  album briefs (raw.json, written whenever a link value was measured, as today), the primary (Wilcoxon or sign test under the fallback, Hodges-Lehmann, MDE), the
   sensitivity with related pairs, the B-C, A-C and A-B.contour secondaries and the outcome branches.
 - **FR-009**: Every analysis read MUST be of a listed recorded file or listed steps file of the same run with a matching
   sha256, refusing otherwise with the MG-909 reasons and a technical-failure record.
@@ -177,7 +177,8 @@ behaviours of both rows.
   oracle commit, inputs and classes, per-field verdicts, the constants census, the failure-path cases, the call map for
   any declared call and the proposed path-map rows; no S estimates, holdout content or absolute paths.
 - **FR-014**: Comparisons MUST use only D, S and P inputs; never registered evaluation inputs in a registered run (the
-  test split's outcomes, the R6-004 main-set songs for E31), out/r6-holdout or its backup.
+  test split's outcomes, the R6-004 main-set songs for E31), out/r6-holdout or its backup. The test split is exercised only by its class I check: the fixture generator call and
+  the passage step's frozen group-hash comparison, with no `entry analyze` on it (no score, statistic or outcome).
 
 ### Key Entities
 

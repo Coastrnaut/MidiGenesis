@@ -3,7 +3,7 @@
 | command | arguments | exits |
 |---|---|---|
 | `entry describe --entry E52 [--json] [--test-overrides FILE]` | constants census | 0, 2, 7 |
-| `entry step --entry E52 --step passages --run DIR --root DIR [--test-overrides FILE]` | writes steps/passages.json | 0, 2, 3, 5, 7 |
+| `entry step --entry E52 --step passages --run DIR --root DIR [--test-overrides FILE]` | frozen group-hash check (test split), then writes steps/passages.json or the mismatch problem | 0, 2, 3, 5, 7 |
 | `entry analyze --entry E52 --run DIR [--root DIR] [--test-overrides FILE]` | writes per-passage.jsonl, result.json | 0, 2, 3, 5, 7 |
 
 Studio calls (old plus declared): `--help`; (test split) `theory fixtures generate --split test --out WORK` (declared,

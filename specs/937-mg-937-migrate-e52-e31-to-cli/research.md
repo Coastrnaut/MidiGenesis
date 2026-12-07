@@ -20,9 +20,11 @@ Shared design D1-D9 (group M1) and MG-935 R1 (in-process mg_core code) apply. Re
 
 - Decision: SPLIT dev: the step list lists the committed dev files (`key-*`, `contra-*`) as steps data with sha256
   and no group check (as today). SPLIT test: the step list runs `theory fixtures generate --split test --out WORK`
-  (declared call, replaces `validity.make_item`); the analysis groups the generated files by the generator's group
-  field and compares each group's set hash with the frozen manifest; a difference returns the old not_estimable record.
-  In the slot the test split is regenerated and hash-checked only (class I), never scored.
+  (declared call, replaces `validity.make_item`); the passages step groups the generated files by the generator's
+  group field and compares each group's set hash with the frozen manifest; a difference is written to steps.json
+  `context.problem` and the analysis returns the old not_estimable record.
+  In the slot the test split is regenerated and hash-checked only (class I): the fixtures call and the passages step,
+  never `entry analyze`.
 - The step list reads effective constants (SPLIT, LIMIT) from `entry describe --entry E52 --json [--test-overrides]`.
 - Passage selection (`passages`, LIMIT per (class, length)) happens in the analysis; the step list estimates every
   listed passage the analysis names in `entry step --entry E52 --step passages` (writes steps/passages.json: id, source
