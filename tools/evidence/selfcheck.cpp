@@ -94,7 +94,7 @@ void addQtPath(const fs::path& folder) {
             std::string v = eq == std::string::npos ? std::string() : l.substr(eq + 1);
             while (!v.empty() && (v.back() == ' ' || v.back() == '\r' || v.back() == '\t')) v.pop_back();
             while (!v.empty() && (v.front() == ' ' || v.front() == '\t')) v.erase(0, 1);
-            const fs::path bin = pathFromUtf8(v).parent_path().parent_path().parent_path() / "bin";
+            fs::path bin = pathFromUtf8(v).parent_path().parent_path().parent_path() / "bin";
             const char* old = std::getenv("PATH");
 #if defined(_WIN32)
             const std::string sep = ";";

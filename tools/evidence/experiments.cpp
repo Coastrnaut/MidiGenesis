@@ -112,10 +112,10 @@ std::string pyRepr(const mg::Json& v) {
             const char q = (s.find('\'') != std::string::npos && s.find('"') == std::string::npos) ? '"' : '\'';
             std::string out(1, q);
             for (char c : s) {
-                if (c == '\') out += "\\\\";
+                if (c == '\\') out += "\\\\";
                 else if (c == q) out += std::string("\\") + q;
-                else if (c == '\n') out += "\n";
-                else if (c == '\t') out += "\t";
+                else if (c == '\n') out += "\\n";
+                else if (c == '\t') out += "\\t";
                 else out.push_back(c);
             }
             return out + q;

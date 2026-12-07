@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-selfcheck.schema.json",
+  "title": "mg_evidence selfcheck document (MG-908, Round 7)",
+  "description": "midigenesis.r6.selfcheck.v1, as evidence.py selfcheck writes it to RUN/selfcheck.json: the four preflight and four postflight checks of MG-790. The outbound probe runs under mg_repo_check offline-probe watch; its record is RUN/selfcheck-probe.json.",
+  "type": "object",
+  "required": ["schema", "phase", "mode", "checks", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "midigenesis.r6.selfcheck.v1"},
+    "phase": {"enum": ["pre", "post", "all"]},
+    "mode": {"enum": ["registered", "dev", "none"]},
+    "outcome": {"enum": ["pass", "selfcheck_failed"]},
+    "checks": {"type": "array", "items": {
+      "type": "object", "required": ["phase", "check", "status", "detail"], "additionalProperties": false,
+      "properties": {
+        "phase": {"enum": ["pre", "post"]},
+        "check": {"enum": ["entry_hashes", "fixture_manifest", "evidence_build", "outbound_probe", "results_complete",
+                           "attempt_logs", "deviations_listed", "outputs_declared"]},
+        "status": {"enum": ["pass", "fail"]},
+        "detail": {"type": "string"},
+        "observed": {}
+      }}}
+  }
+}

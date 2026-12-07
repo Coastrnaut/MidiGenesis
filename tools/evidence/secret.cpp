@@ -7,7 +7,7 @@ namespace mgevidence {
 
 std::optional<std::size_t> secretLike(const std::vector<std::string>& argv) {
     static const std::regex text[] = {std::regex("sk-ant-"), std::regex("sk-[A-Za-z0-9_-]{20,}"),
-                                      std::regex("\bbearer\s+\S", std::regex::icase), std::regex("AKIA[A-Z0-9]{16}")};
+                                      std::regex(R"(\bbearer\s+\S)", std::regex::icase), std::regex("AKIA[A-Z0-9]{16}")};
     static const std::regex option("(^|-)(key|token|password|secret)$", std::regex::icase);
     static const std::regex run("[A-Za-z0-9+=_-]{40,}");
     static const std::regex hex("[0-9a-f]{40}|[0-9a-f]{64}");
