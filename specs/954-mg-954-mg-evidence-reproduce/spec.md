@@ -13,6 +13,16 @@ docs/lab/paper/v2/reproduction-rules.md (Track A, B and C columns, the closed ca
 a pass); outputs go to a separate folder, never over a run of record. Acceptance is research's
 docs/lab/paper/v2/equivalence-checklist.md section 5: row O7, inputs 5.1, record identity 5.3.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: What does reproduce print on stdout when a track is asked for? → A: The reproduce report exactly as without `--track` (evidence.py's bytes), so old-vs-new stdout still compares; the track document goes to reproduce-track.json, and `--json` carries both in the envelope (`report`, `track`).
+- Q: Which verdict sets the exit code when the report says differs but every track label passes (a float_order difference within Track B tolerance)? → A: With `--track` the track verdict sets the exit (0 when every entry is reproduced or reproduced within tolerance); the report keeps evidence.py's outcome word unchanged, so the record of the exact comparison is never rewritten.
+- Q: How is a rendered table or inline-number difference attributed to an entry for the per-entry label? → A: To the entry the line names (`| E-NN |` / `| ENN |` table row or `r6:num E-NN/` marker); a line that names no entry goes to the pseudo-entry `rendered`, labelled by the same rules.
+- Q: Which artifacts of reproduction-rules.md section 1 does the track layer compare beyond evidence.py's result.json and manifest.json? → A: Note hashes (`notes_sha256` / `identity_sha256`) from the manifests' song records, the stored SMF files through the songs/index.csv sha256 of both run folders, and raw.json where an entry writes one; these comparisons appear only in the track document and never change reproduce-report.json.
+- Q: What does Track C compare? → A: The committed results of a development run made by the old code against the re-run on the new build, every column identical (the pre-freeze equivalence proof on development inputs); it is never called a reproduction of a result, and only Track B accepts float_order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-run every entry on the evidence build and compare with the committed results (Priority: P1)
@@ -154,7 +164,8 @@ Part 1 (the port, row O7):
 Part 2 (the reproduction-rules comparison):
 
 - **FR-009**: With `--track T`, the tool MUST also write `<out>/reproduce-track.json` (schema
-  midigenesis.r7.reproduce_track.v1) and leave reproduce-report.json byte-identical to the run without `--track`.
+  midigenesis.r7.reproduce_track.v1) and leave reproduce-report.json byte-identical to the run without `--track`; stdout
+  stays the report, and `--json` carries both (`report`, `track`).
 - **FR-010**: Each exact difference MUST be mapped to its artifact row of reproduction-rules.md section 1 (note hashes,
   stored SMF, raw.json, result.json categories, result.json numbers, manifest input hashes) and value class of section 2
   (integer/categorical/boolean/id 0; ratio and share 1e-9; log or exp based 1e-7; correlation 1e-9; statistics 10x the
@@ -171,6 +182,10 @@ Part 2 (the reproduction-rules comparison):
   failed with the note "invalid run: re-run once on the frozen inputs"; only float_order mismatches within 10x tolerance:
   reproduced within tolerance, with the note; none: reproduced. `library_unspecified` is never a pass. With `--track`
   the exit is 0 only when every entry is reproduced or reproduced within tolerance, else 5.
+- **FR-012a**: A rendered-file difference MUST be attributed to the entry its line names (`| E-NN |`, `| ENN |` or
+  `r6:num E-NN/`), else to the pseudo-entry `rendered`. The track layer MUST also compare the manifests' note hashes,
+  the stored SMF files through both run folders' songs/index.csv sha256 and raw.json where present; these results go
+  only into the track document.
 - **FR-013**: Under Track A and Track C every compared value is required identical (the table's Track A and Track C
   columns); stored SMF files are byte-compared under A and C and reported only under B (a writer difference with equal
   note hashes is a finding, not a failure).
