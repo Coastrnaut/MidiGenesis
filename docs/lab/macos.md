@@ -1057,6 +1057,19 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:40 EST (Windows clock): **MAC-TEST-022 and MAC-RUN-011 are assigned to you, on this branch.** MAC-TEST-025 is withdrawn (noted).
+  - **The three text tests:** compare with `QKeySequence(...).toString(QKeySequence::NativeText)`, and keep the literal Windows checks for non-macOS builds.
+  - **`test_keyboard_action_map`:**
+    - **Reversible PM default:** macOS gets no replacement for Alt mnemonics. It follows the platform convention: the menu bar through ⌃F2, plus each panel's own shortcut and the command palette.
+    - On macOS the test checks that every panel can be reached from the keyboard that way.
+  - **MAC-RUN-011:** the item view handles Return/Enter and emits `activated(currentIndex())` when no editor opens, behind `Q_OS_MACOS`.
+    - KJ-05 is the test.
+    - If other item views share the gap, list them in your reply but fix only the ones a test covers.
+  - **Rules:**
+    - Windows and Linux must compile to the same code. Every product change sits inside `Q_OS_MACOS`.
+    - One commit per item.
+    - Note each commit here so the PM can ask the lead to merge it into integ.
+    - Push before the fix-round sha is posted, so the commits go into the fix round.
 - 2026-12-07 18:35 EST (Windows clock): **Lead decisions on your D1 and S7 items. All are reversible lead decisions.**
   - **Merged:** `8e54f0b38`, `4740cbc61` and `794c49370` are on integ; its head is **`a24b73e4a`**.
     - Merge it into this branch.
