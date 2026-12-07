@@ -108,8 +108,9 @@ verdict; a planted extra difference outside the declared fields is reported as d
 - No `--build-dir`: exit 2 (usage). The record is missing or has no source_commit: exit 3 with evidence.py's text
   ("... missing: no evidence build to reproduce (MG-769 pending)"). The build folder is missing: exit 3.
 - The output folder exists and is not empty: exit 3 ("run folder <name> exists and is not empty").
-- `--out` inside the results of record (docs/lab/engineering/rounds/round6/results), the evidence release folder or an
-  existing run folder of run-all: exit 2 "reproduce never writes over a run of record" (new guard, a declared difference
+- `--out` inside the results of record (docs/lab/engineering/rounds/round6/results), the evidence release folder
+  (docs/lab/engineering/rounds/round6/evidence-release) or an existing run folder of run-all (a folder holding
+  summary.json or journal.jsonl), checked on the folder and each of its parents: exit 2 "reproduce never writes over a run of record" (new guard, a declared difference
   seen only on that planted input; evidence.py would refuse a non-empty folder with exit 3 or write into an empty one).
 - run-all exits non-zero or prints no JSON: exit 3 with the last 400 characters of its stderr, as evidence.py.
 - A file present on one side only: one exact difference with `<absent>` / `present`.
