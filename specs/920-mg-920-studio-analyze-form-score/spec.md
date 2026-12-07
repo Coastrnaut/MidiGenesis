@@ -14,6 +14,18 @@ replacing E02's `bar_vectors`, `segment` and `form_score` in scripts/experiments
 names the older path scripts/r6/e02/segment_notes.py). Acceptance (round7-plan.md G4): boundaries, labels and score
 equal e02 on the dev songs, including the flat-arm floor of 0; `core.r7_form_score` and `cli.r7_form_score` pass.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md: never stop to ask); each answer is the documented default, a reversible lead decision.
+
+- Q: Does the command normalise the brief's section names (lowercase, trailing digits stripped) before the order check? -> A: No; tokens are compared exactly as given. Turning a brief's section names into tokens stays with the caller (the E02 step list, MG-930), so the score never depends on a hidden normalisation (FR-004).
+- Q: Does the command realise an MGL plan itself, or score a realised file? -> A: Only a realised SMF (`--input F.mid`): e02 scores the file `studio snapshot` wrote, and realisation stays one studio call (FR-001, User Story 3).
+- Q: May the registered segmentation constants be changed by an option? -> A: No; they are fixed and reported under `parameters` (research plan-v3 review B1, Assumptions).
+- Q: How large an input is accepted? -> A: Up to 16 MiB; a larger file is refused with exit 3 (`studio.io.input`) (Edge Cases).
+- Q: Which float-summation rule is the reference? -> A: CPython 3.12 built-in `sum` (compensated) for every `sum(...)` of e02, plain left-to-right addition for e02's `+=` loops (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score one realised song against a brief's section order (Priority: P1)
@@ -76,6 +88,7 @@ A wrong input is refused with the studio exit-code table, never scored.
 - Fewer than 4 bars (2 x the minimum segment length): one segment `[0]` labelled `[0]`.
 - Notes that never get a note-off are dropped (e02's reader pairs on and off first in, first out).
 - Several metre events: the bar length comes from the first metre of the sorted metre map (e02 rule), 4/4 when none.
+- An input larger than 16 MiB is refused with exit 3 (`studio.io.input`).
 - Channels: the bar vector has 16 entries, one per MIDI channel, whatever the track layout.
 - Equal novelty peaks: the earlier bar wins (e02 sorts by (-novelty, bar)); equal cosine to two earlier segments: the
   earlier segment's label (Python `max` keeps the first maximum).
@@ -89,7 +102,7 @@ A wrong input is refused with the studio exit-code table, never scored.
   (labels as letters, for reading only).
 - **FR-002**: The bar vectors, novelty, peak picking, segment means and recurrence labels MUST compute the same values as
   e02 `bar_vectors` and `segment`, with the same fixed parameters (half kernel 2 bars, threshold mean + 0 sd, minimum
-  segment 2 bars, same label at cosine >= 0.95), including the order of floating-point additions, so the results are
+  segment 2 bars, same label at cosine >= 0.95), including the order of floating-point additions (CPython 3.12 compensated `sum` where e02 calls `sum`, plain addition where it uses `+=`), so the results are
   identical on the same bytes.
 - **FR-003**: The SMF MUST be read with the experiment pipeline's reader semantics (scripts/experiments/smf.py
   `read`, `notes`, `metre_map`): skipped non-track chunks, running status, note on with velocity 0 as off, first-in
@@ -98,7 +111,7 @@ A wrong input is refused with the studio exit-code table, never scored.
 - **FR-004**: With `--target`, the command MUST report `target` (canonical first-occurrence order of the tokens),
   `count_ok` (segment count equals the target length), `order_ok` (canonical label order equals the target) and `score`
   ((count_ok + order_ok) / 2), equal to e02 `form_score`. Tokens: one per character (`AABA`), comma-separated
-  (`verse,chorus,verse`) or `-` for the empty order.
+  (`verse,chorus,verse`) or `-` for the empty order; tokens are compared exactly, with no normalisation.
 - **FR-005**: Without `--target`, `target`, `count_ok`, `order_ok` and `score` MUST be null.
 - **FR-006**: The command MUST be registered for both studio hosts (`midigenesis_ws` and `midigenesis_studio_core`)
   with the mg.studio.cli/1 envelope, the exit-code table (0, 1, 2, 3, 5), a closed parameter schema, an output schema,
