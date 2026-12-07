@@ -16,7 +16,7 @@ namespace lv = mg::shell::levels;
 using mg::shell::Level;
 
 namespace {
-QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); }
+[[maybe_unused]] QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); }
 }  // namespace
 
 LevelPresenter::LevelPresenter(MainWindow* window) : QObject(window), w_(window) {
