@@ -110,15 +110,17 @@ jobs:
         shell: pwsh
         run: sccache --show-stats
       # The shards need the executables, CTestTestfile.cmake files, CMakeCache.txt and generated files, not the
-      # objects or precompiled headers. One uncompressed tar keeps the upload a single large file.
+      # objects, static libraries (1.2 GB) or precompiled headers. One uncompressed tar keeps the upload a single file
+      # (about 0.4 GB).
       - name: Pack the Release build tree for the test shards
         shell: pwsh
         run: |
+          cmake --version
           $tar = Join-Path $env:RUNNER_TEMP 'build-tree.tar'
-          & "$env:SystemRoot\System32\tar.exe" -cf $tar --exclude '*.obj' --exclude '*.pch' --exclude '*.ilk' --exclude '*.idb' --exclude '*.iobj' --exclude '*.ipdb' build/windows-msvc-ci-ninja
+          & "$env:SystemRoot\System32\tar.exe" -cf $tar --exclude '*.obj' --exclude '*.lib' --exclude '*.pch' --exclude '*.ilk' --exclude '*.idb' --exclude '*.iobj' --exclude '*.ipdb' build/windows-msvc-ci-ninja
           if ($LASTEXITCODE -ne 0) { throw "tar failed: $LASTEXITCODE" }
           "build-tree.tar: {0:N0} MB" -f ((Get-Item $tar).Length / 1MB)
-          Get-ChildItem build/windows-msvc-ci-ninja -Recurse -File | Where-Object { $_.Extension -notin '.obj','.pch','.ilk','.idb','.iobj','.ipdb' } |
+          Get-ChildItem build/windows-msvc-ci-ninja -Recurse -File | Where-Object { $_.Extension -notin '.obj','.lib','.pch','.ilk','.idb','.iobj','.ipdb' } |
             Group-Object Extension | ForEach-Object { [pscustomobject]@{ ext = $_.Name; files = $_.Count; MB = [math]::Round(($_.Group | Measure-Object Length -Sum).Sum / 1MB, 1) } } |
             Sort-Object MB -Descending | Select-Object -First 12 | Format-Table -AutoSize | Out-String | Write-Host
       - name: Upload the Release build tree
@@ -170,8 +172,50 @@ jobs:
           & "$env:SystemRoot\System32\tar.exe" -xf (Join-Path $env:RUNNER_TEMP 'build-tree.tar')
           if ($LASTEXITCODE -ne 0) { throw "tar failed: $LASTEXITCODE" }
           Remove-Item (Join-Path $env:RUNNER_TEMP 'build-tree.tar')
+      # Test durations of the newest earlier run (ctest's CTestCostData.txt, merged from all shards by test-summary).
+      - name: Restore the recorded test durations
+        uses: actions/cache/restore@v4
+        with:
+          path: ../ci-test-cost
+          key: ctest-cost-${{ github.run_id }}
+          restore-keys: ctest-cost-
+          enableCrossOsArchive: true
+      # Every shard computes the same greedy longest-first split from the recorded durations (a RUN_SERIAL test costs
+      # its full duration, a parallel one a quarter, matching -j 4) and keeps its own part. Tests with no recorded
+      # duration count 10 s. Without any recorded durations the shards fall back to the interleaved split -I <n>,,8.
+      - name: Select this shard's tests
+        shell: pwsh
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          $costFile = '../ci-test-cost/CTestCostData.txt'
+          $list = Join-Path $env:RUNNER_TEMP 'shard-tests.txt'
+          if (-not (Test-Path $costFile)) { "no recorded durations: interleaved split"; "MG_SHARD_ARGS=-I $env:SHARD,,8" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV; exit 0 }
+          $cost = @{}
+          foreach ($l in Get-Content $costFile) { if ($l -eq '---') { break }; $p = $l -split ' '; if ($p.Count -ge 3) { $cost[$p[0]] = [double]$p[2] } }
+          $info = ctest --preset windows-msvc-ci-ninja-release --show-only=json-v1 | ConvertFrom-Json
+          $items = foreach ($t in $info.tests) {
+            $d = if ($cost.ContainsKey($t.name)) { $cost[$t.name] } else { 10.0 }
+            $serial = [bool](($t.properties | Where-Object { $_.name -eq 'RUN_SERIAL' }).value)
+            [pscustomobject]@{ name = $t.name; w = $(if ($serial) { $d } else { $d / 4 }) }
+          }
+          $bins = [double[]]::new(8); $mine = [System.Collections.Generic.List[string]]::new()
+          foreach ($it in ($items | Sort-Object @{ e = 'w'; Descending = $true }, @{ e = 'name'; Descending = $false })) {
+            $k = 0; for ($i = 1; $i -lt 8; $i++) { if ($bins[$i] -lt $bins[$k]) { $k = $i } }
+            $bins[$k] += $it.w
+            if ($k -eq [int]$env:SHARD - 1) { $mine.Add($it.name) }
+          }
+          "estimated shard loads (s): " + (($bins | ForEach-Object { [math]::Round($_) }) -join ' ')
+          "shard $env:SHARD runs $($mine.Count) of $(@($items).Count) tests"
+          $mine | Set-Content -Encoding utf8 $list
+          "MG_SHARD_ARGS=--tests-from-file $list" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Test Release (headless)
-        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900 -I ${{ matrix.shard }},,8 --output-junit ${{ runner.temp }}/junit-shard-${{ matrix.shard }}.xml
+        shell: pwsh
+        run: |
+          $junit = Join-Path $env:RUNNER_TEMP "junit-shard-${{ matrix.shard }}.xml"
+          $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
+          ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
+          exit $LASTEXITCODE
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
@@ -270,6 +314,26 @@ jobs:
           $out | Write-Host
           if ($env:BUILD_RESULT -ne 'success' -or $env:TEST_RESULT -ne 'success') { throw "Release build or a test shard did not succeed" }
           if ($rows.Count -ne 8) { throw "expected 8 shard results, found $($rows.Count)" }
+      # Merged durations for the next run's shard split (only when every shard reported).
+      - name: Merge the recorded test durations
+        id: cost
+        if: always()
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem shards -Recurse -Filter 'CTestCostData.txt')
+          if ($files.Count -ne 8) { "found $($files.Count) of 8 cost files: not saved"; exit 0 }
+          $seen = @{}; $lines = foreach ($f in $files) { foreach ($l in Get-Content $f.FullName) { if ($l -eq '---') { break }; $n = ($l -split ' ')[0]; if ($n -and -not $seen.ContainsKey($n)) { $seen[$n] = 1; $l } } }
+          New-Item -ItemType Directory -Force ../ci-test-cost | Out-Null
+          @($lines) + '---' | Set-Content -Encoding utf8 ../ci-test-cost/CTestCostData.txt
+          "merged durations of $($seen.Count) tests"
+          "save=true" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+      - name: Save the recorded test durations
+        if: always() && steps.cost.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ../ci-test-cost
+          key: ctest-cost-${{ github.run_id }}
+          enableCrossOsArchive: true
   # Debug compile check of the full build, on every push (CLAUDE.md: "CI keeps the Debug compile check for the full
   # and the core build"), build only. C54: through sccache again, but without debug information
   # (CMAKE_MSVC_DEBUG_INFORMATION_FORMAT empty, the developer override in cmake/MidiGenesisCompilerCache.cmake): the
