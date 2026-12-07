@@ -22,10 +22,11 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
 - Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
   the first script rewrite commit, exported with `mg_evidence equiv export --old-rev`; each report names its sha.
 - Q: How do both sides run reduced, non-registered draws when the old scripts have no override for every value? → A:
-  the same overrides on both sides; new side `--test-overrides` (E05 PER_CLASS, SEED_BASE; E08 N_HISTORIES,
-  N_CALIBRATION, SEED, CAL_SEED), old side a test-only shim that sets the module constants before `analyze(ctx)` and,
-  for E05's inline seed formula, wraps the module's `random.Random` so every seed is shifted by the same offset as the
-  new SEED_BASE override; the old scripts stay unedited. Song lists (E05 BRIEFS, E08 ALL_SONGS) are not overridable
+  the same overrides on both sides; new side `--test-overrides` (E05 PER_CLASS and the test-only SEED_SHIFT; E08
+  N_HISTORIES, N_CALIBRATION, SEED, CAL_SEED), old side a test-only shim that sets the module constants before
+  `analyze(ctx)` and, for E05's inline seed formula, wraps the module's `random.Random` so every draw seed is shifted
+  by SEED_SHIFT; on both sides the listed item `seed` stays the formula value and the shift appears only in the
+  `overrides` block; the old scripts stay unedited. Song lists (E05 BRIEFS, E08 ALL_SONGS) are not overridable
   because E08 indexes `h % 24`; the planted root holds a song under each of the 24 names.
 - Q: How is E08 compared when kill outcomes depend on wall-clock time? → A: two comparisons. (1) Byte comparison of
   old and new on the planted simulated store (the old test's Sim, as a test-only planted studio both sides call) with a
@@ -37,8 +38,8 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   comparison. Timing fields are therefore compared, but only on the same recorded durations.
 - Q: Which concrete inputs stand in for the 24 R6-004 songs? → A: development MGL songs (tests/fixtures/mgl/genres)
   copied under `main-01` .. `main-24` on a planted root (cycled in a fixed order), plus, only if a class applies to no
-  development song, a constructed song written by the test from a development song (class S); E05 PER_CLASS 2 and a
-  seed base of 31000000; E08 3 calibration and 6 histories with SEED 31100000 and CAL_SEED 31200000. The 24 R6-004
+  development song, a constructed song written by the test from a development song (class S); E05 PER_CLASS 2 and
+  SEED_SHIFT 10000000 (draw seeds 30261203 + ..., on no registered list); E08 3 calibration and 6 histories with SEED 31100000 and CAL_SEED 31200000. The 24 R6-004
   songs are never inputs to an old or new run here.
 - Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
   with a missing predecessor, compared old and new.
@@ -59,7 +60,7 @@ the outcome.
 **Why this priority**: E05 is a primary (family C05-R2); its false-pass rate is the validator's error bar.
 
 **Independent Test**: on synthetic items (class S: development MGL songs under the R6-004 file names on a planted root,
-a generator seed base on no registered list, two items per class) old and new give identical items.json,
+draw seeds shifted off every registered list, two items per class) old and new give identical items.json,
 per-class.json and result.json, and the item files are byte-identical.
 
 **Acceptance Scenarios**:
@@ -200,7 +201,7 @@ merge.
   refusing otherwise with `recorded.no_manifest`, `recorded.unlisted`, `recorded.other_run`, `recorded.missing` or
   `recorded.hash_mismatch` and a technical-failure record.
 - **FR-012**: Each entry's registered constants MUST have one source reported by `describe` (E05: SONGS, BRIEFS,
-  PER_CLASS, P0, SEED_BASE, SEED_STRIDE, CLASSES with labels, RAW_TABLE_NOT_REPRESENTABLE; E08: SONGS, ALL_SONGS, OPS,
+  PER_CLASS, P0, SEED_BASE, SEED_STRIDE, SEED_SHIFT (0, test-only), CLASSES with labels, RAW_TABLE_NOT_REPRESENTABLE; E08: SONGS, ALL_SONGS, OPS,
   N_HISTORIES, N_CALIBRATION, STEPS, P0, SEED, CAL_SEED, RETRIES, RETRY_WAIT, CALL_TIMEOUT, NEEDED, NOT_SCRIPTED,
   RAW_TABLE_NOT_REPRESENTABLE); step lists and new tests read constants only from it, and a test pins the step list's
   runner attribute `RAW_TABLE_NOT_REPRESENTABLE` equal to `describe`.
@@ -214,7 +215,7 @@ merge.
 - **FR-015**: The equivalence comparison MUST be mechanical (`mg_evidence equiv`), with the same overrides on both
   sides (new `--test-overrides`, old a test-only shim, old scripts unedited), the merge-base oracle and the runner's
   missing-predecessor not_run case, only on the classes the rows allow: E05 S (development songs under the R6-004
-  names, a generator seed base on no registered list, reduced items per class), E08 S (development songs under the
+  names, draw seeds shifted off every registered list, reduced items per class), E08 S (development songs under the
   R6-004 names, history and calibration seed bases on no registered list, reduced counts) plus P planted cases on those
   inputs (planted studio replies, the simulated store); never registered mode, the holdout, its backup or the sealed
   briefs, and estimates on S inputs are never written into a summary, message or report.
