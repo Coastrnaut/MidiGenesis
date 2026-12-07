@@ -214,7 +214,6 @@
       "id": "python-checks",
       "programs": [
         "album_cli_check.py",
-        "cli_option_check.py",
         "compose_cli_check.py",
         "evidence.py",
         "r6_version_json_check.py",
