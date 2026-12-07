@@ -1410,6 +1410,36 @@ def robustness_label(same_sign_share):
     return "robust" if same_sign_share >= 0.9 else ("fragile" if same_sign_share < 0.5 else "mixed")
 
 
+# Raw tables of the confirmatory primaries for E39 (chore C13, amendment (h); mapping in
+# docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md). A source runner writes results/E-NN/raw.json beside
+# its result (an added output; the runner lists its sha256 in the manifest's raw_tables). Frozen levels shared by the
+# Hodges-Lehmann sources: zeros kept in the estimate (pratt), the estimate's test (wilcoxon), percentile interval.
+RAW_LEVELS_HL = {"aggregation": "seed_mean", "zeros": "pratt", "exclusions": "as_registered", "unknown": "exclude",
+                 "test": "wilcoxon", "interval": "percentile"}
+
+
+def raw_row(unit, reference, value=None, seed=None, ok=True, cluster=None):
+    """One mg.multiverse.raw/1 row: a technical failure keeps its row (value null); an unknown value is null."""
+    row = {"unit": str(unit), "status": "ok" if ok else "technical_failure",
+           "values": {reference: _clean(float(value)) if ok and value is not None else None}}
+    if seed is not None:
+        row["seed"] = seed
+    if cluster is not None:
+        row["cluster"] = str(cluster)
+    return row
+
+
+def write_raw_table(out_dir, rows, reference, preregistered=None, skipped=()):
+    """Write raw.json (mg.multiverse.raw/1) into the run folder and return its path."""
+    import json
+    doc = {"schema": "mg.multiverse.raw/1", "preregistered": dict(preregistered or RAW_LEVELS_HL),
+           "skipped": list(skipped), "reference": reference, "rows": rows}
+    path = out_dir / "raw.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes((json.dumps(doc, indent=1, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"))
+    return path
+
+
 def specification_curve(decl, rows, frozen_estimate, frozen_source="declaration"):
     """The specification curve (mg.multiverse.curve/1) of one primary: every (or the sampled) specification and the
     summary shares, the most influential dimension and the robustness label against the frozen estimate."""

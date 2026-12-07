@@ -7,6 +7,8 @@ run_experiment.py. Descriptive census: no new run, no product binary, no provide
    (R6-123), read at run time. For each `ENN.primary` the source's recorded result and its per-unit raw table
    (results/E-NN/raw.json, `mg.multiverse.raw/1`, sha256 listed in the source manifest's `raw_tables`) are read and
    hash-checked; anything missing or different makes that primary `not_run` in E39 with the reason (deviation D2).
+   A source whose manifest declares `raw_tables` {"not_representable": reason} (chore C13) is listed as not covered
+   with that reason (no label: mixed under M-2).
 3. One declaration per primary with exactly E39's six dimensions and levels, the source's frozen level as
    `preregistered`; a dimension the source lists in `skipped` keeps only its frozen level and is listed as skipped.
    stats.specification_curve (MG-714) runs every specification (above 512 a stratified sample of 512, seed 20261203).
@@ -148,6 +150,9 @@ def source(root, entry):
     res, man = read_json(folder / "result.json"), read_json(folder / "manifest.json")
     if res is None or man is None:
         return None, "no recorded run (result.json and manifest.json)"
+    why = (man.get("raw_tables") or {}).get("not_representable")
+    if why:  # C13: declared by the source runner; no label, so it counts as mixed under M-2
+        return None, f"not representable: {why} (not covered; no label, counted as mixed under M-2)"
     outcome, est = res.get("outcome"), (res.get("primary") or {}).get("estimate")
     if outcome in ("not_run", "not_estimable") or outcome is None:
         return None, f"frozen outcome {outcome} (no sign to agree with)"
