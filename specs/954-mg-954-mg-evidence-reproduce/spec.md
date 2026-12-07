@@ -182,7 +182,9 @@ Part 2 (the reproduction-rules comparison):
 - **FR-012**: Per entry the label MUST follow reproduction-rules.md section 3: any unexplained mismatch: failed; a
   library_unspecified mismatch and no unexplained one: "not reproduced (library_unspecified)" with the call; input_drift:
   failed with the note "invalid run: re-run once on the frozen inputs"; only float_order mismatches within 10x tolerance:
-  reproduced within tolerance, with the note; none: reproduced. `library_unspecified` is never a pass. With `--track`
+  reproduced within tolerance, with the note; none: reproduced. The labels are written as `reproduced`,
+  `reproduced_within_tolerance`, `failed` and `not_reproduced` (with the reason in the notes). `library_unspecified` is
+  never a pass. With `--track`
   the exit is 0 only when every entry is reproduced or reproduced within tolerance, else 5.
 - **FR-012a**: A rendered-file difference MUST be attributed to the entry its line names (`| E-NN |`, `| ENN |` or
   `r6:num E-NN/`), else to the pseudo-entry `rendered`. The track layer MUST also compare the note hashes (`notes_sha256` / `identity_sha256`) wherever a
