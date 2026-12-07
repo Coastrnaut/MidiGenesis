@@ -19,21 +19,21 @@
 
 **Goal**: `governance.r7_linux_dev_only` refuses forbidden references in Linux jobs and tests. **Independent test**: passes on the tree; self-test refuses the planted cases.
 
-- [ ] T004 [P] [US2] Implement `mg_repo_check linux-dev-only` with its self-test (4 refused planted cases, 1 accepted clean pair) in tools/repo_check/checks/linux_dev_only.cpp per contracts/linux-dev-only.md
-- [ ] T005 [US2] Write tests/governance/r7/linux_dev_only_test.cmake (check on the source tree plus the self-test; prints `r7_linux_dev_only: OK`) and register `governance.r7_linux_dev_only` (labels governance, timeout 300, judged by exit code) in tests/governance/CMakeLists.txt
+- [X] T004 [P] [US2] Implement `mg_repo_check linux-dev-only` with its self-test (4 refused planted cases, 1 accepted clean pair) in tools/repo_check/checks/linux_dev_only.cpp per contracts/linux-dev-only.md
+- [X] T005 [US2] Write tests/governance/r7/linux_dev_only_test.cmake (check on the source tree plus the self-test; prints `r7_linux_dev_only: OK`) and register `governance.r7_linux_dev_only` (labels governance, timeout 300, judged by exit code) in tests/governance/CMakeLists.txt
 
 ## Phase 4: User Story 3 - Docs (P2)
 
 **Goal**: Linux build section and Track B runbook, checked by `docs.r7_track_b_runbook`.
 
-- [ ] T006 [P] [US3] Add a Linux section to docs/guides/build.md (prerequisites, presets, build and test commands, offscreen tests, windows_only skips, status unverified until linux-ci is green, record stays on Windows)
-- [ ] T007 [P] [US3] Write docs/lab/engineering/rounds/round7/track-b-runbook.md with every statement of FR-011 and a relative link to docs/lab/paper/v2/reproduction-rules.md
-- [ ] T008 [P] [US3] Implement `mg_repo_check track-b-runbook` with its self-test (3 refused planted runbooks, 1 accepted) in tools/repo_check/checks/track_b_runbook.cpp per contracts/track-b-runbook.md
-- [ ] T009 [US3] Write tests/governance/r7/track_b_runbook_test.cmake and register `docs.r7_track_b_runbook` (labels docs, timeout 300, judged by exit code) in tests/governance/CMakeLists.txt
+- [X] T006 [P] [US3] Add a Linux section to docs/guides/build.md (prerequisites, presets, build and test commands, offscreen tests, windows_only skips, status unverified until linux-ci is green, record stays on Windows)
+- [X] T007 [P] [US3] Write docs/lab/engineering/rounds/round7/track-b-runbook.md with every statement of FR-011 and a relative link to docs/lab/paper/v2/reproduction-rules.md
+- [X] T008 [P] [US3] Implement `mg_repo_check track-b-runbook` with its self-test (3 refused planted runbooks, 1 accepted) in tools/repo_check/checks/track_b_runbook.cpp per contracts/track-b-runbook.md
+- [X] T009 [US3] Write tests/governance/r7/track_b_runbook_test.cmake and register `docs.r7_track_b_runbook` (labels docs, timeout 300, judged by exit code) in tests/governance/CMakeLists.txt
 
 ## Phase 5: Polish
 
-- [ ] T010 Reconfigure, build agent-ninja-release through the token, run `ctest -R "^(governance\.r7_linux_dev_only|docs\.r7_track_b_runbook)$"` and the `^(governance|docs)\.` suite; record in specs/993-mg-993-linux-ci-job/evidence.md
+- [X] T010 Reconfigure, build agent-ninja-release through the token, run `ctest -R "^(governance\.r7_linux_dev_only|docs\.r7_track_b_runbook)$"` and the `^(governance|docs)\.` suite; record in specs/993-mg-993-linux-ci-job/evidence.md
 - [ ] T011 After the group's final `git merge main`: full Release ctest (-j 8, timeout 900) and `ctest -R "^(governance|docs)\."`; windows-ci.yml diff against main empty; record counts in evidence.md
 
 ## Dependencies
