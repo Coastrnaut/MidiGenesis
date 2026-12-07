@@ -135,6 +135,25 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
         CHECK(!tec && !nf.empty());
         if constexpr (platform::kWindows) CHECK(nf == fs::temp_directory_path(sec));
         else CHECK(nf == fs::canonical(fs::temp_directory_path(sec), sec));
+        // The no-follow open path (docs/lab/macos.md MAC-RUN-010): macOS maps the /var, /tmp, /etc roots to /private/...
+        // and refuses (names) any other link in a parent folder; every other platform returns the path unchanged.
+        std::string refused = "x";
+        const fs::path dbUnderLink = link / "ws" / "workspace.db";
+        const fs::path mapped = platform::noFollowOpenPath(dbUnderLink, refused);
+#if defined(__APPLE__)
+        if (fs::is_symlink(fs::symlink_status(link, sec))) {
+            CHECK(refused == (fs::canonical(tmp.path(), sec) / "link").string());  // named in its /private form
+            CHECK(mapped == dbUnderLink);
+        }
+        std::string none = "x";
+        const fs::path tmpDb = fs::path("/tmp") / "mg-nofollow" / "workspace.db";
+        CHECK(platform::noFollowOpenPath(tmpDb, none) == fs::canonical("/tmp", sec) / "mg-nofollow" / "workspace.db");
+        CHECK(none.empty());
+        const fs::path realDb = dir / "workspace.db";
+        CHECK(platform::noFollowOpenPath(realDb, none) == fs::canonical(dir, sec) / "workspace.db" && none.empty());
+#else
+        CHECK(mapped == dbUnderLink && refused.empty());
+#endif
     }
 
     // program start: this runner in child mode
@@ -163,7 +182,7 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     r = platform::runCommand(self, {"r7_platform_seam_check", "--terminate", "9"});
     CHECK(r.exitCode == 9);
 
-    // host and process measurements (chore C47a). Windows and Linux implement them; other POSIX hosts answer
+    // host and process measurements (chore C47a). Windows, Linux and macOS implement them; other POSIX hosts answer
     // "not available" until they get their own implementation file.
     const bool measured = platform::kWindows || platform::processMemory().source != "unavailable";
     const std::optional<double> load = platform::hostCpuLoad(std::chrono::milliseconds(200));
@@ -172,7 +191,14 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     const platform::ProcessMemory mem = platform::processMemory();
     if (measured) {
         CHECK(mem.ok);
-        CHECK(mem.source == (platform::kWindows ? "GetProcessMemoryInfo" : "procfs"));
+        // Each host names its own measurement source: Windows GetProcessMemoryInfo, macOS task_info (Mach),
+        // Linux and other procfs hosts procfs.
+#if defined(__APPLE__)
+        const char* expectedSource = "task_info";
+#else
+        const char* expectedSource = platform::kWindows ? "GetProcessMemoryInfo" : "procfs";
+#endif
+        CHECK(mem.source == expectedSource);
         CHECK(mem.privateBytes > 0 && mem.peakWorkingSet > 0 && mem.peakPrivateBytes > 0);
     } else {
         CHECK(!mem.ok && mem.privateBytes == 0);

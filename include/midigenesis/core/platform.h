@@ -76,6 +76,13 @@ bool isLinkOrReparsePoint(const std::filesystem::file_status& status);
 // part of the path). Windows: temp_directory_path as given. POSIX: its canonical form (macOS /var -> /private/var).
 // Sets ec on failure (chore C45, port of e023ad1c0's studio dry-run fix).
 std::filesystem::path noFollowTempDirectory(std::error_code& ec);
+// The path a store hands to a QSQLITE_OPEN_NOFOLLOW open (docs/lab/macos.md MAC-RUN-010, lead decision 2026-12-07).
+// macOS: the absolute, lexically normal form, with a leading well-known system root that is a symbolic link (/var,
+// /tmp, /etc -> /private/...) replaced by its canonical folder; any other symbolic link in a parent folder sets
+// `refusedLink` to that link's path and returns `path` unchanged (the caller refuses the open and names the link). The
+// last component is never resolved (the store's own symbolic-link check on the database file stays). Windows, Linux
+// and other POSIX targets: `path` unchanged and `refusedLink` empty (src/platform/nofollow_passthrough.cpp).
+std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::string& refusedLink);
 
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely

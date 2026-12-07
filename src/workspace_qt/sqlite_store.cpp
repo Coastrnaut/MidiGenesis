@@ -22,6 +22,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/schema.h"
@@ -48,6 +49,19 @@ struct SqliteWorkspaceStore::Impl {
 namespace {
 
 using Impl = SqliteWorkspaceStore::Impl;
+
+// docs/lab/macos.md MAC-RUN-010: the text handed to a QSQLITE_OPEN_NOFOLLOW open, through the platform seam. macOS maps
+// a leading /var, /tmp or /etc to /private/... and refuses any other symbolic link in a parent folder, naming it;
+// every other platform gets `path` back byte for byte (the seam returns it unchanged).
+Result<QString> noFollowOpenText(const std::string& path) {
+    std::string link;
+    const std::filesystem::path given = pathFromUtf8(path);
+    const std::filesystem::path mapped = mg::platform::noFollowOpenPath(given, link);
+    if (!link.empty())
+        return Error{"ws.store.permission", "the path passes through the symbolic link " + link +
+                                                "; workspaces are opened without following links, so use the real folder"};
+    return QString::fromUtf8((mapped == given ? path : pathToUtf8(mapped)).c_str());
+}
 
 // SQLite primary result codes (sqlite3.h) mapped to typed workspace errors.
 Error mapError(const QSqlError& e, const std::string& what) {
@@ -1771,9 +1785,12 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
         std::string problem;
         {
             QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), conn);
-            db.setDatabaseName(QString::fromStdString(pathToUtf8(file)));
+            const auto copyPath = noFollowOpenText(pathToUtf8(file));
+            db.setDatabaseName(copyPath.ok() ? copyPath.value() : QString::fromStdString(pathToUtf8(file)));
             db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY;QSQLITE_OPEN_NOFOLLOW"));
-            if (!db.open()) {
+            if (!copyPath.ok()) {
+                problem = "the copy cannot be opened (" + copyPath.error().message + ")";
+            } else if (!db.open()) {
                 problem = "the copy cannot be opened";
             } else {
                 QSqlQuery q(db);
@@ -1832,7 +1849,9 @@ SqliteWorkspaceStore::~SqliteWorkspaceStore() {
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
     using R = Result<std::unique_ptr<SqliteWorkspaceStore>>;
     if (options.busyTimeoutMs < 0 || options.busyTimeoutMs > 600000) return R::fail("ws.store.open", "busy timeout must be 0..600000 ms");
-    const QString qpath = QString::fromUtf8(path.c_str());
+    const auto openText = noFollowOpenText(path);
+    if (!openText.ok()) return openText.error();
+    const QString qpath = openText.value();
     const QFileInfo info(qpath);
     if (info.isSymLink()) return R::fail("ws.store.open", "the workspace database path is a symbolic link");
     if (options.readOnly && !info.exists()) return R::fail("ws.store.open", "workspace database does not exist");
@@ -2150,7 +2169,9 @@ Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::ve
         deletes.push_back(t == "provider_transcripts" ? QStringLiteral("DELETE FROM provider_transcripts")
                                                       : QStringLiteral("DELETE FROM transcript_settings"));
     }
-    const QString target = QString::fromUtf8(path.c_str());
+    const auto targetText = noFollowOpenText(path);
+    if (!targetText.ok()) return targetText.error();
+    const QString target = targetText.value();
     if (QFileInfo::exists(target)) return Status::fail("ws.backup.exists", "the snapshot target already exists; nothing is overwritten");
     {
         auto q = runSql(*impl_, "VACUUM INTO ?", {QVariant(target)});
