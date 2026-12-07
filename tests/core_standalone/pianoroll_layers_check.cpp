@@ -3,6 +3,7 @@
 // model unchanged; settings survive rename, song reorder and reopen (real project save/load plus the layer document);
 // visibility is independent of mute/solo/lock; refusals carry typed errors; the render order drives MG-407.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -186,6 +187,7 @@ int checkReopen() {
     CHECK(m.reconcile(c).ok() && m == configured);
     // Save and reopen song and layer document.
     const auto dir = std::filesystem::temp_directory_path() / ("mg_layers_check_" + std::to_string(std::uint64_t(&c) & 0xffffff));
+    const mgtest::TempGuard tempGuard(dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::filesystem::create_directories(dir);
     const std::string proj = pathToUtf8(dir / "song.mgproj"), doc = pathToUtf8(dir / "layers.json");
     CHECK(saveProject(proj, c).ok());

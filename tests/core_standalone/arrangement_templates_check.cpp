@@ -5,6 +5,7 @@
 // refusals (unknown, metre, locks, stale) store nothing; the workspace alternative is a new branch by the person while
 // main is unchanged; the legacy file never overwrites; a 100,000-note adaptation is timed (measurement only).
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -390,6 +391,7 @@ MG_TEST_MAIN(arrangement_templates_check) {
     {
         namespace fs = std::filesystem;
         const fs::path dir = fs::temp_directory_path() / ("mg442_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        const mgtest::TempGuard tempGuard(dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         fs::create_directories(dir);
         const std::string open = (dir / "song.mgproj").string();
         CHECK(saveProject(open, song).ok());

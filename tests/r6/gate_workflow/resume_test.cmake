@@ -8,6 +8,7 @@
 # refused; workflow stops after a failing step and resumes with MG_GATE_RESUME; interrupted run resumed; failed run
 # resumed with its recorded list; different step list refused; stale source refused; repro PASS/FAIL; preflight.
 cmake_minimum_required(VERSION 3.25)
+set(ENV{MG_GATE_PRUNE_TEMP} 0)  # chore C49: a planted gate never prunes the real temporary folder
 set(failures 0)
 find_program(GIT git REQUIRED)
 

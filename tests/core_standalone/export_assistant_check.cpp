@@ -2,6 +2,7 @@
 // overwrite confirmation, untouched files outside the plan, staging clean-up and the audio previews.
 // Links only mg_core and runs in every preset.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -64,6 +65,7 @@ bool noStaging(const fs::path& parent) {
 MG_TEST_MAIN(export_assistant_core_check) {
     const fs::path base = fs::temp_directory_path() /
                           ("mg_export_assistant_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    const mgtest::TempGuard tempGuard(base);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(base / "a");
     fs::create_directories(base / "b");
     const Composition c = song();

@@ -15,6 +15,7 @@
 // Usage: r6_theory_v2_checkers_check <v2 dev dir> <v1 dev dir> <source root> <cadence test dir> --python <exe>
 //        --reference <script>
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -330,6 +331,7 @@ MG_TEST_MAIN_ARGS(r6_theory_v2_checkers_check, int argc, char** argv) {
     const bool oracle = !python.empty() && !script.empty() && fs::exists(script);
     const fs::path tmp = fs::temp_directory_path() / ("mg877_" + std::to_string(reinterpret_cast<std::uintptr_t>(&python)) + "_" +
                                                      std::to_string(static_cast<long long>(std::time(nullptr))));
+    const mgtest::TempGuard tempGuard(tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(tmp);
 
     // 1 + 2: every version 2 development passage.
