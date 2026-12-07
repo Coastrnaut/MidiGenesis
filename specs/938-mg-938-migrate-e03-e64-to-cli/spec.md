@@ -10,6 +10,28 @@
 perturbations to the CLI with their equivalence proofs (round7-plan.md MG-938; research equivalence-checklist.md rows
 E03 and E64, section 1 conditions 1-9, section 5.5, row O10; shared M1 design D1-D9)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
+  the first script rewrite commit, exported with `mg_evidence equiv export --old-rev`; the report names its sha.
+- Q: How does the E03 analysis read the realised notes when it may read only recorded studio results? → A: one declared
+  `studio smf dump --input <cell song.mid> --notes` call per observed cell, recorded like every other call; the dump's
+  notes, track names, ppq and input sha256 give the measures and the dead-zone byte identity. The realised files are
+  never read by the analysis directly.
+- Q: How do the old and new sides run the bounded dry runs when the old script has no override mechanism? → A: both
+  sides get the same overrides (SONGS, SEEDS and, for E03, the parameter grids reduced to the same levels): the new side
+  through `--test-overrides`, the old side through a test-only shim that sets the same module constants before
+  `analyze(ctx)`; the old script file is never edited. Registered values are compared in the constants census.
+- Q: What is the not_run failure-path case for E03 and E64? → A: the runner's not_run record when the entry is selected
+  on a planted root with a missing predecessor result (the runner decides, before analyze), compared old and new.
+- Q: How does the E64 writer identity get the first SMF's notes? → A: a declared `studio smf dump --input smf1.mid
+  --notes` call; the step list writes its notes list unchanged to the `--from` file of `studio smf write --like
+  smf1.mid`, so the written identity equals the old `smf.write(rebuild(song, notes(song)))` byte for byte.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E03 runs as a short step list over the CLI and gives the same record (Priority: P1)
@@ -113,7 +135,8 @@ allowed classes before merge.
   track), and each edited plan MUST equal the old edit byte for byte on every compared input.
 - **FR-003**: E03 realisation MUST keep the old `export --input PLAN --format mid --out DIR --seed S` call per cell
   with the same argv, order and count per unit (24-song grid order: song, parameter, level, seed, then the 3 x 3
-  interaction arm); the measures MUST be computed from the realised SMF of each observed cell as the old script did
+  interaction arm); each observed cell's SMF MUST be read through one declared `studio smf dump --notes` call, and the
+  measures MUST be computed from that recorded dump as the old script did
   (density note count, energy mean velocity, velocity mean channel-9 velocity, swing mean off-beat fraction on the
   E03_SWING track, TENSION per pitched track distinct onsets, mean pitch and mean velocity with the MG-673 index).
 - **FR-004**: The E03 analysis command MUST compute every estimand, unit, arm, seed, test, MDE, outcome branch and
@@ -129,7 +152,7 @@ allowed classes before merge.
   both SMF files, on the writer identity and on each observed perturbation). The writer identity MUST come from
   `studio smf write` and the perturbations from `studio lab perturb` with the registered kinds, strengths and seed
   (seed base 20261203 plus the song number); each written file MUST equal the old file byte for byte on every
-  compared input.
+  compared input. The writer identity's notes come from a declared `studio smf dump --notes` call on the first SMF.
 - **FR-006**: perturbations.json (seed base, RNG rule, the three kinds with strengths, descriptions and expected
   metrics, and the format-loss rule with the card-input pattern, fields and card list or its unknown-only status)
   MUST be written before any arm runs, byte-identical to the old file, and its sha256 MUST be carried into the result
@@ -162,7 +185,9 @@ allowed classes before merge.
   (E03: D non-R6-004 ENERGY and dev plans, S synthetic from non-registered seeds, P planted; E64: S and P on S); never
   registered mode, the R6-004 songs, the holdout, its backup or the sealed briefs; estimates on S inputs are never
   written into a report or message; each dry run is bounded (at most 3 songs x 2 seeds, with reduced grids only where
-  the comparison is between old and new under the same overrides).
+  the comparison is between old and new under the same overrides: new side `--test-overrides`, old side a test-only
+  shim setting the same constants, the old script unedited); the oracle is the merge-base revision before the first
+  script rewrite, named in the report; the not_run case is the runner's record for a missing predecessor.
 - **FR-014**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e03.md and e64.md: inputs and
   classes, per-field verdicts, the failure-path records (one technical failure, one not_estimable, one not_run), the
   constants census (constant, old value, new value, identical), the code-identity fields that may differ, and the
