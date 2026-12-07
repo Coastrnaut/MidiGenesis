@@ -26,7 +26,7 @@ Autonomous run: each question resolved with the documented default (lead rule "n
   the oracle patches Python's `platform.node` to the same value and `platform.python_version` to return None, so
   both bundles carry the same environment.json and the zip bytes can be compared whole (FR-004).
 - Q: Are volatile strings matched on bytes or on characters? → A: On Unicode code points, as Python's `re` on `str`
-  does (`\s` and `` with Python's Unicode classes), so a non-ASCII space or letter next to a path or time gives the
+  does (the `\s` and word-boundary classes with Python's Unicode classes), so a non-ASCII space or letter next to a path or time gives the
   same split as Python (FR-002).
 - Q: Which root does `bundle compare` use for its default report folder? → A: `--root DIR`, default the current
   directory (G1 convention for every root option); the default report folder is `<root>/out/cleanroom/compare-report`
