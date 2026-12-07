@@ -203,6 +203,13 @@ mg_apply_flags(r6_boundary_transitions_check)
 add_test(NAME core.r6_boundary_transitions COMMAND mg_core_tests r6_boundary_transitions_check "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/songs"
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
 set_tests_properties(core.r6_boundary_transitions PROPERTIES PASS_REGULAR_EXPRESSION "r6_boundary_transitions_check: OK" TIMEOUT 600)
+# MG-897 (E44 engine-family factor): the four engine families' derived table, declared = no option, distinct and
+# repeatable realisations, cell counts and untouched authored material, on development songs only (tests/fixtures/album).
+mg_test_program(mg_core_tests r6_engine_family_check ${PROJECT_SOURCE_DIR}/tests/r6/engine_family/engine_family_check.cpp)
+target_link_libraries(r6_engine_family_check PRIVATE mg_core)
+mg_apply_flags(r6_engine_family_check)
+add_test(NAME core.r6_engine_family COMMAND mg_core_tests r6_engine_family_check "${PROJECT_SOURCE_DIR}/tests/fixtures/album")
+set_tests_properties(core.r6_engine_family PROPERTIES PASS_REGULAR_EXPRESSION "r6_engine_family_check: OK" TIMEOUT 600)
 # MG-745 (R6-030): semantic merge check (planted clashes flagged, clean merges pass) and the scripted approval.
 mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_check.cpp)
 target_link_libraries(r6_semantic_merge_check PRIVATE mg_core)

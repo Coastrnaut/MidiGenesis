@@ -131,4 +131,51 @@ std::string fallbackHint(const GeneratorRegistry& reg, const std::string& engine
            " semitones; docs/guides/engines.md#engine-limits); lengthen the section, widen the register or choose another engine";
 }
 
+std::string engineFamilyName(EngineFamily f) {
+    switch (f) {
+        case EngineFamily::Declared: return "declared";
+        case EngineFamily::Primary: return "primary";
+        case EngineFamily::Alternate: return "alternate";
+        case EngineFamily::Contrast: return "contrast";
+    }
+    return "declared";
+}
+
+std::optional<EngineFamily> engineFamilyFromName(const std::string& name) {
+    for (auto f : {EngineFamily::Declared, EngineFamily::Primary, EngineFamily::Alternate, EngineFamily::Contrast})
+        if (engineFamilyName(f) == name) return f;
+    return std::nullopt;
+}
+
+std::optional<std::string> familyEngine(const GeneratorRegistry& reg, EngineFamily family, TrackRole role, const std::string& declared) {
+    const auto& chain = fallbackChain(role);
+    std::string pick;
+    switch (family) {
+        case EngineFamily::Declared: return std::nullopt;
+        case EngineFamily::Primary:
+        case EngineFamily::Alternate: {
+            const std::size_t i = family == EngineFamily::Primary ? 0 : 1;
+            if (chain.size() <= i) return std::nullopt;
+            pick = chain[i];
+            break;
+        }
+        case EngineFamily::Contrast: {
+            std::vector<std::string> ids;
+            for (const auto& s : reg.list(false))
+                if (std::find(s.roles.begin(), s.roles.end(), role) != s.roles.end()) ids.push_back(s.id);
+            std::sort(ids.begin(), ids.end());
+            const std::string c0 = chain.size() > 0 ? chain[0] : std::string(), c1 = chain.size() > 1 ? chain[1] : std::string();
+            for (const auto& id : ids) {
+                if (id == declared || id == c0 || id == c1) continue;
+                pick = id;
+                break;
+            }
+            if (pick.empty()) return std::nullopt;
+            break;
+        }
+    }
+    if (pick == declared || !reg.contains(pick) || !reg.enabled(pick)) return std::nullopt;
+    return pick;
+}
+
 }  // namespace mg::gen

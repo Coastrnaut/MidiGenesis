@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 
@@ -226,6 +227,9 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
+    std::optional<std::string> inputEngineFamily;
+    mgl::FamilyCounts inputFamilyCounts;
 
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".

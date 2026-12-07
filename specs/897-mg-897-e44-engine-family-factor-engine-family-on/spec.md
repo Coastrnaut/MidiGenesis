@@ -54,9 +54,14 @@ each; compare hashes and the family block.
    the output is byte-identical to the build before MG-897 (pinned hash) and has no engine-family block.
 2. **Given** the same song and seed, **When** it runs with `--engine-family declared`, **Then** the realisation is
    byte-identical to the run without the option and the result names `declared` with 0 substituted cells.
-3. **Given** the same song and seed, **When** it runs with `primary`, `alternate` or `contrast`, **Then** each gives a
-   realisation distinct from the other three families, the same bytes on a repeat run, the family named in the result
-   and at least one substituted cell.
+3. **Given** the same song and seed, **When** it runs with `primary`, `alternate` or `contrast`, **Then** each gives the
+   same bytes on a repeat run, names the family and has at least one substituted cell; primary and alternate are
+   distinct from each other and from declared; a family whose substitute refuses every substituted cell (contrast on
+   this song: the bass substitute needs sections of at least five bars) has every substituted cell counted as fallback
+   and equals the realisation of chain engine 1 (primary).
+6. **Given** a longer development song whose sections every substitute accepts (tests/fixtures/album/01_ignition.mgl),
+   **When** either command runs with each family, **Then** the four realisations are distinct and each is identical on
+   repeat.
 4. **Given** an unknown family name, **When** either command runs, **Then** it exits 2 with
    `studio.usage.engine_family` and writes nothing.
 5. **Given** a MIDI file as input, **When** `studio validity matrix --engine-family primary` runs, **Then** it exits 2
@@ -118,6 +123,10 @@ the real entry on development songs planted under the R6-004 file names.
 - A track role with no engine registering it (`other`): contrast keeps every such cell declared (counted).
 - A role whose contrast candidates are exhausted by the declared engine (`winds`, `brass`, `guitar` when declared is
   the only candidate): the cell stays declared (counted).
+- A substitute that refuses a section (for example `af_ground_bass`, the bass contrast pick, needs at least five bars,
+  `form.infeasible`): the MG-636 per-section fallback writes chain engine 1 with the announced warning and the cell is
+  counted as fallback; when every substituted cell falls back, the family's realisation equals primary's. This is
+  reported in the per-family coverage (FR-010), never re-picked.
 - A muted cell: not realised in any family and not counted.
 - A cell parameter the substitute does not declare: dropped for that cell; a declared one is clamped to its range.
 - The `density_mode` track parameter (not an engine parameter) is kept for the substitute.
@@ -142,7 +151,8 @@ the real entry on development songs planted under the R6-004 file names.
 - **FR-004**: A substitute engine keeps only the cell parameters it declares, each clamped to its declared range (the
   MG-636 fallback rule); the `density_mode` track parameter is kept.
 - **FR-005**: An engine failure in a section with a substitute falls back through the MG-636 per-section chain with the
-  announced warning `mgl.compile.engine_fallback`, and is counted as fallback.
+  compiler's announced diagnostic `mgl.compile.engine_fallback` (unchanged MG-636 behaviour; the two commands do not
+  forward compile diagnostics today) and is counted as fallback in the `engine_family` block, so it is never silent.
 - **FR-006**: `studio validity matrix` and `studio reproduce` accept `--engine-family declared|primary|alternate|
   contrast`. Without the option every output of both commands is byte-identical to the build before MG-897;
   `declared` gives the same realisation bytes as no option.
@@ -179,8 +189,9 @@ the real entry on development songs planted under the R6-004 file names.
 
 - **SC-001**: For the pinned development song and seed, output without the option matches the pinned pre-feature hash
   on both commands (2 of 2), and `declared` matches it (2 of 2).
-- **SC-002**: For every development song and 2 seeds, the 4 families give 4 distinct realisations, each identical on
-  repeat (100%).
+- **SC-002**: On development songs whose sections every substitute accepts (the album fixtures, 2 seeds), the 4 families
+  give 4 distinct realisations, each identical on repeat (100%); on the pinned 4-bar-section song, primary and
+  alternate are distinct and every contrast substitution is counted as fallback.
 - **SC-003**: The recomputed per-role table equals the contract's derived table for 13 of 13 roles.
 - **SC-004**: The E44 analysis on the simulated CLI makes 480 realisation calls and reports 480 rows in 24 clusters,
   120 per family; the bounded real dry run reports 24 rows, 6 distinct per family.
