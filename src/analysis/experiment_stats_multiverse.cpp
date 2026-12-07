@@ -583,7 +583,7 @@ Json specificationCurve(const Json& decl, const Json& rows, const Json& frozenEs
     for (std::size_t k = 0; k < specs.size(); ++k) {
         Json row = analyseSpecification(rows, specs[k], decl, resamples);
         row["agrees"] = !row["estimate"].isNull() && sign(row["estimate"].asDouble()) == want;
-        char id[16];
+        char id[32];  // room for any size_t
         std::snprintf(id, sizeof id, "S%03zu", k + 1);
         row["id"] = id;
         row["preregistered"] = pyEqual(specs[k], prereg);

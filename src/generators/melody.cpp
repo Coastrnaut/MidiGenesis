@@ -331,7 +331,7 @@ Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, 
     if (barsEach <= 0 || seed.degrees.empty()) return Result<PhrasePairResult>::fail("gen.bad_spec", "phrase pair needs a motif and bars > 0");
     int startBar = ctx.timeMap.tickToBar(start).bar;
     Tick mid = ctx.barTick(startBar + barsEach), end = ctx.barTick(startBar + 2 * barsEach);
-    PhrasePairResult r;
+    PhrasePairResult r{};
     switch (type) {
         case PhrasePair::CallResponse: {
             r.firstEndDegree = 2;
