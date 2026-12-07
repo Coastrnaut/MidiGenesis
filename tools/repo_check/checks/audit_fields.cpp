@@ -31,6 +31,7 @@ const std::vector<std::pair<std::string, std::string>> kSources = {
     {"kWireDispatchFields", "tests/tools/real_validation.h"},
     {"kWireResultFields", "tests/tools/real_validation.h"},
     {"kWireResultOptionalFields", "tests/tools/real_validation.h"},
+    {"kWireNoticeFields", "tests/tools/real_validation.h"},
 };
 const char* kHeading = "## Recorded fields";
 
