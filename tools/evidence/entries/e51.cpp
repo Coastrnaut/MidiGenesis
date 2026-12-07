@@ -315,10 +315,10 @@ Split readSplit(const EntryInput& in, const Reader& rd) {
         const Json& absent = need(lab, "expected_absent", "label", name);
         const Json& expected = need(lab, "expected", "label", name);
         for (const auto& r : allRules()) {
-            bool in = false;
-            for (const auto& x : absent.asArray()) in = in || (x.isString() && x.asString() == r);
-            for (const auto& f : expected.asArray()) in = in || (need(f, "rule_id", "expected", name) == Json(r));
-            if (in) p.scored.push_back(r);
+            bool hit = false;
+            for (const auto& x : absent.asArray()) hit = hit || (x.isString() && x.asString() == r);
+            for (const auto& f : expected.asArray()) hit = hit || (need(f, "rule_id", "expected", name) == Json(r));
+            if (hit) p.scored.push_back(r);
         }
         const Json& files = need(lab, "files", "label", name);
         p.notes = need(files, "notes", "label.files", name).asString();
