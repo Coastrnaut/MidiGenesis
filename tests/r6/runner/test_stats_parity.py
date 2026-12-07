@@ -601,7 +601,8 @@ def adjust_cases():
     ]
     for _, a in out:  # registry form: a p file is p_file, an inline object p_map
         if "registry" in a:
-            a["p_file" if isinstance(a["p"], str) else "p_map"] = a.pop("p")
+            key = "p_file" if isinstance(a["p"], str) else "p_map"
+            a[key] = a.pop("p")
     return out
 
 
