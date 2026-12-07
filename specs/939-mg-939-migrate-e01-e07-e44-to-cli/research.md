@@ -71,8 +71,8 @@ Items below are E01/E07/E44-specific reversible lead decisions of 2026-12-07.
   overridden to 1-2 non-registered seeds (E01 N_SEEDS 1); E01 core-release and fp-fast-probe arms use the slot's
   Release binaries of midigenesis_studio_core and midigenesis_ws (dry run; the arms' identities are then expected
   equal, and P plants a differing core realisation). E44 D = development songs (tests/fixtures/album, as
-  research.r6_e44's dry run) under the 24 R6-004 names for the pinned 480-row test, RESAMPLES and NULL_SHUFFLES
-  reduced in test mode. Class I: R6-004 realised-note and realisation hashes only (E01 snapshot hashes, E44
+  research.r6_e44's dry run) under the 24 R6-004 names for the pinned 480-row test, RESAMPLES (200) and NULL_SHUFFLES
+  (50) reduced in test mode on both sides. Class I: R6-004 realised-note and realisation hashes only (E01 snapshot hashes, E44
   piece/notes sha256), compared old vs new with no rate, matrix or outcome computed on them.
 - Same overrides on both sides: new `--test-overrides`, old the planted copy of the exported oracle bounded by line
   replacement (research.r6_e64/e44 practice).

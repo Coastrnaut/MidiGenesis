@@ -135,6 +135,8 @@ merge.
   `refused:exit N`; a metrics call failing on either configuration counts the unit as not observed for metric identity.
 - E01 perturbations that need an environment, a working directory or a spaced path keep the old call options; the
   step list still owns them.
+- E07: a package without export_report.json has no drop-report items, so every difference counts as unreported, as
+  today (the comparison call then has no drop report).
 - E07: the decompile path is not_estimable whether or not a command mentioning decompile exists (two reason texts).
 - E44: a metric unknown on more than 20% of realisations or constant is excluded and listed; an undefined bootstrap
   replicate is counted, not dropped silently.

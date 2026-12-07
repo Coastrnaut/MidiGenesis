@@ -12,53 +12,58 @@ B1/B2
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all E01 records (coverage, hash tables with header lines, mismatches, rates, by-engine counts, RT-C20-1, metric identity, labels, outcome) enumerated? [Completeness, Spec §FR-003]
-- [ ] CHK002 Are all E07 records (census rows, primary, unreported, tempo/metre, drop-report counts, path counts per provider, X8 rows, decompile path, RT-C08-2, RT-C19-2, MusicXML deviation, files, outcome) enumerated? [Completeness, Spec §FR-005]
-- [ ] CHK003 Are all E44 records (files, control and void branch, primary with bootstrap, eigen profile, clusters, partners, null, stability, recorded plans, family report, C19 census, dedup sensitivity, outcome) enumerated? [Completeness, Spec §FR-007]
-- [ ] CHK004 Are the byte-identical run files of each entry named? [Completeness, Spec §US1-3]
-- [ ] CHK005 Are the three equivalence reports with all required sections required? [Completeness, Spec §FR-014]
+- [x] CHK001 Are all E01 records (coverage, hash tables with header lines, mismatches, rates, by-engine counts, RT-C20-1, metric identity, labels, outcome) enumerated? [Completeness, Spec §FR-003]
+- [x] CHK002 Are all E07 records (census rows, primary, unreported, tempo/metre, drop-report counts, path counts per provider, X8 rows, decompile path, RT-C08-2, RT-C19-2, MusicXML deviation, files, outcome) enumerated? [Completeness, Spec §FR-005]
+- [x] CHK003 Are all E44 records (files, control and void branch, primary with bootstrap, eigen profile, clusters, partners, null, stability, recorded plans, family report, C19 census, dedup sensitivity, outcome) enumerated? [Completeness, Spec §FR-007]
+- [x] CHK004 Are the byte-identical run files of each entry named? [Completeness, Spec §US1-3]
+- [x] CHK005 Are the three equivalence reports with all required sections required? [Completeness, Spec §FR-014]
 
 ## Recorded Inputs (O10, 5.5)
 
-- [ ] CHK006 Are the five refusal reasons named and required for each analysis? [Clarity, Spec §FR-009]
-- [ ] CHK007 Is the old call plan of each entry (argv, order, count) and every declared new call specified? [Completeness, Spec §FR-002, §FR-004, §FR-006, Contracts]
-- [ ] CHK008 Is the source of E01 hashes and pair identities consistent with "analysis reads only recorded results"? [Consistency, Spec §Clarifications, §FR-002]
-- [ ] CHK009 Is the recorded-plan selection route (loader in the step list, selection in steps.json, replacement by G6 when it lands) specified and consistent across E07 and E44? [Clarity, Spec §Clarifications, Plan K5]
-- [ ] CHK010 Are the E01 perturbation process options (environment, working directory, spaced path) assigned to the step list? [Clarity, Plan K2]
+- [x] CHK006 Are the five refusal reasons named and required for each analysis? [Clarity, Spec §FR-009]
+- [x] CHK007 Is the old call plan of each entry (argv, order, count) and every declared new call specified? [Completeness, Spec §FR-002, §FR-004, §FR-006, Contracts]
+- [x] CHK008 Is the source of E01 hashes and pair identities consistent with "analysis reads only recorded results"? [Consistency, Spec §Clarifications, §FR-002]
+- [x] CHK009 Is the recorded-plan selection route (loader in the step list, selection in steps.json, replacement by G6 when it lands) specified and consistent across E07 and E44? [Clarity, Spec §Clarifications, Plan K5]
+- [x] CHK010 Are the E01 perturbation process options (environment, working directory, spaced path) assigned to the step list? [Clarity, Plan K2]
 
 ## Constants and Overrides (B1)
 
-- [ ] CHK011 Are each entry's registered constants listed for `describe`? [Completeness, Spec §FR-010]
-- [ ] CHK012 Are the overridable constants defined per entry? [Clarity, Data model §Constants]
-- [ ] CHK013 Is the override test mode bounded with refusal and rejection cases? [Clarity, Spec §FR-011]
+- [x] CHK011 Are each entry's registered constants listed for `describe`? [Completeness, Spec §FR-010]
+- [x] CHK012 Are the overridable constants defined per entry? [Clarity, Data model §Constants]
+- [x] CHK013 Is the override test mode bounded with refusal and rejection cases? [Clarity, Spec §FR-011]
 
 ## Old Test and Oracle (B2)
 
-- [ ] CHK014 Is the oracle revision and the old-test load-path-only change specified? [Clarity, Spec §Clarifications, §FR-012]
-- [ ] CHK015 Is it specified how the old side receives the same bounds without editing the old scripts? [Consistency, Spec §Clarifications, §FR-013]
+- [x] CHK014 Is the oracle revision and the old-test load-path-only change specified? [Clarity, Spec §Clarifications, §FR-012]
+- [x] CHK015 Is it specified how the old side receives the same bounds without editing the old scripts? [Consistency, Spec §Clarifications, §FR-013]
 
 ## Pinned Behaviours and T3
 
-- [ ] CHK016 Are the E44 pinned behaviours (four families, 480 rows in 24 clusters, default family byte-identical, kept-declared cells counted) required with their own tests? [Completeness, Spec §FR-012, §US3]
-- [ ] CHK017 Is it required that E44 T3 assertions keep the same constants, reason strings and tolerances? [Clarity, Spec §FR-012]
-- [ ] CHK018 Are the E01 and E07 pinned behaviours (identity census across runs and configurations; export roundtrip census) stated? [Completeness, Spec §FR-012]
+- [x] CHK016 Are the E44 pinned behaviours (four families, 480 rows in 24 clusters, default family byte-identical, kept-declared cells counted) required with their own tests? [Completeness, Spec §FR-012, §US3]
+- [x] CHK017 Is it required that E44 T3 assertions keep the same constants, reason strings and tolerances? [Clarity, Spec §FR-012]
+- [x] CHK018 Are the E01 and E07 pinned behaviours (identity census across runs and configurations; export roundtrip census) stated? [Completeness, Spec §FR-012]
 
 ## Failure Paths and Edge Cases
 
-- [ ] CHK019 Are technical-failure, not_estimable and not_run cases defined per entry, including the not_run mechanism? [Coverage, Spec §Clarifications, §SC-003]
-- [ ] CHK020 Are E01 edge cases (crash vs refused snapshot, metrics failure on one configuration, fp arm never deciding) specified? [Edge Case, Spec §Edge Cases, §FR-003]
-- [ ] CHK021 Are E07 edge cases (missing drop report, decompile reasons, missing recorded sources) specified? [Edge Case, Spec §Edge Cases, §US2]
-- [ ] CHK022 Are E44 edge cases (unknown-share and constant exclusion, undefined bootstrap replicates, void control, fewer than 2 songs or metrics) specified? [Edge Case, Spec §Edge Cases, §US3]
+- [x] CHK019 Are technical-failure, not_estimable and not_run cases defined per entry, including the not_run mechanism? [Coverage, Spec §Clarifications, §SC-003]
+- [x] CHK020 Are E01 edge cases (crash vs refused snapshot, metrics failure on one configuration, fp arm never deciding) specified? [Edge Case, Spec §Edge Cases, §FR-003]
+- [x] CHK021 Are E07 edge cases (missing drop report, decompile reasons, missing recorded sources) specified? [Edge Case, Spec §Edge Cases, §US2]
+- [x] CHK022 Are E44 edge cases (unknown-share and constant exclusion, undefined bootstrap replicates, void control, fewer than 2 songs or metrics) specified? [Edge Case, Spec §Edge Cases, §US3]
 
 ## Condition 9 and Input Classes
 
-- [ ] CHK023 Is the key-presence requirement stated with the keys each analysis reads? [Completeness, Spec §FR-015, Contracts]
-- [ ] CHK024 Are the allowed classes (D, P, class I hashes only) and forbidden inputs explicit, with class I limited to hashes and no statistic? [Clarity, Spec §FR-013]
-- [ ] CHK025 Are the dry-run bounds per entry quantified? [Measurability, Plan K7]
+- [x] CHK023 Is the key-presence requirement stated with the keys each analysis reads? [Completeness, Spec §FR-015, Contracts]
+- [x] CHK024 Are the allowed classes (D, P, class I hashes only) and forbidden inputs explicit, with class I limited to hashes and no statistic? [Clarity, Spec §FR-013]
+- [x] CHK025 Are the dry-run bounds per entry quantified? [Measurability, Plan K7]
 
 ## Acceptance and Consistency
 
-- [ ] CHK026 Are success criteria measurable? [Measurability, Spec §SC-001..005]
-- [ ] CHK027 Do FRs agree with the Clarifications (no leftover alternatives such as "tempo/metre via maps if needed" or "how the step list obtains it is a plan decision")? [Consistency]
-- [ ] CHK028 Is the frozen-text requirement with `freeze --check` stated? [Completeness, Spec §FR-016]
-- [ ] CHK029 Are dependencies and the pipelined rule documented? [Dependency, Spec §Assumptions]
+- [x] CHK026 Are success criteria measurable? [Measurability, Spec §SC-001..005]
+- [x] CHK027 Do FRs agree with the Clarifications (no leftover alternatives such as "tempo/metre via maps if needed" or "how the step list obtains it is a plan decision")? [Consistency]
+- [x] CHK028 Is the frozen-text requirement with `freeze --check` stated? [Completeness, Spec §FR-016]
+- [x] CHK029 Are dependencies and the pipelined rule documented? [Dependency, Spec §Assumptions]
+
+## Review notes (2026-12-07)
+
+- 29/29 met after two fixes: CHK021 (spec edge case for a package without export_report.json) and CHK025 (plan K7
+  quantifies the E44 test-mode resamples 200 and shuffles 50).
