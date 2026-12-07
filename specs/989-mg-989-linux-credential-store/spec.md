@@ -136,7 +136,7 @@ platform cipher factory returns this cipher and an encrypted audit save fails wi
   with a message naming the missing desktop keyring and stating that the key was not saved; read returns nothing; remove
   returns false.
 - **FR-006**: When the keyring is locked and cannot be unlocked without an interactive prompt, the store MUST refuse with
-  `cred.secret_service_locked`; it MUST NOT show its own prompt or retry automatically.
+  `cred.secret_service_locked`; it MUST NOT trigger an unlock prompt, show its own prompt or retry automatically.
 - **FR-007**: No credential MUST ever be written to a file by MidiGenesis on any platform (no plain-text fallback, no
   QSettings, no project, workspace, log or test fixture).
 - **FR-008**: Every keyring call MUST be bounded by a timeout of at most 5 seconds and MUST NOT contact the network (the
@@ -176,7 +176,23 @@ platform cipher factory returns this cipher and an encrypted audit save fails wi
 
 ### Session 2026-12-07
 
-(Recorded by `/speckit-clarify`.)
+Resolved by the group agent with documented, reversible defaults (autonomous run rule; no question asked):
+
+- Q: Should Linux encrypt raw transcripts and encrypted audits now, or refuse? → A: Refuse (FR-009, FR-010). A Linux
+  scheme needs a new workspace scheme value (the schema CHECK admits only `dpapi-user-v1` and `test-only-v1`) and a
+  migration, which is outside this feature; the follow-up is reported to the lead for a new MG id. Refusing never writes
+  plaintext and keeps the workspace format and Windows outputs byte-identical.
+- Q: When the keyring is locked, may MidiGenesis trigger the desktop unlock prompt? → A: It asks the Secret Service to
+  unlock without a prompt only; if a prompt would be needed it refuses with `cred.secret_service_locked` (FR-006). No
+  automatic retry, so no repeated prompts.
+- Q: Which Secret Service session algorithm is used to move the secret over the bus? → A: `plain` on the local session
+  bus (the bus is a per-user local socket; no network). The secret buffer is zeroed after use. Reversible: the D-Bus
+  transport can add the `dh-ietf1024-sha256-aes128-cbc-pkcs7` algorithm later without changing the store contract.
+- Q: Where is a new key written and where is it read from? → A: Written to the collection behind the `default` alias
+  (replace flag set); read by attribute search across all collections, first unlocked match (Edge Cases). No `default`
+  alias means unavailable.
+- Q: Where does the real keyring round trip run? → A: Only on Linux with a reachable Secret Service, using a mock key
+  and removing it afterwards; elsewhere that case is skipped with the reason `no Secret Service on this machine` (FR-012).
 
 ## Assumptions
 
