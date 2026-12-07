@@ -510,8 +510,9 @@
     {
       "path": "tests/cli/studio/album_export/r6_studio_analyze_composite.cmake",
       "class": "determinism",
-      "count": 4,
+      "count": 5,
       "values": [
+        "0aaaffca5c203270f2ab7a577e0639955f0f95874a4892fa3865c7fdef649622",
         "1081e0af65ab37fe3a2941d5c567dbb59ac3afa815170808654b5bde49e2ea9a",
         "28b3db77356863dbf550da33b6331462106aacde39cd7704974e95a898fe2f53",
         "376f3659aeda87fa02772766a17c8ba190a806aa66f0ce73f7907d2a3f4ff591",
@@ -3462,7 +3463,7 @@
     {
       "path": "tests/r6/metamorphic/levels-v2.version.json",
       "class": "determinism",
-      "count": 2,
+      "count": 3,
       "values": [
         "67615d80311d492bc218ea1125cf672823aa57312e23ba6d91d4939dc153c49a",
         "ae6a5591678f334c672252eb0caecb98a9fcf924da29930147e83b9660febe4f"
