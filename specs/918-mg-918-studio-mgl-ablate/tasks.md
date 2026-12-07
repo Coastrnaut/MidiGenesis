@@ -31,8 +31,8 @@ Draft code already in the working tree covers T002 (uncommitted at task generati
 - [x] T008 Run the Python oracle once (scratch script importing the unchanged e02/e03 analysis.py) on the T001 plans; commit tests/fixtures/r7/plan/expected/oracle.json; record script, inputs by class, verdicts and the path-map row proposals in specs/918-mg-918-studio-mgl-ablate/equivalence.md
 - [x] T009 Capture the real CLI outputs (both commands, development plans) into tests/fixtures/r7/plan/real/ with a manifest
 - [x] T010 Regenerate the command catalog, studio action audit and the studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
-- [ ] T011 Release build and `ctest -R "^(core\.r7_mgl_ablate|cli\.r7_mgl_ablate|core\.r7_plan_set|cli\.r7_plan_set)$"` through the build token
-- [ ] T012 Group merge of main and full Release ctest (with MG-917 and MG-919); confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-012)
+- [x] T011 Release build and `ctest -R "^(core\.r7_mgl_ablate|cli\.r7_mgl_ablate|core\.r7_plan_set|cli\.r7_plan_set)$"` through the build token
+- [x] T012 Group merge of main and full Release ctest (with MG-917 and MG-919); confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-012)
 
 ## Dependencies
 

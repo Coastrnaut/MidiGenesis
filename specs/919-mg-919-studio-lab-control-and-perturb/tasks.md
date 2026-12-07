@@ -32,8 +32,8 @@ Draft code already in the working tree covers T002 and T003 (uncommitted at task
 - [x] T009 Run the Python oracle once (scratch script importing the unchanged e59/e64/e02 analysis.py); commit tests/fixtures/r7/lab/expected/oracle.json; record script, inputs by class, verdicts and path-map row proposals in specs/919-mg-919-studio-lab-control-and-perturb/equivalence.md
 - [x] T010 Capture the real CLI outputs into tests/fixtures/r7/lab/real/ with a manifest
 - [x] T011 Regenerate the command catalog, studio action audit and studio.py api block
-- [ ] T012 Release build and `ctest -R "^(core\.r7_lab_control|core\.r7_lab_perturb|cli\.r7_lab_control)$"` through the build token
-- [ ] T013 Group merge of main and full Release ctest; confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-011)
+- [x] T012 Release build and `ctest -R "^(core\.r7_lab_control|core\.r7_lab_perturb|cli\.r7_lab_control)$"` through the build token
+- [x] T013 Group merge of main and full Release ctest; confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-011)
 
 ## Dependencies
 
