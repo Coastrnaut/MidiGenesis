@@ -66,3 +66,7 @@
 ## Implementation strategy
 
 - MVP: US1 (preflight) after the merge; then US2, US3, US4; equivalence log last.
+
+## Phase 8: Convergence
+
+- [X] T018 Add docs/cli/schema/evidence-deviation-summary.schema.json for the `deviation-summary` result (schema mg.evidence.deviation_summary/1, field text) per FR-009 (partial)
