@@ -150,7 +150,10 @@ jobs:
   # a test that needs another test's output must say so with FIXTURES_REQUIRED, not only DEPENDS.
   test:
     needs: build-release
-    runs-on: windows-2025  # C54 trial: newer UCRT, see the erfc pins
+    # windows-2025 (C54): its UCRT gives the erfc results the committed oracle pins expect (tests/r6/stats/r7/pins);
+    # on windows-2022 core.r7_stats_portable_math, core.r7_stats_power, core.r7_stats_python_rng and
+    # governance.r6_stats_parity fail by one ulp. The executables come from the windows-2022 build job.
+    runs-on: windows-2025
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -360,7 +363,8 @@ jobs:
   # (CMAKE_MSVC_DEBUG_INFORMATION_FORMAT empty, the developer override in cmake/MidiGenesisCompilerCache.cmake): the
   # large /Z7 objects had filled the 10 GB Actions cache and evicted the Release entries (build speed-up item 3,
   # 2026-12-07), while objects without debug information are about Release size. Same compiler, defines and runtime
-  # (/Od, /MDd, _DEBUG) as a local Debug build; only the debug records are left out. About 50 min uncached.
+  # (/Od, /MDd, _DEBUG) as a local Debug build; only the debug records are left out. About 11 min warm, 50 min cold.
+  # The Qt-free core Debug compile check follows in the same job.
   build-debug:
     runs-on: windows-2022
     timeout-minutes: 120
@@ -418,18 +422,16 @@ jobs:
         run: cmake --preset windows-msvc-ci-ninja -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
       - name: Build Debug (compile check; Debug tests are not run)
         run: cmake --build --preset windows-msvc-ci-ninja-debug -j 4
+      # Owner 2026-12-03: local gates no longer build the Debug core; CI keeps it as a compile check. C54: it runs here,
+      # after the full Debug build, on the gates' Qt-free Ninja core preset through the same sccache (it was a separate
+      # Visual Studio job of 20-27 min without a cache). It runs even when the full Debug build failed.
+      - name: Configure (Qt-free core)
+        if: success() || failure()
+        run: cmake --preset windows-msvc-ninja-core -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
+      - name: Build Debug core (compile check; core tests run on the Release core in local gates)
+        if: success() || failure()
+        run: cmake --build --preset windows-msvc-ninja-core-debug -j 4
       - name: sccache statistics
         if: always()
         shell: pwsh
         run: sccache --show-stats
-  # Owner 2026-12-03: local gates no longer build the Debug core; this job keeps it as a compile check. The Qt-free
-  # core needs no Qt, so it runs on its own runner in parallel with the other jobs (about 20 min, no cache).
-  build-core-debug:
-    runs-on: windows-2022
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure (Qt-free core)
-        run: cmake --preset windows-msvc-core-vs2022
-      - name: Build Debug core (compile check; core tests run on the Release core in local gates)
-        run: cmake --build --preset windows-msvc-core-vs2022-debug -j 4
