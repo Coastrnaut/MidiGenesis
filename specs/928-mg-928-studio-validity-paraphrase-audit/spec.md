@@ -130,11 +130,15 @@ and compare each row with `studio theory key --input <passage> --profile kk` run
   after counting), keys (letter, accidental spelling, `m` or a mode word), number words 0..200, digit runs, genre and
   section words, as a sorted token list.
 - **FR-004**: `studio validity plan-fields --a P --b Q` MUST extract the MG-716 fields of each plan and return per
-  field the verdict `same`/`flip`; with `--targets F --text F` it MUST add the target, stated flag and target check of
+  field the verdict `same`/`flip` (fields read from the plan's `TEMPO`, `METER`, `KEY` and `SECTION name bars BARS`
+  lines: length is the sum of section bars; genre comes from `--genre-a`/`--genre-b`, null when not given), and the
+  outcome `agree` (no flip) or `differ`; with `--targets F --text F` it MUST add the target, stated flag and target check of
   `validity.compare`, with defaults from `--probe` (and `--genre-probe`) and the announced fields of `--announced`.
 - **FR-005**: `studio theory key --batch --inputs L --estimator kk|temperley` MUST estimate every listed input with
   the same options and code path as a single `theory key --input` call (mode and bass weight as given, profile from the
-  estimator) and return per input id, file name, outcome, key, tied, tied keys, `acceptable_hit` and any error.
+  estimator) and return per input id, file name, outcome (`defined`, `undefined` or `error`), key, tied, tied keys,
+  `acceptable_hit` (null when the entry lists no acceptable keys) and any error, with counts and the batch outcome
+  `scored`.
 - **FR-006**: `--estimator as` MUST be refused with `key.unknown_option` (exit 2); only the product estimator moves:
   the reference key finder stays in `scripts/experiments/theory_reference/` and is not called.
 - **FR-007**: Every command MUST be registered once in the studio command table (both hosts) with the mg.studio.cli/1
