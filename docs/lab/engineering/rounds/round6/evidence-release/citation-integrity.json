@@ -2,7 +2,7 @@
  "inputs": [
   {
    "path": "SOURCES.md",
-   "sha256": "1c28ec3d2e10f371efb153db9cc85af060c9e8f09d34caa8291ab6b23d5e88c6"
+   "sha256": "b6149d9959b53fbd6d561c16cca3ea99e759eab316ddb6d2d179d6de4e90e8c0"
   },
   {
    "path": "bibliography.bib",
@@ -13,592 +13,592 @@
    "sha256": "d46b4ef28af636cb4642f581cc25bb7737ecae58d10d11f00b8b08295655ee46"
   },
   {
-   "path": "lit/C01.json",
+   "path": "evidence/literature/C01.json",
    "sha256": "e3ca9c1c68962a821fa5afbf4ceae0e24674a3e82eb9f02701846895ec3723ce"
   },
   {
-   "path": "lit/C02.json",
+   "path": "evidence/literature/C02.json",
    "sha256": "459a4ac8dac6055d77f9b91ae47a36ac80124031a549536322843f7315a90a61"
   },
   {
-   "path": "lit/C03.json",
+   "path": "evidence/literature/C03.json",
    "sha256": "48fa50f5414c78151bc2e9761478da70e28fede2c0c57f62d1b2e0296612dc93"
   },
   {
-   "path": "lit/C04.json",
+   "path": "evidence/literature/C04.json",
    "sha256": "1944c95f8cfef2255252903ed645c6c9c5c292ffaa721dc65ab7e6c73abce74e"
   },
   {
-   "path": "lit/C05.json",
+   "path": "evidence/literature/C05.json",
    "sha256": "0b7edcef95d08148d98036b14f91737e2fa5ddd1f269dc53799f0baa98b44f3f"
   },
   {
-   "path": "lit/C06.json",
+   "path": "evidence/literature/C06.json",
    "sha256": "203ff91b5256b0b08254d810666fe64ccc599b87d1b6280875f849b7b7736a39"
   },
   {
-   "path": "lit/C07.json",
+   "path": "evidence/literature/C07.json",
    "sha256": "5e0571ae10ddf3b4f6411289ed96fc8a74b6c75bfc42cf0c5a4b87a765505b3b"
   },
   {
-   "path": "lit/C08.json",
+   "path": "evidence/literature/C08.json",
    "sha256": "025537c5cfddad4fe37eb86f72741026fa31a856de62867f6186ce27b1d89832"
   },
   {
-   "path": "lit/C09.json",
+   "path": "evidence/literature/C09.json",
    "sha256": "ea020c77c42dc47974abd8f82c89af88fdb78db2d66b35453ec7fedfa994ba32"
   },
   {
-   "path": "lit/C10.json",
+   "path": "evidence/literature/C10.json",
    "sha256": "eb28a2aec37d89a3526303d034af0c9c9b0c24776c6c4a2ea03b6834f7f85bd7"
   },
   {
-   "path": "lit/C11.json",
+   "path": "evidence/literature/C11.json",
    "sha256": "ad66690ef16c895ccfa9c8032d4a7087cf590832398a928c1bf143e124d6505e"
   },
   {
-   "path": "lit/C12.json",
+   "path": "evidence/literature/C12.json",
    "sha256": "5f3f76ea69a1b4c7f7d76a3b2b42daa76aa3608d8b6aaea960363fc37e39aa8c"
   },
   {
-   "path": "lit/C13.json",
+   "path": "evidence/literature/C13.json",
    "sha256": "7ecc830ec1de392190d5a6beda66779a392191c9f42723d207dabecd4fb224cb"
   },
   {
-   "path": "lit/C14.json",
+   "path": "evidence/literature/C14.json",
    "sha256": "37254e9ba151b8b7e5ac14ce3531287ca9d6661c3788c3eac9ea03ef68de7e99"
   },
   {
-   "path": "lit/C15.json",
+   "path": "evidence/literature/C15.json",
    "sha256": "78093815986fa59e90ad2236c14d279026859159c1fc3cf3e841f8c36a180baf"
   },
   {
-   "path": "lit/C16.json",
+   "path": "evidence/literature/C16.json",
    "sha256": "60c776d7eed6497bbe4749cc4d651e4aa8ad03b1f87902a87d277fe814efee43"
   },
   {
-   "path": "lit/C17.json",
+   "path": "evidence/literature/C17.json",
    "sha256": "81278aa9f3f58c174e41df97ddcc15a69b190f3628f31f29623aca38141fc7e0"
   },
   {
-   "path": "lit/C18.json",
+   "path": "evidence/literature/C18.json",
    "sha256": "142971e5479d394eb74292989f63ffb7a57c4418a367980dfd4b620f2a68d244"
   },
   {
-   "path": "lit/C19.json",
+   "path": "evidence/literature/C19.json",
    "sha256": "022e755fa9faf66a2889152f368bceced26043138a90d853c3050f22edc30324"
   },
   {
-   "path": "lit/C20.json",
+   "path": "evidence/literature/C20.json",
    "sha256": "d40aacd0b071f7b8168be95744298623b0413712b8a041bc4e69b0c59aff25f4"
   },
   {
-   "path": "lit/review-C01-C02-C03-C17.json",
+   "path": "evidence/literature/review-C01-C02-C03-C17.json",
    "sha256": "6d87f286d76b6c7d067bb36f93de31ce6b562d9f7b66fbd912bb7facc3cbdd33"
   },
   {
-   "path": "lit/review-C04-C05-C06-C11.json",
+   "path": "evidence/literature/review-C04-C05-C06-C11.json",
    "sha256": "fd25a178ded14432377eca6f8fe40ffc84a105bc6ee5ea41550919d9b0a9b0eb"
   },
   {
-   "path": "lit/review-C07-C08-C09-C20.json",
+   "path": "evidence/literature/review-C07-C08-C09-C20.json",
    "sha256": "0b175646dd4eaa0ab3f451ecd3c397cbfbf8635be3c6017ffdc5d31ce570ef9e"
   },
   {
-   "path": "lit/review-C10-C12-C13-C14.json",
+   "path": "evidence/literature/review-C10-C12-C13-C14.json",
    "sha256": "3536944717f42b5e11426c3439a247e5475bd579de43919c1113d11f57ccf83b"
   },
   {
-   "path": "lit/review-C15-C16-C18-C19.json",
+   "path": "evidence/literature/review-C15-C16-C18-C19.json",
    "sha256": "40865eb5a5fdaa970124090b7268c07bb7edc0bbdbde6f452c2854dd8d14a24b"
   },
   {
-   "path": "lit/review-rereview-C01-C02-C03-C17.json",
+   "path": "evidence/literature/review-rereview-C01-C02-C03-C17.json",
    "sha256": "dc9b90a4d71ece5944444b50e5da3174bf9069f0fe74e3a09dadd71f86e96e45"
   },
   {
-   "path": "lit/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json",
+   "path": "evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json",
    "sha256": "d980a19c0fa347aecdff7803ab4982b99dc86f12510226cc5badd65c9dab7894"
   },
   {
-   "path": "lit/review-rereview-C07-C08-C09-C20.json",
+   "path": "evidence/literature/review-rereview-C07-C08-C09-C20.json",
    "sha256": "fcca6777d78c7500304aa49c8e0f364f86e8f2a72cc48e97414b9f9ea48d1ff1"
   },
   {
-   "path": "lit/review-rereview-C15-C16-C18-C19.json",
+   "path": "evidence/literature/review-rereview-C15-C16-C18-C19.json",
    "sha256": "fb6e3b92e622d8aebc8fbb4588ff314084ac9c9f8b42992b97150f315515fd42"
   },
   {
-   "path": "lit/review-round10-C03.json",
+   "path": "evidence/literature/review-round10-C03.json",
    "sha256": "58b06a2b314bf186709d58d86eb4f3fa8c49a97e6d9524b5c29a18a63c447956"
   },
   {
-   "path": "lit/review-round11-C03.json",
+   "path": "evidence/literature/review-round11-C03.json",
    "sha256": "7c5bd6f32d4b4ff601c10f253be2842602609ea568db25b9bba6975564a6c65f"
   },
   {
-   "path": "lit/review-round12-C03.json",
+   "path": "evidence/literature/review-round12-C03.json",
    "sha256": "668858030d247ad874f86e4673b22429846bfd75cb93d08a8a47caae1df9d3d4"
   },
   {
-   "path": "lit/review-round12-C10.json",
+   "path": "evidence/literature/review-round12-C10.json",
    "sha256": "e6e17e1682ce5b7363323aea1de7c86e30eeb14f93890858fe204263f7638ae6"
   },
   {
-   "path": "lit/review-round12-C12.json",
+   "path": "evidence/literature/review-round12-C12.json",
    "sha256": "d3f45979b8393a8a2fc96d0c94cb4eb025a160ad93f8273e64115234c9d80e9f"
   },
   {
-   "path": "lit/review-round13-C03.json",
+   "path": "evidence/literature/review-round13-C03.json",
    "sha256": "52fdc0f8f4ddd0ff00976374bf730e7195d940f02875d6d20ae57fde036cf9d8"
   },
   {
-   "path": "lit/review-round14-C05.json",
-   "sha256": "9fd1887b538852725bc5d736d5f0b9c7fd783d391aea15b4ffc808c52e5bc8a0"
+   "path": "evidence/literature/review-round14-C05.json",
+   "sha256": "c149770df7125278818c8f12f6b65a4afb5f766eae678ee8d66b6684c1e1ed1a"
   },
   {
-   "path": "lit/review-round15-agents.json",
-   "sha256": "81fc7608b1509713065101dc860aa0736e80588ca93650e07ce2d5575726c23d"
+   "path": "evidence/literature/review-round15-agents.json",
+   "sha256": "66c52cdc467df3fe42bd674100ec9c9e7dfb01cff09049b8de26b4d3c8a5a0cd"
   },
   {
-   "path": "lit/review-round15-ethics.json",
-   "sha256": "c436f3c0de7f1625d1061367b977aae2294046996480ab908f3483c3713c5cd4"
+   "path": "evidence/literature/review-round15-ethics.json",
+   "sha256": "f90cbd9f294fcbb959650c41279f55cdc0834cd7afcb92abab7f05be2a1dfe4a"
   },
   {
-   "path": "lit/review-round15-hci.json",
-   "sha256": "03576b228e8c647d0a47015393f4fb838d69ded093d888d782954ad1284c3a19"
+   "path": "evidence/literature/review-round15-hci.json",
+   "sha256": "bf7e6ff3346f1a2426835b6899c4ae8ebf4f9e45857825e3f8513c35c6c7f02d"
   },
   {
-   "path": "lit/review-round15-mir.json",
-   "sha256": "2c1fc7fca34a4d7ebeae5827c3a840b77d3ca2ade71d40a6381ea46deb930077"
+   "path": "evidence/literature/review-round15-mir.json",
+   "sha256": "e7cc08413bc50c468a950af9e644062499f67eec90d8ef744408e937f7c09781"
   },
   {
-   "path": "lit/review-round15-stats.json",
+   "path": "evidence/literature/review-round15-stats.json",
    "sha256": "8d6cc5b1d91aa7253e4d02a17be9227b813589f83d283197e9463d2450b2361f"
   },
   {
-   "path": "lit/review-round15-systems.json",
-   "sha256": "79b532b7c413fc61699388b1f125dde4abf89190cebcdf9ab132f9434eb79790"
+   "path": "evidence/literature/review-round15-systems.json",
+   "sha256": "e14a63b77df8933d59bb522e3e938b2875a6332c9a795197c46bccef1072ddc9"
   },
   {
-   "path": "lit/review-round16-cc.json",
-   "sha256": "4d0c20d69aa9567cb916ae54d062bf790d1b9a9b657288a149f913997b21f0fe"
+   "path": "evidence/literature/review-round16-cc.json",
+   "sha256": "ad854e08f3ee0d3e886cd3d28aa91c1a35c6114a5d6b98c0c02336be3b855b6b"
   },
   {
-   "path": "lit/review-round16-daw.json",
-   "sha256": "c42b35db614e62badc37fcac1bab703183f46e9ce151a920a3a1e433a7ae9c51"
+   "path": "evidence/literature/review-round16-daw.json",
+   "sha256": "a9ceae0269749af003342f4d60b81ddc8d64e509fdab756cc37f1471f2495b99"
   },
   {
-   "path": "lit/review-round16-law.json",
-   "sha256": "b1b24574488872df543ba265e47ffa98bfc5638ba9265ff5b3c7f43eed7bec5e"
+   "path": "evidence/literature/review-round16-law.json",
+   "sha256": "0d680b7132ce7116785da753d756dd4ca2f2f2087e721713468e294a7a94007e"
   },
   {
-   "path": "lit/review-round16-pl.json",
-   "sha256": "c6ee7b73a9af951506ec696fdf6450fa21eb9580754e3a0fdfb960eae0f04d97"
+   "path": "evidence/literature/review-round16-pl.json",
+   "sha256": "03cc7589b917918b9544da4acd09a8b397341cf171814a38817e10f98f9015b5"
   },
   {
-   "path": "lit/review-round16-rse.json",
+   "path": "evidence/literature/review-round16-rse.json",
    "sha256": "49e909ef637336388b10a7e4f2ac777fd5d5ea5ef85b116c94251eeb58e562e0"
   },
   {
-   "path": "lit/review-round17-rev02.json",
+   "path": "evidence/literature/review-round17-rev02.json",
    "sha256": "6d6b6063c23aea233a1a922845c003b2054187d7aa3ef23729a6369bd55bd584"
   },
   {
-   "path": "lit/review-round2-C01-C02-C03-C17.json",
+   "path": "evidence/literature/review-round2-C01-C02-C03-C17.json",
    "sha256": "ec2ba07aee7c70d138b3daf656643f086947b2839bdbc3f9feee97aff00a210d"
   },
   {
-   "path": "lit/review-round2-C04-C05-C06-C13.json",
+   "path": "evidence/literature/review-round2-C04-C05-C06-C13.json",
    "sha256": "dd6a6c938012ed313d51981d6d143e8af9ce380a2b5de2185748204af24a82dc"
   },
   {
-   "path": "lit/review-round2-C07-C08-C09-C20.json",
+   "path": "evidence/literature/review-round2-C07-C08-C09-C20.json",
    "sha256": "98c765f7df301d06ffc623c997738c132bc1d928ffcc505f9dc2112bf56b6afe"
   },
   {
-   "path": "lit/review-round2-C10-C11-C12-C14.json",
+   "path": "evidence/literature/review-round2-C10-C11-C12-C14.json",
    "sha256": "bdb2abf560cdb9b49588dc89e33dca50d7a80d93c9df32fad28ef568feb28daf"
   },
   {
-   "path": "lit/review-round2-C15-C16-C18-C19.json",
+   "path": "evidence/literature/review-round2-C15-C16-C18-C19.json",
    "sha256": "780e6b20678027babe03e8e5480ef9c3ef3c0ef96c9e199d3a06cf270b02fb04"
   },
   {
-   "path": "lit/review-round3-C01.json",
+   "path": "evidence/literature/review-round3-C01.json",
    "sha256": "1c849520ba4b744ca74578d00d108a03b888356e925f42b9b59bb4f8b2a7a3dc"
   },
   {
-   "path": "lit/review-round3-C02.json",
+   "path": "evidence/literature/review-round3-C02.json",
    "sha256": "d19bbccccd241f2ae27c3bd9b87b6aaec6d0fddf145304a545556c5ffe56b402"
   },
   {
-   "path": "lit/review-round3-C03.json",
+   "path": "evidence/literature/review-round3-C03.json",
    "sha256": "77777c5d9e0e888b09d87f09fe2e63809e3a819df77e513053b650797b85a0cd"
   },
   {
-   "path": "lit/review-round3-C04.json",
+   "path": "evidence/literature/review-round3-C04.json",
    "sha256": "0f9b3bc9b72ba7ea3348a5dbad0d9ddf55b94541596ecda34dda10555c767328"
   },
   {
-   "path": "lit/review-round3-C05.json",
+   "path": "evidence/literature/review-round3-C05.json",
    "sha256": "9760de76e11bc688af4950e2597d69b23b5b26da2a97edd766bfa235c8884038"
   },
   {
-   "path": "lit/review-round3-C06.json",
+   "path": "evidence/literature/review-round3-C06.json",
    "sha256": "1f7317c167b82fa1e87e64bae8f09bedf103f47dd26e9b8665622e00a22e6446"
   },
   {
-   "path": "lit/review-round3-C07.json",
+   "path": "evidence/literature/review-round3-C07.json",
    "sha256": "eda14e6b8a1ae953364031d45ba8d8f7f19beeefe9cfccdbc58821832ccaaf08"
   },
   {
-   "path": "lit/review-round3-C08.json",
+   "path": "evidence/literature/review-round3-C08.json",
    "sha256": "ea9cedb50c9dbebd9fa394bb88b853e91959304017ca8c5ff4962bfa792f4b49"
   },
   {
-   "path": "lit/review-round3-C09.json",
+   "path": "evidence/literature/review-round3-C09.json",
    "sha256": "c707712ee49f03ecc9e0bf4866ef1e019c555ec56d62a3297f39002d5f589b90"
   },
   {
-   "path": "lit/review-round3-C10.json",
+   "path": "evidence/literature/review-round3-C10.json",
    "sha256": "00805b7addeb91f3da297de319484ef2261a4cd2af8361e291d1305968bf7b63"
   },
   {
-   "path": "lit/review-round3-C11.json",
+   "path": "evidence/literature/review-round3-C11.json",
    "sha256": "a93ef522063825f008bb0cc39c6495f7a22dc7ee9b5faaf152c453622f3b8a8c"
   },
   {
-   "path": "lit/review-round3-C12.json",
+   "path": "evidence/literature/review-round3-C12.json",
    "sha256": "2a34fcd8f74821cfda91ad2eb6b1bb380650ef77baa5c517d82e5050dcc3e761"
   },
   {
-   "path": "lit/review-round3-C13.json",
+   "path": "evidence/literature/review-round3-C13.json",
    "sha256": "1ec17a9aafef38a146085d1403c9b37ce31a0925902e0b379b3ced106e91c3ae"
   },
   {
-   "path": "lit/review-round3-C14.json",
+   "path": "evidence/literature/review-round3-C14.json",
    "sha256": "78dc2b3b39f3c87b24f1db6fad51d67ce82769e22e4a9d852291e8f02afa3ebd"
   },
   {
-   "path": "lit/review-round3-C15.json",
+   "path": "evidence/literature/review-round3-C15.json",
    "sha256": "3f6aed3bf2b76eb83c3c16773921656047d4db37d8fcb9d25b04c9ab4f1b0f2e"
   },
   {
-   "path": "lit/review-round3-C16.json",
+   "path": "evidence/literature/review-round3-C16.json",
    "sha256": "d7b3dbc4412dd484c306a5ee597abed10f7e5310c0bba1cd21c832b8951caef1"
   },
   {
-   "path": "lit/review-round3-C17.json",
+   "path": "evidence/literature/review-round3-C17.json",
    "sha256": "f50341e8e538596d458be857123f53559ace0547108d92b827dfee05661e0390"
   },
   {
-   "path": "lit/review-round3-C18.json",
+   "path": "evidence/literature/review-round3-C18.json",
    "sha256": "d5a5c5ea9cf67352aa1b02828d1a68e23d9e8dfe15b1322051f5f22471dd25c1"
   },
   {
-   "path": "lit/review-round3-C19.json",
+   "path": "evidence/literature/review-round3-C19.json",
    "sha256": "f6b6f271122a81986d24a0ca7f5a25292bdb01c8844bb46ad2ace48542883414"
   },
   {
-   "path": "lit/review-round3-C20.json",
+   "path": "evidence/literature/review-round3-C20.json",
    "sha256": "52ab89722006dc77de540c7800597248ad0a7602fc197283d16ba1bbdf4aaecf"
   },
   {
-   "path": "lit/review-round4-C01.json",
+   "path": "evidence/literature/review-round4-C01.json",
    "sha256": "3043b08a2083c171ce3087673c9cb1121942b543ffa385acaa1a68f42e1f1fd3"
   },
   {
-   "path": "lit/review-round4-C02.json",
+   "path": "evidence/literature/review-round4-C02.json",
    "sha256": "e3e5aa44dab9e264d15591377f122a61df8c43a02ebd1d4514a417b4a769b844"
   },
   {
-   "path": "lit/review-round4-C03.json",
+   "path": "evidence/literature/review-round4-C03.json",
    "sha256": "81cb3717b584ec8e972c3b2b11fa821ab376da46ba49e6b3219dc9974d3ba97c"
   },
   {
-   "path": "lit/review-round4-C04.json",
+   "path": "evidence/literature/review-round4-C04.json",
    "sha256": "059579de3a50c45809e7f472002f4b2d788510842c14f99d45ea0f7e0b889266"
   },
   {
-   "path": "lit/review-round4-C05.json",
+   "path": "evidence/literature/review-round4-C05.json",
    "sha256": "b5f56ba76574934c7e568b9af3db69f6e4e53413ec93d8f56285ce4cd77f586c"
   },
   {
-   "path": "lit/review-round4-C06.json",
+   "path": "evidence/literature/review-round4-C06.json",
    "sha256": "24bb9a9bd40c465b475984dacecce535b44ac20eb465d409211b517e671d43fa"
   },
   {
-   "path": "lit/review-round4-C07.json",
+   "path": "evidence/literature/review-round4-C07.json",
    "sha256": "62497eb2e8f18def3539d2ab2387ce87e742207b6c839a6969c7124167a7b27e"
   },
   {
-   "path": "lit/review-round4-C08.json",
+   "path": "evidence/literature/review-round4-C08.json",
    "sha256": "2a1672823f879c1bf770216c5bb9409cacef42242cc9048907dbafcb274c129d"
   },
   {
-   "path": "lit/review-round4-C09.json",
+   "path": "evidence/literature/review-round4-C09.json",
    "sha256": "463a5f2df6c06aa4a3debaac0d9d50f6b8f37303d016715b8540c32acbb0306e"
   },
   {
-   "path": "lit/review-round4-C10.json",
+   "path": "evidence/literature/review-round4-C10.json",
    "sha256": "9e08ceb7fca77c57007fdced2f12055286ab355455df0c0d98eca3d88f2582a8"
   },
   {
-   "path": "lit/review-round4-C11.json",
+   "path": "evidence/literature/review-round4-C11.json",
    "sha256": "6928ce15f48b0e45dbd2efc5ed9dc28a15d7e2142f40acf5e4b9b6da72be436d"
   },
   {
-   "path": "lit/review-round4-C12.json",
+   "path": "evidence/literature/review-round4-C12.json",
    "sha256": "cabf17b2b7c8084a224528d5088f4c7b7f44397c9e255d3d970e69613a10c413"
   },
   {
-   "path": "lit/review-round4-C13.json",
+   "path": "evidence/literature/review-round4-C13.json",
    "sha256": "3b77244f5698f4d11c06159cf3d1c41f7e5f319aa82cf60d5faf3b4e28dab1c3"
   },
   {
-   "path": "lit/review-round4-C14.json",
+   "path": "evidence/literature/review-round4-C14.json",
    "sha256": "7b8389ba6f69de1acfec3a5690ced596ef1156a7742c7e499405f659fa8ea6a5"
   },
   {
-   "path": "lit/review-round4-C15.json",
+   "path": "evidence/literature/review-round4-C15.json",
    "sha256": "3084a4c4b6130edf0d6609f7972edac0403df60325730e4531197e71bef23a6a"
   },
   {
-   "path": "lit/review-round4-C16.json",
+   "path": "evidence/literature/review-round4-C16.json",
    "sha256": "c72a3a9f82416d6b3c378f622d9e2df764e85f104e3400108166bfa9d075ec18"
   },
   {
-   "path": "lit/review-round4-C17.json",
+   "path": "evidence/literature/review-round4-C17.json",
    "sha256": "eaf2a5b72afc9327b6bfc76af1d6cae1e438bf8b94cb6e0374acd7da411c73ca"
   },
   {
-   "path": "lit/review-round4-C18.json",
+   "path": "evidence/literature/review-round4-C18.json",
    "sha256": "4c2bb14435a46f25c90ed353351ee5460172ee822bc8be3e1d35ec29ab41095a"
   },
   {
-   "path": "lit/review-round4-C19.json",
+   "path": "evidence/literature/review-round4-C19.json",
    "sha256": "fa454436391ac04f9f80fe94c2510d25c1f0e7953fc4d943062973c5834ceaff"
   },
   {
-   "path": "lit/review-round4-C20.json",
+   "path": "evidence/literature/review-round4-C20.json",
    "sha256": "ec11b046eacb05c2b10bff6237e3e4f96e940c97a226c2dd544b9454bb6cf9b9"
   },
   {
-   "path": "lit/review-round5-C01.json",
+   "path": "evidence/literature/review-round5-C01.json",
    "sha256": "99b4608dfba9128e07636ca52a403c3eac502aeb499d59355283002b06f7b86f"
   },
   {
-   "path": "lit/review-round5-C02.json",
+   "path": "evidence/literature/review-round5-C02.json",
    "sha256": "c2b09bd76a1ac19d2658f37b70b94e4a9aa994668e927a52ec8259129a7966e1"
   },
   {
-   "path": "lit/review-round5-C03.json",
+   "path": "evidence/literature/review-round5-C03.json",
    "sha256": "bf91d09fa496112b8440705c777bb0b9f344b6b0b22bfc9d9b7802f638b6a80a"
   },
   {
-   "path": "lit/review-round5-C04.json",
+   "path": "evidence/literature/review-round5-C04.json",
    "sha256": "f0879fc4effb5498acad5092268e7a48a51fd37968e3a307c808562b2f6f0db0"
   },
   {
-   "path": "lit/review-round5-C05.json",
+   "path": "evidence/literature/review-round5-C05.json",
    "sha256": "b4c3835044d4f45d669e8a70e38b2c39a2e7b161ade8bd6ebc03e4a80ee82241"
   },
   {
-   "path": "lit/review-round5-C06.json",
+   "path": "evidence/literature/review-round5-C06.json",
    "sha256": "9f9673b21dad1c21d52570e0142a37a7dbf1f93ba79c7305abe92ca842227da5"
   },
   {
-   "path": "lit/review-round5-C07.json",
+   "path": "evidence/literature/review-round5-C07.json",
    "sha256": "852689caed5ef51dfbcbb463a739c6bbba0c3f22daf3dd1942696d726047dd63"
   },
   {
-   "path": "lit/review-round5-C08.json",
+   "path": "evidence/literature/review-round5-C08.json",
    "sha256": "8d17c346ce88b3097179ffe93557aabdad30da3502778e81117a7b9966e2897e"
   },
   {
-   "path": "lit/review-round5-C09.json",
+   "path": "evidence/literature/review-round5-C09.json",
    "sha256": "3c83e722e037de25966de1a06b943b0f08966e3eee4237cb245706f257f3c108"
   },
   {
-   "path": "lit/review-round5-C10.json",
+   "path": "evidence/literature/review-round5-C10.json",
    "sha256": "5457daa87bff6025a4146d39af715d938e2b8fdae667057f574545dba901e0b3"
   },
   {
-   "path": "lit/review-round5-C11.json",
+   "path": "evidence/literature/review-round5-C11.json",
    "sha256": "6ac011227e0a734f30d38a40c0dda3cd33e44b0dad776f2adcdfe0f8e85349ab"
   },
   {
-   "path": "lit/review-round5-C12.json",
+   "path": "evidence/literature/review-round5-C12.json",
    "sha256": "ee1a34ba5c628706881d19ea3fb86c2f2f2490f6a601daedc413ced989cb9a98"
   },
   {
-   "path": "lit/review-round5-C13.json",
+   "path": "evidence/literature/review-round5-C13.json",
    "sha256": "101971dddb9dad8aae503964b859825c9cd10e3c903f892e046b9cc3ff9da981"
   },
   {
-   "path": "lit/review-round5-C14.json",
+   "path": "evidence/literature/review-round5-C14.json",
    "sha256": "2533691bed5fa4116f02ee40631899c26e53d9f44d31d95f5298fe7788f32d85"
   },
   {
-   "path": "lit/review-round5-C15.json",
+   "path": "evidence/literature/review-round5-C15.json",
    "sha256": "8fc8cdee6fc0700af32bd9223a895feff578356b03514489e6b7a6ead5f2c276"
   },
   {
-   "path": "lit/review-round5-C16.json",
+   "path": "evidence/literature/review-round5-C16.json",
    "sha256": "e9c937dc578cf5d49361c1b41e3764f322cb2b055d95e0ba240060d10925144d"
   },
   {
-   "path": "lit/review-round5-C17.json",
+   "path": "evidence/literature/review-round5-C17.json",
    "sha256": "b8e6f63bcd7f68cb50c07e1742f5742e9cb9b24c48d6e9f4456299d8015c6438"
   },
   {
-   "path": "lit/review-round5-C18.json",
+   "path": "evidence/literature/review-round5-C18.json",
    "sha256": "22459857a1fefb146d1a5a636c512d3e67df2d53898b0cd1c363310feaa6145c"
   },
   {
-   "path": "lit/review-round5-C19.json",
+   "path": "evidence/literature/review-round5-C19.json",
    "sha256": "1dbb2bd942775f2eebecd0022ed43a932cb740c283b7345bdd86d8f3ed527436"
   },
   {
-   "path": "lit/review-round5-C20.json",
+   "path": "evidence/literature/review-round5-C20.json",
    "sha256": "24e70e65ea9e23c245f175b89be7d642b7ad6f571de1376ba7831093cc17c2a8"
   },
   {
-   "path": "lit/review-round6-C01.json",
+   "path": "evidence/literature/review-round6-C01.json",
    "sha256": "56b32a24dc1c0a4eb6d55986c3eae6086b93f7f0c2d5fd062e3fd959d20df6b4"
   },
   {
-   "path": "lit/review-round6-C03.json",
+   "path": "evidence/literature/review-round6-C03.json",
    "sha256": "67a3ce29ef71983e44dc9bc5d733db2bb18cf9cffaa6897cd1f31da2708c926f"
   },
   {
-   "path": "lit/review-round6-C04.json",
+   "path": "evidence/literature/review-round6-C04.json",
    "sha256": "3d6945f411e0dc71f91bab140417f9c83e07bc513c07221f36e321a03a36a9ac"
   },
   {
-   "path": "lit/review-round6-C05.json",
+   "path": "evidence/literature/review-round6-C05.json",
    "sha256": "f7bc392182b7c653ed4790182b4c09a60fc6f5d8e57f286cd1602ca216714dcb"
   },
   {
-   "path": "lit/review-round6-C06.json",
+   "path": "evidence/literature/review-round6-C06.json",
    "sha256": "1d80db621b38463ff479d68d5218425a5e3a530f810e176a8bcc5ae2b872739e"
   },
   {
-   "path": "lit/review-round6-C08.json",
+   "path": "evidence/literature/review-round6-C08.json",
    "sha256": "6557d054266f0d7a882c5f0917eb5fdb0408d5a2a110685414e8466235032bf3"
   },
   {
-   "path": "lit/review-round6-C09.json",
+   "path": "evidence/literature/review-round6-C09.json",
    "sha256": "3b22c176ebd1fb02cc05d1d41cdc9360302aaa227f9117f7493b3a9eca5eda39"
   },
   {
-   "path": "lit/review-round6-C11.json",
+   "path": "evidence/literature/review-round6-C11.json",
    "sha256": "b4f0ad91c368007b6bb92aca3748a4d9e3e8d985a319792e90bc7c92f7a0eb5f"
   },
   {
-   "path": "lit/review-round6-C12.json",
+   "path": "evidence/literature/review-round6-C12.json",
    "sha256": "920b4b007b870832f6fd159e88f22ac91e57b4be88c23b380dfdc0b2a90c826b"
   },
   {
-   "path": "lit/review-round6-C13.json",
+   "path": "evidence/literature/review-round6-C13.json",
    "sha256": "e45366e4d05baead95845e36a81f65f4f86e05f4cf90b227babc0f4e6fd942f3"
   },
   {
-   "path": "lit/review-round6-C14.json",
+   "path": "evidence/literature/review-round6-C14.json",
    "sha256": "fe215d8dc0a35cdef6345c3499cd5bca78a06aa6c20d6d7c7fb4cae2c91e96ec"
   },
   {
-   "path": "lit/review-round6-C15.json",
+   "path": "evidence/literature/review-round6-C15.json",
    "sha256": "8be1181a8fc6fb37c40cd3a4740130cadc66aba633073d71526d792951839859"
   },
   {
-   "path": "lit/review-round6-C16.json",
+   "path": "evidence/literature/review-round6-C16.json",
    "sha256": "aa48721b62ed57b6dbd5f58645c0eb4dead1c1e090a3c855fe563d36b09ab2d3"
   },
   {
-   "path": "lit/review-round6-C17.json",
+   "path": "evidence/literature/review-round6-C17.json",
    "sha256": "026d5beb3dc1243c81afef2e81fe249da2691a8d3d104926d40ed11391758b77"
   },
   {
-   "path": "lit/review-round6-C18.json",
+   "path": "evidence/literature/review-round6-C18.json",
    "sha256": "b5a5e442c445e6c95347f0d502fb30dc91fe896b9c217982315ae57cf0531b03"
   },
   {
-   "path": "lit/review-round6-C19.json",
+   "path": "evidence/literature/review-round6-C19.json",
    "sha256": "ba7070421ab69dd89f70ffdcc47310431af5999f446e1e0e7f8df33d4dc2ef23"
   },
   {
-   "path": "lit/review-round7-C01.json",
+   "path": "evidence/literature/review-round7-C01.json",
    "sha256": "15a4c1a68c8b050a0a7c93c568eaf331ea4ecf76d8d5548509bfd7d6897eb4d9"
   },
   {
-   "path": "lit/review-round7-C03.json",
+   "path": "evidence/literature/review-round7-C03.json",
    "sha256": "d61b99337312e2c036b8fca7ec1b5cd49281e499e15395b2fe212239828d8c10"
   },
   {
-   "path": "lit/review-round7-C05.json",
+   "path": "evidence/literature/review-round7-C05.json",
    "sha256": "a25c657ba4f875460d1121bcce7823d95283b94172f2f3b6e031fd203c665e51"
   },
   {
-   "path": "lit/review-round7-C08.json",
+   "path": "evidence/literature/review-round7-C08.json",
    "sha256": "eadfece259e4fa3e011c8b312cdd5c6547e72aa9441171b2b0cadb60a39ed2a8"
   },
   {
-   "path": "lit/review-round7-C11.json",
+   "path": "evidence/literature/review-round7-C11.json",
    "sha256": "63c9709a72ed06ed27721f9b2469f7a000030b0f487a783b41a76fdb32cfc46a"
   },
   {
-   "path": "lit/review-round7-C13.json",
+   "path": "evidence/literature/review-round7-C13.json",
    "sha256": "a64fff78166c33ed0b6ea72a5addf1739adf85484a398089e8a984f4afe66cbd"
   },
   {
-   "path": "lit/review-round7-C14.json",
+   "path": "evidence/literature/review-round7-C14.json",
    "sha256": "eb79674d71eb74b12947d57693f49a776e0ebe81b41f4c76e2facc679a54fdc7"
   },
   {
-   "path": "lit/review-round7-C16.json",
+   "path": "evidence/literature/review-round7-C16.json",
    "sha256": "13c41aa801c17345ce2a614b78af65127ac1cfdc06ef82ca183d9fe5d3032384"
   },
   {
-   "path": "lit/review-round7-C17.json",
+   "path": "evidence/literature/review-round7-C17.json",
    "sha256": "4743ebb64ceb94d21026661c9f6c5371e8581bab44a8b33db0b584087f847ca6"
   },
   {
-   "path": "lit/review-round7-C18.json",
+   "path": "evidence/literature/review-round7-C18.json",
    "sha256": "d009d61cb8eb89f713f99e9e71af6f6d9ea17cc9456a99ed50b15630d2b03c8b"
   },
   {
-   "path": "lit/review-round8-C01.json",
+   "path": "evidence/literature/review-round8-C01.json",
    "sha256": "f6ec0cfbf9f99e7953855548bcaf3a607f4b5e58659c1536b954d7b0fb0cbbc5"
   },
   {
-   "path": "lit/review-round8-C03.json",
+   "path": "evidence/literature/review-round8-C03.json",
    "sha256": "fe0d2abca4c19193e6054b4bced89d353c727f010aec6a18b677f7375956cb0a"
   },
   {
-   "path": "lit/review-round8-C05.json",
+   "path": "evidence/literature/review-round8-C05.json",
    "sha256": "ff5a1c909227b948593a4eaddf2701d73264d8df583fc3b59eb97b41a78fcbf9"
   },
   {
-   "path": "lit/review-round8-C14.json",
+   "path": "evidence/literature/review-round8-C14.json",
    "sha256": "e2ab54b57ea3804f1c2e28eeac6942a82c06b70bfe276d27b4e7e0269478ceec"
   },
   {
-   "path": "lit/review-round8-C16.json",
+   "path": "evidence/literature/review-round8-C16.json",
    "sha256": "b65379b0f5920b87d69cc7e101f7cb3c43f3c01c7f0829a16d53ee4bcccdc5fe"
   },
   {
-   "path": "lit/review-round9-C03.json",
+   "path": "evidence/literature/review-round9-C03.json",
    "sha256": "4830ff23b9ff1505dcde3433c8ddc1a3e3e981511dd4bfa75312b9d206903a53"
   },
   {
    "path": "manuscript.md",
-   "sha256": "2bb6f684c4f59e417308cb38cdc4e195409df897bd6fd8b5d1b854ba74559086"
+   "sha256": "575b85a413e76952113b5d4dae0cb4abe7c2cebcf9bdfb379083a3239260d244"
   },
   {
    "path": "sources.json",
-   "sha256": "aa8d5d8687c550b5ad8641bc51f874d1e4573c07ae2fe08b5a8e4e59a1f3be2a"
+   "sha256": "ef496e1fe249ad48cfe4c1fa8b6e75c960cb4df883fb478195e4c4d35daf333f"
   }
  ],
  "ok": true,
@@ -10661,14 +10661,15 @@
  },
  "run": {
   "paper_dir": "docs/lab/paper",
-  "pdf_dir": "C:/GIT/MidiGenesis/docs/lab/pdf",
+  "pdf_dir": "docs/lab/pdf",
   "pdf_dirs_searched": [
-   "C:/GIT/MidiGenesis/docs/lab/pdf"
+   "docs/lab/pdf",
+   "docs/pdf"
   ],
   "reference_counted": 366,
   "rule_file": "docs/lab/paper/tools/integrate.py",
-  "rule_sha256": "93ad076e6b0ac360f854dc22094bf0bd2b41f88fbf3ba62535e93fa9633a6e9f",
-  "source_commit": "d6e871caac0e591e76f8964eabf12804a575dfe8"
+  "rule_sha256": "0b7221e7e284ef67141b472ca5300ba52870b2cd499b17bd5258eb3da5c81db0",
+  "source_commit": "544704808a5e463d92e16086565c88d693ee19ee"
  },
  "schema": "mg.r6.citation_integrity/1"
 }
