@@ -45,8 +45,9 @@ every field.
 1. **Given** a realised development song (SMF) and a target order, **When** the command runs, **Then** `boundaries`,
    `labels`, `count_ok`, `order_ok` and `score` equal what scripts/experiments/e02/analysis.py `segment(bar_vectors(
    smf.read(bytes)))` and `form_score(labels, target)` return on the same bytes.
-2. **Given** the flat ablation of a multi-section development plan realised as SMF and a target whose length and order
-   it misses, **When** the command runs, **Then** the score is 0 (the flat-arm floor), as e02 gives.
+2. **Given** the flat ablation (e02 `flat` rewrite) of a multi-section development plan realised as SMF, and as target
+   the original plan's section order (one token per SECTION type), **When** the command runs, **Then** the score
+   equals e02's, which is 0 when both the count and the order check fail (the flat-arm floor).
 3. **Given** the same input twice, through either studio host, **When** the command runs, **Then** the result bytes
    are identical.
 
@@ -151,7 +152,7 @@ A wrong input is refused with the studio exit-code table, never scored.
 - **SC-001**: On every development song of the equivalence set (all tests/fixtures/mgl/genres fixtures realised at a
   fixed seed, their flat ablations and at least 5 synthetic files), 100% of the fields `bars`, `boundaries`, `labels`,
   `count_ok`, `order_ok` and `score` equal e02 (identical, no tolerance).
-- **SC-002**: The flat ablation case gives score 0, as e02 does.
+- **SC-002**: Every flat ablation case scores what e02 scores, and at least one flat case of the set scores 0 (the floor).
 - **SC-003**: Two runs and both hosts give byte-identical results for the same input.
 - **SC-004**: Each refusal of User Story 3 gives its documented exit code and error code.
 - **SC-005**: `ctest -R "^(core\.r7_form_score|cli\.r7_form_score)$"` passes on the Release build.
