@@ -30,14 +30,14 @@ Kind and primary status are as frozen. The 17 primaries are E02 E03 E04 E05 E06 
 | E02 | contrast | yes | 616 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, TOST, Mann-Whitney AUC | D, I (recorded plans: ablated plan text and realised-note hashes only) | ablation kinds as registered; FOLLOW HARMONY not ablated (readiness row); notes-only segmentation equal to `scripts/r6/e02/segment_notes.py` as named in the entry |
 | E03 | contrast | yes | 294 | Spearman, wilcoxon exact, percentile bootstrap, permutation, Holm | D (non-R6-004 ENERGY fixtures, MG-894), S | ENERGY tests on non-R6-004 fixtures (deviation-log row 38) |
 | E04 | contrast | yes | 294 | cluster mean t, Wilson, cluster bootstrap, Mann-Whitney AUC, Holm | D, P | 2 refused plantings excluded from the primary, counted as misses in the sensitivity (pre-run row 2026-12-05) |
-| E05 | contrast | yes | 249 | exact binomial, Wilson | S | class list and item generator as registered |
+| E05 | contrast | yes | 249 | exact binomial, Wilson | S | class list and item generator as registered; the equivalence-only SEED_SHIFT is a test-mode override, refused in registered mode and written into result and manifest when used (MG-945 Y-decisions, B1) |
 | E06 | contrast | yes | 558 | exact binomial, Wilson | S, P | lock-case geometry; CLI and MCP principals both exercised; refusal classes |
 | E07 | check | | 242 | none | D, I | export roundtrip census |
 | E08 | contrast | yes | 261 | exact binomial, Wilson, rule of three | S | kill points as registered; no-resend on recovery |
 | E09 | check | | 141 | ICC, cluster bootstrap | S | seed list handling |
 | E10 | contrast | yes | 232 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, exact McNemar, Holm | D, I | random-search arm budget equality |
 | E11 | census | | 168 | none | S | four rankers over each pool |
-| E13 | census | | 196 | none | I (recorded calls: loader census counts only) | `scripts/r6/corpus/loader.py` behaviour as named in the entry |
+| E13 | census | | 196 | none | I (recorded calls: loader census counts only, meaning the number of calls loaded per source, provider and call class plus file manifest hashes; no stop-reason, cap-hit, refusal or malformed tally, and no loader refusal reason, on recorded data); S/P (the old test's synthetic corpus, for every other field; ruling 2026-12-07) | `scripts/r6/corpus/loader.py` behaviour as named in the entry |
 | E14 | check | | 244 | none | S | the 21 fault cells plus the 10-repeat determinism check |
 | E15 | check | | 296 | none | D | C16 poller retry ordering: every retry finishes before the CLI starts; attempt count in the log (C16 ruling); C22: request-sending mock command, `mg.mock_script` spec, mock consent and budget setup in the mock state directory only, `payload_categories` taken from the received payload (planted undeclared and missing category cases), the four emitted keys read without defaults (deviation-log E15 C22 row) |
 | E17 | contrast | yes | 539 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, TOST, Holm | D (31 dev passages), I (R6-004 seam rows) | `--seed S` on every call; `realisation_ok`; `notes_sha256_mismatch` refusal; `mg766_differs` None when `transition_counts` is absent (C14); sep/1 scope fields (MG-890); TRANSITION-track variants exploratory (pre-run rows) |
