@@ -1,8 +1,7 @@
 # Tasks: Migrate E63 and E57 to the CLI with their equivalence proofs (MG-936)
 
 **Input**: specs/936-mg-936-migrate-e63-e57-to-cli/ (plan.md, spec.md, research.md, data-model.md, contracts/)
-**Prerequisites**: G1 (MG-907, MG-909), the M1 entry command files, G4 (MG-923, brief_adherence core) on main; MG-935
-foundational work merged in this branch. Implementation starts only after `git merge main` brings G1, M1 and G4.
+**Prerequisites**: G1 (MG-907, MG-909), the M1 entry command files, G4 (MG-923, brief_adherence core) on main. Implementation starts only after `git merge main` brings G1, M1 and G4.
 **Tests**: required by the spec (FR-009, FR-010, SC-005).
 
 ## Phase 1: Setup
@@ -33,7 +32,7 @@ foundational work merged in this branch. Implementation starts only after `git m
 - [ ] T011 [US2] In tools/evidence/entries/e57.cpp implement `entry step --step random-plans`: per seed PyRandom("E57-random-SEED") candidates for attempts 1..RANDOM_PLANS x MAX_ATTEMPTS exactly as `random_plan` (MODE_STEPS keys constant, grammar harmony sentences from --root), written to steps/random-SEED-NNNN.mgl with steps/random-plans.json (sha256 per file)
 - [ ] T012 [US2] In tools/evidence/entries/e57.cpp rebuild LLM and stand-in rows from steps.json and recorded files, judge via labAttributeVerdicts(e57) plus genre, key_miss; random baseline tallies; comparisons (ITT, per protocol, Wilson round 6, b, c); shuffled control; key misses, genre, by-construction; X8 rows; grammar per arm; outcome; write realisations.json, comparisons.json, controls.json, x8.json, result.json
 - [ ] T013 [US2] Rewrite scripts/experiments/e57/analysis.py as the step list (missing sources and cell loader via corpus.py, recorded snapshot + adherence per bindable cell, stand-ins lab arm + adherence, random-plans step then the attempt loop with reproduce/snapshot/adherence, steps.json, one `entry analyze`), 50-120 lines
-- [ ] T014 [US2] Source check and synthetic-cell run cases for E57 in tests/evidence/entries/test_entries.cpp
+- [ ] T014 [US2] Source check and synthetic-cell run cases for E57 in tests/evidence/entries/test_entries.cpp; the random-plans candidates equal a fixture of the old `random_plan` sequence (first 20 attempts per seed, generated once from the oracle and pinned by sha256) and the MODE_STEPS key constant equals corpus.py's (FR-006, research R5)
 
 ## Phase 5: User Story 3 - Equivalence, constants and pinned behaviours (P1)
 
