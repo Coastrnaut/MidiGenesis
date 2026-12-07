@@ -111,6 +111,7 @@ Scope: the owner decision "all recommended" (relayed by the PM, 2026-12-07) move
 | O7 | clean-room compare and `reproduce` | the same verdict for each bundle pair (identical, or different with the same first differing offset per file, environment fields listed apart) | an identical pair; a pair that differs in one content byte; a pair that differs only in volatile fields (identical verdict); `reproduce` on a mock run on the same build (identical) |
 | O8 | `release assemble\|check`, lineage, claims tables and drift | the release manifest, README, PROV-JSON lineage records, claim and family tables and `numbers.md` byte-identical from the same mock results | a missing file and an altered file in a release (same `check` failure); a broken lineage link; a manuscript number that differs from its fragment (same drift item) |
 | O9 | thin wrappers | the same command-line arguments, exit codes and stdout/stderr contract as the old scripts for every path the runbooks and the `r6-*` skills call | one error case per exit code in the table |
+| O10 | recorded studio inputs (the runner records each studio result to a file and the C++ analysis reads it; lead design 2026-12-07, no general mock studio) | on each D/S mock or dry run: the same studio calls as today's in-process `ctx.studio` path (argv, order and count per unit); each recorded file byte-identical to the result today's path hands to the analysis; each file listed in the run manifest with path, sha256, argv and exit code; the analysis reads only listed files whose hash matches. Entries whose next call depends on an earlier result (for example E06 apply then read-back, E08 kill and recover, E29 loop, E17 per seed) keep that loop in the Python step list and record per step | an unlisted file, a file whose hash differs from the manifest, a file from another run id, and a missing file (each refused with the same record as a technical failure); a planted extra or reordered call (the call log differs and the check reports it) |
 
 ### 5.3 Record identity
 
@@ -120,6 +121,13 @@ The path map lists, before the group merges, every manifest or journal field who
 
 - Test harnesses (Python) are not checked here. Their results feed the tests above.
 - The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply unchanged to any generator that moves along with these groups.
+
+### 5.5 Recorded inputs and no-peek
+
+- Recorded studio outputs of registered inputs are outcome-bearing. They are produced only by the run of record, inside its own run folder, and carry that run's id.
+- Fixture files for tests and equivalence come only from D, S and P inputs, or from I inputs as non-outcome intermediates (section 1.3). Never from the holdout, its backup or the sealed briefs.
+- The registered-run no-peek check at the candidate SHA also covers recorded inputs: no recorded-input file whose manifest input hash matches a registered input exists before the run of record.
+- The C++ analysis refuses a recorded file without a manifest of the same run, so analysis cannot run on files gathered elsewhere.
 
 ## 6. Test-harness groups (tests/r6, tests/scripts to C++/CTest)
 
@@ -168,11 +176,11 @@ Lead decision (relayed by the PM, 2026-12-07): a harness that drives retained Py
 Fact check on main at caac7aaba: 41 of the 42 `tests/r6/eNN/test_eNN.py` files are not black-box. Each loads `analysis.py` in-process (`importlib.util.spec_from_file_location`), calls `mod.analyze(sim)` with an in-process fake studio context, and plants faults as Python callables (for example `plant_route=lambda ...` in E17). Most also set module attributes or call internal functions (for example `mod.VARIANT_SET_SHA256 = None` in E17). Only `test_e13.py` runs the entry through the repository runner on a planted root.
 
 So, under the lead's own rule, the 41 in-process files stay Python. A file of them converts only if all of these hold:
-1. A subprocess seam exists for the fake studio: the analysis runs through the runner in `--mock`/`--dry-run` mode against a fake studio executable whose responses come from fixture files. Adding that seam to the runner is itself a runner change, under section 5 rows O2, O3 and O9.
+1. The input-file contract is in place (lead design 2026-12-07, replacing the fake-studio seam): the migrated analysis takes the studio results it needs as recorded input files (row O10). Converted tests feed it fixture files, and planted callables become planted fixture files. Only the runner's failure handling (crash, timeout, start failure) uses small test-only stand-in programs, under rows O2, O3 and O9. Non-planted fixtures are studio outputs on D or S inputs, pinned by sha256. A regeneration test rebuilds them from the current build and compares, so a studio change cannot leave stale fixtures passing unnoticed.
 2. Every planted callable is re-expressed as a response fixture, and the mutation run (6.2 item 5) shows each old planted case failing in both.
 3. No assertion depends on a module attribute override or an internal function call. Any assertion that does stays in a Python test (T3 rule), so the file splits or stays Python.
 
-Owner decision (relayed by the PM, 2026-12-07): "Convert all 41, scheduled last". Conditions (1)-(3) are binding. The fake-studio seam comes first and passes O2, O3 and O9. Assertions under (3) go into a small residual Python file per entry, checked against `docs/lab/round7/residual-python-baseline.md` (159 internal-access sites in 41 files).
+Owner decision (relayed by the PM, 2026-12-07): "Convert all 41, scheduled last". Conditions (1)-(3) are binding. The input-file contract (O10) and the failure stand-ins (O2, O3, O9) come first. Assertions under (3) go into a small residual Python file per entry, checked against `docs/lab/round7/residual-python-baseline.md` (159 internal-access sites in 41 files).
 
 Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ tests in every case.
 
