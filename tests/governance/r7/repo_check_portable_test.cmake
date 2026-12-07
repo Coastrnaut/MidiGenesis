@@ -29,9 +29,8 @@ function(_scan base out)
         string(REPLACE ";" "<sc>" text "${text}")
         string(REPLACE "[" "<lb>" text "${text}")
         string(REPLACE "]" "<rb>" text "${text}")
-        string(REPLACE "" "" text "${text}")
-        string(REPLACE "
-" ";" lines "${text}")
+        string(REPLACE "\r" "" text "${text}")
+        string(REPLACE "\n" ";" lines "${text}")
         set(i 0)
         foreach(l IN LISTS lines)
             math(EXPR i "${i} + 1")
