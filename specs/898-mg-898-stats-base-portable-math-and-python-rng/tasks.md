@@ -48,3 +48,11 @@ T004 and T006 (pins) can run together; T005 and T011 touch different files.
 ## Implementation strategy
 
 MVP = US1 + US2 (the base later features need); US3/US4 complete the acceptance.
+
+## Coverage notes (analyze 2026-12-07)
+
+FR-001 T002 T004 T005; FR-002 T003 T004; FR-003 T003 T004; FR-004 T003 T006 T007; FR-005 T003 T006 T007; FR-006 T011;
+FR-007 T008 T012; FR-008 T002 T003 (the configure-time mg_core link check and governance.qt_free_core cover the Qt-free
+rule); FR-009 T001 T010; FR-010 T013 (stats.py and validated_methods.json untouched in the diff); FR-011 T003 (the
+constants table the overrides object compares with; `stats describe` has no overridable parameter, the commands of
+MG-899..MG-902 write it); FR-012 T009.
