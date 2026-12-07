@@ -1,8 +1,4 @@
-# Build targets that fail on macOS today (docs/lab/macos.md, H3 failure table). macos-ci.yml lets only these fail;
-# remove a line when it builds.
-# B1 MAC-LINK-001, shared: tests/usability.cmake:20 passes the MSVC linker option /MAP on every platform.
-mg_studio_tests
-# B2 MAC-WARN-004, shared: tests/tools/real_validation.cpp jsonDump unused off Windows (-Werror,-Wunused-function).
-mg_real_validation
-# B3 MAC-CC-010: still includes <windows.h> (not in the C47a brief).
-test_fluidsynth_loader
+# Build targets that fail on macOS today: the D1 run on integ 7a4de3551 + MAC-RUN-007 (docs/lab/macos.md). macos-ci.yml
+# lets only these fail; a line is "<target>  # <id>, <owner>: <reason>". Remove a line when it builds (the job prints a
+# notice for listed targets that build).
+test_fluidsynth_loader  # B3 MAC-CC-010, engineering fix round (C47a follow-up): still includes <windows.h>

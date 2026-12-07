@@ -1,563 +1,155 @@
-# Full-tree tests that do not pass on macOS today (docs/lab/macos.md, H3 failure table at b8e9ca7ae: 1263 passed,
-# 56 failed, 502 not run). One exact ctest name per line; text after # is a comment. macos-ci.yml does not run these;
-# any other failure fails the job. Remove a line when its fix lands. Most "not run" entries come from mg_qt_tests and
-# mg_studio_tests not being built (known-build-failures.txt B1-B3).
-cli.r6_operator_replay
-cli.r6_studio_analyze_composite
-cli.r6_studio_analyze_seeds
-cli.r6_studio_branch
-cli.r6_studio_edit
-cli.r6_studio_plan
-cli.r6_studio_replay
-cli.r6_studio_reproduce_mgl
-cli.r6_studio_script
-cli.r6_studio_script_kill_census
-cli.r6_studio_song
-cli.r6_ws_promote_merge
-cli.r7_linux_hosts
-cli.r7_seam_table
-cli.r7_stats_bootstrap
-cli.r7_stats_multiverse
-cli.r7_stats_power
-cli.r7_stats_proportion
-core.metric_baseline
-core.r6_archive_cross_version
-core.r6_archive_data_only
-core.r7_platform_seam
-core.r7_stats_multiverse
-core.r7_stats_python_math
-core.r7_stats_python_math_forged_crt
-evidence.r7_selfcheck
-fluidsynth.tool_selftest
-governance.ledger_extend_negative
-governance.ledger_extend_round5_negative
-governance.ledger_validator
-governance.ledger_wording
-governance.r6_agent_slot_cmake
-governance.r6_journal_atomic
-governance.r6_journal_kill_points
-governance.r6_journal_kill_points_2
-governance.r6_journal_kill_points_3
-governance.r6_journal_kill_points_4
-governance.r6_journal_resume
-governance.r6_ledger_cpp_bind_diff
-governance.r6_ledger_cpp_record_diff
-governance.r6_ledger_cpp_set_diff
-governance.r6_mg_ledger_commands
-governance.r6_multikey_redaction
-governance.r6_pin_manifest
-governance.r6_selfcheck_planted
-governance.r6_stats_parity
-governance.r6_stats_power
-governance.r6_stats_reference_values
-governance.r6_test_honesty
-governance.round6_amend_sequence
-governance.temp_leak
-governance.workspace_access
-governance.workspace_fault_oracle
-governance.workspace_sqlite_oracle
-gui.r6_composer_cancel_stops_request
-gui.r6_composer_respects_session_limits
-gui.r6_connect_cancel_restores_offer
-gui.r6_connect_local_not_ready_explained
-gui.r6_cost_panel_shows_spend
-gui.r6_end_user_failure_paths
-gui.r6_keys_panel
-gui.r6_promote_merges_main_edits
-gui.r7_linux_offscreen
-mgl.decompile
-midi.roundtrip_probe_list
-midi.roundtrip_probe_self_check
-midi.roundtrip_probe_self_check_drop
-oracle.export_bundle
-oracle.production_midi_fixture
-oracle.visual_av
-oracle.visual_av_delayed
-perf.ceiling
-perf.frame_budget_smoke
-perf.interaction_latency_smoke
-perf.memory_budget_smoke
-perf.roll_render_bench_smoke
-perf.startup_resume_smoke
-perf.studio_baseline_smoke
-perf.workspace_scale_smoke
-policy.repo_hygiene
-qt.r7_credential_store
-qt.r7_linux_services
-qt.r7_transcript_cipher_linux
-qt.real_song_resume_commits_once
-research.r7_equiv_e59
-research.r7_helpers
-research.r7_recording_step
-test_ab_audition
-test_accessibility_gate
-test_accessibility_review
-test_accessible_alerts
-test_accessible_arrangement
-test_accessible_naming
-test_accompaniment_textures
-test_agent_filters_panel
-test_agent_findings_panel
-test_agent_handoff_panel
-test_agent_overlay_panel
-test_ai
-test_ai_account
-test_ai_activity_view
-test_ai_connection_e2e
-test_ai_connection_wiring
-test_ai_settings_page
-test_ai_song_flow
-test_algorithmic_form
-test_analysis
-test_approval_inbox_panel
-test_arpeggio_extensions
-test_arrangement_integration
-test_arrangement_template_panel
-test_arrangement_templates
-test_async_jobs
-test_audio_integration
-test_audio_listening
-test_audit
-test_audit_replay
-test_autonomous_mode
-test_autonomous_sqlite
-test_aux_windows
-test_bass_interaction
-test_blind_listening
-test_brief_panel
-test_budget
-test_budget_http
-test_budget_link_sqlite
-test_calibration
-test_campaign
-test_cancellation
-test_cancellation_sqlite
-test_candidate_annotation_panel
-test_candidate_browser_panel
-test_candidate_decisions_panel
-test_candidate_diff_panel
-test_candidate_feedback_sqlite
-test_candidate_store
-test_candidate_store_sqlite
-test_canonic_forms
-test_catalog
-test_chunked_render
-test_claude_connect
-test_claude_messages
-test_cloud_regression
-test_collaborative_mode
-test_collaborative_sqlite
-test_command_palette
-test_comparative_benchmark
-test_comparative_real_arms
-test_compare_metrics_panel
-test_comparison_journey_sqlite
-test_composer_accessibility
-test_composer_journey
-test_composer_resume_run
-test_composer_role_tools
-test_composer_session
-test_composer_workbench
-test_composer_workbench_core
-test_conflict_resolution
-test_connect_claude_dialog
-test_connection_status_indicator
-test_consent
-test_consent_dialog
-test_consent_gate
-test_consent_policy
-test_context_ai_actions
-test_context_chain
-test_context_inspector
-test_context_minimization
-test_contrast_audit
-test_core_model
-test_cost_token_panel
-test_counterpoint_expansion
-test_crash_after_candidate
-test_crash_after_dispatch
-test_crash_before_dispatch
-test_crash_during_approval
-test_crash_during_manual_edit
-test_credentials
-test_critic_guided
-test_crossover_catalog
-test_dependency_invalidation
-test_diversity
-test_diversity_search
-test_dock_consolidation
-test_document_workspace
-test_dpi_scaling
-test_dpi_scaling_125
-test_dpi_scaling_150
-test_dpi_scaling_200
-test_dynamical_systems
-test_edit
-test_edit_sync
-test_endpoint_policy
-test_energy_curve_panel
-test_evaluation
-test_evolution
-test_export
-test_export_assistant
-test_expression_generation
-test_expression_lane
-test_extensions
-test_fault_archive_portability
-test_fault_consent_race
-test_fault_corruption
-test_fault_disk_access
-test_fault_edit_race
-test_first_run_accessibility
-test_fluidsynth_backend
-test_fluidsynth_loader
-test_focus_traversal
-test_generator_browser
-test_generators
-test_genre_profiles
-test_global_transport
-test_graph_composition
-test_groove_algorithms
-test_guided_mode
-test_guided_sqlite
-test_guided_tour
-test_harmonic_progressions
-test_harmony_lane_panel
-test_history_integration
-test_history_portability
-test_human_study
-test_hybrid_run
-test_inline_correction_panel
-test_instrument_browser
-test_instrument_browser_panel
-test_instrument_idioms
-test_instrument_preview
-test_instrument_source
-test_integer_sequences
-test_journey_followups
-test_key_accounts
-test_key_audition
-test_key_file
-test_key_file_panel
-test_keyboard_action_map
-test_keyboard_journey
-test_lab
-test_layered_roll_accel
-test_layered_roll_accessibility
-test_layered_roll_audition_bridge
-test_layered_roll_clipboard
-test_layered_roll_create
-test_layered_roll_drums
-test_layered_roll_focus
-test_layered_roll_gate
-test_layered_roll_guides
-test_layered_roll_keyboard
-test_layered_roll_move
-test_layered_roll_multiedit
-test_layered_roll_navigation
-test_layered_roll_navigation_scale125
-test_layered_roll_navigation_scale150
-test_layered_roll_navigation_scale200
-test_layered_roll_overlap
-test_layered_roll_playhead
-test_layered_roll_proposal
-test_layered_roll_raster
-test_layered_roll_selection
-test_layered_roll_snap
-test_layered_roll_stress
-test_levels
-test_llm_client
-test_lmstudio_log_notice
-test_local_compatible
-test_local_detect
-test_local_refinement
-test_localization
-test_loop_region_audition
-test_math
-test_mcp_arrangement
-test_mcp_catalog
-test_mcp_edit
-test_mcp_evaluation
-test_mcp_evolution
-test_mcp_export
-test_mcp_fuzz
-test_mcp_generators
-test_mcp_harmony
-test_mcp_host_config
-test_mcp_inspection
-test_mcp_melody
-test_mcp_permissions
-test_mcp_protocol
-test_mcp_quotas
-test_mcp_registry
-test_mcp_resources
-test_mcp_rhythm
-test_mcp_role_ingestion
-test_mcp_role_tools
-test_mcp_server
-test_mcp_workspace
-test_melodic_expectation
-test_melody_search
-test_memory_budget
-test_meter_service
-test_meters
-test_metric_audio
-test_metric_catalog
-test_metric_development
-test_metric_expressive
-test_metric_form
-test_metric_groove
-test_metric_harmonic
-test_metric_interval
-test_metric_pitch
-test_metric_registry
-test_metric_rhythm
-test_metric_tension
-test_metric_texture
-test_metric_validity
-test_metric_voice
-test_mgl_advanced_panel
-test_mgl_arrangement
-test_mgl_ast
-test_mgl_cli
-test_mgl_compiler
-test_mgl_corpus
-test_mgl_coverage
-test_mgl_decompiler
-test_mgl_editor
-test_mgl_editor_support
-test_mgl_format
-test_mgl_harmony
-test_mgl_lexer
-test_mgl_motif
-test_mgl_parser
-test_mgl_patch
-test_mgl_preview
-test_mgl_robustness
-test_mgl_schema
-test_mgl_semantic
-test_mgl_time
-test_mgl_transaction
-test_mgl_workspace
-test_midi
-test_midi_input
-test_midi_output
-test_midi_recording
-test_minimalism_phase
-test_mixer
-test_motif_lane_panel
-test_motif_transforms
-test_mutation_catalog
-test_narrative_energy
-test_netpolicy
-test_next_action_card
-test_noncolor_cues
-test_notifications
-test_offline_fallback_panel
-test_open_progress
-test_orch_bass
-test_orch_context
-test_orch_coordination
-test_orch_counterpoint
-test_orch_critic
-test_orch_expression
-test_orch_form
-test_orch_genre
-test_orch_harmony
-test_orch_iteration
-test_orch_lead_composer
-test_orch_melody
-test_orch_orchestrator
-test_orch_percussion
-test_orch_revision
-test_orch_rhythm
-test_orch_state
-test_orch_theorist
-test_orch_transition
-test_orchestration_textures
-test_paired_stats
-test_pairwise_judge_chain
-test_palette_catalogue
-test_panel_help
-test_panels_tab
-test_pause_resume
-test_pause_resume_sqlite
-test_payload_inspector
-test_payload_inspector_dialog
-test_percussion_composition
-test_phrase_architecture
-test_plan_card_panel
-test_plan_editor_panel
-test_playback_accessibility
-test_playback_library
-test_preference_feedback_panel
-test_preference_model
-test_privacy
-test_privacy_payload
-test_production_midi
-test_professional_mode
-test_progress_map_panel
-test_project
-test_project_header
-test_prompt_history_panel
-test_prompt_history_sqlite
-test_prompt_kit_local_body
-test_proposal_detail_panel
-test_provenance_badge_label
-test_provider_audit_sqlite
-test_provider_budget_sqlite
-test_provider_contract
-test_provider_entrypoints
-test_provider_factory
-test_provider_factory_outcome
-test_provider_handoff_dialog
-test_provider_integration_gate
-test_provider_local
-test_provider_panel
-test_provider_parameters
-test_provider_parameters_panel
-test_provider_profile
-test_provider_profiles_store
-test_provider_settings
-test_provider_smoke
-test_provider_studio
-test_qnam_no_resend
-test_queue_controls_panel
-test_quick_start_wizard
-test_ranking
-test_reaction_automata
-test_real_song_production
-test_reduced_motion
-test_refused_plan_archive
-test_refused_plan_view
-test_region_instruction_panel
-test_region_lock_panel
-test_register_planner_dialog
-test_render_cache
-test_render_fallback
-test_resilience
-test_resilience_http
-test_response_isolation
-test_response_isolation_chain
-test_responsive_layout
-test_responsive_layout_150
-test_responsive_layout_200
-test_result_ingestion
-test_result_summary_panel
-test_resume_routing_sqlite
-test_retry_policy_sqlite
-test_review_hub
-test_reviewer_dashboard_panel
-test_revision_request_panel
-test_rhythm_grammar
-test_role_catalog_panel
-test_role_config_panel
-test_role_context
-test_role_routing
-test_role_task_cards_panel
-test_role_views_dock
-test_roll_commit_rebind
-test_round4_accessibility_gate
-test_run_policy_panel
-test_section_edit_panel
-test_security
-test_session_controls_bar
-test_session_gate_sqlite
-test_session_service
-test_session_sqlite
-test_session_view_restore
-test_session_workspace
-test_settings_window
-test_shell_parity
-test_shell_presentation
-test_shortcut_help
-test_side_by_side_panel
-test_simple_mode
-test_smf_export_v2
-test_song
-test_spectral_mappings
-test_stage_history_panel
-test_staged_campaign
-test_start_screen
-test_stochastic_phrases
-test_stream
-test_streaming_claude
-test_streaming_preview
-test_streaming_studio
-test_structure_adherence
-test_structured
-test_structured_claude
-test_studio
-test_studio_autosave
-test_studio_backup
-test_studio_branch_switch
-test_studio_checkpoint
-test_studio_disk_fault
-test_studio_history_search
-test_studio_merge
-test_studio_pages
-test_studio_prefs
-test_studio_promotion
-test_studio_recovery
-test_studio_restore
-test_studio_shutdown
-test_studio_storage
-test_system_prefs
-test_task_assignment
-test_task_conflict_panel
-test_task_dag
-test_task_event_strip
-test_task_lifecycle
-test_template_panel
-test_tempo_position
-test_text_scale
-test_theme_tokens
-test_theme_tokens_200
-test_theory
-test_timeline_compare_panel
-test_timeline_view
-test_tonal_motion
-test_tool_loop
-test_tool_use_claude
-test_track_manager_panel
-test_track_mixer
-test_track_naming
-test_transcript_controls
-test_transition_generation
-test_transport_cache
-test_transport_service
-test_transport_state
-test_variant_generation_panel
-test_variant_ranking_panel
-test_velocity_lane
-test_visual
-test_visualization_integration
-test_voice_leading
-test_workbench_workspace
-test_worker_host
-test_workspace_archive
-test_workspace_archive_import
-test_workspace_atomic
-test_workspace_backup
-test_workspace_crash
-test_workspace_disk_faults
-test_workspace_durability
-test_workspace_journal
-test_workspace_lock
-test_workspace_migration
-test_workspace_persistence_e2e
-test_workspace_portable_transcripts
-test_workspace_powerloss
-test_workspace_restore
-test_workspace_sqlite
-test_workspace_switcher
-test_workspace_versions
-test_workspace_writer
-test_ws_cli
-usability.task_success_smoke
-ux.inventory_drift
-ux.r6_metric_tooltip
-ux.screenshot_inventory_plan
-ux.studio2_first_song
-ux.usability_baseline
-workspace.ws_cli_process
+# Full-tree tests that do not pass on macOS today: the D1 run on integ 7a4de3551 + MAC-RUN-007 (docs/lab/macos.md,
+# 2026-12-07 D1 delta table). One exact ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the
+# comment. Lines without a reason count as failures. Tests whose program is not built (ctest reports no command; only a
+# target in known-build-failures.txt can be missing, the build step checks that) are skipped by the workflow itself and
+# are not listed here. Tests the core job runs are not listed either. Regenerate after every run; remove a line when its
+# fix lands.
+cli.r6_operator_replay  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+evidence.r7_selfcheck  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+governance.r6_selfcheck_planted  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+research.r7_equiv_e59  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+research.r7_helpers  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+research.r7_recording_step  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+cli.r6_studio_analyze_composite  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r6_studio_analyze_seeds  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_seam_table  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_stats_bootstrap  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_stats_multiverse  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_stats_power  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_stats_proportion  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+governance.r6_stats_parity  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
+cli.r7_linux_hosts  # MAC-RUN-009, engineering fix round: drive-letter-only MCP host paths, bench params below 2, macOS host branch
+governance.ledger_extend_negative  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.ledger_extend_round5_negative  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.ledger_validator  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.ledger_wording  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.r6_ledger_cpp_bind_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.r6_ledger_cpp_record_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.r6_ledger_cpp_set_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.r6_mg_ledger_commands  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.round6_amend_sequence  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
+governance.r6_agent_slot_cmake  # MAC-TEST-017, engineering fix round: Windows slot tooling, goes on the windows_only list
+governance.r6_journal_atomic  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_journal_kill_points  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_journal_kill_points_2  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_journal_kill_points_3  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_journal_kill_points_4  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_journal_resume  # MAC-TEST-019, engineering fix round: taskkill
+governance.r6_pin_manifest  # MAC-GOV-003, engineering fix round: ledger_hit.posix.txt not in the pin manifest
+governance.r6_stats_power  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
+governance.r6_stats_reference_values  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
+governance.r6_test_honesty  # B3, engineering fix round: flags the tests whose program (mg_qt_tests) is not built
+governance.temp_leak  # MAC-TEST-019, engineering fix round: cannot judge while the taskkill journal tests fail
+governance.workspace_fault_oracle  # B3, engineering fix round: runs mg_qt_tests, which is not built
+governance.workspace_sqlite_oracle  # B3, engineering fix round: runs mg_qt_tests, which is not built
+workspace.ws_cli_process  # B3, engineering fix round: runs mg_qt_tests, which is not built
+gui.r6_composer_respects_session_limits  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+gui.r6_cost_panel_shows_spend  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+gui.r6_end_user_failure_paths  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+perf.interaction_latency_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+perf.memory_budget_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+perf.startup_resume_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+perf.studio_baseline_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_accessible_alerts  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_accessible_arrangement  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_agent_overlay_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_ai_connection_e2e  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_arrangement_integration  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_arrangement_template_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_async_jobs  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_aux_windows  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_command_palette  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_composer_journey  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_composer_resume_run  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_context_inspector  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_cost_token_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_crash_during_manual_edit  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_document_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_layered_roll_gate  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_mgl_advanced_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_mgl_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_next_action_card  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_notifications  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_offline_fallback_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_open_progress  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_plan_card_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_progress_map_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_project_header  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_prompt_history_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_provider_handoff_dialog  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_refused_plan_view  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_region_lock_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_review_hub  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_role_catalog_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_role_views_dock  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_roll_commit_rebind  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_run_policy_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_session_controls_bar  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_session_view_restore  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_session_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_shell_parity  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_shell_presentation  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_simple_mode  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_autosave  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_backup  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_branch_switch  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_checkpoint  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_disk_fault  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_history_search  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_merge  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_promotion  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_recovery  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_restore  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_shutdown  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_studio_storage  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_task_event_strip  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_template_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_timeline_compare_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_variant_generation_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_visualization_integration  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+test_workbench_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+ux.screenshot_inventory_plan  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+ux.studio2_first_song  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
+gui.r6_promote_merges_main_edits  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_agent_findings_panel  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_ai_activity_view  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_ai_song_flow  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_guided_tour  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_journey_followups  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_mgl_editor  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_responsive_layout  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_responsive_layout_150  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_responsive_layout_200  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_role_task_cards_panel  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+test_start_screen  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
+perf.workspace_scale_smoke  # MAC-TEST-018 class, engineering fix round: workspace_scale_bench not found where the script looks; recheck after the fix round
+test_accessibility_gate  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_accessibility_review  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_accessible_naming  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_brief_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_composer_accessibility  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_harmony_lane_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_midi_recording  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_plan_editor_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_quick_start_wizard  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_round4_accessibility_gate  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_studio  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_crash_after_candidate  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
+test_crash_after_dispatch  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
+test_crash_before_dispatch  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
+test_crash_during_approval  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
+test_first_run_accessibility  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_generator_browser  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_keyboard_action_map  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_keyboard_journey  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_shortcut_help  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_midi_input  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
+test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
+test_provider_panel  # MAC-SEC-001, Mac task 5: Credential Manager round trip; macOS Keychain store must not use the login keychain in tests
+usability.task_success_smoke  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)
+ux.inventory_drift  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)
+ux.usability_baseline  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)
+oracle.export_bundle  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
+oracle.production_midi_fixture  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
+oracle.visual_av  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
+oracle.visual_av_delayed  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
