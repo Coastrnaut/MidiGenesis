@@ -1,0 +1,8 @@
+exit=0
+{
+  "cluster_reason": "method_not_validated: cluster_bootstrap_ci below 20 clusters",
+  "entry": "E02",
+  "outcome": "invalid",
+  "problems": [],
+  "schema": "mg.evidence.result_check/1"
+}

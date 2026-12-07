@@ -1,0 +1,98 @@
+exit=0
+{
+  "deviations": [],
+  "entry": "E01",
+  "fallback_used": null,
+  "method_gate": "skipped",
+  "methods_refused": [],
+  "mode": "registered",
+  "outcome": "pass",
+  "provenance": {
+    "core-release": {
+      "build_type": "Release",
+      "clis": {
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "<sha>",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.50 (planted)",
+            "engineVersion": "planted-1",
+            "fpMode": "precise",
+            "qt": false,
+            "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "compiler": "MSVC 19.50 (planted)",
+      "engine_version": "planted-1",
+      "fp_mode": "precise",
+      "preset": "windows-msvc-core-release",
+      "qt": false
+    },
+    "release": {
+      "build_type": "Release",
+      "clis": {
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "<sha>",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.50 (planted)",
+            "engineVersion": "planted-1",
+            "fpMode": "precise",
+            "qt": false,
+            "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "compiler": "MSVC 19.50 (planted)",
+      "engine_version": "planted-1",
+      "fp_mode": "precise",
+      "preset": "windows-msvc-release",
+      "qt": false
+    }
+  },
+  "refusal": null,
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e01/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "961e87c623e846120f6005f84d169387060ae2afbda8ad6b382c3dee5d95a40a",
+      "status": "pass",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "source commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "pass",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "pass",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "117e34513dc3a3f511ee83f78c8f006536d15bf6",
+      "status": "pass",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "weight check (no inferential primary)",
+      "status": "skipped",
+      "step": "method_gate"
+    }
+  ]
+}

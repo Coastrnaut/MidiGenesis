@@ -1,0 +1,35 @@
+exit=0
+{
+  "counts": {
+    "major": 1,
+    "minor": 0
+  },
+  "entry": "E14",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "findings": [
+    {
+      "class": "D1",
+      "detail": "arm a declared n 1, achieved 0",
+      "name": "comparison_not_run",
+      "severity": "major"
+    }
+  ],
+  "not_checked": [
+    "result.json (missing or unreadable)",
+    "attempts.jsonl (missing or unreadable)"
+  ],
+  "not_declared": [
+    "intervals (D3)",
+    "unit (D4)",
+    "fault_classes (D5)",
+    "predictions (D8)",
+    "parameters (D9)",
+    "registration (D10)",
+    "exclusion_rules (X2)",
+    "primary_metric (X4)",
+    "max_units (X5)"
+  ],
+  "outcome": null,
+  "registry": "Registry: internal. Entry E14 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.",
+  "schema": "midigenesis.r6.deviations.v1"
+}

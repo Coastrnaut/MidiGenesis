@@ -210,6 +210,7 @@ function(normalise var)  # binary hashes vary per build; paths below WORK and SR
     file(TO_NATIVE_PATH "${SRC}" nsrc)
     string(REPLACE "${nsrc}" "<SRC>" t "${t}")
     string(REPLACE "${SRC}" "<SRC>" t "${t}")
+    string(REPLACE [[<SRC>\md\]] "<SRC>/md/" t "${t}")  # Windows prints native separators
     set(${var} "${t}" PARENT_SCOPE)
 endfunction()
 

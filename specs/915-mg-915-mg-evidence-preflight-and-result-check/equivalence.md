@@ -7,7 +7,7 @@ this branch. The oracle is that Python itself: tests/evidence/runner/runner.cmak
 planted input (`python -I scripts/experiments/run_experiment.py ...`, `evidence.py wording ...`, and three short helper
 scripts it writes into its work folder: the preflight report rebuilt from the run folder's manifest.json and
 result.json, `validate()` plus `Run.check_cluster_counts` on one result, nothing else). `-DMODE=live -DUPDATE=ON`
-pinned the records into tests/evidence/runner/expected/ (VERDICT_COUNT files). evidence.r7_preflight and
+pinned the records into tests/evidence/runner/expected/ (50 files: 48 cases plus the two deviations.md files --write produced). evidence.r7_preflight and
 evidence.r7_result_check compare against those pins without Python; governance.r7_runner_parity runs the Python live
 whenever Python is found.
 
@@ -33,7 +33,18 @@ occur in it.
 
 ## Verdicts
 
-VERDICTS_TABLE
+| case group | result |
+|---|---|
+| preflight: steps, details, refusal code and reason, mode, deviations, provenance (dry and registered), method gate, fallback, exit 0/7 | equal (19/19) |
+| result check: validate() problems in order, cluster-count reason, outcome | equal (16/16) |
+| result wording: rows per file sorted by line, CRLF input, exit 0/5/3 (all, clean, one file missing) | equal (3/3) |
+| deviations: findings D1-D10 and X1-X6, counts, not_declared, not_checked, registry text | equal (7/7) |
+| deviation-summary and deviations --write (section merge; written deviations.md bytes) | equal (1/1, 2/2, files 2/2) |
+| usage errors (--bin-root with --dev-bin, a malformed id, an unknown entry): exit 2 | checked in runner.cmake |
+| mg_evidence_poll self-test (Windows): loopback listener seen in the owner-pid tables, bound-only socket seen by the Bound sweep | passed |
+
+Live run 2026-12-07 (Python 3.12.10): `r7_runner_parity: OK (48 cases, mode live)`; pinned: `r7_runner: OK (48 cases, mode
+pinned)`. Paths of the wording rows are written with `/` after `<SRC>` (Windows prints native separators).
 
 ## Known differences
 

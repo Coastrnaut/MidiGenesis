@@ -1,0 +1,55 @@
+exit=0
+{
+  "deviations": [],
+  "entry": "E01",
+  "fallback_used": null,
+  "method_gate": "skipped",
+  "methods_refused": [],
+  "mode": "dry",
+  "outcome": "pass",
+  "provenance": {},
+  "refusal": null,
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e01/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "dry run (frozen: True)",
+      "status": "skipped",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "dry run without binaries",
+      "status": "skipped",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "dry run (set 1111111111111111111111111111111111111111111111111111111111111111)",
+      "status": "skipped",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "dry run (clean: True)",
+      "status": "skipped",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "weight check (no inferential primary)",
+      "status": "skipped",
+      "step": "method_gate"
+    }
+  ]
+}

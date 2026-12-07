@@ -1,0 +1,10 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E01",
+  "outcome": "invalid",
+  "problems": [
+    "not_estimable needs a non-empty coverage table"
+  ],
+  "schema": "mg.evidence.result_check/1"
+}

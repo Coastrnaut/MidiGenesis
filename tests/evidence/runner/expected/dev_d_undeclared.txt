@@ -1,0 +1,29 @@
+exit=0
+{
+  "counts": {
+    "major": 0,
+    "minor": 0
+  },
+  "entry": "E15",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "findings": [],
+  "not_checked": [
+    "D6 (no git history for the analysis folder)"
+  ],
+  "not_declared": [
+    "arms (D1, X1)",
+    "intervals (D3)",
+    "unit (D4)",
+    "fault_classes (D5)",
+    "predictions (D8)",
+    "parameters (D9)",
+    "registration (D10)",
+    "exclusion_rules (X2)",
+    "primary_metric (X4)",
+    "max_units (X5)",
+    "seeds (X6)"
+  ],
+  "outcome": "support",
+  "registry": "Registry: internal. Entry E15 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.",
+  "schema": "midigenesis.r6.deviations.v1"
+}
