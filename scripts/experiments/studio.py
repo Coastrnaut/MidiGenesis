@@ -1683,8 +1683,9 @@ class api:
         return client.call("replay", *words, **given(locals()))
 
     @staticmethod
-    def reproduce(client, *words, branch: str = None, engine_mode: str = None, expect_sha256: str = None,
-                  mgl: str = None, recorded: str = None, revision: str = None, **host) -> Result:
+    def reproduce(client, *words, branch: str = None, engine_family: str = None, engine_mode: str = None,
+                  expect_sha256: str = None, mgl: str = None, recorded: str = None, revision: str = None,
+                  **host) -> Result:
         return client.call("reproduce", *words, **given(locals()))
 
     @staticmethod
@@ -1774,7 +1775,8 @@ class api:
         return client.call("validity levels", *words, **given(locals()))
 
     @staticmethod
-    def validity_matrix(client, *words, branch: str = None, metrics: str = None, **host) -> Result:
+    def validity_matrix(client, *words, branch: str = None, engine_family: str = None, metrics: str = None,
+                        **host) -> Result:
         return client.call("validity matrix", *words, **given(locals()))
 
     @staticmethod
