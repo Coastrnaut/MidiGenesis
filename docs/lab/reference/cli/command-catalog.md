@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 103
+Catalog version: mg.studio.catalog/1 minor 107
 
-Commands: 103. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 107. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -10515,6 +10515,470 @@ Output schema (`result`):
     "notes",
     "notes_sha256",
     "realisation"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures generate
+
+the MG-725 theory fixture split (--split dev|test) or the version 2 set (--version 2 --root REPO) from C++, byte-identical to validity.py
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `generated`
+
+Examples:
+
+- `studio theory fixtures generate --split dev --out {outdir} --json` -> exit 0: the MG-725 version 1 development split, byte-identical to tests/r6/theory/fixtures/dev
+- `studio theory fixtures generate --split train --out {outdir} --json` -> exit 2: an unknown split is refused with studio.usage.params
+- `studio theory fixtures generate --split dev --out {outdir}/missing --json` -> exit 3: a missing output folder is studio.io.output
+- `studio theory fixtures generate --version 2 --split test --out {outdir} --json` -> exit 2: version 2 has only the development set
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "definitions": {
+      "description": "frozen definitions file whose sha256 the labels carry (default: the frozen version 1 sha256)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing folder; the files are written under <out>/<split>/",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "write into a non-empty <out>/<split>/ (same-named files are replaced, others left alone)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "version 2: the repository root holding the committed inputs (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "split": {
+      "description": "the MG-725 split: dev (1,605 files, committed) or test (36,264 files, pinned by group hashes)",
+      "enum": [
+        "dev",
+        "test"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "description": "1 (default): the MG-725 split; 2: the MG-874/882/887 version 2 set (dev only) under <out>/fixtures-v2/",
+      "enum": [
+        1,
+        2
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "split",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "groups": {
+      "description": "plan group -> {files, sha256 (set hash of the group's files)}",
+      "type": "object"
+    },
+    "manifest_sha256": {
+      "description": "version 2: sha256 of the regenerated manifest.json",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "generated"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "description": "{written, files}; written is false in a dry run",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_generate/1"
+      ],
+      "type": "string"
+    },
+    "set_sha256": {
+      "description": "set hash of every file, as the MG-725 manifest records it (dev paths prefixed dev/)",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "test"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "enum": [
+        1,
+        2
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "split",
+    "definitions_sha256",
+    "files",
+    "groups",
+    "set_sha256",
+    "output",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures check
+
+the MG-725 fixture manifest check from C++ (validity.py `theory check` problems; --no-regenerate, --self-test)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio theory fixtures check --root {outdir}/missing --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "no_regenerate": {
+      "description": "check the committed files only (no regeneration of the dev and test splits)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "repository root holding tests/r6/theory/fixtures and the frozen definitions (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "self_test": {
+      "description": "also plant validity.py's seven defects in memory copies and require each to be reported",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures check-definitions
+
+the frozen theory definitions check from C++ (validity.py `theory check-definitions`; --self-test)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio theory fixtures check-definitions --root {outdir}/missing --json` -> exit 3: a root without the frozen definitions is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "root": {
+      "description": "repository root holding the frozen definitions and the version 1 manifest (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "self_test": {
+      "description": "also check validity.py's three planted definitions defects",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures write-manifest
+
+the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `theory write-manifest`)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `written`
+
+Examples:
+
+- `studio theory fixtures write-manifest --root {outdir}/missing --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "out": {
+      "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "repository root holding the existing manifest and the frozen definitions (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
   ],
   "type": "object"
 }

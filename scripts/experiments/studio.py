@@ -1745,6 +1745,25 @@ class api:
         return client.call("theory export-notes", *words, **given(locals()))
 
     @staticmethod
+    def theory_fixtures_check(client, *words, no_regenerate: bool = None, root: str = None, self_test: bool = None,
+                              **host) -> Result:
+        return client.call("theory fixtures check", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_check_definitions(client, *words, root: str = None, self_test: bool = None, **host) -> Result:
+        return client.call("theory fixtures check-definitions", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_generate(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
+                                 root: str = None, split: str = None, version: int = None, **host) -> Result:
+        return client.call("theory fixtures generate", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_write_manifest(client, *words, out: str = None, overwrite: bool = None, root: str = None,
+                                       **host) -> Result:
+        return client.call("theory fixtures write-manifest", *words, **given(locals()))
+
+    @staticmethod
     def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,
                    **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
