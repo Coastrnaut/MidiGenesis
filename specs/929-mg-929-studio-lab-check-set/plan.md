@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio lab check-set` and `studio validity levels --summary rho`
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-927-929-validity-sets` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port E43's level summaries (`control_value`, the raw table of `stratum_songs`, `signed_rho`, `song_rows`, `verdict`,
+`cluster_rows`, `metric_rows`), its level manifest and freeze check (`level_manifest`, `freeze_check`) and the E06/E60
+`make_cases()` into the Qt-free core, with the stats.py methods they use, and expose them as two studio commands:
+`studio lab check-set` and `studio validity levels --summary rho`. Equivalence is proven by Python goldens produced by
+running E43's own functions (fake context returning recorded synthetic results) and the E06/E60 `make_cases()`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja presets); Python 3.12 only as the golden reference (scratch generator,
+`python -I`).
+**Primary Dependencies**: mg_core (Json, RandomStream, sha256Hex, mgl parse/compile, plantConstruct); mg_studio_cli for
+the commands.
+**Storage**: none (reads given files; writes nothing).
+**Testing**: CTest core programs (`mg_test_program`) and `cmake -P` CLI scripts, offscreen.
+**Target Platform**: Windows x64 (primary); the core stays portable (no `_WIN32`).
+**Project Type**: CLI command + core library.
+**Performance Goals**: in-process level regeneration of the 24 development songs within the 900 s test timeout.
+**Constraints**: Qt-free core; deterministic; no clock, host or absolute path in results; Python 3.12 float `sum`
+(Neumaier) and `random.Random` (MT19937, version 2 string seeding through SHA-512) reproduced bit for bit.
+**Scale/Scope**: 3 new core modules, 2 commands, 5 tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core (mg_core never links Qt): the new modules live in src/analysis and include only core headers. PASS.
+- Offline, no network, no provider: pure computation over local files. PASS.
+- Determinism and reproducibility: seeded streams only; outputs canonical. PASS.
+- No fabricated evidence: equivalence on development, synthetic and planted inputs; no holdout, no registered run. PASS.
+- Spec Kit workflow, commit per step: followed. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/analysis/py_random.h      Python random.Random (MT19937) port: int/str seeding, random, getrandbits,
+src/analysis/py_random.cpp                    randbelow, randrange, shuffle; SHA-512 for str seeds
+include/midigenesis/analysis/level_summary.h  E43 summaries + level manifest + freeze check + private stats port
+src/analysis/level_summary.cpp
+include/midigenesis/analysis/case_sets.h      E06/E60 make_cases and the value comparison
+src/analysis/case_sets.cpp
+src/cli/studio_validity_sets.cpp              cmdLabCheckSet, cmdLevelsSummary (+ catalog)
+src/cli/studio_validity.cpp                   cmdLevels dispatches --summary; row song-optional
+src/cli/studio_core.cpp                       option mapping for --recorded
+tests/r7/validity_sets/check_set_check.cpp    core.r7_check_set, core.r7_check_set_level_mismatch,
+                                              core.r7_levels_summary
+tests/r7/validity_sets/check_set_cli.cmake    cli.r7_check_set
+tests/r7/validity_sets/levels_summary_cli.cmake  cli.r7_levels_summary
+tests/r7/validity_sets/fixtures/mg929/        synthetic recorded results + Python goldens
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the G5b files of MG-927/928; new core modules per concern.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+The stats port is private to level_summary.cpp (re-bound to the G7 stats module when MG-935 migrates E43); no other
+module depends on it.
