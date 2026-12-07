@@ -244,6 +244,7 @@ void addBuiltinCommands(Registry& r) {
     addAnalyzeFormScoreCommand(r);  // MG-920
     addLabAttributesCommand(r);  // MG-923
     addLabSeamTableCommand(r);  // MG-921
+    addLabLockCasesCommand(r);  // MG-922
 }
 
 }  // namespace mg::studio

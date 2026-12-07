@@ -343,7 +343,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
-                                      "originality-screen"};  // MG-893: export --originality-screen
+                                      "originality-screen",  // MG-893: export --originality-screen
+                                      "trace"};               // MG-922: auto log --trace
 
 struct Parsed {
     std::vector<std::string> words;
@@ -683,6 +684,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));
                     }
+            if (p.has("trace")) params["trace"] = true;  // MG-922: auto log --trace, --trace-budget, --census-runs
+            if (p.has("trace-budget")) {
+                auto j = Json::parse(p.get("trace-budget"));
+                params["trace_budget"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("trace-budget"));
+            }
+            if (p.has("census-runs")) params["census_runs"] = p.get("census-runs");
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
