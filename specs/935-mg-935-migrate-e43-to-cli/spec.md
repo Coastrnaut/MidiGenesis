@@ -93,7 +93,8 @@ order differs.
    manifest with one differing entry, a control that meets the rule, the fallback), **When** they run old and new,
    **Then** the outcome, reasons, counts and records match.
 3. **Given** one planted technical failure (a recorded file with the wrong sha256), one not_estimable case (no
-   verified holdout) and one not_run case (the runner stops the entry before analysis), **When** old and new run,
+   verified holdout) and one not_run case (a planted root whose preflight stops E43 before analysis, such as a frozen
+   entry hash that differs), **When** old and new run,
    **Then** they give the same records.
 
 ---
@@ -179,7 +180,7 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
   manifest, and are refused in registered mode (`entry.refused.overrides_registered`) or for any other name
   (`entry.refused.not_overridable`).
 - **FR-010**: The old test tests/r6/e43/test_e43.py MUST change only its load path, to the export of the oracle
-  revision, and keep passing; the new code MUST have its own test for each pinned behaviour of the E43 row and each of
+  revision made by `mg_evidence equiv export --old-rev <oracle>`, and keep passing; the new code MUST have its own test for each pinned behaviour of the E43 row and each of
   the 27 T3 assertions that concerns it.
 - **FR-011**: Every key the E43 analysis reads from studio output MUST appear in at least one fixture captured from the
   real studio on a development input, checked by a key-presence test (condition 9).
@@ -187,6 +188,8 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
   their classes (D, S, P), the per-field verdicts, the constants census (old Python value vs new value), the failure-path
   cases and the proposed path-map rows (old path, new command, commit and test names); estimates on synthetic inputs are
   not written into it.
+- **FR-014**: Run files and the equivalence report MUST contain no holdout song content and no absolute path (the old
+  bounded-run check), and the report MUST name the oracle commit.
 - **FR-013**: Comparisons MUST use only development, synthetic and planted inputs; never registered evaluation inputs
   in a registered run, out/r6-holdout, its backup or the sealed briefs; the slot never runs E43 in registered mode.
 
