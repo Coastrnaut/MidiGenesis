@@ -69,7 +69,7 @@ files; the E48 mock arms stay labelled mock and never count as a model result (F
 
 - [X] T026 [US4] Write docs/lab/engineering/rounds/round7/equivalence/e51.md, e48.md, e49.md: oracle sha, inputs and classes, per-field verdicts from `mg_evidence equiv`, failure-path records, constants census, required-versus-optional key census (every old silent default with its emitter citation), code-identity fields that may differ, proposed path-map rows (old path, new command, commit, test names)
 - [X] T027 [US4] Source check for FR-001 (no scoring, statistics, census or classification function in the three scripts; allowed argv-text helpers by name) and the 50-120 line bound, in test_m4_entries.cpp
-- [ ] T028 [US4] Run the freeze check named on main (`freeze --check`) and record its OK line in each report
+- [X] T028 [US4] Run the freeze check named on main (`freeze --check`) and record its OK line in each report
 
 ## Phase 7: Polish
 

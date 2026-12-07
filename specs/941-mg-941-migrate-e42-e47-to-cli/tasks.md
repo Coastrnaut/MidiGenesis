@@ -58,7 +58,7 @@ below-normal priority with `-j 8` and `--timeout 900`.
 
 - [X] T019 [US3] Write docs/lab/engineering/rounds/round7/equivalence/e42.md and e47.md: oracle sha, inputs and classes (the E42 P use flagged for research's check), per-field verdicts, failure-path records, constants census, required-versus-optional key census with emitter citations, code-identity fields, proposed path-map rows (validity.py `plan_fields`/`compare` naming both `studio validity plan-fields` and the E42 analysis), and the X6 note on the plan's critique-set wording
 - [X] T020 [US3] Source check for FR-001 and the 50-120 line bound for both scripts in test_m4_entries.cpp
-- [ ] T021 [US3] Run `freeze --check` and record its OK line in each report
+- [X] T021 [US3] Run `freeze --check` and record its OK line in each report
 
 ## Phase 6: Polish
 
