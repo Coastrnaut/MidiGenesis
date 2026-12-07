@@ -11,6 +11,16 @@ port the evidence.py run-all driver (dependency order and reuse keys from the re
 with `--resume`, each entry run through `mg_evidence run` of MG-951) to the repository's evidence tool. Acceptance is
 research's docs/lab/paper/v2/equivalence-checklist.md section 5: rows O1 and O2, inputs 5.1, record identity 5.3.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does run-all start each entry runner as a separate process or call it inside its own process? → A: A separate child process of the same evidence tool (`mg_evidence run --entry Exx ...`), as evidence.py starts run_experiment.py, so a crash or kill of one entry cannot corrupt the driver and the kill-point census sees the same process tree.
+- Q: Which Python interpreter does run-all hand to the entry runner for the analysis step? → A: `--python EXE` when given, else the environment variable MG_EVIDENCE_PYTHON, else `python` found on PATH; the interpreter path is never written into a run file (only its use is implied by the runner), so it is not a record field.
+- Q: What does run-all print without `--json`? → A: evidence.py's document byte for byte (two-space indented, sorted keys, final newline), so the old and new stdout compare directly; `--json` wraps the same document in the mg.evidence.cli/1 envelope.
+- Q: How is a run killed and resumed on Linux, where there is no taskkill? → A: The kill-point census kills the whole process group (Linux) or the process tree (Windows, taskkill /F /T); the resume rules are the same on both platforms, and runs of record stay Windows-only.
+- Q: Does a missing required runner key stop the whole run-all or only that entry? → A: Only that entry becomes a technical-failure record (status failed, reason `missing_key: <key> in E-NN/<file>`); the other entries still run, the summary is written, and the command then exits 5 so a run of record is fixed and rerun, never treated as an exclusion.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run every registered entry with one command (Priority: P1)
@@ -127,9 +137,10 @@ verdict and the planted cases; a run that names a registered input or the holdou
   runs nothing.
 - **FR-003**: run-all MUST run the self-check preflight (MG-908) before any entry and its postflight before the
   summary, with evidence.py's blocking rule, and write selfcheck.json and selfcheck-probe.json.
-- **FR-004**: Each `run` entry MUST run as a child process of `mg_evidence run --entry Exx --root ROOT --out
+- **FR-004**: Each `run` entry MUST run as a separate child process of `mg_evidence run --entry Exx --root ROOT --out
   RUN/E-NN <bins> [--clock T] [--python EXE]` (MG-951), at most `--jobs` independent entries per wave, with its
-  stdout and stderr in RUN/E-NN/runner.log in evidence.py's layout, and a 7200 s timeout.
+  stdout and stderr in RUN/E-NN/runner.log in evidence.py's layout, and a 7200 s timeout. The interpreter is
+  `--python`, else MG_EVIDENCE_PYTHON, else `python` on PATH, and is never written into a run file.
 - **FR-005**: The per-entry status record MUST equal evidence.py summarize_status (id, runner_exit, result_outcome,
   reason, status ran|failed, manifest_sha256, folder, songs, rerun_because) and the summary MUST equal evidence.py's
   (schema midigenesis.r6.evidence_summary.v1, counts by status, outcome rule complete / run_failed /
@@ -156,7 +167,7 @@ verdict and the planted cases; a run that names a registered input or the holdou
   itself (the preflight's `--version --json` keys are classed in MG-908's census). From the entry runner it reads
   result.json `outcome` (required) and `reason` (optional), and manifest.json `songs` (required). An optional key keeps
   evidence.py's default exactly (absent means null). A missing required key MUST give that entry a technical-failure
-  record (status failed, reason naming the key and the file) and exit 5 after the summary is written. In a run of record
+  record (status failed, reason `missing_key: <key> in E-NN/<file>`) while the other entries still run, and exit 5 after the summary is written. In a run of record
   this means fix and rerun, never an exclusion. The equivalence report lists every old silent default as required or
   optional.
 - **FR-012** (research condition 5): every raise of evidence.py's run-all path MUST map to a matching outcome in the
