@@ -14,6 +14,18 @@ process helper and CTest wiring. It links mg_core only (JSON, sha256, statistics
 connection. Predecessor: MG-752 (passed). Successors in the same group: MG-907 (`equiv`), MG-908 (`registry`,
 `selfcheck`, `transcript`), and later G2, G6 and OA-OD add commands to the same executable.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: What does a command print without `--json`? → A: Its result alone in the `pretty` form (help: usage text), with no envelope (FR-004).
+- Q: Are line ends on standard output platform text mode (CRLF on Windows)? → A: No; stdout is written in binary, LF only, so bytes are the same on every platform and equal to the Python pipeline's files (FR-007).
+- Q: Which version does the help listing report? → A: A fixed tool version string (`mg_evidence/1 (MG-906)`) compiled in, never a build commit, time or path, so the listing is identical on repeat and across rebuilds of the same source (FR-003).
+- Q: How is the guard shown to refuse planted targets without breaking the real configure? → A: The governance test runs the shared guard functions in CMake script mode on a scratch project with planted Qt and network targets; the real tree's configure check stays as is (FR-010).
+- Q: May later features add commands without changing the envelope or exit table? → A: Yes; commands register name, summary and schema id; the envelope and exit table are fixed by this feature and change only through a new schema version (FR-003, FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Discover the evidence commands (Priority: P1)
@@ -105,7 +117,7 @@ links a network library (must fail with the item named).
   `pretty` (`json.dumps(indent=2, sort_keys=True) + "\n"`), `compact` (`separators=(",", ":"), sort_keys=True,
   ensure_ascii=False`) and `compact-ascii` (`separators=(",", ":"), sort_keys=True`, ASCII escapes), including Python
   float `repr` and integer text.
-- **FR-007**: The sample command `mg_evidence canon FILE [--form pretty|compact|compact-ascii]` MUST print the file in
+- **FR-007**: (stdout binary, LF only) The sample command `mg_evidence canon FILE [--form pretty|compact|compact-ascii]` MUST print the file in
   the chosen form (default `pretty`); its output MUST be byte-identical on repeat.
 - **FR-008**: The tool MUST provide shared helpers later commands use: sha256 of bytes and files (raw and CRLF-to-LF),
   reading and writing files as bytes, atomic writes (temporary file then rename), and running git and other programs
