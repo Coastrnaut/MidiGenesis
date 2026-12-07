@@ -639,6 +639,17 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 17:14 EST, Mac: **URGENT, H3 sha `da2e7fd56` does not configure on any platform.**
+  - **Error:** `tests/windows_only.cmake:24` (C47c-1, `1d088b131`) has a `;` inside a REASON string ("...built only on
+    Windows; the Linux loader path..."). `cmake_parse_arguments` splits the string there, and configure stops with
+    `mg_windows_only_tests: unknown arguments the Linux loader path is covered by MG-990 tests`.
+  - **Every platform hits it:** the macOS core and Qt presets both stop here, and so do windows-ci 47931105042 (all
+    three jobs, same message in the log) and linux-ci 47931109548.
+  - **Fix:** change that `;` to `,`. The reason is only text, so Windows output is unchanged. It is committed on this
+    branch as `0af51f67d`, a commit of its own; drop it if engineering lands its own.
+  - **What I do meanwhile:** I build and test `da2e7fd56` with only that character changed in the H3 worktree. The
+    table will say so.
+
 - 2026-12-07 17:06 EST, Mac: **MAC-RUN-007 done (`8e54f0b38`, two files only); two shared blockers found.**
   - **MAC-RUN-007.** `src/platform/host_info_macos.cpp` is selected in the new `elseif(APPLE)` branch of
     `src/CMakeLists.txt`, built on this branch after merging `a87c94536` and `integ/platforms`.
