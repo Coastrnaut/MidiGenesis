@@ -12,6 +12,16 @@ port evidence.py release assemble and check (`captured`, `studio_program`, `tabl
 evidence tool. No tag, upload or release is made (owner release hold). Acceptance is research's
 docs/lab/paper/v2/equivalence-checklist.md section 5: row O8, inputs 5.1, record identity 5.3.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does assemble run its steps inside its own process or as child processes? → A: run-all runs as a child `mg_evidence run-all` (MG-950's driver isolation); verify, claims, tables, lineage, reproduce, the CLI reference and drift run in-process as library calls with their exit code, document and last error line captured exactly as evidence.py's `captured`; reproduce itself starts run-all as its own child; citations stays a child Python process.
+- Q: Which interpreter runs the citation tool, and is it recorded? → A: `--python EXE`, else MG_EVIDENCE_PYTHON, else `python` on PATH (MG-950's rule); the path is never written into the manifest; an interpreter that cannot start gives the not_run citations block with the start error, the shape evidence.py gives an OSError.
+- Q: How is the CLI reference written once evidence.py's cli-reference command is retired? → A: Through MG-916's catalog page target with the found studio program; the step keeps the name `cli-reference`, writes the same cli.md bytes and copies it into the release as evidence.py does.
+- Q: Which manifest fields carry the wall-clock work-folder stamp? → A: Only `run.folder` and `bundle.path` when the pipeline ran inside the work folder (`--bin-root` or `--dev-bin`), and step errors that name it; they are declared volatile. The equivalence comparison assembles both tools from the same `--run` folder, where no stamp appears.
+- Q: Does assemble ever stage, commit, tag or publish what it writes? → A: Never; it writes files only. The lead reviews and commits the release by hand, and tags and releases stay held by the owner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Assemble the evidence pack from one run (Priority: P1)
@@ -122,7 +132,8 @@ verdict; a planted extra difference outside the declared fields is reported as d
   target) with the same arguments and capture its exit code, JSON document and last error line as evidence.py's
   in-process capture does; citations stays the retained Python tool, started as `<python> -I
   scripts/experiments/citations.py --paper-dir <root>/docs/lab/paper --out-dir <work>/citations --json` with a 900 s
-  timeout.
+  timeout; the interpreter is `--python`, else MG_EVIDENCE_PYTHON, else `python` on PATH, never written into the manifest.
+  run-all runs as a child process; the other steps run in-process with captured results.
 - **FR-004**: The manifest MUST equal evidence.py's (schema midigenesis.r6.release_manifest.v1: of_record, evidence,
   run, bundle, selfcheck, entries in registry order with weight, family, p_raw, adjusted_p, round_adjusted_p, outcome,
   result and reason, holm, steps, reproduce, e26, drift, citations, claim_statuses, outputs, outcome) and README.md
@@ -130,7 +141,7 @@ verdict; a planted extra difference outside the declared fields is reported as d
 - **FR-005**: check MUST equal evidence.py's (schema midigenesis.r6.release_check.v1; defects in evidence.py's order
   with codes incomplete, hash_mismatch, selfcheck_failed, claim_status_mismatch, holm_mismatch and reproduce_differs;
   findings block).
-- **FR-006**: The tool MUST make no tag, upload, push or release of any kind: it starts only run-all, reproduce, the
+- **FR-006**: The tool MUST make no stage, commit, tag, upload, push or release of any kind (it writes files only): it starts only run-all, reproduce, the
   studio program for the CLI reference and the citation tool, all through the process helper, and contains no git
   write command and no network code (owner release hold).
 - **FR-007**: Exit codes MUST be 0 when the command did its job (verdict in outcome or defects), 2 usage, 3 io, 5
