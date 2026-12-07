@@ -129,7 +129,7 @@ verdict and the planted cases; a run that names a registered input or the holdou
   --dev-bin DIR] [--root DIR] [--registry FILE] [--clock T] [--python EXE]` and `mg_evidence run-all --resume RUN-DIR
   (--bin-root DIR | --dev-bin DIR)` MUST accept evidence.py run-all's options with its usage rules and texts, plus
   `--python` (the interpreter the entry runner gives the analysis step) and the test-only `--test-pause-file`,
-  `--test-pause-at` and `--test-no-verify`, inert unless given.
+  `--test-pause-at`, `--test-no-verify` and `--test-probe-cmd` (the selfcheck probe command), inert unless given.
 - **FR-002**: The plan MUST order the registry entries by Kahn's algorithm with the ready set sorted by entry number,
   restrict to `--only` and its transitive predecessors, and decide per entry entry_hash_mismatch, not_run (cost class),
   blocked, reuse or run with evidence.py's reasons, reading reuse keys through the registry commands of MG-908 and the
