@@ -17,7 +17,7 @@ Pipelined start: T001-T003 may be drafted before G7a lands; no build or commit o
 
 ## Phase 3: User Story 2 - design form (P1)
 
-- [ ] T004 [US2] Add src/cli/studio_stats_power.cpp with `stats power`: closed params per data-model.md (`design` object with `test` in wilcoxon|sign|mcnemar|tost|binomial_less|binomial_mde|wilson_halfwidth|newcombe_halfwidth|spearman_halfwidth|retrodesign|design_effect|effective_n and only that test's arguments; `reps` "integer >= 1, default 10000"; `seed` "integer >= 0, default 20261203"; `search` boolean only for wilcoxon, sign, mcnemar), bare-number rows as {"value": x}, n_for_power/mde searches (n_max 1000 simulated, 2000 McNemar, mde null for McNemar), overrides for reps and seed, result mg.stats.power/1, catalog record with executed examples; register it from addStatsCommands in src/cli/studio_stats.cpp
+- [ ] T004 [US2] Add src/cli/studio_stats_power.cpp with `stats power`: closed params per data-model.md (`design` object with `test` in wilcoxon|sign|mcnemar|tost|binomial_less|binomial_mde|wilson_halfwidth|newcombe_halfwidth|spearman_halfwidth|retrodesign|design_effect|effective_n and only that test's arguments; `reps` "integer >= 1, default 10000"; `seed` "integer >= 0, default 20261203"; `search` boolean only for wilcoxon, sign, mcnemar), bare-number rows as {"value": x}, n_for_power/mde searches (n_max 1000 simulated, 2000 McNemar, mde null for McNemar), overrides for reps and seed, result mg.stats.power/1 (nullable result keys freeze_problem, n_for_power, mde and null row fields named in the output schema description under "Keys outside the schema subset", MG-898..902 single-type schema rule), catalog record with executed examples; register it from addStatsCommands in src/cli/studio_stats.cpp
 - [ ] T005 [US2] Grow tests/r6/runner/test_stats_parity.py with the design form: every power_reference.json case and synthetic designs of every test (edge values: effect 0, n below the Wilcoxon critical range, spearman n 3, retrodesign effect 0 and negative, McNemar p_b + p_c = 0, binomial_mde n 0), searches on for one wilcoxon and one mcnemar design, exact comparison and a planted perturbation
 
 ## Phase 4: User Story 1 - entry and units forms (P1)
@@ -47,3 +47,16 @@ T003 (reference check) beside T004 (command); T010 can be drafted during T008.
 
 MVP: library plus the reference check, then the design form (US2), then entry sizing (US1) with the parity over every
 entry, then refusals and captures (US3).
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| A1 | MEDIUM | G7a (on main 3b357b5b3) set a single-type schema rule; T004 did not say where the nullable result keys (freeze_problem, n_for_power, mde, null row fields) go | T004 names them in the output schema description under "Keys outside the schema subset" |
+| A2 | LOW | spec.md lists FR-013 before FR-012 | left as is (ids unchanged; order has no meaning) |
+
+Coverage: FR-001 T004, T006; FR-002 T006-T007; FR-003 T006-T007; FR-004 T004-T005; FR-005 T004-T005; FR-006 T002-T003;
+FR-007 T003; FR-008 T005, T007; FR-009 T008; FR-010 T004, T008; FR-011 T004, T008, T009; FR-012 T011; FR-013 T010;
+SC-001 T003; SC-002 T005, T007; SC-003 T011; SC-004 T011. No constitution conflict (Qt-free core, offline, no copied
+music), no duplication, no unresolved placeholder. 13 requirements, 4 success criteria, 11 tasks, coverage 100%,
+critical issues 0.
