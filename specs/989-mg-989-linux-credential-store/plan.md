@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Credential store and transcript cipher on Linux (MG-989)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-989-991-linux-qt-hosts` (group L3) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/989-mg-989-linux-credential-store/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a credential-store seam to the Qt service layer (mg_qtsupport): one factory `makePlatformCredentialStore()` that
+returns the unchanged Windows Credential Manager store on Windows and a Secret Service store on Linux. The Secret
+Service store holds the portable policy (key validation, refusal codes, redaction) and talks to the keyring through a
+small backend interface; the production backend is a QtDBus transport compiled only on Linux when Qt6::DBus is found,
+otherwise a backend that always answers "unavailable". Every direct `make_shared<WindowsCredentialStore>()` in src/gui
+and src/qt goes through the factory. A transcript-cipher seam `makePlatformTranscriptCipher()` returns the DPAPI cipher
+on Windows and a refusing cipher elsewhere; the audit store keeps its Windows bytes and message and gets a
+Linux-specific refusal message. Tests: `qt.r7_credential_store`, `qt.r7_transcript_cipher_linux`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC on Windows; GCC/Clang on Linux through the L1 presets)
+**Primary Dependencies**: Qt 6 Core (existing); Qt 6 DBus on Linux only (optional; absent means "unavailable")
+**Storage**: none new; credentials only in the OS keyring
+**Testing**: Qt Test program in the mg_qt_tests runner, registered as `qt.r7_credential_store` and
+`qt.r7_transcript_cipher_linux` from tests/r7/linux_qt/linux_qt.cmake
+**Target Platform**: Windows x64 (primary, byte-identical), Linux x64 (second platform)
+**Project Type**: desktop application, Qt service layer
+**Performance Goals**: every keyring call bounded by a 5 s D-Bus timeout
+**Constraints**: mg_core Qt-free; no network; no credential in any file; no prompt; Windows behaviour unchanged
+**Scale/Scope**: about 6 call sites, 3 new source files, 2 tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native Windows toolchain: Windows path untouched; Linux additions follow the 2026-12-06 platform amendment. PASS
+- II Local-first, offline: the session bus is a local socket; no network, no fallback. PASS
+- III Safe optional integrations: Qt DBus optional and Linux-only; missing means a clear refusal. PASS
+- IV MIDI correctness: not affected. PASS
+- V Test-first: the two named tests are written with the mock backend before the D-Bus transport. PASS
+- VI Honest quality: the Linux real-keyring case is skipped with a named reason when no keyring is reachable; no claim
+  of a Linux run is made from the Windows agent machine. PASS
+- VII Privacy: no credential in files, logs or fixtures; mock keys only; detail text redacted. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/qt/credentials.h          # + SecretStatus, SecretReply, SecretServiceBackend,
+                                              #   SecretServiceCredentialStore, makeSecretServiceBackend,
+                                              #   makePlatformCredentialStore
+include/midigenesis/qt/transcript_cipher.h    # + UnavailableTranscriptCipher, makePlatformTranscriptCipher
+src/qt/credentials.cpp                        # + makePlatformCredentialStore
+src/qt/credentials_secret_service.cpp         # new: portable Secret Service store policy
+src/qt/secret_service_dbus.cpp                # new: QtDBus transport (Linux + Qt6::DBus), else unavailable backend
+src/qt/transcript_cipher.cpp                  # + UnavailableTranscriptCipher, factory
+src/qt/auditstore.cpp                         # Linux-specific refusal message (Windows text unchanged)
+src/qt/CMakeLists.txt                         # Linux: optional Qt6::DBus, MG_HAVE_QTDBUS
+src/qt/ai_account.cpp, src/gui/{ai_connection,ai_connection_wiring,ai_settings_page,connect_claude_dialog,panels,
+  provider_studio}.cpp                        # factory instead of the Windows store
+tests/r7/linux_qt/test_r7_credential_store.cpp, test_r7_transcript_cipher_linux.cpp, linux_qt.cmake
+tests/CMakeLists.txt                          # one include line
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: the seam lives in the Qt service layer (the store needs QString and Qt DBus), not in
+core/platform.h (Qt-free, owned by L2). The `_WIN32` tests stay only in the files that include OS headers and in the
+two factories.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Out of scope (follow-ups reported to the lead)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Linux transcript and audit encryption (needs a workspace scheme value and schema migration).
+- `midigenesis_ws studio keys` on Linux (midigenesis_ws may not link mg_qtsupport, MG-332); it keeps refusing with
+  `studio.host.no_key_store`.
+- Studio UI strings that name "Windows Credential Manager" (text-only; they stay byte-identical on Windows).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
