@@ -60,3 +60,20 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis 
     set_tests_properties(evidence.r7_transcript PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_transcript: OK")
 endif()
+
+# MG-914: freeze check|write|result-p on planted roots of a synthetic fixture (tests/evidence/freeze), pinned once from
+# freeze.py (evidence.r7_freeze, no Python), and live against freeze.py on the same roots plus the repository (read-only
+# check) and a copy of its freeze files (write) when Python is found (governance.r7_freeze_parity).
+add_test(NAME evidence.r7_freeze
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze" -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
+set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_freeze: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_freeze_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
+                     "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze_parity"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
+    set_tests_properties(governance.r7_freeze_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_freeze_parity: OK")
+endif()

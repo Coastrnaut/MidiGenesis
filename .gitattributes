@@ -144,3 +144,5 @@ tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
 # MG-913 planted corpus roots: census files_sha256 values are taken over the exact bytes
 tests/fixtures/r7/corpus/** -text
+# MG-914 freeze fixtures: entry, frozen.json and registry hashes are taken over the exact LF bytes
+tests/evidence/freeze/** -text
