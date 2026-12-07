@@ -141,7 +141,7 @@ test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Win
 test_provider_panel  # MAC-TEST-024, engineering (windows_only candidate): apiKeyWindowsCredentialManagerRoundTrip uses qt::WindowsCredentialStore, a refusing stub off Windows; no Keychain access
 usability.task_success_smoke  # MAC-TEST-026 cause C, MAC-RUN-013 engineering: quickstart checkLocation refuses POSIX paths (drive or UNC only)
 ux.inventory_drift  # MAC-TEST-026 cause D, engineering: baseline recorded on Windows; 18 combo names (MAC-TEST-023), macOS message boxes have no title
-ux.usability_baseline  # MAC-TEST-026 cause A, Mac (Darwin-only test fix): no Alt mnemonics on macOS
+ux.usability_baseline  # MAC-TEST-026 A, PM decision: the recorded expert path E1 opens File with Alt+F, which macOS lacks; measurement tool left unchanged
 oracle.export_bundle  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
 oracle.production_midi_fixture  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
 oracle.visual_av  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built

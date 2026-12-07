@@ -639,6 +639,21 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:45 EST, Mac: **MAC-TEST-026 cause A: two Darwin-only test commits, for the lead to cherry-pick.**
+  Both are inside `Q_OS_MACOS`, so Windows and Linux compile and test unchanged. Both tests pass on the integ base
+  build.
+  - `c7314cc77` `test_guided_tour`: on macOS the four Alt+T/X/B/S/O presses become a keyboard press of the same button
+    (focus it, then Space). There are still zero pointer events.
+  - `7208c184d` `test_start_screen`: `offlineJourneyOneAction` is skipped on macOS with a reason. Its "one action
+    (Alt+O)" claim cannot hold without mnemonics; `offlineJourneyTabEnter` (two actions) passes and covers the keyboard
+    path.
+  - **Needs your decision: `ux.usability_baseline`.** Its expert path E1 (`tests/tools/ux_baseline.cpp:822-827`) opens the
+    File menu with Alt+F and counts it as a "shortcut" step. That is part of what the baseline measures, so I have not
+    changed the tool. Options: (a) keep it listed on macOS; (b) on macOS, E1 uses another keyboard path, which records a
+    different step count; (c) a product mnemonic replacement on macOS, which is the open UX question from the 18:20
+    reply. My recommendation is (a) until the UX decision.
+  - Both lines are off `known-test-failures-qt.txt` (148 lines now), and the baseline line names the decision.
+
 - 2026-12-07 18:42 EST, Mac: **MAC-TEST-026 causes and owners (all 11 tests); integ `54cb03a04` merged into this branch
   (`cb4236bb9`).** These are offscreen runs with a canonical TMPDIR, so MAC-RUN-010 is out of the way. None of the 11 is a
   Darwin bug in the product's logic. There are four causes:
