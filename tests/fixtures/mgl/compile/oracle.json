@@ -30,7 +30,9 @@
     {"kind": "notes", "scorePath": "/tracks/0", "astPath": "/patches/0", "origin": "patch", "section": "", "noteIds": [11]}
   ],
   "notes_codes": ["mgl.compile.empty_track"],
-  "reference_midi_sha256": "cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d",
-  "previous_reference_midi_sha256": "026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b",
-  "reason": "MG-673 (R6-013): INTRO TENSION 0.2 also realised in density and register on ENGINE notes"
+  "reference_midi_sha256": "533240246b1b9615ff71e8f3b5becc1af8c8cb1345d00cd9400f7c678c8289dd",
+  "previous_reference_midi_sha256": "cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d",
+  "reason": "MG-894: section ENERGY scales every note velocity by (0.6 + 0.4 e) / 0.8; the reference plan's sections declare ENERGY other than 0.5 (velocities only)",
+  "previous_reference_midi_sha256_before_mg673": "026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b",
+  "reason_mg673": "MG-673 (R6-013): INTRO TENSION 0.2 also realised in density and register on ENGINE notes"
 }

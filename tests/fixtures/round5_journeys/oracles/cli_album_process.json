@@ -128,10 +128,10 @@
       "name": "arc_check",
       "obs": {
         "energy": [
-          0.7276,
-          0.4444,
-          0.7101,
-          0.4652
+          0.7641,
+          0.4418,
+          0.7435,
+          0.4666
         ],
         "order": [
           "ignition",
@@ -159,10 +159,10 @@
             11.2408
           ],
           "energy": [
-            0.7276,
-            0.4444,
-            0.7101,
-            0.4652
+            0.7641,
+            0.4418,
+            0.7435,
+            0.4666
           ],
           "plan_energy": [
             0.8208,
@@ -205,13 +205,13 @@
       "obs": {
         "files": {
           "01-ignition.mgl": "484086175c2d6c6c76351b88c1c6efc9cdc317547b5a0ab4c7c7c7e0965cd161",
-          "01-ignition.mid": "670d1f01c52189a7b49bcae92b64cb7ef496f77049f81962512e40b4f52b5253",
+          "01-ignition.mid": "d65aa23cf0fb334a2594d6be183b07e5767be206a377019ffeaed820abcc1f74",
           "02-long-watch.mgl": "d6c7ede4111b8c6865299891fb27fb34395d9be91d8f6e9ea43dfc1abffc7bf7",
-          "02-long-watch.mid": "706b88121f7c623ae5a9e29e050302f02d8ecd67f9d49336578201a1ef6188b0",
+          "02-long-watch.mid": "23f26fac2426ad06de83b8b7db6307166f1ef8afef6720fa3c590193eb13e586",
           "03-squall-line.mgl": "d011fc74d036dbc4afba1a89be7e672c35b8761ed18e2a7d9c707a4128b8890c",
-          "03-squall-line.mid": "831906813e69c974d15868cb2bc977f0dd6e6b52df6f3d69b6c1ec5403f5de94",
+          "03-squall-line.mid": "7771645ecceaa8068cc8c5fdac39102f33492bfed1f739a695c4d7e15f0a7cc7",
           "04-first-light.mgl": "b37656de436a414ec7c52ae9f0b5287470af54b33375be86d641cf8590aa7a8a",
-          "04-first-light.mid": "0ace4b8b9c73a53346ca78559f513f2dd5124719d7902542e1dbea6f8aaf8487",
+          "04-first-light.mid": "329793e0d9f0dddccd67ca890021d3aab147a2258b5100fc97b167985caa7b1d",
           "manifest.json": "(contains workspace ids; checked, not recorded)"
         },
         "manifest_hashes_match": true,

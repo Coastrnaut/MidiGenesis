@@ -411,6 +411,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-895: `studio analyze --composite [--weights NAME]` equals legacy `midigenesis analyze` composite on both studio hosts
+# (generated preset song, compiled reference plan, explicit weights); report unchanged without the option; refusals.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_composite
+        COMMAND ${CMAKE_COMMAND} "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_composite"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze_composite.cmake")
+    set_tests_properties(cli.r6_studio_analyze_composite PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_composite: OK"
+        TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-893: `studio export --format package --originality-screen` (the studio window's bundle options) through
 # midigenesis_studio_core on a fixture song; usage error for other formats; dry run writes nothing.
 if(TARGET midigenesis_studio_core)
@@ -586,6 +598,15 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+
+# MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
+# (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_energy_velocity_export COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DFIXTURES=${MG_FIXTURE_DIR}/mgl"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_energy_velocity_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_energy_velocity_export.cmake")
+    set_tests_properties(cli.r6_energy_velocity_export PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_energy_velocity_export: OK" TIMEOUT 600)
+endif()
 
 # MG-654 (R6-025): CLI and MCP promote and merge.
 # mcp.r6_promote_merge: Qt-free check (links mg_mcp, and through it only mg_core) of song.merge / song.promote under the

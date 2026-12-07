@@ -1,0 +1,8448 @@
+{
+  "constructs": [
+    "repetition",
+    "loop_form",
+    "motif_recurrence",
+    "pitch_order",
+    "onset_regularity",
+    "chord_fit",
+    "register_separation",
+    "dynamics",
+    "density"
+  ],
+  "entries": [
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "b6259f73561b597cb88716c1ab5bf1e524faacfda334c0f29f6e0238c4712297",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 9,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "54637cde600b304f325885f7d9c7af9b19390f000977419f37758f3df275a86b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "28d52640acae3ba3a1344087dc992ed8c6c5c74dac8cbd7af4b86ab2be110d40",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 688,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "ae4bbf48c7aae50a8c5ee9f7f8b522ae4d8edd4e0cd56b8c81ae08a6da92b14b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          138,
+          138,
+          138
+        ],
+        [
+          275,
+          275,
+          275
+        ],
+        [
+          413,
+          413,
+          413
+        ],
+        [
+          550,
+          550,
+          550
+        ],
+        [
+          688,
+          688,
+          688
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 688,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "fb0c08292026176128dd62f5e9e3b7fdc4a34c3a890e959e144277ad6f5c32a5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          138,
+          138,
+          138
+        ],
+        [
+          275,
+          275,
+          275
+        ],
+        [
+          413,
+          413,
+          413
+        ],
+        [
+          550,
+          550,
+          550
+        ],
+        [
+          688,
+          688,
+          688
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "a4dd58ffda46a5477eacb3ed3b1a9c33db83d54dcc9c3d87a86e169ea0a595ee",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 320,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "18af084ca66668cde32da604dccf4d9debabf0ca75ceab404648e2b4cdb4b79d",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          128
+        ],
+        [
+          192,
+          192,
+          192
+        ],
+        [
+          256,
+          256,
+          256
+        ],
+        [
+          320,
+          320,
+          320
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 677,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "3d4238452b909f140ad91c18fbfb79a85e3c13b5f3caaf4850e562a7325e8ca9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          135,
+          135,
+          135
+        ],
+        [
+          271,
+          271,
+          271
+        ],
+        [
+          406,
+          406,
+          406
+        ],
+        [
+          542,
+          542,
+          542
+        ],
+        [
+          677,
+          677,
+          677
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "density",
+      "eligible": 128,
+      "input_sha256": "54741b54f99c128f67edf2155d959fc19eb669144d042f748dd836d5fd2d2745",
+      "outputs_sha256": "5e0669bf8e4c397670e173be53245151614c2f726a7f54f6f249d412ffb3153a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          77,
+          77,
+          77
+        ],
+        [
+          102,
+          102,
+          102
+        ],
+        [
+          128,
+          128,
+          128
+        ]
+      ],
+      "song_id": "main-01"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "6a0f1625a52b932b2974e7c2159bada585e5d38a267b473da515e5f827a8cebb",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 9,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "80b527acb243272f0edc7a05f88ba48d917e3819635e4ca1637522ee982646d5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "01c0e15b6c48468f6a9e1d4310fc4c94efac3c5662d909d9bb1b88f52d0e4fdb",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 614,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "42430e2dd77a305011f1b624f188a34ea9f57ce641df579e1a679b84e1c8eb45",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          368,
+          368,
+          368
+        ],
+        [
+          491,
+          491,
+          491
+        ],
+        [
+          614,
+          614,
+          614
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 614,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "dd60d5f77ca9c11992ebc1700ac0076ef309bebd6303306fbb772dee00ea0e86",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          368,
+          368,
+          368
+        ],
+        [
+          491,
+          491,
+          491
+        ],
+        [
+          614,
+          614,
+          614
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "d654b7976c69065332970a128730ac7c60ac5af3f385dc9cda22161e55d70d7f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 72,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "2171397e516bf5ecf1f959e23e1e53e0918e680775aae489011cd49359413aac",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          43,
+          43,
+          43
+        ],
+        [
+          58,
+          58,
+          58
+        ],
+        [
+          72,
+          72,
+          72
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 613,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "a48de6727dafefe4ac5674eadea76e6f8a36c723efaaac09280114cf1862861e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          368,
+          368,
+          368
+        ],
+        [
+          490,
+          490,
+          490
+        ],
+        [
+          613,
+          613,
+          613
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "density",
+      "eligible": 126,
+      "input_sha256": "8741bf5ad2f1f0b0927708c3f153e94c7d53d4eb688302e03a273428187fa9e2",
+      "outputs_sha256": "4ef2724027f155d4a6d5612164187d7bfda3a7d9f6a8f692b4f530ed2cb93dab",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          25,
+          25,
+          25
+        ],
+        [
+          50,
+          50,
+          50
+        ],
+        [
+          76,
+          76,
+          76
+        ],
+        [
+          101,
+          101,
+          101
+        ],
+        [
+          126,
+          126,
+          126
+        ]
+      ],
+      "song_id": "main-02"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "eddb6afd2690821c9f7891d567820d671a192defd2acc41c80c9c898eefd6819",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 9,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "411ab2a16d24cc294ae3208a58b7b9ef846216e846849c86865a7421fea2bc00",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "e763173b85d440bdbe151e180a68712e5b77239d4b6a1847cbbb52e2d6f08926",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 720,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "794a4dfac63e4eda1b8c898af9bab6bfb8de39c82dd22f93f455eb2101d56b17",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          288,
+          288,
+          288
+        ],
+        [
+          432,
+          432,
+          432
+        ],
+        [
+          576,
+          576,
+          576
+        ],
+        [
+          720,
+          720,
+          720
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 720,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "e7a3fa3a459a62ce02acb2f9ce529548a9dd40e032ea384a01b18b57ce5fcafe",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          288,
+          288,
+          288
+        ],
+        [
+          432,
+          432,
+          432
+        ],
+        [
+          576,
+          576,
+          576
+        ],
+        [
+          720,
+          720,
+          720
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "2e0ca037431a83c42cc6403dfafdba37bcb4778a1e814399a5bcbb5633076b70",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 288,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "23561eda8e9b2f2dd613f38a054b6baf2e14791d4243e1b3ed677bada34b9bf4",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          58,
+          58,
+          58
+        ],
+        [
+          115,
+          115,
+          115
+        ],
+        [
+          173,
+          173,
+          173
+        ],
+        [
+          230,
+          230,
+          230
+        ],
+        [
+          288,
+          288,
+          288
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 719,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "691bd0077d7f7a9cf954d2a2ec9d59456504a23948d790f3bc4a4747519eb129",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          288,
+          288,
+          288
+        ],
+        [
+          431,
+          431,
+          431
+        ],
+        [
+          575,
+          575,
+          575
+        ],
+        [
+          719,
+          719,
+          719
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "density",
+      "eligible": 112,
+      "input_sha256": "1ec3c72f4cfd14b207a7e12341d706529b8209e3fb236ce244a053a178b46804",
+      "outputs_sha256": "43288b48c3931a0fbee414dd6ea51d8d2785dca6ee65fd5e101b89cdd84f1a59",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          67,
+          67,
+          67
+        ],
+        [
+          90,
+          90,
+          90
+        ],
+        [
+          112,
+          112,
+          112
+        ]
+      ],
+      "song_id": "main-03"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "ec19cc703022ccb1e30afe9affe75ebb6a4b644918d29e38a600691bda549a52",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "f77bc8a3914bf7a29029c8693d588d781919a075dff6b3e0b843e2ebed146ff9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 51,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "411c5b2eee7d86e27c810d358f908aaf01d01b415302455b08f017aac7ca5a43",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 976,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "51c339151f54434b86417a0ef4f4bd3e30441d817848d820723fb7caba53e9d2",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          195,
+          195,
+          195
+        ],
+        [
+          390,
+          390,
+          390
+        ],
+        [
+          586,
+          586,
+          586
+        ],
+        [
+          781,
+          781,
+          781
+        ],
+        [
+          976,
+          976,
+          976
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 976,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "30346d5c41ee77398bc8dc0a2a24b91a12c0846d973c4d6007a7f0e9e64a14e4",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          195,
+          195,
+          195
+        ],
+        [
+          390,
+          390,
+          390
+        ],
+        [
+          586,
+          586,
+          586
+        ],
+        [
+          781,
+          781,
+          781
+        ],
+        [
+          976,
+          976,
+          976
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "b58428830bb29826497323cf28c52598bddc062c529c393125c571d5ff923ead",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 416,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "110d9e117ad5224237d81ff9a4fd36b932b8b128e6c02e095d6431cf986bcd16",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          83,
+          83,
+          83
+        ],
+        [
+          166,
+          166,
+          166
+        ],
+        [
+          250,
+          250,
+          250
+        ],
+        [
+          333,
+          333,
+          333
+        ],
+        [
+          416,
+          416,
+          416
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 947,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "9bdc0eaa856084ca878f9a6ad24598c5a855c3a913cd903978b12ef4017df1ef",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          189,
+          189,
+          189
+        ],
+        [
+          379,
+          379,
+          379
+        ],
+        [
+          568,
+          568,
+          568
+        ],
+        [
+          758,
+          758,
+          758
+        ],
+        [
+          947,
+          947,
+          947
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "density",
+      "eligible": 196,
+      "input_sha256": "b58425fea3e094c268f1cdc0669728828951b6ccf09fdb39233aaf07acbded64",
+      "outputs_sha256": "0c812b9fed502f77cdf6f330c74f4febb084715ab96f96eda79eb047df861a34",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          39,
+          39,
+          39
+        ],
+        [
+          78,
+          78,
+          78
+        ],
+        [
+          118,
+          118,
+          118
+        ],
+        [
+          157,
+          157,
+          157
+        ],
+        [
+          196,
+          196,
+          196
+        ]
+      ],
+      "song_id": "main-04"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 43,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "4b143e1a3036e402aa300786571fe477aa367e82c57a7944d398840078f23d9d",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          17,
+          17,
+          17
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          43,
+          43,
+          43
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 10,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "9d849e82a1daf436c0f23fed7c434d50cc965d6bb9917aece1ebd0ceec3f6f99",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 42,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "51d264aa3c0b65c022bf45ca1b813b695c03ab10130ae681f5aea9b5f11c32cf",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 610,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "751b17df874103f11f93d832ee784bc5005571369cb3a8348806ceed1e8d3a73",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          244,
+          244,
+          244
+        ],
+        [
+          366,
+          366,
+          366
+        ],
+        [
+          488,
+          488,
+          488
+        ],
+        [
+          610,
+          610,
+          610
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 610,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "8ca516aa4090ddb3c2796712f13df02e0a326277c4862ecea011b3ac9c767db9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          244,
+          244,
+          244
+        ],
+        [
+          366,
+          366,
+          366
+        ],
+        [
+          488,
+          488,
+          488
+        ],
+        [
+          610,
+          610,
+          610
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 44,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "f7b7a7f10583d2b14665edc7b60ad80b722807e1b6d14ff6ff9fe561f492dba6",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          18,
+          18,
+          18
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          35,
+          35,
+          35
+        ],
+        [
+          44,
+          44,
+          44
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 154,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "5f6ea77ca40cf2c7e18be2e7040e0fc63617dd276cef85d5dfb1b40e91a1be59",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          92,
+          92,
+          92
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          154,
+          154,
+          154
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 601,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "b2f082b2bc45f0ba65f3ae3a024cd926439fb7dd286fcf751f996b353eb0640c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          120,
+          120,
+          120
+        ],
+        [
+          240,
+          240,
+          240
+        ],
+        [
+          361,
+          361,
+          361
+        ],
+        [
+          481,
+          481,
+          481
+        ],
+        [
+          601,
+          601,
+          601
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "density",
+      "eligible": 78,
+      "input_sha256": "e0afa3da1a33a97fdc1617598505d4b1b8ab24457cd6c33ab762c70bca794521",
+      "outputs_sha256": "dee35dd0ff5998e2713f75569479087db6f2c28b84c4bb46788610ea2f173042",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          47,
+          47,
+          47
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          78,
+          78,
+          78
+        ]
+      ],
+      "song_id": "main-05"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "a432246e3b493ba1e6202d2f9e76e6923e781ecfc165f38b32e843acc7710384",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "f749432e5b5f75c717436d959c25206bdd9fe75674aa967fdd8dbf66025979e5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "8a6bec08e99a1d08ff8da7d773a4cc35da4507a92054f00f9b9dbc6d9fd56469",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 528,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "f47f3f43c19e44be5aa7b4e910bc59a4be755cc856e72fcd956f389eb2fe5ce5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          106,
+          106,
+          106
+        ],
+        [
+          211,
+          211,
+          211
+        ],
+        [
+          317,
+          317,
+          317
+        ],
+        [
+          422,
+          422,
+          422
+        ],
+        [
+          528,
+          528,
+          528
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 528,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "70cb3f7bbec04b3ddf94177e35f1eef2dd0e792f9523522ea779bd406eea70c5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          106,
+          106,
+          106
+        ],
+        [
+          211,
+          211,
+          211
+        ],
+        [
+          317,
+          317,
+          317
+        ],
+        [
+          422,
+          422,
+          422
+        ],
+        [
+          528,
+          528,
+          528
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "3070b5235fd0e95f8a25c6e4070dc55787bfb651dd800234fdd1a4e166c6aa88",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 104,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "6abe183421abb80cc1a725d614ca82f83d0c0ffd17077f7fe9f2d7fdacf2ed1c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          83,
+          83,
+          83
+        ],
+        [
+          104,
+          104,
+          104
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 512,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "c7a13114f4ffa0e755b3b77bfa3f6362e5e509f4746f74b5276f84ce59b89c97",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          102,
+          102,
+          102
+        ],
+        [
+          205,
+          205,
+          205
+        ],
+        [
+          307,
+          307,
+          307
+        ],
+        [
+          410,
+          410,
+          410
+        ],
+        [
+          512,
+          512,
+          512
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "density",
+      "eligible": 84,
+      "input_sha256": "d8f06d42f6a0c50c9096674192897c1f7fca0d7c855c345d3adda08584db9143",
+      "outputs_sha256": "e32e0de2c0fd4d5c742737b314a644285cc7d4b876332ad4923db59e7f519bf1",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          17,
+          17,
+          17
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          50,
+          50,
+          50
+        ],
+        [
+          67,
+          67,
+          67
+        ],
+        [
+          84,
+          84,
+          84
+        ]
+      ],
+      "song_id": "main-06"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "1e7586c4a34f1a2cba54942cf1fe118f61fca7dc4ff76330deff93ad4890ce3c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "a8d0cefc77e8ff6830eb7a9274c0eede0e3e13eb6690460a94a19c7a08bb1781",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "786de48060514af89d4fb4f535362602a46a2c57e7a39ea58fbb3bf4d85551d6",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 1087,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "8d1abd8264bcfaa190f53ed9d7dd7396618391bf81913d4e4a3bd2f482fad3cf",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          217,
+          217,
+          217
+        ],
+        [
+          435,
+          435,
+          435
+        ],
+        [
+          652,
+          652,
+          652
+        ],
+        [
+          870,
+          870,
+          870
+        ],
+        [
+          1087,
+          1087,
+          1087
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 1087,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "5ae7e3d2bfbfed96b25f6e20ea61f3375fee144d61fa50efb197b9f545e0dd33",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          217,
+          217,
+          217
+        ],
+        [
+          435,
+          435,
+          435
+        ],
+        [
+          652,
+          652,
+          652
+        ],
+        [
+          870,
+          870,
+          870
+        ],
+        [
+          1087,
+          1087,
+          1087
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "abe8eb1fe4322fe76ed2765ffdc82955c3dbfbe5cbec57ac186ab1f1a818907b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 156,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "489e92271fb11491a44d60b285ebbff36af97c6671235372ae36c1d7029aec33",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          94,
+          94,
+          94
+        ],
+        [
+          125,
+          125,
+          125
+        ],
+        [
+          156,
+          156,
+          156
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 1053,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "d78cece165295611100fa703cf34597a623c48054d19c643e11c6595ebd9cd42",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          211,
+          211,
+          211
+        ],
+        [
+          421,
+          421,
+          421
+        ],
+        [
+          632,
+          632,
+          632
+        ],
+        [
+          842,
+          842,
+          842
+        ],
+        [
+          1053,
+          1053,
+          1053
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "density",
+      "eligible": 64,
+      "input_sha256": "17e7f02f3506bcc7dfd8ec1c2780c15420ed66041c6c3e53cf6ff11ae402a666",
+      "outputs_sha256": "8fd892630b04dce6f582c908aedaa618c7efdefbf3d692c5a5b735448c5d6474",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          64,
+          64,
+          64
+        ]
+      ],
+      "song_id": "main-07"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "887480cd1531f2602c13aed42ac371b4bda255f1a9ddb5327604a10b48ce0937",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "b850144ce9342b91db787aa8707ec7038d6d71638f64bf635cb52a374536fa95",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "6be66ffb40985f7f6296687e365a2a4257c32f733f6666dde899abe7d48e9864",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 612,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "aba4bb5101ac220d3ffaac2c0e514fd15c510c235a6cd14a0d2bd7b61312b351",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          367,
+          367,
+          367
+        ],
+        [
+          490,
+          490,
+          490
+        ],
+        [
+          612,
+          612,
+          612
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 612,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "bda7584fdf9aa2af83a1b4b65f48b1c599b87ab0a86fc570cb49c98476177bc5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          245,
+          245,
+          245
+        ],
+        [
+          367,
+          367,
+          367
+        ],
+        [
+          490,
+          490,
+          490
+        ],
+        [
+          612,
+          612,
+          612
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "809931ccb8ae7d3ed97bbf7243f0853b7c8b8ce3489d6d5c7009afe9da05d64a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 156,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "f0a0d639c0599410ef50f992bebf574f6443d2abe9fb943eeb67044b762fd622",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          94,
+          94,
+          94
+        ],
+        [
+          125,
+          125,
+          125
+        ],
+        [
+          156,
+          156,
+          156
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 603,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "6b2a703022143e6bf83c91a7b143cd76ca5c484f1770b40b6b49c802405c5fb1",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          121,
+          121,
+          121
+        ],
+        [
+          241,
+          241,
+          241
+        ],
+        [
+          362,
+          362,
+          362
+        ],
+        [
+          482,
+          482,
+          482
+        ],
+        [
+          603,
+          603,
+          603
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "density",
+      "eligible": 64,
+      "input_sha256": "c60948634c46939e3cc342cf7cdee7d9d9f6f2b5ea87415f8c58e9954171e97a",
+      "outputs_sha256": "0207d76561e18b0481e0abbb6063ff75f28a22118e9ce14390522a2e7c667aaf",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          64,
+          64,
+          64
+        ]
+      ],
+      "song_id": "main-08"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "1e485443cd90033fc86b4331b9a63ec18e7736bf036d8158bf738890552797c3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "01624b7222310f9852f4ca967eefb908f1d193c8caf91f758cb874241c8ad0d8",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "56dc19fddbcb612c5c9bf31d6c9508452b779e4d5097f6599d9397a20cbe3ebb",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 1078,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "af6b536c3a623287d59c54e50b1c59265354a41cfa9cfd552389a80991618e03",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          216,
+          216,
+          216
+        ],
+        [
+          431,
+          431,
+          431
+        ],
+        [
+          647,
+          647,
+          647
+        ],
+        [
+          862,
+          862,
+          862
+        ],
+        [
+          1078,
+          1078,
+          1078
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 1078,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "f643baebe0bb33a9c16160ef5ce740739d18ac71dde396fe558eb5bd877aebc4",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          216,
+          216,
+          216
+        ],
+        [
+          431,
+          431,
+          431
+        ],
+        [
+          647,
+          647,
+          647
+        ],
+        [
+          862,
+          862,
+          862
+        ],
+        [
+          1078,
+          1078,
+          1078
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "726dc659c305166f03d663bf689900a06002e2d424f70fd0752387f5810f7193",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 144,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "c8ab4ed5b98ddda22a34e7b8bbf28d85078b89944865e15d746d8376906c56ba",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          58,
+          58,
+          58
+        ],
+        [
+          86,
+          86,
+          86
+        ],
+        [
+          115,
+          115,
+          115
+        ],
+        [
+          144,
+          144,
+          144
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 1045,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "53a07956ab6349686b99fbf0ccc7eeb3038b65606640e6d0681cab07273cd242",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          209,
+          209,
+          209
+        ],
+        [
+          418,
+          418,
+          418
+        ],
+        [
+          627,
+          627,
+          627
+        ],
+        [
+          836,
+          836,
+          836
+        ],
+        [
+          1045,
+          1045,
+          1045
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "density",
+      "eligible": 72,
+      "input_sha256": "7b02762ca1618d6a4cf832b943ea755b264a7321e3547ebd4793c291ad6b2bec",
+      "outputs_sha256": "440894edca9754f738cf002b91f296b605514dfa3aa63e1ec733479b6ef39e98",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          43,
+          43,
+          43
+        ],
+        [
+          58,
+          58,
+          58
+        ],
+        [
+          72,
+          72,
+          72
+        ]
+      ],
+      "song_id": "main-09"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 35,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "451d95bfc1a922842684b85828c30b9acd92aa77bf69dc94649c39f7a26bf019",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          35,
+          35,
+          35
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 8,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "c2af3b620c85fa8649dd3f9d2085e09cf1f9092f03e28dd131572f04ba09b140",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "2f6ec348bcae0cd7509777e0f79afc04b8af8e09ec4532d0626c50b0bf547c58",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 468,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "6e7745cf4e461535098d64f0c0e05f7c65f720c03444e3f5af3d265f41b8ed76",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          94,
+          94,
+          94
+        ],
+        [
+          187,
+          187,
+          187
+        ],
+        [
+          281,
+          281,
+          281
+        ],
+        [
+          374,
+          374,
+          374
+        ],
+        [
+          468,
+          468,
+          468
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 468,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "e47d98c79e2904aa399168da2f04c958d4a6ee61a1dfae2695166fcbab327473",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          94,
+          94,
+          94
+        ],
+        [
+          187,
+          187,
+          187
+        ],
+        [
+          281,
+          281,
+          281
+        ],
+        [
+          374,
+          374,
+          374
+        ],
+        [
+          468,
+          468,
+          468
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 36,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "fa84eb89dd4760db5afddf2f590380c844cb8ccb1bac216fc75817fe77264b62",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          36,
+          36,
+          36
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 68,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "a1371bfb621a9c4358af6d20d01caa73ac6409b222a3e138ce8f5aac15af3264",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          27,
+          27,
+          27
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          54,
+          54,
+          54
+        ],
+        [
+          68,
+          68,
+          68
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 467,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "28bb4fd05734bda6e9d527bf0525409c60bc14233867a764468f68773087d869",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          93,
+          93,
+          93
+        ],
+        [
+          187,
+          187,
+          187
+        ],
+        [
+          280,
+          280,
+          280
+        ],
+        [
+          374,
+          374,
+          374
+        ],
+        [
+          467,
+          467,
+          467
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "density",
+      "eligible": 112,
+      "input_sha256": "3db1d8c329183dd5bcaf235e47946bf2f3e7be9bd382dd3bc6713082a52023bd",
+      "outputs_sha256": "36b10137dcaabaa1f375f5d5aaa8f8d89eeead008cf4807f6141fa973c431e14",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          67,
+          67,
+          67
+        ],
+        [
+          90,
+          90,
+          90
+        ],
+        [
+          112,
+          112,
+          112
+        ]
+      ],
+      "song_id": "main-10"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "520afc2a538fb8408e9af14b147afc2ef94723d12ec20484f52faed38ec7b7ec",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 9,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "01f93ae3970974d66643e080417d24c4ec5db347f866c553a39bf46fbb643ade",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 28,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "8e309e491edf977731114bccf79a975d5fb6ef01e8dbf8772a1d4b530e63cf88",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 1140,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "c8f795749a2d004ac5e8e1335354389d5431798565a86886d9c906d7f23a6b98",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          228,
+          228,
+          228
+        ],
+        [
+          456,
+          456,
+          456
+        ],
+        [
+          684,
+          684,
+          684
+        ],
+        [
+          912,
+          912,
+          912
+        ],
+        [
+          1140,
+          1140,
+          1140
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 1140,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "4635841ec947a053ef863da3b8eb0bf89ed42e52920715fee54bdb0d11dec3fc",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          228,
+          228,
+          228
+        ],
+        [
+          456,
+          456,
+          456
+        ],
+        [
+          684,
+          684,
+          684
+        ],
+        [
+          912,
+          912,
+          912
+        ],
+        [
+          1140,
+          1140,
+          1140
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "affff67715bc4e466fb4d0ab997f6356f8b6f90d1613187c6193334ab9da3241",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 480,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "481869adc68b0d68aca5196a06ec55bd8d069504fb55a4b3793fe611e0bc62ab",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          96,
+          96,
+          96
+        ],
+        [
+          192,
+          192,
+          192
+        ],
+        [
+          288,
+          288,
+          288
+        ],
+        [
+          384,
+          384,
+          384
+        ],
+        [
+          480,
+          480,
+          480
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 930,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "af890dbf6aa481b5dd173cf9ef3880979b1996e0b330aff95983859275194d8f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          186,
+          186,
+          186
+        ],
+        [
+          372,
+          372,
+          372
+        ],
+        [
+          558,
+          558,
+          558
+        ],
+        [
+          744,
+          744,
+          744
+        ],
+        [
+          930,
+          930,
+          930
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "density",
+      "eligible": 180,
+      "input_sha256": "031984f8aabb714c623a35b09b474963ad6f8d46cc04c856118143084888a761",
+      "outputs_sha256": "89266126b39feeee007245bbe698dc78d9e8791783ee47df68fca0a52455d17a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          36,
+          36
+        ],
+        [
+          72,
+          72,
+          72
+        ],
+        [
+          108,
+          108,
+          108
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          180,
+          180,
+          180
+        ]
+      ],
+      "song_id": "main-11"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "be466f63538cff9ffacb46301d82cb16635a20280fe2786769873350570ba7b3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 4,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "6f2fcbbe07847c3a5f6c575ba0189c563ec74393b7bc3f4b70dd73f8d04ca20a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 34,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "faea69c1bd6de4baafb04c395f838033172a5761e7f89cf330b83ef99ef1d6fc",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 692,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "3f43eaf025ef729e16f982b65e9a53a50d0a0c17501110b72fee05f7b993c04f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          138,
+          138,
+          138
+        ],
+        [
+          277,
+          277,
+          277
+        ],
+        [
+          415,
+          415,
+          415
+        ],
+        [
+          554,
+          554,
+          554
+        ],
+        [
+          692,
+          692,
+          692
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 692,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "f44d725204d74af20aa5cae95ca75e21e6e396a705835a1cd6ddbbc4aa8f110a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          138,
+          138,
+          138
+        ],
+        [
+          277,
+          277,
+          277
+        ],
+        [
+          415,
+          415,
+          415
+        ],
+        [
+          554,
+          554,
+          554
+        ],
+        [
+          692,
+          692,
+          692
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "f9816e159ebd3820760e1d98c7d58713c266cde064813155e4e4b573e2eea78b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 80,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "4746d14b1e74964d300a9b9215e887b703094d621863db47a875d016d3da4c03",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          48,
+          48,
+          48
+        ],
+        [
+          64,
+          64,
+          64
+        ],
+        [
+          80,
+          80,
+          80
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 692,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "5b223291f3debb741050171ee3ccf77801d07d9fc36f4c79ee90e6ca841f805d",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          138,
+          138,
+          138
+        ],
+        [
+          277,
+          277,
+          277
+        ],
+        [
+          415,
+          415,
+          415
+        ],
+        [
+          554,
+          554,
+          554
+        ],
+        [
+          692,
+          692,
+          692
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "density",
+      "eligible": 132,
+      "input_sha256": "6795cc829977e68a6a580cb404c9ddde7e9d0254e19d614b9b3b298f19e05e3e",
+      "outputs_sha256": "c40ea74b332e1fb9c4f3ae582d9f8db3c8087c651e734ba5fcff37a2e8894a2f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          53,
+          53,
+          53
+        ],
+        [
+          79,
+          79,
+          79
+        ],
+        [
+          106,
+          106,
+          106
+        ],
+        [
+          132,
+          132,
+          132
+        ]
+      ],
+      "song_id": "main-12"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 31,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "02313267619381d7a413df1ab8eeaa1ffa4cfe6af3cc643d548cefd351db1208",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          25,
+          25,
+          25
+        ],
+        [
+          31,
+          31,
+          31
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 7,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "5f91a0bfd03ae6203d0988758f6bf38f2aa7a40f2d1efa9eae87c6674a8ab495",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          7,
+          7,
+          7
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "a4e56f1af74082e9eef3564bb9fd143f02a87d0b35893e977223835c947a4ec8",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 355,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "c74f432ee1896215e5d91859842e20fbb4ed7c05619c4f2957645c8d37e3ce63",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          71,
+          71,
+          71
+        ],
+        [
+          142,
+          142,
+          142
+        ],
+        [
+          213,
+          213,
+          213
+        ],
+        [
+          284,
+          284,
+          284
+        ],
+        [
+          355,
+          355,
+          355
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 355,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "580602eac9af9d1a864d575f731a75a872800aec5c835f2bd17f4a645279b2ca",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          71,
+          71,
+          71
+        ],
+        [
+          142,
+          142,
+          142
+        ],
+        [
+          213,
+          213,
+          213
+        ],
+        [
+          284,
+          284,
+          284
+        ],
+        [
+          355,
+          355,
+          355
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 32,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "40be71e036fa58d68666d39fc914f86d030a34fb10726fb361d0d8b341ca5707",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          32,
+          32,
+          32
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 192,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "146f9714660bd6fd26d7865f04868a0abcabe110b8434a523cfd8760511e7dd2",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          77,
+          77,
+          77
+        ],
+        [
+          115,
+          115,
+          115
+        ],
+        [
+          154,
+          154,
+          154
+        ],
+        [
+          192,
+          192,
+          192
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 349,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "4f38d9f9aeabf959d527a954362df43aaa96529f280a4f7d05ba9b9beb72a146",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          70,
+          70,
+          70
+        ],
+        [
+          140,
+          140,
+          140
+        ],
+        [
+          209,
+          209,
+          209
+        ],
+        [
+          279,
+          279,
+          279
+        ],
+        [
+          349,
+          349,
+          349
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "density",
+      "eligible": 18,
+      "input_sha256": "3863347e6392e6951da461eb16356875684aba0bd46ba676ce7f790e79bcb872",
+      "outputs_sha256": "38c9de42b3240823e368c4dfad155bddc68a23fa1259c7606ba10533da9b6d4b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          18,
+          18,
+          18
+        ]
+      ],
+      "song_id": "main-13"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 31,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "b3e3dea9b6be0f09b3641d7cbabfd80468515c8ed704b7249514500bbf903a87",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          25,
+          25,
+          25
+        ],
+        [
+          31,
+          31,
+          31
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 7,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "61650e0da356e40fe95593994263399a40aa70dd677c717f5cc1d90b9a15c17a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          7,
+          7,
+          7
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "27f635fda444f67f6bc152d115c548e506887d5c641e77172c59492c61120173",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 338,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "fab74b4d9f687e952c119c3a29769cd819971bc50e94069d8eeacc6f6c01d55f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          68,
+          68,
+          68
+        ],
+        [
+          135,
+          135,
+          135
+        ],
+        [
+          203,
+          203,
+          203
+        ],
+        [
+          270,
+          270,
+          270
+        ],
+        [
+          338,
+          338,
+          338
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 338,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "a85ea046e885cd01fb3557ca57ac5a835985095ba54693476547482b541f4678",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          68,
+          68,
+          68
+        ],
+        [
+          135,
+          135,
+          135
+        ],
+        [
+          203,
+          203,
+          203
+        ],
+        [
+          270,
+          270,
+          270
+        ],
+        [
+          338,
+          338,
+          338
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 32,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "de3fac5d4e9aaea2aa7d01ef969fc6ff1166900109e936d61e4afd146521c8f5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          32,
+          32,
+          32
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 192,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "518c60202add0ef22f59e6d5f34183108397ac7d169b767fb5ddf14ff7513b00",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          77,
+          77,
+          77
+        ],
+        [
+          115,
+          115,
+          115
+        ],
+        [
+          154,
+          154,
+          154
+        ],
+        [
+          192,
+          192,
+          192
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 331,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "1b89b2b06e7cd6521c037320b8bc75d6894ca56d7ee43a60718958d2bde1cb7e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          66,
+          66,
+          66
+        ],
+        [
+          132,
+          132,
+          132
+        ],
+        [
+          199,
+          199,
+          199
+        ],
+        [
+          265,
+          265,
+          265
+        ],
+        [
+          331,
+          331,
+          331
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "density",
+      "eligible": 18,
+      "input_sha256": "d4d53655c47f350a4fe01b084118f89544528801c580aae0131733c7ee287cd2",
+      "outputs_sha256": "0843542d7c97ce0e2289dc653236903b5ab189070ab0778613c82df1361f7e92",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          18,
+          18,
+          18
+        ]
+      ],
+      "song_id": "main-14"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 39,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "c8c02ccd1ba1ac9f4003280e9a78c5c774c165d9b118a956bbef5906342e5a51",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          23,
+          23,
+          23
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          39,
+          39,
+          39
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 9,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "56d10f01846ea31ce7e96bfd397a2dda615f48920a37754e6af55611346a0d91",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "2339057d4b2117638430622da9f5312825e0ef3f3e3e5e288638ca719a70ca7e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 365,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "6f9ebfd8cbff2c36fc208d8f3ae87ab2199b17baa639620db65ef519bae88b27",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          73,
+          73,
+          73
+        ],
+        [
+          146,
+          146,
+          146
+        ],
+        [
+          219,
+          219,
+          219
+        ],
+        [
+          292,
+          292,
+          292
+        ],
+        [
+          365,
+          365,
+          365
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 365,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "1fb957b05f5992acb848fc25f73f33d84afd6a915c1caf446d8e3a5575a21f2c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          73,
+          73,
+          73
+        ],
+        [
+          146,
+          146,
+          146
+        ],
+        [
+          219,
+          219,
+          219
+        ],
+        [
+          292,
+          292,
+          292
+        ],
+        [
+          365,
+          365,
+          365
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 40,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "9df5d653ffa15d8c28b7df243c7a8dd1b30902273fc1c24608e5fb403b6ddaf3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 52,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "62a0cb4d83ee0c30ba011ce2bdd17cbb230ec9ac628d695cde7b2f226f5397c7",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 365,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "9e263051228e10b3a46336dd4d3a81f4f1412a3ce5603bb468ba2d9f878743ec",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          73,
+          73,
+          73
+        ],
+        [
+          146,
+          146,
+          146
+        ],
+        [
+          219,
+          219,
+          219
+        ],
+        [
+          292,
+          292,
+          292
+        ],
+        [
+          365,
+          365,
+          365
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "density",
+      "eligible": 24,
+      "input_sha256": "d6b6f0e50d1d7ccd27bc5dfc4c66d3bd6bf9da53f98c9823b16b03f23c784561",
+      "outputs_sha256": "5a356390bbbf6b2e2f30ba065ff5f619a283cffba141b12440d697640c88c5b6",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          24,
+          24,
+          24
+        ]
+      ],
+      "song_id": "main-15"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 56,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6f0474a353e9072277f79c974866959f98332623c9becc3848521b8f4c4e1941",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          56,
+          56,
+          56
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 14,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "84c353dfe8947d13785f842862e30f13c31aafa2fdfd7300927436a04ecc1392",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          14,
+          14,
+          14
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6aa68da28aae056251a60f45dcfa3f5a5dd83c71315c49bd09f44335e97f21ba",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 776,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "b7493a86bb849b38a8ee83a5875a72c77856366c7a5b920832d50753a664210b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          155,
+          155,
+          155
+        ],
+        [
+          310,
+          310,
+          310
+        ],
+        [
+          466,
+          466,
+          466
+        ],
+        [
+          621,
+          621,
+          621
+        ],
+        [
+          776,
+          776,
+          776
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 776,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "2e4e8141fb3f6c607d6514f60ec9aaeeb48a9c9fa50ced981da5bfab405f054e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          155,
+          155,
+          155
+        ],
+        [
+          310,
+          310,
+          310
+        ],
+        [
+          466,
+          466,
+          466
+        ],
+        [
+          621,
+          621,
+          621
+        ],
+        [
+          776,
+          776,
+          776
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 64,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "62ab1dcabac9f5b6d4813a0030b41348c352ed0dbbe7ff581002018c843582ad",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          64,
+          64,
+          64
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 336,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "0fda438e34318523d0abf2b0e584b3fa1711b16d478b905625e86d07c8edb709",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          67,
+          67,
+          67
+        ],
+        [
+          134,
+          134,
+          134
+        ],
+        [
+          202,
+          202,
+          202
+        ],
+        [
+          269,
+          269,
+          269
+        ],
+        [
+          336,
+          336,
+          336
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 775,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "6931214eb51a7bba022301f886ded22bc71b601b856fd169fa0210002db1f203",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          155,
+          155,
+          155
+        ],
+        [
+          310,
+          310,
+          310
+        ],
+        [
+          465,
+          465,
+          465
+        ],
+        [
+          620,
+          620,
+          620
+        ],
+        [
+          775,
+          775,
+          775
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "density",
+      "eligible": 160,
+      "input_sha256": "92d254b9e76fcc52aa7855c16d4e8ee265b19ac81f3660118d6e8e6a35134be2",
+      "outputs_sha256": "88911d26b35490da566c5f5c3b9753ff68c4bcdabc3e004e33df32b90810b7c9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          64,
+          64,
+          64
+        ],
+        [
+          96,
+          96,
+          96
+        ],
+        [
+          128,
+          128,
+          128
+        ],
+        [
+          160,
+          160,
+          160
+        ]
+      ],
+      "song_id": "main-16"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 47,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "8efb0c0fa7b963bc973cd067be5ff32f5505d30f6f63f7e87cc2a73b43acf572",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          47,
+          47,
+          47
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 11,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "3d4d290cc6d3b38168ca6913c8dab33116a2a153022ac91b55ad0f60b334d7d9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          11,
+          11,
+          11
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "c6301c4dceed6deb88e92ebe96f946eba7ba276ca892aa485e83f37c57bd053e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 464,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "072ec13d559070a24bca1f01c84b38774e192bcf61a598ec27fc982ab515cd6a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          93,
+          93,
+          93
+        ],
+        [
+          186,
+          186,
+          186
+        ],
+        [
+          278,
+          278,
+          278
+        ],
+        [
+          371,
+          371,
+          371
+        ],
+        [
+          464,
+          464,
+          464
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 464,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "75ed9fb1b5c07fe69066f910421669d83d4f941f3707f614ec1e287763fdc797",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          93,
+          93,
+          93
+        ],
+        [
+          186,
+          186,
+          186
+        ],
+        [
+          278,
+          278,
+          278
+        ],
+        [
+          371,
+          371,
+          371
+        ],
+        [
+          464,
+          464,
+          464
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 48,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "cfaddfd31deeba79d0db7fbc38e6b45b44d4cdd7979364f45a00f40903d0d106",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          48,
+          48,
+          48
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 240,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "51514f4311a1fe5e7d44bdf4546dace913a4cfa5b5d9f3ac450f9a3549cd855b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          48,
+          48
+        ],
+        [
+          96,
+          96,
+          96
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          192,
+          192,
+          192
+        ],
+        [
+          240,
+          240,
+          240
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 464,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "71ca099baa6bba4d83146aa391b1805ebf958494e0504ff924496b1a428381ef",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          93,
+          93,
+          93
+        ],
+        [
+          186,
+          186,
+          186
+        ],
+        [
+          278,
+          278,
+          278
+        ],
+        [
+          371,
+          371,
+          371
+        ],
+        [
+          464,
+          464,
+          464
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "density",
+      "eligible": 32,
+      "input_sha256": "9765568a45ea7db4d58a1b001a101f3139857c9b4153773b970dfe8b8471b784",
+      "outputs_sha256": "8a76644d96ace609167fe9419333c9cd68fe1a083088ca6cfaccd484b631feec",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          32,
+          32,
+          32
+        ]
+      ],
+      "song_id": "main-17"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 40,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "44ac1f2eeebc1d59429a96a1ab8cd402d1c47f41bf250196e3c7311da3f65657",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          40,
+          40,
+          40
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 10,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "074f4465df2c6812b1e0cd5edb32c41ae0223abe61ea716b43241af475b8b451",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "1d5460dbf84eff25a6859dc5d258df1c3b4e976cc009b51bc696bc79e56a9d77",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 608,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "0bdd8a4e0dca7552ab43b9a10621b90b2dd6477c6f0abeb9da39286d220106a5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          243,
+          243,
+          243
+        ],
+        [
+          365,
+          365,
+          365
+        ],
+        [
+          486,
+          486,
+          486
+        ],
+        [
+          608,
+          608,
+          608
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 608,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "51a7b3d1097c08e1f7913545f784d49e5908371e35dd1d45828acc4b9cef7c98",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          122,
+          122
+        ],
+        [
+          243,
+          243,
+          243
+        ],
+        [
+          365,
+          365,
+          365
+        ],
+        [
+          486,
+          486,
+          486
+        ],
+        [
+          608,
+          608,
+          608
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 48,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "183602a90c694916a73cedf5de1fbb9c2545cd3f4e039d771c836b34a50ac327",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          48,
+          48,
+          48
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 240,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "ebf105e0389678fbe59a1daa63d657fca3bcace412de09ce6d4f26f67c07d088",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          48,
+          48
+        ],
+        [
+          96,
+          96,
+          96
+        ],
+        [
+          144,
+          144,
+          144
+        ],
+        [
+          192,
+          192,
+          192
+        ],
+        [
+          240,
+          240,
+          240
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 592,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "30a0873b6ac482d64ee7720ecc572cba850576e50ecb1b3f11917294740ca5a3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          118,
+          118,
+          118
+        ],
+        [
+          237,
+          237,
+          237
+        ],
+        [
+          355,
+          355,
+          355
+        ],
+        [
+          474,
+          474,
+          474
+        ],
+        [
+          592,
+          592,
+          592
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "density",
+      "eligible": 128,
+      "input_sha256": "7353d484e0a14866edcc791366a2b1473e2af5de76c86a13ae258cdeb245ce8e",
+      "outputs_sha256": "f9eba78a5fa29fc2e02798e767a2316d2467d76e734f5100f97da7e6e39c15cb",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          77,
+          77,
+          77
+        ],
+        [
+          102,
+          102,
+          102
+        ],
+        [
+          128,
+          128,
+          128
+        ]
+      ],
+      "song_id": "main-18"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 35,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "fe7ce4245e6ad1d842cc4501914ac4ca18baae42725d8a92df760258dc109c20",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          35,
+          35,
+          35
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 8,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "22ecf727b1d4d14e39647f60779fcc8f239bbbf987c71b64a7b61581bc68fca3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "4e331512fdedb94d25ecc13f4a2150440b5a638bd4d11dd6cb359bef1ecf218b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 440,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "db2daeb290325da8e5e670e5efbcdb0689e669732f25651a68fefe2ba1d2b738",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          88,
+          88,
+          88
+        ],
+        [
+          176,
+          176,
+          176
+        ],
+        [
+          264,
+          264,
+          264
+        ],
+        [
+          352,
+          352,
+          352
+        ],
+        [
+          440,
+          440,
+          440
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 440,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "28ebf69c959f20d29ad6f86a99fa5f642534b98fc1a4374bd9f182af68114b51",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          88,
+          88,
+          88
+        ],
+        [
+          176,
+          176,
+          176
+        ],
+        [
+          264,
+          264,
+          264
+        ],
+        [
+          352,
+          352,
+          352
+        ],
+        [
+          440,
+          440,
+          440
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 36,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "df97013da8146c6bf512161d399ecf56be6f985ab5c350fcded2f2ba735a9cc1",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          36,
+          36,
+          36
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 72,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "d95fd2f4fd53ccf9933bf5ff3effb7097370711907db6365cdf4b01683060739",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          43,
+          43,
+          43
+        ],
+        [
+          58,
+          58,
+          58
+        ],
+        [
+          72,
+          72,
+          72
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 428,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "f701d07998975dc3083404e841d8c2b1671ba90bca6077f0d41f048551354d80",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          86,
+          86,
+          86
+        ],
+        [
+          171,
+          171,
+          171
+        ],
+        [
+          257,
+          257,
+          257
+        ],
+        [
+          342,
+          342,
+          342
+        ],
+        [
+          428,
+          428,
+          428
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "density",
+      "eligible": 80,
+      "input_sha256": "ab1eafeccc3cf5043f513ed5fce9f0f391c6d4a98af85fa505172e5ecc1a96c8",
+      "outputs_sha256": "223233683b1265be5f2204b1504c18193d5c16365a23c8940c9e1b1516aa3d70",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          48,
+          48,
+          48
+        ],
+        [
+          64,
+          64,
+          64
+        ],
+        [
+          80,
+          80,
+          80
+        ]
+      ],
+      "song_id": "main-19"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 51,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "61f2fed96200724d8431fb007e31154af0f26f612e683dd37d898a170127a7f9",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          41,
+          41,
+          41
+        ],
+        [
+          51,
+          51,
+          51
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 12,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "5332df150863f9cee45a76de816e3cace8e13d85d7e8e601484e50c11ae0f6ca",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "14373437938c7337a9e6c8802d23cf662345dce1b0139fab5f86411f0c78c533",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 709,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "64b80e7c3e85dd922c53ee8bc991de58e8f2beb20bf5271258d59eb70b90789a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          142,
+          142,
+          142
+        ],
+        [
+          284,
+          284,
+          284
+        ],
+        [
+          425,
+          425,
+          425
+        ],
+        [
+          567,
+          567,
+          567
+        ],
+        [
+          709,
+          709,
+          709
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 709,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "693e7ce1ece8218a2786d2646a798d19f6074f54130dbef6d083ffb70114547b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          142,
+          142,
+          142
+        ],
+        [
+          284,
+          284,
+          284
+        ],
+        [
+          425,
+          425,
+          425
+        ],
+        [
+          567,
+          567,
+          567
+        ],
+        [
+          709,
+          709,
+          709
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 52,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "ca9a201f9b88914d7f30b989c4cae5cb8fce4ef180c44efb3b538668fd4c7138",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          31,
+          31,
+          31
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          52,
+          52,
+          52
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 416,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "5481ee00ae795aaa5417615123e026f45a84151b32490fd16f1c853607438811",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          83,
+          83,
+          83
+        ],
+        [
+          166,
+          166,
+          166
+        ],
+        [
+          250,
+          250,
+          250
+        ],
+        [
+          333,
+          333,
+          333
+        ],
+        [
+          416,
+          416,
+          416
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 704,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "f6eacacb0e310be1ecb437de333856872301d608f1ee14c8c87bf55e64c6b901",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          141,
+          141,
+          141
+        ],
+        [
+          282,
+          282,
+          282
+        ],
+        [
+          422,
+          422,
+          422
+        ],
+        [
+          563,
+          563,
+          563
+        ],
+        [
+          704,
+          704,
+          704
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "density",
+      "eligible": 111,
+      "input_sha256": "11f809bfa13fce7ce799c417ee538ae8ef9e86d91233755c78d0df3f3b9af8ff",
+      "outputs_sha256": "d2e503d8a5fe0926ff5796acaadf0989a0ad8dba4b5e7f090912f0c85a3d5fc6",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          44,
+          44,
+          44
+        ],
+        [
+          67,
+          67,
+          67
+        ],
+        [
+          89,
+          89,
+          89
+        ],
+        [
+          111,
+          111,
+          111
+        ]
+      ],
+      "song_id": "main-20"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 35,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "0ca91d6b88dc934cdfc59a371f7a3a1503d49e2b18d63adc2ddab77762f464a0",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          35,
+          35,
+          35
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 8,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "c967d6dd24114a8d486afc152c5fd1b560c4d7a40bbf93c57e1dd582152870d5",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 0,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "8b03bbb13d075661ec50ce63011902bb1b998cc4d21be60d4a4c958aff92a537",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 328,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "ff82a6364315738d3a7cb0f4ef0b2bac2a5bd528c6e86846904741f88352bb12",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          66,
+          66,
+          66
+        ],
+        [
+          131,
+          131,
+          131
+        ],
+        [
+          197,
+          197,
+          197
+        ],
+        [
+          262,
+          262,
+          262
+        ],
+        [
+          328,
+          328,
+          328
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 328,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "886c75a4b23f3816a9f03575a9b5dd34b17d8ac76e596217f8a82d88b61a639e",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          66,
+          66,
+          66
+        ],
+        [
+          131,
+          131,
+          131
+        ],
+        [
+          197,
+          197,
+          197
+        ],
+        [
+          262,
+          262,
+          262
+        ],
+        [
+          328,
+          328,
+          328
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 36,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "281118ad13199b847d2a7f1f0fbf8935df38e1aecf3f8b90af6d1a1d05998c5c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          36,
+          36,
+          36
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 64,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "b0c86cd4a2a6c115687b71126877ca7b3d97ba70f21139d2bb60ea851141fafd",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          13,
+          13
+        ],
+        [
+          26,
+          26,
+          26
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          51,
+          51,
+          51
+        ],
+        [
+          64,
+          64,
+          64
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 318,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "1a52d070d22d27b4caa92f9d35d7e4551bd50ecf2a3dbd6c306d76bfc88ac03b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          64,
+          64,
+          64
+        ],
+        [
+          127,
+          127,
+          127
+        ],
+        [
+          191,
+          191,
+          191
+        ],
+        [
+          254,
+          254,
+          254
+        ],
+        [
+          318,
+          318,
+          318
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "density",
+      "eligible": 48,
+      "input_sha256": "854d69c86934433597864993702144e4298b4197840592ece89c52c30c434d18",
+      "outputs_sha256": "5fcef371914a8a4963f5a94c8a8bc6980b960d518068960d0b3a8d5a9b948786",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          19,
+          19,
+          19
+        ],
+        [
+          29,
+          29,
+          29
+        ],
+        [
+          38,
+          38,
+          38
+        ],
+        [
+          48,
+          48,
+          48
+        ]
+      ],
+      "song_id": "main-21"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 27,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "875887b4ffcb639eb7acbc43e9053cc66b94789500ad55f492e570762f657ea0",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          27,
+          27,
+          27
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 5,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "67bcc55b1273db870d4289f25541f4504dc40fabe09d070137be1fcec0aea852",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 16,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "44196b96ebc2ad0892b877ecc4f0cc8f5b1cae56d4b6c48147abc84bcafe565d",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 500,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "afa3b588ed74542be102c441e35551f230f939fc860ad5da51eca2e19da1e4ac",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          100,
+          100,
+          100
+        ],
+        [
+          200,
+          200,
+          200
+        ],
+        [
+          300,
+          300,
+          300
+        ],
+        [
+          400,
+          400,
+          400
+        ],
+        [
+          500,
+          500,
+          500
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 500,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "af4b2f27b39b49f4bf5497e46a8534bb162a2cbea74b8967a8fcd14584193e7f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          100,
+          100,
+          100
+        ],
+        [
+          200,
+          200,
+          200
+        ],
+        [
+          300,
+          300,
+          300
+        ],
+        [
+          400,
+          400,
+          400
+        ],
+        [
+          500,
+          500,
+          500
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 28,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "dc3561bc6d6b2f3f86ca00b37be2289623a3f02caee1c738b58b20f6cedd35b7",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          17,
+          17,
+          17
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          28,
+          28,
+          28
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 56,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "8e0258fb6e8919630011d95b95a6f347e913367fa91bbf457412614d8623e139",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          56,
+          56,
+          56
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 497,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "d6e7d8b677a162481ea20c411be52d2568ccbf5f14b368f1a0c248d5c16c3d34",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          99,
+          99,
+          99
+        ],
+        [
+          199,
+          199,
+          199
+        ],
+        [
+          298,
+          298,
+          298
+        ],
+        [
+          398,
+          398,
+          398
+        ],
+        [
+          497,
+          497,
+          497
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "density",
+      "eligible": 140,
+      "input_sha256": "55580e08fa841d4ffaf64656d634d8927062b86e5267c85459a3ddf5c644fd48",
+      "outputs_sha256": "a3d2b828a1254b3782750f12c07513f13062751b50dd13b25dcf14ba03aaa6f0",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          56,
+          56,
+          56
+        ],
+        [
+          84,
+          84,
+          84
+        ],
+        [
+          112,
+          112,
+          112
+        ],
+        [
+          140,
+          140,
+          140
+        ]
+      ],
+      "song_id": "main-22"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 27,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "11938343349fb2d44bf05203b0b2615a0ba10a9e06afa41159bf066dbb674dcc",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          27,
+          27,
+          27
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 5,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "d348e2d7eaf0cafdf09efc3a885c8bcd7a965c16cdd1ec97c5b33df0ade157bd",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 24,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "6ae3911a2c98ae8e3f263572ba5074cce70e705cc9724d29685560b6a26a453b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 294,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "723e74d915f5f78231484c477907b2b06948360ff0ac47ff6619ed9d5881cb59",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          59,
+          59,
+          59
+        ],
+        [
+          118,
+          118,
+          118
+        ],
+        [
+          176,
+          176,
+          176
+        ],
+        [
+          235,
+          235,
+          235
+        ],
+        [
+          294,
+          294,
+          294
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 294,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "0d3b091b74f132562ebd95c8517fa4d1929ebd39e908773692ed8e9910c6f5f2",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          59,
+          59,
+          59
+        ],
+        [
+          118,
+          118,
+          118
+        ],
+        [
+          176,
+          176,
+          176
+        ],
+        [
+          235,
+          235,
+          235
+        ],
+        [
+          294,
+          294,
+          294
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 28,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "0ad08faa0b8ef80e102e7364134092b00598aaa601188bfa9e043d5cc49a9c2f",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          17,
+          17,
+          17
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          28,
+          28,
+          28
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 56,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "1ddcd6d19a62b3ed574ff48b23d03bd53c2073ba6f45d3203317068b7c55104a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          56,
+          56,
+          56
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 293,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "adae752355b2e0b2f740509be9e1acc5ed63165de233cb649c1bce7be9b91abd",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          59,
+          59,
+          59
+        ],
+        [
+          117,
+          117,
+          117
+        ],
+        [
+          176,
+          176,
+          176
+        ],
+        [
+          234,
+          234,
+          234
+        ],
+        [
+          293,
+          293,
+          293
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "density",
+      "eligible": 70,
+      "input_sha256": "e4a1c48166b6c7fb7f7419bdb71a8def5130e6ba0da9b126537dcdb06a12ae3d",
+      "outputs_sha256": "e933163b38b677e889cbbf7be8297621710c8ad0b814bdef58b370b413373293",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          42,
+          42,
+          42
+        ],
+        [
+          56,
+          56,
+          56
+        ],
+        [
+          70,
+          70,
+          70
+        ]
+      ],
+      "song_id": "main-23"
+    },
+    {
+      "construct": "repetition",
+      "eligible": 26,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "011daabbd408e28eb8f66f95acafb1ed0c5f72c8ae18494cc540fec10d1d6e26",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          10,
+          10,
+          10
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          21,
+          21,
+          21
+        ],
+        [
+          26,
+          26,
+          26
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "loop_form",
+      "eligible": 3,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "4c9b7771625956be5007cc24902e0c20ae7b6614921e93a4a496fc08287bf557",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "motif_recurrence",
+      "eligible": 16,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "7fe52329fc45fa36f9497885f165e9e820d81217c40e0bfcd1987fb9e8a83325",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "pitch_order",
+      "eligible": 308,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "3299c261720f1659809c8ba521791d32e7d8ff465146bfbae384e5bd289d380b",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          185,
+          185,
+          185
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          308,
+          308,
+          308
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "onset_regularity",
+      "eligible": 308,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "6a495e241fdd38ef0eba11bbcb2994f5b2e8632c15d69c974e5a92dd197b4968",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          62,
+          62,
+          62
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          185,
+          185,
+          185
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          308,
+          308,
+          308
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "chord_fit",
+      "eligible": 28,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "1e682cd067264a2e4a52bde6d56b13575109f53ccdac51ebb8eb9ad0a2b4816a",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          17,
+          17,
+          17
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          28,
+          28,
+          28
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "register_separation",
+      "eligible": 56,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "449590e37f92f498fd8510e36c42a3c0b1dd14fd5db23e1b417d1e1ac7f7ce5c",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          22,
+          22,
+          22
+        ],
+        [
+          34,
+          34,
+          34
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          56,
+          56,
+          56
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "dynamics",
+      "eligible": 307,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "3856b75c80a6c5c0fc07a8cf064ffb86c5aeedc87764be526ac338030327a9e3",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          61,
+          61,
+          61
+        ],
+        [
+          123,
+          123,
+          123
+        ],
+        [
+          184,
+          184,
+          184
+        ],
+        [
+          246,
+          246,
+          246
+        ],
+        [
+          307,
+          307,
+          307
+        ]
+      ],
+      "song_id": "main-24"
+    },
+    {
+      "construct": "density",
+      "eligible": 60,
+      "input_sha256": "f61852e3cc300c233914b69a382304421cd9a74cc99b978cd65eb832935d8462",
+      "outputs_sha256": "488d52ad018e0f37b3983c3d3d7c9c908a7d5acad077c2ca133c6ea5d8379f58",
+      "planted": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          24,
+          24,
+          24
+        ],
+        [
+          36,
+          36,
+          36
+        ],
+        [
+          48,
+          48,
+          48
+        ],
+        [
+          60,
+          60,
+          60
+        ]
+      ],
+      "song_id": "main-24"
+    }
+  ],
+  "generator_version": 1,
+  "levels": 6,
+  "schema": "midigenesis.r6.construct_levels.v1",
+  "seeds": [
+    "20261203",
+    "20261204",
+    "20261205"
+  ],
+  "songs": 24
+}

@@ -69,7 +69,7 @@
       "name": "compile_session_candidate",
       "obs": {
         "notes": 736,
-        "revision": "r1-c59ff56f3afc243e255e6785c3373d66f9493cdea7432d367bd8947ff0c1b26d",
+        "revision": "r1-0b68aaa7681621722795d898a515f2d4a17cb0f93a53e8bb5a9281ff92e4f36c",
         "target": "session"
       },
       "stage": "compile",
@@ -84,7 +84,7 @@
         "family": "song",
         "known": 7,
         "values": {
-          "song.energy_curve_fit": 0.89,
+          "song.energy_curve_fit": 0.9004,
           "song.hook_distinctiveness": 0.0,
           "song.hook_recurrence": "unknown",
           "song.melody_chord_tone_time": 0.3958,

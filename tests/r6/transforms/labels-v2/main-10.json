@@ -1,0 +1,3858 @@
+{
+ "compile_seed": 20261203,
+ "generator_version": 1,
+ "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+ "plantings": [
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 14400,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 15360,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 74,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 73,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 71,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 13440,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "f48ec41b578bfcd61999b65747cc3c676a825076465bd73e294ea0d05aea4e1f",
+   "params": {
+    "semitones": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262213,
+   "song": "main-10",
+   "source": {
+    "bar": 34,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 65280,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 63360,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 63840,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 64320,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 63360,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 14400,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 15360,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 75,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 73,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 13440,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "93508a96f606636eca4124f84e33246d5090fa26390bab980a5d0ecbd7b7160c",
+   "params": {
+    "semitones": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262213,
+   "song": "main-10",
+   "source": {
+    "bar": 34,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 65280,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 63360,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 63840,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 64320,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 63360,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 14400,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 15360,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 77,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 74,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 13440,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "d613da9036bb779450c04e3ff521e193e30827759815cacac68bee664648cf58",
+   "params": {
+    "semitones": 5
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262213,
+   "song": "main-10",
+   "source": {
+    "bar": 34,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 65280,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 63360,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 63840,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 64320,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 63360,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 13920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 14400,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 15360,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 79,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 78,
+       "role": "motif",
+       "start": 13920,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_1",
+     "start_tick": 13440,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "df5efd0e0e6073e4d23d797d4bd491e55e3fbf5f7fa86ffb8dc133b52c88dfaa",
+   "params": {
+    "semitones": 7
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262213,
+   "song": "main-10",
+   "source": {
+    "bar": 34,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 65280,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 63360,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 63840,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 64320,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 63360,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 1680,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 720,
+       "velocity": 90
+      }
+     ],
+     "section": "INTRO",
+     "start_tick": 0,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "1f56cee29af219d73c667e964b8147c5560726ed087b6aedfea20808999ff5b2",
+   "params": {
+    "changed": 1,
+    "fraction": "1/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 1200,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 720,
+       "velocity": 90
+      }
+     ],
+     "section": "INTRO",
+     "start_tick": 0,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "8bb8a1e93162616ed01bf57d82a2572fb3c987e9e2e922ef42da26533991906d",
+   "params": {
+    "changed": 2,
+    "fraction": "2/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 1680,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 1200,
+       "velocity": 90
+      }
+     ],
+     "section": "INTRO",
+     "start_tick": 0,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "97c7b14198607667159dcf211330fe80cb3df7bf5cf91f591a13725a4281c469",
+   "params": {
+    "changed": 3,
+    "fraction": "3/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 1680,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 1200,
+       "velocity": 90
+      }
+     ],
+     "section": "INTRO",
+     "start_tick": 0,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "97c7b14198607667159dcf211330fe80cb3df7bf5cf91f591a13725a4281c469",
+   "params": {
+    "changed": 3,
+    "fraction": "4/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 42240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 42720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 43200,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 43680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 23,
+     "bar_last": 23,
+     "beat": 1,
+     "end_tick": 44160,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 72,
+       "role": "motif",
+       "start": 42240,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 42720,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 71,
+       "role": "motif",
+       "start": 42840,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 43200,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 42240,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "4fcfd6a9174991bc5c7a70d29f15464be2bf8d9d586b1f9ba8661866c3d2faa5",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264213,
+   "song": "main-10",
+   "source": {
+    "bar": 32,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 61440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 59520,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 60000,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 60480,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 59520,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 42240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 42720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 43200,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 43680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 23,
+     "bar_last": 23,
+     "beat": 1,
+     "end_tick": 44160,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 74,
+       "role": "ornament",
+       "start": 42240,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 72,
+       "role": "motif",
+       "start": 42360,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 42720,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 71,
+       "role": "motif",
+       "start": 42840,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 43200,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 42240,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "2ddeafd658f86039609d5bfafaf687feb26a49e72776c289d45efe3bf23742f6",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264213,
+   "song": "main-10",
+   "source": {
+    "bar": 32,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 61440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 59520,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 60000,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 60480,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 59520,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 42240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 42720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 43200,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 43680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 23,
+     "bar_last": 23,
+     "beat": 1,
+     "end_tick": 44160,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 74,
+       "role": "ornament",
+       "start": 42240,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 72,
+       "role": "motif",
+       "start": 42360,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 42720,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 71,
+       "role": "motif",
+       "start": 42840,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 43200,
+       "velocity": 103
+      },
+      {
+       "duration": 840,
+       "pitch": 67,
+       "role": "motif",
+       "start": 43320,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 42240,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "948e9ee3c98be86db526208054ce1d64d5d56654a6cf171779506bf674d946ad",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 3
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264213,
+   "song": "main-10",
+   "source": {
+    "bar": 32,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 61440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 59520,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 60000,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 60480,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 59520,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 42240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 42720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 43200,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 43680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 23,
+     "bar_last": 23,
+     "beat": 1,
+     "end_tick": 44160,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 42240,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 71,
+       "role": "motif",
+       "start": 42360,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 76,
+       "role": "ornament",
+       "start": 42480,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 74,
+       "role": "motif",
+       "start": 42600,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 78,
+       "role": "ornament",
+       "start": 42720,
+       "velocity": 103
+      },
+      {
+       "duration": 360,
+       "pitch": 76,
+       "role": "motif",
+       "start": 42840,
+       "velocity": 103
+      },
+      {
+       "duration": 120,
+       "pitch": 76,
+       "role": "ornament",
+       "start": 43200,
+       "velocity": 103
+      },
+      {
+       "duration": 840,
+       "pitch": 74,
+       "role": "motif",
+       "start": 43320,
+       "velocity": 103
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 42240,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "6d196943783296ff57a3a939bfc52234815685e11b32335bd29b0ae815a9ee83",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264213,
+   "song": "main-10",
+   "source": {
+    "bar": 29,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 55680,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 71,
+      "start": 53760,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 54000,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 54240,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 74,
+      "start": 54720,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 53760,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 19440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 19680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 20400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 20640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 21120,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 19200,
+       "velocity": 75
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 19680,
+       "velocity": 75
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 75
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20640,
+       "velocity": 75
+      }
+     ],
+     "section": "REFRAIN_1",
+     "start_tick": 19200,
+     "track": "GUITAR",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "43db65e83ce6ce234e74bd5625f6175d01f88c96208c2e575c96ee831544ce09",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 19440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 19680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 20400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 20640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 21120,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 19200,
+       "velocity": 65
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 19680,
+       "velocity": 65
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 65
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20640,
+       "velocity": 65
+      }
+     ],
+     "section": "REFRAIN_1",
+     "start_tick": 19200,
+     "track": "GUITAR",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "61111c25e9d5232166efc5c5a5bffa6ce0fb762957c98c07d2d0f5ef8d486d70",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -10
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 19440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 19680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 20400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 20640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 21120,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 19200,
+       "velocity": 55
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 19680,
+       "velocity": 55
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 55
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20640,
+       "velocity": 55
+      }
+     ],
+     "section": "REFRAIN_1",
+     "start_tick": 19200,
+     "track": "GUITAR",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "0764f686f74e20b90f304596f19b47ac613f67030e7333af460bf7b453650370",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -20
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 19440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 19680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 19920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 64,
+      "start": 20400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 57,
+      "start": 20640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     },
+     {
+      "duration": 230,
+      "pitch": 60,
+      "start": 20880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 86
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 21120,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 19200,
+       "velocity": 45
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 19680,
+       "velocity": 45
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 45
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 20640,
+       "velocity": 45
+      }
+     ],
+     "section": "REFRAIN_1",
+     "start_tick": 19200,
+     "track": "GUITAR",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "50e2fd8623c9c824e9c6480e0096cb9e36ba9bf007143dd505fe8f67b3e9a209",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -30
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "C",
+      "root_from": 0,
+      "root_to": 9,
+      "start": 67200,
+      "to": "A"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 67200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 69,
+      "start": 67680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 67920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 69,
+      "start": 68400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 68640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 940,
+      "pitch_from": 36,
+      "pitch_to": 37,
+      "start": 67200,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 94
+     },
+     {
+      "duration": 940,
+      "pitch_from": 43,
+      "pitch_to": 45,
+      "start": 68160,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 82
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 36,
+     "bar_last": 36,
+     "beat": 1,
+     "end_tick": 69120,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 72,
+       "role": "motif",
+       "start": 67200,
+       "velocity": 103
+      },
+      {
+       "duration": 240,
+       "pitch": 74,
+       "role": "motif",
+       "start": 67440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 67680,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 68160,
+       "velocity": 103
+      }
+     ],
+     "section": "OUTRO",
+     "start_tick": 67200,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "7bb3596d32022c6c6d77193ccf5b4b06ee8990df237e8c95a6e2e6e23c5c390b",
+   "params": {
+    "root_shift": 9,
+    "substitution": "relative"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266213,
+   "song": "main-10",
+   "source": {
+    "bar": 27,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 51840,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 49920,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 50160,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 50400,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 76,
+      "start": 50880,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 49920,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "C",
+      "root_from": 0,
+      "root_to": 4,
+      "start": 67200,
+      "to": "E"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 59,
+      "start": 67200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 68,
+      "start": 67680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 59,
+      "start": 67920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 68,
+      "start": 68400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 59,
+      "start": 68640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 940,
+      "pitch_from": 36,
+      "pitch_to": 35,
+      "start": 67200,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 94
+     },
+     {
+      "duration": 940,
+      "pitch_from": 43,
+      "pitch_to": 44,
+      "start": 68160,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 82
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 36,
+     "bar_last": 36,
+     "beat": 1,
+     "end_tick": 69120,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 72,
+       "role": "motif",
+       "start": 67200,
+       "velocity": 103
+      },
+      {
+       "duration": 240,
+       "pitch": 74,
+       "role": "motif",
+       "start": 67440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 67680,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 68160,
+       "velocity": 103
+      }
+     ],
+     "section": "OUTRO",
+     "start_tick": 67200,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "58eace54149e3bcab67546008fb7695ad620d943a652ac33d9f01f4abd0712f5",
+   "params": {
+    "root_shift": 4,
+    "substitution": "mediant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266213,
+   "song": "main-10",
+   "source": {
+    "bar": 27,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 51840,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 49920,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 50160,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 50400,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 76,
+      "start": 50880,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 49920,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "C",
+      "root_from": 0,
+      "root_to": 5,
+      "start": 67200,
+      "to": "F"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 65,
+      "start": 67440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 65,
+      "start": 67680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 65,
+      "start": 68160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 65,
+      "start": 68400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 65,
+      "start": 68880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 66
+     },
+     {
+      "duration": 940,
+      "pitch_from": 43,
+      "pitch_to": 41,
+      "start": 68160,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 82
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 36,
+     "bar_last": 36,
+     "beat": 1,
+     "end_tick": 69120,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 72,
+       "role": "motif",
+       "start": 67200,
+       "velocity": 103
+      },
+      {
+       "duration": 240,
+       "pitch": 74,
+       "role": "motif",
+       "start": 67440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 67680,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 68160,
+       "velocity": 103
+      }
+     ],
+     "section": "OUTRO",
+     "start_tick": 67200,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "a3bbb83cdf647e48c909ce27a2a973c0cbdf10cf2091b14c4dc994ea852eadce",
+   "params": {
+    "root_shift": 5,
+    "substitution": "subdominant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266213,
+   "song": "main-10",
+   "source": {
+    "bar": 27,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 51840,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 49920,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 50160,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 50400,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 76,
+      "start": 50880,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 49920,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "C",
+      "root_from": 0,
+      "root_to": 6,
+      "start": 67200,
+      "to": "F#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 67200,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 66,
+      "start": 67440,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 66,
+      "start": 67680,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 67920,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 66,
+      "start": 68160,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 68
+     },
+     {
+      "duration": 230,
+      "pitch_from": 67,
+      "pitch_to": 66,
+      "start": 68400,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 230,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 68640,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 67
+     },
+     {
+      "duration": 230,
+      "pitch_from": 64,
+      "pitch_to": 66,
+      "start": 68880,
+      "track": "GUITAR",
+      "track_id": 1,
+      "velocity": 66
+     },
+     {
+      "duration": 940,
+      "pitch_from": 36,
+      "pitch_to": 37,
+      "start": 67200,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 94
+     },
+     {
+      "duration": 940,
+      "pitch_from": 43,
+      "pitch_to": 42,
+      "start": 68160,
+      "track": "BASS",
+      "track_id": 2,
+      "velocity": 82
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 36,
+     "bar_last": 36,
+     "beat": 1,
+     "end_tick": 69120,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 72,
+       "role": "motif",
+       "start": 67200,
+       "velocity": 103
+      },
+      {
+       "duration": 240,
+       "pitch": 74,
+       "role": "motif",
+       "start": 67440,
+       "velocity": 103
+      },
+      {
+       "duration": 480,
+       "pitch": 76,
+       "role": "motif",
+       "start": 67680,
+       "velocity": 103
+      },
+      {
+       "duration": 960,
+       "pitch": 76,
+       "role": "motif",
+       "start": 68160,
+       "velocity": 103
+      }
+     ],
+     "section": "OUTRO",
+     "start_tick": 67200,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "f2583c59c0ee91c99c421374b2bea3e5eec9eb19d226a97fde512a825235ce03",
+   "params": {
+    "root_shift": 6,
+    "substitution": "tritone"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266213,
+   "song": "main-10",
+   "source": {
+    "bar": 27,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 51840,
+    "notes": [
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 49920,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 50160,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 50400,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 76,
+      "start": 50880,
+      "velocity": 103
+     }
+    ],
+    "start_tick": 49920,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 48000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 48480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 48960,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 26,
+     "bar_last": 26,
+     "beat": 1,
+     "end_tick": 49440,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48000,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48480,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48960,
+       "velocity": 90
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 48000,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "1d47cf5a376535d4432c6218dde47fdfa1d15290ea2aaef4f930fb8dbc5676ef",
+   "params": {
+    "keep": "3/4",
+    "kept_notes": 3,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 48000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 48480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 48960,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 26,
+     "bar_last": 26,
+     "beat": 1,
+     "end_tick": 49440,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48000,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48480,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48960,
+       "velocity": 90
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 48000,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "1d47cf5a376535d4432c6218dde47fdfa1d15290ea2aaef4f930fb8dbc5676ef",
+   "params": {
+    "keep": "2/3",
+    "kept_notes": 3,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 48000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 48480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 26,
+     "bar_last": 26,
+     "beat": 1,
+     "end_tick": 48960,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 48000,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48480,
+       "velocity": 90
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 48000,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "6e07d7064de377d6c85ea6f6ce9868c6c717f514711b1b9eb993f3587291a422",
+   "params": {
+    "keep": "1/2",
+    "kept_notes": 2,
+    "offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 69,
+      "start": 48000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 48480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 26,
+     "bar_last": 26,
+     "beat": 1,
+     "end_tick": 48960,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 48000,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 48480,
+       "velocity": 90
+      }
+     ],
+     "section": "VERSE_2",
+     "start_tick": 48000,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "6e07d7064de377d6c85ea6f6ce9868c6c717f514711b1b9eb993f3587291a422",
+   "params": {
+    "keep": "1/3",
+    "kept_notes": 2,
+    "offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267213,
+   "song": "main-10",
+   "source": {
+    "bar": 21,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 38400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38880,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39360,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 38400,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 59520,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 60000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 60480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 71,
+      "start": 61440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 61680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 61920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 32,
+     "bar_last": 33,
+     "beat": 1,
+     "end_tick": 62400,
+     "notes": [
+      {
+       "duration": 720,
+       "pitch": 67,
+       "role": "motif",
+       "start": 59520,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 67,
+       "role": "motif",
+       "start": 60240,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 67,
+       "role": "motif",
+       "start": 60960,
+       "velocity": 90
+      }
+     ],
+     "section": "REFRAIN_2",
+     "start_tick": 59520,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "ff77f8478b643ba65a1c27452268d155a33f4c4fbb4a9a88840c86e8b77d0394",
+   "params": {
+    "factor": "3/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 59520,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 60000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 60480,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 71,
+      "start": 61440,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 61680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 61920,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 74,
+      "start": 62400,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 32,
+     "bar_last": 33,
+     "beat": 1,
+     "end_tick": 63360,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 59520,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 60480,
+       "velocity": 90
+      },
+      {
+       "duration": 1920,
+       "pitch": 67,
+       "role": "motif",
+       "start": 61440,
+       "velocity": 90
+      }
+     ],
+     "section": "REFRAIN_2",
+     "start_tick": 59520,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "6404cf303ff56c5c9c4c6c91560da483cc774ff7719e40381e774beea5f4aac9",
+   "params": {
+    "factor": "2/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 71,
+      "start": 53760,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 54000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 54240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 74,
+      "start": 54720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 55680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 56160,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 56640,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 57600,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 57840,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 58080,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 31,
+     "beat": 1,
+     "end_tick": 58560,
+     "notes": [
+      {
+       "duration": 1200,
+       "pitch": 67,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1200,
+       "pitch": 67,
+       "role": "motif",
+       "start": 54960,
+       "velocity": 90
+      },
+      {
+       "duration": 2400,
+       "pitch": 67,
+       "role": "motif",
+       "start": 56160,
+       "velocity": 90
+      }
+     ],
+     "section": "REFRAIN_2",
+     "start_tick": 53760,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "8d546c33c07a003773dea454694d6a690e98bb16f0c034fb427cab8f4ea348f7",
+   "params": {
+    "factor": "5/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 240,
+      "pitch": 71,
+      "start": 53760,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 54000,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 54240,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 74,
+      "start": 54720,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 72,
+      "start": 55680,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 56160,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 69,
+      "start": 56640,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 72,
+      "start": 57600,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 240,
+      "pitch": 74,
+      "start": 57840,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 480,
+      "pitch": 76,
+      "start": 58080,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     },
+     {
+      "duration": 960,
+      "pitch": 76,
+      "start": 58560,
+      "track": "FIDDLE",
+      "track_id": 3,
+      "velocity": 103
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "93ae0149845a3db7f1a004ebcf57b37666a9ebdbc1fe2a9db491f49866d8232b",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 31,
+     "beat": 1,
+     "end_tick": 59520,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 67,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 67,
+       "role": "motif",
+       "start": 55200,
+       "velocity": 90
+      },
+      {
+       "duration": 2880,
+       "pitch": 67,
+       "role": "motif",
+       "start": 56640,
+       "velocity": 90
+      }
+     ],
+     "section": "REFRAIN_2",
+     "start_tick": 53760,
+     "track": "FIDDLE",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "85620dada4d774e7ff80a47a62c96add9576f3e87a3a427c1fb88a1f0ddc52eb",
+   "params": {
+    "factor": "3/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268213,
+   "song": "main-10",
+   "source": {
+    "bar": 20,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36960,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 37440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 36480,
+    "track": "FIDDLE",
+    "track_id": 3
+   },
+   "transform": "augment"
+  }
+ ],
+ "schema": "midigenesis.r6.planted_set.v1",
+ "seed_list": "tests/fixtures/r6/main/planted-transform-seeds.json",
+ "song": "main-10",
+ "song_file": "tests/fixtures/r6/main/songs/main-10.mgl"
+}
