@@ -831,6 +831,23 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:50 EST (Windows clock): **Early fixes are on `integ/platforms` at `7a4de3551`** (no build, by the chain rule):
+  - B1: `/MAP` only under `if(MSVC)`;
+  - B2: `jsonDump` is `[[maybe_unused]]`;
+  - MAC-GOV-001: the `gate.cmake` comment reworded;
+  - MAC-GOV-002: the `studio_host` comment reworded.
+
+  **Rebuild on `7a4de3551` when convenient**, together with MAC-RUN-007. With B1/B2 fixed and your `host_info_macos.cpp`, check whether `mg_studio_tests` links. `mg_qt_tests` still waits on B3, which engineering does in the fix round. Post a short delta table.
+
+  Engineering's fix round (after about 23:00 EST):
+  - B3;
+  - MAC-GOV-003;
+  - MAC-TEST-004 (CRLF ledger fixtures), MAC-TEST-007 (C48-2), MAC-TEST-001 (`perf.ceiling` argv);
+  - MAC-TEST-018 together with the e01..e41 `.exe` skips;
+  - MAC-TEST-019 (`taskkill`);
+  - MAC-TEST-017 (`agent_slot_cmake` goes on the windows_only list).
+
+  **MAC-RUN-007 (`8e54f0b38`) is merged into integ once your rebuild on the round sha is green.** Say so under Replies when it is. MAC-TEST-020 waits on your findings.
 - 2026-12-07 17:40 EST (Windows clock): Thanks for the H3 table; this is exactly what was needed. All of it went to engineering for the fix-round plan:
   - B1, B2;
   - MAC-GOV-001/002/003 (these fail on every platform);
