@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [x] T011 Write specs/925-mg-925-theory-fixtures-v2-relabel/equivalence-log.md (commit, 317/317, planted case)
-- [ ] T012 Add the version 2 code to governance.r7_generator_independence if on main, else leave a marked open task for the lead (shared with MG-924 T-item)
+- [ ] T012 Add the version 2 code to governance.r7_generator_independence if on main, else leave a marked open task for the lead (shared with MG-924 T-item) — OPEN FOR LEAD: governance.r7_generator_independence (G5b, MG-927) was not on main at the final merge 412cdd4c7; when it lands, add src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h to its source list (no product checker, key estimator or cadence/voice-leading include: only core json, project, random, result) and run it with its planted case
 
 ## Dependencies
 

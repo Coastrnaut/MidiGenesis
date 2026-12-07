@@ -31,7 +31,7 @@
 - [x] T010 Write tests/r7/theory_fixtures/theory_fixtures_check_cli.cmake (both hosts, planted copy, usage, missing inputs) and register cli.r7_theory_fixtures in tests/r7/theory_fixtures/cli_tests.cmake
 - [x] T011 Regenerate docs/lab/reference/cli/command-catalog.md and the scripts/experiments/studio.py client block; run the catalog governance tests
 - [x] T012 Write specs/926-mg-926-studio-theory-fixtures-check/equivalence-log.md
-- [ ] T013 Add the MG-926 code to governance.r7_generator_independence if on main, else leave a marked open task for the lead
+- [ ] T013 Add the MG-926 code to governance.r7_generator_independence if on main, else leave a marked open task for the lead — OPEN FOR LEAD: governance.r7_generator_independence (G5b, MG-927) was not on main at the final merge 412cdd4c7; when it lands, add src/theory/fixtures_v1.cpp and include/midigenesis/theory/fixtures.h to its source list (no product checker, key estimator or cadence/voice-leading include: only core json, project, random, result) and run it with its planted case
 
 ## Dependencies
 
