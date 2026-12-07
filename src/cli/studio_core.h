@@ -205,6 +205,7 @@ void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set
 Result<Json> cmdLevelsSummary(Invocation& inv);
 // MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
 void addMusicInputCommands(Registry& r);
+void addCorpusCommands(Registry& r);    // MG-913: corpus census|read|attributes|taxonomy|holdout-verify (studio_corpus.cpp)
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();

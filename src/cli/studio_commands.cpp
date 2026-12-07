@@ -244,6 +244,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
     addMusicInputCommands(r);  // MG-917..919
+    addCorpusCommands(r);    // MG-913
     addStatsCommands(r);     // MG-898..MG-902
 }
 

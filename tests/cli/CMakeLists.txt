@@ -904,6 +904,23 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-913 (Round 7 G6): `studio corpus` on both hosts against corpus.py outputs on planted roots and a synthetic seal
+# stand-in in a planted git repository (never the sealed holdout).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mode corpus holdout)
+        if(_mode STREQUAL "corpus")
+            set(_name cli.r7_corpus)
+        else()
+            set(_name cli.r7_corpus_holdout_verify)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_${_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_cli.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_cli: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-918 (Round 7 G3): `studio mgl ablate` and `studio plan set` on both hosts against E02/E03 texts (development,
 # synthetic and planted plans; real-output fixture regenerated and key presence checked, condition 9).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

@@ -1140,6 +1140,14 @@ mg_apply_flags(r7_smf_check)
 add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
+# MG-913 (Round 7 G6): the corpus module against corpus.py outputs pinned on planted roots and a synthetic seal stand-in.
+mg_test_program(mg_core_tests r7_corpus_check ${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_check.cpp)
+target_link_libraries(r7_corpus_check PRIVATE mg_core)
+mg_apply_flags(r7_corpus_check)
+add_test(NAME core.r7_corpus COMMAND mg_core_tests r7_corpus_check corpus "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/corpus" "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_work")
+add_test(NAME core.r7_corpus_taxonomy COMMAND mg_core_tests r7_corpus_check taxonomy "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/corpus")
+set_tests_properties(core.r7_corpus core.r7_corpus_taxonomy PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_check: OK" TIMEOUT 300)
 
 # MG-918 (Round 7 G3): the plan-text rewrites of studio mgl ablate and plan set against texts pinned from E02/E03
 # (development, synthetic and planted plans only).
