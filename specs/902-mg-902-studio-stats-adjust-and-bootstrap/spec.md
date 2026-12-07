@@ -12,6 +12,25 @@ conditions (a) (no bound method id without a validated function) and the draw-or
 (the first 1,000 resampling indices of every resampling method equal stats.py's on an MG-721 fixture);
 docs/lab/paper/v2/equivalence-checklist.md section 1 (conditions 7 and 9).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: What id does a list-form row carry when no `ids` are given? → A: The JSON integer index 0..n-1, as stats.py's
+  `list(enumerate(p))` gives it; with `ids` the given strings (FR-003).
+- Q: What label does the bootstrap row's `effect` field carry? → A: An optional `effect` string param, default
+  "statistic" (stats.py's default); it changes no number (FR-005).
+- Q: Are `alpha` and `q` outside (0, 1) clamped or refused, given that stats.py accepts any number? → A: Refused with
+  exit 2 in both forms (registry and list); a refusal gives no value, so it never disagrees with stats.py (FR-011).
+- Q: Is a registry family's `correction` text checked against its kind? → A: No; it is echoed as stats.py does, but
+  it must be a string (FR-002, FR-011).
+- Q: Which registry do the tests read? → A: Hand-built registries under tests/r6/stats/r7/data only; the frozen
+  scripts/experiments/multiplicity_registry.json is never read by the tests, and a byte comparison before and after
+  each test run proves read-only use (FR-004, SC-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Multiplicity adjustment of every family of the registry in one call (Priority: P1)
@@ -109,12 +128,14 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 
 - **FR-001**: `studio stats adjust` MUST accept either a registry form (`registry`: path of a multiplicity registry
   file, `p`: path of a JSON object file or an inline object {key: number or null}) or a list form (`correction`:
-  holm or bh, `p`: list of numbers or null, optional `ids` list of strings of the same length, `alpha` for holm,
+  holm or bh, `p`: list of numbers or null, optional `ids` list of strings of the same length (row ids default to
+  the integer index), `alpha` for holm,
   `q` for bh, each in (0, 1), defaults 0.05). Exactly one form; params through `--params` or `--data FILE` and the
   options `--registry`, `--p`.
 - **FR-002**: The registry form MUST return `families` equal to `stats.adjust_families(reg, raw)`: families in sorted
   id order, each {kind, correction, rows}; confirmatory families Holm over `members` at the family's `alpha` (default
-  0.05), exploratory families BH over the sorted reported keys starting with `member_prefix` at `q` (default 0.05).
+  0.05), exploratory families BH over the sorted reported keys starting with `member_prefix` at `q` (default 0.05);
+  `correction` (a string) is echoed unchecked.
 - **FR-003**: The list form MUST return `rows` equal to `stats.holm(cells, alpha)` or `stats.bh(cells, q)` with cells
   (id, p) where id is the given `ids[i]` or the index i.
 - **FR-004**: The registry file MUST only be read: its bytes are identical after every run, and the command writes no
@@ -122,7 +143,7 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - **FR-005**: `studio stats bootstrap` MUST accept `method` (percentile, cluster, bca), `units` (list of finite
   numbers) or `clusters` (list of lists of finite numbers), `statistic` (mean or median, default mean), `resamples`
   (integer >= 1, default BOOTSTRAP_RESAMPLES), `seed` (integer >= 0, default BOOTSTRAP_SEED) and `level` (0, 1),
-  default 0.95. percentile takes units, cluster takes clusters, bca takes either.
+  default 0.95, and an optional `effect` label (string, default "statistic"). percentile takes units, cluster takes clusters, bca takes either.
 - **FR-006**: The bootstrap result `row` MUST equal the stats.py function output (percentile_bootstrap_ci,
   cluster_bootstrap_ci, bca_ci) with the given options; tuples as lists, NaN and infinities as null.
 - **FR-007**: Every number MUST equal its stats.py counterpart bit for bit on the primary platform.
@@ -137,7 +158,8 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - **FR-011**: Refusals exit 2 (`studio.usage.params`, `studio.usage.data` for unreadable files): unknown params,
   both or neither form, a p value that is not a number or null (booleans refused), `ids` of another length or not
   strings, a malformed registry (no `families` object, unknown `kind`, confirmatory family without a list of string
-  `members`, exploratory family without a string `member_prefix`, `alpha`/`q` not in (0, 1)), unknown method or
+  `members`, exploratory family without a string `member_prefix`, `correction` not a string, `alpha`/`q` not in (0, 1), in
+  either form), unknown method or
   statistic, the wrong value shape for the method, values that are not finite numbers. A stats.py exception exits 1
   `studio.stats.oracle_error`.
 - **FR-012**: Both commands MUST be in the studio catalog for both hosts (closed params schema, result schema,
@@ -167,7 +189,7 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - **SC-002**: 100% of compared fields are identical between both commands and stats.py in the parity test, and the
   planted perturbation is reported exactly once.
 - **SC-003**: 1,000 of 1,000 pinned indices match for each of percentile, cluster, BCa and permutation.
-- **SC-004**: The registry file's bytes are unchanged after every adjust run in the tests.
+- **SC-004**: The hand-built registry file's bytes are unchanged after every adjust run in the tests.
 - **SC-005**: A bootstrap call with 10,000 resamples over 200 units finishes in under 10 seconds on the development
   machine.
 - **SC-006**: `ctest -R "^(core\.r7_stats_adjust|core\.r7_stats_bootstrap|core\.r7_stats_draw_order|cli\.r7_stats_adjust|cli\.r7_stats_bootstrap|governance\.r6_stats_parity)$"`
