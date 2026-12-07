@@ -98,8 +98,8 @@ the committed files byte for byte.
   label or count problem exists, and otherwise write the dev files and the manifest (`mg.theory.fixture_manifest/1`,
   `indent=1`) under `DIR`, carrying `definitions`, `generator` and `test.regenerate` from the existing manifest.
 - **FR-005**: Results MUST use schema `mg.studio.theory_fixtures_check/1` with `action`, `outcome` (`pass` | `fail` |
-  `written`), `problems` (list of strings), `problem_count`, and per action: `definitions_sha256`; `write-manifest`
-  adds `files` and `output`. No clock, host or absolute path; repository-relative names only.
+  `written`), `problems` (list of strings), `problem_count`, `definitions_sha256`; `check` adds `regenerated` and `self_test`;
+  `write-manifest` adds `files` and `output`. No clock, host or absolute path; repository-relative names only.
 - **FR-006**: Exit codes: 0 when the check ran (outcome `pass` or `fail`) or the manifest was written; 5
   `studio.validation.fixtures` when write-manifest refuses; 2 `studio.usage.params`; 3 `studio.io.inputs` (an input under `--root` missing); 3 `studio.io.output`
   and 7 `studio.output.exists` for write-manifest's output folder.
@@ -126,6 +126,7 @@ the committed files byte for byte.
 - **SC-001**: `check` passes on the committed tree and reports `fixture file changed: dev/<name>` for the planted byte.
 - **SC-002**: Every self-test case of both commands is reported with its validity.py reason.
 - **SC-003**: `write-manifest` output equals the committed manifest and 1,605 dev files byte for byte.
+- **SC-005**: `check` with regeneration of both splits finishes in under 10 minutes on the development machine.
 - **SC-004**: `ctest -R "^(core\.r7_theory_fixtures_check|cli\.r7_theory_fixtures)$"` passes.
 
 ## Assumptions
