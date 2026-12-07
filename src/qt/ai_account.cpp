@@ -21,7 +21,7 @@ QString keyStateText(KeyState s) {
 }
 
 AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QString target)
-    : store_(store ? std::move(store) : std::make_shared<WindowsCredentialStore>()), target_(std::move(target)) {}
+    : store_(store ? std::move(store) : makePlatformCredentialStore()), target_(std::move(target)) {}
 
 KeyState AiAccountService::keyState() const {
     const auto v = store_->read(target_);

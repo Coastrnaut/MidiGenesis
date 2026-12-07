@@ -35,7 +35,7 @@ QPushButton* button(QWidget* parent, const QString& text, const QString& accessi
 AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(parent), deps_(std::move(deps)) {
     setObjectName(QStringLiteral("aiSettingsPage"));
     setAccessibleName(tr("AI settings"));
-    store_ = deps_.store ? deps_.store : std::make_shared<qt::WindowsCredentialStore>();
+    store_ = deps_.store ? deps_.store : qt::makePlatformCredentialStore();
     account_ = std::make_unique<qt::AiAccountService>(store_);
     detector_ = new qt::LocalDetectService(this, deps_.detectRunner);
     connect(detector_, &qt::LocalDetectService::finished, this, &AiSettingsPage::onDetected);
