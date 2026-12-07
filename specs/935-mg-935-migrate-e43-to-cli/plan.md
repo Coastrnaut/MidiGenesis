@@ -85,3 +85,23 @@ MG-929 module; no new command and no studio catalog change.
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
 | Options value added to the MG-929 module | bounded test runs (one seed, fewer resamples) must stay equivalent to the old bounded runs, and B1 needs one constants source | calling the studio commands would need new flags on two catalogued commands and extra recordings; copying the summary code would create a second source |
+
+## Implementation revision (2026-12-07)
+
+Reversible lead decisions taken at implement (shared with MG-936/937):
+1. No `--root` option on the shared `entry analyze` (M1 still edits entry.cpp): the step list writes steps.json
+   `context.root` = the repository root relative to the run folder (never absolute); the analysis reads the level-set
+   manifest, frozen record and validated_methods.json there.
+2. The holdout problem is written to steps.json `context.holdout_problem`; the analysis returns the old not_estimable
+   record and writes nothing else.
+3. The step list keeps the stop rule and the `ctx.exclude` calls (they decide the next call); steps.json lists per
+   song and seed the call number and status (ok, excluded, refused).
+4. The fixed-override refusal is the shared `entry.validation.override_fixed` (exit 5), not
+   `entry.refused.not_overridable`.
+5. The C++ test cases planned for tests/evidence/entries/test_entries.cpp and equiv_entry.cmake are the Python
+   harness tests/r6/e43/test_e43_entry.py (the M1 model research.r7_equiv_e59): no shared C++ test program exists on main.
+6. The level summary Options value carries seeds, resamples and a cluster-count sink (MG-721 gate counts); levels and
+   minimum clusters stay as they are (LEVELS is not overridable; minClusters was already a parameter).
+7. R3 (re-binding the module's private stats copy to G7a) is not done: byte identity outranks de-duplication and the
+   MG-929 goldens pin the private copy; left to the stats consolidation.
+8. The C13 raw table writer is a local port in e43.cpp (M1 adds shared raw-table helpers on its own branch).

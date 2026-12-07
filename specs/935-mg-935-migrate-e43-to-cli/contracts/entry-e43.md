@@ -24,3 +24,15 @@ Per H song then per M song, per seed in order, until the first failed seed:
 CONSTRUCTS, MAX_SONGS, SEEDS, RESAMPLES; written as `overrides` into result.json and manifest.json.
 
 Optional keys (strict-reader rule, condition 10): filled at implementation from the emitter source, one row per key read: key | emitter src file:line | omission condition | old default kept. Every key not listed here is required (missing = exit 5, technical-failure record naming key and file).
+
+## Implementation revision (2026-12-07)
+
+- No `--root`: steps.json `context.root` (relative to the run folder). Fixed override: `entry.validation.override_fixed`
+  (exit 5). A refused recorded read is a technical failure and excludes that song (`recorded input <reason>`); a missing
+  listing gives `recorded.no_manifest` per call (no required read exists outside the per-song calls).
+- Optional keys: none. Every key read is always emitted: `result.levels`, `result.pieces`, `result.song`
+  (src/cli/studio_validity.cpp:378-380); `pieces[].construct|level|status|label|piece_sha256` (output schema,
+  src/cli/studio_validity.cpp:516; set at 351-355); `label.output_sha256|eligible|planted` (planting label read at
+  src/cli/studio_validity.cpp:330-337). Missing any of them = exit 5 `entry.validation.missing_key`. The old silent
+  defaults (`res.get("levels") or LEVELS`, `piece.get("label") or {}`, `res.get("song") or {}`) are declared
+  differences visible only on planted input.
