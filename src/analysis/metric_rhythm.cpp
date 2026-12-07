@@ -213,7 +213,7 @@ std::vector<MetricValue> computeRhythmMetrics(const Composition& c, const Rhythm
         int maxSlots = 1;
         for (auto& [slot, v] : acc) {
             auto [bi, sl] = g.where(slot);
-            long long key = (long long(g.bars[bi].num) * 100 + g.bars[bi].den) * 1000 + sl;
+            long long key = (static_cast<long long>(g.bars[bi].num) * 100 + g.bars[bi].den) * 1000 + sl;
             h[key] += 1;
             maxSlots = std::max(maxSlots, g.slotsIn(bi));
         }
