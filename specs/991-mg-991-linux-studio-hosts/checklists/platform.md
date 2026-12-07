@@ -24,7 +24,7 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion me
 ## Requirement Consistency
 
 - [x] CHK010 - Do FR-005 and the Clarification on the error mode agree (no entry point gains or loses dialog suppression)? [Consistency, Spec §FR-005]
-- [x] CHK011 - Is the cross-platform pin limited to the catalog consistently in User Story 2, FR-002 and research R2? [Consistency]
+- [x] CHK011 - Is the cross-platform catalog rule (content check, no hash pin) stated consistently in User Story 2, FR-002, SC-002, the contract and research R2? [Consistency]
 - [x] CHK012 - Does the key-ring refusal agree with MG-989's out-of-scope note (no `studio keys` on Linux)? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
@@ -47,6 +47,6 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion me
 
 ## Notes
 
-- Review 2026-12-07 (group agent): 21/21 met against spec, plan and contracts after one spec fix (CHK001: the
+- Re-review 2026-12-07 after the catalog decision (CHK011 reworded, still met). Review 2026-12-07 (group agent): 21/21 met against spec, plan and contracts after one spec fix (CHK001: the
   validation fixture is now named, tests/fixtures/r6/main/songs/main-01.mgl).
 - `/speckit-implement` reads checklist state but does not modify markers.

@@ -9532,6 +9532,17 @@
       "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
     },
     {
+      "path": "tests/r7/linux_qt/host-pins.txt",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
+      ],
+      "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches; must stay byte-exact on Windows (cli.r7_linux_hosts)"
+    },
+    {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",
       "class": "determinism",
       "count": 7,

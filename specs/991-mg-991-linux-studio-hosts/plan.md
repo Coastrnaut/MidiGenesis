@@ -49,7 +49,7 @@ src/mcp/main.cpp                      # selfPath Linux branch
 src/cli/studio_script.cpp             # binarySha256 Linux branch
 src/cli/studio_bench.cpp              # hostJson / peakWorkingSet Linux branches
 src/cli_ws/studio_host.cpp            # envText through mg::platform::getEnv (after MG-986 merges)
-tests/r7/linux_qt/host-pins.txt       # pinned Windows output hashes (+ the one cross-platform catalog pin)
+tests/r7/linux_qt/host-pins.txt       # pinned Windows output hashes (MGL grammar and validation; catalogs content-checked)
 tests/r7/linux_qt/linux_hosts.cmake   # cli.r7_linux_hosts script
 tests/r7/linux_qt/test_r7_linux_offscreen.cpp  # gui.r7_linux_offscreen
 tests/r7/linux_qt/linux_qt.cmake      # registers both tests

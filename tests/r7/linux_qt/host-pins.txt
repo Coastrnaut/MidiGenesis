@@ -2,9 +2,9 @@
 # platform `all` = the same bytes on Windows and Linux; `windows` = Windows console bytes (text mode, CRLF).
 # Commands run with the dev fixture directory (tests/fixtures) as working directory, so paths in the output are relative.
 # Recorded 2026-12-07 from the Windows Release build of feat/mg-989-991-linux-qt-hosts (Windows code paths unchanged
-# from main ab0be97f3 for these commands). Change a pin only together with the change that moves the output.
-core-catalog all 7dea94659726060e2e4424c404b0b3f220a604b3f4d4092337ad8c9e981e07b5 midigenesis_studio_core studio --help --json
-ws-catalog windows 1f5745f5ea512295d955c89dbc5ca374c005a889f6602ecbe21f3f39c1d6f1ae midigenesis_ws studio --help --json
+# from main ab0be97f3 for these commands). Determinism pins (tests/fixtures/pins-manifest.json): a value never changes
+# in place; add a new line with a reason instead. The studio catalogs are not pinned here (they change with every new
+# command); linux_hosts.cmake checks that they carry no platform-dependent bytes.
 mgl-grammar-json windows 64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e midigenesis mgl grammar --json
 mgl-grammar-ebnf windows a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27 midigenesis mgl grammar
 mgl-validate-main-01 windows 038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5 midigenesis mgl validate r6/main/songs/main-01.mgl

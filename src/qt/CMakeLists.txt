@@ -16,7 +16,7 @@ endif()
 # MG-989: Linux keeps API keys in the freedesktop Secret Service over the session D-Bus (src/qt/secret_service_dbus.cpp).
 # Optional: without Qt D-Bus the store answers "unavailable" and refuses to save keys (never a plain-text fallback).
 if(UNIX AND NOT APPLE)
-    find_package(Qt6 COMPONENTS DBus QUIET)
+    find_package(Qt6 QUIET COMPONENTS DBus)
     if(TARGET Qt6::DBus)
         target_link_libraries(mg_qtsupport PRIVATE Qt6::DBus)
         target_compile_definitions(mg_qtsupport PRIVATE MG_HAVE_QTDBUS=1)

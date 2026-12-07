@@ -1,7 +1,8 @@
-# MG-991 cli.r7_linux_hosts: pinned Windows outputs of the studio hosts and the MGL command line (SHA-256 of the raw
-# standard output, tests/r7/linux_qt/host-pins.txt), one catalog pin shared by Windows and Linux, a planted-pin self
-# check so the comparison is not vacuous, and the Linux-only host checks (MCP executable path, bench host block, key-ring
-# refusal), skipped with the reason "Linux only" elsewhere. Fails with FATAL_ERROR on any failed check.
+# MG-991 cli.r7_linux_hosts: pinned Windows outputs of the MGL command line (SHA-256 of the raw standard output,
+# tests/r7/linux_qt/host-pins.txt), a planted-pin self check so the comparison is not vacuous, the studio catalogs of both
+# hosts free of platform-dependent bytes on every platform (no CR, no ".exe", no drive letter, no backslash path; the
+# Windows catalog bytes are written to WORK for the Linux CI comparison), and the Linux-only host checks (MCP executable
+# path, bench host block, key-ring refusal), skipped with the reason "Linux only" elsewhere. FATAL_ERROR on any failure.
 # Inputs: -DMG -DWS -DCORE -DMCP (binaries) -DPINS (pins file) -DFIXTURES (tests/fixtures) -DWORK (scratch dir)
 cmake_minimum_required(VERSION 3.25)
 foreach(_v MG WS CORE MCP PINS FIXTURES WORK)
@@ -105,6 +106,34 @@ if(NOT _first STREQUAL "")
         message(STATUS "OK planted pin change detected: ${_planted}")
     endif()
 endif()
+
+# Catalogs: the same command catalog on every platform means no platform-dependent bytes in it.
+foreach(_pair "core;${CORE}" "ws;${WS}")
+    list(GET _pair 0 _name)
+    list(GET _pair 1 _exe)
+    execute_process(COMMAND "${_exe}" studio --help --json OUTPUT_FILE "${WORK}/catalog-${_name}.json" RESULT_VARIABLE _rc
+                    WORKING_DIRECTORY "${FIXTURES}")
+    file(READ "${WORK}/catalog-${_name}.json" _cat)
+    file(SHA256 "${WORK}/catalog-${_name}.json" _cat_sha)
+    string(LENGTH "${_cat}" _cat_len)
+    set(_bad "")
+    if(NOT _rc EQUAL 0 OR _cat_len LESS 1000)
+        set(_bad "exit ${_rc}, ${_cat_len} bytes")
+    elseif(_cat MATCHES "\r")
+        set(_bad "carriage return")
+    elseif(_cat MATCHES "\\.exe")
+        set(_bad ".exe suffix")
+    elseif(_cat MATCHES "[A-Za-z]:[/\\\\][A-Za-z]")
+        set(_bad "drive-letter path")
+    elseif(_cat MATCHES "/home/|/tmp/|/usr/")
+        set(_bad "POSIX absolute path")
+    endif()
+    if(_bad STREQUAL "")
+        message(STATUS "OK catalog-${_name} has no platform-dependent bytes (${_cat_len} bytes, sha256 ${_cat_sha})")
+    else()
+        list(APPEND _failures "catalog-${_name}: platform-dependent output (${_bad})")
+    endif()
+endforeach()
 
 # Linux-only host checks.
 if(_host STREQUAL "linux")

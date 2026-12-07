@@ -11,11 +11,11 @@
 
 - [X] T002 Write tests/r7/linux_qt/linux_hosts.cmake: read the pins file (`<id> <platform> <sha256> <binary> <args...>`, `#` comments), run each applicable command from the fixture directory with stdout to a file, require exit 0, compare file(SHA256) with the pin and fail naming the pin, command, got and want
 - [X] T003 Planted check in tests/r7/linux_qt/linux_hosts.cmake: compare a copy of the first pin with one hex digit changed and fail with "planted pin change not detected" unless it is reported as differing
-- [X] T004 Record tests/r7/linux_qt/host-pins.txt from the Windows build: core-catalog (all), ws-catalog, mgl-grammar-json, mgl-grammar-ebnf, mgl-validate-main-01 (windows)
+- [X] T004 Record tests/r7/linux_qt/host-pins.txt from the Windows build: mgl-grammar-json, mgl-grammar-ebnf, mgl-validate-main-01 (windows); entry in tests/fixtures/pins-manifest.json (determinism)
 
 ## Phase 3: User Story 1 + 2 - Windows outputs unchanged, one catalog (P1)
 
-- [X] T005 [US1] [US2] Run `cli.r7_linux_hosts` on Windows: every pin matches and the planted check passes; confirm the catalog output has no platform path, suffix or CR byte
+- [X] T005 [US1] [US2] Run `cli.r7_linux_hosts` on Windows: every pin matches and the planted check passes; both catalogs have no platform path, suffix or CR byte (checked by the test)
 
 ## Phase 4: User Story 3 - entry points on Linux (P1)
 

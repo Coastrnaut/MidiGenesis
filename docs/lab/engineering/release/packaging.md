@@ -80,6 +80,7 @@ modules are used under LGPL-3.0 and deployed as separate, unmodified DLLs. Sourc
 | `Qt6::Concurrent` | shipped | background work off the UI thread |
 | `Qt6::OpenGL` | optional | MG-429 accelerated layered-roll surface, linked only when the kit has it; software raster stays the full fallback |
 | `Qt6::OpenGLWidgets` | optional | MG-429 `QOpenGLWidget` surface (same condition) |
+| `Qt6::DBus` | optional | MG-989 Linux only: the freedesktop Secret Service credential store, linked when the Linux kit has it; never part of the Windows package |
 | `Qt6::Test` | test-only | Qt Test based tests; never deployed |
 | `Qt6::GuiPrivate` | test-only | accessibility tests that inspect private Gui state; never deployed |
 

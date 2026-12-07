@@ -42,12 +42,16 @@ same JSON as on Windows (no platform paths, suffixes or line-ending differences 
 
 **Why this priority**: the catalog drives the generated clients and the experiment scripts on both platforms.
 
-**Independent Test**: the catalog hash is one of the pinned values; on Linux CI the same pin applies (no Linux-specific
-pin exists for it).
+**Independent Test**: `cli.r7_linux_hosts` checks on every platform that both hosts' catalogs carry no
+platform-dependent bytes (no carriage return, no `.exe`, no drive-letter or POSIX absolute path) and writes the catalog
+bytes and their SHA-256 to the test's work folder, so the Linux CI can compare them with the Windows bytes of the same
+commit. The catalog is not hash-pinned: it changes with every new studio command, and a determinism pin may never
+change in place.
 
 **Acceptance Scenarios**:
 
-1. **Given** Windows or Linux, **When** `studio --help --json` runs, **Then** its output hash equals the one pinned value.
+1. **Given** Windows or Linux, **When** `studio --help --json` runs, **Then** its output has no platform-dependent bytes,
+   so the same commit gives the same catalog on both platforms.
 
 ### User Story 3 - The entry points work on Linux (Priority: P1)
 
@@ -102,7 +106,9 @@ values off Windows.
 
 - **FR-001**: Windows outputs of the hosts, MCP servers and MGL command line MUST stay byte-identical on the pinned dev
   fixtures; the pins are committed with the test and checked on every Windows run.
-- **FR-002**: `midigenesis_studio_core studio --help --json` MUST produce the same bytes on Windows and Linux (one pin).
+- **FR-002**: `midigenesis_studio_core studio --help --json` MUST produce the same bytes on Windows and Linux for the same
+  commit: the catalogs of both hosts MUST carry no platform-dependent bytes (checked on every platform; not hash-pinned,
+  see Clarifications).
 - **FR-003**: On Linux the hosts MUST obtain environment values through the platform seam (MG-986) instead of
   per-file platform code where the seam offers the operation.
 - **FR-004**: On Linux the MCP server's executable path, the script runner's binary hash and the bench host facts and
@@ -129,7 +135,7 @@ values off Windows.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of pinned Windows outputs match their hashes.
-- **SC-002**: The catalog output hash is identical on Windows and Linux.
+- **SC-002**: The catalog output has zero platform-dependent bytes on Windows and Linux (same commit, same bytes).
 - **SC-003**: 100% of existing Windows GUI and CLI tests pass unchanged.
 - **SC-004**: The offscreen smoke test opens and closes both shells in under 60 seconds.
 
@@ -140,9 +146,12 @@ values off Windows.
 Resolved by the group agent with documented, reversible defaults (autonomous run rule; no question asked):
 
 - Q: Which commands are pinned for Windows byte-identity? → A: Commands whose output depends only on the binary and
-  committed dev fixtures (no clock, host, path or version string): `midigenesis_studio_core studio --help --json`,
-  `midigenesis_ws studio --help --json`, the MGL grammar in JSON and EBNF from `midigenesis`, and `midigenesis` MGL
-  validation of the committed dev fixture tests/fixtures/r6/main/songs/main-01.mgl. Pins live in tests/r7/linux_qt/host-pins.txt (FR-001).
+  committed dev fixtures (no clock, host, path or version string): the MGL grammar in JSON and EBNF from
+  `midigenesis`, and `midigenesis` MGL validation of the committed dev fixture tests/fixtures/r6/main/songs/main-01.mgl.
+  Lead decision (2026-12-07, after the main merge moved both catalogs with the MG-898..902 stats commands): the studio
+  catalogs are not hash-pinned (determinism pins never change in place, and the catalog grows with every command); they
+  are checked for platform-dependent bytes instead (FR-002). Reversible: a catalog pin can be added once the command set
+  is frozen (MG-769). Pins live in tests/r7/linux_qt/host-pins.txt (FR-001).
 - Q: "SetErrorMode kept on Windows": should the hosts start suppressing dialogs? → A: No behaviour change. No studio host
   entry point sets the Windows error mode today (only mg_job_run, owned by L2), so nothing is added or removed; a later
   feature may add it through the seam (FR-005).
