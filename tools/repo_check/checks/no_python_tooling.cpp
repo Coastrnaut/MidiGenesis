@@ -151,10 +151,9 @@ const std::vector<Entry>& realAllowlist() {
         for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
                               "tests/scripts/analyze_all_check.py", "tests/scripts/cli_option_check.py",
                               "tests/scripts/compose_cli_check.py", "tests/scripts/mcp_end_to_end.py",
-                              "tests/scripts/mcp_interactive_check.py", "tests/scripts/mg_unittest_parallel.py",
-                              "tests/scripts/midi_info.py", "tests/scripts/r6_export_report_check.py",
-                              "tests/scripts/r6_version_json_check.py", "tests/scripts/round5_cli_journey.py",
-                              "tests/scripts/round5_journey_oracles.py",
+                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/midi_info.py",
+                              "tests/scripts/r6_export_report_check.py", "tests/scripts/r6_version_json_check.py",
+                              "tests/scripts/round5_cli_journey.py", "tests/scripts/round5_journey_oracles.py",
                               "tests/scripts/test_workspace_fault_oracle.py",
                               "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py",
                               "tests/r6/process/test_test_lists_per_area.py"})
