@@ -344,7 +344,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                       "originality-screen",  // MG-893: export --originality-screen
-                                      "batch"};  // MG-928: theory key --batch
+                                      "batch",      // MG-928: theory key --batch
+                                      "composite"};  // MG-895: studio analyze --composite
 
 struct Parsed {
     std::vector<std::string> words;
@@ -609,8 +610,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             for (const auto& [opt, key] : {std::pair<const char*, const char*>{"album-base", "album_base"}, {"album-revision", "album_revision"}})
                 if (p.has(opt)) params[key] = p.get(opt);
-            for (const char* k : {"all", "apply"})
+            for (const char* k : {"all", "apply", "composite"})  // MG-895: analyze --composite
                 if (p.has(k)) params[k] = true;
+            if (p.has("weights")) params["weights"] = p.get("weights");  // MG-895: analyze --composite --weights NAME
             // MG-690: branch, revision and history commands.
             for (const char* k : {"from", "to", "name", "kind", "candidate", "hash", "target", "reason", "limit", "before", "author", "role",
                                   "provider", "model", "since", "until", "instrument", "section", "decision"})

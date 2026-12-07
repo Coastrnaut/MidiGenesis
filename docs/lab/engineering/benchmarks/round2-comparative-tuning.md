@@ -111,3 +111,13 @@ A1 vs A0 87 pairs, mean difference -0.152, r -0.920, Holm rejected (direction st
 p 0.57, not rejected; A3 vs A1 +0.152, r +0.930, Holm rejected. Finding 2 (no chord map; O1/O2 unknown for A1/A2) is
 unchanged and reported (RB-002). Full before/after table: [round2-iteration-1.md](../research/round2-iteration-1.md);
 machine-checked record: [round2-backlog.json](../research/round2-backlog.json).
+
+## Updated by MG-894 (section ENERGY velocity factor)
+
+MG-894 makes a section `ENERGY e` scale every note velocity by (0.6 + 0.4 e) / 0.8, as the MGL grammar says, so the
+arms that compile MGL plans with section energies other than 0.5 changed velocities only. The JSON report was
+regenerated with the unchanged configuration (tuning set only, seeds 2026, 7, 99, budget 24, 10000 resamples):
+197 of 360 cells changed, every comparison outcome (O3, O4, O5) and every Holm decision is unchanged. Primary O3
+after the re-run: A1 vs A0 87 pairs, mean difference -0.151, r -0.923, Holm
+rejected; A2 vs A1 +0.012, p 0.26, not rejected; A3 vs A1 +0.151, r +0.955,
+Holm rejected.

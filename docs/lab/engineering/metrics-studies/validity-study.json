@@ -16,8 +16,8 @@
   "gaming: melody.leap_recovery rises by 0.2318 under single-metric search while the other studied metrics fall",
   "gaming: rhythm.accent_alignment rises by 0.1586 under single-metric search while the other studied metrics fall",
   "rank stability: O1 arm ranking reproduced in only 55% of prompt resamples",
-  "rank stability: O3 arm ranking reproduced in only 51% of prompt resamples",
-  "rank stability: O5 arm ranking reproduced in only 49% of prompt resamples"
+  "rank stability: O3 arm ranking reproduced in only 36% of prompt resamples",
+  "rank stability: O5 arm ranking reproduced in only 41% of prompt resamples"
  ],
  "gaming": [
   {
@@ -452,13 +452,13 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.508,
+   "bootstrap_agreement": 0.36,
    "cases": 87,
-   "mean_seed_rank_agreement": 0.555556,
+   "mean_seed_rank_agreement": 0.777778,
    "outcome": "O3",
    "ranking": [
-    "A0",
     "A3",
+    "A0",
     "A2",
     "A1"
    ],
@@ -471,7 +471,7 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.814,
+   "bootstrap_agreement": 0.875,
    "cases": 87,
    "mean_seed_rank_agreement": 1.0,
    "outcome": "O4",
@@ -490,7 +490,7 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.49,
+   "bootstrap_agreement": 0.406,
    "cases": 84,
    "mean_seed_rank_agreement": -0.111111,
    "outcome": "O5",

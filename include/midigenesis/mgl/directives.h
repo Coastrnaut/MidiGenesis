@@ -27,6 +27,11 @@ inline constexpr const char* kNoEffectCode = "mgl.compile.no_effect";
 // Linear energy ramp over [s0, s1): e = e0 + (e1 - e0) * (start - s0) / (s1 - s0), clamped to 0..1; every velocity is
 // scaled by (0.6 + 0.4 e) / (0.6 + 0.4 e0), rounded and clamped to 1..127. No-op when e0 == e1 or s1 <= s0.
 void applyEnergyRamp(std::vector<Note>& notes, Tick s0, Tick s1, double e0, double e1);
+// MG-894 section ENERGY velocity factor (docs/mgl/grammar.md, SECTION): every note of a section with `ENERGY a [TO b]`
+// gets v' = clamp(lround(v x (0.6 + 0.4 e) / 0.8), 1, 127), e = clamp(a + (b - a) t, 0, 1),
+// t = clamp((start - s0) / (s1 - s0), 0, 1) (t = 0 when s1 <= s0). Energy 0.5 is neutral (factor 1): exact no-op when
+// a == b == 0.5; a ramp from 0.5 gives the same values as applyEnergyRamp from 0.5.
+void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, double b);
 
 // VARIATION `amount` (0..1) on one engine cell. Percussive: each velocity moves by rng.range(-r, r), r = round(20 * amount),
 // clamped 1..127. Pitched: round(0.5 * amount * n) notes (seeded choice) move to the nearest other pitch within 7

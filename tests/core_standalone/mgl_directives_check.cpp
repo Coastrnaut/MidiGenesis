@@ -37,6 +37,9 @@ namespace {
 // or TENSION). Its CADENCE HALF is realized since research mismatch item 14, but the engines' notes on that cadence
 // chord already meet it, so its MIDI is unchanged.
 const char* kPopMidiSha = "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e";
+// Version 2 (MG-894): the plan's sections carry ENERGY other than 0.5, so the section ENERGY velocity factor
+// (0.6 + 0.4 e) / 0.8 now scales their velocities; pitches, onsets and lengths are unchanged. Version 1 above is kept.
+const char* kPopMidiShaMg894 = "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c";
 
 std::string readFile(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
@@ -300,7 +303,9 @@ MG_TEST_MAIN_ARGS(mgl_directives_check, int argc, char** argv) {
         CHECK(!pop.empty());
         auto r = run(pop, 1);
         CHECK(r.ok());
-        CHECK(scoreSha(*r.composition) == kPopMidiSha);
+        const std::string sha = scoreSha(*r.composition);
+        CHECK_MSG(sha == kPopMidiShaMg894, "pop MIDI sha " + sha);
+        CHECK(sha != kPopMidiSha);  // MG-894: the section ENERGY factor changed this plan's velocities (version 1 kept)
         CHECK(countAll(r.diagnostics, kNoEffectCode) == 0);  // its CADENCE HALF is played by ENGINE tracks
     }
 
