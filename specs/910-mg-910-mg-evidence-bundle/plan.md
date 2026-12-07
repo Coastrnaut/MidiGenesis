@@ -63,7 +63,7 @@ tools/evidence/
 ├── lineage.h / lineage.cpp         # run facts, PROV records, structure, chain, hashes, query
 ├── lineage_commands.cpp            # lineage write|query|check
 ├── commands.h / commands.cpp       # + bundleCommands(), lineageCommands() (one line each)
-├── canonjson.h / canonjson.cpp     # + Form::PrettyUnicode (indent 2, ensure_ascii=False), + pyFormatG (%.Ng)
+├── canonjson.h / canonjson.cpp     # + Form::PrettyUnicode (indent 2, ensure_ascii=False), shared with MG-912 T004
 └── CMakeLists.txt                  # + the new sources
 docs/cli/schema/
 ├── evidence-bundle-write.schema.json, evidence-bundle-verify.schema.json, evidence-bundle-compare.schema.json

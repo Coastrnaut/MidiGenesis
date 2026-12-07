@@ -36,7 +36,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T016 Run `ctest -R "^(evidence\.r7_bundle|evidence\.r7_lineage)$"` and the full Release suite through the build token (SC-004); confirm no input under out/r6-holdout or registered inputs is used (SC-005)
+- [ ] T016 Run `ctest -R "^(evidence\.r7_bundle|evidence\.r7_lineage)$"` and the full Release suite through the build token (SC-004); confirm no input under out/r6-holdout or registered inputs is used, multiplicity_registry.json and frozen texts are byte-unchanged, and no process is started by these commands (SC-005, FR-010)
 
 ## Dependencies
 
