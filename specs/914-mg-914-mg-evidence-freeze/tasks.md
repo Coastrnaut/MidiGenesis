@@ -38,7 +38,7 @@ Independent test: planted result objects give freeze.py's problems.
 - [X] T010 docs/cli/schema/evidence-freeze.schema.json; schema validation of the result in freeze.cmake
 - [X] T011 governance.r7_freeze_parity (Python found): freeze.py live vs mg_evidence on the repository (check), a copy (write) and the planted roots; registered in tests/evidence/CMakeLists.txt
 - [X] T012 specs/914-mg-914-mg-evidence-freeze/equivalence.md: oracle commands, inputs by class (repository read-only, copies, S, P), per-case verdicts, path-map row proposals
-- [ ] T013 Release build and `ctest -R "^(evidence\.r7_freeze|governance\.r7_freeze_parity)$"` through the build token
+- [X] T013 Release build and `ctest -R "^(evidence\.r7_freeze|governance\.r7_freeze_parity)$"` through the build token
 
 ## Dependencies
 
