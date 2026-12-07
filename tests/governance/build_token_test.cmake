@@ -54,7 +54,7 @@ _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "start /belownormal /wait /b cmake --build --preset agent-ninja-release")
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
-# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 5 tokens.
+# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 4 build tokens.
 # gate_hold.cmake stands in for a gate: it holds gate.lock (as cmake/gate.cmake does) and runs its command. Three
 # nested wrappers take tokens 1-3; a fourth in try mode then gets exit 2 and says why.
 file(WRITE "${WORK}/gate_hold.cmake" [=[
@@ -101,7 +101,7 @@ if(CMAKE_HOST_WIN32)
 else()
     message(STATUS "build_token case 'runner_missing': exit 1 as expected (not Windows: no runner needed)")
 endif()
-# 17-24. Pools (dormant until the owner approves activation): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
+# 17-24. Pools (owner 2026-12-07: 4 build tokens plus 3 test tokens): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
 # gate share 2 from MG_TEST_TOKEN_GATE_SLOTS). The pools never block each other; gate.lock limits both.
 set(_wt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -P "${_wrap}" --)
 set(_tryt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DMODE=try -P "${_wrap}" --)
@@ -111,8 +111,15 @@ _case(test_held_build_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test 
 # 18. A held build pool does not block a test run.
 _case(build_held_test_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=1 -P "${_wrap}" --
       "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DSLOTS=1 -DMODE=try -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
-# 19. The build-pool limit holds with test tokens taken: three test runs and five builds held, a sixth build is busy.
-_case(build_limit_holds 2 ${_wt} ${_wt} ${_wt} ${_w} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+# 19. The build-pool limit (4) holds with test tokens taken: three test runs and four builds held, a fifth is busy.
+execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 4 tokens are taken")
+    message(FATAL_ERROR "build_token case 'build_limit_holds': expected exit 2 and 'all 4 tokens are taken', got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'build_limit_holds': exit 2 as expected (4 build tokens)")
 # 20. The test-pool limit holds: three test runs held, a fourth is busy with the test-token message.
 execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_tryt} "${CMAKE_COMMAND}" -E true
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)

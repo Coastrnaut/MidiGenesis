@@ -1,9 +1,9 @@
 # Machine-wide build token (owner 2026-12-05, throughput approval C).
 #
-# Up to 7 agents may run at once, but at most SLOTS (default 5) of them may run a `cmake --build` or a full `ctest`
-# at the same time. An agent runs those commands through this wrapper:
+# Up to 7 agents may run at once, but at most SLOTS (default 4) of them may run a `cmake --build` at the same time, and
+# at most 3 a `ctest` run (POOL=test, below). An agent runs those commands through this wrapper:
 #
-#   cmake [-DPOOL=build|test] [-DSLOTS=5] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DPOOL=build|test] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -36,9 +36,9 @@
 # this checkout and then of the main checkout; it runs from a copy <TOKEN_DIR>/job-run-<token>.exe. -DJOB_RUNNER=OFF,
 # or no runner built yet, runs the command directly as before (with a status line).
 #
-# Pools (build engineer 2026-12-07, dormant until the owner approves activation): -DPOOL=build (the default) is the
-# pool described above, unchanged: token-N.lock, SLOTS default 5, gate share GATE_SLOTS default 3 from
-# MG_BUILD_TOKEN_GATE_SLOTS. -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share
+# Pools (owner approval 2026-12-07, CLAUDE.md slot rule C: 4 build tokens plus 3 test tokens in place of 5 combined):
+# -DPOOL=build (the default) is the pool described above with SLOTS default 4: token-N.lock, gate share GATE_SLOTS
+# default 3 from MG_BUILD_TOKEN_GATE_SLOTS. -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share
 # default 2 from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a
 # long test tail no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
 # four builds waited). gate.lock limits both pools; the gate takes neither and never waits.
@@ -95,7 +95,7 @@ if(POOL STREQUAL "build")
     set(_file_prefix "token")
     set(_runner_prefix "job-run")
     set(_noun "token")
-    set(_default_slots 5)
+    set(_default_slots 4)
     set(_gate_env MG_BUILD_TOKEN_GATE_SLOTS)
     set(_default_gate_slots 3)
 elseif(POOL STREQUAL "test")
