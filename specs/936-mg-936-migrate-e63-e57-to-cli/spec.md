@@ -183,6 +183,7 @@ paths, and the pinned behaviours of both rows.
   real models.
 - **FR-013**: The steps file and the analysis' own files MUST name sealed briefs by id only; no new file in the run
   folder may hold sealed brief text.
+- **FR-014**: Studio output MUST be read without silent defaults, in C++ and in the step lists (lead rule of 2026-12-07, research condition 9 made explicit): no or-default lookup, no fallback to 0, [], null or "", and no row dropped when a key is missing. A key the envelope's state requires (for example `result` of an ok envelope, `error.code` of a failed one) that is missing is a runner failure (technical-failure record, exit 5) whose diagnostic names the key and the recorded file; an empty value the product actually emitted is reported as is. Where the old script defaulted silently, the new code differs only on planted missing-key input; the equivalence report lists each such read as a declared deviation. E63 and E57 each get one planted missing-key case that fails.
 
 ### Key Entities
 

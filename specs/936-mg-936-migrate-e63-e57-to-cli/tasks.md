@@ -43,6 +43,7 @@
 - [ ] T019 [US3] Pinned tests: sealed briefs never read without a verified holdout (no calls); prompt_attributes.json schema and sha256 pin; E57 primary at seed 2026 and seed 7 description only; grammar named per arm; parse misses vs key_miss kept apart; map each E63 T3 assertion to a new-code assertion
 - [ ] T020 [US3] Key-presence test over the real captures and the in-process vs `studio lab attributes --mode e57|e63` equality test
 - [ ] T021 [US3] Point tests/r6/e63/test_e63.py and tests/r6/e57/test_e57.py at the oracle export (load-path-only diff; the export holds both old scripts); register `research.r7_equiv_e63` and `research.r7_equiv_e57` (timeout 900)
+- [ ] T021a [US3] Strict readers (FR-014): every studio-output read in the entry C++ and the step list names its required keys per envelope state and fails with a diagnostic naming the key and the recorded file; one planted missing-key case per entry (E63 and E57) fails with that diagnostic; list each old silent default as a declared deviation in the equivalence report
 
 ## Phase 6: Polish
 
