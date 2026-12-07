@@ -13,10 +13,16 @@
 
 ## Phase 3: User Story 2 - reference fixtures (P1)
 
+**Goal**: the library reproduces the six reference files. **Independent test**: core.r7_stats_association.
+
+
 - [ ] T003 [US2] Add mode `association <reference dir>` to tests/r6/stats/r7/r7_stats_check.cpp: the REFERENCE_CALLS of spearman, kendall_tau_b, icc_oneway (resamples 1), mann_whitney_auc, cohen_kappa and cluster_mean_t with the `_close` rule and VALIDATED_METHODS ids
 - [ ] T004 [US2] Register core.r7_stats_association in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 1 - the command (P1)
+
+**Goal**: `studio stats association` on both hosts. **Independent test**: cli.r7_stats_association and governance parity.
+
 
 - [ ] T005 [US1] Add `stats association` to src/cli/studio_stats.cpp: closed params schema per data-model.md (method enum; per-method params, params of another method refused; one input shape per method; x/y finite numbers; ratings all strings or all integers; table {metric: {song: number|null}}; resamples >= 1, seed >= 0, level in (0, 1), max_unknown and min_abs_rho in [0, 1]), result mg.stats.association/1 per the contract, overrides, oracle errors exit 1; catalog record with executed examples
 - [ ] T006 [US1] Map --method in src/cli/studio_core.cpp's stats option block
@@ -24,16 +30,23 @@
 
 ## Phase 5: User Story 3 - edge cases and refusals (P2)
 
+**Goal**: stats.py behaviour on ties, constant columns, missing values; refusals exit 2. **Independent test**: the cli cases.
+
+
 - [ ] T008 [US3] Add tests/r6/stats/r7/cases/association.txt (captured: spearman with interval, kendall with clusters, constant side, icc, auc, cliff known groups, kappa, cluster mean t, matrix with effective number and ci, mtmm; refusals: unknown method, param of another method, two input shapes, string in x, mixed ratings, bad table value, resamples 0) with data files under tests/r6/stats/r7/data/, write captures from the real host and add `association` to the cli.r7_stats_ foreach in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
 
 - [ ] T009 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T010 Build Release; run core.r7_stats_association, cli.r7_stats_association, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm stats.py is unchanged against main (FR-016); time a 10 x 40 matrix with effective number and linkage (SC-004, under 5 s)
+- [ ] T010 Build Release; run core.r7_stats_association, cli.r7_stats_association, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm stats.py is unchanged against main (FR-016); time a 10 x 40 matrix with effective number and linkage (SC-004, under 5 s); record results in the commit message of tests/r6/stats/r7/captures/
 
 ## Dependencies
 
 T001 -> T002 -> (T003, T004) and (T005 -> T006 -> T007, T008) -> T009 -> T010.
+
+## Parallel examples
+
+T003 and T005 touch different files once T002 builds; T008's case file can be written while T007 is written.
 
 ## Implementation strategy
 
