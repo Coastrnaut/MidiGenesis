@@ -25,11 +25,11 @@
 ## Phase 4: User Story 2 - the campaign on the seam (P1)
 
 - [X] T011 [US2] Move src/evolution/campaign.cpp onto the seam (`utcCalendar`, `processCpuTimes`; remove `<windows.h>` and the three `_WIN32` blocks); update the comment in include/midigenesis/evolution/campaign.h
-- [ ] T012 [US2] Rebuild and run `core.r7_campaign_identity` (all 10 pins equal) and `grep -rn _WIN32 src/evolution` (no match)
+- [X] T012 [US2] Rebuild and run `core.r7_campaign_identity` (all 10 pins equal) and `grep -rn _WIN32 src/evolution` (no match)
 
 ## Phase 5: User Story 3 - Qt-free (P2)
 
-- [ ] T013 [US3] Re-configure (mg_assert_qt_free passes) and run `governance.qt_free_core`
+- [X] T013 [US3] Re-configure (mg_assert_qt_free passes) and run `governance.qt_free_core`
 
 ## Phase 6: Polish
 

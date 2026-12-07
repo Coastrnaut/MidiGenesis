@@ -19,7 +19,7 @@
 - [X] T006 [P] [US1] tools/ledger/validate.cpp and tools/ledger/bind.cpp: checklist ordering through `kCaseInsensitiveFileNames`, Windows flag through `kWindows`
 - [X] T007 [US1] Remove the `tools/ledger/process.cpp` shell-launch entry from tools/repo_check/checks/tooling_portable.cpp
 - [X] T008 [US1] Write tests/ledger_cpp/r7_portable.cmake per contracts/r7-portable-test.md (scan list tools/ledger; patterns `_WIN32`, `windows.h`, `popen(`, `_popen(`, `_wpopen(`; line comments skipped; planted self-test) and register `ledger_cpp.r7_portable` in tests/ledger_cpp/CMakeLists.txt (PASS_REGULAR_EXPRESSION `r7_portable: OK`, LABELS governance;ledger_cpp)
-- [ ] T009 [US1] Build; run the ledger_cpp case sets, `ledger_cpp.r7_portable` and `governance.r6_tooling_portable*`; compare old and new `mg_ledger --root <slot> validate` (stdout, stderr, exit code)
+- [X] T009 [US1] Build; run the ledger_cpp case sets, `ledger_cpp.r7_portable` and `governance.r6_tooling_portable*`; compare old and new `mg_ledger --root <slot> validate` (stdout, stderr, exit code)
 
 ## Phase 4: User Story 2 - job_run on the seam (P2; only after chore C23 is on main)
 

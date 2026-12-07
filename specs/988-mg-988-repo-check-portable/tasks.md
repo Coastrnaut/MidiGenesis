@@ -19,7 +19,7 @@
 - [X] T006 [US2] `git mv` tools/repo_check/checks/offline_probe_os.cpp to offline_probe_os_windows.cpp, drop the `#if defined(_WIN32)` wrapper and the stub branch (body otherwise unchanged)
 - [X] T007 [US2] Write tools/repo_check/checks/offline_probe_os_posix.cpp (/proc/net rows with owner pid by fd inode, descendants from the parent field of /proc/<pid>/stat (Linux reparents orphans, so no start-time guard is needed), fork/exec child with pipes, environment, working directory, timeouts and kill, loopback proxy sink, seeded self-test child, connectOnce, currentEnvironment, selfPath, pathSeparator ':'); unreadable /proc -> `Unavailable`
 - [X] T008 [US2] tools/repo_check/CMakeLists.txt: exclude both layers from the glob, add the host's one; tools/repo_check/checks/tooling_portable.cpp allowlist entry renamed to offline_probe_os_windows.cpp (reason text updated) and a permanent shell-launch entry added for offline_probe_os_posix.cpp (fork/execve)
-- [ ] T009 [US2] Re-configure, build, run the offline-probe, tooling-portable and moved-check CTests plus `governance.r7_repo_check_portable`
+- [X] T009 [US2] Re-configure, build, run the offline-probe, tooling-portable and moved-check CTests plus `governance.r7_repo_check_portable`
 
 ## Phase 5: User Story 3 - scripts on the host rule (P2)
 
@@ -29,7 +29,7 @@
 - [X] T013 [P] [US3] cmake/gate.cmake: step presets from `GATE_PRESET_FAMILY` (default MG_HOST_PRESET_FAMILY), job runner and mg_ledger names by host; Windows text unchanged
 - [X] T014 [US3] Write tests/governance/r7/cmake_scripts_portable_test.cmake per the contract and register `governance.r7_cmake_scripts_portable`
 - [ ] T015 [US3] cmake/build_token.cmake on the host rule ONLY after chore C23 is on main and merged (check `git log main --oneline | grep -i C23`); otherwise leave open and report
-- [ ] T016 [US3] Run `governance.build_token`, `governance.job_run`, `governance.r6_agent_slot_*`, `governance.r6_gate_*`, `governance.msvc_flags_guard` and the new test
+- [X] T016 [US3] Run `governance.build_token`, `governance.job_run`, `governance.r6_agent_slot_*`, `governance.r6_gate_*`, `governance.msvc_flags_guard` and the new test
 
 ## Phase 6: Polish
 
