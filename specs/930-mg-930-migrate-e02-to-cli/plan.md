@@ -1,113 +1,82 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E02 plan ablation suite to the CLI with its equivalence proof
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-930-934-migration-wave1` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/930-mg-930-migrate-e02-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E02's 628-line analysis.py splits in two. The Python keeps only the step list: load the units, ablate every plan with
+`studio mgl ablate`, then per unit, arm and seed run the studio calls (reproduce, snapshot, analyze form-score,
+adherence, metrics, and for RT-C17-1 lab perturb plus adherence), each recorded by the MG-909 recording step, and write
+one `steps.json` naming which recorded call belongs to which unit, arm, seed and step. Then it calls
+`mg_evidence entry analyze --entry E02 --run <out_dir>` once. That C++ command reads only listed recorded files,
+rebuilds the realisation rows and computes everything the old `summarise`, `offtarget`, `red_team_loop`,
+`red_team_swap`, `raw_table`, `tempo_metre` and `counts` computed, with the Qt-free statistics of mg_core (MG-899,
+MG-901, MG-902), and writes the run files byte for byte as the old script. `mg_evidence entry describe --entry E02`
+is the single source of the registered constants. Equivalence is proven with `mg_evidence equiv run` (MG-907) on
+development, synthetic and planted inputs, and class I intermediates; the report goes to
+docs/lab/engineering/rounds/round7/equivalence/e02.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset), Python 3.12 for the step list (`python -I` in tests)
+**Primary Dependencies**: mg_evidence_lib (MG-906 envelope, canonjson Python-compatible writer, MG-907 equiv), mg_core
+statistics (experiment_stats*), MG-909 run_experiment.py recording step and helpers; studio commands `mgl ablate`
+(MG-918), `lab perturb` (MG-919), `analyze form-score` (MG-920), the key-met rule of `lab attributes` (MG-923)
+**Storage**: run folder files (JSON, recorded listing, recorded studio outputs); no database
+**Testing**: CTest `research.r7_equiv_e02` (C++ test program plus a cmake -P equivalence step), existing
+`research.r6_e02` (Python, load path only changed)
+**Target Platform**: Windows x64 (runs of record); the code is portable standard C++ (Linux L-groups compile it later)
+**Project Type**: CLI tooling (mg_evidence) plus an experiment script
+**Performance Goals**: an equivalence dry run (3 dev songs x 2 seeds) finishes within the 900 s CTest timeout
+**Constraints**: byte-identical run files; no Qt in mg_evidence; no outbound connection; never registered inputs or
+the holdout; deterministic resampling only through the module's own MT19937 port
+**Scale/Scope**: one entry; about 90 lines of Python, about 700 lines of C++ (entry common code shared with
+MG-931..934 plus e02.cpp)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass: built by the existing presets, no new toolchain |
+| II Offline, deterministic core | pass: mg_core unchanged in behaviour; the entry code is deterministic (seeded MT19937 port) and offline |
+| III Modular, safe integrations | pass: mg_evidence links mg_core and mg_ledger_lib only; Qt-free guard applies |
+| IV Verified MIDI correctness | pass: no new MIDI reader; realised-note hashes and SMFs come from the studio |
+| V Test-first, evidence-backed | pass: pinned, refusal and equivalence tests written with the code; the equivalence report is the evidence |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/930-mg-930-migrate-e02-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entry-e02.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/           # new (group M1): entry command, shared by MG-930..934
+├── entry.h / entry.cpp           # `entry describe|analyze`, registry of entries, overrides mode, run-file writer
+├── recorded.h / recorded.cpp     # MG-909 reader rules in C++ (listing, run id, sha256, refusal order)
+└── e02.cpp                       # E02 constants and analysis
+tools/evidence/CMakeLists.txt     # adds the entries sources to mg_evidence_lib (one block)
+tools/evidence/commands.cpp       # registers the `entry` command (one line)
+scripts/experiments/e02/analysis.py   # step list (50-120 lines)
+tests/evidence/entries/           # new: test_entries.cpp (shared program), e02/ fixtures, equiv_entry.cmake
+tests/r6/e02/test_e02.py          # load path only -> mg_evidence equiv export of the oracle revision
+docs/lab/engineering/rounds/round7/equivalence/e02.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: entry analyses live in mg_evidence under tools/evidence/entries/ (new files, disjoint from the
+G1/G2/G6/OA files); only two registration lines touch shared G1 files.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
 | Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+|---|---|---|
+| A steps.json written by the script besides the recorded listing | the analysis must know which recorded call is which unit/arm/seed/step without re-deriving the Python control flow | re-deriving from argv strings would duplicate the step logic in C++ and break on any argv shortening |
