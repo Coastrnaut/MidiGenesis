@@ -1,0 +1,6 @@
+{
+  "estimate" : 0.77500000000000002,
+  "method" : "auc",
+  "overrides" : {},
+  "schema" : "mg.stats.association/1"
+}

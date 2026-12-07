@@ -1,0 +1,88 @@
+{
+  "clusters" : 
+  [
+    [ "density", "pitch_range", "repetition", "syncopation" ]
+  ],
+  "effective_number" : 
+  {
+    "clusters_08" : 1,
+    "eigenvalues" : 
+    [
+      3.8369303260725038,
+      0.14302345363837199,
+      0.043242067716032992,
+      -0.02319584742690425
+    ],
+    "kaiser" : 1,
+    "participation_ratio" : 1.0851211072664357
+  },
+  "effective_number_ci" : 
+  {
+    "effect" : "participation_ratio",
+    "estimate" : 1.0851211072664357,
+    "interval" : [ 0.99999999999999978, 1.5452681411907276 ],
+    "level" : 0.94999999999999996,
+    "method" : "cluster_bootstrap_ci (songs)",
+    "n_clusters" : 6,
+    "n_units" : 6,
+    "resamples" : 100,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "linkage" : 
+  [
+    [
+      [ "density" ],
+      [ "pitch_range" ],
+      0.0
+    ],
+    [
+      [ "density", "pitch_range" ],
+      [ "repetition" ],
+      0.028571428571428581
+    ],
+    [
+      [ "density", "pitch_range", "repetition" ],
+      [ "syncopation" ],
+      0.090476190476190488
+    ]
+  ],
+  "matrix" : 
+  {
+    "excluded" : [],
+    "metrics" : [ "density", "pitch_range", "repetition", "syncopation" ],
+    "n" : 
+    [
+      [ 6, 5, 6, 6 ],
+      [ 5, 5, 5, 5 ],
+      [ 6, 5, 6, 6 ],
+      [ 6, 5, 6, 6 ]
+    ],
+    "n_songs" : 6,
+    "pearson" : 
+    [
+      [ 1.0, 0.98684275120770537, -0.93147574247724207, 0.95859666337058058 ],
+      [ 0.98684275120770537, 1.0, -0.9786289527034574, 0.94944044122691096 ],
+      [ -0.93147574247724207, -0.9786289527034574, 1.0, -0.91476984760758795 ],
+      [ 0.95859666337058058, 0.94944044122691096, -0.91476984760758795, 1.0 ]
+    ],
+    "rho" : 
+    [
+      [ 1.0, 1.0, -0.94285714285714284, 0.94285714285714284 ],
+      [ 1.0, 1.0, -1.0, 0.90000000000000002 ],
+      [ -0.94285714285714284, -1.0, 1.0, -0.88571428571428568 ],
+      [ 0.94285714285714284, 0.90000000000000002, -0.88571428571428568, 1.0 ]
+    ]
+  },
+  "method" : "matrix",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 100,
+      "registered" : 10000
+    }
+  },
+  "schema" : "mg.stats.association/1"
+}

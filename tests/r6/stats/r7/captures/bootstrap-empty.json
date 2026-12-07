@@ -1,0 +1,18 @@
+{
+  "method" : "percentile",
+  "overrides" : {},
+  "row" : 
+  {
+    "effect" : "statistic",
+    "estimate" : null,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "percentile_bootstrap_ci",
+    "n_clusters" : 0,
+    "n_units" : 0,
+    "reason" : "no units",
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.bootstrap/1",
+  "statistic" : "mean"
+}
