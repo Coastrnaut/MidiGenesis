@@ -58,6 +58,17 @@
         }
       ]
     },
+    "analyze form-score": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_analyze_form_score.cpp",
+          "calls": [
+            "analysis::formSegment"
+          ]
+        }
+      ]
+    },
     "audit export": {
       "kind": "cli_only",
       "cli": [
@@ -1145,6 +1156,39 @@
           "file": "src/cli/studio_lab.cpp",
           "calls": [
             "labcmd::"
+          ]
+        }
+      ]
+    },
+    "lab attributes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab_attributes.cpp",
+          "calls": [
+            "analysis::labAttributeVerdicts"
+          ]
+        }
+      ]
+    },
+    "lab lock-cases": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab_lock_cases.cpp",
+          "calls": [
+            "analysis::e06Cases"
+          ]
+        }
+      ]
+    },
+    "lab seam-table": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_lab_seam_table.cpp",
+          "calls": [
+            "analysis::seamTableRecord"
           ]
         }
       ]

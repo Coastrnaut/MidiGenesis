@@ -134,18 +134,15 @@ CatalogInfo formScoreCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "unused: the command reads only --input"},
         "target": {"type": "string", "minLength": 1, "maxLength": 4096,
                    "description": "section order of the brief: one token per character (AABA), comma-separated tokens (verse,chorus,verse), or - for none"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "bars", "boundaries", "labels", "labels_text", "parameters", "input",
-        "target", "count_ok", "order_ok", "score"], "properties": {
+    c.output = schemaOf(R"js({"type": "object", "description": "target (canonical integer order), count_ok, order_ok (booleans) and score ((count_ok + order_ok) / 2: 0, 0.5 or 1) are always present besides the typed fields, each null without --target",
+        "required": ["schema", "bars", "boundaries", "labels", "labels_text", "parameters", "input"], "properties": {
         "schema": {"type": "string", "enum": ["mg.form_score/1"]},
         "bars": {"type": "integer", "minimum": 0},
         "boundaries": {"type": "array", "items": {"type": "integer"}, "description": "segment start bars, 0 first (e02 starts)"},
         "labels": {"type": "array", "items": {"type": "integer"}, "description": "recurrence label per segment (e02 labels)"},
         "labels_text": {"type": "string"},
         "parameters": {"type": "object"},
-        "input": {"type": "object", "description": "file (last path component) and sha256"},
-        "target": {"type": ["array", "null"], "items": {"type": "integer"}, "description": "canonical target order; null without --target"},
-        "count_ok": {"type": ["boolean", "null"]}, "order_ok": {"type": ["boolean", "null"]},
-        "score": {"type": ["number", "null"], "description": "(count_ok + order_ok) / 2: 0, 0.5 or 1"}}})js");
+        "input": {"type": "object", "description": "file (last path component) and sha256"}}})js");
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "analyze", "form-score", "--input", "{song}", "--target", "-", "--json"}, 2,

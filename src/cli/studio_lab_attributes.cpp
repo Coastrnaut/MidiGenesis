@@ -128,19 +128,14 @@ CatalogInfo labAttributesCatalog() {
         "prompt_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the sidecar prompt to judge (needed when it holds several)"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan; required by e56, default the neutral plan"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16, "description": "verdict rule of the entry: e56, e57 or e63 (checked by the command)"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "rule", "attributes", "key_met", "tempo_pass", "metre_pass", "share",
-        "all_met", "realised", "prompt_id", "inputs"], "properties": {
+    c.output = schemaOf(R"js({"type": "object", "description": "key_met (corpus.key_met of the notes-only realised key), tempo_pass, metre_pass (booleans), share (met share of the stated attributes: e57 share, e63 score) and prompt_id (string) are always present besides the typed fields, each null when it does not apply; declared_key_met (boolean or null) comes with declared",
+        "required": ["schema", "rule", "attributes", "all_met", "realised", "inputs"], "properties": {
         "schema": {"type": "string", "enum": ["mg.lab_attributes/1"]},
         "rule": {"type": "string", "enum": ["e56", "e57", "e63"]},
-        "attributes": {"type": "array", "items": {"type": "object", "required": ["name", "stated", "realised", "met"]}},
-        "key_met": {"type": ["boolean", "null"], "description": "corpus.key_met of the notes-only realised key"},
-        "tempo_pass": {"type": ["boolean", "null"]}, "metre_pass": {"type": ["boolean", "null"]},
-        "share": {"type": ["number", "null"], "description": "met share of the stated attributes (e57 share, e63 score)"},
+        "attributes": {"type": "array", "items": {"type": "object", "description": "name, stated, realised and met per stated attribute"}},
         "all_met": {"type": "boolean", "description": "every stated attribute met (e56 passes)"},
         "realised": {"type": "object", "description": "notes-only key, score tempo and metre"},
-        "declared": {"type": "array", "description": "e56 only: verdicts with the declared key"},
-        "declared_key_met": {"type": ["boolean", "null"]},
-        "prompt_id": {"type": ["string", "null"]},
+        "declared": {"type": "array", "items": {"type": "object"}, "description": "e56 only: verdicts with the declared key"},
         "inputs": {"type": "object", "description": "brief and plan {file, sha256} (plan neutral when not given), score file name"}}})js");
     c.sideEffect = "read";
     c.baseRevision = "none";

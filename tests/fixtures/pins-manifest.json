@@ -443,6 +443,11 @@
       "glob": "tests/r6/mgl/roundtrip/counterexamples/*.json",
       "class": "input",
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
+    },
+    {
+      "glob": "tests/fixtures/r7/*/oracle.json",
+      "class": "determinism",
+      "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
     }
   ],
   "files": [
