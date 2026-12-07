@@ -64,6 +64,7 @@
         "client_smoke.cmake",
         "compiler_cache_test.cmake",
         "desktop_walkthrough.cmake",
+        "engine_family_cli.cmake",
         "exit_codes.cmake",
         "experiment_freeze.cmake",
         "experiment_lint.cmake",

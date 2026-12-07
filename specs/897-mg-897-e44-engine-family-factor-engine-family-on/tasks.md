@@ -32,7 +32,7 @@
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T012 Regenerate the command catalog, CLI reference, parity map and studio client API (FR-012)
-- [ ] T013 Confirm no seam code-map file changed and no test reads an R6-004 song or out/r6-holdout (FR-013, FR-014)
+- [x] T013 Confirm no seam code-map file changed and no test reads an R6-004 song or out/r6-holdout (FR-013, FR-014)
 - [ ] T014 Build the slot; run `^(core\.r6_engine_family|cli\.r6_engine_family|research\.r6_e44)$` and `^(governance|docs)\.`
 - [ ] T015 Merge main, build, run the full Release ctest once, rerun any failure alone
 

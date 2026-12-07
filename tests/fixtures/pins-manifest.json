@@ -2117,6 +2117,16 @@
       "why": "MG-785 E17 analysis test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance; research.r6_e17 checks the module constant equals it, not an output pin"
     },
     {
+      "path": "tests/r6/engine_family/engine_family_cli.cmake",
+      "class": "determinism",
+      "count": 2,
+      "values": [
+        "2661105f67cbfcd6c995b00fbfc2b95dbd2fdaeaef57857c2ad5e8441db7b0e0",
+        "6a3bb595d9a8b53a034ed9fee88e7e8c993df4f0de0395874eb620111c967c95"
+      ],
+      "why": "MG-897 (E44 engine-family factor): studio reproduce smf_sha256 and studio validity matrix piece_sha256 of tests/r6/boundary_melody/songs/theme_lead.mgl at seed 20261203 without --engine-family, captured with pre-MG-897 builds; guards that the default output stays byte-identical (cli.r6_engine_family C1), never changed in place"
+    },
+    {
       "path": "tests/r6/faults/answer-key.json",
       "class": "determinism",
       "count": 214,
