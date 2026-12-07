@@ -14,6 +14,24 @@ section 1. Replaces the MG-714 multiverse part of scripts/experiments/stats.py: 
 `sample_specifications`, `failure_value`, `analyse_specification`, `robustness_label`, `specification_curve`,
 `curve_svg` and the checks of `multiverse_main`.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): recommended defaults, recorded as reversible lead decisions.
+
+- Q: How does a `frozen_estimate` param combine with one in the declaration? → A: When both are given they must be
+  equal (else exit 2 "frozen_estimate param differs from the declaration"); result.json, when given, still wins as in
+  stats.py; frozen_source is "result.json", "declaration" or, for the param alone, "declaration" too, because stats.py
+  names only those two sources and the curve must stay byte-equal for the same estimate (FR-002, FR-003).
+- Q: Does the command apply E39's sign-zero rule (frozen estimate within 1e-12 of zero)? → A: No; that rule belongs to
+  the E39 script (MG-942); the command computes the curve as stats.py does (FR-003).
+- Q: Is the declaration's `raw` field required when `--raw` is given? → A: Yes, it must be a string as stats.py
+  requires ("declaration names no raw table"), but it is not resolved as a path (FR-002).
+- Q: Is the raw table accepted inline? → A: No; only as a file, so its sha256 is over the exact stored bytes (FR-001).
+- Q: What JSON indent does the caller write? → A: None is imposed: the command returns `curve` as a JSON value; the
+  caller writes it (stats.py uses indent 2, E39 indent 1), so the numbers are what matter (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Specification curve of a frozen primary from its raw table (Priority: P1)
@@ -111,9 +129,9 @@ computed.
   bytes equals the declaration's `raw_sha256`; with `--manifest`, `raw_tables["raw.json"]` is present and equal; the raw
   file is JSON with schema mg.multiverse.raw/1; `validate_multiverse(decl, rows)` reports no problem; and the frozen
   estimate resolves as stats.py (result.json's numeric `primary.estimate` wins and must equal a declared one; else the
-  declaration's; else the param). Each failure exits 2 `studio.usage.data` with the stats.py or E39 reason text.
+  declaration's; else the param; a param and a declared value must be equal). Each failure exits 2 `studio.usage.data` with the stats.py or E39 reason text.
 - **FR-003**: The result MUST hold `curve` equal to `stats.specification_curve(decl, rows, frozen, frozen_source)`
-  (frozen_source "result.json" or "declaration"; "param" when only the param gives it), every key and value as
+  (frozen_source "result.json" when the result file gives it, else "declaration"), every key and value as
   stats.py, NaN and infinities as null.
 - **FR-004**: The result MUST hold `svg`, the text of `stats.curve_svg(curve)` byte for byte, and `svg_sha256`.
 - **FR-005**: Draws MUST follow stats.py: the specification sample with the random.Random port (sample of indices
