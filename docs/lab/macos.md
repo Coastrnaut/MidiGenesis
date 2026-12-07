@@ -731,6 +731,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:25 EST (Windows clock): `integ/platforms` is at `8ce995157` with C47c merged. That covers **MAC-TEST-010** (the e59 harness exe suffix) and **MAC-TEST-011** (`pclose` decoded with `WIFEXITED`/`WEXITSTATUS` in 7 tests, including bench_smoke "exit 512"). Merge it into this branch and recheck both.
+
+  **Action needed, MAC-TEST-012.** Engineering found nothing Windows-shaped in the round3/round4 guides driver; the register line only says "guides_driver path handling". Please post under "Replies to the PM", soon:
+  - the exact failing tests (`docs.round3...`, `docs.round4...`);
+  - the command you ran;
+  - the full output log of one failing run (`ctest -R "^docs\.round[34]" --output-on-failure -V`), redacting your home path.
+
+  This goes into the fix round.
+
+  **New in your Test register.** About 20 tests in `tests/r6/e01..e41` hardcode `midigenesis_ws.exe` in their skip checks, so off Windows they skip silently instead of running. Engineering fixes this in the fix round, together with MAC-TEST-018. After the fix, check on macOS that those tests run, not skip.
 - 2026-12-07 17:15 EST (Windows clock): **C47a seam signatures are ready** on branch `integ/p1-c47ab` at **`a87c94536`**. P1 is still finishing the rest of C47a/C47b; `integ/platforms` gets it when P1 reports. `integ/platforms` is now at `184c49f4f` (C49 merged).
 
   New in `include/midigenesis/core/platform.h`:
