@@ -2,7 +2,9 @@
 // against the per-platform answers of specs/986-mg-986-platform-seam-process-env/contracts/platform-seam.md: traits,
 // newline conversion, environment round trip (non-ASCII UTF-8, unset), error-mode state, UTC calendar time, process
 // CPU times, argument quoting and its refusals, and program start (the runner starts itself in child mode: standard
-// output, standard error, standard input and exit code; an unquotable argument starts nothing and returns -1).
+// output, standard error, standard input and exit code; an unquotable argument starts nothing and returns -1), and
+// the link test of directory scans (chore C45: a regular directory is not a link; a symlink is, where the host allows
+// creating one; the Windows junction case stays covered by the workspace scan tests, mklink /J is not available here).
 // Usage: r7_platform_seam_check            (the test)
 //        r7_platform_seam_check --child <exit code>   (child mode: echoes stdin to stdout with a prefix, writes stderr)
 #include "mg_test_main.h"
@@ -15,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/core/platform.h"
+#include "mg_temp_dir.h"
 
 #define CHECK(x)                                                                         \
     do {                                                                                 \
@@ -98,6 +101,29 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
         CHECK(platform::quoteArgument("a b").value_or("") == "'a b'");
         CHECK(platform::quoteArgument("it's").value_or("") == "'it'\\''s'");
         CHECK(platform::quoteArgument("a\"b%").value_or("") == "'a\"b%'");
+    }
+
+    // file system: links and reparse points are never followed by directory scans
+    {
+        namespace fs = std::filesystem;
+        CHECK(!platform::isLinkOrReparsePoint(fs::file_status(fs::file_type::directory)));
+        CHECK(!platform::isLinkOrReparsePoint(fs::file_status(fs::file_type::regular)));
+        CHECK(platform::isLinkOrReparsePoint(fs::file_status(fs::file_type::symlink)));
+        mgtest::ScopedTempDir tmp("mg-r7-platform-seam");
+        const fs::path dir = tmp.path() / "real";
+        std::error_code ec;
+        fs::create_directories(dir, ec);
+        CHECK(!ec);
+        CHECK(!platform::isLinkOrReparsePoint(fs::directory_entry(dir).symlink_status()));
+        const fs::path link = tmp.path() / "link";
+        fs::create_directory_symlink(dir, link, ec);  // may be refused (Windows without developer mode)
+        if (!ec) CHECK(platform::isLinkOrReparsePoint(fs::directory_entry(link).symlink_status()));
+        // The no-follow temp folder: Windows exactly temp_directory_path; POSIX its canonical form (no link in it).
+        std::error_code tec, sec;
+        const fs::path nf = platform::noFollowTempDirectory(tec);
+        CHECK(!tec && !nf.empty());
+        if constexpr (platform::kWindows) CHECK(nf == fs::temp_directory_path(sec));
+        else CHECK(nf == fs::canonical(fs::temp_directory_path(sec), sec));
     }
 
     // program start: this runner in child mode

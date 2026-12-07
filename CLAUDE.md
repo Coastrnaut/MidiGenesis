@@ -14,6 +14,15 @@ Engineering plans, round folders, release, security, research register and repor
   credential store replacing DPAPI there). Platform seams leave Windows outputs byte-identical. WSL/Linux may run the
   reproduction Track B as a same-commit comparison with no platform patches, on dev fixtures until the Windows record
   exists. Still no MinGW and no Python GUI.
+  Owner amendment 2026-12-07 (direct, lead session; constitution 2.3.0 Principle I): macOS arm64 is a development
+  platform with macos-ci, alongside Linux; Windows stays the only platform for runs of record. platform/macos-arm64 is
+  merged into main through the batch gates, and main is kept current with it until the MG-769 candidate SHA (the Mac
+  session pushes only to that branch). Windows, Linux and macOS CI must all be green before the freeze.
+  Integrated platform chain (owner 2026-12-07, Linux/macOS/CI work only: C45..C49, C53, C54, the macOS merge and the
+  macOS test fixes): everything is implemented on one integration branch (`integ/platforms`) without per-fix builds,
+  test runs or gates (cycle-time rule 2 and the per-feature build/test check do not apply to it), then one combined
+  build and test on Windows, Linux and macOS, a fix round, and one batch gate before the merge to main. Windows
+  byte-identity and "nothing reaches main without a passing gate" still hold.
 - `mg_core` (src/core, midi, theory, generators, analysis, evolution, export) must never link Qt.
 - Tooling is C++ and CMake. The only Python tooling is the experiment and paper-evidence pipeline in
   `scripts/experiments/` (owner 2026-12-05: renamed from `scripts/r6/`). Keep that Python brief and easy for a person

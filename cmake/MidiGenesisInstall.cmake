@@ -26,23 +26,29 @@ endif()
 # installation (no download). Missing files fail the package check.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
-    set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
-    # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
-    foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt")
-        string(REPLACE "|" ";" _p "${_pair}")
-        list(GET _p 0 _src)
-        list(GET _p 1 _dst)
-        if(EXISTS "${_mg_qt_root}/${_src}")
-            install(FILES "${_mg_qt_root}/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+    # Chore C45 (Round 7 L5a): the ZIP package is Windows-only (win64 name, VC++ runtime) and the aqt / install-qt-action
+    # layout used off Windows has no Licenses folder, so the packaged licence texts are collected on Windows only.
+    if(WIN32)
+        set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
+        # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
+        foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt")
+            string(REPLACE "|" ";" _p "${_pair}")
+            list(GET _p 0 _src)
+            list(GET _p 1 _dst)
+            if(EXISTS "${_mg_qt_root}/${_src}")
+                install(FILES "${_mg_qt_root}/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+            else()
+                message(WARNING "License file not found in the Qt installation: ${_mg_qt_root}/${_src}")
+            endif()
+        endforeach()
+        set(_mg_lgpl21 "${QT6_INSTALL_PREFIX}/share/qt6/wayland/protocols/appmenu/LGPL-2.1-or-later.txt")
+        if(EXISTS "${_mg_lgpl21}")
+            install(FILES "${_mg_lgpl21}" DESTINATION ${_mg_lic_dest} RENAME FFmpeg-LGPL-2.1-or-later.txt)
         else()
-            message(WARNING "License file not found in the Qt installation: ${_mg_qt_root}/${_src}")
+            message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")
         endif()
-    endforeach()
-    set(_mg_lgpl21 "${QT6_INSTALL_PREFIX}/share/qt6/wayland/protocols/appmenu/LGPL-2.1-or-later.txt")
-    if(EXISTS "${_mg_lgpl21}")
-        install(FILES "${_mg_lgpl21}" DESTINATION ${_mg_lic_dest} RENAME FFmpeg-LGPL-2.1-or-later.txt)
     else()
-        message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")
+        message(STATUS "Qt licence texts for the package are collected only for the Windows package (chore C45)")
     endif()
 endif()
 
@@ -51,12 +57,24 @@ set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
 set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)  # UCRT is part of Windows 10/11
 include(InstallRequiredSystemLibraries)
 
+# The deployment tool options below are windeployqt options (chore C45): off Windows qt_generate_deploy_app_script runs
+# without them.
+set(_mg_deploy_tool_options "")
+if(WIN32)
+    set(_mg_deploy_tool_options DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler
+        --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+elseif(MIDIGENESIS_BUILD_QT)
+    # Off Windows the deploy script walks midigenesis_studio's link libraries from this (top-level) scope, where the
+    # optional Qt6::OpenGL/OpenGLWidgets targets that src/gui found are not visible (Qt warned "non-existent target");
+    # finding them here as well makes them visible. Windows deploys with windeployqt, which does not walk them.
+    find_package(Qt6 QUIET COMPONENTS OpenGL OpenGLWidgets)
+endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
     install(TARGETS midigenesis_studio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     # Ship only what the studio uses (MG-133 review): no software OpenGL (Mesa), no system D3D compiler,
     # and only the SQLite SQL driver.
     qt_generate_deploy_app_script(TARGET midigenesis_studio OUTPUT_SCRIPT _mg_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
-        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+        ${_mg_deploy_tool_options})
     install(SCRIPT ${_mg_deploy_script})
 endif()
 
@@ -65,7 +83,7 @@ endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
     install(TARGETS midigenesis_ws RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     qt_generate_deploy_app_script(TARGET midigenesis_ws OUTPUT_SCRIPT _mg_ws_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
-        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+        ${_mg_deploy_tool_options})
     install(SCRIPT ${_mg_ws_deploy_script})
 endif()
 
@@ -77,13 +95,13 @@ endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
     install(TARGETS midigenesis_ws_mcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     qt_generate_deploy_app_script(TARGET midigenesis_ws_mcp OUTPUT_SCRIPT _mg_ws_mcp_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
-        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+        ${_mg_deploy_tool_options})
     install(SCRIPT ${_mg_ws_mcp_deploy_script})
 endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_visualhost)
     install(TARGETS midigenesis_visualhost RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     qt_generate_deploy_app_script(TARGET midigenesis_visualhost OUTPUT_SCRIPT _mg_visualhost_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
-        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+        ${_mg_deploy_tool_options})
     install(SCRIPT ${_mg_visualhost_deploy_script})
 endif()
 

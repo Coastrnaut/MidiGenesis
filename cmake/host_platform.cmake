@@ -7,7 +7,9 @@
 # Sets:
 #   MG_HOST_WINDOWS        ON on a Windows host, OFF elsewhere
 #   MG_HOST_EXE            executable suffix: ".exe" on Windows, "" elsewhere
-#   MG_HOST_PRESET_FAMILY  configure preset family: windows-msvc on Windows, linux-gcc elsewhere (MG-983 preset names)
+#   MG_HOST_PRESET_FAMILY  configure preset family: windows-msvc on Windows, macos-appleclang on a real macOS host
+#                          (docs/lab/macos.md MAC-CFG-005; evaluation only, never a run of record), linux-gcc elsewhere
+#                          (MG-983 preset names)
 # Test-only input: MG_SIMULATE_HOST=windows|posix (governance.r7_cmake_scripts_portable) replaces the real host;
 # unset means the real host; any other value stops the script. Standard CMake only: no command is run here. The
 # scripts include this file OPTIONAL with the real-host values as fallback, because test fixtures copy single scripts.
@@ -33,4 +35,8 @@ if(MG_HOST_WINDOWS)
 else()
     set(MG_HOST_EXE "")
     set(MG_HOST_PRESET_FAMILY "linux-gcc")
+    # A simulated posix host stays linux-gcc, so governance.r7_cmake_scripts_portable sees the same values everywhere.
+    if(CMAKE_HOST_APPLE AND (NOT DEFINED MG_SIMULATE_HOST OR "${MG_SIMULATE_HOST}" STREQUAL ""))
+        set(MG_HOST_PRESET_FAMILY "macos-appleclang")
+    endif()
 endif()
