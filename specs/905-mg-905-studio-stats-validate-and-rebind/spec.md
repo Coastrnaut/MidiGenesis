@@ -1,131 +1,177 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `studio stats validate`, coverage simulation and the re-binding of every MG-714 and MG-721 method id
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-903-905-stats-parity-2` (spec directory `905-mg-905-studio-stats-validate-and-rebind`)
 
-**Created**: [DATE]
+**Created**: 2026-12-07
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-905, Round 7 group G7b, predecessors MG-903 and MG-904 (same branch) and G7a (MG-898..902). Scope and
+acceptance: docs/lab/engineering/rounds/round7/round7-plan.md section 6, MG-905; owner answer Q1 (stats.py ported,
+Python kept as the parity oracle until `governance.r6_stats_parity` covers every method, no window in which a bound
+method id has no validated function, every MG-714/MG-721 method re-validated and re-bound with a deviation entry);
+inventory risk row "Validated-method registry" (python-to-cpp-inventory.md) and risk R3 of the plan;
+docs/lab/paper/v2/equivalence-checklist.md section 1 condition 7. Replaces `check_reference`, `REFERENCE_CALLS`, the
+coverage simulation (`sim_cells`, `sim_replication`, `coverage`, `min_validated_clusters`, `summarise_simulation`,
+`run_simulation`), `validated_methods` and `validate_main` of scripts/experiments/stats.py.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Re-validate every method id against its reference file with the C++ functions (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The runner's method gate reads scripts/experiments/validated_methods.json. Before the C++ statistics are used, every
+method id (the 20 ids of stats.py VALIDATED_METHODS: the MG-721 ids and the MG-714 additions sign_test and
+permutation_test) must pass its reference file tests/r6/stats/reference/<id>.json with the C++ function, under the same
+tolerances (1e-6 closed form, 0.01 resampled, the exact-distribution mass check) and the same failure texts as
+stats.py's `check_reference`.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: condition (a): the C++ port reproduces the MG-721 validation fixtures with the same method ids
+before use.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `studio stats validate` returns a document whose 20 methods are all `validated` with the stats.py
+case counts; a planted wrong reference value marks that id failed with the stats.py failure text.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the committed reference files and coverage record, **When** `studio stats validate` runs, **Then** every
+   id is `validated`, `cases` equals the reference file's case count, and cluster_bootstrap_ci carries `min_clusters`
+   12 and the coverage record path, as stats.py.
+2. **Given** a reference directory where fisher_exact's first expected p is moved by 1e-4, **When** the command runs
+   with `--reference-dir`, **Then** fisher_exact is `failed` and its first failure text equals stats.py's for the same
+   directory.
+3. **Given** a reference directory without a file for an id, **Then** that id is `failed` with "reference file
+   unreadable: FileNotFoundError", as stats.py.
 
----
+### User Story 2 - Re-run the cluster-bootstrap coverage simulation (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+The validated minimum cluster count (12) comes from a seeded simulation (2 statistics x 2 ICCs x 4 cluster counts, 1,000
+replications, 999 resamples, beta-binomial and normal clusters, plus a case-level Wilson check). `--simulate` re-runs it
+in C++ and must give the committed record tests/r6/stats/cluster_bootstrap_coverage.json byte for byte.
 
-[Describe this user journey in plain language]
+**Why this priority**: the cluster method's validation rests on this record; re-binding cluster_bootstrap_ci to C++
+needs the C++ simulation to reproduce it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `studio stats validate --simulate --record-out FILE` writes a record whose bytes equal the
+committed one.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** `--simulate`, **When** the command finishes, **Then** the record (cells with hits strings, coverage and
+   Monte Carlo SE, min_clusters, wilson_d4) equals the committed record exactly, and the document uses it.
+2. **Given** no `--simulate`, **Then** the committed record (or `--record FILE`) is read, as stats.py.
 
----
+### User Story 3 - Re-bind every id to its C++ function with a deviation entry, with no window (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+validated_methods.json switches from stats.py functions to the C++ functions in one commit: every id's binding names the
+C++ function and the `studio stats` command that exposes it, and a deviation entry {id, date, reason, old, new} records
+each switch. The file is generated by `studio stats validate --out`, never by hand, and the runner's method gate
+behaves the same before and after.
+
+**Why this priority**: risk R3: a bound id must never be without a validated function.
+
+**Independent Test**: governance.r7_stats_binding: the committed file equals a fresh `studio stats validate` output byte
+for byte; every id is validated and bound to a C++ function; there is one deviation entry per id; the oracle (stats.py
+`validated_methods`) gives the same status, cases and failures per id. `governance.r6_runner_refuses_unvalidated_method`
+passes on the commit before and the commit after the switch.
+
+**Acceptance Scenarios**:
+
+1. **Given** the re-bound file, **Then** each of the 20 ids has `function` = the C++ function name, `command` = its
+   `studio stats` command, `oracle` = the stats.py function, `status` validated, and the top-level `deviations` list has
+   exactly one entry per id with old = "stats.py:<function>" and new = the C++ function.
+2. **Given** the runner with the re-bound file, **When** an entry names an unlisted method (bca_ci), **Then** it is
+   refused before analysis as before.
+3. **Given** a hand edit of the file, **Then** governance.r7_stats_binding fails.
+
+### User Story 4 - Coverage of the parity oracle is reported (Priority: P2)
+
+`governance.r6_stats_parity` reports which stats.py methods it compares with C++ and fails if a validated id, or a
+power or multiverse function ported in MG-903/MG-904, has no parity case.
+
+**Acceptance Scenarios**:
+
+1. **Given** the parity test, **Then** it prints "covered 20/20 validated ids" and the list of ported non-id functions,
+   and fails on a planted removal of one id's cases.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A reference file whose `function` differs from the binding's stats.py function: "<id>: not a validated id or wrong
+  function '<f>'" as stats.py.
+- A case that throws in C++ (stats.py would raise): failure "<case>: <PythonType>: <message>" with the Python exception
+  type name stats.py would print; where the C++ cannot know the Python message, the case still fails and the parity
+  test compares the failure count and type only.
+- Zero cases and no failures: "no reference cases".
+- No coverage record: cluster_bootstrap_ci failed with "no simulated cluster count reaches coverage 0.93".
+- The simulation's workers: at most 4 threads (SIM_WORKERS); results do not depend on the thread count.
+- The Wilson note formats coverage to 3 decimals as stats.py (`f"{x:.3f}"`).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio stats validate` MUST accept `--reference-dir DIR` (default tests/r6/stats/reference), `--record
+  FILE` (default tests/r6/stats/cluster_bootstrap_coverage.json), `--simulate`, `--record-out FILE` (with
+  `--simulate`: where the record is written, indent 1, sort_keys, LF, as stats.py) and `--out FILE` (where the document
+  is written, indent 2, sort_keys, LF); paths relative to the working directory.
+- **FR-002**: For every id in stats.py VALIDATED_METHODS order the command MUST run the reference cases through the
+  C++ function exactly as REFERENCE_CALLS does (same arguments, defaults and output fields), with `_close` and the
+  exact-distribution mass check of stats.py, and report status, cases and failures as `validated_methods` does.
+- **FR-003**: `--simulate` MUST port sim_replication exactly (random.Random(seed) with seed = 20261203 + 100003 x cell +
+  replication; betavariate and gauss as CPython 3.12; the cluster bootstrap at that seed with 999 resamples; the
+  case-level Wilson) and write the record equal to stats.py's `run_simulation()` output.
+- **FR-004**: The document MUST keep the stats.py shape (schema mg.stats.validated_methods/1, methods with cases,
+  failures, reference, status, min_clusters and coverage_record for cluster_bootstrap_ci, notes) and add per id
+  `function` (C++ function), `command` (studio stats command), `oracle` (stats.py function), a top-level `deviations`
+  list (one {id, date 2026-12-07, reason, old, new} per id, in id order) and `generated_by` naming
+  `studio stats validate`.
+- **FR-005**: The committed scripts/experiments/validated_methods.json MUST be switched to that document in one commit
+  covering all 20 ids, and only after core.r7_stats_validate shows every id validated in C++; the commit before keeps the
+  stats.py document.
+- **FR-006**: governance.r7_stats_binding MUST check: file bytes equal a fresh command output; every id validated and
+  bound to a C++ function and a command; exactly one deviation per id; the stats.py oracle's `validated_methods` gives
+  the same status, cases and failures for every id; the ids equal VALIDATED_METHODS.
+- **FR-007**: governance.r6_stats_parity MUST report coverage of every validated id and every ported power and
+  multiverse function, and fail when one is not covered.
+- **FR-008**: The runner's method gate, the cluster-count gate and `governance.r6_runner_refuses_unvalidated_method`
+  MUST behave identically with the re-bound file (they read status and min_clusters only).
+- **FR-009**: tests/r6/stats/test_validation.py MUST keep its checks against the stats.py oracle, comparing status,
+  cases, failures and min_clusters with the file instead of the whole bytes (the bytes are checked by
+  governance.r7_stats_binding).
+- **FR-010**: Refusals exit 2 (`studio.usage.args` for unknown options or `--record-out` without `--simulate`,
+  `studio.usage.data` for an unwritable output); an id that fails validation is reported in the document with exit 0
+  (as stats.py), never hidden.
+- **FR-011**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema, side
+  effect read without `--out`/`--record-out` and write with them, no song, exit codes 0/1/2, executed examples), with
+  catalog docs, action audit and generated client regenerated; every result key appears in a real capture.
+- **FR-012**: stats.py stays unchanged as the parity oracle; code Qt-free and network-free; output canonical JSON with
+  no clock, host or absolute path (paths echoed are the repository-relative defaults stats.py writes).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Validated-methods document** (mg.stats.validated_methods/1): methods {id: {status, function, command, oracle,
+  reference, cases, failures[, min_clusters, coverage_record]}}, deviations [{id, date, reason, old, new}], notes,
+  generated_by.
+- **Coverage record** (mg.stats.cluster_bootstrap_coverage/1): as stats.py.
+- **Validate result** (schema mg.stats.validate/1): `document`, `simulated` (bool), `record` (when simulated),
+  `written` (repository-relative names of the files written).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 20 of 20 ids validated in C++ with the stats.py case counts.
+- **SC-002**: The simulated record is byte-identical to the committed record.
+- **SC-003**: The full simulation finishes in under 5 minutes on the development machine with at most 4 threads.
+- **SC-004**: 20 deviation entries, one per id; zero commits in which an id is bound to a function without a validated
+  status.
+- **SC-005**: `ctest -R "^(core\.r7_stats_validate|governance\.r7_stats_binding|governance\.r6_stats_parity|governance\.r6_runner_refuses_unvalidated_method)$"`
+  passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The MG-714 "method ids" are sign_test and permutation_test (the ids MG-714 added); the specification curve and power
+  functions are not validated ids, so they are listed in the document's `notes.ported` with their parity tests instead
+  of new ids (adding ids would change the registry the frozen entries name).
+- `python -I scripts/experiments/stats.py validate` keeps writing the old-format document if run by hand; the binding
+  test then fails, which is the intended guard (stats.py is not edited).
+- Synthetic, reference and simulated inputs only; no registered evaluation input or holdout is read.
