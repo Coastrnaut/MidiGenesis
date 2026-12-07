@@ -56,7 +56,7 @@ struct JobResult {
     int flagged = 0;                // MG-671 flagged evaluations (rejected when on, recorded when off)
 };
 
-// Measured process times (GetProcessTimes on Windows; std::clock fallback elsewhere, kernel time unknown there).
+// Measured process times from the platform seam (GetProcessTimes on Windows, getrusage on POSIX; MG-986).
 struct ProcessTimes { double userSeconds = 0.0; double kernelSeconds = 0.0; std::string source; };
 ProcessTimes sampleProcessTimes();
 

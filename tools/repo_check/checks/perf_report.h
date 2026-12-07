@@ -20,6 +20,7 @@
 
 #include "helpers/py_json.h"
 #include "repo_check.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::repo_check::perf {
 
@@ -192,11 +193,8 @@ inline std::optional<Value> loadReport(const fs::path& p, std::string& errKind) 
         return std::nullopt;
     }
     if (fs::is_directory(p, ec)) {
-#ifdef _WIN32
-        errKind = "PermissionError";  // what open() raises for a folder on Windows
-#else
-        errKind = "IsADirectoryError";
-#endif
+        // what open() raises for a folder: PermissionError on Windows, IsADirectoryError elsewhere
+        errKind = mg::platform::kWindows ? "PermissionError" : "IsADirectoryError";
         return std::nullopt;
     }
     const auto text = py::readText(p);
