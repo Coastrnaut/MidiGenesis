@@ -42,11 +42,22 @@ KEYS = {  # condition 9: studio keys the entry readers take, per real capture
                      ("result", "cards", 0, "definition", "scope"), ("result", "cards", 0, "definition", "unknown_when")],
     "lab_perturb": [("result", "status"), ("result", "moved")],
     "smf_write": [("result", "sha256")],
+    "snapshot": [("result", "output", "sha256")],
+    "reproduce": [("result", "build", "compiler"), ("result", "build", "fpMode"), ("result", "build", "buildType"),
+                  ("result", "build", "engineVersion")],
+    "smf_diff_events": [("result", "identical"), ("result", "first_difference", "track_name")],
+    "smf_diff_events_same": [("result", "first_difference")],
+    "metrics": [("result", "values")],
+    "smf_diff_notes": [("result", k) for k in ("notes_a", "notes_b", "exact", "lost", "added", "diffs", "f1",
+                                               "tempo_identical", "metre_identical", "reported", "unreported",
+                                               "drop_items")],
 }
 BANNED = {"E03": ("edit_plan", "set_section_item", "first_item", "measure", "tension_index", "realise", "mde_at",
                   "median_row", "run_grid", "unit_row", "decide", "discover"),
           "E64": ("discover", "card_inputs", "analyze_file", "moved", "rebuild", "perturb", "change", "song_cells",
-                  "graded")}
+                  "graded"),
+          "E01": ("compare", "sha", "rate", "write_table", "build_label", "catalog_missing", "pair_rate", "units"),
+          "E07": ("compare", "named_notes", "covered", "rt_c08_2", "path_counts", "decompile_path", "crashed")}
 
 
 def load_oracle(path):
@@ -109,11 +120,12 @@ def bound(c, text, pairs, label):
     return text
 
 
-def run_sides(c, dev_bin, eid, songs, old_text, overrides, work):
+def run_sides(c, dev_bin, eid, songs, old_text, overrides, work, extra_files=None, run_args=()):
     runs = {}
     for side, files in (("old", planted_files(eid, songs, old_text)), ("new", planted_files(eid, songs, None, overrides))):
+        files.update(extra_files or {})
         with EP.EntryRoot(eid, files) as p:
-            r, res = p.run(dev_bin=dev_bin, timeout=1500)
+            r, res = p.run(*run_args, dev_bin=dev_bin, timeout=1500)
             c.expect(res is not None, f"{side}: result written {r.stdout[-300:]} {r.stderr[-1500:]}")
             shutil.copytree(p.out, work / side)
             shutil.copytree(p.root / "out" / "experiments", work / f"{side}-songs")
@@ -199,10 +211,12 @@ def analyze_run(dev_bin, d, eid, overrides=None, mode="dry"):
     return tool(dev_bin, *args)
 
 
-def common_p(c, dev_bin, eid, work, make, overrides):
-    """Refusals (MG-909), other_run, overrides in registered mode and the result check, shared by both entries."""
-    for reason, mutate in (("recorded.hash_mismatch", lambda d: (d / "recorded/call-0003.json").write_bytes(b"{}")),
-                           ("recorded.missing", lambda d: (d / "recorded/call-0003.json").unlink())):
+def common_p(c, dev_bin, eid, work, make, overrides, call=3):
+    """Refusals (MG-909) of a unit's call, other_run, overrides in registered mode and the result check, shared by all
+    entries (a refused catalog or build-label read refuses the whole analysis instead)."""
+    rel = f"recorded/call-{call:04d}.json"
+    for reason, mutate in (("recorded.hash_mismatch", lambda d: (d / rel).write_bytes(b"{}")),
+                           ("recorded.missing", lambda d: (d / rel).unlink())):
         d = make(work, reason)
         mutate(d)
         code, e = analyze_run(dev_bin, d, eid, overrides)
@@ -465,6 +479,171 @@ def e64_equivalence(c, dev_bin, oracle_text, work):
     c.expect(sum(1 for x in listing if x["argv"][2:4] == ["lab", "perturb"]) == 18, "E64: nine lab perturb calls per song")
 
 
+# ------------------------------------------------------------------------------------------------------------- E01
+def e01_census(c, dev_bin, oracle):
+    code, e = tool(dev_bin, "entry", "describe", "--entry", "E01")
+    k = {n: v["value"] for n, v in e["result"]["constants"].items()}
+    for name in ("ENGINE_DIRS", "SONGS", "SONG_IDS", "N_SEEDS", "COMMANDS", "ARMS", "DECISIVE", "PERTURBATIONS"):
+        c.expect(k[name] == json.loads(json.dumps(getattr(oracle, name))), f"describe E01: {name} equals the old constant")
+    c.expect(k["PERTURBATION_ORDER"] == list(oracle.PERTURBATIONS), "describe E01: PERTURBATION_ORDER is the old order")
+    over = {n for n, v in e["result"]["constants"].items() if v["overridable"]}
+    c.expect(over == {"ENGINE_DIRS", "SONG_IDS", "N_SEEDS"}, f"describe E01: overridable {over}")
+
+
+E01_OVR = {"ENGINE_DIRS": [], "SONG_IDS": ["main-01"], "N_SEEDS": 1}
+
+
+def e01_minimal(work, name, core=None, have=("core-release", "fp-fast-probe", "release"), snap=None, core_code=0):
+    """One song, seed 11: 3 catalogs, 3 labels, 4 snapshots with 3 diffs, 5 perturbations with diffs, 2 metrics."""
+    calls = [(["--help"], 0, real("help"))] * 3 + [(["reproduce"], 0, real("reproduce"))] * 3
+    cats = [{"cfg": cfg, "prog": prog, "call": n + 1} for n, (cfg, prog) in enumerate(
+        (("release", "midigenesis_ws"), ("release", "midigenesis_ws"), ("core-release", "midigenesis_studio_core")))]
+    labels = [{"cfg": cfg, "call": 4 + n} for n, cfg in enumerate(("release", "release", "core-release"))]
+    cell = {"seed": 11, "arms": {}, "diffs": {}, "perturbations": [], "metrics": {}}
+    for arm in ("release", "release-repeat", "core-release", "fp-fast-probe"):
+        data = (core if arm == "core-release" and core is not None else snap if arm == "release" and snap
+                else real("snapshot"))
+        crashed = arm == "core-release" and core_code != 0
+        calls.append((["snapshot"], core_code if crashed else 0, data))
+        cell["arms"][arm] = {"call": len(calls), "file": not crashed}
+        if crashed:
+            cell["diffs"][arm] = None
+        elif arm != "release":
+            same = data == real("snapshot")
+            calls.append((["smf", "diff"], 0, real("smf_diff_events_same" if same else "smf_diff_events")))
+            cell["diffs"][arm] = len(calls)
+    for _ in range(5):
+        calls += [(["snapshot"], 0, real("snapshot")), (["smf", "diff"], 0, real("smf_diff_events_same"))]
+        cell["perturbations"].append({"call": len(calls) - 1, "file": True, "diff": len(calls)})
+    calls += [(["metrics"], 0, real("metrics")), (["metrics"], 0, real("metrics"))]
+    cell["metrics"] = {"release": len(calls) - 1, "core-release": len(calls)}
+    cats.append({"cfg": "fp-fast-probe", "prog": "midigenesis_ws", "call": 1})
+    return planted_run(work, name, "E01", calls, {"have": list(have), "catalogs": cats, "labels": labels, "context": {
+        "seeds": [11]}, "units": [{"unit": "main-01", "kind": "r6_song", "seeds": [cell]}]})
+
+
+def e01_p(c, dev_bin, work):
+    code, e = analyze_run(dev_bin, e01_minimal(work, "ok"), "E01", E01_OVR)
+    r = (e or {}).get("result") or {}
+    res = r.get("result") or {}
+    c.expect(code == 0 and res.get("outcome") == "support" and res["primary"]["estimate"] == 1.0 and
+             set(r["written"]) == {"hashes-release.tsv", "hashes-core-release.tsv", "hashes-fp-fast-probe.tsv",
+                                   "mismatches.json"}, f"P E01: planted identical run -> support {str(e)[:600]}")
+    other = json.loads(real("snapshot"))
+    other["result"]["output"]["sha256"] = "0" * 64
+    code, e = analyze_run(dev_bin, e01_minimal(work, "core_differs", core=json.dumps(other).encode()), "E01", E01_OVR)
+    res = (((e or {}).get("result") or {}).get("result")) or {}
+    mm = res.get("secondary", {}).get("mismatches", [])
+    c.expect(code == 0 and res.get("outcome") == "contrary" and len(mm) == 1 and mm[0]["arms"] == ["release", "core-release"]
+             and mm[0]["engine"] == "Gravel Lanes" and res["reason"].startswith("1 mismatch(es): main-01/s11 core-release"),
+             f"P E01: planted core-release difference -> contrary with the diff's first difference {str(res)[:600]}")
+    code, e = analyze_run(dev_bin, e01_minimal(work, "crash", core=b"", core_code=3), "E01", E01_OVR)
+    r = (e or {}).get("result") or {}
+    cov = [x for x in (r.get("result") or {}).get("coverage", []) if x.get("arm") == "core-release"]
+    c.expect(code == 0 and [x["reason"] for x in r.get("exclusions", [])] == ["crash exit 3"] and
+             [x["status"] for x in cov] == ["excluded:exit 3"], f"P E01: crashed core-release snapshot -> excluded "
+                                                                f"{str(e)[:700]}")
+    d = e01_minimal(work, "nocore", have=("release",))
+    code, e = analyze_run(dev_bin, d, "E01", E01_OVR)
+    res = (((e or {}).get("result") or {}).get("result")) or {}
+    c.expect(code == 0 and res == {"outcome": "not_estimable", "reason": "no binaries for configuration(s) core-release",
+                                   "coverage": [{"arm": "core-release", "status": "no_binaries"}],
+                                   "overrides": E01_OVR}, f"P E01: no core-release binaries -> not_estimable {res}")
+    code, e = analyze_run(dev_bin, e01_minimal(work, "nokey", snap=drop_key(real("snapshot"), "result", "output")), "E01",
+                          E01_OVR)
+    c.expect(code == 5 and "result.output" in e["error"]["message"], f"P E01: missing output.sha256 -> exit 5 {e}")
+    common_p(c, dev_bin, "E01", work / "common", e01_minimal, E01_OVR, call=7)
+
+
+def e01_equivalence(c, dev_bin, oracle_text, work):
+    songs = {"main-01": (EP.REPO / "tests/fixtures/mgl/genres/rock.mgl").read_text(encoding="utf-8"),
+             "main-02": synthetic_plan(7)}
+    old = bound(c, oracle_text, [
+        ('ENGINE_DIRS = ("tests/fixtures/mgl/corpus/songs", "tests/fixtures/mgl/corpus/exercises", '
+         '"tests/fixtures/mgl/genres")', 'ENGINE_DIRS = ("tests/fixtures/mgl/genres",)'),
+        ('SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]', f"SONG_IDS = {list(songs)}"), ("N_SEEDS = 3", "N_SEEDS = 1")],
+        "E01")
+    ovr = {"ENGINE_DIRS": ["tests/fixtures/mgl/genres"], "SONG_IDS": list(songs), "N_SEEDS": 1}
+    extra = {"tests/fixtures/mgl/genres/pop.mgl": None, "scripts/experiments/smf.py": None}
+    runs = run_sides(c, dev_bin, "E01", songs, old, ovr, work, extra)
+    compare(c, dev_bin, "E01", runs, work, ["mismatches.json", "hashes-release.tsv", "hashes-core-release.tsv",
+                                            "hashes-fp-fast-probe.tsv"], (["smf", "diff"],))
+    c.expect(runs["new"].get("primary", {}).get("n_units") == 3, f"E01: 3 units compared {runs['new'].get('primary')}")
+
+
+# ------------------------------------------------------------------------------------------------------------- E07
+def e07_census(c, dev_bin, oracle):
+    code, e = tool(dev_bin, "entry", "describe", "--entry", "E07")
+    k = {n: v["value"] for n, v in e["result"]["constants"].items()}
+    for name in ("ENGINE_DIRS", "SONGS", "SONG_IDS", "SEED", "COMMANDS", "X8", "DEVIATIONS", "RT_C19_2_REASON"):
+        c.expect(k[name] == json.loads(json.dumps(getattr(oracle, name))), f"describe E07: {name} equals the old constant")
+    c.expect(e["result"]["deviations"] == oracle.DEVIATIONS, "describe E07: deviations equal the old text and order")
+    over = {n for n, v in e["result"]["constants"].items() if v["overridable"]}
+    c.expect(over == {"ENGINE_DIRS", "SONG_IDS"}, f"describe E07: overridable {over}")
+
+
+E07_OVR = {"ENGINE_DIRS": [], "SONG_IDS": ["main-01"]}
+
+
+def e07_minimal(work, name, diff=None, export_code=0, export_data=None, release=True):
+    calls = [(["--help"], 0, real("help")), (["export"], export_code, real("export_mid") if export_data is None else export_data),
+             (["snapshot"], 0, real("snapshot")), (["smf", "diff"], 0, diff or real("smf_diff_notes"))]
+    unit = {"unit": "main-01", "kind": "r6_song", "seed": 20261203, "label": None, "a_file": True, "b_file": True,
+            "calls": {"export": 2, "reimport": 3, "diff": 4}}
+    return planted_run(work, name, "E07", calls, {"release": release, "catalog_call": 1, "units": [unit],
+                                                  "recorded": {"status": "not_estimable", "missing_sources": ["x"],
+                                                               "reason": "planted"}, "recorded_units": []})
+
+
+def e07_p(c, dev_bin, work):
+    code, e = analyze_run(dev_bin, e07_minimal(work, "ok"), "E07", E07_OVR)
+    r = (e or {}).get("result") or {}
+    res = r.get("result") or {}
+    c.expect(code == 0 and res.get("outcome") == "support" and res["primary"]["estimate"] == 1.0 and
+             set(r["written"]) == {"units.json", "roundtrip-paths.json"}, f"P E07: planted run -> support {str(e)[:600]}")
+    lost = json.loads(real("smf_diff_notes"))
+    lost["result"].update(lost=1, exact=lost["result"]["exact"] - 1, diffs=[{"kind": "notes", "track": "Lead", "count": 1}],
+                          unreported=[{"kind": "notes", "track": "Lead", "count": 1}])
+    code, e = analyze_run(dev_bin, e07_minimal(work, "lost", diff=json.dumps(lost).encode()), "E07", E07_OVR)
+    res = (((e or {}).get("result") or {}).get("result")) or {}
+    c.expect(code == 0 and res.get("outcome") == "contrary" and res["reason"] == "1 unreported difference(s): main-01 "
+             "notes:Lead (1)", f"P E07: a lost note not covered -> contrary {str(res)[:500]}")
+    lost["result"].update(reported=lost["result"]["unreported"], unreported=[])
+    code, e = analyze_run(dev_bin, e07_minimal(work, "covered", diff=json.dumps(lost).encode()), "E07", E07_OVR)
+    res = (((e or {}).get("result") or {}).get("result")) or {}
+    c.expect(code == 0 and res.get("outcome") == "support" and res["secondary"]["drop_report"]["reported"] == 1,
+             f"P E07: a covered lost note -> reported, support {str(res)[:400]}")
+    code, e = analyze_run(dev_bin, e07_minimal(work, "crash", export_code=3, export_data=b""), "E07", E07_OVR)
+    r = (e or {}).get("result") or {}
+    c.expect(code == 0 and r["result"]["outcome"] == "not_estimable" and r["result"]["coverage"][0]["status"] ==
+             "excluded:exit 3" and r["exclusions"] == [{"unit": "r6_song|main-01|20261203|export", "reason": "crash exit 3"}],
+             f"P E07: crashed export -> excluded {str(e)[:500]}")
+    code, e = analyze_run(dev_bin, e07_minimal(work, "nokey", diff=drop_key(real("smf_diff_notes"), "result", "f1")), "E07",
+                          E07_OVR)
+    c.expect(code == 5 and "result.f1" in e["error"]["message"], f"P E07: missing f1 -> exit 5 {e}")
+    d = planted_run(work, "nocmd", "E07", [(["--help"], 0, env({"commands": [{"id": "export", "summary": "x"}]}))],
+                    {"release": True, "catalog_call": 1, "units": [], "recorded": None, "recorded_units": []})
+    code, e = analyze_run(dev_bin, d, "E07", E07_OVR)
+    res = (((e or {}).get("result") or {}).get("result")) or {}
+    c.expect(code == 0 and res.get("reason") == "midigenesis_ws (release) has no studio snapshot", f"P E07: catalog gap {res}")
+    common_p(c, dev_bin, "E07", work / "common", e07_minimal, E07_OVR)
+
+
+def e07_equivalence(c, dev_bin, oracle_text, work):
+    songs = {"main-01": (EP.REPO / "tests/fixtures/mgl/genres/rock.mgl").read_text(encoding="utf-8"),
+             "main-02": synthetic_plan(7)}
+    old = bound(c, oracle_text, [
+        ('ENGINE_DIRS = ("tests/fixtures/mgl/corpus/songs", "tests/fixtures/mgl/corpus/exercises", '
+         '"tests/fixtures/mgl/genres")', 'ENGINE_DIRS = ("tests/fixtures/mgl/genres",)'),
+        ('SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]', f"SONG_IDS = {list(songs)}")], "E07")
+    ovr = {"ENGINE_DIRS": ["tests/fixtures/mgl/genres"], "SONG_IDS": list(songs)}
+    extra = {"tests/fixtures/mgl/genres/pop.mgl": None, "scripts/experiments/corpus_sources.json": None,
+             "scripts/experiments/corpus.py": None, "scripts/experiments/smf.py": None}
+    runs = run_sides(c, dev_bin, "E07", songs, old, ovr, work, extra)
+    compare(c, dev_bin, "E07", runs, work, ["units.json", "roundtrip-paths.json"], (["smf", "diff"],))
+    c.expect(runs["new"].get("primary", {}).get("n_units") == 3, f"E07: 3 units {runs['new'].get('primary')}")
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
@@ -498,10 +677,18 @@ def main(argv=None) -> int:
             e03_census(c, b.dev_bin, oracle)
             e03_p(c, b.dev_bin, work / "p")
             e03_equivalence(c, b.dev_bin, oracle_text, work / "s")
-        else:
+        elif eid == "E64":
             e64_census(c, b.dev_bin, oracle)
             e64_p(c, b.dev_bin, oracle, work / "p")
             e64_equivalence(c, b.dev_bin, oracle_text, work / "s")
+        elif eid == "E01":
+            e01_census(c, b.dev_bin, oracle)
+            e01_p(c, b.dev_bin, work / "p")
+            e01_equivalence(c, b.dev_bin, oracle_text, work / "s")
+        else:
+            e07_census(c, b.dev_bin, oracle)
+            e07_p(c, b.dev_bin, work / "p")
+            e07_equivalence(c, b.dev_bin, oracle_text, work / "s")
     return c.done()
 
 
