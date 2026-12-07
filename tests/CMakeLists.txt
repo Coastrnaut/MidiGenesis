@@ -5,6 +5,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 # MG-639: compiler cache and Qt code-generation guard checks (script mode).
 include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
+# MG-966 (Round 7 HA): converted-test helper mg_r7_converted_test(), mg_test_harness and the harness CTests;
+# before the per-area includes so their registrations can use the helper.
+include("${CMAKE_CURRENT_SOURCE_DIR}/harness/harness.cmake")
 
 # MG-652 (RP-167 P4): this file holds no add_test. Tests are registered in per-area lists
 # tests/<area>/CMakeLists.txt (included below in the original order) or the tests/*.cmake topic files;
