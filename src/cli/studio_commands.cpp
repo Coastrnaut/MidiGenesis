@@ -246,6 +246,7 @@ void addBuiltinCommands(Registry& r) {
     addLabAttributesCommand(r);  // MG-923
     addLabSeamTableCommand(r);  // MG-921
     addLabLockCasesCommand(r);  // MG-922
+    addStatsCommands(r);     // MG-898..MG-902
 }
 
 }  // namespace mg::studio

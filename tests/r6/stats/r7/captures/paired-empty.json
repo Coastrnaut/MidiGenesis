@@ -1,0 +1,30 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : false,
+  "method" : "wilcoxon_signed_rank_exact",
+  "n" : 0,
+  "p" : 1.0,
+  "p_greater" : 1.0,
+  "p_less" : 1.0,
+  "p_two_sided" : 1.0,
+  "pairs" : 0,
+  "reason" : "no units",
+  "schema" : "mg.stats.paired/1",
+  "test" : "wilcoxon",
+  "test_result" : 
+  {
+    "exact" : true,
+    "min_attainable_p" : 1.0,
+    "n" : 0,
+    "p_greater" : 1.0,
+    "p_less" : 1.0,
+    "p_two_sided" : 1.0,
+    "pairs" : 0,
+    "ties" : false,
+    "w_minus" : 0.0,
+    "w_plus" : 0.0,
+    "zeros" : 0
+  },
+  "zero_method" : "wilcox",
+  "zeros" : 0
+}

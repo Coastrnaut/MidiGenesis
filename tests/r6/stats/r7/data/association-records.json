@@ -1,0 +1,6 @@
+{"method": "matrix", "records": [
+  {"song": "s1", "metric": "density", "value": 0.2}, {"song": "s1", "metric": "density", "value": 0.4},
+  {"song": "s2", "metric": "density", "value": 0.5}, {"song": "s3", "metric": "density", "value": 0.4},
+  {"song": "s4", "metric": "density", "value": 0.9}, {"song": "s1", "metric": "swing", "value": 0.3},
+  {"song": "s2", "metric": "swing", "value": 0.1}, {"song": "s3", "metric": "swing", "value": null},
+  {"song": "s3", "metric": "swing", "value": 0.2}, {"song": "s4", "metric": "swing", "value": 0.0}]}

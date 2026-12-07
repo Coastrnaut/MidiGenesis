@@ -1,0 +1,35 @@
+{
+  "form" : "list",
+  "rows" : 
+  [
+    {
+      "adjusted_p" : 0.040000000000000001,
+      "id" : "a",
+      "p" : 0.01,
+      "rejected" : true,
+      "run" : true
+    },
+    {
+      "adjusted_p" : 0.089999999999999997,
+      "id" : "b",
+      "p" : 0.040000000000000001,
+      "rejected" : true,
+      "run" : true
+    },
+    {
+      "adjusted_p" : 0.089999999999999997,
+      "id" : "c",
+      "p" : 0.029999999999999999,
+      "rejected" : true,
+      "run" : true
+    },
+    {
+      "adjusted_p" : 1.0,
+      "id" : "d",
+      "p" : 1.0,
+      "rejected" : false,
+      "run" : false
+    }
+  ],
+  "schema" : "mg.stats.adjust/1"
+}

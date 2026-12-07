@@ -1,0 +1,4 @@
+# MG-898 studio stats describe: <capture or -> | <exit> | <words and options>
+describe | 0 | stats describe
+- | 2 | stats describe extra
+- | 2 | stats describe --params '{"x":1}'

@@ -1,0 +1,31 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "method" : "permutation_test",
+  "n" : 20,
+  "overrides" : 
+  {
+    "MULTIVERSE_SEED" : 
+    {
+      "given" : 7,
+      "registered" : 20261203
+    }
+  },
+  "p" : 0.97099999999999997,
+  "p_greater" : null,
+  "p_less" : null,
+  "p_two_sided" : 0.97099999999999997,
+  "pairs" : 20,
+  "schema" : "mg.stats.paired/1",
+  "test" : "permutation",
+  "test_result" : 
+  {
+    "exact" : false,
+    "flips" : 9999,
+    "mean" : 0.050000000000000003,
+    "n" : 20,
+    "p_two_sided" : 0.97099999999999997,
+    "seed" : 7
+  },
+  "zeros" : 0
+}

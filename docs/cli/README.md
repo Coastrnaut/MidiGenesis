@@ -390,6 +390,12 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-matrix) |
+| `studio stats describe` | registered constants, validated method ids and tolerances of the statistics module (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-describe) |
+| `studio stats paired` | paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (--params or --data FILE; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-paired) |
+| `studio stats proportion` | single, paired and independent proportions (Wilson, Clopper-Pearson, binomial, McNemar, Fisher) equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-proportion) |
+| `studio stats association` | rank correlations, ICC, AUC, Cliff's delta, kappa, cluster t, correlation matrix and MTMM equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-association) |
+| `studio stats adjust` | Holm and BH adjustment of a p list, or of every family of a multiplicity registry (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-adjust) |
+| `studio stats bootstrap` | percentile, cluster and BCa bootstrap intervals with the registered seed and draw order | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-bootstrap) |
 
 ## Campaigns
 

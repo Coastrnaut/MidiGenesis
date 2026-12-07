@@ -1,0 +1,101 @@
+{
+  "families" : 
+  {
+    "c.main" : 
+    {
+      "correction" : "holm",
+      "kind" : "confirmatory",
+      "rows" : 
+      [
+        {
+          "adjusted_p" : 0.016,
+          "id" : "E01.a",
+          "p" : 0.0040000000000000001,
+          "rejected" : true,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 0.089999999999999997,
+          "id" : "E01.b",
+          "p" : 0.029999999999999999,
+          "rejected" : false,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 1.0,
+          "id" : "E02.a",
+          "p" : 1.0,
+          "rejected" : false,
+          "run" : false
+        },
+        {
+          "adjusted_p" : 1.0,
+          "id" : "E03.a",
+          "p" : 1.0,
+          "rejected" : false,
+          "run" : false
+        }
+      ]
+    },
+    "c.second" : 
+    {
+      "correction" : "holm",
+      "kind" : "confirmatory",
+      "rows" : 
+      [
+        {
+          "adjusted_p" : 1.0,
+          "id" : "E04.a",
+          "p" : 1.0,
+          "rejected" : false,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 0.02,
+          "id" : "E04.b",
+          "p" : 0.01,
+          "rejected" : true,
+          "run" : true
+        }
+      ]
+    },
+    "x.explore" : 
+    {
+      "correction" : "bh",
+      "kind" : "exploratory",
+      "rows" : 
+      [
+        {
+          "adjusted_p" : 0.0040000000000000001,
+          "id" : "x.1",
+          "p" : 0.001,
+          "rejected" : true,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 0.040000000000000001,
+          "id" : "x.2",
+          "p" : 0.040000000000000001,
+          "rejected" : true,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 0.040000000000000001,
+          "id" : "x.3",
+          "p" : 0.02,
+          "rejected" : true,
+          "run" : true
+        },
+        {
+          "adjusted_p" : 0.040000000000000001,
+          "id" : "x.4",
+          "p" : 0.040000000000000001,
+          "rejected" : true,
+          "run" : true
+        }
+      ]
+    }
+  },
+  "form" : "registry",
+  "schema" : "mg.stats.adjust/1"
+}

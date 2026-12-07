@@ -1439,6 +1439,83 @@
           ]
         }
       ]
+    },
+    "stats describe": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::registeredConstants(",
+            "xstats::validatedMethods("
+          ]
+        }
+      ]
+    },
+    "stats paired": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::wilcoxonSignedRank(",
+            "xstats::signTest(",
+            "xstats::permutationTest("
+          ]
+        }
+      ]
+    },
+    "stats proportion": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::binomialExact(",
+            "xstats::mcnemarExact(",
+            "xstats::fisherExact("
+          ]
+        }
+      ]
+    },
+    "stats association": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::spearman(",
+            "xstats::correlationMatrix(",
+            "xstats::mtmm("
+          ]
+        }
+      ]
+    },
+    "stats adjust": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::adjustFamilies(",
+            "xstats::holm(",
+            "xstats::bh("
+          ]
+        }
+      ]
+    },
+    "stats bootstrap": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_stats.cpp",
+          "calls": [
+            "xstats::percentileBootstrapCi(",
+            "xstats::clusterBootstrapCi(",
+            "xstats::bcaCi("
+          ]
+        }
+      ]
     }
   },
   "ia": {

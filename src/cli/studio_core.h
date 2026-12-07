@@ -199,6 +199,7 @@ void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (st
 void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
 void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
+void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

@@ -1,0 +1,32 @@
+{
+  "method" : "icc",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 200,
+      "registered" : 10000
+    }
+  },
+  "row" : 
+  {
+    "components" : 
+    {
+      "between" : 1.2444444444444445,
+      "within" : 6.2638888888888893
+    },
+    "effect" : "icc1",
+    "estimate" : 0.16574176840547539,
+    "interval" : [ -0.13946954289252583, 0.30534624063910915 ],
+    "level" : 0.90000000000000002,
+    "method" : "cluster_bootstrap_ci (clusters resampled whole)",
+    "n0" : 4.0,
+    "n_clusters" : 6,
+    "n_units" : 24,
+    "resamples" : 200,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.association/1"
+}

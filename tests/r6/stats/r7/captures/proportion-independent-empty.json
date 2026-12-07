@@ -1,0 +1,37 @@
+{
+  "alternative" : "less",
+  "estimable" : false,
+  "fisher" : 
+  {
+    "p_greater" : 1.0,
+    "p_less" : 1.0,
+    "p_two_sided" : 1.0,
+    "table" : 
+    [
+      [ 0, 0 ],
+      [ 3, 6 ]
+    ]
+  },
+  "form" : "independent",
+  "k1" : 0,
+  "k2" : 3,
+  "level" : 0.94999999999999996,
+  "n1" : 0,
+  "n2" : 9,
+  "overrides" : {},
+  "p" : 1.0,
+  "reason" : "an arm is empty",
+  "risk_difference" : 
+  {
+    "effect" : "risk_difference",
+    "estimate" : null,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "newcombe_hybrid_score",
+    "n_clusters" : 9,
+    "n_units" : 9,
+    "reason" : "an arm is empty",
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.proportion/1"
+}

@@ -1,0 +1,30 @@
+{
+  "method" : "bca",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 50,
+      "registered" : 10000
+    }
+  },
+  "row" : 
+  {
+    "acceleration" : 0.0,
+    "bias" : null,
+    "effect" : "statistic",
+    "estimate" : 2.0,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "bca_ci (sensitivity only)",
+    "n_clusters" : 4,
+    "n_units" : 4,
+    "reason" : "bias correction undefined (every resample on one side of the estimate)",
+    "resamples" : 50,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.bootstrap/1",
+  "statistic" : "mean"
+}

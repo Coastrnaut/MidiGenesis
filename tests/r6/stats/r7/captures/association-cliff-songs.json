@@ -1,0 +1,45 @@
+{
+  "known_groups" : 
+  {
+    "auc" : 
+    {
+      "effect" : "auc",
+      "estimate" : 0.80000000000000004,
+      "interval" : [ 0.4367500000000003, 1.0 ],
+      "level" : 0.94999999999999996,
+      "method" : "mann_whitney_auc with cluster_bootstrap_ci (songs)",
+      "n_clusters" : 3,
+      "n_units" : 10,
+      "resamples" : 200,
+      "seed" : 20261203,
+      "undefined" : 1,
+      "zeros" : 0
+    },
+    "cliffs_delta" : 
+    {
+      "effect" : "cliffs_delta",
+      "estimate" : 0.60000000000000009,
+      "interval" : [ -0.12649999999999939, 1.0 ],
+      "level" : 0.94999999999999996,
+      "method" : "mann_whitney_auc with cluster_bootstrap_ci (songs)",
+      "n_clusters" : 3,
+      "n_units" : 10,
+      "resamples" : 200,
+      "seed" : 20261203,
+      "undefined" : 1,
+      "zeros" : 0
+    },
+    "n_dropped_songs" : 0,
+    "n_songs" : 3
+  },
+  "method" : "cliff",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 200,
+      "registered" : 10000
+    }
+  },
+  "schema" : "mg.stats.association/1"
+}
