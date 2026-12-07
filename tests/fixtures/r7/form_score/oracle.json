@@ -1,0 +1,393 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "bars": 36,
+    "boundaries": [
+     0,
+     4,
+     12,
+     20,
+     24,
+     32
+    ],
+    "count_ok": true,
+    "labels": [
+     0,
+     1,
+     2,
+     1,
+     2,
+     1
+    ],
+    "order_ok": false,
+    "score": 0.5
+   },
+   "input": "mgl/genres/lofi_hiphop.mgl",
+   "kind": "fixture",
+   "name": "lofi_hiphop",
+   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "target": "INTRO,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 36,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/lofi_hiphop.flat.mgl",
+   "kind": "flat",
+   "name": "lofi_hiphop.flat",
+   "smf_sha256": "3789af1fe9737c7e61092d42ac728b50b7e0846c9a9aa028ce1db58b5eca839b",
+   "target": "INTRO,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 64,
+    "boundaries": [
+     0,
+     4,
+     12,
+     16,
+     24,
+     32,
+     36,
+     44,
+     52,
+     60
+    ],
+    "count_ok": true,
+    "labels": [
+     0,
+     1,
+     2,
+     3,
+     1,
+     2,
+     3,
+     4,
+     3,
+     5
+    ],
+    "order_ok": true,
+    "score": 1
+   },
+   "input": "mgl/genres/pop.mgl",
+   "kind": "fixture",
+   "name": "pop",
+   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "target": "INTRO,VERSE,BUILD,CHORUS,VERSE,BUILD,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 64,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/pop.flat.mgl",
+   "kind": "flat",
+   "name": "pop.flat",
+   "smf_sha256": "f74e893188e33c1984ceb39e089b80486be4ddf5a16a301ce70ba64c5454b8ae",
+   "target": "INTRO,VERSE,BUILD,CHORUS,VERSE,BUILD,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 52,
+    "boundaries": [
+     0,
+     4,
+     12,
+     20,
+     28,
+     36,
+     40,
+     48
+    ],
+    "count_ok": true,
+    "labels": [
+     0,
+     1,
+     2,
+     1,
+     2,
+     1,
+     2,
+     3
+    ],
+    "order_ok": false,
+    "score": 0.5
+   },
+   "input": "mgl/genres/rnb.mgl",
+   "kind": "fixture",
+   "name": "rnb",
+   "smf_sha256": "3b0045feb3834f2ae4fad314602528047eccbf9a29f00e50bddff6a4d12c0fb2",
+   "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 52,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/rnb.flat.mgl",
+   "kind": "flat",
+   "name": "rnb.flat",
+   "smf_sha256": "5ae8b28d5e0ad4a38827e07c9d1d14b957001aa02c0606e4edf1faa9761f594c",
+   "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 56,
+    "boundaries": [
+     0,
+     4,
+     12,
+     20,
+     28,
+     36,
+     44,
+     52
+    ],
+    "count_ok": true,
+    "labels": [
+     0,
+     1,
+     2,
+     1,
+     2,
+     1,
+     2,
+     0
+    ],
+    "order_ok": false,
+    "score": 0.5
+   },
+   "input": "mgl/genres/rock.mgl",
+   "kind": "fixture",
+   "name": "rock",
+   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 56,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/rock.flat.mgl",
+   "kind": "flat",
+   "name": "rock.flat",
+   "smf_sha256": "6e42a1adc28dc6463cce600bec56ce5ef0669a875369290e2d0dfd4e334c48d0",
+   "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 48,
+    "boundaries": [
+     0,
+     4,
+     12,
+     20,
+     28,
+     36,
+     44
+    ],
+    "count_ok": true,
+    "labels": [
+     0,
+     1,
+     2,
+     1,
+     2,
+     1,
+     2
+    ],
+    "order_ok": false,
+    "score": 0.5
+   },
+   "input": "mgl/genres/trap.mgl",
+   "kind": "fixture",
+   "name": "trap",
+   "smf_sha256": "706731204d493bb2e3af337f07b555dbf404e0796157c1d76158ef6521939180",
+   "target": "INTRO,CHORUS,VERSE,CHORUS,VERSE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 48,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/trap.flat.mgl",
+   "kind": "flat",
+   "name": "trap.flat",
+   "smf_sha256": "88cf4c40f1870b2683eb9ee40032e4ea9d899caa077f1fe65aa29822fd345923",
+   "target": "INTRO,CHORUS,VERSE,CHORUS,VERSE,CHORUS,OUTRO"
+  },
+  {
+   "expected": {
+    "bars": 6,
+    "boundaries": [
+     0
+    ],
+    "count_ok": false,
+    "labels": [
+     0
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/synthetic-1.mid",
+   "kind": "synthetic",
+   "name": "synthetic-1",
+   "seed": 920001,
+   "smf_sha256": "827e027c4ad26ef91d89a9501199bfabb1bb2490818b3162dfe28196498973d2",
+   "target": "BBA"
+  },
+  {
+   "expected": {
+    "bars": 12,
+    "boundaries": [
+     0,
+     3,
+     6
+    ],
+    "count_ok": false,
+    "labels": [
+     0,
+     1,
+     2
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/synthetic-2.mid",
+   "kind": "synthetic",
+   "name": "synthetic-2",
+   "seed": 920002,
+   "smf_sha256": "e3bf7bc0667e977d421fc5181ed12178d94223235a8dd668d709473d6cb695bc",
+   "target": "BBCC"
+  },
+  {
+   "expected": {
+    "bars": 24,
+    "boundaries": [
+     0,
+     4,
+     9,
+     12,
+     14
+    ],
+    "count_ok": false,
+    "labels": [
+     0,
+     1,
+     2,
+     3,
+     2
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/synthetic-3.mid",
+   "kind": "synthetic",
+   "name": "synthetic-3",
+   "seed": 920003,
+   "smf_sha256": "7aef180c2797047008d9926f0e83ddc393b116530aea67083dfff31490edbfe4",
+   "target": "CABB"
+  },
+  {
+   "expected": {
+    "bars": 24,
+    "boundaries": [
+     0,
+     8,
+     10,
+     12,
+     14,
+     22
+    ],
+    "count_ok": false,
+    "labels": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/synthetic-4.mid",
+   "kind": "synthetic",
+   "name": "synthetic-4",
+   "seed": 920004,
+   "smf_sha256": "1180e542b474619c0ea22368198305173797a3a570d92261e7186b3def51c4ea",
+   "target": "CABAA"
+  },
+  {
+   "expected": {
+    "bars": 14,
+    "boundaries": [
+     0,
+     4
+    ],
+    "count_ok": false,
+    "labels": [
+     0,
+     1
+    ],
+    "order_ok": false,
+    "score": 0
+   },
+   "input": "r7/form_score/synthetic-5.mid",
+   "kind": "synthetic",
+   "name": "synthetic-5",
+   "seed": 920005,
+   "smf_sha256": "19c3092e20347f979c5d79f74f2340c972e2f3b5b1ee5919a83420b883f5439c",
+   "target": "ABBB"
+  }
+ ],
+ "generated_by": {
+  "e02_analysis_sha256": "7d1ab2029308811e489039b726e411d5cf324b1484a33036b9e2c0e33ad0b461",
+  "python": "3.12.10",
+  "realised_with": "studio snapshot --seed 1 (slot build)",
+  "smf_py_sha256": "df90825e4f670726d3904dc2d524ace5abfb39ec0f81645d5b53888ed049a947"
+ },
+ "schema": "mg.r7.form_score_oracle/1"
+}
