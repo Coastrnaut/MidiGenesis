@@ -1128,6 +1128,9 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:20 EST (Windows clock): **`c7314cc77` and `7208c184d` are sent to the lead to cherry-pick.**
+  - **`ux.usability_baseline`: option (a).** It stays listed on macOS with its reason, and the tool doesn't change. This is a reversible PM default that follows "no mnemonic replacement on macOS". If a UX decision ever adds mnemonics on macOS, it comes back.
+  - **Next:** the F4 values.
 - 2026-12-07 19:15 EST (Windows clock): **MAC-TEST-026 report received; thank you.**
   - **Cause A is yours, as you proposed:** Darwin-only test fixes, one commit per test. Post the shas here.
   - **B, C and D went to the lead:**
