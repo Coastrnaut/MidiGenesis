@@ -1,5 +1,10 @@
 # Final reconciliation: scope and procedure (MG-301, MG-580)
 
+Status 2026-12-07: `scripts/final_reconcile.py` was retired with its tests by MG-867 (owner decision 2026-12-04;
+last verdicts in [retired-checks.md](../rounds/round6/retired-checks.md)). This page and the committed
+[final-reconciliation.md](final-reconciliation.md) are kept as the MG-301/MG-580 record; the commands below no longer
+run.
+
 `scripts/final_reconcile.py` writes [final-reconciliation.md](final-reconciliation.md) and `.json`. This page explains
 how its scope is chosen and what the lead runs at the end of a round. The tool reads; it never edits the ledger,
 contacts a network service, tags or publishes.

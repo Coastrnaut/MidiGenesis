@@ -330,7 +330,7 @@ Json knownGroups(const std::vector<std::pair<std::vector<double>, std::vector<do
 
 // ---------------------------------------------------------------- Cohen's kappa
 namespace {
-std::string pyStr(const Json& v) { return v.isString() ? v.asString() : std::to_string(v.asInt()); }
+std::string labelStr(const Json& v) { return v.isString() ? v.asString() : std::to_string(v.asInt()); }
 bool sameRating(const Json& a, const Json& b) {
     if (a.isString() != b.isString()) return false;
     return a.isString() ? a.asString() == b.asString() : a.asInt() == b.asInt();
@@ -357,7 +357,7 @@ Json cohenKappa(const std::vector<Json>& rater1, const std::vector<Json>& rater2
     std::set<std::string> seen;
     for (std::size_t i = 0; i < n; ++i)
         for (const Json* v : {&rater1[i], &rater2[i]})
-            if (seen.insert(pyStr(*v)).second) cats.emplace_back(pyStr(*v), *v);
+            if (seen.insert(labelStr(*v)).second) cats.emplace_back(labelStr(*v), *v);
     std::stable_sort(cats.begin(), cats.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     std::vector<double> terms;
     for (const auto& [_, c] : cats) {

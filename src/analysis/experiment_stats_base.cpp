@@ -162,6 +162,22 @@ std::string pyFormatG(double x) {
     return pythonForm(std::signbit(x), digits, e, 6, false);
 }
 
+std::string pyFormatG(double x, int precision) {  // MG-904: format(x, ".<precision>g")
+    if (std::isnan(x)) return "nan";
+    if (std::isinf(x)) return x > 0 ? "inf" : "-inf";
+    if (x == 0.0) return std::signbit(x) ? "-0" : "0";
+    char buf[64];
+    auto res = std::to_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::scientific, precision - 1);
+    std::string s(buf, res.ptr);
+    const auto epos = s.find('e');
+    const int e = std::atoi(s.c_str() + epos + 1);
+    std::string digits;
+    for (char ch : s.substr(0, epos))
+        if (ch != '.') digits.push_back(ch);
+    while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
+    return pythonForm(std::signbit(x), digits, e, precision, false);
+}
+
 bool isPyNumber(const Json& v) { return v.isNumber() || v.type() == Json::Type::Bool; }
 
 double pyNumber(const Json& v) {
@@ -272,6 +288,53 @@ double PyRandom::gauss(double mu, double sigma) {
         hasGauss_ = true;
     }
     return mu + z * sigma;
+}
+
+// MG-905: CPython 3.12 Lib/random.py gammavariate and betavariate (research D1 of specs/905-*), through pymath.
+double PyRandom::gammavariate(double alpha, double beta) {
+    if (alpha <= 0.0 || beta <= 0.0) throw std::invalid_argument("gammavariate: alpha and beta must be > 0.0");
+    static const double LOG4 = pymath::log(4.0);
+    static const double SG_MAGICCONST = 1.0 + pymath::log(4.5);
+    if (alpha > 1.0) {
+        const double ainv = pymath::sqrt(2.0 * alpha - 1.0);
+        const double bbb = alpha - LOG4;
+        const double ccc = alpha + ainv;
+        while (true) {
+            const double u1 = random();
+            if (!(1e-7 < u1 && u1 < 0.9999999)) continue;
+            const double u2 = 1.0 - random();
+            const double v = pymath::log(u1 / (1.0 - u1)) / ainv;
+            const double x = alpha * pymath::exp(v);
+            const double z = u1 * u1 * u2;
+            const double r = bbb + ccc * v - x;
+            if (r + SG_MAGICCONST - 4.5 * z >= 0.0 || r >= pymath::log(z)) return x * beta;
+        }
+    }
+    if (alpha == 1.0) return -pymath::log(1.0 - random()) * beta;
+    const double e = 2.718281828459045;
+    double x;
+    while (true) {
+        const double u = random();
+        const double b = (e + alpha) / e;
+        const double p = b * u;
+        if (p <= 1.0)
+            x = pymath::pow(p, 1.0 / alpha);
+        else
+            x = -pymath::log((b - p) / alpha);
+        const double u1 = random();
+        if (p > 1.0) {
+            if (u1 <= pymath::pow(x, alpha - 1.0)) break;
+        } else if (u1 <= pymath::exp(-x)) {
+            break;
+        }
+    }
+    return x * beta;
+}
+
+double PyRandom::betavariate(double alpha, double beta) {
+    const double y = gammavariate(alpha, 1.0);
+    if (y != 0.0) return y / (y + gammavariate(beta, 1.0));
+    return 0.0;
 }
 
 std::vector<std::size_t> PyRandom::sampleIndices(std::size_t n, std::size_t k) {

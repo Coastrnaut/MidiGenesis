@@ -64,6 +64,7 @@
         "build_token_test.cmake",
         "no_std_distributions.cmake",
         "stats_cli.cmake",
+        "binding.cmake",
         "job_run_test.cmake",
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",

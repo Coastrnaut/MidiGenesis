@@ -1,0 +1,396 @@
+{
+  "document" : 
+  {
+    "deviations" : 
+    [
+      {
+        "date" : "2026-12-07",
+        "id" : "exact_mcnemar",
+        "new" : "mg::xstats::mcnemarExact",
+        "old" : "stats.py:mcnemar_exact",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "exact_binomial",
+        "new" : "mg::xstats::binomialExact",
+        "old" : "stats.py:binomial_exact",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "sign_test",
+        "new" : "mg::xstats::signTest",
+        "old" : "stats.py:sign_test",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "wilcoxon_signed_rank_exact",
+        "new" : "mg::xstats::wilcoxonSignedRank",
+        "old" : "stats.py:wilcoxon_signed_rank",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "hodges_lehmann",
+        "new" : "mg::xstats::hodgesLehmann",
+        "old" : "stats.py:hodges_lehmann",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "percentile_bootstrap_ci",
+        "new" : "mg::xstats::percentileBootstrapCi",
+        "old" : "stats.py:percentile_bootstrap_ci",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "cluster_bootstrap_ci",
+        "new" : "mg::xstats::clusterBootstrapCi",
+        "old" : "stats.py:cluster_bootstrap_ci",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "cluster_mean_t",
+        "new" : "mg::xstats::clusterMeanT",
+        "old" : "stats.py:cluster_mean_t",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "holm",
+        "new" : "mg::xstats::holm",
+        "old" : "stats.py:holm",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "bh_fdr",
+        "new" : "mg::xstats::bh",
+        "old" : "stats.py:bh",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "wilson_ci",
+        "new" : "mg::xstats::wilson",
+        "old" : "stats.py:wilson",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "rule_of_three",
+        "new" : "mg::xstats::ruleOfThree",
+        "old" : "stats.py:rule_of_three",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "spearman",
+        "new" : "mg::xstats::spearman",
+        "old" : "stats.py:spearman",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "kendall_tau_b",
+        "new" : "mg::xstats::kendallTauB",
+        "old" : "stats.py:kendall_tau_b",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "tost",
+        "new" : "mg::xstats::tostPaired",
+        "old" : "stats.py:tost_paired",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "mann_whitney_auc",
+        "new" : "mg::xstats::aucMannWhitney",
+        "old" : "stats.py:auc_mann_whitney",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "permutation_test",
+        "new" : "mg::xstats::permutationTest",
+        "old" : "stats.py:permutation_test",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "fisher_exact",
+        "new" : "mg::xstats::fisherExact",
+        "old" : "stats.py:fisher_exact",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "icc_oneway",
+        "new" : "mg::xstats::icc1",
+        "old" : "stats.py:icc1",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      },
+      {
+        "date" : "2026-12-07",
+        "id" : "cohen_kappa",
+        "new" : "mg::xstats::cohenKappa",
+        "old" : "stats.py:cohen_kappa",
+        "reason" : "MG-905 re-binding (Round 7 Q1 option A): the C++ port reproduces the reference file exactly (core.r7_stats_validate) and equals stats.py on every parity case (governance.r6_stats_parity); stats.py stays the parity oracle"
+      }
+    ],
+    "generated_by" : "studio stats validate (never edited by hand)",
+    "methods" : 
+    {
+      "bh_fdr" : 
+      {
+        "cases" : 4,
+        "command" : "studio stats adjust",
+        "failures" : [],
+        "function" : "mg::xstats::bh",
+        "oracle" : "bh",
+        "reference" : "tests/r6/stats/reference/bh_fdr.json",
+        "status" : "validated"
+      },
+      "cluster_bootstrap_ci" : 
+      {
+        "cases" : 1,
+        "command" : "studio stats bootstrap",
+        "coverage_record" : "tests/r6/stats/cluster_bootstrap_coverage.json",
+        "failures" : [],
+        "function" : "mg::xstats::clusterBootstrapCi",
+        "min_clusters" : 12,
+        "oracle" : "cluster_bootstrap_ci",
+        "reference" : "tests/r6/stats/reference/cluster_bootstrap_ci.json",
+        "status" : "validated"
+      },
+      "cluster_mean_t" : 
+      {
+        "cases" : 3,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::clusterMeanT",
+        "oracle" : "cluster_mean_t",
+        "reference" : "tests/r6/stats/reference/cluster_mean_t.json",
+        "status" : "validated"
+      },
+      "cohen_kappa" : 
+      {
+        "cases" : 3,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::cohenKappa",
+        "oracle" : "cohen_kappa",
+        "reference" : "tests/r6/stats/reference/cohen_kappa.json",
+        "status" : "validated"
+      },
+      "exact_binomial" : 
+      {
+        "cases" : 5,
+        "command" : "studio stats proportion",
+        "failures" : [],
+        "function" : "mg::xstats::binomialExact",
+        "oracle" : "binomial_exact",
+        "reference" : "tests/r6/stats/reference/exact_binomial.json",
+        "status" : "validated"
+      },
+      "exact_mcnemar" : 
+      {
+        "cases" : 8,
+        "command" : "studio stats proportion",
+        "failures" : [],
+        "function" : "mg::xstats::mcnemarExact",
+        "oracle" : "mcnemar_exact",
+        "reference" : "tests/r6/stats/reference/exact_mcnemar.json",
+        "status" : "validated"
+      },
+      "fisher_exact" : 
+      {
+        "cases" : 5,
+        "command" : "studio stats proportion",
+        "failures" : [],
+        "function" : "mg::xstats::fisherExact",
+        "oracle" : "fisher_exact",
+        "reference" : "tests/r6/stats/reference/fisher_exact.json",
+        "status" : "validated"
+      },
+      "hodges_lehmann" : 
+      {
+        "cases" : 3,
+        "command" : "studio stats paired",
+        "failures" : [],
+        "function" : "mg::xstats::hodgesLehmann",
+        "oracle" : "hodges_lehmann",
+        "reference" : "tests/r6/stats/reference/hodges_lehmann.json",
+        "status" : "validated"
+      },
+      "holm" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats adjust",
+        "failures" : [],
+        "function" : "mg::xstats::holm",
+        "oracle" : "holm",
+        "reference" : "tests/r6/stats/reference/holm.json",
+        "status" : "validated"
+      },
+      "icc_oneway" : 
+      {
+        "cases" : 3,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::icc1",
+        "oracle" : "icc1",
+        "reference" : "tests/r6/stats/reference/icc_oneway.json",
+        "status" : "validated"
+      },
+      "kendall_tau_b" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::kendallTauB",
+        "oracle" : "kendall_tau_b",
+        "reference" : "tests/r6/stats/reference/kendall_tau_b.json",
+        "status" : "validated"
+      },
+      "mann_whitney_auc" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::aucMannWhitney",
+        "oracle" : "auc_mann_whitney",
+        "reference" : "tests/r6/stats/reference/mann_whitney_auc.json",
+        "status" : "validated"
+      },
+      "percentile_bootstrap_ci" : 
+      {
+        "cases" : 1,
+        "command" : "studio stats bootstrap",
+        "failures" : [],
+        "function" : "mg::xstats::percentileBootstrapCi",
+        "oracle" : "percentile_bootstrap_ci",
+        "reference" : "tests/r6/stats/reference/percentile_bootstrap_ci.json",
+        "status" : "validated"
+      },
+      "permutation_test" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats paired",
+        "failures" : [],
+        "function" : "mg::xstats::permutationTest",
+        "oracle" : "permutation_test",
+        "reference" : "tests/r6/stats/reference/permutation_test.json",
+        "status" : "validated"
+      },
+      "rule_of_three" : 
+      {
+        "cases" : 4,
+        "command" : "studio stats proportion",
+        "failures" : [],
+        "function" : "mg::xstats::ruleOfThree",
+        "oracle" : "rule_of_three",
+        "reference" : "tests/r6/stats/reference/rule_of_three.json",
+        "status" : "validated"
+      },
+      "sign_test" : 
+      {
+        "cases" : 4,
+        "command" : "studio stats paired",
+        "failures" : [],
+        "function" : "mg::xstats::signTest",
+        "oracle" : "sign_test",
+        "reference" : "tests/r6/stats/reference/sign_test.json",
+        "status" : "validated"
+      },
+      "spearman" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats association",
+        "failures" : [],
+        "function" : "mg::xstats::spearman",
+        "oracle" : "spearman",
+        "reference" : "tests/r6/stats/reference/spearman.json",
+        "status" : "validated"
+      },
+      "tost" : 
+      {
+        "cases" : 2,
+        "command" : "studio stats paired",
+        "failures" : [],
+        "function" : "mg::xstats::tostPaired",
+        "oracle" : "tost_paired",
+        "reference" : "tests/r6/stats/reference/tost.json",
+        "status" : "validated"
+      },
+      "wilcoxon_signed_rank_exact" : 
+      {
+        "cases" : 4,
+        "command" : "studio stats paired",
+        "failures" : [],
+        "function" : "mg::xstats::wilcoxonSignedRank",
+        "oracle" : "wilcoxon_signed_rank",
+        "reference" : "tests/r6/stats/reference/wilcoxon_signed_rank_exact.json",
+        "status" : "validated"
+      },
+      "wilson_ci" : 
+      {
+        "cases" : 5,
+        "command" : "studio stats proportion",
+        "failures" : [],
+        "function" : "mg::xstats::wilson",
+        "oracle" : "wilson",
+        "reference" : "tests/r6/stats/reference/wilson_ci.json",
+        "status" : "validated"
+      }
+    },
+    "notes" : 
+    {
+      "not_validated" : 
+      [
+        "bca_ci",
+        "newcombe intervals (risk_difference, paired_risk_difference)",
+        "tost_proportions",
+        "tost_paired_proportions",
+        "tost_correlation (Fisher z)",
+        "participation ratio"
+      ],
+      "ported" : 
+      {
+        "_wilcoxon_critical" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "binomial_mde" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "curve_svg" : "governance.r6_stats_parity (multiverse) and core.r7_stats_multiverse",
+        "design_effect" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "effective_n" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "freeze_problem" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "n_for_power" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "newcombe_halfwidth" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "power_binomial_less" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "power_mcnemar" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "power_sign" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "power_tost" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "power_wilcoxon" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "retrodesign" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "size_entry" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "spearman_halfwidth" : "governance.r6_stats_parity (power) and core.r7_stats_power",
+        "specification_curve" : "governance.r6_stats_parity (multiverse) and core.r7_stats_multiverse",
+        "validate_multiverse" : "governance.r6_stats_parity (multiverse) and core.r7_stats_multiverse",
+        "wilson_halfwidth" : "governance.r6_stats_parity (power) and core.r7_stats_power"
+      },
+      "wilson_ci_clustered" : "case-level Wilson on the D4 shape (80 cases in 8 clusters, ICC 0.3): coverage 0.725, miscalibrated; use a cluster method for clustered units"
+    },
+    "schema" : "mg.stats.validated_methods/1"
+  },
+  "failed" : 0,
+  "record" : null,
+  "schema" : "mg.stats.validate/1",
+  "simulated" : false,
+  "validated" : 20,
+  "written" : []
+}

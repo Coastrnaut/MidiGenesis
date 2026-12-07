@@ -344,6 +344,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                        "hl",              // MG-899: stats paired --hl
+                                       "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
@@ -749,6 +750,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));
                     }
+            if (row->name.rfind("stats ", 0) == 0) {  // MG-903..MG-905: entry ids and file paths stay strings
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"entry", "entry"}, {"experiments", "experiments"},
+                                               {"declaration", "declaration_file"}, {"raw", "raw"}, {"manifest", "manifest"},
+                                               {"result", "result"}, {"reference-dir", "reference_dir"}, {"record", "record"},
+                                               {"record-out", "record_out"}})
+                    if (p.has(opt)) params[key] = p.get(opt);
+                if (p.has("simulate")) params["simulate"] = true;
+            }
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));

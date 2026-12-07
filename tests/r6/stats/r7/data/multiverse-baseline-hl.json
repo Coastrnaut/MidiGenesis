@@ -1,0 +1,99 @@
+{
+ "why": "unit seed means 1, 2, 3 (by construction); preregistered: seed_mean, pratt, wilcoxon (Hodges-Lehmann: median of the Walsh averages 1, 1.5, 2, 2, 2.5, 3 = 2.0)",
+ "raw": {
+  "schema": "mg.multiverse.raw/1",
+  "rows": [
+   {
+    "unit": "u1",
+    "seed": 1,
+    "status": "ok",
+    "values": {
+     "v": 0.5
+    }
+   },
+   {
+    "unit": "u1",
+    "seed": 2,
+    "status": "ok",
+    "values": {
+     "v": 1.5
+    }
+   },
+   {
+    "unit": "u2",
+    "seed": 1,
+    "status": "ok",
+    "values": {
+     "v": 2.0
+    }
+   },
+   {
+    "unit": "u2",
+    "seed": 2,
+    "status": "ok",
+    "values": {
+     "v": 2.0
+    }
+   },
+   {
+    "unit": "u3",
+    "seed": 1,
+    "status": "ok",
+    "values": {
+     "v": 2.5
+    }
+   },
+   {
+    "unit": "u3",
+    "seed": 2,
+    "status": "ok",
+    "values": {
+     "v": 3.5
+    }
+   }
+  ]
+ },
+ "declaration": {
+  "schema": "mg.multiverse.declaration/1",
+  "entry": "E-planted",
+  "primary": "HL",
+  "raw": "raw.json",
+  "raw_sha256": "unused by core.r7_stats_multiverse",
+  "dimensions": [
+   {
+    "name": "aggregation",
+    "options": [
+     "seed_mean",
+     "seed_median"
+    ],
+    "preregistered": "seed_mean"
+   },
+   {
+    "name": "zeros",
+    "options": [
+     "pratt",
+     "drop"
+    ],
+    "preregistered": "pratt"
+   },
+   {
+    "name": "interval",
+    "options": [
+     "percentile",
+     "bca"
+    ],
+    "preregistered": "percentile"
+   },
+   {
+    "name": "test",
+    "options": [
+     "wilcoxon",
+     "sign"
+    ],
+    "preregistered": "wilcoxon"
+   }
+  ],
+  "resamples": 100,
+  "frozen_estimate": 2.0
+ }
+}

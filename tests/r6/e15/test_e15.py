@@ -310,13 +310,34 @@ def build_catalog(dev_bin):
         return None
 
 
+def parse_part(argv):
+    """--part all (default: everything in one process), checks (US2 poller, C16 start retries, the simulated analysis)
+    or entry<K> (the AC3 real-entry dry run on the K-th dev song and brief only). Chore C31 (2026-12-07): ctest runs
+    `checks` and entry1..entry4 as five parallel tests, so the four dry runs (each 1 song x every catalogued command,
+    with its PowerShell Bound sweeps) no longer run one after another; together they plant the same 4 songs and 4
+    briefs and make the same checks as `all`."""
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--part", default="all")
+    part = ap.parse_known_args(argv)[0].part
+    if part in ("all", "checks"):
+        return part, None
+    if part.startswith("entry") and part[5:].isdigit() and 1 <= int(part[5:]) <= min(DEV_SONGS, DEV_BRIEFS):
+        return "entry", int(part[5:])
+    raise SystemExit(f"test_e15: unknown --part {part!r}")
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
+    part, k = parse_part(argv)
     c = EP.Checks("r6_e15")
-    poller_checks(c)
     mod = load()
-    start_retry_checks(c, mod)
-    analysis_checks(c, mod)
+    if part in ("all", "checks"):
+        poller_checks(c)
+        start_retry_checks(c, mod)
+        analysis_checks(c, mod)
+        if part == "checks":
+            return c.done()
     if not has_ws(a.dev_bin):  # the core-only build has no midigenesis_ws: the planted checks above still ran
         print("skip: AC3 real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
@@ -326,6 +347,8 @@ def main(argv=None) -> int:
     # the catalog and the planted set. The frozen E15 entry and its run of record use all 24 songs and briefs.
     songs = sorted((EP.REPO / "tests/fixtures/r6/main/songs").glob("*.mgl"))[:DEV_SONGS]
     briefs = sorted((EP.REPO / "tests/fixtures/r6/main/briefs").glob("*.md"))[:DEV_BRIEFS]
+    if part == "entry":  # one shard of the dev subset (chore C31)
+        songs, briefs = songs[k - 1:k], briefs[k - 1:k]
     with EP.EntryRoot("E15", {"tests/fixtures/r6/main/songs/" + s.name: None for s in songs}
                       | {"tests/fixtures/r6/main/briefs/" + b.name: None for b in briefs}) as p:  # AC3
         r, res = p.run(dev_bin=a.dev_bin, timeout=RUN_TIMEOUT)

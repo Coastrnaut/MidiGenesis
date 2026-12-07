@@ -293,3 +293,30 @@ Deferred, with the reason and the earliest safe time:
 | Loose root files (`engineering-plan.md`, `mcp-trial.md`, `production-strategy.md`, `ai-songwriting-agenda.md`, `literature-llm-composition.md`, `pipeline-map.md`) grouped into a folder | each is named by 6 to 66 other files | post-freeze move with a path map, if the owner wants it |
 | Concise venue manuscript and supplement (CLEAN-10) | Paper v2 results not yet in | after Paper v2 |
 | Full licence and privacy review of derived records (CLEAN-09) | needs per-source licence data | with the next source-register update |
+
+### 12.1 Before the freeze (owner decision relayed by the PM, 2026-12-07: "have research and engineering do their cleanups before the freeze")
+
+- **Archive moves replaced by archiving in place (lead decision, reversible).** Measured with `git grep` at 1a080fa16:
+  - `paper/lit/` is named by 360 gated `specs/` files, by `.autonomy`, by frozen `round6/` documents and by engineering C++ that reads it at run time (`tools/repo_check/checks/style_band_sources.cpp`, which loads `lit/C13.json`, `C15.json` and `C16.json`). It is also the authoritative record folder, not an archive.
+  - `review2/` and `peer-review/` are cited by the pinned `manuscript.md` and by 1 and 6 gated specs.
+  - `audit/` is cited by 14 gated specs.
+  - Each loose root note is cited by 1-43 gated or frozen files.
+
+  Moving any of them would leave references in records that may not be edited. So each folder now has a status README (historical, what superseded it, why it stays), and `README.md` has a status table for the root notes. No file was moved (43eada558).
+- **Generated views (CLEAN-08): they reproduce.** `tools/integrate.py` and `tools/build_sources.py --offline` were rerun on a scratch copy of `docs/lab/paper` at 43eada558. All 13 derived files match the committed ones except for three expected differences:
+  - line endings: the tools write CRLF on Windows, and git stores LF;
+  - the `generated` date in `sources.json`;
+  - the cache-folder path in the source views, which came from the scratch location.
+
+  `build_sources.py` reported 0 network requests. The views stay tracked, because documents and checks name them, and they can be rebuilt from the records at any time.
+- **Licence and privacy (CLEAN-09): no fixes needed.** Scan at 45e8b3f1d over `paper/lit`, `audit`, `review2`, `peer-review`, `evidence-register.json` and `sources.json`:
+  - quotation fields: 453, at most 14 words each (median 10);
+  - `context` and `full_text` fields: the reviewers' own paraphrases and locators (at most 71 words);
+  - no tracked PDF, `.txt` extract or other full-text file under `docs/lab` (`docs/lab/pdf` holds only its `.gitignore`);
+  - no personal email address, local user path or credential (the one `@` match is a DOI-style file name);
+  - sources carry DOI, arXiv or official URLs; 360 of the register's sources record a licence.
+- Not taken before the freeze:
+  - `round6/`, which is frozen;
+  - a `paper/v2/` reorganisation, because it holds the pre-run rows and the paid-supplement registration;
+  - the concise manuscript, which needs Round 6 results;
+  - `engineering/`, which engineering is cleaning up itself.

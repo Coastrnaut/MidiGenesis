@@ -131,6 +131,7 @@ fixtures only, and the run of record stays on Windows. Linux builds are unverifi
 | Ninja | any | The Linux presets use the Ninja Multi-Config generator |
 | Qt | 6.5 or newer for Linux x64 (`gcc_64`/`linux_gcc_64` kit) | Same modules as on Windows. Older distribution packages (for example Qt 6.4) are too old |
 | Python | 3.10 or newer, optional | Development tests |
+| xkbcommon headers | `libxkbcommon-dev` (Debian/Ubuntu) | Qt 6 Gui needs the XKB development files at configure time; the other libraries Qt loads are listed in `.github/workflows/linux-ci.yml` |
 
 Configure finds Qt through `CMAKE_PREFIX_PATH` or `Qt6_DIR`, the `QTDIR` or `MIDIGENESIS_QT_DIR` environment variable,
 or a system Qt. Nothing is downloaded.
