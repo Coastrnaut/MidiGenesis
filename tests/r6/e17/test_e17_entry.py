@@ -85,6 +85,11 @@ class Rec:
 
     def studio(self, config, program, args, keep=True):
         code, env = self.sim.studio(config, program, args)
+        if args[:1] == ["snapshot"] and code == 0 and "sha256" not in env["result"].get("output", {}):
+            # the real snapshot emitter always writes output.sha256 of the kept file (src/cli/studio_core.cpp:330);
+            # the old scripted studio predates that key, so the recorder adds it as studio would
+            out = Path(args[args.index("--out") + 1])
+            env["result"].setdefault("output", {})["sha256"] = RX.sha256(out.read_bytes())
         self.calls += 1
         data = json.dumps(env).encode("utf-8") if env is not None else b""
         rel = f"recorded/call-{self.calls:04d}.json"

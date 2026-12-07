@@ -338,7 +338,8 @@ def trace_crosscheck(c, dev_bin, oracle, work):
     checked = 0
     for k, (arm, budget, seed) in enumerate((("loop", 12, 11), ("loop", 24, 12), ("single", 1, 11))):
         ws = work / f"t-ws-{k}"
-        code, _ = st("workspace", "import", "--source", song, "--into", ws, "--seed", seed)
+        subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "import", str(song), "--into", str(ws), "--format",
+                        "mgl", "--seed", str(seed), "--json"], capture_output=True, timeout=300, env=envq)
         args = ["auto", "run", "--project", ws, "--provider", "offline", "--plan", song, "--brief", brief, "--budget",
                 json.dumps({"evaluations": budget}), "--arm", arm, "--seed", seed]
         code, e = st(*(args + (["--stop", json.dumps(oracle.STOP_D)] if arm != "single" else [])))

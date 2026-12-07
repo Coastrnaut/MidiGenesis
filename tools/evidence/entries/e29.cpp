@@ -945,7 +945,8 @@ EntryOutput analyze(const EntryInput& in) {
         Json s = Json::object();
         s["id"] = Json(std::string("L-") + other);
         if (!d2.empty()) {
-            for (const auto& [kk, v] : st.paired(d2).asObject()) s[kk] = v;
+            const Json pr = st.paired(d2);  // keep the result alive for the loop (no range-for over a temporary's member)
+            for (const auto& [kk, v] : pr.asObject()) s[kk] = v;
         } else {
             s["p_raw"] = Json();
             s["n_units"] = Json(std::int64_t{0});
