@@ -35,7 +35,8 @@ code; dev dry run on a planted root produces the old run files.
    analysis command.
 2. **Given** a development dry run on a planted root, **When** the runner runs each entry, **Then** the run folder
    holds the same files as the old script writes (E50: items/, items.json, per-code.json, raw.json, result.json; E04:
-   cases/, cases.json, result.json) plus the recorded listing and steps.json.
+   cases/, cases.json, result.json) plus the recorded listing, steps.json and E04's plan.json (a new run file listed
+   as a code-identity addition in the path map).
 
 ---
 
@@ -50,8 +51,9 @@ equivalence reports docs/lab/engineering/rounds/round7/equivalence/e50.md and e0
 
 **Acceptance Scenarios**:
 
-1. **Given** E50 on S inputs (a reduced code set, MAX_CODES set in test mode, items seeded into dev songs placed on a planted root, never the 24
-   R6-004 songs), **When** old
+1. **Given** E50 on S inputs (the full code registry with items seeded into three dev songs placed as the SONGS
+   folder of a planted root, never the 24 R6-004 songs, RESAMPLES lowered in test mode; plus a MAX_CODES 3 run for the
+   too-few-codes path) and P inputs (recordings of the old test's simulated outcomes), **When** old
    and new run in a development dry run, **Then** result.json, raw.json, items.json, per-code.json, the item files and
    the recorded calls compare identical (code-identity fields excepted and listed).
 2. **Given** E04 on D (dev songs placed on a planted root, never the R6-004 songs, bounded BRIEFS, USE_TRANSFORMS and LEVELS in test mode) and P
@@ -202,7 +204,8 @@ and no silent default on studio output.
   E04's RAW_TABLE_NOT_REPRESENTABLE MUST come from describe as the runner reads it today.
 - **FR-012**: tests/r6/e50/test_e50.py and tests/r6/e04/test_e04.py MUST point at the `--old-rev` export with a
   load-path-only diff (B2).
-- **FR-013**: Equivalence MUST be mechanical and use only the classes the rows allow (E50: S; E04: D, P); never
+- **FR-013**: Equivalence MUST be mechanical and use only the classes the rows allow (E50: S, with P for the planted
+  simulated outcomes as failure-path and outcome-branch cases; E04: D, P); never
   registered entries on registered inputs, never out/r6-holdout, its backup or the sealed briefs; any find or grep under
   out/ or the repository root prunes out/r6-holdout first; S-input estimates never written into a report.
 - **FR-014**: The feature MUST deliver equivalence/e50.md and e04.md (inputs and classes, per-field verdicts, constants

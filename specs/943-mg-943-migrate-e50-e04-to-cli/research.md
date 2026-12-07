@@ -89,6 +89,7 @@ comparator), T005 (raw-table writer). Each decision below is a reversible lead d
 
 - Decision: oracle = merge-base before each rewrite; old tests point at the export (load path only; E04's test is also
   loaded by E32's test for the folds, so the E32 old test keeps pointing at the E04 export of the same revision).
-  E50 S: dev songs (tests/fixtures/mgl/genres) placed as the SONGS folder of a planted root, MAX_CODES 3 and RESAMPLES
-  200 in test mode; E04 D: dev songs on a planted root with a planted seed fixture, BRIEFS 2 songs, USE_TRANSFORMS 2,
+  E50 S: three dev songs (tests/fixtures/mgl/genres) placed as the SONGS folder of a planted root with the full code
+  registry (so the 25-code minimum is reachable and the contrasts are compared), RESAMPLES 200 in test mode, plus a
+  MAX_CODES 3 run for the too-few-codes path; E50 P: recordings of the old test's simulated outcomes; E04 D: dev songs on a planted root with a planted seed fixture, BRIEFS 2 songs, USE_TRANSFORMS 2,
   LEVELS [1, 2]; P: recordings of the old tests' simulated studio cases. Never the 24 R6-004 songs, never `--bin-root`.

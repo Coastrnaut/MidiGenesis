@@ -64,12 +64,13 @@ provider only (0 USD, never resent); no attribution lines or home paths in commi
 
 - [ ] T011 [US2] Point tests/r6/e50/test_e50.py and tests/r6/e04/test_e04.py at the `--old-rev` export (load path only;
   keep tests/r6/e32/test_e32.py's E04 load path on the same export); run research.r6_e50, research.r6_e04, research.r6_e32
-- [ ] T012 [P] [US2] E50 S inputs under tests/evidence/entries/e50/: dev songs as the SONGS folder of a planted root,
-  MAX_CODES 3 and RESAMPLES 200 overrides, sha256 manifest
+- [ ] T012 [P] [US2] E50 inputs under tests/evidence/entries/e50/: S = three dev songs as the SONGS folder of a planted
+  root with the full code registry and RESAMPLES 200 (contrasts compared), plus a MAX_CODES 3 run (too-few-codes path);
+  P = recordings of the old test's simulated outcomes; sha256 manifest
 - [ ] T013 [P] [US2] E04 inputs under tests/evidence/entries/e04/: D = real recordings on dev songs on a planted root
   (BRIEFS 2, USE_TRANSFORMS 2, LEVELS [1, 2]; D9 captures with manifest); P = recordings of the old test's simulated
   cases (all found, missed type, missing command, related flag, crashes)
-- [ ] T014 [US2] Equivalence steps for E50 (S) and E04 (D, P) in tests/evidence/entries/equiv_entry.cmake: OK printed
+- [ ] T014 [US2] Equivalence steps for E50 (S, P) and E04 (D, P) in tests/evidence/entries/equiv_entry.cmake: OK printed
   only on an ok comparator verdict, FAIL_REGULAR_EXPRESSION for a different verdict, one planted differing case must
   fail; registered method seeds handled per MG-942 R12
 - [ ] T015 [US2] Failure paths per entry (technical failure, not_estimable, not_run) old vs new, same records and unit
