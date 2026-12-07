@@ -2,7 +2,8 @@
 # Qt is acquired explicitly from the official Qt archives by install-qt-action (pinned version) and cached.
 name: windows-ci
 # Owner 2026-12-04 (speed-up B): docs-only pushes (research docs, research specs, top-level *.md) do not start the
-# 2-hour run; any other file in the push still runs it. Manual runs stay available.
+# 2-hour run; any other file in the push still runs it. Manual runs stay available. Owner 2026-12-07 (build speed-up
+# item 3): ledger/record-only pushes (.autonomy/**; the regenerated reports already sit under docs/lab/**) are skipped too.
 on:
   push:
     branches: [main]
@@ -10,11 +11,13 @@ on:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'
   pull_request:
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -185,7 +188,7 @@ jobs:
         shell: pwsh
         run: sccache --show-stats
       - name: Test Release (headless)
-        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4
+        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4 --timeout 900
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
