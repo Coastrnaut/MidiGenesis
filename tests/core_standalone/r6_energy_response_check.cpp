@@ -79,7 +79,8 @@ std::vector<std::pair<Tick, int>> onsetsAndKeys(const std::vector<Note>& v) {
     return o;
 }
 // Drum-track fingerprint of a one-section MGL plan at the given section ENERGY (and optional track PARAMs).
-std::string mglDrums(const char* energy, const std::string& params, bool& ok) {
+// MG-894: with velocitiesToo false only the pattern (onsets, durations and keys) is fingerprinted.
+std::string mglDrums(const char* energy, const std::string& params, bool& ok, bool velocitiesToo = true) {
     const std::string text = std::string("MGL 1\nCOMPOSITION \"Energy\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE; ENERGY ") + energy +
                              "; HARMONY main }\nHARMONY main { C | Am | F | G }\nTRACK KIT { ENGINE drums_rock; ROLE DRUMS" + params + " }\n";
     auto p = mgl::parseText(text);
@@ -92,7 +93,12 @@ std::string mglDrums(const char* energy, const std::string& params, bool& ok) {
         return {};
     }
     for (const auto& t : r.composition->tracks)
-        if (t.name == "KIT") return gen::catalogFingerprint(t.notes);
+        if (t.name == "KIT") {
+            if (velocitiesToo) return gen::catalogFingerprint(t.notes);
+            auto pattern = t.notes;
+            for (auto& n : pattern) n.velocity = 90;
+            return gen::catalogFingerprint(pattern);
+        }
     ok = false;
     return {};
 }
@@ -167,16 +173,20 @@ MG_TEST_MAIN(r6_energy_response_check) {
         Run bad = run(id, {{"velocity", 3.0}});
         check(!bad.ok && bad.code == "registry.param_range", id + " velocity 3.0 not refused with registry.param_range");
     }
-    // MGL: PARAM energy acts continuously; section ENERGY keeps the threshold-only response of the pinned compiled plans
-    // unless the track opts in with PARAM energy_velocity = 1 (spec FR-004b).
+    // MGL: PARAM energy acts continuously; section ENERGY keeps the threshold-only pattern response of the pinned
+    // compiled plans unless the track opts in with PARAM energy_velocity = 1 (spec FR-004b). MG-894 (section ENERGY
+    // velocity factor): the section ENERGY now also scales the velocities of every note of the section, so 0.1 and 0.4
+    // keep the same drum pattern (onsets, durations, keys) and differ in velocity.
     {
-        bool a = false, b = false, c = false, d = false, e = false, f = false;
+        bool a = false, b = false, c = false, d = false, e = false, f = false, g = false, h = false;
         const std::string p1 = mglDrums("0.1", "; PARAM energy = 0.1", a), p4 = mglDrums("0.1", "; PARAM energy = 0.4", b);
         const std::string s1 = mglDrums("0.1", "", c), s4 = mglDrums("0.4", "", d);
+        const std::string q1 = mglDrums("0.1", "", g, false), q4 = mglDrums("0.4", "", h, false);
         const std::string o1 = mglDrums("0.1", "; PARAM energy_velocity = 1", e), o4 = mglDrums("0.4", "; PARAM energy_velocity = 1", f);
-        check(a && b && c && d && e && f, "mgl drum plans compile");
+        check(a && b && c && d && e && f && g && h, "mgl drum plans compile");
         check(p1 != p4, "mgl PARAM energy 0.1 and 0.4 identical");
-        check(s1 == s4, "mgl section ENERGY changed the pinned threshold-only response without opt-in");
+        check(q1 == q4, "mgl section ENERGY changed the pinned threshold-only drum pattern without opt-in");
+        check(s1 != s4, "MG-894: mgl section ENERGY 0.1 and 0.4 still have identical drum velocities");
         check(o1 != o4, "mgl section ENERGY with energy_velocity = 1 still identical at 0.1 and 0.4");
     }
     std::printf("energy grid: %d of %d adjacent pairs differ\n", distinctPairs, pairs);

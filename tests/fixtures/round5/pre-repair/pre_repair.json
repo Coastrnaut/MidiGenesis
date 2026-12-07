@@ -8,14 +8,18 @@
       "seed": 1,
       "text_sha256": "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
       "midi_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
-      "negative_oracle": "lead_span"
+      "negative_oracle": "lead_span",
+      "midi_sha256_v2": "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "lofi_rain_study.mgl",
       "seed": 1,
       "text_sha256": "3f15704b2070a848d567f2d037cd1df1d664532c39811f059aaa380556eb7186",
       "midi_sha256": "f71dde64b6d5ea442fb0f2c6d8d88643579c0e1da1a801c1bd129f16f0d0d207",
-      "negative_oracle": "hard_gate"
+      "negative_oracle": "hard_gate",
+      "midi_sha256_v2": "61da97703b24ab870872295c07c726e243b2ed59fc4c6668280e477693487132",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     }
   ]
 }
