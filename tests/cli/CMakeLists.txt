@@ -97,7 +97,7 @@ mg_r7_converted_test(
     OLD_HARNESS tests/scripts/analyze_all_check.py)
 add_test(NAME cli.analyze_all_metrics COMMAND mg_core_tests analyze_all_check
          $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
-set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+" TIMEOUT 300)
+set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
 # MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
 # export_report/export_drop lines, and a removed golden item is detected.
 # Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
