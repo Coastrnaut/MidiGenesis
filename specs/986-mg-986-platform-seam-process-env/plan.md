@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Platform seam for process, environment and error mode, and the campaign on it
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-986-988-linux-seams` (group L2) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/986-mg-986-platform-seam-process-env/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the Qt-free library `mg_platform` with the public header `include/midigenesis/core/platform.h` (namespace
+`mg::platform`), one portable source (`src/platform/platform.cpp`: newline conversion and the temp-file program runner
+built on the pipe primitive), one Windows source (`src/platform/platform_windows.cpp`) and one POSIX source
+(`src/platform/platform_posix.cpp`), selected by `if(WIN32)` in `src/CMakeLists.txt`. mg_core links it PUBLIC; tools
+that link no mg_core (MG-987) can link it alone. `src/evolution/campaign.cpp` then calls `mg::platform::utcCalendar`
+and `mg::platform::processCpuTimes` and loses its three `_WIN32` blocks and `<windows.h>`. Two CTests:
+`core.r7_platform_seam` (every seam function, per-platform answers) and `core.r7_campaign_identity` (pinned SHA-256 of
+the dev fixture campaign outputs, pins taken from the unchanged base build edd176914 before the campaign edit).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC v14x on Windows; GCC/Clang on Linux), CMake >= 3.25
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: C and C++ standard libraries; Windows: the C runtime (`_wpopen`, `_wdupenv_s`,
+`_wputenv_s`, `gmtime_s`) and kernel32 (`GetProcessTimes`, `SetErrorMode`, `GetErrorMode`, UTF-8 conversion);
+POSIX: `popen`, `getenv`/`setenv`/`unsetenv`, `gmtime_r`, `getrusage`. No Qt, no network library.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (campaign files unchanged)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest programs in the mg_core_tests runner (`mg_test_program`), `PASS_REGULAR_EXPRESSION "...: OK"`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (primary, run of record); Linux x64 (second platform, dev fixtures only)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: C++ library seam inside the existing desktop application tree
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none beyond today's (one pipe per program start; no extra process)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Windows outputs byte-identical; Qt-free and network-free mg_core; `/W4 /WX` clean on MSVC; build flags
+within the determinism criteria (`-ffp-contract=off` on GCC/Clang via the existing mg_core rule, applied to
+mg_platform too; no `-ffast-math`, no `-march=native`)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 1 header, 3 sources, 1 CMake block, 1 campaign edit, 2 test programs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Result |
+|---|---|---|
+| I. Native Windows toolchain | MSVC + CMake presets stay primary; Linux added by the owner amendment of 2026-12-06 as a seam, no MinGW | pass |
+| II. Local-first, offline, deterministic core | no network, no download; Windows outputs pinned byte-identical | pass |
+| III. Modular engines, safe integrations | seam is a separate Qt-free library; mg_core stays Qt-free (configure guard) | pass |
+| IV. Verified MIDI correctness | best.mid hashes pinned | pass |
+| V. Test-first, evidence-backed | pins recorded from the base build before the campaign edit; two named CTests | pass |
+| VI. Honest quality claims | Linux build reported as not run when no toolchain exists, never as a pass | pass |
+| VII. Provenance, privacy, license | no data leaves the process; environment values are not logged | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/986-mg-986-platform-seam-process-env/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/platform-seam.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/core/platform.h      # the seam (only platform-macro test)
+src/platform/platform.cpp                # portable parts (newlines, runCommand on the pipe primitive)
+src/platform/platform_windows.cpp        # Windows implementation (compiled only when WIN32)
+src/platform/platform_posix.cpp          # POSIX implementation (compiled otherwise)
+src/CMakeLists.txt                       # mg_platform target; mg_core links it PUBLIC
+src/evolution/campaign.cpp               # uses the seam; no _WIN32
+tests/core_standalone/r7_platform_seam_check.cpp
+tests/core_standalone/r7_campaign_identity_check.cpp
+tests/core/CMakeLists.txt                # registers core.r7_platform_seam and core.r7_campaign_identity
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: a separate `src/platform` folder outside `MG_CORE_MODULES`, so the seam is its own library that
+tools without mg_core can link (mg_ledger_lib deliberately links no mg_core).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
