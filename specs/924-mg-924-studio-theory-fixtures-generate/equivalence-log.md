@@ -15,3 +15,5 @@ Run on branch feat/mg-924-926-theory-fixtures at 3a01fe2ce (Windows x64, agent-n
 
 Tests: core.r7_theory_fixtures_v1 (both splits, about 36 s) and cli.r7_theory_fixtures_generate (passed). Inputs were
 the committed fixtures, the frozen definitions and regenerated output only.
+
+Final merge of main: 525262341. Full Release ctest (agent-ninja-release, through the build token) after that merge: 1729 of 1729 passed (8 reported as skipped by their own guards), 3224 s.

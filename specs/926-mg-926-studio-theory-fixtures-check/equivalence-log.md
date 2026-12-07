@@ -14,3 +14,5 @@ Run on branch feat/mg-924-926-theory-fixtures at 3a01fe2ce (Windows x64, agent-n
 
 Tests: core.r7_theory_fixtures_check and cli.r7_theory_fixtures (passed). Inputs: the committed tree and planted
 copies only.
+
+Final merge of main: 525262341. Full Release ctest (agent-ninja-release, through the build token) after that merge: 1729 of 1729 passed (8 reported as skipped by their own guards), 3224 s.

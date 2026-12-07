@@ -46,7 +46,7 @@ Tests are required by the spec (SC-004): core.r7_theory_fixtures_v1 and cli.r7_t
 
 ## Phase 7: Polish
 
-- [ ] T017 Run the governance/docs ctest subset and the full Release ctest through the build token; record counts in equivalence-log.md
+- [x] T017 Run the governance/docs ctest subset and the full Release ctest through the build token; record counts in equivalence-log.md
 
 ## Dependencies
 
