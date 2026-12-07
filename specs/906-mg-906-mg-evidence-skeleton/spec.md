@@ -10,7 +10,7 @@
 CLAUDE.md e912ef9cf; owner Q2 in docs/lab/engineering/rounds/round7/round7-plan.md section 1: a separate tool, not
 mg_ledger subcommands). New repository tooling executable `mg_evidence` under tools/evidence, built like mg_ledger:
 command dispatch, the `--json` envelope, a canonical JSON writer, schema files under docs/cli/schema/, git through a
-process helper and CTest wiring. It links mg_core only (JSON, sha256, statistics), never Qt, and makes no network
+process helper and CTest wiring. It links mg_core (JSON, sha256, statistics) and the tooling process helper (FR-002), never Qt, and makes no network
 connection. Predecessor: MG-752 (passed). Successors in the same group: MG-907 (`equiv`), MG-908 (`registry`,
 `selfcheck`, `transcript`), and later G2, G6 and OA-OD add commands to the same executable.
 
