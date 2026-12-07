@@ -40,7 +40,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/lofi_hiphop.flat.mgl",
    "kind": "flat",
@@ -77,7 +77,7 @@
      5
     ],
     "order_ok": true,
-    "score": 1
+    "score": 1.0
    },
    "input": "mgl/genres/pop.mgl",
    "kind": "fixture",
@@ -96,7 +96,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/pop.flat.mgl",
    "kind": "flat",
@@ -148,7 +148,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/rnb.flat.mgl",
    "kind": "flat",
@@ -200,7 +200,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/rock.flat.mgl",
    "kind": "flat",
@@ -250,7 +250,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/trap.flat.mgl",
    "kind": "flat",
@@ -269,7 +269,7 @@
      0
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/synthetic-1.mid",
    "kind": "synthetic",
@@ -293,7 +293,7 @@
      2
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/synthetic-2.mid",
    "kind": "synthetic",
@@ -321,7 +321,7 @@
      2
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/synthetic-3.mid",
    "kind": "synthetic",
@@ -351,7 +351,7 @@
      5
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/synthetic-4.mid",
    "kind": "synthetic",
@@ -373,7 +373,7 @@
      1
     ],
     "order_ok": false,
-    "score": 0
+    "score": 0.0
    },
    "input": "r7/form_score/synthetic-5.mid",
    "kind": "synthetic",

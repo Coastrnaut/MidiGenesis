@@ -178,13 +178,14 @@ MG_TEST_MAIN_ARGS(r7_lab_attributes_check, int argc, char** argv) {
             Json rows = Json::object();
             auto side = readText(std::string(argv[1]).substr(0, std::string(argv[1]).find_last_of("/\\") + 1) + "sidecar.json", 1u << 20);
             expect(side.ok(), "sidecar readable");
-            if (side.ok())
-                for (const auto& p : J(side.value().c_str())["prompts"].asArray()) rows[p["id"].asString()] = p;
+            const Json sideDoc = side.ok() ? J(side.value().c_str()) : Json::object();  // kept alive for the loop
+            if (sideDoc["prompts"].isArray())
+                for (const auto& p : sideDoc["prompts"].asArray()) rows[p["id"].asString()] = p;
             int n = 0;
             for (const auto& p : o["key_met_pairs"].asArray()) {
                 auto r = attributeKeyMet(p["realised"], rows[p["row"].asString()]);
                 const Json got = r.ok() ? (r.value() ? Json(*r.value()) : Json()) : Json("refused");
-                expect(got == p["key_met"], "oracle pair " + p["row"].asString() + " / " + p["realised"].dump());
+                expect(got.dump() == p["key_met"].dump(), "oracle pair " + p["row"].asString() + " / " + p["realised"].dump() + ": got " + got.dump() + ", Python " + p["key_met"].dump());
                 ++n;
             }
             expect(n >= 50, "at least 50 oracle key_met pairs");
