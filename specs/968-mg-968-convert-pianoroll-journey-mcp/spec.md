@@ -20,7 +20,7 @@ Autonomous run: each answer is a reversible lead default.
 - Q: Which guard do the journey checker tests get once they no longer need Python? → A: None beyond their current file (tests/round5_journeys.cmake): the program runs on the Qt-free runner present in every preset, and the core-only presets keep excluding `docs.*` by their filter; old guard `Python3_FOUND` and new guard `none` go on the map's `guard:` line.
 - Q: How do the piano-roll oracles take planted dumps for the mutation run? → A: A test-only `--dump-file <path>` option reads a dump file instead of running the product check; CTest keeps the current arguments, and only mutation cases use the option.
 - Q: Does the process journey keep its oracle regeneration mode? → A: Yes, `--write-oracles DIR` stays as a developer mode that CTest never runs; regenerated output must equal the committed oracle byte for byte.
-- Q: What reply timeout do the MCP checks use? → A: The old values: 15 s per reply for the interactive check, and the end-to-end check's own per-reply constant copied exactly; both are hand-written constants recorded in the assertion map.
+- Q: What reply timeout do the MCP checks use? → A: The old values: 15 s per reply for the interactive check, and the end-to-end check's 30 s per reply; both are hand-written constants recorded in the assertion map.
 - Q: Where is the new freshness CTest registered and with which properties? → A: In tests/mcp/CMakeLists.txt beside the other MCP fixture tests, as `mcp.adversarial_fixture_fresh` (cmake -P), TIMEOUT 60, no RUN_SERIAL, pass line `adversarial fixture fresh: OK lines=<n>`.
 
 ## User Scenarios & Testing *(mandatory)*
