@@ -10,7 +10,6 @@ import hashlib
 import importlib.util
 import json
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +20,7 @@ import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
 sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import entry_plant as EP  # noqa: E402
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
 SONGS = [f"main-{i:02d}" for i in range(1, 25)]
@@ -164,7 +164,7 @@ def run(mod, **kw):
         sim.raw = json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None
         return res, sim
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
 
 
 def plant_variants(tmp, tamper=None):
@@ -261,7 +261,7 @@ def main() -> int:
     recs.append(r)
     expect(all(close(b["density_step_signed"], 0.25) and close(b["density_step_abs"], 0.25) for b in r["boundaries"]),
            f"signed density a - b = 0.25 notes per beat at every boundary: {r['boundaries']}")
-    shutil.rmtree(sim2.root, ignore_errors=True)
+    cleanup_temp(sim2.root)
 
     def wrong_density(song, seed, mode, kind, env, variant):
         if song == "main-04":

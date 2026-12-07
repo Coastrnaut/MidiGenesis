@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / "scripts"
@@ -57,7 +58,7 @@ class Repo:
                               text=True, env=env or ENV)
 
     def close(self) -> None:
-        shutil.rmtree(self.path, ignore_errors=True)
+        cleanup_temp(self.path)
 
 
 def feature(fid: str, sp: str, state: str = "pass", rev: str | None = None, **over) -> dict:

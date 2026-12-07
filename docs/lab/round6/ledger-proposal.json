@@ -7885,7 +7885,9 @@
       "name": "Reference theory checkers built from the frozen definitions spec",
       "phase": "Round 6 music-theory checker validation",
       "predecessors": [
-        "R6-176"
+        "R6-176",
+        "R6-249",
+        "R6-250"
       ],
       "slug": "r6-178-reference-theory-checkers-built-from-the-frozen",
       "spec_path": "specs/r6-178-reference-theory-checkers-built-from-the-frozen",

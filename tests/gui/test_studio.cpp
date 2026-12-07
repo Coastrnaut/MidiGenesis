@@ -353,8 +353,10 @@ private slots:
             for (int i = 0; i < 1000 && !ctx.cancel->load(); ++i) { ctx.progress->store(i / 10); QThread::msleep(5); }
             return QString();
         });
-        QTest::qWait(150);
-        QVERIFY(ticks > 5);  // event loop stays responsive while the job runs
+        // Event loop stays responsive while the job runs. Load-robust (chore C8, 2026-12-06): the heartbeat count is
+        // awaited (bounded, 5 s) instead of sampled once after 150 ms, which a busy machine could miss; a loop blocked
+        // by the job still never reaches 6 ticks.
+        QTRY_VERIFY_WITH_TIMEOUT(ticks > 5, 5000);
         // Under machine load the worker may not have reached 10 iterations in 150 ms: wait (bounded) for its first
         // progress report instead of sampling once; the loop must still stay responsive meanwhile.
         QTRY_VERIFY_WITH_TIMEOUT(w.jobs()->progress(id) > 0, 5000);
@@ -372,8 +374,8 @@ private slots:
         QCOMPARE(attempts->load(), 2);
         int c = w.composeAsync(shortSong());
         QVERIFY(w.jobs()->waitFor(c, 30000));
-        settle();
-        QVERIFY(!w.document()->comp().tracks.empty());
+        // Load-robust (chore C8): the result reaches the document through the event loop; wait for it (bounded).
+        QTRY_VERIFY_WITH_TIMEOUT(!w.document()->comp().tracks.empty(), 10000);
     }
     void modelManagerNoNetworkAndGating() {  // MG-117
         QTemporaryDir d;
@@ -668,8 +670,8 @@ private slots:
         MainWindow w(opts(d));
         int id = w.composeAsync(shortSong());
         QVERIFY(w.jobs()->waitFor(id, 30000));
-        settle();
-        QVERIFY(w.document()->composeRequest().has_value());
+        // Load-robust (chore C8): the result reaches the document through the event loop; wait for it (bounded).
+        QTRY_VERIFY_WITH_TIMEOUT(w.document()->composeRequest().has_value(), 10000);
         QVERIFY(w.document()->comp().metadata.count("request"));    // persisted with the project like the CLI
         QVERIFY(w.saveProjectAs(d.filePath("r.mgproj")).ok());
         w.findChild<QAction*>("actionNew")->trigger();

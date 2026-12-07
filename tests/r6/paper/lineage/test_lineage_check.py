@@ -3,13 +3,14 @@ table for every planted broken link (`lineage_broken`): a bundle without a run m
 changed result file in a re-made bundle, a removed `used` relation, a run whose command lines were removed; a missing
 bundle or lineage folder exits 3."""
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lineage_common as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_lineage_check"
 
@@ -79,7 +80,7 @@ def main():
         if check(tmp / "ok", tmp / "no-lineage").returncode != 3:
             f.append("missing lineage folder is not exit 3")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return L.report(NAME, f, "ok; missing manifest, edited hash, changed result, removed relation, no command lines "
                              "named; exit 3")
 

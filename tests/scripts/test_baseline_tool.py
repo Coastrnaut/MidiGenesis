@@ -6,6 +6,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = os.environ.get("MG_BASELINE_TOOL", "")
@@ -22,7 +25,7 @@ class BaselineToolTest(unittest.TestCase):
         self.path = self.tmp / "docs/lab/engineering/benchmarks/round1-baseline.json"
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.tmp)
 
     def check(self):
         return subprocess.run([TOOL, *([PROGRAM] if PROGRAM else []), "check", str(self.tmp)], capture_output=True, text=True, timeout=300)
