@@ -88,3 +88,16 @@ Shared design D1-D9 (group M1) and MG-935 R1 (in-process mg_core code) apply. Re
 ## R11. Proposals to research
 
 - O10 reading for the batch key call (R1); path-map rows in the reports (experiments-path-map.md is research-owned).
+
+## Implementation revision (2026-12-07)
+
+R1 (batch key call), the `entry step` decisions (passages, briefs) and the per-run temp-folder placeholder of T018 are
+superseded: the step lists prepare inputs and keep the old per-passage and per-arm calls in the old order (see
+plan.md, Implementation revision). The runner's `short()` already records only the file name of a path outside the
+root, so E31's temp folders need no placeholder (old and new argv equal). Kappa pair code as implemented:
+(a+1)*100000+(b+1) over tonic*64+mode codes, categories in sorted code order (the old set order does not change the
+value: P and S identical). Overrides: E52 adds BAR_P0 (test only, the old support case lowers it); a fixed constant is
+`entry.validation.override_fixed`. Strict readers: a recorded exit-0 envelope missing a required key fails with exit
+5 naming key and recorded file (old code would have used a silent default; declared difference, planted input only);
+a refused recorded read is a technical failure and an exclusion `recorded input <reason>`; `recorded.no_manifest` and
+`other_run` refuse the run (exit 7).

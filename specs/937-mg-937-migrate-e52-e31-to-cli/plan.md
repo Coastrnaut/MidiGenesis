@@ -79,3 +79,21 @@ provide the declared calls).
 |---|---|---|
 | `entry step` verbs (`--entry E31 --step briefs`, `--entry E52 --step passages`) | brief derivation and passage selection (LIMIT) are computation whose outputs are inputs to recorded calls | doing them in Python keeps logic and a second constants source in the script; inside analyze is too late for the calls |
 | batch key call instead of per-passage calls | one call per estimator, MG-928 rows equal the single calls | per-passage calls keep 5 x N processes and the argv map to temp paths |
+
+## Implementation revision (2026-12-07)
+
+Reversible lead decisions taken at implementation; they supersede the Summary and Complexity Tracking rows above.
+
+1. No `entry step` subcommand. Input preparation stays in the step lists: E52 materialises the split, checks the
+   frozen group hashes (test split), selects passages (LIMIT) and runs theory_reference; E31 derives the album briefs.
+   Every score, aggregate, test and decision is in `entry analyze` (e52.cpp, e31.cpp).
+2. The old studio calls in the old order and count: E52 keeps one `theory key` call per passage and estimator (no
+   batch call, no call map); E31 keeps its calls. Python reads results only for control flow.
+3. No `--root` option: the entries read only the run folder (steps.json, recorded/).
+4. A fixed constant in `--test-overrides` is refused as `entry.validation.override_fixed` (exit 5).
+5. The E31 raw table is ported locally in e31.cpp (to be de-duplicated against the M1 helpers later).
+
+Tests are the Python equivalence programs tests/r6/e52/test_e52_entry.py and tests/r6/e31/test_e31_entry.py
+(registered as `research.r7_equiv_e52`/`e31`): P through the runner context with the old tests' simulated studios,
+planted MG-909 failure paths, describe census, override refusals, check-result, source checks, the S/D bounded dry run
+compared with `mg_evidence equiv compare`, and condition-9 captures. No test_entries.cpp or equiv_entry.cmake cases.
