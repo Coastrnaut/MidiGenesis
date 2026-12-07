@@ -244,6 +244,13 @@ class names in a spec are.
   path on research/paper), the proposed change, an acceptance test and a suggested placement (chore now, new Round 6 MG
   id, or owner decision). Add Round 6 items to the plan generator too, and reflect landed commits in the paper's post-pin
   table and `docs/lab/round6/paper-code-mismatches.md`. Research still never implements product changes.
+- Stay busy while waiting (owner, 2026-12-06: "stay busy, start work on other things while waiiting"): when a task
+  waits on engineering shas, gates or the candidate SHA, list what is blocked and start the next unblocked research
+  task in the same turn (paper narrative, Round 7 draft, reproduction plan, limitation wording, literature). Never end
+  a turn only to wait. Pick up pending verifications when their shas arrive. Freeze, no-peek and role limits still hold.
+- Before asking engineering to merge research commits that touch the plan generator or other governed docs, run
+  `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` against the merged result (lesson 2026-12-06:
+  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL).
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
