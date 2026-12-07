@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
+import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
 
 E17 = "scripts/experiments/e17/analysis.py"
@@ -313,6 +314,74 @@ def describe_cases(c, dev_bin, oracle, work):
     c.expect(code != 0, "entry step: an unknown step or a folder without steps.json is refused")
 
 
+# five development songs (n >= 5 keeps the exact Hodges-Lehmann interval finite; names outside PAIRS so no unit merges)
+DEV = {"main-04": "pop", "main-05": "rock", "main-06": "trap", "main-07": "rnb", "main-08": "lofi_hiphop"}
+DEV_SEEDS = [9201, 9202]
+
+
+def planted_files(analysis_text=None, overrides=None):
+    frozen = {"schema": freeze.SCHEMA, "runner_version": freeze.RUNNER_VERSION,
+              "entries": {"E17": json.loads((EP.REPO / "scripts/experiments/frozen.json").read_text(
+                  encoding="utf-8"))["entries"]["E17"]}, "claim_table_rules": {"path": freeze.RULES, "sha256": None}}
+    files = {"scripts/experiments/validated_methods.json": None, "scripts/experiments/frozen.json": json.dumps(frozen),
+             "scripts/experiments/stats.py": None, "docs/lab/reference/catalog/strategies.md": None}
+    for song, genre in DEV.items():
+        files[f"tests/fixtures/r6/main/songs/{song}.mgl"] = (EP.REPO / f"tests/fixtures/mgl/genres/{genre}.mgl").read_bytes()
+    if analysis_text is not None:
+        files[E17] = analysis_text
+    if overrides is not None:
+        files["scripts/experiments/e17/test-overrides.json"] = json.dumps(overrides)
+    return files
+
+
+def s_equivalence(c, dev_bin, oracle_text, work):
+    """S: five development songs and development seeds 9201, 9202 (old: the SEEDS line of the oracle copy, as the old
+    test sets it; new: the test override) through the runner in dry mode on real studio binaries."""
+    line = "SEEDS = [20261203, 20261204, 20261205, 20261206, 20261207]"
+    bounded = oracle_text.replace(line, f"SEEDS = {DEV_SEEDS}")
+    c.expect(bounded != oracle_text, "S: the oracle has the SEEDS line to bound")
+    runs = {}
+    for side, files in (("old", planted_files(bounded)), ("new", planted_files(overrides={"SEEDS": DEV_SEEDS}))):
+        with EP.EntryRoot("E17", files, recorded=True) as p:
+            r, res = p.run("--seeds", ",".join(map(str, DEV_SEEDS)), dev_bin=dev_bin, timeout=1700)
+            dest = work / side
+            shutil.copytree(p.out, dest)
+            runs[side] = (res, dest, r)
+    (ro, old_dir, r_old), (rn, new_dir, _) = runs["old"], runs["new"]
+    c.expect(rn is not None, "S new: result written")
+    rn = rn or {}
+    if ro is None:
+        # The development songs give all-zero paired differences, so an exact Hodges-Lehmann interval is infinite: the
+        # old runner raised ValueError writing -inf (no result.json); the new analysis stops on the same non-finite
+        # value (mg_evidence exit 1) and the runner records not_run. Same unit class: the run (condition 5).
+        att = [json.loads(ln) for ln in (new_dir / "attempts.jsonl").read_text(encoding="utf-8").splitlines()]
+        last = [a for a in att if a.get("kind") == "analysis"][-1]
+        c.expect("Out of range float values" in r_old.stderr and rn.get("outcome") == "not_run" and
+                 last["args"][:2] == ["entry", "analyze"] and last["exit"] == 1,
+                 f"S: the old non-finite raise and the new stop on the same value both end the run: {rn.get('reason')}")
+        names = ["raw.json"]
+    else:
+        c.expect(ro.get("outcome") == rn.get("outcome") and ro.get("reason") == rn.get("reason"),
+                 f"S: same outcome category and reason (values withheld, condition 4): {ro.get('reason')} "
+                 f"{rn.get('reason')}")
+        code, env = tool(dev_bin, "equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "scripts_r6_sha256",
+                         "--exclude", "overrides", "--out", work / "comparison.json")
+        res = (env or {}).get("result") or {}
+        c.expect(code == 0 and res.get("verdict") == "identical" and res["counts"]["different"] == 0,
+                 f"S: equiv compare identical, 0 different fields: exit {code} {json.dumps(res)[:1500]}")
+        names = []
+    names += sorted({q.relative_to(d).as_posix() for d in (old_dir, new_dir) for q in d.rglob("*")
+                     if q.is_file() and q.suffix in (".json", ".mid") and not q.relative_to(d).as_posix().startswith(
+                         ("recorded/", "manifest", "result", "steps", "raw"))})
+    c.expect(len(names) > 1 and all((old_dir / n).is_file() and (new_dir / n).is_file() and
+                                    (old_dir / n).read_bytes() == (new_dir / n).read_bytes() for n in names),
+             f"S: raw.json and every realised file byte-identical ({len(names)}): "
+             f"{[n for n in names if not ((old_dir / n).is_file() and (new_dir / n).is_file())][:5]}")
+    diff = RX.call_log_difference(RX.read_listing(old_dir / RX.RECORDED_INDEX),
+                                  RX.read_listing(new_dir / RX.RECORDED_INDEX))
+    c.expect(diff is None, f"S: call log identical: {diff}")
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e17")
@@ -333,6 +402,8 @@ def main(argv=None) -> int:
         describe_cases(c, a.dev_bin, oldmod, work / "d")
         keep = p_equivalence(c, T, oldmod, newmod, a.dev_bin, work / "p")
         conditions(c, T, oldmod, newmod, a.dev_bin, work / "p", keep)
+        (work / "s").mkdir()
+        s_equivalence(c, a.dev_bin, (oracle_root / E17).read_text(encoding="utf-8"), work / "s")
     return c.done()
 
 
