@@ -81,5 +81,5 @@ below-normal priority with `-j 8` and `--timeout 900`.
 ## Phase 7: Convergence
 
 - [ ] T024 Capture real studio outputs of the E42 and E47 calls on D inputs into tests/evidence/entries/m4/fixtures/captures/ with a sha256 manifest, and add a key-presence check per FR-013 (missing)
-- [ ] T025 Add one planted raise-class case per entry to research.r7_equiv_e42/e47 (a plan whose TEMPO is not a number; a counterfactual pair without `class`) showing the run fails with the old unit class per FR-015 (missing)
-- [ ] T026 Add the planted extra and reordered call cases to the M4 harness for E42 and E47 per FR-015/SC-003 call-log records (partial)
+- [X] T025 Add one planted raise-class case per entry to research.r7_equiv_e42/e47 (a plan whose TEMPO is not a number; a counterfactual pair without `class`) showing the run fails with the old unit class per FR-015 (missing)
+- [X] T026 Add the planted extra and reordered call cases to the M4 harness for E42 and E47 per FR-015/SC-003 call-log records (partial)
