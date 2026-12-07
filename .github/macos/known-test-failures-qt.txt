@@ -139,7 +139,7 @@ test_crash_after_dispatch  # B3, engineering fix round: the crash helper process
 test_crash_before_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_crash_during_approval  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_first_run_accessibility  # MAC-RUN-010, engineering fix round: keyboardJourneyAttachedWorkspace opens a workspace under the /var temp folder (native key text fixed, MAC-TEST-022)
-test_keyboard_action_map  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
+test_keyboard_action_map  # MAC-RUN-012, engineering: palette refuses a Settings entry that carries a command (Models, Provider studio); MAC-RUN-011, Mac: Enter in the track list
 test_keyboard_journey  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
 test_midi_input  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
 test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
