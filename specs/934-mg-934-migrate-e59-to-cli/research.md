@@ -35,3 +35,10 @@ Shared: MG-930 D1-D9, MG-931 E1-E2. E59 decisions (reversible lead decisions, 20
 ## H6. Keys read (condition 9)
 - Decision: key list in contracts/entry-e59.md; real captures on development songs include a `lab control` result for
   each kind, an `analyze --all --input` result, an `analyze --all --composite --input` result and `metrics card --all`.
+
+## H7. Seeds in the equivalence run and in the controls pin
+- Decision: `equiv run` on S inputs overrides SONGS to the development ids and, if the comparator refuses the
+  registered generator seeds (`registered_seed`), SEEDS to development seeds 9401..9403 on both sides; only
+  `overrides` differs. The controls pin is a direct test (no statistic): `lab control` vs the oracle's
+  write_smf(make_control(...)) for the three kinds x the registered SEEDS on the S shapes and the class I shapes.
+- Rationale: the pin names SEEDS; the comparator's seed refusal guards statistics, which the pin never computes.
