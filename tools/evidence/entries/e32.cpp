@@ -177,23 +177,27 @@ struct E32 {
         return c;
     }
 
+    // A recorded call read under MG-909. E32's call plan depends on every call (a failed plant drops its add-track), so
+    // a refused read cannot be replayed as one excluded unit: it refuses the analysis (exit 7, the MG-909 reason, in
+    // the MG-909 order), a fix-and-rerun like a missing required key (reversible lead decision 2026-12-07, MG-942).
+    RecordedInputs::Envelope recordedCall(const Json& n, const std::string& unit) const {
+        if (!n.isInt())
+            throw EvidenceError(kExitRefused, "entry.refused.recorded.unlisted",
+                                "steps.json names no recorded call for " + unit);
+        auto e = in.recorded->envelopeOfCall(n.asInt());
+        if (!e.refused.empty())
+            throw EvidenceError(kExitRefused, "entry.refused." + e.refused,
+                                "recorded input " + e.path + " of " + unit + ": " + e.refused);
+        return e;
+    }
+
     // The old call(): a timeout, crash or refusal is a technical exclusion of `unit` (FR-008); the result object of a
     // successful call otherwise. A refused recorded read is excluded and listed as a technical failure.
     std::optional<Json> call(const std::string& unit, const std::string& step) {
         const Json& c = pop(unit, step);
         const Json& n = get(c, "call");
         lastPath = "recorded/call-unknown.json";
-        if (!n.isInt()) {
-            exclude(unit, "recorded input recorded.unlisted");
-            out.technicalFailures.push(technicalFailure(lastPath, "recorded.unlisted"));
-            return std::nullopt;
-        }
-        const auto e = in.recorded->envelopeOfCall(n.asInt());
-        if (!e.refused.empty()) {
-            exclude(unit, "recorded input " + e.refused);
-            out.technicalFailures.push(technicalFailure(e.path, e.refused));
-            return std::nullopt;
-        }
+        const auto e = recordedCall(n, unit);
         lastPath = e.path;
         if (!e.exit.isInt() || e.exit.asInt() < 0 || e.exit.asInt() > 10) {
             exclude(unit, e.exit.isInt() ? "crash exit " + std::to_string(e.exit.asInt()) : "timeout");
@@ -373,14 +377,8 @@ struct E32 {
     // The catalog call: the envelope when exit 0, else nullopt (the old `catalog if code == 0 else None`).
     std::optional<Json> callRaw(const std::string& unit, const std::string& step) {
         const Json& c = pop(unit, step);
-        const Json& n = get(c, "call");
-        if (!n.isInt()) return std::nullopt;
-        const auto e = in.recorded->envelopeOfCall(n.asInt());
+        const auto e = recordedCall(get(c, "call"), unit);
         lastPath = e.path;
-        if (!e.refused.empty()) {
-            out.technicalFailures.push(technicalFailure(e.path, e.refused));
-            return std::nullopt;
-        }
         if (!e.exit.isInt() || e.exit.asInt() != 0) return std::nullopt;
         if (!e.envelope)
             throw EvidenceError(kExitValidation, "entry.validation.missing_key",
