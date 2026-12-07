@@ -115,7 +115,10 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - Empty p list or a family with no reported keys: rows `[]`, as stats.py.
 - p values above 1 or below 0 are clamped to [0, 1] as stats.py does (`min(1.0, max(0.0, p))`); they are not refused.
 - Equal p values keep their input order (stable sort), as stats.py.
-- Empty units or clusters: the stats.py "no units" row (estimate and interval null).
+- Empty units or clusters: the stats.py "no units" row (estimate and interval null); empty inner clusters are dropped
+  before resampling, as stats.py does.
+- Registry family keys other than kind, correction, members, member_prefix, alpha and q are ignored (stats.py reads
+  only those).
 - A one-item unit list or a one-item cluster draws no random number (stats.py `_draw`), so the draw order still matches.
 - BCa with every resample on one side of the estimate: interval null and the stats.py reason.
 - A registry member key missing from the p file of a confirmatory family is listed as not run; extra p keys outside any
@@ -139,7 +142,7 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - **FR-003**: The list form MUST return `rows` equal to `stats.holm(cells, alpha)` or `stats.bh(cells, q)` with cells
   (id, p) where id is the given `ids[i]` or the index i.
 - **FR-004**: The registry file MUST only be read: its bytes are identical after every run, and the command writes no
-  file.
+  file; `cli.r7_stats_adjust` compares the hand-built registry's bytes before and after its runs.
 - **FR-005**: `studio stats bootstrap` MUST accept `method` (percentile, cluster, bca), `units` (list of finite
   numbers) or `clusters` (list of lists of finite numbers), `statistic` (mean or median, default mean), `resamples`
   (integer >= 1, default BOOTSTRAP_RESAMPLES), `seed` (integer >= 0, default BOOTSTRAP_SEED) and `level` (0, 1),
@@ -168,7 +171,8 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 - **FR-013**: (condition 9) every result-schema key MUST appear in at least one committed capture from the real
   studio on a synthetic input; the key-presence pass fails when a key never appears.
 - **FR-014**: (B1) `resamples` and `seed` other than BOOTSTRAP_RESAMPLES and BOOTSTRAP_SEED MUST be listed in the
-  `overrides` object (registered, given), as MG-898 FR-011 requires.
+  bootstrap result's `overrides` object (registered, given), as MG-898 FR-011 requires. `alpha` and `q` are not
+  registered constants (they come from the registry or the caller), so the adjust result has no `overrides`.
 - **FR-015**: stats.py and its bindings MUST stay unchanged (it is the oracle until MG-905); the code stays in the
   Qt-free, network-free core; the output is canonical JSON without clock, host or absolute path.
 
@@ -178,6 +182,9 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
   alpha | q}}}; read only.
 - **Raw p values**: {key: number or null}; null and a missing confirmatory member mean not run.
 - **Adjusted row**: {id, p, run, adjusted_p, rejected} (stats.py).
+- **Adjust result** (schema mg.stats.adjust/1): `form` (registry or list) and `families` {id: {kind, correction,
+  rows}} or `rows`.
+- **Bootstrap result** (schema mg.stats.bootstrap/1): `method`, `statistic`, `row`, `overrides`.
 - **Bootstrap row**: stats.py effect row {effect, estimate, interval, level, method, n_units, n_clusters, zeros,
   resamples, seed, undefined[, bias, acceleration, reason]}.
 
