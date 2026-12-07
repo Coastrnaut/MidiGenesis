@@ -532,6 +532,109 @@ def association_checks(exe):
     return bad, n
 
 
+R7_DATA = HERE.parent / "stats" / "r7" / "data"
+
+
+def adjust_expected(a):
+    """What `studio stats adjust` must return for params a (contracts/stats-adjust.md)."""
+    if "registry" in a:
+        reg = json.loads(Path(a["registry"]).read_text(encoding="utf-8"))
+        raw = a["p"] if isinstance(a["p"], dict) else json.loads(Path(a["p"]).read_text(encoding="utf-8"))
+        return clean({"schema": "mg.stats.adjust/1", "form": "registry", "families": S.adjust_families(reg, raw)})
+    cells = list(zip(a["ids"], a["p"])) if "ids" in a else list(enumerate(a["p"]))
+    rows = S.holm(cells, a.get("alpha", 0.05)) if a["correction"] == "holm" else S.bh(cells, a.get("q", 0.05))
+    return clean({"schema": "mg.stats.adjust/1", "form": "list", "rows": rows})
+
+
+def adjust_cases():
+    ref = ROOT / "tests" / "r6" / "stats" / "reference"
+    out = []
+    for rid, corr in (("holm", "holm"), ("bh_fdr", "bh")):
+        for c in json.loads((ref / f"{rid}.json").read_text(encoding="utf-8"))["cases"]:
+            out.append((f"{rid}/{c['name']}", {"correction": corr, **c["args"]}))
+    reg = str(R7_DATA / "adjust-registry.json")
+    out += [
+        ("registry-file", {"registry": reg, "p": str(R7_DATA / "adjust-p.json")}),
+        ("registry-inline", {"registry": reg, "p": {"E01.a": 0.01, "E01.b": 0.01, "E03.a": 0.02, "x.1": 0.2, "x.10": 0.01}}),
+        ("registry-none-run", {"registry": reg, "p": {}}),
+        ("holm-ties", {"correction": "holm", "p": [0.02, 0.01, 0.02, 0.01, 0.5]}),
+        ("holm-not-run", {"correction": "holm", "p": [0.001, None, 0.002], "ids": ["a", "b", "c"]}),
+        ("holm-clamp", {"correction": "holm", "p": [-0.1, 1.7, 0, 1], "alpha": 0.2}),
+        ("bh-ties-q", {"correction": "bh", "p": [0.04, 0.04, 0.01, None, 0.03], "q": 0.2}),
+        ("bh-all", {"correction": "bh", "p": [0.001, 0.002, 0.003]}),
+        ("empty", {"correction": "bh", "p": []}),
+    ]
+    return out
+
+
+def bootstrap_expected(a):
+    stat = S.median if a.get("statistic") == "median" else S.mean
+    kw = {"resamples": a.get("resamples", S.BOOTSTRAP_RESAMPLES), "seed": a.get("seed", S.BOOTSTRAP_SEED),
+          "level": a.get("level", 0.95), "effect": a.get("effect", "statistic")}
+    if a["method"] == "percentile":
+        row = S.percentile_bootstrap_ci(a["units"], stat, **kw)
+    elif a["method"] == "cluster":
+        row = S.cluster_bootstrap_ci(a["clusters"], stat, **kw)
+    else:
+        row = S.bca_ci(a.get("units", ()), stat, clusters=a.get("clusters"), **kw)
+    ov = {}
+    for name, key in (("BOOTSTRAP_RESAMPLES", "resamples"), ("BOOTSTRAP_SEED", "seed")):
+        if key in a and a[key] != getattr(S, name):
+            ov[name] = {"registered": getattr(S, name), "given": a[key]}
+    return clean({"schema": "mg.stats.bootstrap/1", "method": a["method"], "statistic": a.get("statistic", "mean"),
+                  "row": row, "overrides": ov})
+
+
+def bootstrap_cases():
+    ref = ROOT / "tests" / "r6" / "stats" / "reference"
+    out = []
+    for rid, m, key in (("percentile_bootstrap_ci", "percentile", "units"), ("cluster_bootstrap_ci", "cluster", "clusters")):
+        for c in json.loads((ref / f"{rid}.json").read_text(encoding="utf-8"))["cases"]:
+            out.append((f"{rid}/{c['name']}", {"method": m, key: c["args"][key]}))
+    u = [0.5, 1.2, 2.0, 2.4, 3.1, 5.5, -0.7, 4.2]
+    cl = [[0.2, 1.0], [2.5, 3.1], [], [-0.4, 0.8, 1.1], [1.7]]
+    out += [
+        ("percentile-median", {"method": "percentile", "units": u, "statistic": "median", "resamples": 500, "seed": 3}),
+        ("percentile-one", {"method": "percentile", "units": [2.5], "resamples": 20}),
+        ("percentile-empty", {"method": "percentile", "units": []}),
+        ("cluster-level", {"method": "cluster", "clusters": cl, "resamples": 400, "level": 0.9, "effect": "shift"}),
+        ("cluster-one-cluster", {"method": "cluster", "clusters": [[1.0, 2.0, 4.0]], "resamples": 50}),
+        ("bca-units", {"method": "bca", "units": u, "resamples": 2000}),
+        ("bca-median", {"method": "bca", "units": u, "statistic": "median", "resamples": 700, "seed": 9}),
+        ("bca-clusters", {"method": "bca", "clusters": cl, "resamples": 900}),
+        ("bca-one", {"method": "bca", "units": [4.0]}),
+        ("bca-flat", {"method": "bca", "units": [2, 2, 2, 2], "resamples": 50}),
+        ("bca-empty-clusters", {"method": "bca", "clusters": [[], [3.0]], "resamples": 10}),
+    ]
+    return out
+
+
+def adjust_bootstrap_checks(exe):
+    bad, n = [], 0
+    reg = R7_DATA / "adjust-registry.json"
+    before = reg.read_bytes()
+    for cmd, cases, expected in (("adjust", adjust_cases(), adjust_expected), ("bootstrap", bootstrap_cases(), bootstrap_expected)):
+        for name, a in cases:
+            code, env = studio(exe, "stats", cmd, "--params", json.dumps(a))
+            if code != 0 or not env.get("ok"):
+                bad.append(f"{cmd} {name}: exit {code} {env.get('error')}")
+                continue
+            want, diffs = expected(a), []
+            exact_diff(f"{cmd} {name}", env["result"], want, diffs)
+            bad += diffs
+            n += sum(1 for _ in _leaves(want))
+    if reg.read_bytes() != before:
+        bad.append("the hand-built registry changed during stats adjust runs (must be read only)")
+    a = {"method": "bca", "units": [0.5, 1.2, 2.0, 2.4, 3.1, 5.5], "resamples": 300}
+    code, env = studio(exe, "stats", "bootstrap", "--params", json.dumps(a))
+    planted, caught = bootstrap_expected(a), []
+    planted["row"]["acceleration"] += 1e-12
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted bootstrap perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -570,9 +673,10 @@ def main():
         p_bad, p_n = paired_checks(a.studio_core)
         q_bad, q_n = proportion_checks(a.studio_core)
         s_bad, s_n = association_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad]
-        r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values and "
-                   f"{s_n} stats association values equal to stats.py")
+        b_bad, b_n = adjust_bootstrap_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad]
+        r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
+                   f"{s_n} stats association values and {b_n} stats adjust/bootstrap values equal to stats.py")
     for f in failures:
         print("error:", f)
     if failures:
