@@ -1,6 +1,6 @@
 # Session resume prompts
 
-These are resume prompts for the three long-running Claude sessions that run MidiGenesis Round 6. Each one starts a
+These are resume prompts for the long-running Claude sessions that run MidiGenesis Round 6. Each one starts a
 fresh session, or recovers one after a context compaction, without rebuilding the state from scratch. Paste the whole
 file as the first message of the new session.
 
@@ -9,6 +9,7 @@ file as the first message of the new session.
 | [engineering-lead.md](engineering-lead.md) | Engineering lead | Build slots, merges, gates, ledger records, pushes, CI |
 | [research-lead.md](research-lead.md) | Research lead | Experiments, red teams, verification, the paper (research/paper worktree) |
 | [project-manager.md](project-manager.md) | Project manager | Coordination, owner decisions, red-team follow-through, heartbeats, ETA |
+| [build-engineer.md](build-engineer.md) | Build engineer | Build, test and cycle-time measurement, speed-up proposals, build tooling |
 
 Written 2026-12-06 at about 5 PM EST. The state described is the state at that time: check the live sources each
 prompt names before acting. The authoritative rules are in CLAUDE.md, `.specify/memory/constitution.md` and the

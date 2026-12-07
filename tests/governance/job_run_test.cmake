@@ -11,7 +11,8 @@
 # runner the runner was never killed, the tree ran to its end and case 5 reported an orphan that no kill had made.
 cmake_minimum_required(VERSION 3.25)
 if(NOT CMAKE_HOST_WIN32)
-    message(STATUS "job run: OK (not Windows: the runner execs the command; nothing to check)")
+    # MG-992: windows_only (tests/windows_only.cmake); never print the pass line off Windows.
+    message(STATUS "SKIPPED (windows_only): Win32 job-object runner; the POSIX runner only execs the command")
     return()
 endif()
 file(REMOVE_RECURSE "${WORK}")
