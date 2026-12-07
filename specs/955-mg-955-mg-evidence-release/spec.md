@@ -111,7 +111,7 @@ verdict; a planted extra difference outside the declared fields is reported as d
 - of_record is true only for `--bin-root` with a registered-mode summary and an evidence-build record; then re-run
   results replace the committed results before the claims are computed, as evidence.py.
 - Paths in the manifest are root-relative (the root is scrubbed to `<root>` in error texts); no home-directory path.
-- Any path option under out/r6-holdout, the holdout backup or a registered fixture set: refused before any step starts.
+- Any path option under out/r6-holdout, the holdout backup or a registered fixture set: refused with exit 2 before any step starts.
 
 ## Requirements *(mandatory)*
 
@@ -167,7 +167,7 @@ verdict; a planted extra difference outside the declared fields is reported as d
   planted root (P class, MG-951 precedent), with the harness refusing the repository root; the of-record path (re-run run files copied into the results folder) is reached in tests only on that planted root. Never the repository's
   results, the committed evidence release, the holdout, its backup or the sealed briefs; committed fixtures that need
   holdout path text carry `@HOLDOUT@`, replaced at run time. The comparison MUST be mechanical (`mg_evidence equiv`).
-  Only the volatile fields (the work-folder stamp in `run.folder`, step errors that carry it) and the code-identity
+  Only the volatile fields (the work-folder stamp in `run.folder` and `bundle.path`, step errors that carry it) and the code-identity
   fields declared in the path map before merge may differ. The feature delivers the path-map rows,
   specs/955-mg-955-mg-evidence-release/equivalence.md and the release part of the orchestration section.
 - **FR-012**: Verdict tests MUST print their OK line only on a full pass (or use FAIL_REGULAR_EXPRESSION), each with one
