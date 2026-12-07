@@ -639,6 +639,37 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 17:47 EST, Mac: **S5, the MAC-TEST-007 libm values** (report only; engineering applies it in C48-2).
+  Source: the D1 core run on `7a4de3551` + MAC-RUN-007, macOS 27.2.1 (build 26B131), system libm (`libsystem_m`
+  inside libSystem). The check reports this runtime as "libc unknown".
+
+  | Check | Argument | macOS value | Windows pin (ucrtbase 10.0.26100.9711) | ULP |
+  |---|---|---|---|---|
+  | `erfc` | 2.110174390675672 | `3f6749ea343823ac` | `3f6749ea343823b1` | 5 |
+  | `erfc` | 2.2844868086590644 | `3f543a7e719da7d7` | `3f543a7e719da7dc` | 5 |
+  | `erfc` | 2.531846929383293 | `3f3677f157292b6a` | `3f3677f157292b6f` | 5 |
+  | `erfc` | 2.948754099837667 | `3effea81e9573d0d` | `3effea81e9573d13` | 6 |
+  | `erfc` | 3.6029090992574737 | `3e975e637668527b` | `3e975e6376685274` | 7 |
+  | `core.metric_baseline` line 271, `reference_trance` `expression.velocity_arc` | n/a | 0.21133881785045178 | 0.21133881785045175 | 1 |
+
+  - **Everything else is in bounds.** 5 of 7114 `python_math` checks fail; every other `exp`/`erfc`/`lgamma` pin is
+    within 4 ULP. The failures cluster in `erfc` for x between 2.1 and 3.6. `core.r7_stats_python_math_forged_crt`
+    shows the same five values.
+  - **`core.r7_stats_multiverse`** (robust, large, d1_min_clusters_above/below): `multiverse_reference.json` stores
+    only `curve_sha256`, so the size of the gap cannot be measured on the Mac alone. Most likely one of the erfc values
+    above changes a printed digit and so the hash. I can produce the macOS curve dump on request. A Windows dump of the
+    same four curves would let me give exact ULPs.
+  - **Proposal:**
+    1. **Do not raise the 4 ULP bound to 7.** `core.r7_stats_python_math_planted_5ulp` would then stop failing, and it
+       has to fail on every runtime. Windows pins stay bit-exact.
+    2. **Add per-runtime pins for erfc.** Use a second pin set keyed by the runtime identity, the same mechanism as
+       `pins/crt.json`, e.g. `libsystem_m` on macOS. The macOS runtime then gets bit-exact pins of its own, and the
+       4 ULP cross-runtime rule (reproduction rule 2a) is unchanged. This needs the CRT probe to report something better
+       than "unknown" on macOS; `sw_vers` product and build are available and identify nothing personal.
+    3. **`core.metric_baseline` and the multiverse curves:** compare numbers under the same rule 2a bound (exact on the
+       pinned runtime, 4 ULP or 1e-12 relative elsewhere, decisions identical) instead of by text or sha, *only* when the
+       runtime differs from the pin runtime. Windows keeps the exact text and sha checks.
+
 - 2026-12-07 17:45 EST, Mac: **MAC-TEST-020: causes and owners** (all four tests checked on the `b8e9ca7ae` H3 build).
   The D1 rebuild on `7a4de3551` + MAC-RUN-007 is still running; that delta table follows separately.
 
