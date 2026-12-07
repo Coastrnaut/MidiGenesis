@@ -467,27 +467,23 @@ int modeCliReference(const fs::path& file, bool write) {
     const std::string text = st::cliReferenceMarkdown(st::catalogJson(st::builtinRegistry(), st::HostInfo{"midigenesis_ws", true}), fields);
     if (write) {
         if (!writeFile(file, text)) {
-            std::printf("r6_studio_catalog_check: FAIL cannot write cli.md
-");
+            std::printf("r6_studio_catalog_check: FAIL cannot write cli.md\n");
             return 1;
         }
-        std::printf("written: cli.md (%zu bytes)
-", text.size());
+        std::printf("written: cli.md (%zu bytes)\n", text.size());
         return 0;
     }
     std::error_code ec;
     if (!fs::is_regular_file(file, ec)) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md is missing; regenerate: mg_core_tests r6_studio_catalog_check "
-                    "cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write
-");
+                    "cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n");
         return 1;
     }
     std::string why;
     const int d = firstDiff(noCr(readFile(file)), text, &why);
     if (d != 0) {
         std::printf("r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line %d (%s); regenerate: "
-                    "mg_core_tests r6_studio_catalog_check cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write
-",
+                    "mg_core_tests r6_studio_catalog_check cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n",
                     d, why.c_str());
         return 1;
     }

@@ -4,6 +4,8 @@
 // line starting with 40 hex digits and a space (or ending there) starts a commit.
 #include "build_record.h"
 
+#include "canonjson.h"
+
 #include "cli.h"
 #include "experiments.h"
 #include "proc.h"
