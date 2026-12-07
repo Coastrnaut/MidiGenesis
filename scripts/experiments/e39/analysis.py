@@ -129,16 +129,16 @@ def summarise(curve, skipped):
             "skipped_dimensions": skipped}
 
 
-def zero_differences(raw):
-    """Units whose preregistered value (seed mean, or first seed, of the ok known rows) is exactly zero."""
-    first = (raw.get("preregistered") or {}).get("aggregation") == "first_seed"
-    per = {}
-    for r in raw.get("rows") or []:
-        vals = r.get("values") or {}
-        v = vals.get(raw["reference"]) if raw.get("reference") else next(iter(vals.values()), None)
-        if r.get("status") == "ok" and v is not None:
-            per.setdefault(str(r.get("unit")), []).append(v)
-    return sum(1 for v in per.values() if (v[0] if first else stats.mean(v)) == 0)
+def zero_differences(decl, rows):
+    """Units whose value under the preregistered specification is exactly zero (the pairs its zeros level drops or
+    keeps). Chore C29: the units come from stats.analyse_specification itself, so the seed aggregation (mean, median or
+    lowest seed), exclusions, unknown handling and failure value are the preregistered ones: the count is the units kept
+    with zeros kept minus the units kept with zeros dropped. The old count always took the seed mean (or the first row)
+    of the ok known rows, so a seed-median primary was miscounted."""
+    pre = {name: chosen for name, (_, chosen) in stats.multiverse_dimensions(decl, rows).items()}
+    kept = [stats.analyse_specification(rows, dict(pre, zeros=z, test="sign", interval="percentile"), decl, 1)["n_units"]
+            for z in ("pratt", "drop")]
+    return kept[0] - kept[1]
 
 
 def analyse(entry, key, raw, raw_sha256, frozen, min_clusters, out_dir):
@@ -150,7 +150,7 @@ def analyse(entry, key, raw, raw_sha256, frozen, min_clusters, out_dir):
     problems = stats.validate_multiverse(decl, rows)
     if problems:
         return None, "raw table invalid: " + "; ".join(problems)
-    zeros = zero_differences(raw)  # chore C20: counted before the sign-zero branch, so that case carries it too
+    zeros = zero_differences(decl, rows)  # chore C20: counted before the sign-zero branch, so that case carries it too
     if abs(frozen) <= ZERO_SIGN:
         return {"share": None, "label": "not_estimable", "reason": f"frozen estimate within {ZERO_SIGN:g} of zero "
                 "(sign zero)", "skipped_dimensions": info, "zero_differences": zeros}, None

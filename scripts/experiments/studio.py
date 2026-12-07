@@ -1542,6 +1542,11 @@ class api:
         return client.call("keys caps", *words, **given(locals()))
 
     @staticmethod
+    def keys_import(client, *words, cap_usd: float = None, file: str = None, label_prefix: str = None,
+                    ledger: str = None, owner_override: bool = None, **host) -> Result:
+        return client.call("keys import", *words, **given(locals()))
+
+    @staticmethod
     def keys_list(client, *words, ledger: str = None, **host) -> Result:
         return client.call("keys list", *words, **given(locals()))
 
@@ -1608,8 +1613,9 @@ class api:
         return client.call("lab qd", *words, **given(locals()))
 
     @staticmethod
-    def lab_rank(client, *words, branch: str = None, compile_seed: str = None, objectives: str = None, pool: str = None,
-                 ranker: str = None, **host) -> Result:
+    def lab_rank(client, *words, branch: str = None, compile_seed: str = None, compile_seeds: list = None,
+                 objectives: str = None, plan: str = None, pool: str = None, ranker: str = None, seeds: str = None,
+                 **host) -> Result:
         return client.call("lab rank", *words, **given(locals()))
 
     @staticmethod

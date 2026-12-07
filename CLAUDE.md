@@ -74,7 +74,7 @@ Engineering plans, round folders, release, security, research register and repor
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
-  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and

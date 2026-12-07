@@ -59,9 +59,19 @@ def tau(xs, ys):
 SENSE_DIRECTION = {"more": "max", "less": "max", "target": "max"}  # values printed oriented: larger is better
 
 
-def objectives_of(res):
+def required(obj, name, where):
+    """Chore C29: a key `studio lab rank` always prints (src/evolution/lab_commands.cpp: objectives at 470,
+    missing_objectives at 473; src/analysis/ranking.cpp selectionJson: each candidate's values at 568). A missing one is
+    a runner failure (the analysis raises, run_experiment records not_run), never a default; an empty list is reported
+    as it is."""
+    if not isinstance(obj, dict) or name not in obj:
+        raise KeyError(f"studio lab rank output for {where} has no {name}")
+    return obj[name]
+
+
+def objectives_of(res, where="the ranking"):
     """[(metric, direction)] in the order of each candidate's `values`; an unknown sense is refused (KeyError)."""
-    return [(o["metric"], SENSE_DIRECTION[o["sense"]]) for o in res.get("objectives") or []]
+    return [(o["metric"], SENSE_DIRECTION[o["sense"]]) for o in required(res, "objectives", where)]
 
 
 def non_dominated(cands, names, directions):
@@ -112,10 +122,11 @@ def census_pool(pool, cells, plan_pass):
     for ranker, res in cells.items():
         tops[ranker] = plan_pass  # no per-candidate pass is printed: the plan-level adherence value (R6-007)
         if ranker == "composite":
-            objs = objectives_of(res)
+            objs = objectives_of(res, f"{pool['id']}|{ranker}")
             directions = dict(objs)
             objective_names = [n for n, _ in objs]
-            cands = [dict(c, id=cand_id(c), objectives=dict(zip(objective_names, c.get("values") or [])))
+            cands = [dict(c, id=cand_id(c), objectives=dict(zip(objective_names,
+                                                               required(c, "values", f"{pool['id']}|{ranker}"))))
                      for c in res["ranking"]["order"]]
             missing = sum(1 for c in cands for n in objective_names if c["objectives"].get(n) is None)
     slots = len(cands) * len(objective_names)
@@ -148,7 +159,8 @@ def analyze(ctx):
         for ranker in RANKERS:
             status, res = rank_cell(ctx, pool, ranker, pool_dir)
             coverage.append({"pool": pool["id"], "ranker": ranker, "status": status,
-                             "missing_objectives": len((res or {}).get("missing_objectives") or [])})
+                             "missing_objectives": 0 if res is None else len(
+                                 required(res, "missing_objectives", f"{pool['id']}|{ranker}"))})
             if res is not None:
                 cells[ranker] = res
         if len(cells) == len(RANKERS):

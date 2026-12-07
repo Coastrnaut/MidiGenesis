@@ -177,6 +177,31 @@ def main(argv=None) -> int:
                     "in_app_accepted": 3}] and res["outcome"] == "support",
              f"US2-2 path disagreement listed (false rejects do not decide the check): {d} {res['outcome']}")
 
+    # chore C37: every (tool, path) cell carries its fuzzed count; not_applicable = not offered on that path, incomplete
+    # = offered but not fuzzed; false accepts and the falsifier count fuzzed cells only
+    res, _, _ = run()
+    clean_primary = res["primary"]
+    cells = {(x["tool"], x["path"]): (x["fuzzed"], x["status"]) for x in res["secondary"]["cells"]}
+    c.expect(len(cells) == 8 and cells[("song.plan", "mcp")] == (0, "not_applicable") and
+             all(v == (16, "fuzzed") for k, v in cells.items() if k != ("song.plan", "mcp")),
+             f"chore C37: 4 tools x 2 paths, each with its fuzzed count and status: {cells}")
+    rep = report()  # a planted unfuzzed cell: song.notes is offered in-app, its in-app entry generated nothing
+    rep["tools"][4]["classes"] = {k: cls(0, 0) for k in CLASSES}
+    res, _, _ = run(rep=rep)
+    cell = next(x for x in res["secondary"]["cells"] if (x["tool"], x["path"]) == ("song.notes", "in_app"))
+    c.expect(cell == {"tool": "song.notes", "path": "in_app", "fuzzed": 0, "status": "incomplete"} and
+             res["outcome"] == "not_estimable" and "1 audited tool(s) not fuzzed" in res["reason"],
+             f"chore C37: a planted unfuzzed cell gives incomplete and an incomplete census: {cell} {res.get('reason')}")
+    rep = report()  # a false pass on a path the tool is not offered on is not a fuzzed cell: it decides nothing
+    extra = tool("song_plan", "mcp")
+    extra["classes"]["wrong_type"] = cls(4, 0, fp=3)
+    rep["tools"].append(extra)
+    res, _, _ = run(rep=rep)
+    cell = next(x for x in res["secondary"]["cells"] if (x["tool"], x["path"]) == ("song.plan", "mcp"))
+    c.expect(cell == {"tool": "song.plan", "path": "mcp", "fuzzed": 16, "status": "not_applicable"} and
+             res["outcome"] == "support" and res["primary"] == clean_primary,
+             f"chore C37: false accepts and the falsifier count fuzzed cells only: {cell} {res.get('reason')}")
+
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | \
             {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}

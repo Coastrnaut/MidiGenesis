@@ -13,6 +13,12 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_studio_keys_redaction COMMAND mg_core_tests r6_studio_keys_cli_check redaction $<TARGET_FILE:midigenesis_ws>
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/redaction"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/redaction-scan.json")
+    # Chore C34: studio keys import --file on planted key files (fake keys, isolated prefix, scratch ledger).
+    add_test(NAME cli.r6_studio_keys_import COMMAND mg_core_tests r6_studio_keys_cli_check import $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import-transcript.txt")
+    set_tests_properties(cli.r6_studio_keys_import PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK import" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.r6_studio_keys PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK cli" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.r6_studio_keys_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK redaction" TIMEOUT 600
