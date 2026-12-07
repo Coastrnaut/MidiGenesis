@@ -22,8 +22,8 @@ rejected candidates, engineering handoff of the top 8) and checks it with a smal
 
 **Primary Dependencies**: none beyond the standard library. Inputs: `docs/lab/paper/evidence-register.json`,
 `docs/lab/paper/sources.json`, cached PDFs (`C:/GIT/MidiGenesis/docs/lab/pdf`, `C:/GIT/MidiGenesis/out/paper-cache`),
-`docs/lab/paper/lit/redteam-*.json`, `docs/lab/paper/counterarguments.md`, `docs/lab/paper/redteam-register.json`,
-`docs/lab/paper/audit/reread-CXX.json` (RP-176, arriving in parallel), `docs/lab/round6/ledger-proposal.json`
+`docs/lab/paper/evidence/literature/redteam-*.json`, `docs/lab/paper/counterarguments.md`, `docs/lab/paper/redteam-register.json`,
+`docs/lab/paper/archive/reread-audit/reread-CXX.json` (RP-176, arriving in parallel), `docs/lab/round6/ledger-proposal.json`
 (184 features), `docs/lab/round6/round6-plan.md`, the product tree `src/`, `docs/`.
 
 **Storage**: files under `docs/lab/eng-support/` and this spec folder.

@@ -22,7 +22,7 @@ metadata documents origins only when present and verified. A counted direct link
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed); Crossref; arXiv records via OpenAlex;
 NeurIPS Datasets and Benchmarks proceedings page for the Bandy and Vincent twin; `pdftotext`.
 
-**Storage**: `docs/lab/paper/lit/C19.json` (reason C19-R3 only), `lit/search-log-C19.jsonl`, `lit/screening-C19.csv`.
+**Storage**: `docs/lab/paper/evidence/literature/C19.json` (reason C19-R3 only), `lit/search-log-C19.jsonl`, `lit/screening-C19.csv`.
 PDFs in `docs/pdf/`: both present with matching sha256 prefixes (research R1). Verification table:
 `specs/rp-112-c19-r3-evidence/verification.md`.
 
@@ -73,11 +73,11 @@ specs/rp-112-c19-r3-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C19.json              reason C19-R3: links[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C19.jsonl  appended lookup lines tagged RP-112
-docs/lab/paper/lit/screening-C19.csv     appended screening rows (reason starts "RP-112:")
+docs/lab/paper/evidence/literature/C19.json              reason C19-R3: links[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C19.jsonl  appended lookup lines tagged RP-112
+docs/lab/paper/evidence/literature/screening-C19.csv     appended screening rows (reason starts "RP-112:")
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-eval/C19-R3.json   input (read only)
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R3.json   input (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

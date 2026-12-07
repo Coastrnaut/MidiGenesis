@@ -16,7 +16,7 @@ counterarguments, then give verdicts and wording.
 
 **Language/Version**: Python 3 stdlib (run with `-I`) for search, logging, hashing, JSON assembly; curl for downloads
 **Primary Dependencies**: OpenAlex works API (Bearer key header, per-page 10, two pages), Crossref REST (identity and fallback search), DataCite REST (arXiv DOIs), Europe PMC REST (fallback for perception queries), arxiv.org/pdf, publisher OA PDFs; pypdf or pdftotext for text extraction
-**Storage**: docs/lab/paper/lit/redteam-C15.json, search-log-redteam-C15.jsonl, screening-redteam-C15.csv; PDFs in docs/pdf/ (gitignored); scratch in the session scratchpad redteam-c15/
+**Storage**: docs/lab/paper/evidence/literature/redteam-C15.json, search-log-redteam-C15.jsonl, screening-redteam-C15.csv; PDFs in docs/pdf/ (gitignored); scratch in the session scratchpad redteam-c15/
 **Testing**: JSON parse + schema key check, CSV column check, sha256 recomputation, quote word count < 15, >=8 queries/reason, >=15 screened per query (or all hits), base_rate equals CSV counts
 **Target Platform**: Windows 11 shared checkout (Git Bash)
 **Project Type**: research / documentation (no C++, CMake, product code)
@@ -54,9 +54,9 @@ specs/rp-152-c15-redteam/
 ### Output files
 
 ```text
-docs/lab/paper/lit/redteam-C15.json
-docs/lab/paper/lit/search-log-redteam-C15.jsonl
-docs/lab/paper/lit/screening-redteam-C15.csv
+docs/lab/paper/evidence/literature/redteam-C15.json
+docs/lab/paper/evidence/literature/search-log-redteam-C15.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv
 docs/pdf/<new OA PDFs>
 ```
 

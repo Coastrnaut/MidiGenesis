@@ -5,7 +5,7 @@
 **Tests**: none beyond the quickstart checks (research feature).
 
 **Gate**: Phase B only, after the lead's "proceed" and after RP-058..RP-061 are implemented (their reason texts and
-notes are final in `docs/lab/paper/lit/C06.json`).
+notes are final in `docs/lab/paper/evidence/literature/C06.json`).
 
 Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-123-c06-argument`,
 `SPECIFY_FEATURE_NO_PERSIST=1`.
@@ -17,7 +17,7 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 
 ## Phase 2: Foundational
 
-- [X] T003 Extract from `docs/lab/paper/lit/C06.json` the final `revised_claim`, each reason's `revised_text` and `argument_note`, and which links are counted vs "awaiting re-review", into scratch `sk-c06/rp123-inputs.md`
+- [X] T003 Extract from `docs/lab/paper/evidence/literature/C06.json` the final `revised_claim`, each reason's `revised_text` and `argument_note`, and which links are counted vs "awaiting re-review", into scratch `sk-c06/rp123-inputs.md`
 - [X] T004 [P] Extract the C06 entry of `docs/lab/paper/counterarguments.md` and the X4 and X6 results and the blocked-arm list from `docs/lab/paper/experiments.md` into `sk-c06/rp123-inputs.md`
 
 ## Phase 3: User Story 1 - Complete C06 node (P1)
@@ -56,7 +56,7 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 
 ## Phase 7: Convergence (round-3 review, `lit/review-round3-C06.json`)
 
-- [X] T014 Replace the last sentence of C06 `revised_claim` in `docs/lab/paper/lit/C06.json` with the reviewer's "Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026 ...) are descriptive." and log it in `wording_log` per review claim_wording (contradicts)
+- [X] T014 Replace the last sentence of C06 `revised_claim` in `docs/lab/paper/evidence/literature/C06.json` with the reviewer's "Its effect on aesthetic quality is untested: no controlled study exists, and the only expert ratings near this question (Dai et al. 2026 ...) are descriptive." and log it in `wording_log` per review claim_wording (contradicts)
 - [X] T015 Warrant in `docs/lab/paper/argument-nodes/C06.md`: change "and only that" to "nothing beyond that is shown"; add Ding to R1 and R4 (narrow clause), "when the location is right" to R2 per review node_review (contradicts)
 - [X] T016 Qualifiers: music evidence is Ding 2026 (single-author preprint, Strudel programs) counted for R1 and R4; Dai et al. 2026 and MusiChat partial; name Dai's descriptive 5-rater expert comparison of a symbolic repair step; "MINT, Snell et al." without pending text, per review node_review (partial)
 - [X] T017 Counterargument: cite Saunders et al. Fig 7b and Valmeekam et al. (binary 74% vs detailed 86%) instead of Huang for "resampling keeps most gains"; Response: add Ding's +10.83 and +14.83 points for localized over generic feedback at equal budget, per review node_review (partial)
@@ -64,7 +64,7 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 
 ## Phase 8: Convergence (red team RP-143, `lit/redteam-C06.json` claim level)
 
-- [X] T019 Narrow C06 `revised_claim` in `docs/lab/paper/lit/C06.json` per the red team's proposed_claim_wording (sound deterministic check the reviser cannot see or edit; mostly within a few rounds; model-dependent; resampling a competitive baseline; nothing shown about musical quality, which adjacent studies suggest can stay flat or fall) with a wording_log entry per redteam claim_verdict/proposed_claim_wording (missing)
+- [X] T019 Narrow C06 `revised_claim` in `docs/lab/paper/evidence/literature/C06.json` per the red team's proposed_claim_wording (sound deterministic check the reviser cannot see or edit; mostly within a few rounds; model-dependent; resampling a competitive baseline; nothing shown about musical quality, which adjacent studies suggest can stay flat or fall) with a wording_log entry per redteam claim_verdict/proposed_claim_wording (missing)
 - [X] T020 Verify and record the aesthetic-clause evidence (Pan et al. 2407.04549, Huang et al. ICML 2024 2402.14285 Sec 6.5, Hidaka et al. 2608.30694) as a claim-level `aesthetic_clause_evidence` list with `merged_from` "redteam-RP-143", and replace "no controlled study exists" with "untested in-domain; adjacent studies point toward flat or lower quality" per redteam claim_level finding (missing)
 - [X] T021 Rewrite C06 `counterargument` to the red team's strongest counterargument (Exact Feedback range 17-100%, local 39%; EvalPlus, Stroebl; Olausson, Hidaka; Pan) with the honest answer (conceded; narrowed claim) and add a claim-level `redteam_response` per redteam strongest_counterargument, FR-004 (missing)
 - [X] T022 Rewrite `docs/lab/paper/argument-nodes/C06.md` (six fields, <= 275 words, target 250): final wording, warrant from the narrowed R1-R4, qualifiers, the red team's counterargument and answer, experiments, edges; mark merged items "(pending re-review)" and the check line per FR-001, FR-002, FR-009, ledger acceptance (partial)
@@ -84,7 +84,7 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 **Goal**: paper text for C06 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T030 Verify the code facts of paper-code-mismatches item(s) 12 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/revision_specialist.cpp:192-199 (seeded regeneration), src/analysis/localization.cpp:136-147 (self-median check), src/orchestration/independent_critic.cpp:56-61, :91 (constraints received, unused), full_song_workflow callers tests/real_validation only
-- [X] T031 Correct `docs/lab/paper/lit/C06.json` to match the code, neutrally and without product promises: `gaps` (code-alignment sentence); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T031 Correct `docs/lab/paper/evidence/literature/C06.json` to match the code, neutrally and without product promises: `gaps` (code-alignment sentence); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T032 Correct `docs/lab/paper/argument-nodes/C06.md`: Experiments: shipped loop is test-tool only and reseeds against a self-median check (<= 275 words, whole file); shorten fields, never drop them
 - [X] T033 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C06.json` parses
 

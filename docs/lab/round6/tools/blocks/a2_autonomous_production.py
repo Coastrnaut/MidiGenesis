@@ -13,7 +13,7 @@ Offline-engine results are mechanism results, never model results; no cassette o
 cassette stack is replaced by R6-220). Experiments run through the R6-002 runner calling only
 `midigenesis_ws studio <group> <verb>` commands (R6-061); exit codes are the R6-061 classes, verdicts go in the JSON
 `outcome` field.
-Every cited work was verified on 2026-12-03 via the Crossref, arXiv or DataCite API or is in docs/lab/paper/lit/*.json.
+Every cited work was verified on 2026-12-03 via the Crossref, arXiv or DataCite API or is in docs/lab/paper/evidence/literature/*.json.
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF

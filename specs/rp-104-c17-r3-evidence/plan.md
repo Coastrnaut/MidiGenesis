@@ -16,7 +16,7 @@ of `specs/rp-001-evidence-round2`.
 **Language/Version**: Python 3 stdlib (`python -I`) for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer header only), Crossref (MTO DOIs), DataCite (Zenodo DOIs of Dai et al. 2021:
 5625667 and C01's 5574609), arXiv direct PDF only for re-fetch (>= 3 s, 60 s on 429); `pdftotext` or equivalent
-**Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
 (`arxiv-2210.02829.pdf`, `arxiv-2010.05388.pdf`, `mto-temperley2011-cadential-iv.pdf`, `arxiv-2109.00663.pdf`,
 `mto-nobile2022-teleology.pdf`, `arxiv-2209.00291.pdf`, `mto-declercq2017-ambiguity.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
@@ -50,9 +50,9 @@ specs/rp-104-c17-r3-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C17.json              reason C17-R3: links, contrary, Chang directness, argument_note, note
-docs/lab/paper/lit/search-log-C17.jsonl  identity lookups (notes tag RP-104)
-docs/lab/paper/lit/screening-C17.csv     7 decisions
+docs/lab/paper/evidence/literature/C17.json              reason C17-R3: links, contrary, Chang directness, argument_note, note
+docs/lab/paper/evidence/literature/search-log-C17.jsonl  identity lookups (notes tag RP-104)
+docs/lab/paper/evidence/literature/screening-C17.csv     7 decisions
 docs/pdf/                                cached PDFs
 ```
 **Structure Decision**: edit only the C17-R3 object inside `C17.json`; runs after RP-103, before RP-105.

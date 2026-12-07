@@ -16,7 +16,7 @@ indirect) with the 2 direct links; writes only lit/C07.json, lit/search-log-C07.
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/lit/C07.json` (after 560379dd): C07-R3 status
+Umbrella: `specs/rp-001-evidence-round2`. Baseline in `docs/lab/paper/evidence/literature/C07.json` (after 560379dd): C07-R3 status
 `narrowed`. Counted links in `claim-evidence-matrix.csv`: Gray, Lorie, Putzolu and Traiger 1976 (granularity of
 locks, indirect), Greenberg and Marwood 1994 (CSCW, indirect), Ellis and Gibbs 1989 (SIGMOD, indirect), MOODS (Bellini,
 Nesi and Spinu, TOCHI 2002, direct: per-part permission profiles and a discussion of lockable musical units), SeraEdit

@@ -12,5 +12,5 @@
 - **Decision**: directness per paper convention (tool/agent/validation mechanism tested in LLM agents = direct; music
   claims need symbolic music or music generation).
 - **Decision**: base rate counted per reason over unique screened works; irrelevant counted in `screened` only.
-- **Decision**: Phase 2 reads `git show HEAD:docs/lab/paper/lit/C05.json` and the working copy, because a concurrent
+- **Decision**: Phase 2 reads `git show HEAD:docs/lab/paper/evidence/literature/C05.json` and the working copy, because a concurrent
   agent is editing it; findings name which version they refer to.

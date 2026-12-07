@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R2'][0];print(len(r['links']),sum(1 for l in r['links'] if l.get('merged_from')),'no_direct_search' in r)"`
+1. `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R2'][0];print(len(r['links']),sum(1 for l in r['links'] if l.get('merged_from')),'no_direct_search' in r)"`
    Expected: links >= 4 (3 before plus merged); merged count equals `verification.md`; `no_direct_search` True only
    if no merged item is direct.
 2. Merged items carry `revision` 3, `merged_from`, `music_domain`, `directness`, `review_status`.

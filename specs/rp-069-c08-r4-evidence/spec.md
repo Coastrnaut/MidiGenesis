@@ -17,7 +17,7 @@ lit/search-log-C08.jsonl, lit/screening-C08.csv."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C08.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C08.json`
 (after the review-fix pass 560379dd): C08-R4 status `narrowed`, 5 links of which 3 are counted (all `direct` in
 `claim-evidence-matrix.csv`, authoritative): Foscarin et al. 2019 (score diff, DLfM), Hajič jr. et al. 2016 (OMR
 testbed, ISMIR, Zenodo 1418160), Mayer et al. 2024 (end-to-end OMR, ICDAR LNCS). McLeod and Steedman 2018 (MV2H) and

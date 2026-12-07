@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-139: Red team C02 - systematic opposing literature review against 'Hierarchical musical plans can improve explicit long-form structural control.' Blind phase from claim and four reason texts only, negation per reason, >=8 preregistered queries per reason, logged OpenAlex/Crossref/arXiv-via-OpenAlex search, top-15 screening per query, verified OA full text with sha256 and locators, strongest opposing case per reason; unblinded audit of C02 selection, verdict per reason (stands/narrow/concede/drop) and proposed wording; output docs/lab/paper/lit/redteam-C02.json."
+**Input**: User description: "RP-139: Red team C02 - systematic opposing literature review against 'Hierarchical musical plans can improve explicit long-form structural control.' Blind phase from claim and four reason texts only, negation per reason, >=8 preregistered queries per reason, logged OpenAlex/Crossref/arXiv-via-OpenAlex search, top-15 screening per query, verified OA full text with sha256 and locators, strongest opposing case per reason; unblinded audit of C02 selection, verdict per reason (stands/narrow/concede/drop) and proposed wording; output docs/lab/paper/evidence/literature/redteam-C02.json."
 
 ## Clarifications
 
@@ -34,7 +34,7 @@ Resolved by the agent with documented defaults from the red-team brief (no owner
 
 ## Blind inputs (Phase 1 reads only these)
 
-- `docs/lab/paper/lit/C02.json`: fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` only.
+- `docs/lab/paper/evidence/literature/C02.json`: fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` only.
 - `docs/lab/paper/scope.md`.
 
 Not read until Phase 2: links, contrary entries, notes, argument_note, screening and search logs of C02, the C02

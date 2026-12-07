@@ -167,7 +167,7 @@ where the re-review finds a weak link, a replacement.
 
 ## Assumptions
 
-- Literature workers run in the shared checkout's `docs/lab/paper/lit/` under `lit/WORKER-BRIEF.md`; this package
+- Literature workers run in the shared checkout's `docs/lab/paper/evidence/literature/` under `lit/WORKER-BRIEF.md`; this package
   specifies and tracks the work, it does not re-run the searches.
 - Access limits in the worker brief apply (OpenAlex bearer key, Semantic Scholar blocked, arXiv rate limit).
 - Targets in SC-001/SC-002 are aims; honest shortfalls are reported, never padded.

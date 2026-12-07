@@ -19,7 +19,7 @@ rewrites manuscript 7.1 to cover both waves and the audit.
 
 **Language/Version**: Python 3.10+ standard library only, run with `python -I` (research tooling under docs/lab).
 **Primary Dependencies**: OpenAlex REST API (keyed, metered), arXiv and publisher open-access PDFs; `pdftotext`.
-**Storage**: JSON and Markdown under `docs/lab/paper/review2/`, `lit/`, `peer-review/`; downloads in gitignored
+**Storage**: JSON and Markdown under `docs/lab/paper/archive/review-wave2/`, `lit/`, `peer-review/`; downloads in gitignored
 `out/rp180/`.
 **Testing**: `tools/oa.py selftest` (with pass-option cases), `tools/integrate.py` 0 errors,
 `tools/build_sources.py --offline`, `scripts/r6/paper/citation_integrity.py`, `tools/test_integrate_redteam.py`,
@@ -62,16 +62,16 @@ specs/rp-180-review-wave-fact-audit/
 ```text
 docs/lab/paper/tools/oa.py                       + --pass review2, batch command, health fields
 docs/lab/paper/tools/citation_health.py          builder (new)
-docs/lab/paper/review2/
+docs/lab/paper/archive/review-wave2/
 ├── oa-calls.jsonl                               pass log
 ├── citation-health.json | .md                   US1
 ├── BRIEF-fact-audit.md, fact-audit-<slice>.json US2 (5 slices)
 ├── fact-fixes.md                                lead fix log
 ├── BRIEF-referee.md, <lens>.md|json             US3 (cc, pl, rse, law, daw)
 └── objections.md                                second-wave objections with answers
-docs/lab/paper/lit/review-round16-<lens>.json    verifier verdicts
-docs/lab/paper/lit/CXX.json                      links, contrary entries, answers
-docs/lab/paper/peer-review/claim-strength.md     + Round 2 (RP-180) section
+docs/lab/paper/evidence/literature/review-round16-<lens>.json    verifier verdicts
+docs/lab/paper/evidence/literature/CXX.json                      links, contrary entries, answers
+docs/lab/paper/archive/review-wave1/claim-strength.md     + Round 2 (RP-180) section
 docs/lab/paper/manuscript.md                     fixes, reference updates, rewritten 7.1
 ```
 

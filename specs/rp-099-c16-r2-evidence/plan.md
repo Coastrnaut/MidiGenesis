@@ -22,7 +22,7 @@ reason for the lead. Research only; no product code, no native build.
 **Primary Dependencies**: Crossref REST (plain User-Agent), OpenAlex (bearer header from `openalex_key`, never
 printed), cached PDF `docs/pdf/arxiv-2202.04464.pdf` (gitignored; `docs/pdf/ax-2202.04464.pdf` also present, hash
 compared); `pdftotext` extraction to read the locator
-**Storage**: `docs/lab/paper/lit/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv` (only lit files
+**Storage**: `docs/lab/paper/evidence/literature/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv` (only lit files
 written); audit trace and proposed rewording in this feature directory
 **Testing**: JSON parses; merged item fields; note <= 4 sentences naming only counted, partial or merged works;
 recomputed sha256 equals recorded; if closure written, >= 6 RP-099 queries across >= 2 sources;
@@ -65,9 +65,9 @@ specs/rp-099-c16-r2-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C16.json              C16-R2.links (+Makris 2022), argument_note, optional no_direct_search
-docs/lab/paper/lit/search-log-C16.jsonl  verification and closure queries (tag RP-099)
-docs/lab/paper/lit/screening-C16.csv     candidate decision (+ closure screening rows if searched)
+docs/lab/paper/evidence/literature/C16.json              C16-R2.links (+Makris 2022), argument_note, optional no_direct_search
+docs/lab/paper/evidence/literature/search-log-C16.jsonl  verification and closure queries (tag RP-099)
+docs/lab/paper/evidence/literature/screening-C16.csv     candidate decision (+ closure screening rows if searched)
 docs/pdf/arxiv-2202.04464.pdf            read only (hash check, locator)
 ```
 

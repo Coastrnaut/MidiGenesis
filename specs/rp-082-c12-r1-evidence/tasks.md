@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/lit/C12.json`).
+**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/evidence/literature/C12.json`).
 Single writer: RP-082 → RP-083 → RP-084 → RP-085 edit `C12.json` serially in this order; RP-082 goes first.
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-082-c12-r1-evidence`
@@ -14,13 +14,13 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv` to `sk-c12/backup-rp082/` and record their sha256
-- [X] T002 Re-read the current C12-R1 object in `docs/lab/paper/lit/C12.json` (changed by 560379dd and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv` to `sk-c12/backup-rp082/` and record their sha256
+- [X] T002 Re-read the current C12-R1 object in `docs/lab/paper/evidence/literature/C12.json` (changed by 560379dd and possibly by the other agent) and list existing `work_key`s (links and contrary) in `sk-c12/rp082-existing.txt`
 - [X] T003 Create `specs/rp-082-c12-r1-evidence/verification.md` with the audit-trace table header (work key, identity source and result, cache file, sha256 match, locator read, decision, destination, note)
 
 ## Phase 2: Foundational
 
-- [X] T004 Load the 6 candidates from `docs/lab/paper/lit/candidates/scout-sys/C12-R1.json` and the scout-contra item with `target_reason` C12-R1 (arxiv:2412.21187) from `lit/candidates/scout-contra/C12.json`; skip any whose `work_key` (or preprint/published twin) is in `sk-c12/rp082-existing.txt` and log the skip in `lit/screening-C12.csv`
+- [X] T004 Load the 6 candidates from `docs/lab/paper/evidence/literature/candidates/scout-sys/C12-R1.json` and the scout-contra item with `target_reason` C12-R1 (arxiv:2412.21187) from `lit/candidates/scout-contra/C12.json`; skip any whose `work_key` (or preprint/published twin) is in `sk-c12/rp082-existing.txt` and log the skip in `lit/screening-C12.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
@@ -32,16 +32,16 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 - [X] T007 [US1] Recompute sha256 of each candidate's file in `docs/pdf/` and compare with `cache_sha256` (planning pre-check: 7/7 match); if a file is missing or differs, fetch `https://arxiv.org/pdf/<id>` once (>= 3 s spacing, 60 s on 429) into `docs/pdf/` and re-hash; record in `verification.md`
 - [X] T008 [US1] Extract text and read each locator yourself; confirm or correct each finding (<= 2 sentences, quotes < 15 words); for Budget Boundary Effects also read the strict-versus-advisory comparison for the contrary entry; record corrections in `verification.md`
 - [X] T009 [US1] Decide per candidate (link, contrary, both, redundant drop, failure drop) per research D2-D6 and record the decision in `verification.md`
-- [X] T010 [US1] Merge verified support candidates into C12-R1 `links` in `docs/lab/paper/lit/C12.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness` (`scout_directness` if changed; EMNLP 2023 expected `indirect`), `verification`, `"review_status": "awaiting re-review"`; for arXiv-read published works state in `limitations` that the arXiv text was read
-- [X] T011 [US1] Merge Do NOT Think That Much (`merged_from` "scout-contra") and the Budget Boundary Effects strict-cap finding into C12-R1 `contrary` in `docs/lab/paper/lit/C12.json` with `work_key`, `title`, `locator`, `finding`, `bearing`, `revision` 3, `music_domain`, `verification`, `review_status`
-- [X] T012 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C12.csv` (`work_key,title,year,full_text,include|exclude,reason,C12-R1`)
+- [X] T010 [US1] Merge verified support candidates into C12-R1 `links` in `docs/lab/paper/evidence/literature/C12.json`: keep all scout fields, add `"revision": 3`, `"merged_from": "scout-sys"`, `"music_domain": false`, verified `directness` (`scout_directness` if changed; EMNLP 2023 expected `indirect`), `verification`, `"review_status": "awaiting re-review"`; for arXiv-read published works state in `limitations` that the arXiv text was read
+- [X] T011 [US1] Merge Do NOT Think That Much (`merged_from` "scout-contra") and the Budget Boundary Effects strict-cap finding into C12-R1 `contrary` in `docs/lab/paper/evidence/literature/C12.json` with `work_key`, `title`, `locator`, `finding`, `bearing`, `revision` 3, `music_domain`, `verification`, `review_status`
+- [X] T012 [US1] Append one row per candidate decision to `docs/lab/paper/evidence/literature/screening-C12.csv` (`work_key,title,year,full_text,include|exclude,reason,C12-R1`)
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted or merged links and concedes the strongest counterevidence.
 **Independent test**: quickstart step 4.
 
-- [X] T013 [US2] Rewrite C12-R1 `argument_note` in `docs/lab/paper/lit/C12.json` in at most 4 sentences per research D7 (merged items marked "pending re-review"; concession: provider max_tokens, caps rarely bind, unpredictable reasoning length, strict caps waste billed prefixes); increment `argument_note_revision`
+- [X] T013 [US2] Rewrite C12-R1 `argument_note` in `docs/lab/paper/evidence/literature/C12.json` in at most 4 sentences per research D7 (merged items marked "pending re-review"; concession: provider max_tokens, caps rarely bind, unpredictable reasoning length, strict caps waste billed prefixes); increment `argument_note_revision`
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
@@ -52,7 +52,7 @@ the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 
 ## Phase 6: Polish
 
-- [X] T015 Validate `docs/lab/paper/lit/C12.json` parses and run all quickstart checks in `specs/rp-082-c12-r1-evidence/quickstart.md`; hand the file to RP-083
+- [X] T015 Validate `docs/lab/paper/evidence/literature/C12.json` parses and run all quickstart checks in `specs/rp-082-c12-r1-evidence/quickstart.md`; hand the file to RP-083
 - [X] T016 Record status "implemented, awaiting re-review" and counted 4 (1 direct) + merged N in `specs/rp-082-c12-r1-evidence/verification.md`; leave `checklists/evidence.md` open for the reviewer
 
 ## Dependencies

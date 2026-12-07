@@ -1,6 +1,6 @@
 # Data model: Evidence C10-R2
 
-Base schema: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions for
+Base schema: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions for
 this round are in **bold**.
 
 - **Reason C10-R2** (`reasons[1]` in `lit/C10.json`): id, text, revised_text (unchanged unless contradicted; any change logged in wording_log), status (narrowed), links[],

@@ -69,7 +69,7 @@ Checklist `checklists/argument.md` (0/17) stays open for the reviewer.
 
 ## Red team RP-149 (2026-12-03)
 
-Input: `docs/lab/paper/lit/redteam-C12.json` (claim_verdict **narrow**).
+Input: `docs/lab/paper/evidence/literature/redteam-C12.json` (claim_verdict **narrow**).
 
 | Node field | Change | Source |
 |---|---|---|

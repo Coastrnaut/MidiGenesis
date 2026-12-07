@@ -17,7 +17,7 @@ Every task commits its own paths and pushes to origin research/paper.
 
 **Independent test**: re-scan reports 0 places outside the exempt list; a sample of replaced tokens resolves to commits.
 
-- [X] T004 [US1] Apply to docs/lab/paper/** except manuscript.md, ledger.json, preregistration.json and exp/x8-plan.md; check that `_pin.commit` in docs/lab/paper/audit/manifest.json equals the pin in every audit record (reread pin equality, SC-001); commit
+- [X] T004 [US1] Apply to docs/lab/paper/** except manuscript.md, ledger.json, preregistration.json and exp/x8-plan.md; check that `_pin.commit` in docs/lab/paper/archive/reread-audit/manifest.json equals the pin in every audit record (reread pin equality, SC-001); commit
 - [X] T005 [US1] Apply to docs/lab/eng-support/** except the RP-185 script rp169_probe.py; run `python -I docs/lab/eng-support/tools/rp167_check.py` (0 errors); commit
 - [X] T006 [US1] Apply to the remaining docs/lab/** (round6 non-generated files: inventory.md, paper-code-mismatches.md, experiments-path-map.md, ledger.json; process/, cookbook/ and other folders except RP-185 scripts); commit
 - [X] T007 [US1] Apply to specs/rp-*/** (except specs/rp-187-commit-repoint); commit

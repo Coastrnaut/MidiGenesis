@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R3'][0];print(len(r['links']),len(r['contrary']))"`
+1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R3'][0];print(len(r['links']),len(r['contrary']))"`
    Expected: links 3 + merged supports (up to 9), contrary 0 + 1 if de Clercq merged.
 2. arxiv:2108.05064 (Chang et al.) has `directness` `indirect`.
 3. Merged items carry `revision` 3, `merged_from`, `music_domain`, `verification`, `review_status` "awaiting re-review".

@@ -70,7 +70,7 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 **Goal**: paper text for C13 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T029 Verify the code facts of paper-code-mismatches item(s) 13, 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/evolution/campaign.cpp:160-164 (unguarded composite), MG-622 guards in src/mcp/evolution_tools.cpp only, src/cli/main.cpp:204-235 (CLI analyze subset), src/analysis/ranking.cpp unknown policy; MG-622 pending in the engineering ledger
-- [X] T030 Correct `docs/lab/paper/lit/C13.json` to match the code, neutrally and without product promises: C13-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T030 Correct `docs/lab/paper/evidence/literature/C13.json` to match the code, neutrally and without product promises: C13-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T031 Correct `docs/lab/paper/argument-nodes/C13.md`: Qualifiers: MG-622 guards cover MCP evolve tools only; CLI campaign unguarded (six fields <= 275); shorten fields, never drop them
 - [X] T032 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C13.json` parses
 

@@ -157,7 +157,7 @@ method dependence (SSIMuse baseline, FAD failure, low recall at high precision i
   ends "implemented, awaiting re-review". Two lead gates apply: no write to `lit/C18.json` before the lead's
   "proceed" message, and a merged entry counts only after the lead's independent re-review
   (`review-round3-C18.json` or later).
-- **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R4 only),
+- **FR-008**: Writes MUST be limited to `docs/lab/paper/evidence/literature/C18.json` (reason C18-R4 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.
 - **FR-009**: Quotes MUST be under 15 words; open access only; no provider spend; the OpenAlex key only as a bearer

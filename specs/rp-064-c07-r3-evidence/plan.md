@@ -14,7 +14,7 @@ data only.
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`); JSON/JSONL/CSV research files
 **Primary Dependencies**: none required; OpenAlex/Crossref only for the optional search
-**Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R3), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C07.json` (reason C07-R3), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`
 **Testing**: Python -I validators: JSON parses; C07-R3 >= 3 counted, >= 1 direct (expected 5 and 2); `note` contains no claim that all links are indirect; argument_note <= 4 sentences
 **Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
@@ -44,9 +44,9 @@ specs/rp-064-c07-r3-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C07.json              reason C07-R3 only (note; argument_note if non-compliant)
-docs/lab/paper/lit/search-log-C07.jsonl  file-check line; optional queries tagged C07-R3
-docs/lab/paper/lit/screening-C07.csv     rows only if the optional search examines hits
+docs/lab/paper/evidence/literature/C07.json              reason C07-R3 only (note; argument_note if non-compliant)
+docs/lab/paper/evidence/literature/search-log-C07.jsonl  file-check line; optional queries tagged C07-R3
+docs/lab/paper/evidence/literature/screening-C07.csv     rows only if the optional search examines hits
 ```
 **Structure Decision**: edit only C07-R3; other reasons are edited sequentially by the same worker.
 

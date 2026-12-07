@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm RP-046..RP-049 tasks T010/T011/T011/T015 are done and `docs/lab/paper/lit/C03.json` parses
+- [X] T001 Confirm RP-046..RP-049 tasks T010/T011/T011/T015 are done and `docs/lab/paper/evidence/literature/C03.json` parses
 - [X] T002 Create directory `docs/lab/paper/argument-nodes/` if absent
 
 ## Phase 2: Foundational
@@ -43,7 +43,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 - [X] T011 Lead adversarial check (review-round8-C03.json: node follows from counted links) of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
 - [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
-- [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
+- [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/evidence/literature/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
 - [X] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing) — done: 02bf2980 (argument-map edges reconciliation, C03 node edges); docs/lab/paper/argument-map.md Edges rows for C03
 
 ## Phase 7: Convergence

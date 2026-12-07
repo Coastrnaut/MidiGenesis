@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only, after the lead's "proceed" and after RP-058 finished writing `docs/lab/paper/lit/C06.json`
+**Gate**: Phase B only, after the lead's "proceed" and after RP-058 finished writing `docs/lab/paper/evidence/literature/C06.json`
 (single writer, order RP-058 → RP-059 → RP-060 → RP-061).
 
 Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-059-c06-r2-evidence`,
@@ -12,8 +12,8 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv` to `sk-c06/backup-rp059/` with sha256
-- [X] T002 List existing C06-R2 `work_key`s from `docs/lab/paper/lit/C06.json` into `sk-c06/rp059-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C06.json`, `lit/search-log-C06.jsonl`, `lit/screening-C06.csv` to `sk-c06/backup-rp059/` with sha256
+- [X] T002 List existing C06-R2 `work_key`s from `docs/lab/paper/evidence/literature/C06.json` into `sk-c06/rp059-existing.txt`
 
 ## Phase 2: Foundational
 
@@ -30,24 +30,24 @@ Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-
 - [X] T007 [US1] For each of the six works, find the PDF in `docs/pdf/`, recompute sha256 against `cache_sha256`; if missing, fetch lawfully once (arXiv direct with >= 3 s spacing; ACM or ACL open-access copy only) into `docs/pdf/`; record in `sk-c06/rp059-verify.json`
 - [X] T008 [US1] Read each locator yourself (MusiChat Sec 3.3, Fig 6, Table 1; Louie p7 "Building Up, Bit-by-Bit"; minimal edits Sec 3, Table 2; PDB Sec 5.2-5.3, Fig 6-7, Table 1; RARR Sec 2.2, 5.3, Table 1; Snell Sec 6.1, Fig 6) and confirm or correct findings (<= 2 sentences, quotes < 15 words); decide directness by the umbrella rule (music + measured or coded result for direct) in `sk-c06/rp059-verify.json`
 - [X] T009 [US1] Decide merge vs "excluded: redundant" per research D5 (direct, or a method not already present) and record in `sk-c06/rp059-verify.json`
-- [X] T010 [US1] Merge passing works into C06-R2 `links` in `docs/lab/paper/lit/C06.json`: all scout fields kept, `"revision": 3`, `"merged_from"` (Snell: `["scout-llm","scout-contra"]`, contrary bearing copied into `counterevidence`), verified `directness` with `scout_directness` if different, `halves` (`"damage"`, `"confined"` or `"both"`), `verification`, `"review_status": "awaiting re-review"`
-- [X] T011 [US1] Append one decision row per work to `docs/lab/paper/lit/screening-C06.csv` with `claim_reason` C06-R2
+- [X] T010 [US1] Merge passing works into C06-R2 `links` in `docs/lab/paper/evidence/literature/C06.json`: all scout fields kept, `"revision": 3`, `"merged_from"` (Snell: `["scout-llm","scout-contra"]`, contrary bearing copied into `counterevidence`), verified `directness` with `scout_directness` if different, `halves` (`"damage"`, `"confined"` or `"both"`), `verification`, `"review_status": "awaiting re-review"`
+- [X] T011 [US1] Append one decision row per work to `docs/lab/paper/evidence/literature/screening-C06.csv` with `claim_reason` C06-R2
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Independent test**: quickstart step 5.
 
-- [X] T012 [US2] Rewrite C06-R2 `argument_note` in `docs/lab/paper/lit/C06.json` in at most 4 sentences per research D8: damage from unrestricted revision, fewer losses with confined edits, concession (confinement needs a correct location; iterative regeneration can still raise pass rates), MidiGenesis locations come from deterministic checks; mark merged support "pending re-review"
+- [X] T012 [US2] Rewrite C06-R2 `argument_note` in `docs/lab/paper/evidence/literature/C06.json` in at most 4 sentences per research D8: damage from unrestricted revision, fewer losses with confined edits, concession (confinement needs a correct location; iterative regeneration can still raise pass rates), MidiGenesis locations come from deterministic checks; mark merged support "pending re-review"
 
 ## Phase 5: User Story 3 - Directness settled (P1)
 
 **Independent test**: quickstart step 1.
 
-- [X] T013 [US3] If no merged link is direct: run >= 6 queries over >= 2 sources per research D7, append to `docs/lab/paper/lit/search-log-C06.jsonl` (tag `RP-059 no-direct`), screen hits into `lit/screening-C06.csv`, and add `no_direct_search` to C06-R2 in `lit/C06.json`; if a direct link was merged, log the decision to skip the trail in `lit/search-log-C06.jsonl` notes instead
+- [X] T013 [US3] If no merged link is direct: run >= 6 queries over >= 2 sources per research D7, append to `docs/lab/paper/evidence/literature/search-log-C06.jsonl` (tag `RP-059 no-direct`), screen hits into `lit/screening-C06.csv`, and add `no_direct_search` to C06-R2 in `lit/C06.json`; if a direct link was merged, log the decision to skip the trail in `lit/search-log-C06.jsonl` notes instead
 
 ## Phase 6: Polish
 
-- [X] T014 Validate `docs/lab/paper/lit/C06.json` parses and run `specs/rp-059-c06-r2-evidence/quickstart.md` checks
+- [X] T014 Validate `docs/lab/paper/evidence/literature/C06.json` parses and run `specs/rp-059-c06-r2-evidence/quickstart.md` checks
 - [X] T015 Record status "implemented, awaiting re-review" and any flags for the lead (relabelled scout directness; identifier corrections) during converge in `specs/rp-059-c06-r2-evidence/tasks.md`
 
 ## Dependencies

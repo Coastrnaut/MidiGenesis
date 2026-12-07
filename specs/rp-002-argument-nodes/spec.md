@@ -90,7 +90,7 @@ text above, they supersede it.
 ### Lead decisions 2026-12-03 (T047, T030, T056)
 
 - Q: Where does the FR-007 per-node check live? → A: The independent review files
-  `docs/lab/paper/lit/review-round*-C##.json` are the per-node checks (their `node_review` holds the objections, their
+  `docs/lab/paper/evidence/literature/review-round*-C##.json` are the per-node checks (their `node_review` holds the objections, their
   closure field the resolution). `adversarial-review.md` "Round 2 (node checks)" indexes them: one line per claim naming
   the latest review file with a `node_review`, its closure and the FR-007 verdict (pass, revise, concede). That index
   is the round-2 record FR-007 and the Clarification above ask for; the argument-map status column names the same file.

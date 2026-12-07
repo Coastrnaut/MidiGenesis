@@ -550,7 +550,7 @@ bytes, and both hashes were searched for in every tracked file (`git ls-files`; 
     `e02/analysis.py` (`form_score`), `e29/analysis.py` (`auto_trace`). The runner's own script hash normalises CRLF
     (`run_experiment.py:108-116`, `sha256_lf`). These records describe the Windows checkout. If a later check ever
     compares them with the live scripts, it must hash LF bytes; flag this to the MG-965 equivalence-removal owner.
-  - 33 paper literature files (`docs/lab/paper/lit/review-*.json`) and `docs/lab/paper/tools/integrate.py` in
+  - 33 paper literature files (`docs/lab/paper/evidence/literature/review-*.json`) and `docs/lab/paper/tools/integrate.py` in
     `docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.json` `inputs`; and
     `docs/lab/engineering/protocol/prompts/tuning.json` in `docs/lab/paper/exp/x8-results.json`. These are evidence
     records, not test pins. Track B treats a re-run of them on Linux as a line-ending difference

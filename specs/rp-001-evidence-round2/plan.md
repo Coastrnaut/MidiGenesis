@@ -12,7 +12,7 @@ read; independent reviewers re-review; the integration lead merges with the exis
 ## Technical Context
 **Language/Version**: Python 3 (stdlib) for the paper toolchain; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: `docs/lab/paper/tools/integrate.py`; registries Crossref, DataCite, arXiv; OpenAlex (bearer key file)
-**Storage**: per-claim files `docs/lab/paper/lit/C##.json`, `search-log-C##.jsonl`, `screening-C##.csv`, `review-*.json`; PDF cache `out/paper-cache/` (gitignored)
+**Storage**: per-claim files `docs/lab/paper/evidence/literature/C##.json`, `search-log-C##.jsonl`, `screening-C##.csv`, `review-*.json`; PDF cache `out/paper-cache/` (gitignored)
 **Testing**: integration rerun + validation-report counts; ledger acceptance per RP task; `ctest -R "^(governance|docs)\."` not affected (no specs/MG files)
 **Target Platform**: Windows research worktree `.claude/worktrees/research-paper`
 **Project Type**: research documentation package
@@ -42,7 +42,7 @@ specs/rp-001-evidence-round2/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/      C##.json, search-log-C##.jsonl, screening-C##.csv (workers); review-*.json (reviewers)
+docs/lab/paper/evidence/literature/      C##.json, search-log-C##.jsonl, screening-C##.csv (workers); review-*.json (reviewers)
 docs/lab/paper/tools/integrate.py   renders argument_note (lead)
 docs/lab/paper/          assertionoutline.md, claim-evidence-matrix.csv, evidence-register.json,
                          bibliography.bib, counterarguments.md, validation-report.md (regenerated), ledger.json

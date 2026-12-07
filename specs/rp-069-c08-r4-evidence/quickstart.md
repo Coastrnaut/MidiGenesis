@@ -1,7 +1,7 @@
 # Quickstart: validate C08-R4
 
 From `C:/GIT/MidiGenesis`:
-1. `python -I -c "import json;r=json.load(open('docs/lab/paper/lit/C08.json',encoding='utf-8'))['reasons'][3];m=[l for l in r['links'] if l.get('merged_from')=='scout-repro'];print(r['id'],len(r['links']),len(m),sum(l['directness']=='direct' for l in r['links']))"`
+1. `python -I -c "import json;r=json.load(open('docs/lab/paper/evidence/literature/C08.json',encoding='utf-8'))['reasons'][3];m=[l for l in r['links'] if l.get('merged_from')=='scout-repro'];print(r['id'],len(r['links']),len(m),sum(l['directness']=='direct' for l in r['links']))"`
    → `C08-R4 8 3 5` if all three merge (fewer if any is dropped; counted links unchanged at 3).
 2. For each merged link: `revision` 3, `merged_from` "scout-repro"; `sha256sum` of its `docs/pdf/` file equals
    `cache_sha256`.
