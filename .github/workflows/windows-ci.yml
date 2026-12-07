@@ -203,7 +203,6 @@ jobs:
           path: ~/ci-test-cost
           key: ctest-cost-${{ github.run_id }}
           restore-keys: ctest-cost-
-          enableCrossOsArchive: true
       # Every shard computes the same greedy longest-first split from the recorded durations (a RUN_SERIAL test costs
       # its full duration, a parallel one a quarter, matching -j 4) and keeps its own part. Tests with no recorded
       # duration count 10 s. Without any recorded durations the shards fall back to the interleaved split -I <n>,,8.
@@ -303,7 +302,9 @@ jobs:
   test-summary:
     needs: [build-release, test]
     if: always()
-    runs-on: ubuntu-latest
+    # Windows like the shards: the durations cache it saves is restored there, and actions/cache stores a path outside
+    # the workspace relative to it, which lands elsewhere on another OS.
+    runs-on: windows-2025
     timeout-minutes: 10
     steps:
       - name: Download the shard logs
@@ -357,7 +358,6 @@ jobs:
         with:
           path: ~/ci-test-cost
           key: ctest-cost-${{ github.run_id }}
-          enableCrossOsArchive: true
   # Debug compile check of the full build, on every push (CLAUDE.md: "CI keeps the Debug compile check for the full
   # and the core build"), build only. C54: through sccache again, but without debug information
   # (CMAKE_MSVC_DEBUG_INFORMATION_FORMAT empty, the developer override in cmake/MidiGenesisCompilerCache.cmake): the
