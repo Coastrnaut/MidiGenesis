@@ -832,6 +832,90 @@
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
     {
+      "path": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "count": 4,
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "count": 118,
