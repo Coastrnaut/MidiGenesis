@@ -3722,6 +3722,20 @@ def freeze_step(base: Path, logs: Path, label: str, cmd, env=None) -> bool:
             return False
 
 
+def deploy_qt(base: Path, logs: Path, name: str, tree: Path) -> bool:
+    """Put the Qt runtime beside the Qt-linking CLIs of base/<name> with the local Qt's windeployqt (no download), so
+    the bin folder runs without Qt on PATH; a tree whose CMakeCache.txt names no Qt6_DIR (core-release) needs none."""
+    cache = tree / "CMakeCache.txt"
+    qt_dir = next((ln.split("=", 1)[1].strip() for ln in cache.read_text(encoding="utf-8", errors="replace").splitlines()
+                   if ln.startswith("Qt6_DIR:")), "") if cache.is_file() else ""
+    exes = [p for p in sorted((base / name).glob("*.exe")) if b"Qt6Core.dll" in p.read_bytes()]
+    if not qt_dir or not exes:
+        return True
+    tool = Path(qt_dir).parents[2] / "bin" / "windeployqt.exe"
+    return freeze_step(base, logs, f"{name}-deploy", [str(tool), "--release", "--no-translations",
+                                                      "--no-compiler-runtime", *map(str, exes)])
+
+
 def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
     """Configure, build and copy each configuration from a detached worktree at base/src; outcome build_failed names
     the configuration and step."""
@@ -3766,6 +3780,9 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             if (base / name).exists():
                 shutil.rmtree(base / name)
             shutil.copytree(out, base / name)
+            if not deploy_qt(base, logs, name, tree):
+                return {"outcome": "build_failed", "retried": retried,
+                        "problems": [f"{name}: Qt runtime (logs/{name}-deploy.log)"]}
     finally:
         for _ in range(3):   # a just-ended build can hold files for a moment
             if git_run(main, "-c", "core.longpaths=true", "worktree", "remove", "--force", str(src),
