@@ -14,6 +14,16 @@ and `level_set_mismatch`), and the E06 and E60 case-set checks (`cases.json` aga
 per-song and per-metric summaries (`control_value`, the raw table of `stratum_songs`, `signed_rho`, `song_rows`,
 `verdict`, `cluster_rows`, `metric_rows`) with the statistics they use from `scripts/experiments/stats.py`.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Where do the level results for the level-set check come from: running the planting in process, or recorded files? → A: Both. `--recorded LIST` (the migrated E43 script records `validity levels` per song and seed and passes the list) and `--regenerate-from levels:DIR` (in process, every `.mgl` of DIR, seeds 20261203..20261205). Tests use recorded and in-process inputs on development and synthetic songs only.
+- Q: Which comparison decides `matches` for a case set: file bytes or values? → A: Values, as the Python (`frozen != make_cases()`); the result still reports the sha256 of the frozen file bytes and of the canonical regenerated set, and the differing entries are identified by `case` id (added, removed or changed).
+- Q: What does the level check return when the manifest itself is not the frozen one? → A: Outcome `manifest_not_frozen`, `matches` false, `differing` null, no comparison (E43 `freeze_check` returns before comparing); exit 0, as every verdict.
+- Q: Is a mismatch an error exit? → A: No. Verdicts (`matches`, `differs`, `level_set_mismatch`, `manifest_not_frozen`) are `result.outcome` with exit 0; only usage (2), I/O (3), parse (4) and validation (5) are error exits.
+- Q: Which stratum label and minimum cluster count does the summary use? → A: The list's `stratum` (default `main`, overridable with `--stratum`) and 12 clusters (E43 `MIN_CLUSTERS`), overridable with `--min-clusters N` (N >= 2) for the synthetic test with few songs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check a frozen set against its regeneration (Priority: P1)
