@@ -36,7 +36,7 @@ endif()
 # Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
 # chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.
 set(MG_R7_ORACLE_M5_REV 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)  # main before the M5 rewrites (MG-942..944)
-foreach(_e e39 e32)
+foreach(_e e39 e32 e50)
     set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
     add_test(NAME evidence.r7_oracle_${_e}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M5_REV}
@@ -54,6 +54,10 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r6_e32 PROPERTIES FIXTURES_REQUIRED r7_oracle_e32
                              ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}")
     endif()
+    if(TEST research.r6_e50)  # MG-943
+        set_tests_properties(research.r6_e50 PROPERTIES FIXTURES_REQUIRED r7_oracle_e50
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}")
+    endif()
     # MG-942: old analysis vs step list + `mg_evidence entry analyze` (E39 on the old test's planted roots, S; E32 on
     # every simulated studio case of the old test recorded as MG-909 files, P). mg_evidence only, no studio binary.
     if(TARGET mg_evidence AND TARGET midigenesis_studio_core)
@@ -70,5 +74,12 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 600
                              FIXTURES_REQUIRED r7_oracle_e32 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-943: E50 on every simulated studio case of the old test recorded as MG-909 files (P)
+        add_test(NAME research.r7_equiv_e50
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e50/test_e50_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
     endif()
 endif()
