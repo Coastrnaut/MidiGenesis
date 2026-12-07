@@ -12,6 +12,8 @@ Results go to out/eng-support/rp172/ (gitignored): plain.json (merged per run) a
 Status 2026-12-05: RP-172 is a finished measurement. The Round 6 C++ tooling work (MG-836..869) ported most of
 these checks to `mg_repo_check` or `cmake -P` under unchanged CTest names (map: docs/lab/process/cpp-tooling-renames.md),
 so the tool now skips every check whose Python script no longer exists and says which it skipped.
+Status 2026-12-07: MG-969 removes tests/scripts/mg_unittest_parallel.py (it had no callers). The PAR
+wrapper below is kept as a record of how RP-172 measured; a check whose wrapper or script is gone is skipped.
 """
 from __future__ import annotations
 

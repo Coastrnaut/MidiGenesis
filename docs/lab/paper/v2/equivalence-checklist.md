@@ -144,6 +144,14 @@ A converted test is an oracle for some product function. It must not compute its
 - **No round trip through the same code.** Writing with `smf.cpp` and reading back with `smf.cpp` proves nothing about the format. An SMF test checks bytes against pinned fixtures or hand-written byte arrays. The same holds for MGL format and parse, for the theory checker (no `src/theory` checker or key estimator in its oracle) and for statistics (no `paired_stats` or the new evidence module in a test of it).
 - The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply to any fixture generator a converted test uses.
 
+- **Ruling 2026-12-07 (MG-967 D2): a shared third-party library is allowed; shared product code is not.** T1 asks for independence from the product code under test. It does not ask for independence from third-party libraries the product also uses. A workspace schema or fault oracle in the Qt runner may read the database through Qt's SQLite driver, on the same SQLite build as the product, under four conditions.
+  1. Its allow-list names only the SQLite or Qt Sql target and test support. It names no workspace service target or header, and none of the product's schema, migration or SQL-string code. The governance check of 6.1 enforces this.
+  2. The expected schema (tables, columns, types, indexes, `user_version`) and the expected fault outcomes are hand-written constants or sha256-pinned fixtures. They are never read from the product's DDL or computed by product code.
+  3. Faults are injected at the byte level: truncation, or byte flips at pinned offsets, and journal or WAL file removal. They are not injected through product calls. Only the read-back may use SQLite, for example `PRAGMA integrity_check`, `sqlite_master` and `PRAGMA table_info`.
+  4. One planted schema mismatch and one planted corruption make the converted oracle fail, recorded in the T2 mutation log.
+
+  The residual risk is a SQLite defect that hides itself in both the write and the read path. SQLite is not the subject of these tests, so that risk is accepted and named in the group spec. If any of the four conditions cannot be met, the oracle stays in Python.
+
 ### 6.2 Verdict equivalence (T2)
 
 For each converted file:
