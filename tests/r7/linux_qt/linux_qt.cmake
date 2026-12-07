@@ -26,4 +26,26 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(test_r7_linux_services)
     add_test(NAME qt.r7_linux_services COMMAND mg_qt_tests test_r7_linux_services)
     set_tests_properties(qt.r7_linux_services PROPERTIES ENVIRONMENT "${_mg_r7lq_env}" TIMEOUT 300)
+
+    # MG-991: the studio window opens and closes offscreen in both shells (studio runner; isolated paths, mock devices).
+    if(TARGET mg_gui)
+        mg_test_program(mg_studio_tests test_r7_linux_offscreen r7/linux_qt/test_r7_linux_offscreen.cpp)
+        target_link_libraries(test_r7_linux_offscreen PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+        set_target_properties(test_r7_linux_offscreen PROPERTIES AUTOMOC ON)
+        mg_apply_flags(test_r7_linux_offscreen)
+        add_test(NAME gui.r7_linux_offscreen COMMAND mg_studio_tests test_r7_linux_offscreen)
+        set_tests_properties(gui.r7_linux_offscreen PROPERTIES ENVIRONMENT "${_mg_r7lq_env}" TIMEOUT 300 RUN_SERIAL TRUE)
+    endif()
+endif()
+
+# MG-991: pinned Windows outputs of the studio hosts and the MGL command line, one cross-platform catalog pin, and the
+# Linux-only host checks (cmake -P script; the exit code is the verdict).
+if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis_mcp)
+    add_test(NAME cli.r7_linux_hosts
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>"
+                "-DPINS=${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/host-pins.txt" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_linux_hosts" -P "${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_hosts.cmake")
+    set_tests_properties(cli.r7_linux_hosts PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
