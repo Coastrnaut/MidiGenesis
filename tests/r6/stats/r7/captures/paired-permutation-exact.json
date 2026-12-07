@@ -1,0 +1,21 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "method" : "permutation_test",
+  "n" : 6,
+  "p" : 0.125,
+  "p_greater" : null,
+  "p_less" : null,
+  "p_two_sided" : 0.125,
+  "pairs" : 6,
+  "schema" : "mg.stats.paired/1",
+  "test" : "permutation",
+  "test_result" : 
+  {
+    "exact" : true,
+    "mean" : 0.28333333333333333,
+    "n" : 6,
+    "p_two_sided" : 0.125
+  },
+  "zeros" : 1
+}

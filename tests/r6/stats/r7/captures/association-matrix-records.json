@@ -1,0 +1,28 @@
+{
+  "matrix" : 
+  {
+    "excluded" : [],
+    "metrics" : [ "density", "swing" ],
+    "n" : 
+    [
+      [ 4, 4 ],
+      [ 4, 4 ]
+    ],
+    "n_songs" : 4,
+    "rho" : 
+    [
+      [ 1.0, -1.0 ],
+      [ -1.0, 1.0 ]
+    ]
+  },
+  "method" : "matrix",
+  "overrides" : 
+  {
+    "MAX_UNKNOWN_SHARE" : 
+    {
+      "given" : 0.5,
+      "registered" : 0.20000000000000001
+    }
+  },
+  "schema" : "mg.stats.association/1"
+}

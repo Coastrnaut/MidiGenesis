@@ -1,0 +1,83 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "hl" : 
+  {
+    "effect" : "hodges_lehmann_shift",
+    "estimate" : 0.30000000000000004,
+    "interval" : [ 0.074999999999999997, 0.55000000000000004 ],
+    "level" : 0.94999999999999996,
+    "method" : "percentile_bootstrap_ci",
+    "n_clusters" : 10,
+    "n_units" : 10,
+    "resamples" : 10000,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 1
+  },
+  "mde" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "bound" : 5.0,
+    "n" : 10,
+    "note" : null,
+    "reached" : true,
+    "reps" : 200,
+    "seed" : 20261203,
+    "target" : 0.80000000000000004,
+    "test" : "wilcoxon_signed_rank (one-sided, p_greater)",
+    "tol" : 0.0050000000000000001,
+    "value" : 0.8251953125
+  },
+  "method" : "wilcoxon_signed_rank_exact",
+  "n" : 9,
+  "overrides" : 
+  {
+    "POWER_REPS" : 
+    {
+      "given" : 200,
+      "registered" : 10000
+    }
+  },
+  "p" : 0.0390625,
+  "p_greater" : 0.01953125,
+  "p_less" : 0.986328125,
+  "p_two_sided" : 0.0390625,
+  "pairs" : 10,
+  "schema" : "mg.stats.paired/1",
+  "test" : "wilcoxon",
+  "test_result" : 
+  {
+    "exact" : true,
+    "min_attainable_p" : 0.00390625,
+    "n" : 9,
+    "p_greater" : 0.01953125,
+    "p_less" : 0.986328125,
+    "p_two_sided" : 0.0390625,
+    "pairs" : 10,
+    "ties" : false,
+    "w_minus" : 5.0,
+    "w_plus" : 40.0,
+    "zeros" : 1
+  },
+  "tost" : 
+  {
+    "different" : true,
+    "equivalent" : false,
+    "estimate" : 0.30000000000000004,
+    "hl_order" : 11,
+    "interval90" : [ 0.074999999999999997, 0.55000000000000004 ],
+    "interval95" : [ 0.050000000000000003, 0.59999999999999998 ],
+    "kind" : "paired_location",
+    "margin" : 0.5,
+    "method" : "wilcoxon_tost_hl_exact",
+    "n" : 10,
+    "outcome" : "difference",
+    "p_difference" : 0.0390625,
+    "p_lower" : 0.0009765625,
+    "p_tost" : 0.087890625,
+    "p_upper" : 0.087890625
+  },
+  "zero_method" : "wilcox",
+  "zeros" : 1
+}

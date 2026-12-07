@@ -679,7 +679,7 @@ Result<Json> cmdAssociation(Invocation& inv) {
 
 CatalogInfo associationCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["method"], "properties": {
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
         "method": {"type": "string", "enum": ["spearman", "kendall", "icc", "auc", "cliff", "kappa", "cluster_mean_t", "matrix", "mtmm"]},
         "x": {"type": "array", "items": {"type": "number"}}, "y": {"type": "array", "items": {"type": "number"}},
@@ -908,7 +908,7 @@ Result<Json> cmdBootstrap(Invocation& inv) {
 
 CatalogInfo bootstrapCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["method"], "properties": {
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
         "method": {"type": "string", "enum": ["percentile", "cluster", "bca"]},
         "units": {"type": "array", "items": {"type": "number"}, "description": "percentile, bca"},

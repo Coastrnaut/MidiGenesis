@@ -6,6 +6,7 @@ bootstrap-bca-clusters | 0 | stats bootstrap --params '{"method": "bca", "cluste
 bootstrap-bca-one | 0 | stats bootstrap --params '{"method": "bca", "units": [4]}'
 bootstrap-bca-flat | 0 | stats bootstrap --params '{"method": "bca", "units": [2, 2, 2, 2]}' --resamples 50
 bootstrap-empty | 0 | stats bootstrap --params '{"method": "percentile", "units": []}'
+bootstrap-data | 0 | stats bootstrap --data {here}/data/bootstrap-units.json --params '{"statistic": "median"}' --resamples 200
 - | 2 | stats bootstrap
 - | 2 | stats bootstrap --params '{"method": "jackknife", "units": [1, 2]}'
 - | 2 | stats bootstrap --params '{"method": "percentile", "clusters": [[1]]}'
