@@ -16,16 +16,20 @@ project(MidiGenesis
     DESCRIPTION "Local-first algorithmic multitrack MIDI composition engine"
     LANGUAGES CXX)
 
-# Platforms (CLAUDE.md, owner amendment 2026-12-06): native Windows x64 MSVC is the primary platform and the only one
-# for runs of record; Linux x64 with GCC or Clang is the second platform (MG-983 presets linux-gcc*, linux-clang*).
+# Platforms (CLAUDE.md, owner amendments 2026-12-06 and 2026-12-07, constitution 2.3.0 Principle I): native Windows x64
+# MSVC is the primary platform and the only one for runs of record; Linux x64 with GCC or Clang (MG-983 presets
+# linux-gcc*, linux-clang*) and macOS arm64 with AppleClang (presets macos-appleclang*) are development platforms.
 # MinGW is refused. Other toolchains are unsupported portability experiments (MG-132).
 if(MINGW)
     message(FATAL_ERROR "MidiGenesis does not build with MinGW: use MSVC x64 on Windows (windows-msvc presets) "
                         "or GCC/Clang on Linux x64 (linux-gcc or linux-clang presets).")
 endif()
-if(NOT (WIN32 AND MSVC) AND NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$"))
-    message(WARNING "MidiGenesis builds natively on Windows x64 MSVC (primary) and Linux x64 GCC/Clang (second "
-                    "platform). Other toolchains are unsupported portability experiments (MG-132).")
+if(NOT (WIN32 AND MSVC) AND NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+   AND NOT (APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$" AND (CMAKE_OSX_ARCHITECTURES STREQUAL "arm64"
+            OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64"))))
+    message(WARNING "MidiGenesis builds natively on Windows x64 MSVC (primary, the only platform for runs of record), "
+                    "and on Linux x64 GCC/Clang and macOS arm64 AppleClang (development platforms). Other toolchains "
+                    "are unsupported portability experiments (MG-132).")
 endif()
 if(MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "MidiGenesis requires an x64 MSVC toolchain (got 32-bit).")
