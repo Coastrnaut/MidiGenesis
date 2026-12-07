@@ -718,6 +718,24 @@ const std::vector<Decl>& AMENDMENTS() {
          "realises 24 R6-004 songs x 5 seeds x 4 engine families = 480 as registered; single-item amendment, lands "
          "before MG-769; engineering-only, no research id",
          true, {}, "", "", {"MG-897"}, {}},
+        {"round7pre1206", "2026-12-06",
+         "owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of "
+         "round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", "
+         "CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, "
+         "mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof "
+         "on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan "
+         "docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+         true, {}, "", "", {"MG-898", "MG-899", "MG-900", "MG-901", "MG-902", "MG-903", "MG-904", "MG-905", "MG-906",
+          "MG-907", "MG-908", "MG-909", "MG-910", "MG-911", "MG-912", "MG-913", "MG-914", "MG-915", "MG-916",
+          "MG-917", "MG-918", "MG-919", "MG-920", "MG-921", "MG-922", "MG-923", "MG-924", "MG-925", "MG-926",
+          "MG-927", "MG-928", "MG-929", "MG-930", "MG-931", "MG-932", "MG-933", "MG-934", "MG-935", "MG-936",
+          "MG-937", "MG-938", "MG-939", "MG-940", "MG-941", "MG-942", "MG-943", "MG-944", "MG-945", "MG-946",
+          "MG-947", "MG-948", "MG-949", "MG-950", "MG-951", "MG-952", "MG-953", "MG-954", "MG-955", "MG-956",
+          "MG-957", "MG-958", "MG-959", "MG-960", "MG-961", "MG-962", "MG-963", "MG-964", "MG-965", "MG-966",
+          "MG-967", "MG-968", "MG-969", "MG-970", "MG-971", "MG-972", "MG-973", "MG-974", "MG-975", "MG-976",
+          "MG-977", "MG-978", "MG-979", "MG-980", "MG-981", "MG-982", "MG-983", "MG-984", "MG-985", "MG-986",
+          "MG-987", "MG-988", "MG-989", "MG-990", "MG-991", "MG-992", "MG-993"},
+         {}},
     };
     return a;
 }
