@@ -4746,6 +4746,8 @@ Output schema (`result`):
 
 registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
 
+**Incomplete catalog record**: missing or invalid params_schema
+
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
@@ -4761,69 +4763,7 @@ Examples:
 Parameter schema:
 
 ```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "all": {
-      "description": "every registered metric (default: the baseline set)",
-      "type": "boolean"
-    },
-    "branch": {
-      "description": "branch whose head is addressed, default main",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "engine_mode": {
-      "description": "realise the MGL plan in this engine mode (MGL plan inputs only)",
-      "enum": [
-        "default",
-        "boundary-aware"
-      ],
-      "type": "string"
-    },
-    "groove": {
-      "description": "assert no groove (MGL plan inputs only)",
-      "enum": [
-        "0"
-      ],
-      "type": "string"
-    },
-    "humanize": {
-      "description": "assert the unhumanised realisation (MGL plan inputs only)",
-      "enum": [
-        "off"
-      ],
-      "type": "string"
-    },
-    "mgl": {
-      "description": "an MGL plan outside any workspace (opens like --input)",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "revision": {
-      "description": "revision id instead of a branch head",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "seeds": {
-      "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)",
-      "maxLength": 2200,
-      "minLength": 1,
-      "pattern": "^[0-9]+(,[0-9]+)*$",
-      "type": "string"
-    },
-    "weights": {
-      "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
+null
 ```
 
 Output schema (`result`):
@@ -4991,6 +4931,8 @@ Output schema (`result`):
 
 metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality
 
+**Incomplete catalog record**: missing or invalid params_schema
+
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
@@ -5003,47 +4945,7 @@ Examples:
 Parameter schema:
 
 ```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "branch": {
-      "description": "branch whose head is addressed, default main",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "composite": {
-      "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)",
-      "type": "boolean"
-    },
-    "mgl": {
-      "description": "an MGL plan outside any workspace (opens like --input)",
-      "maxLength": 4096,
-      "minLength": 1,
-      "type": "string"
-    },
-    "revision": {
-      "description": "revision id instead of a branch head",
-      "maxLength": 256,
-      "minLength": 1,
-      "type": "string"
-    },
-    "seeds": {
-      "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)",
-      "maxLength": 2200,
-      "minLength": 1,
-      "pattern": "^[0-9]+(,[0-9]+)*$",
-      "type": "string"
-    },
-    "weights": {
-      "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
-      "maxLength": 64,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
+null
 ```
 
 Output schema (`result`):

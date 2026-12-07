@@ -378,7 +378,7 @@ registry metrics of one revision (--all: every registered metric; --seeds LIST; 
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `interpretation`, `realisation`, `report`, `schema`, `scope`, `seams`, `seeds`, `source`, `unknown_count`
+- Answer fields: `composite`, `interpretation`, `realisation`, `report`, `schema`, `scope`, `seams`, `seeds`, `source`, `unknown_count`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio metrics
