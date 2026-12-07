@@ -265,3 +265,31 @@ Reconcile live paths with the existing process/cleanup-2026-12, scripts-consolid
 
 Propose source-of-truth and retention classifications for every paper/lab area and a path/caller inventory before any physical archive move. Use existing tooling and role boundaries; no new MG/RP IDs, ledger writes, migrations or builds without authorization. No cleanup should disrupt evidence freeze, active gates or ongoing literature audit. Send PM/engineering a concise proposal with current SHAs, protected paths, link validation and safe timing. Keep any implementation proposal separate from the independently verified source audit. Ask the owner only for actual decisions needed to execute later changes; do not re-ask existing decisions.
 ```
+
+## 12. Execution record (research lead, 2026-12-07, baseline main 453d19d2e)
+
+Done, as additive changes only (no file moved, deleted or rewritten; no frozen file touched):
+
+- **CLEAN-01** reader guide: [paper/README.md](paper/README.md). It has six entry points, current status, the measured, design, planned and not-tested split, the review history and the authoritative-versus-derived table, checked against the docstrings of `tools/integrate.py` and `tools/build_sources.py`.
+- **CLEAN-02** lab landing: a navigation section added at the top of [README.md](README.md). The MG-255 discovery-lab guide below it is unchanged, byte for byte.
+- **CLEAN-03 and CLEAN-04**: covered by the paper guide's authoritative-versus-derived table and its review-history table. Every review wave stays reachable as written.
+- **CLEAN-06 and CLEAN-07** inventory: [process/cleanup-2026-12/lab-inventory.csv](process/cleanup-2026-12/lab-inventory.csv). It holds all 2,655 tracked files with bytes, git blob, last commit, class, owner, the count of code and document files that name each path, examples and identical copies. The counts come from a token index of every tracked text file. Paths built at run time (directory globs, load order) are not seen, so a count of 0 means "not named", not "unused".
+- **CLEAN-09** quick public-artifact check: no tracked PDF under docs/lab, and no API key, access token or private-key pattern found by a pattern search. This is not a full licence review.
+
+Findings that change the plan:
+
+- **No duplicated documents.** The only byte-identical files are 22 groups of small per-feature stubs in `engineering/research/register/feature-map/` (one record per MG id, identical because the content is generic) and three empty search results in `paper/lit/candidates/scout-contra/`. The empty results are a negative-result record. Neither group is redundant.
+- **1,255 files are named nowhere, but they are not unused.** 1,140 are engineering per-feature records; the rest are discovery cycles (read by `lab_tool check`), song MIDI fixtures, `paper/lit/candidates/` searches and the two simulated review waves, which the paper tools load by directory and in load order. Removing them would change counts or break checks.
+
+Deferred, with the reason and the earliest safe time:
+
+| Item | Reason | Earliest |
+|---|---|---|
+| Physical archive of `paper/lit/`, `review2/`, `peer-review/`, `audit/` | `integrate.py`, `build_sources.py` and `reread_audit.py` load these folders by glob and in load order; counts would change; the paper is pinned | after the Round 6 evidence pack and Paper v2, with a before/after integration diff (CLEAN-08, CLEAN-11) |
+| Any change under `round6/` | frozen registration and generator; entry hashes | never for the frozen files; navigation only |
+| `paper/v2/` reorganisation | pre-run notes and rules are fixed before results | after Paper v2 |
+| `engineering/` (1,776 files) | engineering-owned; ledger, report and gate dependencies; Round 7 work is active | proposal sent to engineering for a window after the freeze |
+| Generated views (`sources.csv`, `SOURCES.md`, `assertionoutline.md`, the matrix) made generated-on-demand | named by documents and checks; reproduction must be shown first | after Paper v2 |
+| Loose root files (`engineering-plan.md`, `mcp-trial.md`, `production-strategy.md`, `ai-songwriting-agenda.md`, `literature-llm-composition.md`, `pipeline-map.md`) grouped into a folder | each is named by 6 to 66 other files | post-freeze move with a path map, if the owner wants it |
+| Concise venue manuscript and supplement (CLEAN-10) | Paper v2 results not yet in | after Paper v2 |
+| Full licence and privacy review of derived records (CLEAN-09) | needs per-source licence data | with the next source-register update |
