@@ -402,19 +402,25 @@ class Context:
         self.notes.append(note)
 
     def rel(self, value: str) -> str:
-        """A path inside the root, relative to it (no home-directory path in the outputs)."""
+        """A path inside the root, relative to it; one elsewhere under the home folder as ~/<rest> (no home-directory
+        path in the outputs, chore C46a-2)."""
         try:
             p = Path(value)
             if p.is_absolute():
-                return p.resolve().relative_to(self.root).as_posix()
-        except (ValueError, OSError):
+                p = p.resolve()
+                if p.is_relative_to(self.root):
+                    return p.relative_to(self.root).as_posix()
+                home = Path.home().resolve()
+                if p.is_relative_to(home):
+                    return "~/" + p.relative_to(home).as_posix()
+        except (ValueError, OSError, RuntimeError):
             pass
         return value
 
     def short(self, value: str) -> str:
         """rel(), and only the file name for an absolute path outside the root (temp folders hold the user name)."""
         v = self.rel(value)
-        return Path(v).name if Path(v).is_absolute() else v
+        return Path(v).name if Path(v).is_absolute() or v.startswith("~/") else v
 
     # ------------------------------------------------------------------------------------------------------ songs
     def song_path(self, arm, unit, seed, ext=".mid") -> Path:
