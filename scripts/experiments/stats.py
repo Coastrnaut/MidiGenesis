@@ -1429,6 +1429,28 @@ def raw_row(unit, reference, value=None, seed=None, ok=True, cluster=None):
     return row
 
 
+def raw_arm_rows(unit, reference, seeds, a, b):
+    """Rows of one unit whose source value is mean(arm a over its valued seeds) minus mean(arm b over its valued seeds).
+    a, b: {seed: value} for the seeds where each arm ran (None = ran, value unknown). A seed where an arm did not run
+    is a technical_failure row. When both arms are valued on the same seeds each row is that seed's difference;
+    otherwise (one arm lost a seed the other kept) the rows of the seeds valued in both carry the unit's source value,
+    so the seed mean under as_registered reproduces the source (with no common seed, the first valued seed carries it).
+    A seed that ran in both arms without a value in both is null (unknown)."""
+    va = {s: v for s, v in a.items() if v is not None}
+    vb = {s: v for s, v in b.items() if v is not None}
+    unit_value = mean(list(va.values())) - mean(list(vb.values())) if va and vb else None
+    carry = sorted(set(va) & set(vb), key=seeds.index) or ([s for s in seeds if s in va or s in vb][:1]
+                                                             if unit_value is not None else [])
+    rows = []
+    for s in seeds:
+        if s in carry:
+            value = va[s] - vb[s] if set(va) == set(vb) else unit_value
+            rows.append(raw_row(unit, reference, value, s, True))
+        else:
+            rows.append(raw_row(unit, reference, None, s, s in a and s in b))
+    return rows
+
+
 def write_raw_table(out_dir, rows, reference, preregistered=None, skipped=()):
     """Write raw.json (mg.multiverse.raw/1) into the run folder and return its path."""
     import json

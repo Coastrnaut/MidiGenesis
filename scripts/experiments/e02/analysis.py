@@ -506,15 +506,11 @@ def write(ctx, name, obj):
 
 def raw_table(ctx, s3, rows):
     """C13: E39's raw table of the primary: per S3 song and seed, full minus flat form score (null when the brief has no
-    section order); a seed where either arm was not scored is a technical failure."""
-    at = {(r["unit"], r["arm"], r["seed"]): r for r in rows if r["stratum"] == "S3"}
-    out = []
-    for u in s3:
-        for seed in u["seeds"]:
-            a, b = at.get((u["unit"], "full", seed)), at.get((u["unit"], "flat", seed))
-            ok = bool(a and b and a["status"] == b["status"] == "scored")
-            value = a["score"] - b["score"] if ok and "score" in a and "score" in b else None
-            out.append(stats.raw_row(u["unit"], "flat", value, seed, ok))
+    section order); a seed where either arm was not scored is a technical failure (stats.raw_arm_rows)."""
+    def arm(u, name):
+        return {r["seed"]: r.get("score") for r in rows
+                if (r["stratum"], r["unit"], r["arm"], r["status"]) == ("S3", u["unit"], name, "scored")}
+    out = [x for u in s3 for x in stats.raw_arm_rows(u["unit"], "flat", list(u["seeds"]), arm(u, "full"), arm(u, "flat"))]
     stats.write_raw_table(ctx.out_dir, out, "flat")
 
 
