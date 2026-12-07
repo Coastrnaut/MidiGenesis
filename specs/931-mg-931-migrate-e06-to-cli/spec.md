@@ -108,6 +108,16 @@ visible test mode; the pinned behaviours each have a test.
   response into the run folder's `steps/` folder and lists it in steps.json with its sha256 and the producing call
   number or attempt sequence; the analysis refuses a step file whose producing call is not in the listing or attempts
   log, or whose sha256 differs (reversible lead decision).
+- Q: Which revision is the oracle? → A: The last commit on the group branch before the E06 script is rewritten (the
+  merge-base with main at implementation time), named in the equivalence report; the old test loads its export.
+- Q: What is E06's not_run case? → A: The runner's own not_run record for the entry (a dry run whose preflight stops
+  the entry before analysis); old and new give the same record. The "no binaries for configuration release" record
+  is the planted technical-failure-adjacent not_estimable case kept as today.
+- Q: How are dry runs bounded? → A: Through the runner's dry-run pair bound or the test-overrides mode (at most 8
+  pairs, both principals and every condition the bound reaches), never by editing SIZES or cases.json.
+- Q: What if the MCP host binary is absent in a dry run? → A: The same record as the old script (the MCP apply
+  reports a technical status and the pair is `excluded: case proposal` or `excluded: concurrent change`); no fallback
+  to the CLI principal.
 
 ## Requirements *(mandatory)*
 
@@ -149,7 +159,8 @@ visible test mode; the pinned behaviours each have a test.
   load-path-only diff; new tests MUST cover each pinned behaviour (lock-case geometry, both principals, refusal
   classes) and the refusals against the new code.
 - **FR-011**: Equivalence MUST be mechanical (`mg_evidence equiv run|compare`) on synthetic songs from non-registered
-  seeds and planted cases only (the E06 row allows S and P), at most 8 pairs per dry run; never registered mode, the
+  seeds and planted cases only (the E06 row allows S and P), at most 8 pairs per dry run (runner bound or test
+  overrides, never an edit of SIZES or cases.json); the oracle is the pre-rewrite revision named in the report; never registered mode, the
   R6-004 songs as run inputs, the holdout, its backup or the sealed briefs; estimates on S inputs are never written to a
   report or message; numbers differ only within reproduction-rules.md Track B tolerances where floating-point order
   differs.
