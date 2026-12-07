@@ -1,0 +1,27 @@
+{
+  "method" : "cluster",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 300,
+      "registered" : 10000
+    }
+  },
+  "row" : 
+  {
+    "effect" : "shift",
+    "estimate" : 1.05,
+    "interval" : [ 0.5, 2.5 ],
+    "level" : 0.90000000000000002,
+    "method" : "cluster_bootstrap_ci",
+    "n_clusters" : 4,
+    "n_units" : 8,
+    "resamples" : 300,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.bootstrap/1",
+  "statistic" : "median"
+}

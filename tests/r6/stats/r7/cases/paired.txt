@@ -1,0 +1,15 @@
+# MG-899 `studio stats paired`: synthetic differences only (no registered input). Fields: capture | exit | words.
+paired-wilcoxon | 0 | stats paired --params '{"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5, 0.9, -0.3, 0.6, 0.25]}' --hl --tost-margin 0.5 --mde-power 0.8 --reps 200
+paired-sign-pratt | 0 | stats paired --params '{"diffs": [0.5, -0.5, 0.5, 0.0, 1.0, -1.0, 1.0, 0.0, 0.25, 2.0, -0.25, 0.5]}' --test sign --zero-method pratt --alternative less
+paired-permutation-exact | 0 | stats paired --params '{"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5]}' --test permutation
+paired-permutation-sampled | 0 | stats paired --params '{"diffs": [0.55, -0.45, 1.55, -1.45, 2.55, -2.45, 3.55, -3.45, 4.55, -4.45, 5.55, -5.45, 6.55, -6.45, 7.55, -7.45, 8.55, -8.45, 9.55, -9.45]}' --test permutation --seed 7
+paired-clusters-hl | 0 | stats paired --data {here}/data/paired-clusters.json --hl --resamples 500 --level 0.9
+paired-empty | 0 | stats paired --params '{"diffs": []}'
+paired-all-zero | 0 | stats paired --params '{"diffs": [0, 0.0, 0]}' --alternative greater
+- | 2 | stats paired --params '{"diffs": [1, 2]}' --test ttest
+- | 2 | stats paired --params '{"diffs": [1, 2]}' --test permutation --alternative greater
+- | 2 | stats paired --params '{"diffs": [1, 2]}' --tost-margin 0
+- | 2 | stats paired --params '{"diffs": [1, 2], "x": 1}'
+- | 2 | stats paired
+- | 2 | stats paired --data {here}/data/paired-clusters.json --params '{"clusters": [[1]]}'
+- | 2 | stats paired --data {here}/data/no-such-file.json

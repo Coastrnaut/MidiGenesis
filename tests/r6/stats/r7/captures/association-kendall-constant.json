@@ -1,0 +1,7 @@
+{
+  "estimate" : null,
+  "method" : "kendall",
+  "n" : 3,
+  "overrides" : {},
+  "schema" : "mg.stats.association/1"
+}

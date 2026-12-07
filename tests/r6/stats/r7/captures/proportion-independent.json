@@ -1,0 +1,38 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "fisher" : 
+  {
+    "p_greater" : 0.026775496297187066,
+    "p_less" : 0.99523494573550197,
+    "p_two_sided" : 0.053550992594374132,
+    "table" : 
+    [
+      [ 12, 8 ],
+      [ 5, 15 ]
+    ]
+  },
+  "form" : "independent",
+  "k1" : 12,
+  "k2" : 5,
+  "level" : 0.94999999999999996,
+  "n1" : 20,
+  "n2" : 20,
+  "overrides" : {},
+  "p" : 0.053550992594374132,
+  "reason" : null,
+  "risk_difference" : 
+  {
+    "effect" : "risk_difference",
+    "estimate" : 0.34999999999999998,
+    "interval" : [ 0.044422628965917921, 0.57784482054404473 ],
+    "level" : 0.94999999999999996,
+    "method" : "newcombe_hybrid_score",
+    "n_1" : 20,
+    "n_2" : 20,
+    "n_clusters" : 40,
+    "n_units" : 40,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.proportion/1"
+}

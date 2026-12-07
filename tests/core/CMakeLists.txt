@@ -802,6 +802,28 @@ mg_apply_flags(r6_stats_parity)
 add_test(NAME core.r6_stats_parity_reference COMMAND mg_core_tests r6_stats_parity reference
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/fixtures/published_examples.json")
 set_tests_properties(core.r6_stats_parity_reference PROPERTIES PASS_REGULAR_EXPRESSION "r6_stats_parity_reference: OK")
+# MG-898..MG-902 (Round 7 G7a): the stats.py C++ port (include/midigenesis/analysis/experiment_stats.h) against oracle
+# pins written by tests/r6/stats/r7/make_pins.py from stats.py and against the MG-721 reference files (Qt-free).
+mg_test_program(mg_core_tests r7_stats_check r6/stats/r7/r7_stats_check.cpp)
+target_link_libraries(r7_stats_check PRIVATE mg_core)
+mg_apply_flags(r7_stats_check)
+foreach(_r7 IN ITEMS portable_math python_rng draw_order)
+    add_test(NAME core.r7_stats_${_r7} COMMAND mg_core_tests r7_stats_check ${_r7} "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins")
+    set_tests_properties(core.r7_stats_${_r7} PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_${_r7}: OK" TIMEOUT 300)
+endforeach()
+# MG-899: the paired methods against the MG-721 reference files
+add_test(NAME core.r7_stats_paired COMMAND mg_core_tests r7_stats_check paired "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_paired PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_paired: OK" TIMEOUT 300)
+# MG-900: the proportion functions against the reference files exact_mcnemar, exact_binomial, fisher_exact, rule_of_three
+# and wilson_ci, plus the Python-integer conversions (round half to even, subnormal division, OverflowError).
+add_test(NAME core.r7_stats_proportion COMMAND mg_core_tests r7_stats_check proportion "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_proportion PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_proportion: OK" TIMEOUT 300)
+add_test(NAME core.r7_stats_association COMMAND mg_core_tests r7_stats_check association "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_association PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_association: OK" TIMEOUT 300)
+add_test(NAME core.r7_stats_adjust COMMAND mg_core_tests r7_stats_check adjust "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_adjust PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_adjust: OK" TIMEOUT 300)
+add_test(NAME core.r7_stats_bootstrap COMMAND mg_core_tests r7_stats_check bootstrap "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_bootstrap PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_bootstrap: OK" TIMEOUT 300)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
