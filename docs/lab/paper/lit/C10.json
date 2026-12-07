@@ -404,7 +404,7 @@
      "directness": "direct",
      "counterevidence": "This is itself contrary evidence.",
      "cache_sha256": "a00a3c23bc9090706b73cbe8e467088c6749ea692f61e70b22b30db1cf7e5a08",
-     "cache_file": "docs/lab/pdf/c10-redteam/2604.27438.pdf",
+     "cache_file": "docs/lab/pdf/2604.27438.pdf",
      "source_url": "https://arxiv.org/pdf/2604.27438",
      "verdict_proposed": "contrary",
      "music_domain": false,
@@ -413,7 +413,7 @@
      "verification": {
       "identity": "openalex verified 2026-12-04: W7159593765",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c10-redteam/2604.27438.pdf",
+      "pdf": "docs/lab/pdf/2604.27438.pdf",
       "locator_read": true,
       "date": "2026-12-04",
       "notes": "OpenAlex-rerun lead screened under C10-R4 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R1 (LLM-app instance of declared-vs-observed recipients); for R4 coded mixed and indirect."
@@ -937,7 +937,7 @@
      "directness": "direct",
      "counterevidence": "This is itself contrary evidence.",
      "cache_sha256": "39360a361b02f21119703b80fec55acd48164f3701be1168dfcc7e143202cdfe",
-     "cache_file": "docs/lab/pdf/c10-redteam/2610.05586.pdf",
+     "cache_file": "docs/lab/pdf/2610.05586.pdf",
      "source_url": "https://arxiv.org/pdf/2610.05586",
      "verdict_proposed": "contrary",
      "music_domain": false,
@@ -946,7 +946,7 @@
      "verification": {
       "identity": "openalex verified 2026-12-04: W7220688404",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c10-redteam/2610.05586.pdf",
+      "pdf": "docs/lab/pdf/2610.05586.pdf",
       "locator_read": true,
       "date": "2026-12-04",
       "notes": "OpenAlex-rerun lead screened under C10-R2 (title/abstract: opposes, direct); full text read 2026-12-04; counted under C10-R2: direct (LLM agents), strengthens the conceded clause."
@@ -1964,7 +1964,7 @@
      "directness": "direct",
      "counterevidence": "This is itself contrary evidence.",
      "cache_sha256": "31c4909142422035883b3e73157b02e3a589b7ace2c70a3f9bd9a0a6c266f206",
-     "cache_file": "docs/lab/pdf/c10-redteam/2609.18526.pdf",
+     "cache_file": "docs/lab/pdf/2609.18526.pdf",
      "source_url": "https://arxiv.org/pdf/2609.18526",
      "verdict_proposed": "contrary",
      "music_domain": false,
@@ -1973,7 +1973,7 @@
      "verification": {
       "identity": "openalex verified 2026-12-04: W7213530856",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c10-redteam/2609.18526.pdf",
+      "pdf": "docs/lab/pdf/2609.18526.pdf",
       "locator_read": true,
       "date": "2026-12-04",
       "notes": "OpenAlex-rerun lead screened under C10-R1 (title/abstract: opposes, direct); full text read 2026-12-04; recorded as a C10-R4 contrary entry, not a counted link (new point: a local server log outside the transcript control); not counted under R1 (supports no outbound transmission; exposure duplicates the conceded POMACS/Ollama in the Wild items).",

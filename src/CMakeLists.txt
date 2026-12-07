@@ -103,6 +103,17 @@ mg_apply_flags(mg_core)
 if(NOT MSVC)
     target_compile_options(mg_core PRIVATE -ffp-contract=off)
 endif()
+# Chore C18: portable_math.cpp is compiled with precise floating point in every configuration, so a build with
+# CXXFLAGS=/fp:fast (the MG-769 fp-fast-probe) or -ffast-math still compiles it with binary64 evaluation
+# (FLT_EVAL_METHOD 0) and no contraction. Source options follow CMAKE_CXX_FLAGS on the command line, so they win.
+# In the default build (/fp:precise already) the object file is unchanged.
+if(MSVC)
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/portable_math.cpp" PROPERTIES
+        COMPILE_OPTIONS "/fp:precise")
+else()
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/portable_math.cpp" PROPERTIES
+        COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off")
+endif()
 
 # MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
 # is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the

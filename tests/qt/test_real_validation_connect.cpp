@@ -18,6 +18,7 @@
 
 #include "../support/mock_http_server.h"
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/qt/credentials.h"
 
@@ -64,12 +65,29 @@ private slots:
     void aisongUnknownOutcomeNotResent();
     void checkpointReplayRefusesChangedRequest();
     void capIsClamped();
+    void shareFlagsRefusedWithoutSending();
+    void shareCapRefusesBeforeSending();
+    void keyRingRolloverIsAnnouncedBeforeTheNextCall();
+    void spendTotalShowsOpeningBalanceAndItIsEnforced();
 
 private:
     QTemporaryDir dir_;
     QString keyFile_;
     int run(const QStringList& args) { return mgrv::run(QStringList{QStringLiteral("real_validation")} + args); }
     QString path(const QString& name) const { return dir_.filePath(name); }
+    // A MOCK key-ring ledger (labels and caps only; no key exists anywhere) in its own folder, since the share files and
+    // the opening balance live beside the ledger.
+    QString ringLedger(const QString& folder, std::int64_t firstKeyCapMicros, std::int64_t firstKeySpentMicros) {
+        QDir().mkpath(path(folder));
+        ai::KeyRingLedger l;
+        if (!ai::addKey(l, "k1", firstKeyCapMicros).ok() || !ai::addKey(l, "k2").ok()) return {};
+        l.keys[0].spentMicros = firstKeySpentMicros;
+        const QString file = QDir(path(folder)).filePath("keyring-ledger.json");
+        return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
+    }
+    QStringList shareRun(const QString& ledger, const QString& out) {
+        return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes"};
+    }
 };
 
 void TestRealValidationConnect::initTestCase() {
@@ -369,6 +387,139 @@ void TestRealValidationConnect::capIsClamped() {
     QCOMPARE(code, 3);
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["cap_usd"].asDouble(), 91.711733);  // owner, 2026-12-03
+}
+
+// ---------------- chore C15: Round 6 shares on the MG-871 key ring (MOCK keys and MOCK adapter only) ----------------
+void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
+    const QString ledger = ringLedger("ring-flags", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    // The reserve is owner-only: no flag selects it.
+    QStringList reserve = shareRun(ledger, path("share-reserve"));
+    reserve[reserve.indexOf("research")] = "reserve";
+    QCOMPARE(run(reserve), 2);
+    QCOMPARE(run({"aisong", "--out", path("share-other"), "--work", path("share-other-w"), "--provider", "claude", "--share", "owner",
+                  "--key-ring-ledger", ledger, "--mock", "yes"}),
+             2);
+    // A mock key-ring run must name its own ledger; --spend-file cannot redirect a share.
+    QCOMPARE(run({"aisong", "--out", path("share-noledger"), "--work", path("share-noledger-w"), "--provider", "claude", "--share", "research",
+                  "--mock", "yes"}),
+             2);
+    QCOMPARE(run(shareRun(ledger, path("share-spendfile")) + QStringList{"--spend-file", path("elsewhere.jsonl")}), 2);
+    // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
+    QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_}), 3);
+    const Json r = readJson(QDir(path("share-none")).filePath("result.json"));
+    QVERIFY2(QString::fromStdString(r["error"].asString()).contains("--share research|engineering"), r.dump().c_str());
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+}
+
+void TestRealValidationConnect::shareCapRefusesBeforeSending() {
+    const QString ledger = ringLedger("ring-cap", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    // The research share already holds 39.99 of its 40 USD: the first request's worst case does not fit.
+    const QString share = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-research.jsonl");
+    QFile f(share);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":39.99})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":39.99})" "\n");
+    f.close();
+    const QString out = path("share-cap");
+    QCOMPARE(run(shareRun(ledger, out) + QStringList{"--cap", "1000"}), 3);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["cap_usd"].asDouble(), 40.0);  // --cap is clamped to the share
+    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    QCOMPARE(readLines(share).size(), 2);  // nothing was added to the share
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    QCOMPARE(l.value().combinedSpentMicros(), std::int64_t(0));
+    QCOMPARE(l.value().combinedReservedMicros(), std::int64_t(0));  // the key ring's reservation was released
+}
+
+void TestRealValidationConnect::keyRingRolloverIsAnnouncedBeforeTheNextCall() {
+    // k1 has 0.001 USD left: the first request's worst case rolls the ring over to k2, announced before the call.
+    const QString ledger = ringLedger("ring-roll", 1'000'000, 999'000);
+    QVERIFY(!ledger.isEmpty());
+    const QString out = path("share-roll");
+    QCOMPARE(run(shareRun(ledger, out)), 0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["mock"].asBool(), true);
+    QVERIFY(r["mock_adapter_calls"].asInt() >= 2);
+    const QStringList wire = readLines(QDir(out).filePath("wire.jsonl"));
+    QVERIFY(!wire.isEmpty());
+    const Json first = Json::parse(wire.front().toStdString()).value();
+    QCOMPARE(QString::fromStdString(first["event"].asString()), QString("key_ring"));  // before the first dispatch
+    QCOMPARE(QString::fromStdString(first["kind"].asString()), QString("rollover"));
+    const QString text = QString::fromStdString(first["text"].asString());
+    QVERIFY2(text.contains("k1") && text.contains("k2") && !text.contains("sk-"), qPrintable(text));
+    std::set<std::string> keys;
+    for (const auto& kv : first.asObject()) keys.insert(kv.first);
+    QVERIFY(keys == std::set<std::string>(std::begin(mgrv::kWireNoticeFields), std::end(mgrv::kWireNoticeFields)));
+    int rollovers = 0;
+    for (const auto& line : wire)
+        if (Json::parse(line.toStdString()).value()["event"].asString() == "key_ring") ++rollovers;
+    QCOMPARE(rollovers, 1);  // never a silent or repeated switch
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    QCOMPARE(QString::fromStdString(l.value().active), QString("k2"));
+    QCOMPARE(l.value().rollovers.size(), std::size_t(1));
+    QVERIFY(l.value().find("k2")->spentMicros > 0);
+    QCOMPARE(l.value().find("k1")->spentMicros, std::int64_t(999'000));  // nothing charged to the key that could not cover it
+    QCOMPARE(l.value().combinedReservedMicros(), std::int64_t(0));
+}
+
+void TestRealValidationConnect::spendTotalShowsOpeningBalanceAndItIsEnforced() {
+    const QString ledger = ringLedger("ring-total", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QString totals = path("spend-total-0.json");
+    // Before any key-ring run: the worst-case seed applies and is shown, not yet recorded; spend-total writes nothing.
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
+    Json t = readJson(totals);
+    QVERIFY2(QString::fromStdString(t["lines"].asArray().front().asString()).startsWith("opening balance: 91.711733 USD (worst-case seed: Round 5 cap, spend file absent"),
+             t.dump().c_str());
+    QCOMPARE(t["opening_balance"]["recorded"].asBool(), false);
+    const QString balance = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl");
+    QVERIFY(!QFileInfo::exists(balance));
+    // The first key-ring run records the seed (one entry) and spends under the research share.
+    QCOMPARE(run(shareRun(ledger, path("share-total-1"))), 0);
+    QCOMPARE(readLines(balance).size(), 1);
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
+    t = readJson(totals);
+    QCOMPARE(t["opening_balance"]["recorded"].asBool(), true);
+    QCOMPARE(t["opening_balance"]["entries"].asInt(), std::int64_t(1));
+    QCOMPARE(t["combined"]["opening_usd"].asDouble(), 91.711733);
+    QCOMPARE(t["combined"]["cap_usd"].asDouble(), 491.711733);
+    QVERIFY(t["shares"]["research"]["spent_usd"].asDouble() > 0.0);
+    QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 40.0);
+    QCOMPARE(t["shares"]["reserve"]["selectable"].asBool(), false);
+    QVERIFY(91.711733 + 40.0 + 160.0 + 200.0 <= 491.711733 + 1e-9);  // every share fits under the combined cap
+    const std::string all = t.dump();
+    QVERIFY(all.find("sk-") == std::string::npos && all.find("keyring-ledger.json") == std::string::npos);  // no key text, no path
+    // An owner-measured figure replaces the seed only by an appended entry; here a (test) quote that leaves almost no room.
+    QFile f(balance);
+    QVERIFY(f.open(QIODevice::Append | QIODevice::Text));
+    f.write(R"J({"amount_usd":491.7,"source":"owner 2026-12-07 (test fixture quote)","date":"2026-12-07","note":"measured"})J" "\n");
+    f.close();
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
+    t = readJson(totals);
+    QCOMPARE(t["opening_balance"]["entries"].asInt(), std::int64_t(2));
+    QVERIFY(QString::fromStdString(t["lines"].asArray().front().asString()).startsWith("opening balance: 491.700000 USD (owner 2026-12-07"));
+    // The combined cap now refuses the next request before sending (the opening balance counts).
+    const QString out = path("share-total-2");
+    QCOMPARE(run(shareRun(ledger, out)), 3);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    bool refused = false;
+    for (const auto& line : readLines(QDir(out).filePath("wire.jsonl"))) {
+        const Json o = Json::parse(line.toStdString()).value();
+        if (o["event"].asString() == "refused" && o["cap_usd"].asDouble() == 491.711733) refused = true;
+    }
+    QVERIFY(refused);
+    // A later entry may not reuse the seed text (a replacement quotes the owner): the file is then refused.
+    QVERIFY(f.open(QIODevice::Append | QIODevice::Text));
+    f.write(R"({"amount_usd":0,"source":"worst-case seed: Round 5 cap, spend file absent","date":"2026-12-08","note":"x"})" "\n");
+    f.close();
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 3);
+    QCOMPARE(run(shareRun(ledger, path("share-total-3"))), 3);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)

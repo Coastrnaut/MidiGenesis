@@ -168,3 +168,35 @@ none of them is freeze-critical and no id is created for them. (c) was changed b
 - **(f)** ADVISORY for Round 6. E51 reports the two known development defects (MG-877 FR-018) as categorised
   inter-implementation disagreement; the fix does not land before the freeze.
 - **(g)** ADVISORY, chore C8.
+
+## Chore C16 (slot-1 agent, branch chore/c16-e15-poller-retry, 2026-12-06; lead decision, reversible, before the MG-769 freeze)
+
+### (i) E15 poller start retry under 0xC0000142 start-failure bursts
+
+- **Finding** (lead): during machine-wide 0xC0000142 start-failure bursts, one failed PowerShell start in E15's Bound
+  sweep set the unit to `poller_unavailable`, and `research.r6_e15` failed.
+- **Change** (scripts/experiments/run_experiment.py): `poll_process` now runs a poller start check before it launches
+  the measured studio CLI. The check runs the same `Get-NetTCPConnection -State Bound` cmdlet on the runner's own
+  process, with up to 3 tries 2 s apart (`POLLER_START_TRIES`, `POLLER_RETRY_WAIT_S`). It retries only a PowerShell that
+  produced no measurement: a start error, a timeout or a non-zero exit such as 0xC0000142. A completed sweep is never
+  retried. Every retry finishes before the CLI launch, so the observation window is never shortened. If all 3 tries
+  fail, the unit is still `poller_unavailable` and is never treated as a late-started measurement. In-run sweeps keep
+  MG-779's existing 2 tries with no wait, unchanged. No measured value, threshold, ordering or result field changed.
+- **Traceability**: every polled call in attempts.jsonl now carries `poller_start_attempts`, the number of poller start
+  attempts for that unit. Each retry is also listed under Notes in deviations.md. result.json is unchanged.
+- **Equivalence** (research's conditions 1-3; E15 is a check entry, so there is no deviation row). Code and tests are
+  in commit a0086bb00 (first version 3f40e5f84).
+  - Tests: `research.r6_e15` passed (1331 s) on the slot's Release build. Its new planted part is
+    `start_retry_checks` in tests/r6/e15/test_e15.py. With 1 or 2 failed starts (an OSError, then exit 0xC0000142),
+    `bound_rows` returns the same rows as with no failure. With 3 failed starts it raises OSError. Through
+    `run_unit`: 0 or 1 failed start gives `observed` with 1 or 2 attempts; 3 failed starts give
+    `poller_unavailable` with error `poller start: ...` and 3 attempts. Every failed start was the start check on the
+    runner's own pid, and the poller was ready before the CLI launched (`ready_at <= launched_at`).
+  - Dev-fixture comparison: the E15 dry run on 2 dev songs and 2 dev briefs through main's runner and through this
+    branch's runner, with the same binaries. Both gave outcome not_estimable from 191 studio calls.
+    - result.json is identical once the run-to-run timing fields are masked (`achieved_interval_ms_max`, `sweeps`).
+    - deviations.md is identical apart from the run start time.
+    - result.md is byte-identical.
+    - attempts.jsonl is identical once timing, envelope hashes and the temporary root path are masked and
+      `poller_start_attempts` is dropped. The branch has `poller_start_attempts` 1 on all 190 polled calls.
+    - Endpoints, exits, ok flags and error codes are identical on every call.
