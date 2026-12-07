@@ -293,6 +293,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
 # MG-729 (R6-182) operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
 # scripts/experiments/studio.py against op-cli.md, catalog validation before any process starts, the one exit table.
 # cli.r6_operator_wrapper_smoke is registered in tests/cli/CMakeLists.txt.
+# MG-905 (Round 7 G7b): scripts/experiments/validated_methods.json equals a fresh `studio stats validate --out` from the
+# repository root; every id validated, bound to a mg::xstats:: function and a studio stats command, one deviation each.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME governance.r7_stats_binding
+             COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_binding" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/binding.cmake")
+    set_tests_properties(governance.r7_stats_binding PROPERTIES LABELS governance TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "r7_stats_binding: OK")
+endif()
 set(_mg729 "${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/wrapper")
 add_test(NAME governance.r6_operator_wrapper_table
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${_mg729}/wrapper_table.cmake")
