@@ -639,6 +639,148 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:53 EST, Mac: **F4 values: exact macOS vs Windows-pin mismatches for the 14 C48-2 tests (integ base
+  `cb4236bb9`, Release, canonical TMPDIR; all 14 fail here).** Values are printed at full precision; hex is the IEEE
+  bit pattern.
+  - **Three headline findings for F4:**
+    1. **Every difference is floating point, none is RNG.** In analyze_seeds, analyze_composite and seam_table the notes,
+       SMF/notes shas, counts and seeds are identical. Only libm-sensitive metrics differ (sin/cos/FFT/erfc).
+    2. **The C++ `pymath::lgamma` (CPython 3.12 port) matches the Windows pins bit for bit, 2000/2000.** The macOS libm
+       differences come from erfc, exp, sin and pow.
+    3. **Part of the governance failures is Python 3.15, not macOS.** Homebrew has Python 3.15.2, whose `math.lgamma`
+       no longer follows the 3.12 algorithm (1564/2000 equal to the pins). It also says 'division by zero' where the pin
+       has 'float division by zero', and the runtime field reads 'CPython 3.15'. A pin set for "macOS libm" must not
+       absorb these: either pin Python 3.12 for the parity oracle (the CI image or a uv-installed 3.12), or key the
+       Python pins on the Python version as well.
+  - **core.r7_stats_python_math and core.r7_stats_python_math_forged_crt** (same 5 values; forged_crt fails because its
+    FAIL regex matches `MISMATCH`). Across all 2000 erfc values, 969 are exact, 1023 are 1–4 ULP (allowed) and 8 are over
+    4 ULP, 5 of which are pinned. Exp has 15/2000 values 1 ULP off (allowed). Lgamma has 0 differences.
+
+    | case | macOS | Windows pin | diff |
+    |---|---|---|---|
+    | erfc(2.110174390675672) [761] | 3f6749ea343823ac | 3f6749ea343823b1 | 5 ULP |
+    | erfc(3.6029090992574737) [1036] | 3e975e637668527b | 3e975e6376685274 | 7 ULP |
+    | erfc(2.531846929383293) [1255] | 3f3677f157292b6a | 3f3677f157292b6f | 5 ULP |
+    | erfc(2.2844868086590644) [1715] | 3f543a7e719da7d7 | 3f543a7e719da7dc | 5 ULP |
+    | erfc(2.948754099837667) [1845] | 3effea81e9573d0d | 3effea81e9573d13 | 6 ULP |
+  - **core.metric_baseline:** reference_trance `expression.velocity_arc` is 0.21133881785045178 on macOS vs the pin
+    0.21133881785045175 (1 ULP, `std::sin` at analysis.cpp:533).
+  - **core.r7_stats_multiverse** (4 of 54 checks: robust, large, d1_min_clusters_above, d1_min_clusters_below) and
+    **cli.r7_stats_multiverse** (robust, robust-result, robust-param on both hosts): the only differences are BCa upper
+    bounds, `curve.specifications[i].interval[1]`:
+
+    | i | macOS | Windows | diff |
+    |---|---|---|---|
+    | 9,15,27,33,45,51,63,69 | 4.1646781603102525 | 4.164678160310256 | 4 ULP |
+    | 17,53 | 3.9848551104257 | 3.9848551104257006 | 1 ULP |
+    | 23,59,95,131 | 3.9672532982909914 | 3.967253298290992 | 1 ULP |
+    | 35,71 | 3.9952245996627904 | 3.995224599662791 | 1 ULP |
+
+    For the cases pinned only by sha (macOS vs pin): large 4d6453c3… vs 26da3e1b…; d1_above 6bdfb397… vs 08f3ad61…;
+    d1_below 14c4c72b… vs 6a89d1cd…. An erfc +3 ULP perturbation shows only BCa endpoints are sensitive (235 leaves in
+    large, 14 in each d1 case).
+  - **cli.r7_stats_proportion** (4 captures × 2 hosts):
+
+    | capture.key | macOS | Windows | diff |
+    |---|---|---|---|
+    | single-mde-none .clopper_pearson[0] | 0.05274495052631728 | 0.052744950526317266 | 2 ULP |
+    | single-large .clopper_pearson[1] | 0.2360804475035299 | 0.23608044750352997 | 2 ULP |
+    | paired .risk_difference.interval[0] | -0.019434504291916177 | -0.01943450429191637 | 56 ULP (rel 1.0e-14) |
+    | paired .risk_difference.interval[1] | 0.33279117080792203 | 0.3327911708079221 | 1 ULP |
+    | independent .risk_difference.interval[0] | 0.0444226289659182 | 0.04442262896591792 | 40 ULP (rel 6.3e-15) |
+    | independent .risk_difference.interval[1] | 0.5778448205440445 | 0.5778448205440447 | 2 ULP |
+  - **cli.r7_stats_bootstrap** (resampled values identical):
+
+    | capture.key | macOS | Windows | diff |
+    |---|---|---|---|
+    | bootstrap-bca .row.bias | -0.016711632998748616 | -0.016711632998748623 | 2 ULP |
+    | bootstrap-bca .row.interval[0] | 3.31464142332609 | 3.3146414233260897 | 1 ULP |
+    | bootstrap-data .row.bias | -0.17637416478086143 | -0.17637416478086138 | 2 ULP |
+  - **cli.r7_stats_power** (the "float division by zero" refusal passes here because it is the C++ message):
+
+    | capture.key | macOS | Windows | diff |
+    |---|---|---|---|
+    | power-entry .sizing.prob_positive | 0.7257468822499263 | 0.7257468822499265 | 1 ULP |
+    | retrodesign .row.power | 0.050000000000000086 | 0.050000000000000135 | 7 ULP |
+    | retrodesign .row.type_s | 0.5000000000000004 | 0.49999999999999867 | 28 ULP (rel 3.6e-15) |
+  - **governance.r6_stats_power** and **governance.r6_stats_reference_values** (the second fails only because it runs
+    test_power.py; all 20 method ids pass and test_multiverse.py passes). `power_reference.json` is regenerated by Python
+    (`math.erf`/`exp`, Simpson integration) and compared byte for byte, so any ULP difference fails it:
+
+    | case (se, true_effect) | key | macOS | Windows | diff |
+    |---|---|---|---|---|
+    | [16] (0.1, 0.1) | power | 0.17007504575308574 | 0.1700750457530855 | 9 ULP |
+    | [16] | type_m | 2.4909284425033493 | 2.4909284425033498 | 1 ULP |
+    | [16] | type_s | 0.009045271962581139 | 0.009045271962581153 | 8 ULP |
+    | [17] (0.25, 0.5) | power | 0.5160052739761688 | 0.5160052739761684 | 4 ULP |
+    | [17] | type_s | 7.263595109059074e-05 | 7.263595109059022e-05 | 38 ULP |
+    | [18] (8.1, 2.0) | power | 0.05701294063487647 | 0.05701294063487627 | 29 ULP |
+    | [18] | type_m | 9.536627594074332 | 9.536627594074337 | 3 ULP |
+    | [18] | type_s | 0.23961765445521988 | 0.2396176544552196 | 10 ULP |
+  - **governance.r6_stats_parity** (mixed):
+    - **macOS libm:** the same 5 erfc pins, and repr.json case 516 (`10.0**k`): 5a08728f7abff431 vs 5a08728f7abff432
+      (1 ULP pow; repr '5.171573440735959e+125' vs '5.17157344073596e+125').
+    - **Python 3.15, not macOS:**
+      - math.json lgamma pins [786] 3fd7f643299bd746 vs …74c (6 ULP), [1022] 3fceca2c1fc9a180 vs …a190 (16 ULP), [1472]
+        3f97fd5dc3b3f877 vs …870 (7 ULP), [1522] bfaeffa8c132ce68 vs …ce70 (8 ULP), [1546] bfa83f95db5a1ff0 vs
+        bfa83f95db5a2080 (144 ULP);
+      - 435 "C++ math vs live Python" lgamma splits of 1–2 ULP, where the C++ side equals the Windows pins;
+      - every "C++ != stats.py" line (for example robust sign p_raw: C++ 0.0004882812500031086, equal to the Windows
+        capture, vs Python 3.15 0.0004882812500024425);
+      - the multiverse.json curve shas for cases 0, 1, 4, 5, 6 and 8.
+    - **Not numeric:** power.json calls [4], [8], [23] say 'division by zero' vs the pinned 'float division by zero';
+      math.json `python` is 'CPython 3.15' vs 'CPython 3.12'; "a forged runtime did not take the cross-runtime path"
+      follows from the mismatches above.
+  - **cli.r6_studio_analyze_seeds** (3 failures; every other leaf is identical, including known/unknown counts, the
+    other 121 metrics and seeds):
+
+    | source | key | macOS | Windows | diff |
+    |---|---|---|---|---|
+    | golden pop n5 [35] velocity_arc | ci_high / ci_low | 0.01821131960098423 / 0.010003556714243002 | 0.01821131960098425 / 0.010003556714242997 | 5 / 3 ULP |
+    | | mean / sd | 0.01461480154477841 / 0.005333046734453949 | 0.014614801544778417 / 0.0053330467344539605 | 4 / 13 ULP |
+    | golden pop n5 [65] key_distance | ci_high / mean | 0.14939382974697182 / 0.14831279397398345 | 0.14939382974697185 / 0.14831279397398348 | 1 / 1 ULP |
+    | | sd | 0.0017413581432927237 | 0.001741358143292726 | 10 ULP |
+    | golden pop n5 [109] spectral_centroid_hz | ci_low / sd | 0.2176303090495178 / 0.0008969592822028137 | 0.21763030904951783 / 0.0008969592822028007 | 1 / 119 ULP (sd cancellation) |
+    | legacy tempo_key_changes | audio.spectral_centroid_hz | 0.20739718469811677 | 0.2073971846981167 | 3 ULP |
+    | legacy planted | tension.pc_dispersion | 0.11877205682860681 | 0.11877205682860675 | 4 ULP |
+  - **cli.r6_studio_analyze_composite:** only the `--all` report hash differs: macOS
+    520058b67874e6e64a2894fb1ec2476976faa0b83b7b59daf9b614ceb7310b9c vs pin
+    ac3b8ae3c96e9c396b7ba9108fe9d0d4afe69ad584204fbc72c22f78e520c9d6. No Windows values are stored. The base report pin
+    and both legacy analyze pins pass, so the generated song (techno, seed 7) is identical. The libm-sensitive metrics in
+    it, with their macOS values: velocity_arc 0.22144405322363253, pc_dispersion 0.16987132591876303,
+    centroid_motion 0.07020463416395369, key_distance 0.15086343634960184, density_arc 0.7176254117333183,
+    spectral_centroid_hz 0.2509841057080958. So this is floating point (inferred). F4 needs the Windows leaf values to
+    confirm it.
+  - **cli.r7_seam_table** (all 12 records differ only in `metrics`; smf_sha256, notes_sha256, track_notes, boundary rows
+    and transition counts are identical). Default and boundary-aware rows are equal unless both are shown:
+
+    | plan seed | key | macOS | Windows | diff |
+    |---|---|---|---|---|
+    | pop 11 | velocity_arc | 0.009029843515461173 | 0.00902984351546116 | 7 ULP |
+    | pop 12 | velocity_arc | 0.014433691815522271 | 0.014433691815522282 | 6 ULP |
+    | pop 12 default | spectral_centroid_hz | 0.22007388009634263 | 0.2200738800963426 | 1 ULP |
+    | pop 12 default / b-aware | centroid_motion | 0.23545663601902242 / 0.23380118695014837 | 0.2354566360190224 / 0.23380118695014834 | 1 ULP |
+    | rock 11 | velocity_arc | 0.0016413554449090668 | 0.0016413554449090642 | 12 ULP |
+    | rock 11 | spectral_centroid_hz / density_arc | 0.27332740200827127 / 0.7917542580525119 | 0.2733274020082711 / 0.7917542580525118 | 3 / 1 ULP |
+    | rock 12 | velocity_arc | 0.00014927151300790626 | 0.00014927151300789338 | 475 ULP (rel 8.6e-14, value near 0) |
+    | rock 12 | spectral_centroid_hz | 0.2742946789584833 | 0.27429467895848336 | 1 ULP |
+    | trap 11 | velocity_arc / density_arc | 0.03321192518086367 / 0.6862968777624963 | 0.03321192518086368 / 0.6862968777624964 | 2 / 1 ULP |
+    | trap 11 default | centroid_motion / key_distance / pc_dispersion | 0.08243875527682036 / 0.08334708010243018 / 0.3028847947650261 | 0.08243875527682037 / 0.0833470801024302 / 0.30288479476502617 | 1 / 1 / 1 ULP |
+    | trap 11 b-aware | centroid_motion / key_distance | 0.08147452255784729 / 0.08258527976386645 | 0.0814745225578473 / 0.08258527976386647 | 1 / 1 ULP |
+    | trap 12 | velocity_arc | 0.00927113366830931 | 0.009271133668309306 | 2 ULP |
+    | trap 12 default | centroid_motion / key_distance | 0.077396392832329 / 0.08145148362924566 | 0.07739639283232903 / 0.08145148362924567 | 2 / 1 ULP |
+    | trap 12 b-aware | centroid_motion | 0.07651399824248446 | 0.07651399824248448 | 1 ULP |
+  - **Not numeric, possibly on every platform: cli.r7_seam_table refusal codes (proposed MAC-TEST-027, engineering).**
+    "no seeds" returns `studio.usage.params` ("missing required property 'seeds'") where
+    `tests/r7/analysis_outputs/seam_table_cli.cmake:218` expects `studio.usage.seeds`. "bad mode" (line 221) returns
+    `studio.usage.params` (enum) where it expects `studio.usage.mode`. The catalog's `validateParams` refuses before the
+    handler's own checks run: `src/cli/studio_lab_seam_table.cpp:113` has `required: ["seeds","mode"]` and the mode
+    enum. Nothing here is platform-specific, so please have someone check it on Windows at this revision. MG-921 is
+    recorded as passed, so this may be a recent catalog change. `lab_attributes_cli.cmake:218-219` uses the same pattern
+    and may be affected too.
+  - The full leaf diffs are kept locally (not committed) and I can paste any of them on request. If F4 sends a
+    pin-recording command, I run it on this branch and paste the output verbatim.
+
 - 2026-12-07 18:45 EST, Mac: **MAC-TEST-026 cause A: two Darwin-only test commits, for the lead to cherry-pick.**
   Both are inside `Q_OS_MACOS`, so Windows and Linux compile and test unchanged. Both tests pass on the integ base
   build.
