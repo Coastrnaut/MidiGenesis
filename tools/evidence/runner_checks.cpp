@@ -424,6 +424,11 @@ std::vector<std::string> validateResult(const mg::Json& res, const std::string& 
     return out;
 }
 
+std::string evidenceBuildReason(const mg::Json& record, const fs::path& binRoot, const std::vector<std::string>& configs) {
+    mg::Json prov;
+    return checkEvidenceBuild(record, binRoot, configs, prov);
+}
+
 std::optional<std::string> clusterCountReason(const fs::path& root, bool confirmatory, const std::vector<long long>& counts) {
     if (!confirmatory || counts.empty()) return std::nullopt;
     const auto vm = readJson(root / pathFromUtf8(kValidatedMethodsFile));

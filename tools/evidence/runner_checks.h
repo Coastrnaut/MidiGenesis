@@ -42,4 +42,7 @@ struct WordingRow {
 };
 std::vector<WordingRow> wordingProblems(const std::string& text);  // run_experiment.wording_problems
 
+// run_experiment.check_evidence_build without the provenance: "ok" or the wrong_build reason (MG-916 configurations).
+std::string evidenceBuildReason(const mg::Json& record, const fs::path& binRoot, const std::vector<std::string>& configs);
+
 }  // namespace mgevidence
