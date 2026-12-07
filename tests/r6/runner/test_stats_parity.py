@@ -912,6 +912,35 @@ def multiverse_checks(exe):
     return bad, n
 
 
+# MG-905 coverage report (FR-007): every VALIDATED_METHODS id and every function ported in MG-903/MG-904 needs at least
+# one parity case. The stats.py functions are wrapped while the r7 checks run and record their names when called (at
+# any depth: a composite routine counts for the functions it calls).
+PORTED = ("_wilcoxon_critical", "power_wilcoxon", "power_sign", "power_mcnemar", "power_tost", "power_binomial_less",
+          "binomial_mde", "wilson_halfwidth", "newcombe_halfwidth", "spearman_halfwidth", "retrodesign", "design_effect",
+          "effective_n", "n_for_power", "size_entry", "freeze_problem", "validate_multiverse", "specification_curve",
+          "curve_svg")
+TRACE = set()
+
+
+def trace_stats():
+    def wrap(name, fn):
+        def traced(*args, **kw):
+            TRACE.add(name)
+            return fn(*args, **kw)
+        return traced
+    for name in set(S.VALIDATED_METHODS.values()) | set(PORTED):
+        setattr(S, name, wrap(name, getattr(S, name)))
+
+
+def coverage_report(called):
+    """(failures, report line) of the parity coverage over the validated ids and the ported functions."""
+    missing = [f"no parity case for validated id {mid} ({fn})" for mid, fn in S.VALIDATED_METHODS.items() if fn not in called]
+    missing += [f"no parity case for ported function {fn}" for fn in PORTED if fn not in called]
+    covered = sum(fn in called for fn in S.VALIDATED_METHODS.values())
+    return missing, (f"covered {covered}/{len(S.VALIDATED_METHODS)} validated ids; ported functions covered: "
+                     f"{', '.join(fn for fn in PORTED if fn in called)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -946,6 +975,7 @@ def main():
     failures += [f"published {b}" for b in pub_bad]
     r7_note = ""
     if a.studio_core:
+        trace_stats()
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)
         q_bad, q_n = proportion_checks(a.studio_core)
@@ -954,6 +984,12 @@ def main():
         w_bad, w_n = power_checks(a.studio_core)
         m_bad, m_n = multiverse_checks(a.studio_core)
         failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad + w_bad + m_bad]
+        cov_bad, cov_line = coverage_report(TRACE)
+        failures += cov_bad
+        planted_bad, _ = coverage_report(TRACE - {"fisher_exact"})  # planted: one id without cases is reported
+        if planted_bad != ["no parity case for validated id fisher_exact (fisher_exact)"]:
+            failures.append(f"coverage self-check: dropping fisher_exact reported {planted_bad}")
+        print(cov_line)
         r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
                    f"{s_n} stats association values, {b_n} stats adjust/bootstrap values, {w_n} stats power values and {m_n} stats multiverse values equal to stats.py; "
                    f"{len(DATA_ROUTED)} cases outside the inline schema subset given as --data")
