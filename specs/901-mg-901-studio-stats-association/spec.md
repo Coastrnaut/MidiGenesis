@@ -12,6 +12,25 @@ MG-901; research conditions (a) and (e) (Spearman, ICC, Mann-Whitney AUC, kappa,
 an entry may use only after its stats feature passes); docs/lab/paper/v2/equivalence-checklist.md section 1
 (conditions 7 and 9).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: Which kappa ratings are accepted, given that stats.py orders categories by their text form? → A: All strings or
+  all JSON integers (booleans and floats refused, exit 2); categories are ordered by `str(x)` as stats.py does, so
+  integer 10 sorts before 2 (FR-005).
+- Q: When is the bootstrap `row` of spearman and kendall computed, given that it costs 10,000 resamples? → A: Only
+  with `interval: true` or with `clusters`; the plain call returns `estimate` and `n` only (FR-002).
+- Q: What does `n` hold for spearman and kendall when x and y differ in length? → A: The number of (x, y) pairs
+  stats.py zips, min(len(x), len(y)); the estimate is then null as stats.py returns nan (FR-002, Edge Cases).
+- Q: What shape does `songs` take for known groups? → A: A list with one `[high_values, low_values]` pair per song in
+  song order; stats.py's song label is not used by its computation, so none is needed (FR-004).
+- Q: What happens when both `table` and `records`, or both `high/low` and `songs`, are given? → A: Exit 2: exactly one
+  input shape per method (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One command gives every association result an analysis needs (Priority: P1)
@@ -97,7 +116,8 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
 - **FR-001**: `studio stats association` MUST take `method` (spearman, kendall, icc, auc, cliff, kappa, cluster_mean_t,
   matrix, mtmm) and that method's inputs through `--params` or a `--data FILE` object, on both studio hosts, without a
   song.
-- **FR-002**: spearman and kendall MUST return `estimate` (stats.py spearman or kendall_tau_b of x and y) and `n`; with
+- **FR-002**: spearman and kendall MUST return `estimate` (stats.py spearman or kendall_tau_b of x and y) and `n`
+  (min(len(x), len(y))); with
   `interval: true` or `clusters` (lists of [x, y] pairs) also `row` (stats.py spearman_row or kendall_row at
   `resamples`, `seed`, `level`).
 - **FR-003**: icc MUST return `row` (stats.py icc1 of `groups`).
@@ -119,7 +139,8 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
   methods and on synthetic cases (ties, constant sides, different lengths, clusters, matrix exclusions, effective
   number, linkage ties, MTMM with 3 traits and 2 methods), field by field, with a planted perturbation.
 - **FR-012**: Unknown methods or params, params of another method, x or y with a non-numeric or non-finite entry,
-  ratings that are not all strings or all integers, a table that is not {metric: {song: number or null}},
+  ratings that are not all strings or all integers, two input shapes for one method (table and records, high/low and
+  songs, x/y and clusters), a table that is not {metric: {song: number or null}},
   resamples below 1, a negative seed and level, max_unknown or min_abs_rho outside their ranges MUST exit 2
   `studio.usage.params`; an unreadable data file exits 2 `studio.usage.data`.
 - **FR-013**: A registered constant given another value (BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, MAX_UNKNOWN_SHARE,
