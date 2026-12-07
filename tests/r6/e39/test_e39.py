@@ -141,6 +141,9 @@ def main(argv=None) -> int:
                  f"C13 condition 4: not-representable primaries named with their reason, mixed under M-2: {cov}")
         c.expect(per["E63"]["label"] == "not_estimable" and per["E63"]["share"] is None,
                  "C13 condition 3: a frozen estimate within 1e-12 of zero has sign zero, never rounded to a sign")
+        z63 = res["secondary"]["E63"].get("zero_differences")
+        c.expect(isinstance(z63, int) and not isinstance(z63, bool),
+                 f"chore C20: the sign-zero case (E63, 5e-13) still carries an integer zero_differences: {z63!r}")
         c.expect("substitute test level" in res["secondary"]["E50"].get("substitute_test_level", "") and
                  res["secondary"]["E50"]["zero_differences"] == 1 and res["secondary"]["E02"]["zero_differences"] == 0
                  and "MG-714 uses one zeros choice" in res["zeros_note"],
