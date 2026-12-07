@@ -14,6 +14,9 @@
 
 ## Phase 3: User Story 2 - reference fixtures (P1)
 
+US2 runs before US1 although both are P1: the command (US1) is only trusted once the library reproduces the
+reference files (spec User Story 2 "before anything uses it").
+
 **Goal**: the library reproduces the five reference files. **Independent test**: core.r7_stats_proportion.
 
 - [ ] T004 [US2] Add mode `proportion <reference dir>` to tests/r6/stats/r7/r7_stats_check.cpp: the REFERENCE_CALLS of exact_mcnemar, exact_binomial, fisher_exact, rule_of_three and wilson_ci with the `_close` rule and method ids checked against validatedMethods(), plus big-integer cases (comb(100, 50) exact, 2^53 + 1 to float rounds to even, 1/3 of two 100-bit integers correctly rounded, toDouble of 2^1024 raises)
@@ -29,7 +32,7 @@
 
 ## Phase 5: User Story 3 - refusals and not estimable (P2)
 
-- [ ] T009 [US3] Add tests/r6/stats/r7/cases/proportion.txt (captured: single with MDE, single n = 0, single k = 0 rule of three, paired, paired empty, paired c = 0, independent, independent empty arm, level 0.9, overflow error; refusals: k > n, negative cell, boolean count, 3.0 count, two forms, no form, p0 in paired, unknown param, count above 10,000), write captures from the real host (-DWRITE=ON) and add `proportion` to the cli.r7_stats_ foreach in tests/cli/CMakeLists.txt
+- [ ] T009 [US3] Add tests/r6/stats/r7/cases/proportion.txt (captured: single with MDE, single n = 0, single k = 0 rule of three, paired, paired empty, paired c = 0, independent, independent empty arm, level 0.9, overflow error; refusals: k > n, negative cell, boolean count, 3.0 count, two forms, no form, p0 in paired, unknown param, count above 10,000), write captures from the real host (-DWRITE=ON; lead condition 9: every field the parity test and analyses read appears in a real capture) and add `proportion` to the cli.r7_stats_ foreach in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
 
@@ -60,3 +63,6 @@ Coverage: FR-001..FR-013 and SC-001..SC-005 each map to at least one task (FR-00
 FR-006 T002-T003, T008; FR-007 T004-T005; FR-008 T008; FR-011 T009; FR-012 T003, T011; SC-001 T005; SC-002 T008;
 SC-003 T009; SC-004 T011; SC-005 T011). No constitution conflict, no duplication, no unresolved placeholder.
 13 requirements, 5 success criteria, 11 tasks, coverage 100%, critical issues 0.
+
+Task validation (speckit-tasks 2026-12-07): all 11 tasks carry checkbox, sequential id, story label in story phases
+only and a file path; US2-before-US1 order stated; condition 9 named in T009.
