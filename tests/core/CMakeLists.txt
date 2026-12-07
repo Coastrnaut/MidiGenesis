@@ -1107,3 +1107,16 @@ add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_chec
 add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)
+# MG-986 (Round 7 L2): the platform seam (include/midigenesis/core/platform.h) on the host against the per-platform
+# contract, and the campaign runner on the seam with its Windows outputs pinned byte-identical (dev fixture
+# campaign_small.json; pins from the unchanged base build). Qt-free; every preset incl. core-only.
+foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
+  mg_test_program(mg_core_tests ${_r7seam} core_standalone/${_r7seam}.cpp)
+  target_link_libraries(${_r7seam} PRIVATE mg_core)
+  mg_apply_flags(${_r7seam})
+endforeach()
+add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
+set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+add_test(NAME core.r7_campaign_identity COMMAND mg_core_tests r7_campaign_identity_check "${MG_FIXTURE_DIR}"
+  "${CMAKE_CURRENT_BINARY_DIR}/r7_campaign_identity_work")
+set_tests_properties(core.r7_campaign_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_campaign_identity_check: OK" TIMEOUT 600)

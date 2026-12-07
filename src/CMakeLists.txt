@@ -16,8 +16,28 @@ list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui|workspace_qt)/")
 include(MidiGenesisWorkspaceSchema)
 mg_embed_workspace_schema(MG_WORKSPACE_SCHEMA_SOURCE)
 list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
+# MG-986 (Round 7 L2): the platform seam (include/midigenesis/core/platform.h). One portable source plus exactly one
+# implementation file per platform, chosen here, so no implementation file tests a platform macro. Qt-free and
+# network-free; mg_core links it PUBLIC, and tools that link no mg_core (mg_ledger, mg_job_run) may link it alone.
+if(WIN32)
+    set(_mg_platform_impl platform/platform_windows.cpp)
+else()
+    set(_mg_platform_impl platform/platform_posix.cpp)
+endif()
+add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
+    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h")
+target_include_directories(mg_platform PUBLIC
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>)
+target_compile_features(mg_platform PUBLIC cxx_std_20)
+mg_apply_flags(mg_platform)
+if(NOT MSVC)
+    target_compile_options(mg_platform PRIVATE -ffp-contract=off)
+endif()
+
 add_library(mg_core STATIC ${MG_CORE_SOURCES} ${MG_CORE_HEADERS})
 add_library(MidiGenesis::core ALIAS mg_core)
+target_link_libraries(mg_core PUBLIC mg_platform)
 
 # MG-410: the track palette is read from the MG-312 design tokens (single source). Embed the token file's bytes into
 # mg_core at configure time; editing tokens.json re-runs configure.
