@@ -49,7 +49,7 @@
 ## Phase 6: Polish
 
 - [X] T023 Write docs/lab/engineering/rounds/round7/equivalence/e52.md and e31.md (oracle commit, inputs and classes, per-field verdicts, census, failure paths, the batch call map, theory_reference sha256, assertion map, proposed path-map rows); no S estimates, holdout content or absolute paths
-- [ ] T024 Run `freeze --check` and `ctest -R "^(research\.r7_equiv_e52|research\.r6_e52|research\.r7_equiv_e31|research\.r6_e31)$"` through the build token; tick tasks
+- [X] T024 Run `freeze --check` and `ctest -R "^(research\.r7_equiv_e52|research\.r6_e52|research\.r7_equiv_e31|research\.r6_e31)$"` through the build token; tick tasks
 
 ## Dependencies
 
@@ -82,3 +82,7 @@ b969cc7e8, 23e9fa0a7, b0e55ed88.
 - [X] T027 Record BAR_P0 (test only) among the E52 overridable constants in spec.md FR-010 per FR-010 (unrequested)
 - [X] T028 Add a source assertion that the E52 step list loads the finder from scripts/experiments/theory_reference/theory_reference.py in tests/r6/e52/test_e52_entry.py per FR-004 (partial)
 - [X] T029 Declare in spec.md FR-011 and equivalence/e52.md that the old unit assertions of old functions are covered by P/D equality of every result using them per FR-011 (partial)
+
+T024 result (2026-12-07 18:35 EST): `freeze.py --check` frozen OK; ctest through the slot lock and a test token
+(`--tests-from-file`, the `-R` alternation does not survive `cmd //c`): evidence.r7_oracle_wave2, research.r6_e52,
+research.r6_e31, research.r7_equiv_e52 (60 s) and research.r7_equiv_e31 (669 s, timeout 900) passed, 5/5.
