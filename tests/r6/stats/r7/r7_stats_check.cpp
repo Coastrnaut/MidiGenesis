@@ -10,12 +10,16 @@
 //   r7_stats_check power <pins dir> <power_reference.json>   core.r7_stats_power (MG-903)
 //   r7_stats_check multiverse <pins dir> <multiverse_reference.json> <data dir>   core.r7_stats_multiverse (MG-904)
 //   r7_stats_check validate <reference dir> <coverage record> <work dir>   core.r7_stats_validate (MG-905)
+//   r7_stats_check runtime_pins <repo root>   core.r7_stats_runtime_pins (chore C48-2: decisions under each runtime pin
+//                                             set equal the Windows pins)
+//   r7_stats_check math_runtime                prints mg::platform::mathRuntime() (the runtime pin set key)
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -34,6 +38,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/python_math.h"
 #include "midigenesis/core/random.h"
+#include "runtime_pins.h"
 
 namespace {
 
@@ -104,14 +109,31 @@ bool withinDerived(double got, double want) {
     return std::fabs(got - want) <= kMaxRelative * std::fabs(want);
 }
 
-// Reads pins/crt.json and decides the comparison rule; `forced` replaces the running runtime (planted cases).
-bool decideCrt(const std::string& dir, const std::string& forced, std::string& running, std::string& pinned) {
+// Reads pins/crt.json, picks the pin folder and decides the comparison rule; returns the folder to read the pins from.
+// Chore C48-2: on a runtime other than the one of pins/crt.json that has a runtime pin set
+// (tests/fixtures/runtime-pins/<label>, tests/support/runtime_pins.h), the set's stats-pins folder is read and compared
+// exactly. The set is chosen by the runtime that computes the values; `forced` only replaces the runtime name that is
+// compared (planted cases), so a forged name always takes the cross-runtime path against the chosen pins.
+std::string resolvePins(const std::string& dir, const std::string& forced, std::string& running, std::string& pinned) {
     mg::Json c;
     pinned = loadJson(dir + "/crt.json", c) && c["math_runtime"].isString() ? c["math_runtime"].asString() : "unrecorded";
-    running = forced.empty() ? mg::platform::mathRuntime() : forced;
-    gCrossCrt = running != pinned;
+    const std::string actual = mg::platform::mathRuntime();
+    std::string use = dir;
+    std::vector<std::string> listed{pinned};
+    if (actual != pinned) {
+        const auto set = mg::testfx::runtimePinSetFor(mg::testfx::repoRootAbove(dir), actual);
+        if (!set.empty()) {
+            use = (set / "stats-pins").string();
+            listed = mg::testfx::runtimePinSetRuntimes(set);
+            mg::Json sc;
+            pinned = loadJson(use + "/crt.json", sc) && sc["math_runtime"].isString() ? sc["math_runtime"].asString() : actual;
+            std::printf("math runtime %s: runtime pin set %s (chore C48-2)\n", actual.c_str(), set.filename().string().c_str());
+        }
+    }
+    running = forced.empty() ? actual : forced;
+    gCrossCrt = std::find(listed.begin(), listed.end(), running) == listed.end();
     if (gCrossCrt) std::printf("CRT differs from pins: %s vs %s\n", running.c_str(), pinned.c_str());
-    return gCrossCrt;
+    return use;
 }
 
 // Same arithmetic as make_pins.py argument().
@@ -133,14 +155,14 @@ double mathCall(const std::string& name, double x) {
     return name == "exp" ? mg::pymath::exp(x) : name == "erfc" ? mg::pymath::erfc(x) : mg::pymath::lgamma(x);
 }
 
-int pythonMath(const std::string& dir, const std::string& forced, const std::string& plant) {
+int pythonMath(const std::string& pinsDir, const std::string& forced, const std::string& plant) {
+    std::string running, pinned;
+    const std::string dir = resolvePins(pinsDir, forced, running, pinned);
     mg::Json m, s, r;
     if (!loadJson(dir + "/math.json", m) || !loadJson(dir + "/sum.json", s) || !loadJson(dir + "/repr.json", r)) {
         std::fprintf(stderr, "cannot read pins in %s\n", dir.c_str());
         return 3;
     }
-    std::string running, pinned;
-    decideCrt(dir, forced, running, pinned);
     int lastBit = 0;
     for (const char* name : {"exp", "erfc", "lgamma"}) {
         const auto& f = m["functions"][name];
@@ -233,11 +255,11 @@ std::string digest(const std::vector<std::string>& lines) {
     return mg::sha256Hex(joined);
 }
 
-int pythonRng(const std::string& dir) {
+int pythonRng(const std::string& pinsDir) {
+    std::string running, pinned;
+    const std::string dir = resolvePins(pinsDir, "", running, pinned);
     mg::Json p;
     if (!loadJson(dir + "/rng.json", p)) return 3;
-    std::string running, pinned;
-    decideCrt(dir, "", running, pinned);
     int hashesNotComparable = 0;
     // Another runtime: a draw computed through log/cos/sin/exp is compared at 4 ULP; its sequence hash cannot be
     // compared and is reported as not comparable (the first draws are the pinned evidence).
@@ -558,14 +580,21 @@ mg::Json powerCall(const std::string& fn, const mg::Json& a) {
     throw std::logic_error("no C++ port bound for " + fn);
 }
 
-int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
+// CPython 3.12 says "float division by zero" for a float ZeroDivisionError, later versions "division by zero"; a pin
+// in either wording is the same exception (chore C48-2).
+bool sameErrorText(const std::string& pin, const std::string& got) {
+    auto one = [](const std::string& t) { return t == "float division by zero" ? std::string("division by zero") : t; };
+    return one(pin) == one(got);
+}
+
+int powerChecks(const std::string& basePins, const std::string& referencePath) {
+    std::string running, pinned;
+    const std::string pinsDir = resolvePins(basePins, "", running, pinned);
     mg::Json pins, ref;
     if (!loadJson(pinsDir + "/power.json", pins) || !loadJson(referencePath, ref)) {
         std::fprintf(stderr, "r7_stats_power: cannot read %s/power.json or %s\n", pinsDir.c_str(), referencePath.c_str());
         return 1;
     }
-    std::string running, pinned;
-    decideCrt(pinsDir, "", running, pinned);
     int calls = 0;
     for (const auto& c : pins["calls"].asArray()) {
         ++calls;
@@ -576,11 +605,11 @@ int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
             std::string where;
             expect(!c.contains("error") && sameJson(got, c["result"], where), what + (c.contains("error") ? ": expected " + c["error"].asString() : where));
         } catch (const std::domain_error& e) {  // pyDiv: Python's ZeroDivisionError
-            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
+            expect(c.contains("error") && sameErrorText(c["error"].asString(), e.what()), what + ": raised " + e.what());
         } catch (const std::logic_error& e) {
             expect(false, what + ": " + e.what());
         } catch (const std::exception& e) {
-            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
+            expect(c.contains("error") && sameErrorText(c["error"].asString(), e.what()), what + ": raised " + e.what());
         }
     }
     // power_reference.json (test_power.py rules): exact cases within 0.01 or their own tolerance, simulated cases within
@@ -637,8 +666,10 @@ int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
 // ---------------------------------------------------------------- MG-904 multiverse / specification curve
 // The curve's indent-2 json.dumps bytes and the SVG bytes hash to the stats.py pins (same keys, types and float bits);
 // planted labels from multiverse_reference.json; baseline identity on the hand-built tables (FR-008).
-int multiverseChecks(const std::string& pinsDir, const std::string& referencePath, const std::string& dataDir) {
+int multiverseChecks(const std::string& basePins, const std::string& referencePath, const std::string& dataDir) {
     using namespace mg::xstats;
+    std::string running, pinned;
+    const std::string pinsDir = resolvePins(basePins, "", running, pinned);
     mg::Json pins, ref;
     if (!loadJson(pinsDir + "/multiverse.json", pins) || !loadJson(referencePath, ref)) {
         std::fprintf(stderr, "r7_stats_multiverse: cannot read %s/multiverse.json or %s\n", pinsDir.c_str(), referencePath.c_str());
@@ -812,9 +843,241 @@ int validateChecks(const std::string& refDir, const std::string& recordPath, con
     return 0;
 }
 
+// ---------------------------------------------------------------- chore C48-2: decisions under each runtime pin set
+// Every runtime pin set (tests/fixtures/runtime-pins/<label>) is compared with the Windows pins and expected files it
+// stands in for: stats-pins/*.json with tests/r6/stats/r7/pins, stats-captures/*.json with tests/r6/stats/r7/captures,
+// metrics/baseline_v1.txt with tests/fixtures/metrics/baseline_v1.txt and power_reference.json with
+// tests/r6/stats/power_reference.json. Every decision must be identical: integers, booleans, nulls, keys, lengths,
+// strings (labels, categories, verdicts, the per-specification codes of multiverse_decisions.json, refusal texts; the
+// two CPython wordings of a float ZeroDivisionError count as one). Floating values (doubles, 16-digit hex bits and
+// decimal strings) may differ, within 4 ULP or 1e-12 relative (the section 2a bound for derived values); the largest
+// ULP distance is reported. A sha256 may differ only where the pinned content is not a decision and its decisions are
+// compared elsewhere: curve_sha256 and svg_sha256 (multiverse_decisions.json) and the sequence hashes of gauss and
+// betavariate draws (their first draws). Committed files only, so it runs on every platform. Planted: a flipped
+// boolean, a changed specification code and a changed integer must be reported; a 1 ULP change must pass.
+struct PinCompare {
+    long long leaves = 0, floats = 0, hashes = 0;
+    std::int64_t maxUlps = 0;
+    double maxRelative = 0;
+    std::vector<std::string> problems;
+};
+
+bool isHexText(const std::string& t, std::size_t n) {
+    return t.size() == n && std::all_of(t.begin(), t.end(), [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); });
+}
+bool decimalText(const std::string& t, double& out) {
+    if (t.empty() || t.find_first_of("0123456789") == std::string::npos || t.find_first_not_of("0123456789+-.eE") != std::string::npos) return false;
+    char* end = nullptr;
+    out = std::strtod(t.c_str(), &end);
+    return end == t.c_str() + t.size();
+}
+bool hashMayDiffer(const std::string& path) {
+    auto ends = [&](const char* suf) { const std::string x(suf); return path.size() >= x.size() && path.compare(path.size() - x.size(), x.size(), x) == 0; };
+    return ends(".curve_sha256") || ends(".svg_sha256") || ((path.find(".gauss.") != std::string::npos || path.find("betavariate[") != std::string::npos) && ends(".sha256"));
+}
+void compareFloat(double got, double want, const std::string& path, PinCompare& r) {
+    ++r.leaves;
+    if (bitsOf(got) == bitsOf(want)) return;
+    ++r.floats;
+    const std::int64_t u = ulpDistance(got, want);
+    const double rel = want != 0.0 ? std::fabs(got - want) / std::fabs(want) : std::fabs(got - want);
+    r.maxUlps = std::max(r.maxUlps, u);
+    r.maxRelative = std::max(r.maxRelative, rel);
+    if (!withinDerived(got, want)) r.problems.push_back(path + ": " + mg::xstats::pyRepr(got) + " vs Windows " + mg::xstats::pyRepr(want) + " (" + std::to_string(u) + " ULP, beyond 1e-12 relative)");
+}
+void comparePinJson(const mg::Json& got, const mg::Json& want, const std::string& path, PinCompare& r) {
+    using T = mg::Json::Type;
+    if (want.isObject() && got.isObject()) {
+        for (const auto& [k, v] : want.asObject())
+            if (!got.contains(k)) r.problems.push_back(path + "." + k + ": missing (decision differs)");
+        for (const auto& [k, v] : got.asObject()) {
+            if (!want.contains(k)) r.problems.push_back(path + "." + k + ": extra key (decision differs)");
+            else comparePinJson(v, want[k], path + "." + k, r);
+        }
+        return;
+    }
+    if (want.isArray() && got.isArray()) {
+        if (want.size() != got.size()) {
+            r.problems.push_back(path + ": length " + std::to_string(got.size()) + " vs Windows " + std::to_string(want.size()) + " (decision differs)");
+            return;
+        }
+        for (std::size_t i = 0; i < want.size(); ++i) comparePinJson(got.asArray()[i], want.asArray()[i], path + "[" + std::to_string(i) + "]", r);
+        return;
+    }
+    if (want.type() == T::Double && got.type() == T::Double) {
+        compareFloat(got.asDouble(), want.asDouble(), path, r);
+        return;
+    }
+    ++r.leaves;
+    if (want.isString() && got.isString()) {
+        const std::string g = got.asString(), w = want.asString();
+        if (g == w || sameErrorText(w, g)) return;
+        double gd = 0, wd = 0;
+        if (isHexText(g, 16) && isHexText(w, 16)) {
+            --r.leaves;
+            compareFloat(fromHex(g), fromHex(w), path, r);
+            return;
+        }
+        if (isHexText(g, 64) && isHexText(w, 64) && hashMayDiffer(path)) {
+            ++r.hashes;
+            return;
+        }
+        if (decimalText(g, gd) && decimalText(w, wd)) {
+            --r.leaves;
+            compareFloat(gd, wd, path, r);
+            return;
+        }
+        r.problems.push_back(path + ": '" + g.substr(0, 120) + "' vs Windows '" + w.substr(0, 120) + "' (decision differs)");
+        return;
+    }
+    if (!(got == want) || got.type() != want.type()) r.problems.push_back(path + ": " + got.dump().substr(0, 120) + " vs Windows " + want.dump().substr(0, 120) + " (decision differs)");
+}
+// metric baseline lines: "fixture=.. id=.. unknown=.. value=.. confidence=..", value and confidence are floats
+void compareBaseline(const std::string& got, const std::string& want, const std::string& path, PinCompare& r) {
+    auto lines = [](const std::string& t) {
+        std::vector<std::string> out;
+        std::istringstream in(t);
+        for (std::string l; std::getline(in, l);) {
+            if (!l.empty() && l.back() == '\r') l.pop_back();
+            out.push_back(l);
+        }
+        return out;
+    };
+    const auto g = lines(got), w = lines(want);
+    if (g.size() != w.size()) {
+        r.problems.push_back(path + ": " + std::to_string(g.size()) + " lines vs Windows " + std::to_string(w.size()));
+        return;
+    }
+    for (std::size_t i = 0; i < w.size(); ++i) {
+        std::istringstream gs(g[i]), ws(w[i]);
+        std::vector<std::string> gt, wt;
+        for (std::string t; gs >> t;) gt.push_back(t);
+        for (std::string t; ws >> t;) wt.push_back(t);
+        const std::string where = path + " line " + std::to_string(i + 1);
+        if (gt.size() != wt.size()) { r.problems.push_back(where + ": field count (decision differs)"); continue; }
+        for (std::size_t k = 0; k < wt.size(); ++k) {
+            ++r.leaves;
+            if (gt[k] == wt[k]) continue;
+            const auto eq = wt[k].find('=');
+            const std::string key = wt[k].substr(0, eq == std::string::npos ? 0 : eq);
+            double gd = 0, wd = 0;
+            if ((key == "value" || key == "confidence") && gt[k].compare(0, eq + 1, wt[k], 0, eq + 1) == 0 && decimalText(gt[k].substr(eq + 1), gd) &&
+                decimalText(wt[k].substr(eq + 1), wd)) {
+                --r.leaves;
+                compareFloat(gd, wd, where + " " + key, r);
+            } else {
+                r.problems.push_back(where + ": " + gt[k] + " vs Windows " + wt[k] + " (decision differs)");
+            }
+        }
+    }
+}
+
+int runtimePinsCheck(const std::string& rootArg) {
+    namespace fs = std::filesystem;
+    const fs::path root = rootArg;
+    const fs::path basePins = root / "tests" / "r6" / "stats" / "r7" / "pins", baseCaptures = root / "tests" / "r6" / "stats" / "r7" / "captures";
+    const fs::path baseBaseline = root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt", basePower = root / "tests" / "r6" / "stats" / "power_reference.json";
+    mg::Json crt;
+    const std::string windows = loadJson((basePins / "crt.json").string(), crt) ? crt["math_runtime"].asString() : "unrecorded";
+    std::vector<std::string> pinNames;
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(basePins, ec))
+        if (e.path().extension() == ".json" && e.path().filename() != "crt.json") pinNames.push_back(e.path().filename().string());
+    std::sort(pinNames.begin(), pinNames.end());
+    int sets = 0;
+    for (const auto& set : mg::testfx::runtimePinSets(root)) {
+        ++sets;
+        const std::string label = set.filename().string();
+        PinCompare r;
+        const auto runtimes = mg::testfx::runtimePinSetRuntimes(set);
+        expect(!runtimes.empty(), label + ": runtime.json lists no math runtime");
+        for (const auto& rt : runtimes) expect(rt != windows, label + ": lists the Windows pins' runtime " + rt);
+        int files = 0;
+        for (const auto& name : pinNames) {  // the full stats pin set
+            mg::Json got, want;
+            if (!loadJson((set / "stats-pins" / name).string(), got)) { r.problems.push_back("stats-pins/" + name + " missing"); continue; }
+            loadJson((basePins / name).string(), want);
+            comparePinJson(got, want, "stats-pins/" + name, r);
+            ++files;
+        }
+        for (const auto& e : fs::directory_iterator(set / "stats-captures", ec)) {  // only the captures that differ
+            mg::Json got, want;
+            const std::string name = e.path().filename().string();
+            if (!loadJson(e.path().string(), got) || !loadJson((baseCaptures / name).string(), want)) { r.problems.push_back("stats-captures/" + name + ": no Windows capture of that name"); continue; }
+            comparePinJson(got, want, "stats-captures/" + name, r);
+            ++files;
+        }
+        if (fs::is_regular_file(set / "metrics" / "baseline_v1.txt")) {
+            compareBaseline(readAll((set / "metrics" / "baseline_v1.txt").string()), readAll(baseBaseline.string()), "metrics/baseline_v1.txt", r);
+            ++files;
+        }
+        if (fs::is_regular_file(set / "power_reference.json")) {
+            mg::Json got, want;
+            loadJson((set / "power_reference.json").string(), got);
+            loadJson(basePower.string(), want);
+            comparePinJson(got, want, "power_reference.json", r);
+            ++files;
+        }
+        for (const auto& p : r.problems) expect(false, label + ": " + p);
+        std::string names;
+        for (const auto& rt : runtimes) names += (names.empty() ? "" : ", ") + rt;
+        std::printf("runtime pin set %s (%s): %d files, %lld values compared, every decision identical to the Windows pins%s; %lld floating values differ "
+                    "(largest %lld ULP, relative %.3g); %lld hashes differ with their decisions compared\n",
+                    label.c_str(), names.c_str(), files, r.leaves, r.problems.empty() ? "" : " NOT", r.floats, static_cast<long long>(r.maxUlps), r.maxRelative,
+                    r.hashes);
+    }
+    // planted (always, on the Windows files): a flipped boolean, a changed specification code and a changed integer are
+    // decisions that must be reported; a 1 ULP change is not
+    {
+        mg::Json power, decisions;
+        loadJson((basePins / "power.json").string(), power);
+        loadJson((basePins / "multiverse_decisions.json").string(), decisions);
+        auto planted = [&](const mg::Json& want, const std::function<bool(mg::Json&)>& edit, const std::string& what, bool mustReport) {
+            mg::Json got = mg::Json::parse(want.dump()).value();
+            const bool edited = edit(got);
+            PinCompare r;
+            comparePinJson(got, want, "planted", r);
+            expect(edited && (mustReport ? !r.problems.empty() : r.problems.empty() && r.floats == 1), "planted " + what + (mustReport ? " not reported" : " reported or not counted"));
+        };
+        std::function<bool(mg::Json&, mg::Json::Type)> first = [&](mg::Json& j, mg::Json::Type t) -> bool {
+            if (j.type() == t) {
+                if (t == mg::Json::Type::Bool) j = mg::Json(!j.asBool());
+                else if (t == mg::Json::Type::Int) j = mg::Json(j.asInt() + 1);
+                else j = mg::Json(std::nextafter(j.asDouble(), 2.0));
+                return true;
+            }
+            if (j.isArray()) { for (auto& x : j.mutArray()) if (first(x, t)) return true; }
+            if (j.isObject()) { for (auto& [k, x] : j.mutObject()) if (first(x, t)) return true; }
+            return false;
+        };
+        planted(power, [&](mg::Json& j) { return first(j, mg::Json::Type::Bool); }, "flipped boolean in power.json", true);
+        planted(power, [&](mg::Json& j) { return first(j, mg::Json::Type::Int); }, "changed integer in power.json", true);
+        planted(power, [&](mg::Json& j) { return first(j, mg::Json::Type::Double); }, "1 ULP change in power.json", false);
+        planted(decisions, [&](mg::Json& j) {
+            auto& codes = j.mutObject()["cases"].mutArray()[0].mutObject()["specifications"];
+            std::string c = codes.asString();
+            if (c.empty()) return false;
+            c[0] = c[0] == 'T' ? 'F' : 'T';
+            codes = mg::Json(c);
+            return true;
+        }, "changed specification code in multiverse_decisions.json", true);
+    }
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_runtime_pins: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_runtime_pins: OK (%d runtime pin sets, every decision identical to the Windows pins (%s); planted decision changes reported)\n", sets,
+                windows.c_str());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
+    if (argc == 2 && std::string(argv[1]) == "math_runtime") {  // chore C48-2: the runtime pin set key
+        std::printf("%s\n", mg::platform::mathRuntime().c_str());
+        return 0;
+    }
     if (argc >= 3) {
         const std::string mode = argv[1];
         if (mode == "python_math") {  // chore C42 (was portable_math): [--crt RUNTIME] [--plant erfc5]
@@ -844,6 +1107,8 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return multiverseChecks(argv[2], argv[3], argv[4]);
         if (mode == "validate" && argc >= 5)  // MG-905: <reference dir> <coverage record> <work dir>
             return validateChecks(argv[2], argv[3], argv[4]);
+        if (mode == "runtime_pins")  // chore C48-2: <repo root>
+            return runtimePinsCheck(argv[2]);
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");

@@ -23,12 +23,14 @@
 #include <tuple>
 
 #include "../support/metric_reference_fixtures.h"
+#include "../support/runtime_pins.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/diversity.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_catalog.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/structure_adherence.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
 namespace {
@@ -468,7 +470,16 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         std::filesystem::path root = argv[2];
         int failures = 0;
         std::string frozen;
-        if (!readFile(root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt", frozen)) { std::fprintf(stderr, "missing frozen baseline\n"); return 2; }
+        // Chore C48-2: a math runtime with a runtime pin set (tests/fixtures/runtime-pins/<label>, recorded on that runtime)
+        // compares exactly against the set's metrics/baseline_v1.txt; core.r7_stats_runtime_pins checks that every
+        // decision there equals the frozen Windows baseline. Everywhere else the frozen baseline below, byte for byte.
+        std::filesystem::path baseline = root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt";
+        const auto set = mg::testfx::runtimePinSetFor(root, mg::platform::mathRuntime());
+        if (!set.empty() && std::filesystem::is_regular_file(set / "metrics" / "baseline_v1.txt")) {
+            baseline = set / "metrics" / "baseline_v1.txt";
+            std::printf("math runtime %s: runtime pin set %s (chore C48-2)\n", mg::platform::mathRuntime().c_str(), set.filename().string().c_str());
+        }
+        if (!readFile(baseline, frozen)) { std::fprintf(stderr, "missing frozen baseline\n"); return 2; }
         for (const auto& d : diffSnapshots(frozen, baselineSnapshot(mg::testfx::metricReferenceFixtures()))) { std::fprintf(stderr, "baseline: %s\n", d.c_str()); ++failures; }
         // The registry export stays in docs/metrics; the generated catalog page lives in the lab reference (RP-186).
         const std::tuple<const char*, const char*, std::string> docs[] = {

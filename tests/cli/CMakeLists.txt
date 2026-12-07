@@ -258,11 +258,13 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-898..MG-903 (Round 7 G7a, G7b): `studio stats` commands on both studio hosts against committed real captures, with the
-# key-presence check of equivalence-checklist condition 9 (cmake -P; development and synthetic data only).
+# key-presence check of equivalence-checklist condition 9 (cmake -P; development and synthetic data only). Chore C48-2:
+# mg_core_tests names the math runtime, so a runtime pin set's captures are used on the runtime they were recorded on.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap power multiverse validate)
         add_test(NAME cli.r7_stats_${_r7}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" -DGROUP=${_r7}
+                    "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_${_r7}" -P "${PROJECT_SOURCE_DIR}/tests/r6/stats/r7/stats_cli.cmake")
         set_tests_properties(cli.r7_stats_${_r7} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "r7_stats_cli ${_r7}: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")

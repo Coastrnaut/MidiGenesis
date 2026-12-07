@@ -14,6 +14,9 @@
 #if defined(__GLIBC__)
 #include <gnu/libc-version.h>
 #endif
+#if defined(__APPLE__)
+#include <sys/sysctl.h>
+#endif
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/wait.h>
@@ -41,6 +44,14 @@ void suppressErrorDialogs() {}
 std::string mathRuntime() {
 #if defined(__GLIBC__)
     return std::string("glibc ") + gnu_get_libc_version();
+#elif defined(__APPLE__)
+    // Chore C48-2: libm is part of libSystem and has no version of its own, so the macOS product version names it (the
+    // runtime pin set key; scripts/experiments/evidence.py math_runtime() reads the same sysctl).
+    char version[64] = {};
+    std::size_t size = sizeof version - 1;
+    if (sysctlbyname("kern.osproductversion", version, &size, nullptr, 0) == 0 && version[0] != 0)
+        return std::string("libsystem_m macOS ") + version;
+    return "libsystem_m unknown";
 #else
     return "libc unknown";
 #endif
