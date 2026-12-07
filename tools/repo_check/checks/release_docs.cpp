@@ -66,7 +66,7 @@ string lower(string s) {
 }
 
 // Python \w+ on ASCII ([A-Za-z0-9_]; bytes >= 0x80 count as word characters).
-bool isWordChar(char c) {
+[[maybe_unused]] bool isWordChar(char c) {
     const auto u = static_cast<unsigned char>(c);
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || u >= 0x80;
 }

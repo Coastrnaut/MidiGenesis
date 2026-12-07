@@ -10,6 +10,7 @@
 // Tolerance: metric values are printed with 9 decimals and compared with absolute tolerance 1e-9; hashes, counts and
 // flags compare exactly. Existing pins elsewhere (round-1 benchmark songs, catalog fingerprints) are read, never copied.
 #include "mg_test_main.h"
+#include "midigenesis/core/platform.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -497,8 +498,7 @@ int runCheck(const fs::path& repo, const fs::path& pinPath) {
 
 std::string today() {
     const std::time_t t = std::time(nullptr);
-    std::tm tm{};
-    gmtime_s(&tm, &t);
+    const std::tm tm = mg::platform::utcCalendar(t);
     char b[16];
     std::strftime(b, sizeof b, "%Y-%m-%d", &tm);
     return b;

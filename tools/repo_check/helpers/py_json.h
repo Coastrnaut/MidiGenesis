@@ -384,7 +384,10 @@ public:
         raise(ErrorKind::Key, "'" + std::string(key) + "'");
     }
     // d.get(key, default): AttributeError (modelled as TypeError) when not a dict.
-    Value get(std::string_view key, Value def = Value()) const {
+    // No default argument: a default argument of the enclosing class's own type needs its default member
+    // initializers before the class is complete, which Clang refuses (CWG 1397).
+    Value get(std::string_view key) const { return get(key, Value()); }
+    Value get(std::string_view key, Value def) const {
         if (t_ != Type::Obj) raise(ErrorKind::Type, "'" + typeName() + "' object has no attribute 'get'");
         if (const Value* v = find(key)) return *v;
         return def;

@@ -32,7 +32,7 @@ const ChordEvent* chordAt(const std::vector<ChordEvent>& chords, Tick t) {
 
 void applyTension(std::vector<Note>& notes, double tension, TrackRole role, const std::vector<ChordEvent>& chords, const KeySignature& key, int low, int high,
                   RandomStream rng) {
-    if (notes.empty() || !(tension >= 0.0 || tension < 0.0)) return;  // empty, NaN
+    if (notes.empty() || std::isnan(tension)) return;  // empty, NaN
     const double d = std::clamp(tension, 0.0, 1.0) - kNeutralTension;
     if (d == 0.0) return;
     const double gain = 1.0 + 0.3 * d;
@@ -86,7 +86,7 @@ void applyTension(std::vector<Note>& notes, double tension, TrackRole role, cons
 
 // MG-673 (R6-013): density and register part of the section tension curve (see tension.h).
 void applyTensionShape(std::vector<Note>& notes, double tension, TrackRole role, const Context& ctx, int low, int high, RandomStream rng) {
-    if (notes.empty() || !(tension >= 0.0 || tension < 0.0)) return;  // empty, NaN
+    if (notes.empty() || std::isnan(tension)) return;  // empty, NaN
     if (role == TrackRole::Drums || role == TrackRole::Percussion) return;
     const double d = std::clamp(tension, 0.0, 1.0) - kNeutralTension;
     if (d == 0.0) return;
