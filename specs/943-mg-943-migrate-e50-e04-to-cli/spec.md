@@ -143,6 +143,20 @@ and no silent default on studio output.
   units? → A: From the stats port: the cluster bootstrap over indexed units (the same draw order as `_resample`) with the
   port's limits and effect row; E04's own mid-rank AUC function (oracle code, equal to auc_mann_whitney) is ported
   unchanged so the estimate and draws are byte-identical; the cluster counts are returned to the runner's MG-721 gate.
+- Q: What tolerance applies where only floating-point order differs? → A: The reproduction-rules.md Track B tolerance per
+  field via `mg_evidence equiv`; outcome, sign, p, Holm input, units counted and every not_estimable, not_run and
+  technical_failure record exactly equal; any within-tolerance field is named in the report with its largest difference.
+- Q: What are the P inputs, since both old tests drive a simulated studio? → A: Recordings of the old tests' simulated
+  cases (E04: all found, one transform type missed, missing command, planted flag on main-02/main-03, crashes; E50: the
+  simulated repair outcomes giving support, contrary, null and too-few-codes) written as MG-909 recordings under one test
+  run id; the old side runs the exported analysis on the same simulated studio.
+- Q: How do runner facts the old scripts read from ctx (release binaries present, fallback_active, the path shortening
+  of items.json) reach the C++? → A: Through steps.json `context` (D2): `bin_release`, `fallback_active`, `dry_run`; the
+  analysis applies the runner's `short` rule (path relative to the root, or the file name for an absolute path outside
+  it) when writing items.json, so no absolute or home path is written.
+- Q: Who writes E04's screen reference folder (ref.mgl copy and refs.json)? → A: The step list, as input preparation for
+  the `screen` call, with the same bytes as today (`json.dumps` default separators, write_text); the file is a studio
+  input, not an analysis output, and is written only for the cases the old script wrote it for.
 
 ## Requirements *(mandatory)*
 
