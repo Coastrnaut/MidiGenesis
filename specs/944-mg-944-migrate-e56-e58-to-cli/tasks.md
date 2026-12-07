@@ -135,3 +135,9 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
 ## Implementation Strategy
 
 MVP: E58 (T006, T009, T019; fewer calls, no statistics method) then E56. Commit per task; one full ctest at the end.
+
+## Phase 7: Convergence
+
+- [ ] T024 Re-target E56 and E58's corpus calls at the MG-913 commands as they landed on main (c4cffbeea: `mg_evidence
+  corpus census|read`, not a studio subcommand) and record the command name in contracts and the amendment notes, as
+  part of T001's merge, per plan: MG-913 dependency (partial)
