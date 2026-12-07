@@ -1,0 +1,54 @@
+{
+  "achieved": {
+    "arms": {
+      "a": 5,
+      "b": 0,
+      "c": 2.5
+    },
+    "diagnostics": {
+      "shown": 3,
+      "total": 7
+    },
+    "effective_parameters": {
+      "k": 2,
+      "same": 1.0
+    },
+    "fault_cases": [
+      {
+        "class": "f1",
+        "x": 1
+      },
+      {
+        "class": "f1",
+        "x": 9
+      },
+      {
+        "class": "zz",
+        "x": 1
+      },
+      {
+        "class": "f2",
+        "x": "s"
+      }
+    ],
+    "metrics": [
+      "s1"
+    ]
+  },
+  "outcome": "null",
+  "primary": {
+    "interval": [
+      0.1,
+      0.2
+    ],
+    "interval_unit": "case",
+    "metric": "other"
+  },
+  "secondary": {
+    "s1": {
+      "interval": [
+        0.1
+      ]
+    }
+  }
+}

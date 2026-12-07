@@ -77,3 +77,34 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.r7_freeze_parity PROPERTIES LABELS governance TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "r7_freeze_parity: OK")
 endif()
+
+# MG-915: preflight, result check|wording and deviations on a planted dev repository, planted results, result.md
+# texts and run folders (tests/evidence/runner/plant), pinned once from run_experiment.py and evidence.py, plus the live
+# oracle when Python is found (MODE live); the stand-in CLI answers `--version --json` from a planted version.json in
+# temporary --bin-root/--dev-bin folders under the test's own work folder (research checklist 5.1). The E15 poller
+# self-test starts its own loopback listener and bound-only socket children.
+find_package(Git QUIET)
+add_executable(mg_evidence_standin_cli runner/standin_cli.cpp)
+mg_apply_flags(mg_evidence_standin_cli)
+foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|result,deviations")
+    string(REPLACE "|" ";" _mg_r7 "${_mg_r7}")
+    list(GET _mg_r7 0 _mg_r7_name)
+    list(GET _mg_r7 1 _mg_r7_cases)
+    add_test(NAME ${_mg_r7_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
+    set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
+endforeach()
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_runner_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=preflight,result,deviations" "-DMODE=live"
+                     "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
+    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
+endif()
+add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
+set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
+                     PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")

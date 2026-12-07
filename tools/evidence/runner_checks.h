@@ -1,0 +1,45 @@
+// Runner checks of scripts/experiments/run_experiment.py (MG-915, Round 7 G6): the preflight steps (Run.check_freeze
+// .. Run.check_methods, in that order, first failure ends the preflight), the cluster-count gate, validate() and the
+// MG-708 wording guard. Step details, refusal codes and reasons are run_experiment.py's texts.
+#pragma once
+#include "files.h"
+#include "midigenesis/core/json.h"
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace mgevidence {
+
+inline constexpr const char* kPreflightSchema = "mg.evidence.preflight/1";
+inline constexpr const char* kResultCheckSchema = "mg.evidence.result_check/1";
+inline constexpr const char* kWordingSchema = "mg.evidence.wording/1";
+inline constexpr const char* kValidatedMethodsFile = "scripts/experiments/validated_methods.json";
+inline constexpr const char* kResultsFolder = "docs/lab/engineering/rounds/round6/results";
+
+struct PreflightOptions {
+    std::string entry;  // as given (upper-cased like run_experiment.py)
+    std::optional<fs::path> binRoot, devBin;
+    bool dryRun = false, mock = false, useFallback = false;
+};
+
+// The preflight report (schema mg.evidence.preflight/1); exit 0 pass, 7 refused. Usage errors and an unreadable
+// experiments file throw EvidenceError (2, 3).
+struct Preflight {
+    int exit = 0;
+    mg::Json report;
+};
+Preflight runPreflight(const fs::path& root, const PreflightOptions& o);
+
+// run_experiment.validate(res, entry, reg): problems of an analysis result (empty means valid).
+std::vector<std::string> validateResult(const mg::Json& res, const std::string& entryId, bool confirmatory,
+                                        const mg::Json& registry);
+// Run.check_cluster_counts with the counts an analysis drew: the refusal reason or nullopt (passed / no step).
+std::optional<std::string> clusterCountReason(const fs::path& root, bool confirmatory, const std::vector<long long>& counts);
+
+struct WordingRow {
+    int line = 0;
+    std::string rule, text;
+};
+std::vector<WordingRow> wordingProblems(const std::string& text);  // run_experiment.wording_problems
+
+}  // namespace mgevidence

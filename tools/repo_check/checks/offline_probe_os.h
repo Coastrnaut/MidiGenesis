@@ -90,5 +90,7 @@ char pathSeparator();      // os.pathsep
 // Helper programs for the self-test and the CTest driver (replace the Python one-liners of the old tests).
 int childSeeded();                    // listens on loopback, connects to itself, holds both sockets 0.4 s
 bool connectOnce(int port, double timeoutSeconds);  // one loopback connection to port (then reads until closed)
+// MG-915 (mg_evidence_poll self-test): binds a TCP socket to a loopback port without listening and holds it
+int childBound(double seconds);
 
 }  // namespace mg::repo_check::offline

@@ -1,0 +1,8 @@
+{
+  "buildType": "Release",
+  "compiler": "MSVC 19.50 (planted)",
+  "engineVersion": "planted-1",
+  "fpMode": "precise",
+  "qt": false,
+  "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

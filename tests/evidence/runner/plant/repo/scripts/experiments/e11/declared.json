@@ -1,0 +1,26 @@
+{
+  "arms": {
+    "a": 10
+  },
+  "exclusion_rules": [],
+  "fault_classes": {},
+  "intervals": [
+    "primary"
+  ],
+  "invariances": {},
+  "max_units": 20,
+  "parameters": {},
+  "predictions": [],
+  "primary_metric": "m",
+  "registration": {
+    "kind": "internal"
+  },
+  "secondary_metrics": [
+    "s1"
+  ],
+  "seeds": [
+    1,
+    2
+  ],
+  "unit": "case"
+}
