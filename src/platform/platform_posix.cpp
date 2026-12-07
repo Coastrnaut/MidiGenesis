@@ -39,6 +39,8 @@ std::tm utcCalendar(std::time_t t) {
     return tm;
 }
 
+bool isLinkOrReparsePoint(const std::filesystem::file_status& status) { return std::filesystem::is_symlink(status); }
+
 CpuTimes processCpuTimes() {
     CpuTimes t;
     struct rusage ru {};

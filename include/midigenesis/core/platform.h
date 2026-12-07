@@ -58,6 +58,11 @@ struct CpuTimes {
 // CPU time used by this process so far.
 CpuTimes processCpuTimes();
 
+// ---- file system ---------------------------------------------------------------------------------------------------
+// True when a directory scan must not follow the entry: a symbolic link, and on Windows also a junction (the MSVC
+// file_type::junction extension). POSIX: is_symlink only (chore C45, WSL finding B5).
+bool isLinkOrReparsePoint(const std::filesystem::file_status& status);
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).
