@@ -10,41 +10,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every file listed with CTest name(s), pass condition, subject and new form, including the generator without a CTest? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the hand-written reference data for each oracle named (GM1 names, note names and octave rule, journey vocabularies)? [Completeness, Spec §US1, §FR-003]
-- [ ] CHK003 Is it required that hashes checked by the converted tests (exported MIDI, fixtures) use the test-only hash, not the product's? [Gap, Spec §FR-003]
-- [ ] CHK004 Are the pinned fixtures that must stay byte-unchanged enumerated? [Completeness, Spec §FR-007]
-- [ ] CHK005 Is the evidence and pending-list update required in each removal commit? [Completeness, Spec §FR-009]
+- [x] CHK001 Is every file listed with CTest name(s), pass condition, subject and new form, including the generator without a CTest? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the hand-written reference data for each oracle named (GM1 names, note names and octave rule, journey vocabularies)? [Completeness, Spec §US1, §FR-003]
+- [x] CHK003 Is it required that hashes checked by the converted tests (exported MIDI, fixtures) use the test-only hash, not the product's? [Gap, Spec §FR-003]
+- [x] CHK004 Are the pinned fixtures that must stay byte-unchanged enumerated? [Completeness, Spec §FR-007]
+- [x] CHK005 Is the evidence and pending-list update required in each removal commit? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "canonical form" defined precisely enough to reproduce the old checker's text comparison? [Clarity, Spec §FR-005, §Edge Cases]
-- [ ] CHK007 Are the reply timeouts of the two MCP checks given as numbers? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the planted-input mechanism for the piano-roll oracles specified without changing the CTest command line? [Clarity, Spec §FR-011]
-- [ ] CHK009 Are the expected counts (384, 768, 6 journeys, 8 stages, self-test defect count) stated as fixed values? [Clarity, Spec §SC-003]
+- [x] CHK006 Is "canonical form" defined precisely enough to reproduce the old checker's text comparison? [Clarity, Spec §FR-005, §Edge Cases]
+- [x] CHK007 Are the reply timeouts of the two MCP checks given as numbers? [Clarity, Spec §Clarifications]
+- [x] CHK008 Is the planted-input mechanism for the piano-roll oracles specified without changing the CTest command line? [Clarity, Spec §FR-011]
+- [x] CHK009 Are the expected counts (384, 768, 6 journeys, 8 stages, self-test defect count) stated as fixed values? [Clarity, Spec §SC-003]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the guard changes (Python guards removed) consistent between the clarifications, the success criteria and the assertion-map rule? [Consistency, Spec §Clarifications, §SC-002]
-- [ ] CHK011 Does the success-criteria regex include the plan entry's seven names plus the added freshness test? [Consistency, Spec §SC-001]
-- [ ] CHK012 Is the freshness test's placement and pass line consistent between FR-006 and the clarifications? [Consistency, Spec §FR-006]
+- [x] CHK010 Are the guard changes (Python guards removed) consistent between the clarifications, the success criteria and the assertion-map rule? [Consistency, Spec §Clarifications, §SC-002]
+- [x] CHK011 Does the success-criteria regex include the plan entry's seven names plus the added freshness test? [Consistency, Spec §SC-001]
+- [x] CHK012 Is the freshness test's placement and pass line consistent between FR-006 and the clarifications? [Consistency, Spec §FR-006]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Does every converted test have a planted failing case stated (planted dump, mutated record, buffering stand-in, failing step, changed byte)? [Measurability, Spec §FR-004, §FR-006, §FR-008]
-- [ ] CHK014 Is the regeneration equality of the adversarial fixture objectively checkable (byte comparison against the committed file and the old generator)? [Measurability, Spec §US3, §FR-006]
+- [x] CHK013 Does every converted test have a planted failing case stated (planted dump, mutated record, buffering stand-in, failing step, changed byte)? [Measurability, Spec §FR-004, §FR-006, §FR-008]
+- [x] CHK014 Is the regeneration equality of the adversarial fixture objectively checkable (byte comparison against the committed file and the old generator)? [Measurability, Spec §US3, §FR-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Is the "server answers only after stdin closes" failure scenario covered? [Coverage, Spec §US3]
-- [ ] CHK016 Are the redaction rules of the process journey record carried over? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Are the developer modes (oracle regeneration, transcript output, generator output) kept and excluded from CTest? [Coverage, Spec §FR-011, §Edge Cases]
-- [ ] CHK018 Is the start-failure retry behaviour for the server stated? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is the "server answers only after stdin closes" failure scenario covered? [Coverage, Spec §US3]
+- [x] CHK016 Are the redaction rules of the process journey record carried over? [Coverage, Spec §Edge Cases]
+- [x] CHK017 Are the developer modes (oracle regeneration, transcript output, generator output) kept and excluded from CTest? [Coverage, Spec §FR-011, §Edge Cases]
+- [x] CHK018 Is the start-failure retry behaviour for the server stated? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK019 Are the offline (stdio only, scripted mocks), custody and Qt-free constraints stated? [Security, Spec §FR-010]
-- [ ] CHK020 Is the dependency on MG-966's interactive session helper documented? [Dependency, Spec §Assumptions]
+- [x] CHK019 Are the offline (stdio only, scripted mocks), custody and Qt-free constraints stated? [Security, Spec §FR-010]
+- [x] CHK020 Is the dependency on MG-966's interactive session helper documented? [Dependency, Spec §Assumptions]
 
 ## Notes
 

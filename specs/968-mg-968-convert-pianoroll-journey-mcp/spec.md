@@ -128,7 +128,8 @@ byte for byte.
   piano-roll, workspace, MCP or composer header or links a product library.
 - **FR-003**: Expected values MUST come only from hand-written constants (GM1 names, note-name table, journey stage and
   surface names, the scripted MCP session's expected tool names) or sha256-pinned fixtures (the committed journey
-  oracles, the adversarial fixture), never from product code.
+  oracles, the adversarial fixture), never from product code; every hash a converted test computes (the exported MIDI's
+  SHA-256, fixture hashes) uses the test-only sha256 of MG-966.
 - **FR-004**: Each file MUST have an exact assertion map and a mutation case file (baseline, every planted case of the
   old harness: the journey self-test's defect classes, planted dumps for the piano-roll oracles, a buffering stand-in
   for the interactive check, a failing step for the end-to-end check; one inverted condition per assertion group) with
