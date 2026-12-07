@@ -421,7 +421,7 @@ add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]15 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 if(TARGET mg_job_run)
     # The error-mode probe prints the error mode it inherited (cases 8-9: no modal boxes under the runner).
@@ -441,7 +441,7 @@ endif()
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]58 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]59 self-test cases[)]")
 # MG-760 (R6-200): the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
 add_test(NAME governance.r6_boundary_engine_heldout

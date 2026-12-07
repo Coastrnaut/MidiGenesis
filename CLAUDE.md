@@ -8,11 +8,23 @@ Engineering plans, round folders, release, security, research register and repor
 ## Hard rules
 - **No co-author or AI attribution anywhere**: no `Co-Authored-By:` trailers, no "Generated with
   Claude Code" lines in commits, PRs, docs or code.
-- Native Windows x64 only: MSVC + CMake presets + Qt 6 (msvc20xx_64). No WSL, MinGW, Python GUI.
+- Platforms: native Windows x64 is the primary platform (MSVC + CMake presets + Qt 6 msvc20xx_64) and the only one
+  for runs of record. Owner amendment 2026-12-06 (Round 7, before the MG-769 freeze): Linux x64 is added as a second
+  platform (GCC/Clang presets, Qt 6 for Linux, a Linux CI job, platform seams instead of scattered `_WIN32`, a
+  credential store replacing DPAPI there). Platform seams leave Windows outputs byte-identical. WSL/Linux may run the
+  reproduction Track B as a same-commit comparison with no platform patches, on dev fixtures until the Windows record
+  exists. Still no MinGW and no Python GUI.
 - `mg_core` (src/core, midi, theory, generators, analysis, evolution, export) must never link Qt.
 - Tooling is C++ and CMake. The only Python tooling is the experiment and paper-evidence pipeline in
   `scripts/experiments/` (owner 2026-12-05: renamed from `scripts/r6/`). Keep that Python brief and easy for a person
   to read, in as few files as reasonable: add to an existing file unless a new one is clearly needed.
+  Owner amendment 2026-12-06 (Round 7, before the MG-769 freeze): "the python experiments are too complex to follow,
+  add more c++ code to simplify the python scripting". Heavy experiment logic (statistics, including the stats.py port
+  to C++, metrics, MIDI/MGL handling, hashing, manifests, registry and evidence checks) moves into Qt-free C++ behind
+  `studio` commands and the separate `mg_evidence` tool. Each experiment's Python becomes a short plain script of
+  steps calling those commands (about 50-120 lines). Python stays only for those scripts, the stats parity oracle until
+  `governance.r6_stats_parity` covers every method, the independent theory reference, and citations.py. Every move is
+  proven equivalent on dev, synthetic and planted inputs only before the old Python is removed (round7-plan.md).
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -250,7 +262,10 @@ class names in a spec are.
   a turn only to wait. Pick up pending verifications when their shas arrive. Freeze, no-peek and role limits still hold.
 - Before asking engineering to merge research commits that touch the plan generator or other governed docs, run
   `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` against the merged result (lesson 2026-12-06:
-  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL).
+  a generator rule change dropped recorded predecessors of MG-728 and failed gate BL). Run it only through the build
+  token, at below-normal priority (owner 2026-12-06: "tell research not to run governvnsce and doc checks eithout
+  taking  b build token"): `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start
+  /belownormal /wait /b ctest ..."`, with `-DMODE=try` to keep doing doc work while every token is taken.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

@@ -76,7 +76,7 @@ Costs are set per study as number of cells x calls per cell x measured cost per 
 - A fault-planting harness with the oracle outside the agent's reach (S3, S6).
 - Plan-variant generation with a recorded causal scope (S4).
 - Best-of-N resampling at equal budget (S5).
-- Linux support for the reproduction track (owner decision "A is fine", 2026-12-06; see `docs/lab/paper/v2/reproduction-plan.md`).
+- Linux support for the reproduction track: now before the freeze (owner direction 2026-12-06 late evening EST, "execute all of round 7 before running the freeze and experiments"; see `docs/lab/paper/v2/reproduction-plan.md`). The studies S1-S10 stay after the freeze.
 
 ## 6. Acceptance tests for activation (for the PM and the owner)
 

@@ -368,6 +368,7 @@ MG_TEST_MAIN_ARGS(r6_seam_metrics_check, int argc, char** argv) {
         EXPECT(j["cadence_scope_flags"].isArray(), "cadence_scope_flags present");
         EXPECT(j["consumer_rule"].asString().find("never pooled") != std::string::npos, "consumer rule stated");
         EXPECT(j["cadence_quantisation_guard"].asString() == "v2_onset_pre1", "seam report records the MG-885 guard");
+        EXPECT(j["cadence_voice_separation"].asString() == "sep/1", "seam report records the MG-890 sep/1 voice separation");
     }
     // (g) R6-004 songs
     std::vector<std::string> errors;

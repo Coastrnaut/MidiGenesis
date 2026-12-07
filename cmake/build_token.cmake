@@ -188,7 +188,11 @@ if(CMAKE_HOST_WIN32 AND NOT JOB_RUNNER STREQUAL "OFF")
             message(STATUS "build_token: could not copy the job runner (${_crc}); running without it")
         endif()
     else()
-        message(STATUS "build_token: no mg_job_run found (build it, or set JOB_RUNNER); a kill may leave orphans")
+        # Chore C17 (2026-12-06): fail closed. Without the runner, children inherit the default error mode and a
+        # loader-init failure (0xC0000142 under load) shows a modal dialog on the desktop for every start. Build
+        # mg_job_run, set JOB_RUNNER / MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF to run unwrapped on purpose.
+        message(FATAL_ERROR "build_token: no mg_job_run found; refusing to run without it (see chore C17). "
+                            "Build target mg_job_run, set JOB_RUNNER or MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF.")
     endif()
 endif()
 

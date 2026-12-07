@@ -1,10 +1,10 @@
 # Reproduction comparison rules (draft, research lead, 2026-12-06)
 
-These rules belong to `reproduction-plan.md`. They are written before any reproduction build or run, and before any Round 6 run of record. Once the MG-769 evidence-build record exists, its commit and record path are added in one dated commit. After that, the rules change only through a dated row in `deviation-log.md`, and never after any reproduction output has been seen.
+These rules belong to `reproduction-plan.md`. Amended 2026-12-06 for the owner direction to land Round 7 engineering before the freeze: Track B is now a same-commit comparison (the platform_patch cause is removed, since any patch invalidates the track), and Track C is the pre-freeze equivalence proof. Amended again on 2026-12-06, after the owner's "Yes, amend both" (the CLAUDE.md amendment e912ef9cf): statistics now come from the C++ evidence module, and the cause `library_unspecified` is added. Both changes were made before any Linux build exists. They are written before any reproduction build or run, and before any Round 6 run of record. Once the MG-769 evidence-build record exists, its commit and record path are added in one dated commit. After that, the rules change only through a dated row in `deviation-log.md`, and never after any reproduction output has been seen.
 
 ## 1. Units of comparison
 
-| Artifact | Track A (independent Windows host) | Track B (WSL/Linux, frozen source plus platform patches) | Track C (Round 7 CLI simplification) |
+| Artifact | Track A (independent Windows host) | Track B (Linux, same commit, no patches) | Track C (pre-freeze equivalence, old vs simplified code, dev inputs only) |
 |---|---|---|---|
 | Realised notes per song, seed, arm and track (`notes_sha256` / `identity_sha256`) | identical | identical | identical |
 | Stored SMF files | byte-identical | reported only; a writer difference is a finding, not a failure, if the note hashes match | byte-identical |
@@ -25,7 +25,7 @@ The only allowed source of difference is floating-point evaluation order and mat
 | Ratios and shares in [0, 1] (most harmony, melody, rhythm, interval, form, seam, texture, voice, arrangement metrics) | 1e-9 | sums of a few thousand terms in a different order |
 | Log- or exp-based values (entropy, information, tension and curve fits, longform energy fits) | 1e-7 | libm `log`/`exp`/`pow` may differ in the last ulp, and fits amplify that |
 | Correlations and Spearman rho (E43, E44 matrices, E64) | 1e-9 | rank-based, so they are exact unless the inputs differ |
-| Statistics computed by `stats.py` from the stored values (Hodges-Lehmann, bootstrap intervals, exact tests) | follows its inputs: if every input value is within tolerance, the statistic must be within 10x the largest input tolerance | the Python code and its seeded RNG are the same on both systems |
+| Statistics computed from the stored values (Hodges-Lehmann, bootstrap intervals, exact tests): the C++ evidence module that replaces `stats.py` (owner, 2026-12-06, "Yes, amend both") | follows its inputs: if every input value is within tolerance, the statistic must be within 10x the largest input tolerance. Resampling draws must be identical on both platforms, so they come from the module's own specified generator (no standard-library distribution, whose output is implementation-defined) | the same source and seeds on both platforms |
 | `audio.*` metrics and anything rendered through a synthesiser | not compared in Track B; reported as out of scope | different synthesiser builds and audio stacks; Round 6 primaries do not use them |
 
 A value outside its tolerance, or any difference in notes, counts, categories or signs, is a **mismatch**.
@@ -34,17 +34,17 @@ A value outside its tolerance, or any difference in notes, counts, categories or
 
 Each mismatch is reported with the first differing event or value and exactly one cause:
 
-1. `platform_patch`: the difference traces to a listed Track B port patch (its diff is shown).
-2. `float_order`: shown by recomputing the value from the stored inputs in higher precision. If that cannot be shown, the cause is `unexplained`.
+1. `float_order`: shown by recomputing the value from the stored inputs in higher precision. If that cannot be shown, the cause is `unexplained`.
+2. `library_unspecified`: the difference traces to behaviour the C++ standard leaves unspecified, which the two standard libraries implement differently. Examples are the order of equal keys after `std::sort` and the iteration order of unordered containers. The report names the call and shows, on a scratch copy, that a total-order comparator or an ordered container removes the difference. The entry is reported as "not reproduced (library_unspecified)": a portability finding, kept apart from `unexplained`, never a pass.
 3. `toolchain_version`: Track A used a near-match toolchain that the record does not name.
 4. `input_drift`: an input hash differs, so the run did not use the frozen inputs. That run is invalid and is re-run once on the correct inputs.
 5. `unexplained`.
 
-An entry with any `unexplained` mismatch fails reproduction for that track. An entry with only `float_order` mismatches within 10x tolerance passes, with a note. Tolerances, seeds, inputs and code are never changed to remove a mismatch after it has been seen.
+An entry with any `unexplained` mismatch fails reproduction for that track. An entry with a `library_unspecified` mismatch (and no `unexplained` one) is reported as not reproduced on that platform, with the call named. An entry with only `float_order` mismatches within 10x tolerance passes, with a note. Tolerances, seeds, inputs and code are never changed to remove a mismatch after it has been seen.
 
 ## 4. Reporting
 
 - One report per track: `docs/lab/paper/v2/reproduction-<track>.md`. Outputs and full diffs go to the private MidiGenesis-out repository; this repository keeps only their hashes.
 - Per entry: reproduced / reproduced within tolerance / failed (with causes) / not reproduced (with reason, for example holdout custody or audio scope).
-- The paper's reproducibility text uses only these labels, per track. Track B is "frozen source plus listed platform patches, alternate OS and toolchain". Track C is "Round 7 CLI implementation of the same analysis". Neither is called an independent-host reproduction.
+- The paper's reproducibility text uses only these labels, per track. Track B is "same commit, alternate OS and toolchain". Track C is "equivalence of the simplified experiment code on development inputs, before the freeze"; it is not a reproduction of any result. Neither is called an independent-host reproduction.
 - The run of record is never overwritten or re-graded because of a reproduction outcome.

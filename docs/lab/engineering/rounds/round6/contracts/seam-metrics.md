@@ -42,7 +42,7 @@ the smallest onset in `[B, end(after))`.
 | `seam.pitch_jump` | abs(pitch(first_after) - pitch(last_before)), semitones | `no_melody_before`, `no_melody_after` |
 | `seam.density_step` | abs(a - b) / max(a, b); b = note onsets (all tracks, percussion included, duration > 0) in the bar holding B - 1 divided by that bar's length in quarter notes; a = the same for the bar holding B | `silent_both` (a = b = 0) |
 | `seam.harmonic_continuity` | Jaccard similarity of the pitch-class sets of pitched notes (not percussion) sounding at any point of `[B - Q, B)` and of `[B, B + Q)` | `no_harmony_before`, `no_harmony_after` (empty set) |
-| `seam.cadence_at_boundary` | subtype PAC, IAC, HC, PC, DC or none from the MG-753 realised-notes cadence checker (`checkCadences`, realised report, theory v1, MG-736 notes_only key, phrase ends derived from sections) at the phrase end of the section that ends at B (onset of the harmonic span holding B - 1); value 1 for an authentic or half cadence (PAC, IAC, HC) and 0 for PC, DC and none (deviation 1) | the checker's not-applicable reason at that phrase end (`unknown_chord`, `unlabelled_span`, `no_penultimate`, `unknown_phrase_end`) or at rule level (`no_key`, `no_phrase_end`); `cadence_checker_error` when the checker returns an error (deviation 1) |
+| `seam.cadence_at_boundary` | subtype PAC, IAC, HC, PC, DC or none from the MG-753 realised-notes cadence checker (`checkCadences`, realised report, theory v1, MG-736 notes_only key, phrase ends derived from sections; voice separation `sep/1` (theory v2 V7, deviation 3): overlapping voice tracks are split into lines before the checker's readings) at the phrase end of the section that ends at B (onset of the harmonic span holding B - 1); value 1 for an authentic or half cadence (PAC, IAC, HC) and 0 for PC, DC and none (deviation 1) | the checker's not-applicable reason at that phrase end (`unknown_chord`, `unlabelled_span`, `no_penultimate`, `unknown_phrase_end`) or at rule level (`no_key`, `no_phrase_end`); `cadence_checker_error` when the checker returns an error (deviation 1) |
 | `seam.closing_long_note` | 1 when last_before lasts at least 1.25 Q (`4 * duration >= 5 * Q`), else 0 | `no_melody_before` |
 | `seam.closing_tonic` | 1 when pitch(last_before) mod 12 equals the tonic of the notes_only key, else 0 | `no_melody_before`, `no_key` |
 
@@ -53,6 +53,8 @@ subtype, never the registry song value (deviation log, E17 pre-run note of 2026-
 Cadence theory: the checker implements theory v1 (MG-753 on the MG-725 frozen theory definitions, section 11); the
 report states it as `cadence_theory`. A move to theory v2 (MG-874) changes the checker's code and needs a deviation
 entry. Deviation 2 (MG-885) moves only the quantisation guard to version 2 (below); the cadence rules stay v1.
+Deviation 3 (MG-890) selects the version 2 `sep/1` voice-separation step only; the report states it as
+`cadence_voice_separation` ("sep/1"). The cadence rules stay version 1.
 
 ## Song values
 
@@ -68,7 +70,7 @@ five are version 1.
 `seamReport(c)` / `seamReportToJson` (schema `mg.seam_report/2` from deviation 1, sorted keys): `boundaries` (per boundary: `index`,
 `tick`, `bar` (1-based), `section_before`, `section_after`, `values` {id: number or null}, `unknown` {id: reason},
 `cadence_subtype`), `song` {id: {value, raw, unknown, reason, defined}}, `key` (the notes_only key or null),
-`cadence_scope`, `cadence_scope_flags`, `cadence_quantisation_guard` (deviation 2: `v2_onset_pre1`), `consumer_rule`,
+`cadence_scope`, `cadence_scope_flags`, `cadence_quantisation_guard` (deviation 2: `v2_onset_pre1`), `cadence_voice_separation` (deviation 3: `sep/1`), `consumer_rule`,
 `cadence_theory` and `scored_notes` (deviation 1, schema
 `mg.seam_report/2`): per track (in track order) `index`, `name`, `notes`, `identity_sha256` (sha256 of the pitch sequence
 in onset order, stable: the same notes in sequence, ignoring onset, duration and velocity) and `notes_sha256` (sha256 of
@@ -98,6 +100,9 @@ counts a voice note as off the grid only when its onset is farther than PPQ/16 t
 PPQ/4 and PPQ/6 grid point (the `pre/1` onset snap); note ends never count. The report states the guard as
 `cadence_quantisation_guard`. Off-grid note ends alone never put a song out of E17 scope. Under this guard none of the
 24 R6-004 songs is `diagnostic_unquantised` (`core.r6_seam_metrics`). Other checker users keep the version 1 guard.
+With `sep/1` (deviation 3, MG-890) no report is `diagnostic_polyphonic`; separated tracks are listed in
+`separated_tracks` of the cadence report. Research's census (default mode, MG-885 build) had 14 of 24 R6-004 songs
+`diagnostic_polyphonic`; the E17 deviation log decides how E17 uses them.
 
 ## Worked example (core.r6_seam_metrics)
 
