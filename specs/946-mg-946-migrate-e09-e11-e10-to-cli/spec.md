@@ -12,6 +12,33 @@ E11, section 1 conditions 1-10, section 5.5, row O10; shared M1 design D1-D9; M4
 test folder). E11 ports the C29-fixed missing-objectives behaviour and ranks through C28's `studio lab rank` pools once
 both chores are on main; E11's discordant count is 0 by construction and reported descriptively."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of each comparison? → A: for E09 and E10 the merge-base of the group
+  branch before the first script rewrite commit; for E11 the first branch revision that contains chores C28 and C29
+  (after `git merge main` brings them in) and precedes E11's rewrite commit, so the oracle already has the C29-fixed
+  missing-objectives rule and C28's pool form (including any edit those chores make to the old E11 script). Each
+  revision is exported with `mg_evidence equiv export --old-rev` and named in its report.
+- Q: Which constants can a test run override, and how do both sides apply the same values without editing the old
+  scripts? → A: new side `--test-overrides`, old side a test-only shim that sets the module constants before
+  `analyze(ctx)`: E09 BRIEFS and SEEDS; E11 SONGS, POOL_SIZE and SEED_BASE (BLOCKS offsets fixed); E10 SONG_IDS and
+  SEEDS. Bootstrap resamples stay at the stats.py defaults on both sides (cheap at the reduced n).
+- Q: Which concrete inputs stand in for the registered songs and sidecars? → A: E09 (S) development MGL songs
+  (tests/fixtures/mgl/genres) under main-01, main-02, main-03 and main-15 on a planted root (so the related-pair
+  sensitivity runs), seeds 31300000 and 31300001; E11 (S) development songs under main-01 and main-02 with committed
+  test sidecars (tests/evidence/entries/m6/fixtures/sidecars, written from each song's header), POOL_SIZE 4, SEED_BASE
+  31400000; E10 (D) development songs under main-01..03 with the same committed sidecars (genres in the frozen map),
+  seeds 31500000..31500002. Class I is not used for E10: a full run would compute a statistic on registered songs.
+- Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
+  with a missing predecessor, compared old and new.
+- Q: What happens if C28 or C29 is not on main when implementation starts? → A: E09 and E10 proceed; only the E11
+  tasks wait (a divergence note in the branch, not a blocker for the group); E11 is never ported against a pre-C28/C29
+  oracle.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E09 seed variance as a step list (Priority: P2)
