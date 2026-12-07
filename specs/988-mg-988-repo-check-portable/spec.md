@@ -13,6 +13,18 @@ Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, section "L2
 Ordering constraint (lead brief 2026-12-07): `cmake/build_token.cmake` is edited by chore C23 (slot-4); its Linux
 part starts only after C23 is on main and merged into this branch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: What changes in tooling_portable, which has no platform branch of its own? → A: Only its allowlist: the offline-probe entry names the new Windows layer file (`offline_probe_os_windows.cpp`) instead of `offline_probe_os.cpp`, the CMake import-library entry stays, and the POSIX layer needs no entry (it uses no Windows header or call); its self-tests stay unchanged.
+- Q: How does the offline-probe split keep the Windows behaviour identical? → A: `offline_probe_os.cpp` is renamed to `offline_probe_os_windows.cpp` with its `#if defined(_WIN32)` wrapper removed and its body unchanged; the stub branch becomes `offline_probe_os_posix.cpp` with the /proc implementation; tools/repo_check/CMakeLists.txt removes the glob match of both and adds exactly one by host.
+- Q: How is the POSIX host simulated for the script test on Windows? → A: A test-only cache variable `MG_SIMULATE_HOST` (`posix` or `windows`) read by a new shared include `cmake/host_platform.cmake`; unset means the real host. Only `governance.r7_cmake_scripts_portable` sets it.
+- Q: Does the gate manifest change on Linux? → A: No key changes: the manifest keeps its keys and order (including the historical `powershell` key); only the recorded step commands name the Linux presets.
+- Q: Are Linux results claimed? → A: No. Linux compile and self-tests are not run on this host (no toolchain in WSL); they are recorded as not run and left to the first Linux build.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The repository checks give the same verdicts and build on Linux (Priority: P1)
