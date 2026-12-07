@@ -1,0 +1,16 @@
+{
+ "brief_id": "B1",
+ "key": {
+  "stated_in_text": true,
+  "value": "F-sharp minor"
+ },
+ "metre": {
+  "stated_in_text": false,
+  "value": "4/4"
+ },
+ "schema": "midigenesis.r6.brief_targets.v1",
+ "tempo_bpm": {
+  "stated_in_text": true,
+  "value": 96
+ }
+}

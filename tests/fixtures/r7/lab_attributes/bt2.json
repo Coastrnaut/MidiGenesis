@@ -1,0 +1,11 @@
+{
+ "key": {
+  "stated_in_text": true,
+  "value": "Bb"
+ },
+ "schema": "midigenesis.r6.brief_targets.v1",
+ "tempo_bpm": {
+  "stated_in_text": true,
+  "value": 140
+ }
+}
