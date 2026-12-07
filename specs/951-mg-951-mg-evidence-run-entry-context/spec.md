@@ -180,17 +180,18 @@ same exits (0, 7 freeze_mismatch, 7 fixture_mismatch) and the same results/run.j
   run_experiment.py's order and with its step details. It MUST write one `check` attempt line per step, stop at the
   first failure with the refusal code and reason, and carry the method-gate fallback state (fallback_active,
   methods_refused, deviation text) into the analysis step.
-- **FR-004**: The tool MUST remove a stale raw.json, write the analysis's declared DEVIATIONS into deviations.md before
-  the analysis runs (as run_experiment.py does), and start the analysis step as `python -I
+- **FR-004**: The tool MUST remove a stale raw.json and start the analysis step as `python -I
   scripts/experiments/run_experiment.py analysis-step --state RUN_OUT/.mg-run/state.json`. The interpreter is
-  `--python`, else MG_EVIDENCE_PYTHON, else `python` on PATH. The step loads the entry's analysis module, gives it a
+  `--python`, else MG_EVIDENCE_PYTHON, else `python` on PATH. The step loads the entry's analysis module, reports its declared DEVIATIONS through `run step declare`
+  before calling analyze (the tool then writes deviations.md with the runner's own deviations first, as
+  run_experiment.py does), gives it a
   forwarding context with the Python Context's attributes and methods, and reports the result, the exception (type
   name and last line), RAW_TABLE_NOT_REPRESENTABLE, the statistics calls (stats.CALLS, cleared before loading) and the cluster counts
   (stats.CLUSTER_BOOTSTRAPS, cleared before loading) to the tool, which writes one `stats` attempt line per call.
   Every one of the 42 analyses, migrated or not, runs through this step.
 - **FR-005**: The forwarding context's methods MUST forward to `mg_evidence run step <kind> --run RUN_OUT --call
-  FILE`. The kinds are studio, setup (workspace import), mcp, legacy, keep-song, song-path, exclude, note and
-  recorded. Each kind writes the same attempt line, recorded file, listing line and kept songs as the Python Context
+  FILE`. The kinds are studio, setup (workspace import), mcp, legacy, keep-song, song-path, exclude, note,
+  recorded and declare (the analysis's DEVIATIONS before analyze). Each kind writes the same attempt line, recorded file, listing line and kept songs as the Python Context
   method of the same name. Call details travel in a JSON file, never in argv. Step state (seq, call count, kept songs,
   notes, exclusions) is kept in the run folder, so steps run one at a time in the analysis's order. Each call is one
   short step process, and the call file is not scanned by the command-line secret refusal (the request still goes to the

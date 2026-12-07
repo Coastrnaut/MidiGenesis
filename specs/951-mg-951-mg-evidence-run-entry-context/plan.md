@@ -120,7 +120,7 @@ specs/951-mg-951-mg-evidence-run-entry-context/
 ```text
 tools/evidence/
 ├── run.h / run.cpp            # run --entry Exx: options, run folder, checks, analysis step start, validation, manifest, finish core
-├── run_steps.cpp              # run step studio|setup|mcp|legacy|keep-song|song-path|exclude|note|recorded
+├── run_steps.cpp              # run step studio|setup|mcp|legacy|keep-song|song-path|exclude|note|recorded|declare
 ├── run_state.h / .cpp         # attempts.jsonl append (seq), recorded listing, songs index, .mg-run state
 ├── run_prereg.cpp             # run --entry .../prereg.md (entry_main)
 └── run_commands.cpp           # registration of `run` and `run step`

@@ -10,7 +10,7 @@
   null, cwd | null, label | null.
 - setup: config, source, into, seed. mcp: config, workspace, calls [[tool, arguments]], grants [string], timeout.
 - legacy: config, args, timeout (900). keep-song: path, arm, unit, seed, model, command, sources [path].
-- song-path: arm, unit, seed, ext. exclude: unit, reason. note: text. recorded: path.
+- song-path: arm, unit, seed, ext. exclude: unit, reason. note: text. recorded: path. declare: deviations [text].
 
 ## Step answer (stdout JSON)
 - exit (int | "timeout" | null), plus per kind: envelope, answers [{ok, data, error_code, text} | null], stdout text,

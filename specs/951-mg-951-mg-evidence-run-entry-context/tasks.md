@@ -65,7 +65,7 @@ folders on the planted root compare identical.
   - ForwardingContext offers every attribute and method of the clarifications list;
   - each method writes .mg-run/call.json and runs `mg_evidence run step <kind>`;
   - error.type RuntimeError or ValueError is raised with its message;
-  - the analysis module is loaded as Run.analyze does: sys.path, stats.CALLS and CLUSTER_BOOTSTRAPS cleared, DEVIATIONS written to deviations.md before analyze, RAW_TABLE_NOT_REPRESENTABLE read;
+  - the analysis module is loaded as Run.analyze does: sys.path, stats.CALLS and CLUSTER_BOOTSTRAPS cleared, DEVIATIONS sent through `run step declare` before analyze, RAW_TABLE_NOT_REPRESENTABLE read;
   - the result, or the exception {type, last line of format_exception_only}, is written to .mg-run/analysis.json;
   - sys.modules["run_experiment"] is set so analyses import the helpers (FR-004, FR-017)
 - [ ] T010 [US1] Implement validation and the finish core in tools/evidence/run.cpp, in run_experiment.py:1495-1519 order:
@@ -101,7 +101,7 @@ call-log case agree.
   - envelope parse with the condition 10 classes of the plan census: a JSON envelope without `ok` is a TechnicalFailure (exit 5, attempt line source studio_key, key, path); no document keeps the null fields;
   - the call attempt line; the recording step; song keeping from `--out` (_keep_outputs: model from request model or provider, command with short args);
   - `poll`: `mg_evidence_poll run --timeout T -- <cmd>`, mapped to endpoints, poll, poller_start_attempts and the retry note (FR-006, FR-008, FR-011)
-- [ ] T014 [US3] Implement the steps setup, mcp, legacy, keep-song, song-path, exclude, note and recorded in tools/evidence/run_steps.cpp, porting run_experiment.py:419-458, 567-665 and 764-805:
+- [ ] T014 [US3] Implement the steps setup, mcp, legacy, keep-song, song-path, exclude, note, recorded and declare (deviations.md written as `# Deviations Exx`, a blank line, then `- ` lines of the runner deviations followed by the declared ones not already present, run_experiment.py:1384-1389) in tools/evidence/run_steps.cpp, porting run_experiment.py:419-458, 567-665 and 764-805:
   - MCP: initialize with clientInfo r6-runner and RUNNER_VERSION, notifications/initialized, tools/call ids from 2, answers by id, isError and protocol errors mapped as in Python, error.message required when `error` is present;
   - recorded: the read_recorded order (no manifest, unlisted, other run, missing, hash mismatch) with the technical-failure line;
   - call_log_difference exposed for the test (FR-005, FR-007, FR-009)
@@ -125,7 +125,8 @@ call-log case agree.
 
 ## Phase 7: Polish
 
-- [ ] T020 Write specs/951-mg-951-mg-evidence-run-entry-context/equivalence.md: inputs and classes, per-field verdicts, the condition 10 list of old silent defaults with classes, the condition 5 raise map, and the planted cases with both verdicts (FR-011, FR-012, FR-015)
+- [ ] T020 Write specs/951-mg-951-mg-evidence-run-entry-context/equivalence.md: inputs and classes, per-field verdicts, the condition 10 list of old silent defaults with classes, the condition 5 raise map, the planted cases with both verdicts, and the measured step overhead per studio call
+  against the 0.3 s goal (FR-011, FR-012, FR-015, plan performance goals)
 - [ ] T021 Add the runner rows to docs/lab/round6/experiments-path-map.md: Context.studio, _record, _keep_outputs, keep_song, song_path, workspace_import, mcp, legacy, recorded, Run checks, analyze, check_cluster_counts, validate call, manifest and entry_main, each to its `mg_evidence run` or `run step` form, with commit and test names. Declare the 5.3 fields as none or list them. Add the runner part to docs/lab/engineering/rounds/round7/equivalence/orchestration.md (FR-015)
 - [ ] T022 Run the governance tooling_portable, test_honesty and qt_free checks, then build and run `ctest -R "^(evidence\.r7_run_entry|research\.r7_runner_context)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
 

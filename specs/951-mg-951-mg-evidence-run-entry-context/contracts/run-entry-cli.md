@@ -4,7 +4,7 @@
 mg_evidence run --entry Exx [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST]
                 [--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE]
 mg_evidence run --entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR]
-mg_evidence run step <studio|setup|mcp|legacy|keep-song|song-path|exclude|note|recorded> --run RUN_OUT --call FILE
+mg_evidence run step <studio|setup|mcp|legacy|keep-song|song-path|exclude|note|recorded|declare> --run RUN_OUT --call FILE
 python -I scripts/experiments/run_experiment.py analysis-step --state RUN_OUT/.mg-run/state.json   (started by run)
 ```
 
