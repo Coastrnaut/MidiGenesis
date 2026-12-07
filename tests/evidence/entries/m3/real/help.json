@@ -8,35 +8,63 @@
   "commands": [
    {
     "group": "snapshot",
-    "id": "snapshot"
+    "id": "snapshot",
+    "summary": "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file"
    },
    {
     "group": "export",
-    "id": "export"
+    "id": "export",
+    "summary": "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest"
    },
    {
     "group": "analyze",
-    "id": "analyze"
+    "id": "analyze",
+    "summary": "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality"
    },
    {
     "group": "metrics",
-    "id": "metrics card"
+    "id": "metrics",
+    "summary": "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality"
+   },
+   {
+    "group": "metrics",
+    "id": "metrics card",
+    "summary": "the validity card of a registered metric (<id> or --all; no song needed)"
+   },
+   {
+    "group": "reproduce",
+    "id": "reproduce",
+    "summary": "re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track"
+   },
+   {
+    "group": "validity",
+    "id": "validity matrix",
+    "summary": "registered metric values of the song head (per piece and per song)"
    },
    {
     "group": "smf",
-    "id": "smf dump"
+    "id": "smf dump",
+    "summary": "the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --notes, --maps for notes and tempo/metre maps)"
    },
    {
     "group": "smf",
-    "id": "smf write"
+    "id": "smf diff",
+    "summary": "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)"
+   },
+   {
+    "group": "smf",
+    "id": "smf write",
+    "summary": "write a Standard MIDI File from JSON: a dumped song (events layout), notes rebuilt into --like SONG, validity voices (voices) or an E59 control (control)"
    },
    {
     "group": "plan",
-    "id": "plan set"
+    "id": "plan set",
+    "summary": "set one parameter of an MGL plan as text, as E03 edit_plan does (density, energy, tension, velocity, swing; --probe adds the E03 probe track)"
    },
    {
     "group": "lab",
-    "id": "lab perturb"
+    "id": "lab perturb",
+    "summary": "write an E64 graded perturbation of a song (displace, transpose-top, jitter at strength 1-3 with Python random.Random(seed)) or the E02 section swap (swap --plan)"
    }
   ],
   "exit_codes": [
@@ -126,7 +154,7 @@
    }
   ],
   "schema": "mg.studio.catalog/1",
-  "trimmed": "real `studio --help` capture: 133 commands, the entries' commands kept with id and group (MG-938 condition 9)",
+  "trimmed": "real `studio --help` capture: 133 commands, the entries' commands kept with id, group and summary (MG-938/939 condition 9)",
   "version": {
    "major": 1,
    "minor": 133

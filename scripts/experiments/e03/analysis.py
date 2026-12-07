@@ -36,9 +36,13 @@ def call(ctx, args, keep=True):
 
 
 def plan(ctx, folder, args):
-    """`plan set` writes folder/plan.mgl (the old plan file name): its call number."""
+    """`plan set` writes folder/edit.mgl; the step list saves its text as folder/plan.mgl with write_text, as the old
+    script saved its edit (same file name and platform line ends, so the export argv and kept plans are unchanged)."""
     folder.mkdir(parents=True, exist_ok=True)
-    return call(ctx, ["plan", "set", *args, "--out", str(folder / "plan.mgl")], keep=False)[2]
+    n = call(ctx, ["plan", "set", *args, "--out", str(folder / "edit.mgl")], keep=False)[2]
+    if (folder / "edit.mgl").is_file():
+        (folder / "plan.mgl").write_text((folder / "edit.mgl").read_text(encoding="utf-8"), encoding="utf-8")
+    return n
 
 
 def cells(ctx, folder, arm, unit, seeds):

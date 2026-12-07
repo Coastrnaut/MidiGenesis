@@ -242,7 +242,7 @@ def e03_minimal(work, name, export_code=0, export_data=None, dump=None, help_dat
         n = len(calls) + 1
         first = k == 0
         calls += [(["plan", "set"], 0, real("plan_set")),
-                  (["export"], export_code if first else 0, (export_data if first else None) or real("export_mid")),
+                  (["export"], export_code if first else 0, export_data if first and export_data is not None else real("export_mid")),
                   (["smf", "dump"], 0, dump or real("smf_dump"))]
         cell = {"seed": 11, "export": n + 1, "file": True, "dump": n + 2}
         if k < 2:
