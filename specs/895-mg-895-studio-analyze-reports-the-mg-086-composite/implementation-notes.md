@@ -42,3 +42,12 @@
 
 MG-891 also changes `studio analyze` (engine mode, seams) on another branch. Whichever merges second regenerates the
 command catalog page, the CLI reference and the parity row (both features add parameters and calls to the same row).
+
+## After merging main (SC-002)
+
+MG-885 (seam deviation 2, on main) makes the seam metrics use the V2 quantisation guard and record it, so the
+`studio analyze --all` report of fixture a changed on main without this feature. The test keeps the pre-feature pin
+as `_pin_all_v1` and checks version 2 (0aaaffca...), taken on the merged build; the report is still checked equal
+with and without `--composite`, and the baseline report pin (28b3db77...) is unchanged. Catalog page, CLI reference,
+parity report and the studio client api block were regenerated after the merge (MG-889/MG-893 options beside
+`--composite`).
