@@ -88484,7 +88484,7 @@
       "attempts": 1,
       "source_revision": "617157141c35a7324a2e55463fbb6bdc5c753925",
       "started_utc": "2026-12-07T07:30:47+00:00",
-      "updated_utc": "2026-12-07T18:06:56+00:00",
+      "updated_utc": "2026-12-07T18:08:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -88558,7 +88558,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "plan.md Target Platform: 'Track B tolerance' replaced by reproduction-rules 2a (bit-exact vs pins on the machine of record; elsewhere same-machine C++/Python bit-equal, <=4 ULP / 1e-12 rel vs pins, decisions identical); no FR/SC change",
+        "source_revision": "617157141c35a7324a2e55463fbb6bdc5c753925",
+        "blobs": {
+          "spec.md": "e7900e21e2eeabf1ef166a0b0ac07cc309ae53e6",
+          "plan.md": "da2f02877c73b52bc792862f053abafa6b8fcc60"
+        },
+        "utc": "2026-12-07T18:08:13+00:00"
+      }
     },
     {
       "id": "MG-904",
@@ -88575,7 +88584,7 @@
       "attempts": 1,
       "source_revision": "617157141c35a7324a2e55463fbb6bdc5c753925",
       "started_utc": "2026-12-07T07:30:47+00:00",
-      "updated_utc": "2026-12-07T18:07:06+00:00",
+      "updated_utc": "2026-12-07T18:08:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -88649,7 +88658,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "plan.md Target Platform: 'Track B tolerance' replaced by reproduction-rules 2a (bit-exact vs pins on the machine of record; elsewhere same-machine C++/Python bit-equal, <=4 ULP / 1e-12 rel vs pins, decisions identical); no FR/SC change",
+        "source_revision": "617157141c35a7324a2e55463fbb6bdc5c753925",
+        "blobs": {
+          "spec.md": "3644c95faf96ea426a73e361d5fc1c26a6e2c12e",
+          "plan.md": "a05c6c4208f55266122a32cb5d969c7954b01c7f"
+        },
+        "utc": "2026-12-07T18:08:13+00:00"
+      }
     },
     {
       "id": "MG-905",
@@ -93169,7 +93187,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T18:07:10+00:00",
+  "updated_utc": "2026-12-07T18:08:13+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
