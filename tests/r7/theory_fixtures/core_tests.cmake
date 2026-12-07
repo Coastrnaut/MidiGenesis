@@ -1,0 +1,12 @@
+# Round 7 group G5a (MG-924..MG-926): Qt-free checks of the C++ theory fixture generator, included from
+# tests/core/CMakeLists.txt. Inputs: the committed MG-725 fixtures (tests/r6/theory/fixtures, fixtures-v2) and the
+# frozen definitions; never registered evaluation inputs or out/r6-holdout.
+set(_mg_g5a_dir "${CMAKE_CURRENT_LIST_DIR}")
+# MG-924: core.r7_theory_fixtures_v1 (dev files byte-identical, test groups and set hash equal the manifest, planted).
+mg_test_program(mg_core_tests r7_theory_fixtures_v1_check "${_mg_g5a_dir}/r7_theory_fixtures_v1_check.cpp")
+target_link_libraries(r7_theory_fixtures_v1_check PRIVATE mg_core)
+mg_apply_flags(r7_theory_fixtures_v1_check)
+add_test(NAME core.r7_theory_fixtures_v1 COMMAND mg_core_tests r7_theory_fixtures_v1_check
+    "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures"
+    "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md")
+set_tests_properties(core.r7_theory_fixtures_v1 PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_v1_check: OK" TIMEOUT 900)
