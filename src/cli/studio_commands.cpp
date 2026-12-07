@@ -242,6 +242,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
+    addLabAttributesCommand(r);  // MG-923
 }
 
 }  // namespace mg::studio

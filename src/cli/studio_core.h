@@ -195,6 +195,7 @@ void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistenc
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
+void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 

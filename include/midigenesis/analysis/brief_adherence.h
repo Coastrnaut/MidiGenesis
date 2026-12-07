@@ -127,4 +127,36 @@ struct RequestedForm {
 Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
                                          std::string stopReason = {});
 
+// ---------------- MG-923 (Round 7 G4): brief attribute verdicts and key_met ----------------
+// Ports of the experiment pipeline's attribute rules, so `studio lab attributes` gives exactly what the scripts gave:
+// corpus.key_met (scripts/experiments/corpus.py), corpus.brief_targets, e63 brief_attrs, and the verdict rules of
+// e56 (`verdicts`: tempo and metre from plan_vs_brief, key from the notes-only realised and the declared key), e57
+// (`judge`: tempo within 0.5 BPM of the realised score tempo, metre equal, key met is True) and e63 (`text_attrs` and
+// `verdicts`: only attributes the prompt text states; key_tonic judged with a church mode only, mode judged with its
+// tonic). Attribute rows use the R6-220 sidecar shape {id, tempo, key_tonic {value, pc}, mode, metre, genre}, each
+// {value, source} or null. The adherence document is the one `studio adherence` prints (adherenceInstrumentJson).
+inline constexpr const char* kLabAttributesSchema = "mg.lab_attributes/1";
+// e57/e63 NEUTRAL plan: the plan `studio adherence` is given when only the score's realised values are read.
+inline constexpr const char* kLabNeutralPlan = "MGL 1
+TEMPO 120
+METER 4/4
+SECTION A 8 BARS
+";
+
+enum class AttributeRule { E56, E57, E63 };
+
+// corpus.key_met: a realised key "F# minor" against the stated tonic (and mode where stated). nullopt when no tonic is
+// stated or the realised key does not parse. Error lab.attributes.mode for a stated mode outside the nine modes (the
+// script raised there).
+Result<std::optional<bool>> attributeKeyMet(const Json& realisedKey, const Json& attrs);
+// corpus.brief_targets: an attribute row as a midigenesis.r6.brief_targets.v1 brief (stated tempo, metre, key + mode).
+Json briefTargetsFromAttributes(const Json& attrs);
+// e63 brief_attrs: a midigenesis.r6.brief_targets.v1 document as an attribute row with id `id`.
+Json attributesFromBriefTargets(const Json& doc, const std::string& id);
+// The verdicts of `rule` for one attribute row against one adherence document: {schema, rule, attributes[{name,
+// stated, realised, met}], key_met, tempo_pass, metre_pass, share, all_met, realised{key, tempo, metre}} and, for e56,
+// declared[{name, stated, realised, met}] and declared_key_met. Errors: lab.attributes.mode, lab.attributes.tempo
+// (a stated tempo that is not a number).
+Result<Json> labAttributeVerdicts(AttributeRule rule, const Json& attrs, const Json& adherence);
+
 }  // namespace mg::analysis
