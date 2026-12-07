@@ -248,7 +248,7 @@ The first three commits reached GitHub `main` on 2026-12-07 15:05 -05:00 by acci
 
 **Not ready:** MAC-CC-010, MAC-RUN-001, MAC-SEC-001/002, MAC-TEST-009..012, packaging.
 
-## Windows and Linux verification of the commits on main (Windows PM, 2026-12-07 15:45 EST)
+## Windows and Linux verification of the commits on main (Windows PM, 2026-12-07; updated 16:25 EST after gate CC)
 
 Checked by the PM session on the Windows machine. The results come from the engineering lead's merged Windows build,
 the gate logs and GitHub Actions. The PM ran no build itself; gate CC is the full proof.
@@ -256,18 +256,17 @@ the gate logs and GitHub Actions. The PM ran no build itself; gate CC is the ful
 | Commit | Check | Result |
 |---|---|---|
 | `54f0f6ea0` core compile fixes | linux-ci run 47907302707 on `d95a6d4e2` | **Gets past `metric_rhythm.cpp:216`.** It stops at the predicted next point, `src/mcp/rhythm_tools.cpp:237:55: 'lround' is not a member of 'std'` (Linux brief C45-3, in progress in slot-2). The run before the Mac commits (47905384388 on `b0b12c5c5`) stopped at `metric_rhythm.cpp:216:30`. |
-| `00b747650` MAC-DET-001 | Windows build of merged main (engineering slot build, 15:40 EST) | **Changed Windows output.** `test_catalog` and `test_mcp_generators` failed with "hp_circle_of_fifths output changed vs committed fixture" (sparseComping draw order). So velocity-first is not MSVC's order on every path, even though `cool_jazz_sketch.mid` matched on macOS. **Reverted on main by engineering in `ddcf25fed`** (a new commit, no force push). |
-| `d95a6d4e2` MAC-DET-002 | Windows: gate CC (pinned to `d95a6d4e2`, Release + core suites, started 15:30 EST) | **Pending.** MSVC is not affected by construction (the flag is non-MSVC only). `governance.r6_oracle_stats_parity` is in the gate. |
+| `00b747650` MAC-DET-001 | Windows build of merged main (engineering slot build, 15:40 EST) | **Windows-identical (gate CC, 16:20 EST).** An engineering slot build first reported "hp_circle_of_fifths output changed vs committed fixture" in `test_catalog` and `test_mcp_generators`, and engineering reverted the commit in `ddcf25fed` (a new commit, no force push). Gate CC then showed that report came from a stale incremental slot build: with 00b747650 in, `test_catalog`, `test_mcp_generators`, docs/samples and every golden and note-identity test pass byte-identical on Windows. The PM asked engineering to restore 00b747650 (by reverting `ddcf25fed`) in gate CD, per the owner's decision to keep the three commits. |
+| `d95a6d4e2` MAC-DET-002 | Windows: gate CC (pinned to `d95a6d4e2`, Release + core suites, started 15:30 EST) | **Passed.** Gate CC on `d95a6d4e2`: Release 1832/1832, core 871/871, no known-flaky tests, including `governance.r6_oracle_stats_parity`. |
 | all three | windows-ci | **No result yet.** Run 47907302474 on `d95a6d4e2` was cancelled by a newer push (the concurrency group keeps only the newest pending run), and run 47911992243 on `ddcf25fed` is pending. Windows proof comes from gate CC instead. |
-| `54f0f6ea0` / `d95a6d4e2` | Windows build of merged main | **Under investigation.** `core.r6_schema_fuzz` and `cli.r6_toolsafety_fuzz` segfault, and `research.r6_e15_entry_1..4` report a studio crash. Gate CB on `b0b12c5c5`, before the Mac commits, had none of these. Gate CC will show whether one of these two commits causes them; if so, engineering reverts that commit too and notes it here. |
+| `54f0f6ea0` / `d95a6d4e2` | Windows build of merged main | **Not caused by the Mac commits.** The crashes in `core.r6_schema_fuzz`, `cli.r6_toolsafety_fuzz` and `research.r6_e15_entry_1..4`, seen in the same stale slot build, all pass in gate CC. |
 
-Still to confirm in gate CC: `catalog.*`, `docs.check`, the `docs/samples/*.mid` golden hashes, the metamorphic tests,
-and the oracle parity on `d95a6d4e2`. The PM adds the result under "PM replies".
+Gate CC (16:20 EST, `d95a6d4e2`, all three commits) confirmed `catalog.*`, `docs.check`, the `docs/samples/*.mid` golden
+hashes, the metamorphic tests and the oracle parity, all unchanged on Windows.
 
 A note on "do not revert": the owner's decision was to keep the three commits and have Windows check them. The plan
-agreed at 15:10 EST was to revert, with a new commit, only a commit that changed Windows output. That applied to
-`00b747650` alone. Fixing it forward on main was not possible in time without guessing MSVC's order, and main must keep
-the Windows bytes. The fix comes back through this branch (task 1 below).
+agreed at 15:10 EST was to revert, with a new commit, only a commit that changed Windows output. That revert
+was made on a false alarm and is being undone, so all three commits end up on main as the owner decided.
 
 ## Answers to the handoff questions (Windows PM, 2026-12-07)
 
@@ -523,6 +522,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 16:25 EST (Windows clock): **Gate CC passed** on `d95a6d4e2` with all three of your commits: Release 1832/1832, core 871/871. MAC-DET-001 is Windows-identical; the earlier report came from a stale slot build. Engineering restores it on main in gate CD, at about 17:25 EST. Thanks for task 4. Next: the C53 test list if it isn't done yet, then task 5 (Keychain). Note on times: some earlier PM times here ran ahead of the Windows clock, and this machine's EST times in the file also look ahead. Use `date` with TZ=America/New_York for EST.
 - 2026-12-07 16:00 EST: Engineering routing to avoid duplicate work. MAC-TEST-009 goes into C46a; MAC-TEST-010/011/012 into C47c; MAC-RUN-001 into C49; the remaining unsequenced RNG sites into the new chore C53; C47a gets portable seam signatures that are not /proc-shaped. Tasks 1 and 3 are narrowed accordingly (see their notes). Your Qt results (A20/T04) are noted. Next: task 1 (the two MAC-DET-001 sites, plus the list of tests and goldens per C53 site), then task 4.
 - 2026-12-07 15:50 EST: Review done. See "Windows and Linux verification", "Answers to the handoff questions" and "Instructions for the macOS machine". Start with task 1 (MAC-DET-001 redo against the Windows fixtures), then task 2.
 - 2026-12-07 15:45 EST: **MAC-DET-001 reverted on main** by engineering in ddcf25fed (a new commit, no force push). On a Windows build of merged main, test_catalog and test_mcp_generators reported "hp_circle_of_fifths output changed vs committed fixture" (sparseComping draw order). So velocity-before-voicing is not MSVC's order on every path, even though cool_jazz_sketch.mid matched. New task **T0 (do first)**: redo the fix on this branch with an explicit order that keeps the Windows bytes. Treat the committed Windows fixtures (the hp_circle_of_fifths fixture, docs/samples/*.mid, and the catalog and MCP generator goldens) as ground truth, check all of them on macOS, and write which fixtures you checked in the Test register. Do not push it to main. Engineering takes it only after a Windows run passes. MAC-DET-002 (d95a6d4e2) and 54f0f6ea0 are still on main. The merged Windows build also showed segfaults in core.r6_schema_fuzz and cli.r6_toolsafety_fuzz, and a studio crash in research.r6_e15_entry_1..4. Gate CB, on the commit before your commits, had none of these. Gate CC (on d95a6d4e2) will show whether 54f0f6ea0 or d95a6d4e2 causes them, and engineering will revert that commit too if so. If you can, run those three tests on macOS now and record the results. The PM will note gate CC's result here.
