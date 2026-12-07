@@ -85,7 +85,7 @@ bool isString(const mgh::JsonValue* v, const std::string& s) {
     return v && v->kind == mgh::JsonValue::Kind::String && v->text == s;
 }
 
-std::string quoted(const std::string& s) {
+std::string jsonQuoted(const std::string& s) {
     std::string out = "\"";
     for (const char c : s) {
         if (c == '"' || c == '\\') {
@@ -98,7 +98,7 @@ std::string quoted(const std::string& s) {
 
 // A workspace command request (mg.workspace.command/1); params is JSON object text.
 std::string command(const std::string& name, const std::string& params) {
-    return "{\"schema\": \"mg.workspace.command/1\", \"command\": " + quoted(name) + ", \"params\": " + params + "}";
+    return "{\"schema\": \"mg.workspace.command/1\", \"command\": " + jsonQuoted(name) + ", \"params\": " + params + "}";
 }
 
 std::string tail(const std::string& s, std::size_t n) { return s.size() > n ? s.substr(s.size() - n) : s; }
@@ -246,7 +246,7 @@ MG_TEST_MAIN_ARGS(ws_cli_check, int argc, char** argv) {
           "write after release: exit " + std::to_string(r.code));
 
     r = run(wsExe, {"command", ws, "--request", "-"},
-            command("change.commit", "{\"branch\": \"main\", \"base\": " + quoted(token) +
+            command("change.commit", "{\"branch\": \"main\", \"base\": " + jsonQuoted(token) +
                                          ", \"kind\": \"manual_edit\", \"reason\": \"x\"}"));
     check(r.code == 7, "WSCLI-012", "noop commit refused (exit " + std::to_string(r.code) + ")");
 
