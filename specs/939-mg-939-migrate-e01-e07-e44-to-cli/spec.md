@@ -10,6 +10,31 @@
 number of metrics to the CLI with their equivalence proofs (round7-plan.md MG-939; research equivalence-checklist.md
 rows E01, E07, E44, section 1 conditions 1-9, section 5.5, row O10, T3 row for tests/r6/e44; shared M1 design D1-D9)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
+  the first script rewrite commit, exported with `mg_evidence equiv export --old-rev`; the report names its sha.
+- Q: Where do E01's per-realisation hashes and pair identities come from, given the analysis reads only recorded
+  results? → A: each hash is the `output.sha256` of the recorded `snapshot` result (checked equal to the file's sha256
+  in a pinned test), and every compared pair (release with repeat, core-release, fp-fast-probe and each RT-C20-1
+  perturbation) gets one declared `studio smf diff --what events` call whose `identical` and `first_difference` decide
+  the mismatch row; the step list never compares bytes.
+- Q: How do E07 and E44 obtain the R6-220 recorded-plan selection while no C++ corpus loader is on main? → A: if a
+  C++ corpus selection command (G6, MG-913) is on main at implementation time the step list uses it; otherwise the
+  step list keeps the one existing loader call (corpus.py, unchanged) to pick the plans and writes the selection
+  (accepted plans in order, failures by arm, exclusions, missing sources) into steps.json, which the analysis reads;
+  the loader's own migration stays with G6 (divergence note).
+- Q: How do the old and new sides run the bounded dry runs when the old scripts have no override mechanism? → A: the
+  same overrides on both sides (unit lists, seeds, for E44 resamples and shuffles): new side `--test-overrides`, old
+  side a test-only shim setting the module constants before `analyze(ctx)`; old scripts unedited; E44's pinned 480-row
+  test runs the full 24 x 5 x 4 design on development songs under planted names with reduced resamples only.
+- Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
+  with a missing predecessor, compared old and new.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E01 determinism census as a step list (Priority: P1)
@@ -127,7 +152,8 @@ merge.
   the `reproduce` build-label call per configuration, the four arms' `snapshot --input PLAN --seed S --out FILE
   --overwrite` (with their configuration and program), the five RT-C20-1 perturbations with their environment,
   working directory and spaced path, and the `metrics --mgl PLAN --seeds S` calls in release and core-release; the
-  first difference of each differing pair MUST come from a declared `studio smf diff --what events` call.
+  identity and first difference of every compared pair MUST come from one declared `studio smf diff --what events`
+  call per pair, and each realisation's hash from the recorded `snapshot` result's `output.sha256`.
 - **FR-003**: The E01 analysis command MUST compute every record as the old script: coverage, the hash tables per
   configuration with their build-label header lines, mismatches.json, the identity rates (primary release vs
   core-release, repeat, fp-fast with its not_estimable form), mismatches by arm and engine, RT-C20-1, metric identity,
@@ -172,7 +198,9 @@ merge.
   behaviour (E01: identity census across runs and the two configurations; E07: export roundtrip census; E44: the four
   MG-897 families, 480 rows in 24 clusters, default output byte-identical, kept-declared cells counted) and the E44 T3
   assertions with the same constants, reason strings and tolerances.
-- **FR-013**: The equivalence comparison MUST be mechanical (`mg_evidence equiv`) on D (development fixtures and dev
+- **FR-013**: The equivalence comparison MUST be mechanical (`mg_evidence equiv`), with the same overrides on both
+  sides (new `--test-overrides`, old a test-only shim, old scripts unedited), the merge-base oracle and the runner's
+  missing-predecessor not_run case, on D (development fixtures and dev
   songs under planted names), P (planted cases on D) and class I (R6-004 realised-note and realisation hashes only, no
   statistic, rate or outcome computed on them); never registered mode, the holdout, its backup or the sealed briefs.
 - **FR-014**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md and e44.md: inputs
@@ -214,6 +242,6 @@ merge.
 - The shared M1 design D1-D9 applies (specs/930-mg-930-migrate-e02-to-cli/research.md).
 - E01's core-release and fp-fast-probe arms run, in dry runs, on the slot's binaries for those configurations where
   present; a missing configuration exercises the not_estimable path.
-- The R6-220 recorded-plan selection used by E07 and E44 stays the existing loader's selection; how the step list
-  obtains it is a plan decision.
+- The R6-220 recorded-plan selection used by E07 and E44 stays the existing loader's selection, passed to the analysis
+  in steps.json (Clarifications).
 - docs/lab/round6/experiments-path-map.md is research-owned; rows are proposed in the equivalence reports.
