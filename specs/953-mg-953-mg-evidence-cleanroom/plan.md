@@ -1,113 +1,152 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence cleanroom`: rebuild a commit in a detached worktree and compare (MG-953)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-953-955-orchestration-2` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A port of evidence.py's clean-room driver (scripts/experiments/evidence.py:1346-1521) into the MG-906 evidence tool:
+
+- **Compare mode**: `cleanroom --reference A --candidate B` calls MG-910's `compareReport` and `cleanroomMd` and adds
+  evidence.py's compare-mode keys, so the old command line keeps its bytes.
+- **Commit mode**: `checkoutState`, `step`, `cleanroomBuild` and `cleanroom`: a detached worktree of the commit under
+  out/cleanroom, the build (registered mode) or the development binaries, `mg_evidence run-all` inside the worktree,
+  MG-910's compare, and the worktree removal in a finally-equivalent scope guard.
+- **Report**: cleanroom-report.json (pretty, `ensure_ascii=False`, final newline) and cleanroom-report.md, written
+  atomically through MG-950's `atomic_write`.
+
+The equivalence test runs evidence.py and the new tool side by side under `mg_evidence equiv` (MG-907):
+
+- the O7 bundle pairs (identical, one content byte, volatile only) and an invalid pair, built from the MG-791 synthetic
+  fixture run folder (S/P inputs);
+- the development clean room on the MG-795 planted git root (entry E81, stand-in analysis, development binaries);
+- the planted failures: a commit that does not exist, a planted content byte in the reference, a run-all failure, and
+  two registered-mode failure records on a synthetic root (no record with a preset absent from the presets file, and a
+  synthetic record whose preset is not a build preset), both stopping before any build.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 in tools/evidence (portable standard C++). CMake script-mode test; the two existing MG-795
+Python harnesses gain a tool switch.
+**Primary Dependencies**:
+- mg_evidence_lib: MG-906 canonjson, files, proc and cli; MG-907 equiv and refusals; MG-910 bundle (compareReport,
+  cleanroomMd, bundleVerify); MG-950 run-all (started as a child process) and journal's `atomic_write`; MG-916 build
+  record reader.
+- mg_core `mg::Json`.
+**Storage**: `<root>/out/cleanroom/cleanroom-<stamp>-<sha10>[-n]/` (src removed at the end, bin in registered mode,
+run) and the sibling `-report` folder, or `--report-dir`.
+**Testing**:
+- `evidence.r7_cleanroom` (new): tests/evidence/cleanroom/cleanroom.cmake.
+- `governance.r6_cleanroom_compare` and `governance.r6_cleanroom_planted_diff`: existing names, with a second pass over
+  the new tool.
+**Target Platform**: Windows x64 (runs of record). The code is portable; the build priority wrapper is the only seam
+(`cmd /c start /belownormal /wait /b` on Windows, `nice -n 10` on Linux).
+**Project Type**: repository tooling CLI.
+**Performance Goals**: compare mode under 2 s on the fixture pairs; the development clean room adds under 10 s to the
+run-all time; the test stays within 900 s.
+**Constraints**:
+- Byte-equal reports to evidence.py, apart from the declared volatile run-id timestamp.
+- No network library; git, cmake and run-all through the process helper only.
+- Every process start is bounded: worktree add and remove 600 s, every other step 7200 s (MG-950's timed start).
+- The worktree is removed on every path, including an exception between add and compare.
+- No registered-mode build in tests; no holdout; no provider.
+**Scale/Scope**: about 350 lines of C++, one CMake test script, one schema file, a tool switch in cleanroom_common.py.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Research condition 10 census (keys the clean room reads from another program)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+| key | file / stream | class | emitter citation | old default kept |
+|---|---|---|---|---|
+| the record itself | docs/lab/engineering/rounds/round6/evidence-build.json | optional | absent until MG-769; written by scripts/experiments/evidence.py:3693-3711 (`freeze_record`), new emitter MG-916 | `{}` (evidence.py:1374) |
+| `configurations.release` | evidence-build.json | optional | evidence.py:3739-3800 (`freeze_build` writes only the configurations that built) | `{}` |
+| `configurations.release.preset` | evidence-build.json | optional (record absent) | evidence.py:3683 (`config_record` writes `preset` on every path) | `windows-msvc-release` (evidence.py:1375); finding F1: the emitter writes a configure preset here |
+| `configurations.release.clis` | evidence-build.json | optional (record absent) | evidence.py:3688 (`config_record` writes `clis` on every path) | `midigenesis`, `midigenesis_studio_core` (evidence.py:1272) |
+| `buildPresets[].name` / `.configurePreset` | the commit's CMakePresets.json | optional | CMakePresets.json (committed; a build preset may be absent at an old commit) | no configure preset: step configure exit 5 (evidence.py:1379-1382) |
+| `rev-parse` sha | git stdout | required for commit mode | git rev-parse --verify --quiet | empty means `commit` null and step worktree_add exit 2 (evidence.py:1415-1416), kept: this is evidence.py's record, not a silent default |
+| `worktree list --porcelain`, `branch --list`, `status --porcelain`, `rev-parse HEAD` | git stdout | optional | git (empty output on failure) | `""` (evidence.py:1355-1359), kept |
+| `content_root` | bundle-manifest.json in each bundle | required | MG-910 census (tools/evidence/bundle.cpp `bundleWrite`; evidence.py:509-546) | n/a: a bundle without it fails verify (exit 5, MG-910) |
+| run-all exit code and `<run>/run/bundle.zip` | child process | required | MG-950 run-all (exit 0 only with a written bundle on outcome complete) | missing bundle: step bundle exit 3 (evidence.py:1427-1429) |
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+No studio output is read by the clean room itself (run-all and the entry runner class their own keys, MG-950..952).
+A missing required key exits 5 naming the key and the file (spec FR-011); in a run of record that means fix and
+rerun. The equivalence report lists every silent default above with its class.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+## Research condition 5 map (each raise of the old path to its record)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+| old raise or failure (evidence.py) | line | new record |
+|---|---|---|
+| `Fail(EXIT_USAGE, "cleanroom needs --reference and exactly one of ...")` | 1488 | exit 2, same text on stderr |
+| argparse error (unknown option) | 1480-1483 | exit 2 (usage text from the mg_evidence cli; declared: text differs, code equal) |
+| `Fail(EXIT_IO, "bundle <name> missing")` (compare mode) | 1493 | exit 3, same text |
+| `Fail(EXIT_IO, "reference bundle <name> missing")` (commit mode) | 1401 | exit 3, same text |
+| `Fail(EXIT_IO/EXIT_VALIDATION)` from verify inside compare | 554, 563 | exit 3 / 5 with MG-910's text |
+| `OSError` / `TimeoutExpired` in `step` | 1365-1366 | that step's exit_code -1, the run continues to the finally part |
+| an unexpected exception inside the try block | 1411-1452 | the scope guard still removes the worktree and prunes; the tool then exits 3 with `error: cleanroom internal: <what>` and no report (declared difference: evidence.py printed a traceback with exit 1 after removing the worktree) |
+| `OSError` writing the report | 1514-1516 | exit 3 `error: cannot write <name>` (declared difference: evidence.py died with a traceback) |
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+## Record identity (rule 5.3), declared before merge in the path map
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Volatile fields: the timestamp segment of `worktree` (`cleanroom-<stamp>-...`) and of the default report folder name;
+  tests use `--report-dir`, so only `worktree` carries it.
+- Code-identity fields: none in the report. The run-all driver inside the clean room changes from the commit's
+  evidence.py to `mg_evidence run-all` and the registered build list gains `mg_evidence`; neither appears in the report
+  (steps keep names and exit codes only). The run folder inside the clean room carries run-all's own 5.3 fields
+  (MG-950's declaration), which reach the compare only through the bundle's environment part.
+- Every other difference returns the group.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++ and CMake; evidence.py stays only as the oracle until MG-964 |
+| II Offline, deterministic | pass: no network; reports byte-equal apart from the declared run-id timestamp |
+| III Modular, safe integrations | pass: git, cmake and run-all only through the proc helper; MG-907 refusals and MG-908 secret-like refusal on every path option |
+| IV Verified MIDI correctness | n/a (no songs are written by the clean room) |
+| V Test-first, evidence | pass: oracle comparison on S/P inputs and a planted git root, five planted failures, worktree census before and after |
+| VI Honest quality | pass: a missing required key is exit 5, never a silent default; OK line only on a full pass |
+| VII Provenance, license | pass: root-relative paths only; `<external>/<name>` outside the root |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass. No new dependency; the mg_evidence link guard keeps the tool Qt-free and network-free.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/953-mg-953-mg-evidence-cleanroom/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/cleanroom-cli.md
+├── equivalence.md          # written at implement: inputs, classes, per-field verdicts, planted cases
+└── checklists/
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+### Source Code
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/
+├── cleanroom.h / .cpp           # checkoutState, step, cleanroomBuild, cleanroom (scope-guarded removal), relTo
+└── cleanroom_commands.cpp       # registers `cleanroom` (options, usage rules, exits, report writing)
+docs/cli/schema/
+└── evidence-cleanroom.schema.json   # cleanroom_report.v1 inside the mg.evidence.cli/1 envelope
+tests/evidence/cleanroom/
+└── cleanroom.cmake              # evidence.r7_cleanroom: O7 pairs, dev clean room, five planted failures, one planted failing verdict
+tests/r6/pipeline/cleanroom/
+└── cleanroom_common.py          # + --tool python|evidence switch (default python; the CTests run both)
+tests/evidence/CMakeLists.txt    # registers evidence.r7_cleanroom inside if(... TARGET midigenesis_ws ...)
+tests/r6/experiments.cmake       # passes --evidence $<TARGET_FILE:mg_evidence> to the two cleanroom CTests where the targets exist
+tools/evidence/CMakeLists.txt    # + the two source files
+docs/lab/round6/experiments-path-map.md                          # + cleanroom rows and the declared fields
+docs/lab/engineering/rounds/round7/equivalence/orchestration.md  # clean-room part (MG-960 consolidates)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one library file and one registration file, as MG-908 and MG-950. MG-954 links `checkoutState`
+and `relTo`; MG-955 links nothing from here but its release check reuses MG-910 verify.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Registered build list gains `mg_evidence` | the commit's own driver must run inside the clean room | running the caller's mg_evidence against an old commit would not rebuild the commit's pipeline |
+| Windows build without the `& call exit %^errorlevel%` suffix | the process helper refuses arguments holding `%` | `start /wait` already returns the child's exit code through `cmd /c` (research R2), checked by a planted failing build command at implement |
