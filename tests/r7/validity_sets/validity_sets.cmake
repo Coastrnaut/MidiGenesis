@@ -12,7 +12,8 @@ set_tests_properties(core.r7_critique_set PROPERTIES PASS_REGULAR_EXPRESSION "r7
 add_test(NAME core.r7_critique_set_check COMMAND mg_core_tests r7_critique_set_check check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r7_critique_set_check PROPERTIES PASS_REGULAR_EXPRESSION "r7_critique_set_check: OK check" TIMEOUT 300)
 
-# The commands through midigenesis_ws (cmake -P).
+# The commands through midigenesis_ws (cmake -P). Script names stay literal: governance.cmake_script_policy reads a
+# ${...} in a -P path as a wildcard (a "${_t}_cli.cmake" loop would claim every *_cli.cmake in the repo).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r7_critique_set
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
@@ -40,13 +41,16 @@ set_tests_properties(core.r7_plan_fields PROPERTIES PASS_REGULAR_EXPRESSION "r7_
 add_test(NAME core.r7_key_batch COMMAND mg_core_tests r7_mg928_check keybatch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r7_key_batch")
 set_tests_properties(core.r7_key_batch PROPERTIES PASS_REGULAR_EXPRESSION "r7_mg928_check: OK keybatch" TIMEOUT 600)
 if(TARGET midigenesis_ws)
-    foreach(_t paraphrase_audit key_batch)
-        add_test(NAME cli.r7_${_t}
-            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_t}_cli" -P "${_g5b_dir}/${_t}_cli.cmake")
-        set_tests_properties(cli.r7_${_t} PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_${_t}: OK" TIMEOUT 600
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
-    endforeach()
+    add_test(NAME cli.r7_paraphrase_audit
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_paraphrase_audit_cli" -P "${_g5b_dir}/paraphrase_audit_cli.cmake")
+    set_tests_properties(cli.r7_paraphrase_audit PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_paraphrase_audit: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    add_test(NAME cli.r7_key_batch
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_key_batch_cli" -P "${_g5b_dir}/key_batch_cli.cmake")
+    set_tests_properties(cli.r7_key_batch PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_key_batch: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # MG-929: lab check-set and validity levels --summary rho (Qt-free core checks; Python goldens in fixtures/mg929).
@@ -60,11 +64,14 @@ set_tests_properties(core.r7_check_set_level_mismatch PROPERTIES PASS_REGULAR_EX
 add_test(NAME core.r7_levels_summary COMMAND mg_core_tests r7_mg929_check summary "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r7_levels_summary PROPERTIES PASS_REGULAR_EXPRESSION "r7_mg929_check: OK summary" TIMEOUT 600)
 if(TARGET midigenesis_ws)
-    foreach(_t check_set levels_summary)
-        add_test(NAME cli.r7_${_t}
-            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_t}_cli" -P "${_g5b_dir}/${_t}_cli.cmake")
-        set_tests_properties(cli.r7_${_t} PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_${_t}: OK" TIMEOUT 900
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
-    endforeach()
+    add_test(NAME cli.r7_check_set
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_check_set_cli" -P "${_g5b_dir}/check_set_cli.cmake")
+    set_tests_properties(cli.r7_check_set PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_check_set: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    add_test(NAME cli.r7_levels_summary
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_levels_summary_cli" -P "${_g5b_dir}/levels_summary_cli.cmake")
+    set_tests_properties(cli.r7_levels_summary PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_levels_summary: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
