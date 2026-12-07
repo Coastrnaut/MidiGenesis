@@ -12,6 +12,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -253,5 +254,16 @@ Json effectiveNumberCi(const MetricTable& table, int resamples = kBootstrapResam
 // song_means: rows {song, metric, value}; returns the table and which (metric, song) cells are None.
 MetricTable songMeans(const Json& records);
 Json mtmm(const MetricTable& table, const std::map<std::string, std::string>& traits, const std::map<std::string, std::string>& methods);
+
+// ---------------------------------------------------------------- multiplicity and BCa (MG-902)
+// A Holm/BH cell: id (JSON integer index or string) and p (nullopt = not run, enters as p = 1).
+using PCell = std::pair<Json, std::optional<double>>;
+Json holm(const std::vector<PCell>& cells, double alpha = 0.05);  // stats.py `holm`: [{id, p, run, adjusted_p, rejected}]
+Json bh(const std::vector<PCell>& cells, double q = 0.05);        // stats.py `bh`
+// stats.py `adjust_families(reg, raw)`; reg and raw validated by the caller.
+Json adjustFamilies(const Json& registry, const Json& raw);
+// stats.py `bca_ci` (sensitivity only); clusters == nullptr means independent units.
+Json bcaCi(const std::vector<double>& units, const Statistic& stat, int resamples, std::uint64_t seed, double level,
+           const std::vector<std::vector<double>>* clusters, const std::string& effect = "statistic");
 
 }  // namespace mg::xstats
