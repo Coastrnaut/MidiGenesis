@@ -34,3 +34,21 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_cli: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+
+# ---- MG-921: studio lab seam-table ----
+mg_test_program(mg_core_tests r7_seam_table_check "${_r7g4_dir}/seam_table_check.cpp")
+target_link_libraries(r7_seam_table_check PRIVATE mg_core)
+mg_apply_flags(r7_seam_table_check)
+add_test(NAME core.r7_seam_table COMMAND mg_core_tests r7_seam_table_check)
+add_test(NAME core.r7_seam_table_mg766_null COMMAND mg_core_tests r7_seam_table_mg766_null)
+set_tests_properties(core.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_check: OK" TIMEOUT 300)
+set_tests_properties(core.r7_seam_table_mg766_null PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_mg766_null: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_seam_table
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_seam_table"
+                -P "${_r7g4_dir}/seam_table_cli.cmake")
+    set_tests_properties(cli.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
