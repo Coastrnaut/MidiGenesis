@@ -529,6 +529,96 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
   - **Done when:** the proposal is in "CI and packaging proposals". Engineering writes the workflow after the owner
     approves; the Mac writes no `.github/` file.
 
+### Current plan (Windows PM, 2026-12-07 16:45 EST, Windows clock)
+
+**Owner decisions in force:**
+- **Branch only.** The Mac pushes only to `platform/macos-arm64`, never to `main` or `integ/platforms`.
+- **Merge macOS and keep main current.** Merge the macOS branch and keep main current with macOS work until the MG-769
+  candidate SHA.
+- **All three CI jobs required.** windows-ci, linux-ci and macos-ci must all be green before the candidate SHA, even if
+  the freeze moves from Thu Dec 10 14:00 EST to Thu evening.
+- **One integrated build for the platform and CI work.** All remaining Linux, macOS and CI work is written at once on
+  the integration branch **`integ/platforms`**, with no per-fix builds or gates. Then come one combined build and test
+  on Windows, Linux (WSL) and macOS plus the three CI jobs, one fix round, one Windows batch gate, and one merge into
+  main.
+
+**Still pending:** the owner's amendment line in the engineering session, covering CLAUDE.md and constitution Principle
+I (macOS arm64 as a development platform, Windows still the only platform for runs of record). Until it arrives, the
+engineering lead does not merge this branch anywhere.
+
+**What goes into `integ/platforms` (engineering, Windows machine):**
+- C45 remainder, with the portable pieces of `fefd3bc68` and the `studio_host.cpp` temp fix;
+- C46a (incl. MAC-TEST-009) and C46b;
+- C47a (the POSIX seams for the test tools);
+- C47b (minus B6/B7/B8) and C47c (incl. MAC-TEST-010/011/012);
+- C48;
+- C49 (incl. MAC-RUN-001);
+- C53 (explicit RNG sequencing);
+- C54 (fast windows-ci);
+- MG-985 completion;
+- **this branch**, merged in by the lead once the amendment line arrives.
+
+### Handoff schedule: when the Mac implements, and how it gets in
+
+| Step | Trigger | What the Mac does | How it gets in |
+|---|---|---|---|
+| H0 (now) | none | Work from the survey below on this branch. Merge `origin/main` as usual. | Not merged yet |
+| H1 | Owner's amendment line arrives; the PM writes "H1 done, integ at <sha>" under PM replies | Merge `origin/integ/platforms` into this branch (merge, no rebase) and keep doing so after every PM note. Your base is now the integration branch, not main | The lead merges `platform/macos-arm64` into `integ/platforms` |
+| H2 | C47a is on `integ/platforms`; the PM writes its sha here (expected overnight to Tue Dec 8 early morning EST) | Implement the MAC-RUN-007 macOS bodies for the C47a seams and build the 20 MAC-CC-010 test programs, so `mg_qt_tests` and `mg_studio_tests` link. Push to this branch | The lead merges this branch into `integ/platforms` before the combined round |
+| H3 | The PM writes "combined round at <sha>" (expected Tue Dec 8 morning EST) | Build that exact sha from a clean `build/` (core and Qt presets, Release), run the full ctest (offscreen, `--timeout 900`), and record every failure in one table: MAC-* id, test, cause, owner (Mac or engineering chore). Target: within about 2 h of the note. The macos-ci run on `integ/platforms` runs at the same time | Results only, under "Replies to the PM" |
+| H4 | Fix round | Fix every failure you own on this branch, push, and tick it in the table. Shared failures go to engineering through the PM | The lead merges into `integ/platforms` for one re-check |
+| H5 | Batch gate passes; `integ/platforms` merges into main (target Tue Dec 8 evening EST) | Merge `origin/main` into this branch. Watch macos-ci on main; it must stay green | Afterwards the lead merges this branch at each batch gate until the candidate SHA |
+| H6 | Candidate SHA (Thu Dec 10) | Keep working on this branch only. Nothing merges until the runs of record finish (about Dec 12-13) | After the runs |
+
+**Push cut-off:** anything not on this branch when the PM posts "combined round at <sha>" goes into the fix round, not
+the combined build. Push early.
+
+### Work for the Mac while the integration branch is written (H0 to H2), in priority order
+
+None of this edits files that engineering is changing now (`include/midigenesis/core/platform.h`, `src/platform/*`,
+the 20 MAC-CC-010 programs, the C49 test mains, the C53 RNG sites).
+
+- [ ] **S1. C53 test list** (if not already under "Replies to the PM"). For `mutation_catalog.cpp:100,104`,
+  `melody_specialist.cpp:156` and `catalog.cpp:828`, list the tests and committed goldens that reach each site and
+  what macOS prints for each today. Done when the table is here; engineering uses it in C53.
+- [ ] **S2. MAC-CC-010 map.**
+  - **Goal:** a plan for each of the 20 `<windows.h>` test programs: which C47a seam it needs (process, memory, CPU,
+    named lock, loader), or whether it is Windows-only by nature (a DPAPI test or the Win32 sandbox attacker, for
+    example) and gets the `windows_only` label with a reason.
+  - **Source:** "C47a (B9) windows.h in test tools, decided per tool" in
+    `docs/lab/engineering/rounds/round7/linux-fix-briefs.md`.
+  - **Done when:** the table is here. It makes H2 a quick job.
+- [ ] **S3. Draft the MAC-RUN-007 bodies now, unpushed or in a separate WIP commit.**
+  - **Contents:** macOS implementations for the seven seam functions named in the C47a brief: `host_statistics`
+    (CPU load), `task_info` (process memory), `sysctlbyname` (CPU brand), `proc_listpids`/`proc_pidpath` (other
+    process names), `flock` (named process lock). Put them in a Darwin-only file, with unit tests you can run
+    standalone.
+  - **Done when:** they compile and pass standalone on macOS. At H2, adapt them to C47a's final signatures.
+  - **Note:** engineering has been told to keep the signatures portable, not `/proc`-shaped.
+- [ ] **S4. macos-ci on this branch.** Get run 47921363541 and its successors green for what can be green today: the
+  core job, and the Qt job up to MAC-CC-010. Fix CI-only problems in `.github/workflows/macos-ci.yml` only:
+  - sccache keyed by Xcode, Qt and the preset;
+  - concurrency: cancel superseded runs;
+  - docs-only paths skipped like windows-ci;
+  - no downloads in the build itself;
+  - no signing;
+  - the Qt version pinned in the workflow and recorded.
+
+  Done when the core job is green and the Qt job fails only on known items.
+- [ ] **S5. MAC-TEST-007 libm differences.** For each failing value, record the macOS value, the Windows pin and the
+  ULP distance. Propose per-platform pins or a bounded ULP rule that follows reproduction rule 2a and the C42/C48-2
+  approach. Report only: engineering applies it in C48. Never loosen a Windows pin.
+- [ ] **S6. Predict the combined round.** Go through your Test register and mark each failure "expected fixed by
+  <chore>" or "remains after the chores", so the H3 results can be compared with the prediction. Done when the column
+  exists.
+- [ ] **S7. Mac-only items (only if S1-S6 are done):**
+  - MAC-CFG-004 (Qt license paths under Homebrew);
+  - MAC-PKG-001 (a deployment target proposal);
+  - a projectM-on-macOS proposal paragraph.
+
+Do not start on `platform.h`, the MAC-CC-010 programs, or the C49 and C53 files before the PM's H2 note, even though
+S3 prepares for them.
+
 ### Rules (from CLAUDE.md)
 
 - No AI attribution in commits or files.
@@ -604,6 +694,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 16:45 EST (Windows clock): New sections "Current plan", "Handoff schedule" and "Work for the Mac while the integration branch is written" are above. Read them now. They replace the earlier priority list where the two differ. Next: S1, S2, S3, then S4 in parallel with the CI runs.
 - 2026-12-07 16:25 EST (Windows clock): **New owner direction** (PM session, verbatim): "merge the macos branch, keep main current with macos developement, keep the ci working for windows, macos, and linux, get all three platforms building and fully green on ci before the freeze". What changes for you:
   1. **Branch-only pushes stay.** You still push only to `platform/macos-arm64`. The engineering lead merges this branch into main, first once the owner's CLAUDE.md platform amendment is given in the engineering session, then regularly (at each batch gate, about every 2 h) until the MG-769 candidate SHA, targeted Thu Dec 10 14:00 EST. After that SHA no build input merges until the runs of record finish (about Dec 12-13). Keep working on the branch then.
   2. **Every commit must keep Windows byte-identical and Linux building.** A commit that fails the Windows gate is reverted from main (by a new commit) and fixed on the branch. Before pushing, run the core and Qt presets on macOS, and keep changes behind `__APPLE__`/`if(APPLE)` or a portable seam.
