@@ -69,6 +69,11 @@ struct EntryDef {
 };
 
 EntryDef e59Entry();  // MG-934
+EntryDef e51Entry();  // MG-940 (M4)
+EntryDef e48Entry();  // MG-940 (M4)
+EntryDef e49Entry();  // MG-940 (M4)
+EntryDef e42Entry();  // MG-941 (M4)
+EntryDef e47Entry();  // MG-941 (M4)
 
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
