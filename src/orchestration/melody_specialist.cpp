@@ -153,7 +153,10 @@ std::vector<int> walk(const Ctx& c, const MelodyRequest& r, RandomStream& rng, i
             step = pendingFill;
             pendingFill = 0;
         } else if (rng.chance(leapChance)) {
-            step = (rng.chance(0.5) ? 1 : -1) * rng.range(2, 4);
+            // Two draws in one expression have no defined order in C++; the sign is drawn first, as MSVC
+            // evaluated it (C53, see MAC-DET-001).
+            const int sign = rng.chance(0.5) ? 1 : -1;
+            step = sign * rng.range(2, 4);
             pendingFill = step > 0 ? -1 : 1;  // gap-fill: step back after a leap
         } else {
             step = direction != 0 && rng.chance(0.7) ? direction : (rng.chance(0.5) ? 1 : -1);
