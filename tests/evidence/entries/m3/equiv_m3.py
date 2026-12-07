@@ -203,6 +203,13 @@ def set_call(d, call, code, data):
     p.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
 
 
+def unlist(d, call):
+    """The call's file stays, its listing row goes (MG-909 recorded.unlisted)."""
+    p = d / RX.RECORDED_INDEX
+    rows = [ln for ln in p.read_text(encoding="utf-8").splitlines() if json.loads(ln)["call"] != call]
+    p.write_text("".join(ln + "\n" for ln in rows), encoding="utf-8")
+
+
 def analyze_run(dev_bin, d, eid, overrides=None, mode="dry"):
     args = ["entry", "analyze", "--entry", eid, "--run", d, "--mode", mode]
     if overrides is not None:
@@ -216,7 +223,8 @@ def common_p(c, dev_bin, eid, work, make, overrides, call=3):
     entries (a refused catalog or build-label read refuses the whole analysis instead)."""
     rel = f"recorded/call-{call:04d}.json"
     for reason, mutate in (("recorded.hash_mismatch", lambda d: (d / rel).write_bytes(b"{}")),
-                           ("recorded.missing", lambda d: (d / rel).unlink())):
+                           ("recorded.missing", lambda d: (d / rel).unlink()),
+                           ("recorded.unlisted", lambda d: unlist(d, call))):
         d = make(work, reason)
         mutate(d)
         code, e = analyze_run(dev_bin, d, eid, overrides)

@@ -114,3 +114,14 @@
   test_m3.cpp; E01 refusals are planted on a unit's snapshot call (call 7) because a refused catalog, `reproduce` or
   `metrics` read refuses the whole analysis (exit 7); PERTURBATION_ORDER added (not overridable) because mg::Json
   objects are sorted maps.
+
+## Phase 8: Convergence
+
+- [X] T032 Add the fifth recorded-input refusal case (`recorded.unlisted`) to the shared planted cases in tests/evidence/entries/m3/equiv_m3.py for E01 and E07 per SC-003 (partial)
+- [ ] T033 Implement E44 (e44.cpp constants/describe/analysis, the step list, oracle pointer for tests/r6/e44, captures of `validity matrix`, `research.r7_equiv_e44`, equivalence/e44.md) per FR-001, FR-006, FR-007, FR-014, FR-017, US3 (missing; open tasks T003, T004, T017-T023, T025, T027)
+- [ ] T034 Port the C29-fixed E44 census and labels once C29 is on main per FR-019 (missing; T028)
+- [ ] T035 Add E07 reader parity on planted malformed SMFs (truncated track, bad running status, unmatched note-off, wrong chunk length) with the per-file table in equivalence/e07.md per FR-020 (missing; T030)
+- [ ] T036 Add raise parity cases for E07 and E01 (old raise path vs new exit-5 technical-failure record) listed in the equivalence reports per FR-020 / condition 5 (missing; T031)
+- [ ] T037 Run the final targeted tests after `git merge main` per T026 and the lead's targeted-test rule (partial)
+
+- Converge follow-up (2026-12-07): `recorded.unlisted` case added; harness runs on the slot build: r7_equiv_e03 OK (91 checks), r7_equiv_e64 OK (83), r7_equiv_e01 OK (82), r7_equiv_e07 OK (80).
