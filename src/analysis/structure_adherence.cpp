@@ -10,6 +10,7 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/analysis/py_sum.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::analysis {
@@ -271,6 +272,147 @@ StructureRequest structureRequestFromCompose(const gen::ComposeRequest& q) {
     for (TrackRole role : q.roles)
         if (std::find(r.requiredRoles.begin(), r.requiredRoles.end(), role) == r.requiredRoles.end()) r.requiredRoles.push_back(role);
     return r;
+}
+
+// ---------------- MG-920: notes-only form segmentation and form score (e02 port) ----------------
+namespace {
+
+double formCosine(const std::vector<double>& a, const std::vector<double>& b) {
+    const double na = std::sqrt(pySum(a.begin(), a.end(), [](double x) { return x * x; }));
+    const double nb = std::sqrt(pySum(b.begin(), b.end(), [](double x) { return x * x; }));
+    if (na == 0.0 || nb == 0.0) return 0.0;
+    PySum dot;
+    for (std::size_t k = 0; k < a.size() && k < b.size(); ++k) dot.add(a[k] * b[k]);
+    return dot.value() / (na * nb);
+}
+
+}  // namespace
+
+std::vector<std::vector<double>> formBarVectors(const smfview::SmfView& song) {
+    const long long bar = smfview::barTicks(song);
+    if (song.notes.empty() || bar <= 0) return {};
+    long long maxOnset = 0;
+    for (const auto& n : song.notes) maxOnset = std::max(maxOnset, n.onset);
+    std::vector<std::vector<long long>> counts(static_cast<std::size_t>(maxOnset / bar + 1), std::vector<long long>(16, 0));
+    for (const auto& n : song.notes) counts[static_cast<std::size_t>(n.onset / bar)][static_cast<std::size_t>(n.channel)] += 1;
+    std::vector<std::vector<double>> out;
+    out.reserve(counts.size());
+    for (const auto& row : counts) {
+        std::vector<double> r(16);
+        for (std::size_t k = 0; k < 16; ++k) r[k] = std::log1p(static_cast<double>(row[k]));
+        const double norm = std::sqrt(pySum(r.begin(), r.end(), [](double x) { return x * x; }));
+        if (norm != 0.0)
+            for (auto& x : r) x /= norm;
+        out.push_back(std::move(r));
+    }
+    return out;
+}
+
+FormSegmentation formSegment(const std::vector<std::vector<double>>& v) {
+    FormSegmentation seg;
+    const int n = static_cast<int>(v.size());
+    seg.bars = n;
+    if (n < 2 * kFormMinBars) {
+        if (n) {
+            seg.starts = {0};
+            seg.labels = {0};
+        }
+        return seg;
+    }
+    std::vector<std::vector<double>> sim(static_cast<std::size_t>(n), std::vector<double>(static_cast<std::size_t>(n)));
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j) sim[i][j] = formCosine(v[i], v[j]);
+    std::vector<double> nov(static_cast<std::size_t>(n) + 1, 0.0);
+    for (int t = 1; t < n; ++t) {
+        double s = 0.0;
+        bool started = false;
+        int w = 0;
+        for (int i = -kFormHalfKernel; i < kFormHalfKernel; ++i)
+            for (int j = -kFormHalfKernel; j < kFormHalfKernel; ++j)
+                if (t + i >= 0 && t + i < n && t + j >= 0 && t + j < n) {
+                    const double term = ((i < 0) == (j < 0) ? 1.0 : -1.0) * sim[t + i][t + j];
+                    s = started ? s + term : term;  // Python: int 0 + float is exact
+                    started = true;
+                    ++w;
+                }
+        nov[t] = w ? s / w : 0.0;
+    }
+    const std::vector<double> vals(nov.begin() + 1, nov.begin() + n);
+    const double mu = pySum(vals.begin(), vals.end(), [](double x) { return x; }) / static_cast<double>(vals.size());
+    const double var = pySum(vals.begin(), vals.end(), [mu](double x) { return (x - mu) * (x - mu); }) / static_cast<double>(vals.size());
+    const double cut = mu + kFormThresholdSd * std::sqrt(var);
+    std::vector<int> peaks;
+    for (int t = 1; t < n; ++t)
+        if (nov[t] >= cut && nov[t] >= nov[t - 1] && nov[t] >= nov[t + 1]) peaks.push_back(t);
+    std::stable_sort(peaks.begin(), peaks.end(), [&](int a, int b) { return nov[a] != nov[b] ? nov[a] > nov[b] : a < b; });
+    std::vector<int> bounds;
+    for (int t : peaks) {
+        if (t < kFormMinBars || t > n - kFormMinBars) continue;
+        bool spaced = true;
+        for (int b : bounds) spaced = spaced && std::abs(t - b) >= kFormMinBars;
+        if (spaced) bounds.push_back(t);
+    }
+    std::sort(bounds.begin(), bounds.end());
+    seg.starts = {0};
+    seg.starts.insert(seg.starts.end(), bounds.begin(), bounds.end());
+    const std::size_t dims = v[0].size();
+    std::vector<std::vector<double>> means;
+    for (std::size_t s = 0; s < seg.starts.size(); ++s) {
+        const int a = seg.starts[s];
+        const int z = s + 1 < seg.starts.size() ? seg.starts[s + 1] : n;
+        std::vector<double> m(dims);
+        for (std::size_t d = 0; d < dims; ++d) {
+            PySum acc;
+            for (int i = a; i < z; ++i) acc.add(v[i][d]);
+            m[d] = acc.value() / static_cast<double>(z - a);
+        }
+        means.push_back(std::move(m));
+    }
+    for (std::size_t i = 0; i < means.size(); ++i) {
+        int best = -1;
+        double bestCos = 0.0;
+        for (std::size_t j = 0; j < i; ++j) {
+            const double c = formCosine(means[i], means[j]);
+            if (best < 0 || c > bestCos) {  // Python max: the first maximum wins
+                best = static_cast<int>(j);
+                bestCos = c;
+            }
+        }
+        const bool same = best >= 0 && formCosine(means[i], means[static_cast<std::size_t>(best)]) >= kFormSameLabel;
+        int next = -1;
+        for (int l : seg.labels) next = std::max(next, l);
+        seg.labels.push_back(same ? seg.labels[static_cast<std::size_t>(best)] : next + 1);
+    }
+    return seg;
+}
+
+std::vector<int> formCanon(const std::vector<std::string>& tokens) {
+    std::vector<std::string> first;
+    std::vector<int> out;
+    for (const auto& t : tokens) {
+        const auto it = std::find(first.begin(), first.end(), t);
+        if (it == first.end()) {
+            out.push_back(static_cast<int>(first.size()));
+            first.push_back(t);
+        } else {
+            out.push_back(static_cast<int>(it - first.begin()));
+        }
+    }
+    return out;
+}
+
+std::vector<int> formCanon(const std::vector<int>& tokens) {
+    std::vector<std::string> s;
+    for (int t : tokens) s.push_back(std::to_string(t));
+    return formCanon(s);
+}
+
+FormScore formScore(const std::vector<int>& labels, const std::vector<int>& canonTarget) {
+    FormScore f;
+    f.countOk = labels.size() == canonTarget.size();
+    f.orderOk = formCanon(labels) == canonTarget;
+    f.score = static_cast<double>(static_cast<int>(f.countOk) + static_cast<int>(f.orderOk)) / 2.0;
+    return f;
 }
 
 }  // namespace mg::analysis

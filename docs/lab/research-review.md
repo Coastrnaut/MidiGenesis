@@ -1,7 +1,7 @@
 # MidiGenesis — adversarial research review and full-text evidence audit plan
 
 **Date:** 2026-12-07 (US Eastern)  
-**Status:** substantial preliminary referee report; full-text archive audit outstanding. Not a completed systematic review, not external human peer review, not a new experiment registration.  
+**Status:** substantial preliminary referee report with independent cross-reference follow-up (section 10A); full-text archive audit outstanding. Not a completed systematic review, not external human peer review, not a new experiment registration.  
 **Recommendation:** major revision / revise and reassess after the evidence pack and independent source audit.  
 **Scope:** the paper, argument structure, twenty claims, eighty reasons, recorded results, frozen future evidence, source traceability, and the feasibility of a rigorous computational-only publication.  
 **Review snapshots:** [research/paper 3009ae88e17b9bd027243dc193a40a6eaec2d6c1](https://github.com/Coastrnaut/MidiGenesis/tree/3009ae88e17b9bd027243dc193a40a6eaec2d6c1/docs/lab/paper); [engineering ca241376717282a34451963857f7840ee6fa715e](https://github.com/Coastrnaut/MidiGenesis/commit/ca241376717282a34451963857f7840ee6fa715e); [private archive MG-doc 78819abaa293f4807db526fa6268f1850f7fb7b9](https://github.com/Coastrnaut/MG-doc/tree/78819abaa293f4807db526fa6268f1850f7fb7b9). Commit parent for this report: ca241376717282a34451963857f7840ee6fa715e. Snapshots are not evidence that a local gate is running or passed.
@@ -568,6 +568,108 @@ Suggested minimum dossier schema:
 - All PDF filenames have status; all distinct readable PDF contents read as required, with page coverage, substantive-section coverage and explicit unread/error counts. No pretending that extraction, embeddings, abstract review or prior agent summary is full-text reading.
 - Every claim and reason has a clear warrant, direct/indirect evidence assessment, strongest counterargument, open question and testable narrowing, without altering frozen grade rules or hiding contrary results.
 - Reconcile report with the current paper, latest owner-approved direction and existing research governance. Update this review with actual achieved coverage and new findings, not imagined results. The full review is only complete when the source audit is complete or the owner explicitly accepts a narrower scope.
+
+## 10A. Independent cross-reference follow-up — 2026-12-07
+
+**Disposition: partial independent audit; full-corpus reading remains outstanding.** This follow-up does not certify that all papers were read. It updates the earlier review with new source-level checks, a stronger link-level archive reconciliation, and a concrete integrity backlog. The original report and one-shot remain intact.
+
+### 10A.1 Fresh snapshot and coverage
+
+Research snapshot [4bb9ab3a227cf781f734318441ed0a7c6cf0ee59](https://github.com/Coastrnaut/MidiGenesis/tree/4bb9ab3a227cf781f734318441ed0a7c6cf0ee59/docs/lab/paper) contains 548 files and 26,390,382 tracked bytes under the paper directory. It is one file larger than the original review snapshot. Archive snapshot remains [78819abaa293f4807db526fa6268f1850f7fb7b9](https://github.com/Coastrnaut/MG-doc/tree/78819abaa293f4807db526fa6268f1850f7fb7b9), 868 PDF filenames plus four metadata files. The independent follow-up retrieved the complete current evidence-register.json, sources.json, claim-evidence-matrix.csv, assertionoutline.md, counterarguments.md, bibliography.bib, artifact-manifest.json and preregistration.json; parsed the register, preregistration and index; inspected selected relevant passages and aggregated every counted evidence link. Also retrieved the existing reread_audit.py and integrate.py tooling and current lab documentation for the cleanup proposal. These retrievals do not imply semantic reading of every line. Attempts to fetch the full paper directory in larger batches hit the connector's maximum calls per invocation; no verified completion record resulted. The private archive's binary PDF contents cannot be efficiently transferred to the available local PDF parser through this connector; the available code execution environment has no network/filesystem/PDF library bridge for that purpose. Three relevant public PDF editions were independently opened and cited pages visually inspected in this follow-up. These are passage checks, not complete readings of those PDFs or verification of byte identity with the private copies.
+
+All 548 paths have been inventoried at the fresh snapshot; **the number of fully semantically reviewed files is not established, and zero private-archive PDFs are newly certified as read in full by this reviewer.** Do not roll these statements into the paper's internal “full text” labels. The following observations are meaningful partial evidence, not a substitute for the requested exhaustive independent audit. The new [cleanup proposal](clean.md) is advisory and no scientific inputs have been moved.
+
+### 10A.2 Link-level PDF provenance, rather than only work-key matching
+
+For each of the 392 counted links in the pinned evidence register, compare its own recorded cache_sha256 against all SHA-256 values in the private archive index. For links without such a match, search for candidate archive records by normalized work key, DOI, or the corresponding sources.json work's recorded cache hashes/expected hash. Neither comparison recomputes the PDF's actual bytes. Exact recorded-hash agreement is a substantially better locator than title matching, but is not independent full-text verification.
+
+| Evidence-link category | Count | Meaning |
+|---|---:|---|
+| Link's recorded cache SHA-256 appears in archive index | 363 | Candidate exact edition by recorded metadata (92.6% of counted links) |
+| Link hash not matched; candidate via work metadata or other register hash | 5 | Resolve exact version and recorded locator |
+| No candidate under these matching rules | 24 | 20 distinct work keys; recover or disclose |
+| Total | 392 | All counted links included, not a sample |
+
+The prior source summary's nine locally hash-verified works and this index-to-index match are distinct measurements; no contradiction is established. A restored cache may resolve many apparent missing files. The 24 unmatched links are not automatically invalid; aliases, source version, an older unassociated file or missing metadata may explain them. Equally, a matching hash does not establish correct identity/entailment. Never silently substitute another edition.
+
+| Claim | Link hash found in index | Candidate only | Unmatched |
+|---|---:|---:|---:|
+| C01 | 17 | 1 | 1 |
+| C02 | 18 | 0 | 2 |
+| C03 | 20 | 1 | 0 |
+| C04 | 22 | 0 | 0 |
+| C05 | 15 | 0 | 1 |
+| C06 | 21 | 0 | 1 |
+| C07 | 13 | 0 | 3 |
+| C08 | 15 | 0 | 0 |
+| C09 | 15 | 0 | 0 |
+| C10 | 23 | 0 | 1 |
+| C11 | 16 | 0 | 3 |
+| C12 | 29 | 0 | 0 |
+| C13 | 26 | 1 | 2 |
+| C14 | 14 | 0 | 1 |
+| C15 | 15 | 1 | 1 |
+| C16 | 18 | 0 | 0 |
+| C17 | 17 | 0 | 1 |
+| C18 | 17 | 0 | 0 |
+| C19 | 16 | 0 | 1 |
+| C20 | 16 | 1 | 6 |
+| Total | 363 | 5 | 24 |
+
+Prioritize C20, C07 and C11 by number of unmatched links, and C01/C02/C05/C06/C13 by main-narrative impact. All 20 unmatched normalized keys are listed here to make resolution actionable (identifiers as recorded; no assertion that each is a valid published work):
+
+- doi:10.48550/arxiv.2305.12295
+- arxiv:2510.05881
+- arxiv:1612.04742
+- doi:10.1145/3689728
+- openalex:w7223158108
+- doi:10.1016/j.softx.2026.103158
+- doi:10.1109/proc.1975.9939
+- arxiv:2601.06118
+- openalex:w7202357543
+- openalex:w7242542998
+- doi:10.1136/bmj.b2393
+- arxiv:2609.32788
+- arxiv:2612.00553
+- doi:10.31234/osf.io/wtd8n
+- doi:10.1007/s10664-021-09961-9
+- doi:10.3389/fninf.2017.00076
+- arxiv:2509.05666
+- arxiv:2402.07530
+- arxiv:2008.01046
+- arxiv:2512.00651
+
+Resolution: verify identifiers via publisher/index; compare author/title/year and exact source URL; inspect the 210 unassociated archive rows and exact filenames before downloading another copy; confirm PDF edition and hash; record page and actual finding; if unavailable, label unresolved and do not manufacture support. For the five candidate-only links, require a documented version reconciliation, especially if no link-level hash was recorded. Do not delete valid evidence merely because the archive index is incomplete, and do not adjust the frozen grade rubric.
+
+### 10A.3 Independent source checks — four evidence links in three public PDFs
+
+**S1 — FIGARO: C01-R1 and C16-R1.** von Rütte et al., [arXiv:2201.10936v4, ICLR 2023](https://arxiv.org/pdf/2201.10936v4), pp. 7–8, Tables 3a/3c and discussion of the style-transfer and ablation evaluations. The archive index contains arxiv-2201.10936.pdf and figaro-2201.10936v4.pdf, both with recorded hash 6ca3f144c70e1844cfb32e0e6bad1dc55b254ee82980b58b52ce83b15c4bd5f2, matching both evidence links. Actual private bytes were not rehashed. The public table independently confirms the C16-R1 values: combined expert+learned model meter accuracy 0.997 and density NRMSE 0.238; removing the expert model's grouped metainformation changes the corresponding values from 0.996 to 0.795 and 0.360 to 0.878. The C01-R1 description-fidelity finding is consistent with the table. Important counterexample: Wu & Yang's time-signature accuracy is 1.00 in Table 3a; FIGARO is not superior on every individual metric. The source descriptions are extracted from existing musical sequences; the evaluation includes features supplied in the description. It does not test natural-language interpretation or deterministic procedural execution. The ablation trains separate models and removes grouped information, so it is not an isolated per-field causal effect. **Verdict:** support the narrowly stated fidelity findings, not plan-vs-direct superiority; retain the existing limitation and explicitly distinguish source-conditioned reconstruction from LLM-generated plans. Recheck the precise directness classification against the actual parent proposition, not merely domain similarity.
+
+**S2 — Synchromesh: C01-R2.** Poesia et al., [arXiv:2201.11227v1](https://arxiv.org/pdf/2201.11227v1), pp. 5 and 7, Tables 1–2, sections 3.2 and 4.1. The index's arxiv-2201.11227.pdf recorded hash 4827153776e49b328c65938fabd12939064ba791979a0e0136ef500add1f50e7 matches the registered link. The numeric validity comparisons in the link agree with Table 2. In particular, GPT-3 13B SQL validity improves from 43% to 66% with constrained decoding and 72% with both methods, while execution accuracy only improves from 16% to 20% or 19% respectively. Vega-Lite validity reaches 100% under constrained decoding but exact-match accuracy is 17%. The separate accuracy and validity columns demonstrate why valid output is insufficient evidence of intent satisfaction. The method constrains partial programs during decoding; it does not establish the effect of rejecting completed MGL plans. **Verdict:** indirect support of constrained-output rationale, not empirical support of MidiGenesis's validator or musical correctness. A strong direct-generation baseline should have comparable decoding constraints where available.
+
+**S3 — Grammar-constrained decoding: C01-R2.** Geng et al., [arXiv:2305.13971v6](https://arxiv.org/pdf/2305.13971v6), PDF pp. 6–8, Tables 1–3 and section 5. The index has arxiv-2305.13971.pdf via the work key, but the specific evidence link's cache hash is null; exact edition identity must be resolved before full-text certification. Table 3 reports 100% parse-tree validity for input-dependent grammars on the restricted constituency-parsing sample, while LLaMA-33B reaches F1 54.6; specialized methods are around 92–96 F1 and were tested on the full test set. The source further reports a likelihood alignment problem in which an empty output could be preferred. A grammar can enforce structural validity while permitting an unhelpful but structurally valid answer. **Verdict:** supports the reported structured-NLP result and the distinction between validity and task correctness; indirect transfer only. Do not claim all grammar types guarantee validity, compare unequal test sets as matched, or say that the MGL route prevents every semantic error. Add empty/trivial valid plans and completion checks to any separately authorized future comparator design.
+
+The inspected public passages confirm numeric details of these four link entries but not the entire paper, their complete method/appendix coverage, all source versions or every use elsewhere. Do not update link count or review status automatically on the basis of these notes.
+
+### 10A.4 Additional methodological findings from direct register inspection
+
+1. **Evidence-link directness must be proposition-specific.** FIGARO is direct for the effect of explicit descriptions on that trained model's fidelity, but indirect for a generalist LLM plan plus non-neural realizer outperforming direct writing. Maintain a separate field for domain relevance and inferential applicability. The existing frozen rubric is not changed; this is an editorial recommendation for future review.
+2. **Two-stage validity is not enough.** Define four distinct predicates: parse validity, constraint admissibility/compile feasibility, realized-note adherence to the plan, and realized-note adherence to an independently specified brief. A by-construction result at one boundary cannot prove correctness at the next. An empty or trivial but admissible output is a critical negative control.
+3. **X1 independent-unit clarity.** The original preregistration specifies the independent unit as a brief with seeds nested and a descriptive Wilson interval for X1's pair-level fraction. Enumerated identity counts are valid descriptive facts; intervals treating correlated seed pairs/fixtures as independent would not support population generalization. Report the count with denominator and explicitly describe whether any interval is conditional on the enumerated inputs. Do not retrospectively change the frozen analysis.
+4. **X2 preregistration ambiguity.** The recorded question is directional (structured > prose), while the global procedure describes two-sided family testing, and the arm description says metre is prose-only although the constraints/result table describe both. The current manuscript already explains the ceiling and metadata route. Reconcile the discrepancy explicitly in a methods/deviation note, not by rewriting the registration. Check exact implemented analysis, units and whether the reported post-hoc genre result is independent of the untested LLM contrast.
+5. **Artifact manifest compiler identity.** The manifest's environment entry records only “MSVC (CMake CXX compiler id MSVC)” rather than the full compiler version promised in the preregistration. If the actual historical cache/log identifies it, record that evidence separately with its provenance; otherwise retain “not recorded.” No backfill by assumption. Path separators in script keys mix slashes and backslashes: preserve original manifest, and use a documented normalization for future cross-platform verification rather than altering historical hashes.
+6. **Avoid confusing record hashes and payload verification.** The Git blob SHA, the source register's PDF SHA-256, the archive index SHA-256 and the evidence-build hash refer to different objects. Report them in separate columns with precise scope. Validate actual restored file hashes before trusting an index-to-index join.
+
+### 10A.5 Next review actions
+
+- REV-01 remains open. Resolve the 24 unmatched links and five candidate-only links first, but retain the other 363 in the actual page-level audit queue.
+- REV-02 remains open. A complete semantic audit requires the actual documents and enough model/context/tool throughput to read their substantive sections. Use the existing paper/tools/reread_audit.py, audit/manifest.json, downloads.py and role-owned research process before creating any redundant validator. The current tool exposes claim-level entries, pinned manuscript citation checks, hash and defect validation; inspect its current contract locally.
+- REV-08 remains open. Add per-link proposition scope and dependence checks; verify full texts for contrary findings as well as counted links. Do not treat a paper's valid-form result as evidence of successful music generation.
+- REV-09 remains open. Explain all unreviewed links and link-bound ambiguities; do not alter counts until the source-level review supports the disposition.
+- REV-04 and REV-13 remain open. Check original recorded artifact inputs, compiler identity and exact test implementation; no access to the protected Round 6 holdout or change to any registered rule.
+- Apply the broader navigation/publication cleanup only through [clean.md](clean.md)'s proposed review process, preserving reproducibility. No cleanup is a prerequisite to the freeze or an excuse to alter evidence paths.
+
+This follow-up narrows outstanding work into concrete, auditable items and provides new primary-source evidence. It does **not** satisfy the owner's request to independently read all 548 paper files and every PDF in full. The complete review remains an unresolved deliverable, not a future result already performed. Use the existing one-shot below for local execution if the research session has authorized access. The GitHub-only review did not start or control that session.
 
 ## 11. One-shot for the current research session — complete the full-text adversarial audit
 

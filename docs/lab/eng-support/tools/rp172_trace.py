@@ -8,6 +8,7 @@ subprocess launches (total, git, python, pwsh/powershell, other) with their firs
 (os.scandir/os.listdir) and glob calls. Only the process itself is traced: grandchildren are counted as launches.
 With --unittest the SCRIPT is loaded as a unittest module and all its cases run serially in this process, which
 replaces the 4-worker split of tests/scripts/mg_unittest_parallel.py so every checker launch is visible.
+(That wrapper was removed by MG-969 on 2026-12-07; the description records RP-172's measurement setup.)
 """
 from __future__ import annotations
 
