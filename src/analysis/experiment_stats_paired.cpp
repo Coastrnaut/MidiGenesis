@@ -500,8 +500,6 @@ Json tostPaired(const std::vector<double>& diffs, double margin, bool marginIsIn
 }
 
 // ---------------------------------------------------------------- power and MDE
-namespace {
-
 // `_wilcoxon_critical`: smallest W+ whose package p_greater is <= alpha for n untied pairs; -1 for None. Pure, so cached.
 std::int64_t wilcoxonCritical(std::int64_t n, double alpha) {
     thread_local std::map<std::pair<std::int64_t, double>, std::int64_t> cache;
@@ -533,8 +531,6 @@ std::int64_t wilcoxonCritical(std::int64_t n, double alpha) {
     cache[key] = result;
     return result;
 }
-
-}  // namespace
 
 Json powerWilcoxon(std::int64_t n, double effect, double alpha, int reps, std::uint64_t seed) {
     PyRandom rng(seed);

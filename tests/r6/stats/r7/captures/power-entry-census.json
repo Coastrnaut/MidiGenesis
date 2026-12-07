@@ -1,0 +1,13 @@
+{
+  "entry" : "E07",
+  "form" : "entry",
+  "freeze_problem" : null,
+  "overrides" : {},
+  "schema" : "mg.stats.power/1",
+  "sizing" : 
+  {
+    "kind" : "census",
+    "target_power" : 0.80000000000000004,
+    "text" : "Descriptive census of all songs, no inferential test"
+  }
+}

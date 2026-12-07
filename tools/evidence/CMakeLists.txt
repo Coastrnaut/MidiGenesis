@@ -23,6 +23,18 @@ add_library(mg_evidence_lib STATIC
     equiv_run.cpp
     equiv_report.cpp
     equiv_commands.cpp
+    pyfmt.cpp
+    entries.cpp
+    results.cpp
+    cards.cpp
+    results_commands.cpp
+    zipstore.cpp
+    bundle.cpp
+    lineage.cpp
+    bundle_commands.cpp
+    claims.cpp
+    tables.cpp
+    claims_commands.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp

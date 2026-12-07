@@ -1,0 +1,13 @@
+{
+  "form" : "units",
+  "freeze_problem" : null,
+  "overrides" : {},
+  "schema" : "mg.stats.power/1",
+  "sizing" : 
+  {
+    "half_width" : 0.080000000000000002,
+    "kind" : "precision-only",
+    "target_power" : 0.80000000000000004,
+    "text" : "precision-only, half-width <= 0.08, n = 40"
+  }
+}

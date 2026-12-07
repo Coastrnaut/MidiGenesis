@@ -1,0 +1,19 @@
+# MG-904 `studio stats multiverse`: the planted robust table of multiverse_reference.json (data/multiverse-robust-*) only.
+# Fields: capture | exit | words [| expect: refusal text].
+multiverse-robust | 0 | stats multiverse --declaration {here}/data/multiverse-robust-decl-frozen.json --raw {here}/data/multiverse-robust-raw.json
+multiverse-robust-result | 0 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --manifest {here}/data/multiverse-robust-manifest.json --result {here}/data/multiverse-robust-result.json
+multiverse-robust-param | 0 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --params '{"frozen_estimate": 2.75}'
+- | 2 | stats multiverse --raw {here}/data/multiverse-robust-raw.json
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --params '{"bogus": 1}'
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --params '{"frozen_estimate": "x"}'
+- | 2 | stats multiverse --declaration {here}/data/no-such-declaration.json --raw {here}/data/multiverse-robust-raw.json | expect: declaration unreadable
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl-sha.json --raw {here}/data/multiverse-robust-raw.json | expect: raw table sha256 differs from the declaration (copied from the run's manifest)
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --manifest {here}/data/multiverse-robust-manifest-missing.json | expect: raw table not listed in the source manifest (raw_tables)
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --manifest {here}/data/multiverse-robust-manifest-other.json | expect: differs from the source manifest ffffffff
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-decl.json | expect: raw table sha256 differs from the declaration
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl-bad.json --raw {here}/data/multiverse-robust-raw.json | expect: unknown dimension 'outliers'
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json | expect: no frozen estimate: no result.json and no frozen_estimate in the declaration
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl-frozen.json --raw {here}/data/multiverse-robust-raw.json --result {here}/data/multiverse-robust-result-other.json | expect: frozen_estimate in the declaration differs from result.json
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl.json --raw {here}/data/multiverse-robust-raw.json --result {here}/data/multiverse-robust-result-none.json | expect: result.json holds no numeric primary.estimate
+- | 2 | stats multiverse --declaration {here}/data/multiverse-robust-decl-frozen.json --raw {here}/data/multiverse-robust-raw.json --params '{"frozen_estimate": 1.0}' | expect: frozen_estimate param differs from the declaration

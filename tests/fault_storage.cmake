@@ -27,7 +27,8 @@ endif()
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_fault_corruption workspace_qt/test_fault_corruption.cpp)
     target_link_libraries(test_fault_corruption PRIVATE mg_workspace_qt Qt6::Sql)
-    set_tests_properties(test_fault_corruption PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    # Chore C31 (2026-12-07): not RUN_SERIAL; every case works in its own QTemporaryDir (no shared file).
+    set_tests_properties(test_fault_corruption PROPERTIES TIMEOUT 900)
 endif()
 
 # MG-565: concurrent edit race on a real song file through the single writer queue: every interleaving of the person's
