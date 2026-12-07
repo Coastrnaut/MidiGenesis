@@ -112,6 +112,19 @@ def paired(items, attempts, hi, lo):
     return out
 
 
+def raw_table(ctx, items, attempts):
+    """C13: E39's raw table of the primary: unit = error code, one row per item in build order (no seed; aggregation
+    skipped, so the unit value is the code mean), success of C minus B; an item missing an arm's attempt is a
+    technical failure. Test level permutation: a substitute E39 level whose estimate is the estimand (mean of code
+    means); the source's p is the cluster-mean t test."""
+    rows = []
+    for it in items:
+        a, b = attempts.get((it["id"], "C")), attempts.get((it["id"], "B"))
+        rows.append(stats.raw_row(it["code"], "B", int(a["success"]) - int(b["success"]) if a and b else None,
+                                  ok=bool(a and b)))
+    stats.write_raw_table(ctx.out_dir, rows, "B", dict(stats.RAW_LEVELS_HL, test="permutation"), ["aggregation"])
+
+
 def contrast(ctx, diffs, name):
     """Code-level paired contrast: estimate (mean of code means), cluster bootstrap interval, one-sided raw p."""
     clusters = [diffs[c] for c in sorted(diffs)]
@@ -192,6 +205,7 @@ def analyze(ctx):
                                          "same_as_fix": bool(it["fixed_sha256"]) and
                                          res.get("reply_sha256") == it["fixed_sha256"]}
 
+    raw_table(ctx, items, attempts)
     primary = contrast(ctx, paired(items, attempts, "C", "B"), "E50.c_minus_b")
     if primary["n"] < MIN_CODES:
         return {"outcome": "not_estimable", "reason": f"{primary['n']} codes with paired B and C items after "

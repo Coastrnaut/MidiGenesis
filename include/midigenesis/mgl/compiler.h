@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
@@ -39,6 +40,19 @@ struct CompileOptions {
     // MG-760 (R6-200): BoundaryAware closes each pitched lead ENGINE cell on a closing tone held to the cell end;
     // Default (and no option) leaves every output byte-identical to the output before MG-760.
     gen::EngineMode engineMode = gen::EngineMode::Default;
+    // MG-897 (E44): the engine family ENGINE cells are realised with (contract
+    // docs/lab/engineering/rounds/round6/contracts/engine-families.md). Declared (and no option) leaves every output
+    // byte-identical to the output before MG-897; THEME and PHRASE cells are never changed.
+    gen::EngineFamily engineFamily = gen::EngineFamily::Declared;
+};
+
+// MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).
+struct FamilyCounts {
+    std::size_t engineCells = 0;     // ENGINE cells
+    std::size_t substituted = 0;     // realised with the family's engine
+    std::size_t keptDeclared = 0;    // stayed declared (pick equals the declared engine, short chain, no candidate)
+    std::size_t fallback = 0;        // the realising engine failed in the section and the MG-636 fallback wrote it
+    std::size_t authoredCells = 0;   // THEME and PHRASE cells (identical across families)
 };
 
 enum class SourceKind { Track, Section, Chord, Notes };
@@ -64,6 +78,7 @@ struct CompileResult {
     std::vector<Diagnostic> diagnostics;     // errors, warnings and notes of every stage
     SourceMap sourceMap;
     PatchReport patchReport;
+    FamilyCounts familyCounts;  // MG-897
     bool ok() const { return composition.has_value(); }
 };
 

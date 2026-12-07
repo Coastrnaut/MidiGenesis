@@ -164,6 +164,16 @@ def main(argv=None) -> int:
              res["coverage"]["observed"] == 287 and len(res["coverage"]["not_observed"]) == 1,
              f"a crashed job is excluded, listed and its song leaves the primary: {sim.excluded} {res['coverage']}")
 
+    def with_raw(**kw):
+        with tempfile.TemporaryDirectory() as td:
+            sim = Sim(Path(td), **kw)
+            res = mod.analyze(sim)
+            raw = sim.out_dir / "raw.json"
+            return res, (json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None)
+
+    EP.raw_table_checks(c, "E10", lambda: with_raw(mode="guard_more", crash=("unguarded", "main-05-s20261204")),
+                        failed=["main-05"])
+
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.names} | \
             {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}

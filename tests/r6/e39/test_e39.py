@@ -42,10 +42,12 @@ def write(path, obj):
     return hashlib.sha256(data).hexdigest()
 
 
-def plant_source(root, entry, raw=None, estimate=2.0, outcome="support", listed=True, sha=None):
+def plant_source(root, entry, raw=None, estimate=2.0, outcome="support", listed=True, sha=None, declared=None):
     folder = root / "docs/lab/engineering/rounds/round6/results" / f"E-{entry[1:]}"
     write(folder / "result.json", {"entry": entry, "outcome": outcome, "primary": {"estimate": estimate, "p_raw": 0.01}})
     man = {"entry": entry, "outcome": outcome}
+    if declared:  # C13: the source runner declares its primary not representable
+        man["raw_tables"] = {"not_representable": declared}
     if raw is not None:
         got = write(folder / "raw.json", raw)
         if listed:
@@ -69,6 +71,7 @@ def planted_root(tmp, swap=False):
     write(root / "scripts/experiments/multiplicity_registry.json", {"families": {
         "C01-R1": {"kind": "confirmatory", "members": ["E02.primary", "E03.primary", "E04.primary"]},
         "C02-R2": {"kind": "confirmatory", "members": ["E05.primary", "E06.primary", "E08.primary", "E10.primary"]},
+        "C03-R1": {"kind": "confirmatory", "members": ["E32.primary", "E50.primary", "E59.primary", "E63.primary"]},
         "E02:exploratory": {"kind": "exploratory", "members": ["E02.secondary_x"]}}})
     robust = json.loads((CONTROLS / "robust.json").read_text(encoding="utf-8"))["raw"]
     unpaired = dict(robust, skipped=["zeros"])
@@ -79,6 +82,12 @@ def planted_root(tmp, swap=False):
     plant_source(root, "E06", robust, outcome="not_estimable")     # frozen not_estimable: no sign
     plant_source(root, "E08", robust, listed=False)                # raw table not listed in the manifest
     plant_source(root, "E10", robust, estimate=0.0)                # frozen estimate exactly zero
+    # C13: substitute test level with one zero unit; a declared not-representable primary; E32 has no runner (pending
+    # reason); a frozen estimate within 1e-12 of zero has sign zero
+    zero_rows = [dict(r, values={"default": 0.0}) if r["unit"] == "u00" else r for r in robust["rows"]]
+    plant_source(root, "E50", dict(robust, rows=zero_rows, preregistered=dict(robust["preregistered"], test="permutation")))
+    plant_source(root, "E59", declared="two-sample AUC (planted)")
+    plant_source(root, "E63", robust, estimate=5e-13)
     write(root / "docs/lab/engineering/rounds/round6/evidence-release/family-table.json", {"families": [
         {"family": "C01-R1", "members": [{"id": "E02", "adjusted_p": 0.03}]}]})
     return root
@@ -123,7 +132,20 @@ def main(argv=None) -> int:
                  f"US2/AC2 a skipped dimension is listed (108 specifications): {res['secondary'].get('E05')}")
         keys = {r["key"] for r in res["primary"]["per"]} | {r["key"] for r in res["not_run"]}
         c.expect(keys == {"E02.primary", "E03.primary", "E04.primary", "E05.primary", "E06.primary", "E08.primary",
-                          "E10.primary"}, f"SC-002 every claim-reason member appears once, exploratory ones not: {keys}")
+                          "E10.primary", "E32.primary", "E50.primary", "E59.primary", "E63.primary"},
+                 f"SC-002 every claim-reason member appears once, exploratory ones not: {keys}")
+        cov = {r["entry"]: r for r in res["not_covered"]}
+        c.expect(nr.get("E59", "").startswith("not representable: two-sample AUC (planted)") and "M-2" in nr["E59"]
+                 and nr.get("E32", "").startswith("not representable: no runner on main yet") and set(cov) ==
+                 {"E32", "E59"} and all(r["m2"] == "mixed" for r in cov.values()),
+                 f"C13 condition 4: not-representable primaries named with their reason, mixed under M-2: {cov}")
+        c.expect(per["E63"]["label"] == "not_estimable" and per["E63"]["share"] is None,
+                 "C13 condition 3: a frozen estimate within 1e-12 of zero has sign zero, never rounded to a sign")
+        c.expect("substitute test level" in res["secondary"]["E50"].get("substitute_test_level", "") and
+                 res["secondary"]["E50"]["zero_differences"] == 1 and res["secondary"]["E02"]["zero_differences"] == 0
+                 and "MG-714 uses one zeros choice" in res["zeros_note"],
+                 f"C13 conditions 1-2: zero differences counted, zeros disclosed, E50 substitute level labelled: "
+                 f"{res['secondary'].get('E50')}")
         s = res["secondary"]["E02"]
         c.expect(all(k in s for k in ("significant_share", "median_effect", "effect_range", "most_influential_dimension",
                                       "label_changes", "classes")), f"FR-005 secondaries reported: {sorted(s)}")
@@ -137,6 +159,9 @@ def main(argv=None) -> int:
         beside = json.loads((out / "frozen-beside.json").read_text(encoding="utf-8"))
         c.expect({r["entry"]: r["holm_adjusted_p"] for r in beside["rows"]}.get("E02") == 0.03,
                  "the Holm-adjusted p is shown beside the label, read-only (frozen-beside.json)")
+        e02 = next(r for r in beside["rows"] if r["entry"] == "E02")
+        c.expect(e02["frozen_p_raw"] == 0.01 and e02["frozen_estimate"] == 2.0,
+                 f"C13 condition 1: the frozen estimate and raw p come from the source's result.json: {e02}")
         c.expect((out / "curves" / "E02.json").is_file() and (out / "curves" / "E02.svg").is_file(),
                  "curves/ENN.json and .svg written")
         res = mod.analyze(types.SimpleNamespace(root=planted_root(tmp / "swap", swap=True), out_dir=tmp / "out2"))
@@ -148,6 +173,18 @@ def main(argv=None) -> int:
         res = mod.analyze(types.SimpleNamespace(root=empty, out_dir=tmp / "out3"))
         c.expect(res["outcome"] == "not_estimable" and "no primary could be analysed" in res["reason"]
                  and res["coverage"], f"FR-010 nothing analysable -> not_estimable: {res.get('reason')}")
+
+    import run_experiment  # C13: the manifest's raw_tables (listing, or the runner's declared reason, else no key)
+    with tempfile.TemporaryDirectory() as td:
+        ns = types.SimpleNamespace(out_dir=Path(td), raw_not_representable="binomial rate (planted)")
+        declared = run_experiment.Run.raw_tables(ns)
+        ns.raw_not_representable = None
+        none = run_experiment.Run.raw_tables(ns)
+        (Path(td) / "raw.json").write_bytes(b"{}")
+        listed = run_experiment.Run.raw_tables(ns)
+    c.expect(declared == {"not_representable": "binomial rate (planted)"} and none is None and
+             listed == {"raw.json": hashlib.sha256(b"{}").hexdigest()},
+             f"C13 manifest raw_tables: declared {declared}, none {none}, listed {listed}")
 
     names = set()
     for n in ast.walk(ast.parse(ANALYSIS.read_text(encoding="utf-8"))):

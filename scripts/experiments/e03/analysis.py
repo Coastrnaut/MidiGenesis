@@ -24,6 +24,14 @@ from pathlib import Path
 import smf
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "intersection-union primary over five parameters (the smallest per-parameter median of a per-song "
+    "Spearman rho computed across all seeds and levels); the estimate is a level, not a signed paired "
+    "difference, and no single reference reproduces it"
+)
+
 SONGS = [f"main-{n:02d}" for n in range(1, 25)]
 SEEDS = [20261203, 20261204, 20261205]  # the first 3 run seeds of the fixture manifest
 SONG_DIR = "tests/fixtures/r6/main/songs"

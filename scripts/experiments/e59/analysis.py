@@ -26,6 +26,13 @@ import corpus
 import smf
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "two-sample composite AUC of the songs over each generator's controls against 0.75 (bootstrap, each "
+    "sample resampled on its own), intersection-union over three generators; no paired units"
+)
+
 SONGS = [f"main-{n:02d}" for n in range(1, 25)]
 SONG_DIR = "tests/fixtures/r6/main/songs"
 SEEDS = (20261203, 20261204, 20261205)
