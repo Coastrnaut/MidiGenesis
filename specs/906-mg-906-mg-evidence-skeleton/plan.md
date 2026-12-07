@@ -1,113 +1,72 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence` tool skeleton (MG-906)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-906-909-evidence-core` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new tooling executable `mg_evidence` (tools/evidence) with a small library `mg_evidence_lib` that later G1, G2, G6 and
+OA-OD features extend. The library holds the command table (name, summary, schema id, handler), the
+`mg.evidence.cli/1` envelope and the R6-061 exit table, a Python-compatible JSON writer over mg_core's `mg::Json`
+(forms `pretty`, `compact`, `compact-ascii`, Python float `repr`), file helpers (bytes, LF-normalised sha256, atomic
+write) and a process helper that runs git and other programs through the existing tooling process helper of mg_ledger
+(`mgledger::runGit`/`runProgram`, no new shell-launch site). The first commands are `--help [--json]`, `--version
+--json` and the sample command `canon`. The configure-time guard `mg_assert_qt_free(mg_evidence)` runs on the target;
+`governance.r7_evidence_no_qt` proves the guard on the real target and on planted Qt and network targets in script mode.
+`evidence.r7_skeleton` checks the help listing, envelope, exit codes and the canonical forms against hand-written
+expected files.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC via the CMake presets; portable standard C++ only); CMake 3.25 script mode for tests
+**Primary Dependencies**: mg_core (`mg::Json`, `mg::core::sha256Hex`), mg_ledger_lib (process helper only; links nothing)
+**Storage**: none (stdout; files only where a command is told to write)
+**Testing**: CTest `evidence.r7_skeleton` (cmake -P script driving the binary on planted fixtures under
+tests/evidence/skeleton/), `governance.r7_evidence_no_qt` (cmake -P script on the guard module)
+**Target Platform**: Windows x64 (primary); portable code so Linux (L1-L4) builds it unchanged
+**Project Type**: repository tooling CLI
+**Performance Goals**: each skeleton command under 1 s
+**Constraints**: no Qt, no network library, no Windows-only header or call in tools/evidence (tooling-portable check);
+deterministic output, LF only; never installed
+**Scale/Scope**: about 600 lines C++, 150 lines CMake tests, two schema files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++20 and CMake presets; no Python added |
+| II Offline, deterministic | pass: no network; output byte-identical on repeat; no clock, host or path in results |
+| III Modular, safe integrations | pass: separate tool, links mg_core and the tooling process helper only |
+| IV Verified MIDI correctness | n/a: no MIDI handling |
+| V Test-first, evidence | pass: two named CTests with planted fixtures and hand-written expected bytes |
+| VI Honest quality | pass: no claims; guard test shows the refusal on planted targets |
+| VII Provenance, license | pass: MIT unchanged; no copied content |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass (no new dependency beyond the two named libraries).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/
+├── CMakeLists.txt        # mg_evidence_lib, mg_evidence, deferred mg_assert_qt_free(mg_evidence)
+├── main.cpp              # argv -> cli::run
+├── cli.h / cli.cpp       # command table, envelope, exit table, option parsing, help
+├── pyjson.h / pyjson.cpp # Python-compatible writer (three forms, float repr)
+├── files.h / files.cpp   # bytes, sha256 (raw, LF), atomic write, relative paths
+└── process.h / process.cpp  # git and program runs through mgledger::runGit/runProgram
+docs/cli/schema/
+├── evidence-envelope.schema.json   # mg.evidence.cli/1
+└── evidence-help.schema.json       # help result
+tests/evidence/
+├── CMakeLists.txt        # included from tests/CMakeLists.txt
+├── skeleton/             # canon fixtures and expected bytes per form, skeleton.cmake
+└── no_qt.cmake           # guard proof on planted targets
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: tools/evidence mirrors tools/ledger (library plus thin main) so later features add files to the
+same library; tests live in a new tests/evidence/ folder with the `evidence.` CTest prefix and an `evidence` label.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| Links mg_ledger_lib besides mg_core | reuse the one allowlisted shell-launch site for git and programs | a second popen site in tools/evidence would need a new tooling-portable allowlist entry and duplicate the quoting rules |
