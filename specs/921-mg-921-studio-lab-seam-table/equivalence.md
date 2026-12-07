@@ -17,13 +17,16 @@ No R6-004 plan, registered input or out/r6-holdout was read.
 | field group | identical | within tolerance | different |
 |---|---|---|---|
 | smf_sha256, assert_ok, notes_sha256, smf_notes_match, identity_same, identity_check, overlap_rewrites, scope, default_scope, boundaries (e17 row fields), metrics, transition_counts, track_notes, transition_fallback, density_problems, mg766_differs, mg766_reason, summary | 216/216 | 0 | 0 |
-| sep1 | see below | | 12 (deliberate) |
+| sep1 | 12/12 (after chore C21) | 0 | 0 |
 
 228 compared fields in all (216 record fields plus 12 sep1 checks that the command reports true).
 
-**Deliberate difference (chore C21):** pre-C21 e17 on main reads `seams["voice_separation"]`, a key the seam report
-never emits; it gets False on every record. The command reads `cadence_voice_separation` (or the scope flags), which
-the real report emits as "sep/1", and gets true. The oracle does not pin sep1; `cli.r7_seam_table` checks it is true.
+**sep1 and chore C21:** before C21, e17 on main read `seams["voice_separation"]`, a key the seam report never emits, and
+got False on every record (12 deliberate differences at first). The command reads `cadence_voice_separation` (or the
+scope flags), which the real report emits as "sep/1". After the final merge of main (C21 landed: e17 reads
+`cadence_voice_separation` and treats an empty transition_counts as null) the unchanged-by-us e17 gets True as well:
+12/12 equal. The oracle does not pin sep1; `cli.r7_seam_table` checks it is true. Oracles were re-pinned after the
+MG-894 merge (section ENERGY velocity moves the realised SMF and the velocity and audio metrics).
 
 C14: every boundary-aware record has mg766_differs null with the reason "no transition-off mode and no
 transition_counts on this build" and transition_counts null (pinned in core.r7_seam_table_mg766_null).
