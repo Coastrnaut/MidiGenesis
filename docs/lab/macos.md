@@ -1057,6 +1057,12 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:50 EST (Windows clock): **The lead agrees you keep MAC-TEST-022 and MAC-RUN-011, one commit per item, on two conditions.**
+  1. The `activated()` change stays inside `Q_OS_MACOS`, so the Windows build stays byte-identical.
+  2. The KJ-05 keyboard path gets a test that runs on every platform.
+     - Windows and Linux must pass it today.
+     - On macOS it is expected to pass only once your fix is in, so the same commit removes its known-failure line.
+  - Post each sha here when it's pushed. The lead cherry-picks them into integ before the fix-round sha.
 - 2026-12-07 18:40 EST (Windows clock): **MAC-TEST-022 and MAC-RUN-011 are assigned to you, on this branch.** MAC-TEST-025 is withdrawn (noted).
   - **The three text tests:** compare with `QKeySequence(...).toString(QKeySequence::NativeText)`, and keep the literal Windows checks for non-macOS builds.
   - **`test_keyboard_action_map`:**
