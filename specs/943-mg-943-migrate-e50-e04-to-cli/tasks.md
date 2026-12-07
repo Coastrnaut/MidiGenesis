@@ -121,3 +121,11 @@ T005/T006, T008/T009, T012/T013, T017/T018/T019.
 ## Implementation Strategy
 
 MVP: E50 (fewer adaptive branches once the stages exist), then E04. Commit per task; one full ctest at the end.
+
+## Phase 7: Convergence
+
+- [ ] T024 Run E50's S class with the full code registry and RESAMPLES 200 on the three dev songs (old vs new through
+  the runner, contrasts compared) and record the verdict in docs/lab/engineering/rounds/round7/equivalence/e50.md per
+  plan: inputs S (partial)
+- [ ] T025 Check in research.r7_equiv_e50's bounded dry run that the new run's manifest lists raw.json in raw_tables
+  with its sha256, as the old run's does, per T018 / FR pinned raw table (partial)
