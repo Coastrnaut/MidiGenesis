@@ -318,6 +318,15 @@
         "ws_cli_check.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
+    },
+    {
+      "id": "r7-music-input-cli",
+      "programs": [
+        "smf_cli.cmake",
+        "plan_cli.cmake",
+        "lab_cli.cmake"
+      ],
+      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     }
   ]
 }

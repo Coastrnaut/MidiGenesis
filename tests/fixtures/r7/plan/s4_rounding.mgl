@@ -1,0 +1,11 @@
+MGL 1
+// MG-918 synthetic plan S4 (original): flat's two-decimal energy and looped's half-to-even repeat count (5 / 2 bars).
+COMPOSITION "Synthetic Four"
+TEMPO 110
+METER 4/4
+SECTION A 2 BARS { TYPE VERSE; ENERGY 0.1 }
+SECTION B 2 BARS { TYPE CHORUS; ENERGY 0.15 }
+SECTION C 1 BAR { TYPE BRIDGE; ENERGY 0.125 }
+THEME T { MOTIF C5 D5 }
+TRACK LEAD { ENGINE contour_arch; ROLE lead; THEME T; SECTIONS A B; IN C { THEME T } }
+TRACK BEAT { ENGINE drums_rock; ROLE drums }

@@ -1,0 +1,8 @@
+MGL 1
+// MG-918 planted plan P1 (from S3's shape): a 0-bar VERSE section, the looped pick (refused, E02 divided by zero).
+COMPOSITION "Planted One"
+TEMPO 120
+METER 4/4
+SECTION V 0 BARS { TYPE VERSE }
+SECTION W 4 BARS { TYPE CHORUS }
+TRACK PAD { ENGINE pad_sustain; ROLE pad }
