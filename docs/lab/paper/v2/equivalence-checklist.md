@@ -120,3 +120,51 @@ The path map lists, before the group merges, every manifest or journal field who
 
 - Test harnesses (Python) are not checked here. Their results feed the tests above.
 - The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply unchanged to any generator that moves along with these groups.
+
+## 6. Test-harness groups (tests/r6, tests/scripts to C++/CTest)
+
+Scope: the owner decision "add the test harnesses too" (relayed by the PM, 2026-12-07) converts about 23,000 lines of Python tests to C++/CTest. The lead's rules: CTest names and pass conditions stay the same; each conversion gives the same verdicts and still catches planted failures; oracles stay independent of the product code they check. Tests of retained Python stay Python (the studio client, `theory_reference`, `citations.py`, the stats parity oracle). Measured on main at caac7aaba.
+
+### 6.1 Oracle independence (T1)
+
+A converted test is an oracle for some product function. It must not compute its expected values with that function or with code it shares.
+
+- **Allow-list per test.** Each converted test declares, in its CMake entry, the headers it may include and the targets it may link. A governance CTest checks every converted test's includes and link targets against its list. One planted violation (a test that includes the header of the function it checks) must make that check fail.
+- **Where expected values come from.** Only one of these: constants written into the test by hand; fixture files pinned by sha256; or an independent reference that stays outside the product (`theory_reference/`, the Python stats parity oracle). Never from the product at test time.
+- **No round trip through the same code.** Writing with `smf.cpp` and reading back with `smf.cpp` proves nothing about the format. An SMF test checks bytes against pinned fixtures or hand-written byte arrays. The same holds for MGL format and parse, for the theory checker (no `src/theory` checker or key estimator in its oracle) and for statistics (no `paired_stats` or the new evidence module in a test of it).
+- The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply to any fixture generator a converted test uses.
+
+### 6.2 Verdict equivalence (T2)
+
+For each converted file:
+1. **The same names and properties.** The same CTest name, labels, `RUN_SERIAL`, timeout and working directory.
+2. **The same verdict today.** Old and new pass on the current tree.
+3. **An assertion map.** A table in the group's spec maps each old `expect`/`check`/`assert` (by its message) to its new assertion, one to one. The new file never has fewer assertions than the count below. An assertion dropped or merged is a returned group.
+4. **The same planted cases.** Every planted case and failure fixture in the old test exists in the new test with the same inputs, and the planted-failure count is unchanged.
+5. **Mutation run.** For each planted case, plus one inverted condition per assertion group of the subject, old and new both fail. The mutation log names each case and both verdicts. Results are compared mechanically (section 1, condition 4).
+6. **Pinned fixture files stay byte-unchanged**, for example `tests/r6/e47/frozen-mapping.json`, `tests/r6/metamorphic/levels/frozen.json`, `tests/r6/e39/controls/*.json` and `tests/r6/goldens/planted_registry.json`.
+
+### 6.3 Tests that guard registered behaviour (T3): exact assertions
+
+These assertions encode frozen entries, pre-run rows or rulings. A conversion copies each condition exactly: the same constants, reason strings, tolerances (1e-9 where used) and expected values. If an assertion cannot be expressed the same way, the file stays Python.
+
+| File (assertions on main) | Registered behaviour that must keep its exact assertion |
+|---|---|
+| `tests/r6/e17/test_e17.py` (58) | `--seed S` on every call and no `--seeds`; `realisation_ok`; `notes_sha256_mismatch` and `m4a_assertion_missing` give not_estimable; MG-766 attribution and `mg766_changed`; `mg766_differs` None when `transition_counts` is absent (C14); sep/1 missing gives not_estimable with strata, and out-of-scope songs are excluded and listed (MG-890); TRANSITION variants exploratory |
+| `tests/r6/e39/test_e39.py` (19) | reads `raw.json` (`mg.multiverse.raw/1`) with its sha in `raw_tables`; a missing raw table gives `mixed`; the fragile and robust controls; the 216-or-512 specification rule; 8-of-17 coverage (C13) |
+| `tests/r6/e43/test_e43.py` (27) | stratum M against the v1 frozen manifest gives `level_set_mismatch`; the v1 level-set paths; stratum H is never run before the holdout is unsealed |
+| `tests/r6/e44/test_e44.py` (33) | the four families from the MG-897 contract; 480 rows in 24 clusters; default output byte-identical; kept-declared cells counted |
+| `tests/r6/e59/test_e59.py` (35) | trivial controls are byte-identical SMF; the composite is read from the studio result only (D7); MG-895 composite parity |
+| `tests/r6/e03`, `e04`, `e29`, `e31`, `e52`, `e63` (41, 24, 39, 35, 38, 29) | ENERGY on non-R6-004 fixtures; 2 refused plantings excluded from the primary and counted as misses in the sensitivity; the seed-sensitivity census and tie count; arms B and C identical giving not_estimable; the `as` arm not run; the 30 sealed briefs never read |
+| `tests/r6/holdout/test_holdout_after_freeze.py` (15), `test_holdout_unsealed.py` (25) | synthetic stand-in only (`standin.py`). The converted tests use a stand-in too, and a check fails if any converted test or fixture names `out/r6-holdout` or the backup |
+| `tests/r6/paper/claims/test_claim_table_rules.py` (17), `test_family_holm_once.py` (17), `test_claim_table_weights.py` (11), `test_claim_table_no_instrument_backing.py` (10) | the frozen claim-table rules (hash), Holm once per family, the weights, no instrument backing for a claim |
+
+The other entry tests (`tests/r6/eNN/test_eNN.py`, 19-39 assertions each) follow 6.2. Their pinned behaviours are those in the section 2 table.
+
+### 6.4 Which subject a test checks (T4)
+
+Most `tests/r6/eNN` files drive the entry's `analysis.py` with a simulated studio. After the migration that script stays Python as the short step list. So under the lead's rule a test of it stays Python. Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ test. The old Python test keeps checking the thin script end to end, so that both sides are covered. A file is converted only if its whole subject moved to C++, and the group's spec says which subject each converted file checks.
+
+### 6.5 Inputs and timing
+
+Converted tests use D, S and P inputs only (section 1.3), never registered mode and never the holdout. Conversions land before the freeze. `freeze --check` and the seal checks pass at the candidate SHA, and every T3 file listed above passes in its converted or retained form.
