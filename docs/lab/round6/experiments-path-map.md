@@ -114,6 +114,46 @@ same table to its plan at the amendment window.
 | `scripts/r6/` | `scripts/experiments/` | folder renamed by main 4a585afd5 |
 | `scripts/r6` | `scripts/experiments` | folder renamed by main 4a585afd5 |
 
+## Round 7: code moved into studio commands (2026-12-07)
+
+Rows proposed in each feature's `equivalence.md` and accepted by research. A row is valid evidence only together with that feature's equivalence report (M-4 conditions, `docs/lab/paper/v2/equivalence-checklist.md`). None of these old paths is named in a frozen entry, except through the chain in the note below the table.
+
+| Old code | New command | Feature; tests |
+|---|---|---|
+| `scripts/experiments/smf.py` read, notes, tempo_map, metre_map | `studio smf dump [--notes] [--maps]` | MG-917; core.r7_smf_dump, cli.r7_smf |
+| `scripts/experiments/smf.py` first_difference; `e07/analysis.py` compare | `studio smf diff --what events\|notes\|maps [--drop-report]` | MG-917; core.r7_smf_dump, cli.r7_smf |
+| `scripts/experiments/smf.py` write; `e64/analysis.py` rebuild | `studio smf write [--like SONG]` | MG-917; core.r7_smf_write, cli.r7_smf_write |
+| `scripts/experiments/validity.py` vlq, smf_bytes | `studio smf write --layout voices` | MG-917; core.r7_smf_write, cli.r7_smf_write |
+| `scripts/experiments/e59/analysis.py` write_smf | `studio smf write --layout control` | MG-917; core.r7_smf_write, cli.r7_smf_write |
+| `scripts/experiments/e02/analysis.py` statements, clauses, track, sections, flat, looped, no_theme, no_register, REWRITES, plan write of the ablation step | `studio mgl ablate --kind full\|flat\|looped\|no-theme\|no-register` | MG-918; core.r7_mgl_ablate, cli.r7_mgl_ablate |
+| `scripts/experiments/e03/analysis.py` num, set_section_item, first_item, edit_plan, SWING_PROBE, DRUM_PROBE | `studio plan set --param ... --value ... [--energy] --probe` | MG-918; core.r7_plan_set, cli.r7_plan_set |
+| `scripts/experiments/e59/analysis.py` shape, triad, make_control | `studio lab control --kind constant\|arpeggio\|random --like SONG --seed S` | MG-919; core.r7_lab_control, cli.r7_lab_control |
+| `scripts/experiments/e64/analysis.py` perturb, KINDS strengths, random.Random(SEED + number), rebuild | `studio lab perturb --kind displace\|transpose-top\|jitter --strength 1..3 --seed S` | MG-919; core.r7_lab_perturb, cli.r7_lab_control |
+| `scripts/experiments/e02/analysis.py` swap_notes, bar_ticks, red_team_swap pair rule | `studio lab perturb --kind swap --plan PLAN` | MG-919; core.r7_lab_perturb, cli.r7_lab_control |
+| `scripts/experiments/validity.py` crit_generate, crit_one, crit_readme, crit_outputs | `studio validity critique-set write` | MG-927; core.r7_critique_set, cli.r7_critique_set |
+| `scripts/experiments/validity.py` crit_statement_problems, crit_check, crit_self_test | `studio validity critique-set check` | MG-927; core.r7_critique_set_check, cli.r7_critique_set, governance.r7_generator_independence |
+| `scripts/experiments/validity.py` number_words, mentions, audit_paraphrase, brief_text, para_target_problems, para_set_problems (hash rule) | `studio validity paraphrase-audit` | MG-928; core.r7_paraphrase_audit, cli.r7_paraphrase_audit |
+| `scripts/experiments/validity.py` key_parts, section_name, plan_fields, target_fields, same, compare | `studio validity plan-fields` | MG-928; core.r7_plan_fields, cli.r7_paraphrase_audit |
+| `scripts/experiments/e52/analysis.py` per-passage key calls and `correct` (product side only; the reference key finder stays in `theory_reference/`, inventory review I2) | `studio theory key --batch --estimator kk\|temperley` | MG-928; core.r7_key_batch, cli.r7_key_batch |
+| `scripts/experiments/e43/analysis.py` level_manifest, freeze_check (keeps the version 1 manifest hash ae6a5591... and the `level_set_mismatch` refusal, deviation-log E43 row) | `studio lab check-set --manifest M --recorded LIST` (or `--regenerate-from levels:DIR`) | MG-929; core.r7_check_set, core.r7_check_set_level_mismatch, cli.r7_check_set |
+| `scripts/experiments/e06/analysis.py` make_cases and `frozen != make_cases()` | `studio lab check-set --manifest cases.json --regenerate-from e06-cases` | MG-929; core.r7_check_set, cli.r7_check_set |
+| `scripts/experiments/e60/analysis.py` make_cases and comparison | `studio lab check-set --manifest cases.json --regenerate-from e60-cases` | MG-929; core.r7_check_set, cli.r7_check_set |
+| `scripts/experiments/e43/analysis.py` control_value, stratum_songs (raw table), signed_rho, song_rows, verdict, cluster_rows, metric_rows | `studio validity levels --summary rho --recorded LIST` | MG-929; core.r7_levels_summary, cli.r7_levels_summary |
+
+Chain for the frozen E59 path: the E59 entry names `scripts/r6/controls/trivial.py`. RP-182 maps it to `scripts/experiments/validity.py` (row above in the Map). E59's own control generation (`e59/analysis.py` make_control) moves to `studio lab control` (MG-919). Both rows hold; the E59 equivalence report must show identical control SMF bytes, old against new, for every song length and tempo of the run.
+
+### Variant map (old labels in stored outputs and ids)
+
+| Entry | Old label (stored) | New flag value | Note |
+|---|---|---|---|
+| E02 | ablation `theme` (secondary ids `E02.secondary.*`) | `--kind no-theme` | secondary ids keep the old label |
+| E02 | ablation `register` | `--kind no-register` | secondary ids keep the old label |
+| E02 | status `not_ablatable` in ablations.json | `not_applicable` from the command | result and ablations.json keep `not_ablatable` |
+| E59 | control `chord` | `--kind constant` | result keeps `chord` |
+| E64 | perturbation `transpose`, strengths `[1, 3, 6]` | `--kind transpose-top --strength 1..3` | strength level i stands for the old i-th strength (1, 3, 6); the MG-919 equivalence report must show this mapping on every planted song; result keeps `transpose` and the old strength values |
+
+Stored outputs (result.json, raw tables, secondary ids) keep the old labels, so results stay byte-identical; only the command-line value changes.
+
 ## Plan generator changes
 
 - Every feature's plan text names the new paths; a feature's file list names a merged module once.
