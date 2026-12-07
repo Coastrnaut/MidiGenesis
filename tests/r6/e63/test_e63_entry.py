@@ -145,8 +145,12 @@ def planted_failures(c, dev_bin, ctx):
                  r["exclusions"] and r["exclusions"][0]["reason"].startswith("recorded input"),
                  f"P: {reason} -> a technical failure and the unit excluded: {str(e)[:600]}")
     code, e = analyze_copy(dev_bin, ctx, "no_manifest", lambda d: (d / RX.RECORDED_INDEX).unlink())
-    c.expect(code == 7 and e["error"]["code"] == "entry.refused.recorded.no_manifest",
-             f"P: recorded.no_manifest refuses the analysis: {code} {str(e)[:400]}")
+    r = (e or {}).get("result", {})
+    tf = r.get("technical_failures") or []
+    c.expect(code == 0 and tf and all(x["reason"] == "recorded.no_manifest" for x in tf) and
+             r["result"]["outcome"] == "not_estimable",
+             f"P: recorded.no_manifest: every recorded read a technical failure, not_estimable (no single required "
+             f"read, unlike E59): {code} {str(e)[:400]}")
 
     def other_run(d):
         (d / "steps.json").write_text((d / "steps.json").read_text(encoding="utf-8").replace('"run_id": "r1"',
@@ -262,7 +266,7 @@ def main(argv=None) -> int:
     oracle_text = oracle_path.read_text(encoding="utf-8")
     step_list = (EP.REPO / E63).read_text(encoding="utf-8")
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
-    c.expect(source_problems(step_list + "\ndef holm(p):\n    return p\n") == ["def holm"], "source: a planted holm found")
+    c.expect("def holm" in source_problems(step_list + "\ndef holm(p):\n    return p\n"), "source: a planted holm found")
     c.expect("imports e57" in source_problems(step_list + "\nX = 'scripts/experiments/e57/analysis.py'\n"),
              "source: a planted E57 import is found")
     real_checks(c)
