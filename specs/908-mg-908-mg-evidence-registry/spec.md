@@ -16,6 +16,29 @@ O1 (registry order and reuse keys), O4 (transcript verify, tampered copies, secr
 on mock or dry-run development and synthetic inputs only (5.1), with condition 9 (real-shaped inputs). The Python
 stays the oracle until R (MG-962..965) removes it; this feature adds no caller switch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: How do the tests run the Python oracle? → A: A short oracle script beside the tests
+  (tests/evidence/registry/oracle.py, `python -I`) imports evidence.py and studio.py and prints their results as
+  canonical JSON; the CMake test compares those bytes with mg_evidence's `--json` results. The oracle is removed with
+  the Python in R (MG-962..965) (FR-011).
+- Q: What exactly does `transcript verify` return? → A: The same object as `studio.py op verify`: `{outcome:
+  verified, step: null, records, head}` (version 0: without head), `{outcome: chain_broken, step, reason}` or
+  `{outcome: schema_invalid, step, reason, field}`; canonical records are checked in the compact-ascii form (Python
+  `json.dumps(sort_keys=True, separators=(",", ":"))`) (FR-007).
+- Q: What happens when the outbound observer (mg_repo_check) cannot be found or fails? → A: outbound_probe fails with
+  `observer error: <text>` in place of Python's `poller error: <text>`; it is never a silent pass (FR-006).
+- Q: Where does the secret-like rule look? → A: At every command-line word after the program name, before command
+  dispatch and option parsing (so `--help` and unknown commands are covered too); the message names the 1-based word
+  position only (FR-008).
+- Q: Which selfcheck modes do the tests use? → A: Development mode (`--dev-bin`) only, on planted run folders;
+  registered mode (`--bin-root`) is ported for completeness and reached only through a planted evidence-build record
+  and a planted binary folder, never real registered binaries (FR-012, Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registry check, write, order and reuse keys (Priority: P1)
@@ -114,14 +137,15 @@ secret-like argument before it runs anything.
   --version --json`) under the repository's own observer `mg_repo_check offline-probe watch --allow-loopback`
   started as a separate program (default: beside mg_evidence), so mg_evidence links no network library; the check
   fails when the observer reports a violation (a non-loopback remote peer, a listener or UDP socket on a non-loopback
-  address) or an observer error, with the Python detail form `non-loopback endpoint(s): local->remote`.
+  address), with the Python detail form `non-loopback endpoint(s): local->remote`, or when the observer is missing or
+  reports an error (`observer error: <text>`, never a silent pass).
 - **FR-007**: `mg_evidence transcript verify --session NAME [--sessions DIR] [--root DIR] [--chain] [--schema]` MUST
   return the `op verify` result (outcome verified | chain_broken | schema_invalid, step, reason, field, records,
   head) for version 1 and version 0 transcripts, using the transcript schema file
   docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json and the same schema subset.
 - **FR-008**: Every mg_evidence command MUST refuse a secret-like argument (the studio.py `secret_like` rule) before
-  it runs or writes anything: exit 5, code `evidence.validation.secret_like`, message naming the argument position,
-  never its value.
+  dispatch, parsing, running or writing anything: exit 5, code `evidence.validation.secret_like`, message naming the
+  1-based word position, never its value.
 - **FR-009**: Results MUST be byte-identical on repeat; paths in results are relative to the root or run folder.
 - **FR-010**: Equivalence fixtures MUST include real-shaped inputs (condition 9): the repository's own registry and
   experiments file, run folders produced by a real dev dry run of the planted pipeline with the slot binaries, real
