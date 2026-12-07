@@ -13,6 +13,28 @@ contrast`. The family rules are the contract docs/lab/engineering/rounds/round6/
 before any E44 run; research recorded them as pre-run in docs/lab/paper/v2/deviation-log.md). It lands before the
 MG-769 evidence freeze.
 
+## Clarifications
+
+### Session 2026-12-06
+
+Answers from the lead's and research's binding rules (relayed by the lead, 2026-12-06); nothing asked.
+
+- Q: How is `contrast` chosen? -> A: By a rule over registry facts, never by a measured property: the first enabled
+  engine in ascending id order whose registered roles include the track role and that is neither fallback-chain engine
+  1 or 2 nor the declared engine (contract engine-families.md; FR-001).
+- Q: What happens to a cell whose pick is its declared engine, or that has no pick? -> A: It stays declared and is
+  counted as kept-declared per family and per song; never dropped, never re-picked (FR-003, FR-010).
+- Q: Do families touch THEME or PHRASE cells? -> A: No; those are authored notes, unchanged, and counted per song as
+  authored cells (FR-002, FR-007).
+- Q: Which engine mode, humanize and groove does E44 use with families? -> A: Default engine mode, shipped humanize and
+  groove, the same briefs and the 5 frozen seeds (FR-010).
+- Q: What is the analysis unit with 480 rows? -> A: The song (24 clusters); the bootstrap resamples songs then
+  realisations; no exclusions beyond registered technical failures (FR-010).
+- Q: May a family be changed after a look at E44 output? -> A: No; no family is chosen, dropped or replaced after any
+  E44 output, and the rules or the derived table change only through the lead before the run of record (Assumptions).
+- Q: May MG-897's tests compute metrics on R6-004 songs? -> A: No; development fixtures only, no metric matrix or
+  effective number on any R6-004 realisation before the run of record (FR-013).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Realise a song with a named engine family (Priority: P1)
