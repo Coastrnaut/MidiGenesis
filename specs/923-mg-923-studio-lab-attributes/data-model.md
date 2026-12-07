@@ -9,3 +9,5 @@
   (e56: tempo, metre, key; e57: tempo, metre, key; e63: key_tonic, mode, tempo, metre); `key_met`, `tempo_pass`,
   `metre_pass` bool|null; `share` number|null; `all_met` bool; `realised` {key, tempo, metre}; e56 only `declared`,
   `declared_key_met`; `prompt_id`; `inputs` {brief {file, sha256}, plan {file, sha256}|"neutral", score file name}.
+- **Realised value per verdict**: e56 tempo and metre report the plan-vs-brief field's `actual` (the plan value the
+  check compared), the key the notes-only realised key; e57/e63 report the score's realised key, tempo (number) and metre.

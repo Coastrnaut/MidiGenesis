@@ -81,6 +81,7 @@ reads a sealed brief).
 3. **Given** `--mode e56` without `--plan`, **Then** exit 2 (`studio.usage.plan`).
 4. **Given** a brief file that is not JSON, **Then** exit 4 (`studio.parse.brief`); JSON of none of the three forms,
    exit 5 (`studio.validation.lab.brief`); a missing or too large brief or plan file, exit 3 (`studio.io.*`).
+5. **Given** a `--plan` that is not valid MGL, **Then** exit 5 (`studio.validation.plan`).
 
 ### Edge Cases
 
