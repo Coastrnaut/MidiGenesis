@@ -14,6 +14,31 @@ function. This feature is the determinism base that every `studio stats` command
 acceptance: docs/lab/engineering/rounds/round7/round7-plan.md section 6, MG-898; research conditions (a), (c) and the
 draw-order rule of (f); docs/lab/paper/v2/equivalence-checklist.md section 1 condition 7.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: How are the pinned expected values produced, given the rule that tooling is C++? → A: By one short generator
+  `tests/r6/stats/r7/make_pins.py` that imports only stats.py, `math` and `random` (the parity oracle side, like the
+  existing tests/r6/stats/stats_reference.py); its output is committed and `governance.r6_stats_parity` re-derives
+  every pin from stats.py, so a stale pin fails (FR-009).
+- Q: What does the bit-equality test do on a platform other than Windows x64? → A: It checks bit equality on the
+  primary platform; elsewhere it checks the reproduction-rules Track B log/exp tolerance (1e-7 absolute, relative for
+  large magnitudes) and prints the number of last-bit differences as a library difference, never as a pass of
+  bit equality (FR-001).
+- Q: How are non-finite numbers written in JSON? → A: As null, as stats.py's `_clean` and the existing JSON writer do;
+  the C++ functions themselves keep NaN and infinities (Edge Cases).
+- Q: What does a stats command do when a caller passes a value other than the registered constant (for example
+  `--resamples 999`)? → A: It computes with the given value and writes an `overrides` object (name, registered value,
+  given value) into its result, so `mg_evidence result check` can reject it as a registered result (research blocker
+  B1); `studio stats describe` is the one source of the registered values (FR-007, FR-011).
+- Q: Are the draw-order pins taken through the full bootstrap functions? → A: In MG-898 through the shared draw
+  routines on the MG-721 fixtures; MG-902 extends `core.r7_stats_draw_order` through the bootstrap and permutation
+  functions themselves (BCa included) with the same pins (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The C++ statistics port computes with the same numbers as stats.py (Priority: P1)
@@ -148,6 +173,13 @@ standard-library distribution whose output is implementation-defined.
   stats.py so a stale pin fails.
 - **FR-010**: stats.py and its bindings in validated_methods.json MUST stay unchanged (it remains the parity oracle
   until MG-905).
+- **FR-011**: Every stats command MUST write an `overrides` object into its result when a registered constant is
+  given a different value on the command line (the key is absent when nothing differs).
+- **FR-012**: (equivalence-checklist section 1, condition 9, real-shaped inputs) every result key a stats command
+  emits MUST appear in at least one output captured from the real studio host on a development or synthetic input and
+  committed as a fixture; a key-presence test fails when a key named in the command's catalog result schema (or read
+  by a consumer test) is absent from every real captured output. Hand-planted outputs never stand in for real ones.
+
 
 ### Key Entities
 
