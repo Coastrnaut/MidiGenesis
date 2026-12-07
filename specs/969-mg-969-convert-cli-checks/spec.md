@@ -108,6 +108,7 @@ or test command today; it is removed with a proof that nothing runs it, and the 
   reason that no longer matches a test is a defect, so the reasons file is updated in the same change.
 - The research tools under docs/lab/eng-support/ that mention `mg_unittest_parallel.py` are research-owned; they are
   reported to research, not edited.
+- `cli.r6_version_json` keeps its privacy rule: no value of the version JSON holds a path separator or the user name.
 - Windows start failures under load (0xC0000142) are retried by the MG-966 harness only when nothing was printed.
 
 ## Requirements *(mandatory)*
@@ -129,6 +130,9 @@ or test command today; it is removed with a proof that nothing runs it, and the 
 | r6_version_json_check.py (160, 30) | cli.r6_version_json, `r6_version_json_check: OK`, TIMEOUT 300, ENVIRONMENT (Qt PATH, MG_GIT) | `--version --json` of the three programs, cmake/MidiGenesisBuildProvenance.cmake | C++ program |
 | midi_info.py (28, 1) | cli.generate_profile_metre_{jazz_waltz,celtic_jig,synthwave}_check, `timesig=<metre>`, DEPENDS on its generate test | generated SMF file | C++ program with a test-only SMF reader |
 | mg_unittest_parallel.py (100, none) | none (no caller) | none | removed with proof |
+
+  The floors are provisional; the exact assertion count of each old file is read from it at implement time and the
+  map never has fewer rows.
 
 - **FR-002**: Each converted test MUST register through `mg_r7_converted_test` with its subject and allow-lists and pass
   `governance.r7_test_oracle_allowlist` and `governance.r7_tests_no_holdout_names`; no source includes a product header
@@ -163,6 +167,8 @@ or test command today; it is removed with a proof that nothing runs it, and the 
 - **Converted file record**: old file, CTest name(s), subject, new form, guard, evidence files.
 - **Removal proof**: the caller search for a helper with no caller (command, scope, zero matches).
 - **Honesty reason entry**: the reviewed reason that a pass-pattern test cannot pass after a failure.
+- **Planted inputs**: a forwarding stand-in passed in place of the CLI path that applies one named output defect,
+  work-folder copies, and in-memory edits of the golden report; modified copies of tracked files are never committed.
 
 ## Success Criteria *(mandatory)*
 
@@ -182,4 +188,7 @@ or test command today; it is removed with a proof that nothing runs it, and the 
   the first build task of this feature.
 - Property snapshots come from main after the group's last `git merge main` (chore C31 baseline).
 - Python stays available for the old side of each mutation run until that file's removal commit.
+- docs/metrics/metric-registry.json is a committed export guarded by `core.metric_baseline`; for `cli.analyze_all_metrics`
+  it is a sha256-pinned reference (recorded before conversion and rechecked after), which T1 allows, and the check never
+  calls the product's registry code.
 - Deletion edits of the pending list and of honesty-reasons.json are serialized with MG-967 and MG-968 on the branch.
