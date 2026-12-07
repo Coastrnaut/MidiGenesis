@@ -504,7 +504,7 @@
   {
    "reason": "C03-R1",
    "work_key": "doi:10.1016/j.eswa.2013.05.071",
-   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/author_preprint_cp5.pdf",
    "sha256_expected": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
    "sha256_actual": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
    "hash_ok": true,

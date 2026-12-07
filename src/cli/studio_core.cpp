@@ -627,6 +627,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             if (p.has("engine-mode")) params["engine_mode"] = p.get("engine-mode");  // MG-760: reproduce
+            if (p.has("engine-family")) params["engine_family"] = p.get("engine-family");  // MG-897: reproduce, validity matrix
             for (const char* k : {"metrics", "relation", "component", "cases", "construct", "levels"})  // MG-722: validity commands
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"arm", "ablation"})  // MG-700: toolsafety inject
@@ -795,6 +796,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         std::unique_ptr<MemoryWorkspaceStore> memory;
         ProjectAccess access;
+        std::optional<std::string> inputFamily;  // MG-897
+        mgl::FamilyCounts inputFamilyCounts;
         std::optional<WorkspaceService> svc;
         std::string projectDir;
         bool mglSong = false;  // MG-891: the song is the realisation of an MGL plan
@@ -826,8 +829,19 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             mglSong = *fmt == LegacyFormat::Mgl;
-            auto read = readLegacy(input, *fmt, seed.value_or(1), engineMode);  // MG-891: the mode reaches the realisation only
+            // MG-897: --engine-family realises an MGL plan with the named engine family (absent: as before).
+            gen::EngineFamily family = gen::EngineFamily::Declared;
+            if (p.has("engine-family")) {
+                auto f = gen::engineFamilyFromName(p.get("engine-family"));
+                if (!f) return fail("studio.usage.engine_family", std::string("--engine-family must be one of ") + gen::kEngineFamilyValues);
+                family = *f;
+            }
+            auto read = readLegacy(input, *fmt, seed.value_or(1), engineMode, family);  // MG-891: the mode reaches the realisation only
             if (!read.ok()) return fail(read.error().code, read.error().message);
+            if (p.has("engine-family") && *fmt == LegacyFormat::Mgl) {
+                inputFamily = gen::engineFamilyName(family);
+                inputFamilyCounts = read->familyCounts;
+            }
             memory = std::make_unique<MemoryWorkspaceStore>();
             auto s = WorkspaceService::create(*memory, read->title.empty() ? std::string("studio") : read->title, ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
@@ -839,6 +853,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         Invocation inv(*svc, params);
         inv.dryRun = o.dryRun;
+        inv.inputEngineFamily = inputFamily;  // MG-897
+        inv.inputFamilyCounts = inputFamilyCounts;
         inv.baseRevision = baseRevision;
         inv.seed = seed;  // MG-686
         inv.engineMode = engineMode;  // MG-891

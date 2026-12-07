@@ -9037,6 +9037,8 @@ Examples:
 
 - `studio reproduce --mgl {song} --seed 20261203 --json` -> exit 0: re-realise a plan file with its seed and print the SMF and per-track sha256 (outcome not_compared)
 - `studio reproduce --mgl {song} --expect-sha256 zz --json` -> exit 2: an expected sha256 that is not 64 hex characters is a usage error
+- `studio reproduce --mgl {song} --seed 20261203 --engine-family primary --json` -> exit 0: re-realise the plan with the primary engine family (MG-897) and print its cell counts
+- `studio reproduce --mgl {song} --engine-family nope --json` -> exit 2: an unknown engine family is a usage error (studio.usage.engine_family)
 
 Parameter schema:
 
@@ -9047,6 +9049,12 @@ Parameter schema:
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "engine_family": {
+      "description": "declared (the plan's engines), primary, alternate or contrast (MG-897)",
+      "maxLength": 64,
       "minLength": 1,
       "type": "string"
     },
@@ -9120,6 +9128,48 @@ Output schema (`result`):
         "unknown"
       ],
       "type": "string"
+    },
+    "engine_family": {
+      "properties": {
+        "authored_cells": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "engine_cells": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fallback": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kept_declared": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "enum": [
+            "declared",
+            "primary",
+            "alternate",
+            "contrast"
+          ],
+          "type": "string"
+        },
+        "substituted": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "engine_cells",
+        "substituted",
+        "kept_declared",
+        "fallback",
+        "authored_cells"
+      ],
+      "type": "object"
     },
     "engine_mode": {
       "enum": [
@@ -11553,6 +11603,7 @@ registered metric values of the song head (per piece and per song)
 Examples:
 
 - `studio validity matrix --input {song} --json` -> exit 0: every non-audio registered metric value of the song head
+- `studio validity matrix --input {song} --engine-family contrast --json` -> exit 0: the metric values of the plan realised with the contrast engine family (MG-897), with its cell counts
 
 Parameter schema:
 
@@ -11571,6 +11622,12 @@ Parameter schema:
     "branch": {
       "description": "branch whose head is read, default main",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "engine_family": {
+      "description": "declared (the plan's engines), primary, alternate or contrast: the engine family the --input MGL plan is realised with (MG-897); another name is refused with studio.usage.engine_family",
+      "maxLength": 64,
       "minLength": 1,
       "type": "string"
     },
@@ -11595,6 +11652,48 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "engine_family": {
+      "properties": {
+        "authored_cells": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "engine_cells": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fallback": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kept_declared": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "enum": [
+            "declared",
+            "primary",
+            "alternate",
+            "contrast"
+          ],
+          "type": "string"
+        },
+        "substituted": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "engine_cells",
+        "substituted",
+        "kept_declared",
+        "fallback",
+        "authored_cells"
+      ],
+      "type": "object"
     },
     "manifest": {
       "properties": {

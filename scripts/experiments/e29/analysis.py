@@ -189,6 +189,18 @@ def contrast(cells, a, b, ctx, value):
     return ids, [ma[i] - mb[i] for i in ids]
 
 
+def raw_table(ctx, cells):
+    """C13: E39's raw table of the primary: per brief and seed, AUC(L) minus AUC(O); a seed where either arm did not
+    run is a technical failure, an undefined AUC is null (stats.raw_arm_rows, as brief_means)."""
+    rows = []
+    for brief in dict.fromkeys(c["brief"] for c in cells):
+        mine = [c for c in cells if c["brief"] == brief]
+        a, b = ({c["seed"]: auc(c["arms"][x]["evals"]) for c in mine if (c["arms"].get(x) or {}).get("status") == "ok"}
+                for x in ("L", "O"))
+        rows += stats.raw_arm_rows(brief, "O", [c["seed"] for c in mine], a, b)
+    stats.write_raw_table(ctx.out_dir, rows, "O")
+
+
 def stop_index(trace, rule):
     """Evaluation (1-based) at which `rule` stops the best-so-far trace."""
     vals = [share(e) for e in trace]
@@ -422,6 +434,7 @@ def finish(ctx, cells, census, recorded):
     k = sum(1 for v in values.values() if len(v) > 1)
 
     ids, d = contrast(cells, "L", "O", ctx, lambda t: auc(t["evals"]))
+    raw_table(ctx, cells)
     secondary = {
         "census_k": k,
         "end_of_budget_full": {a: stats.mean([1.0 if share(best_trace(c["arms"][a]["evals"], BUDGET)[-1]) == 1.0 else 0.0

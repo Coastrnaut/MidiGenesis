@@ -21,7 +21,7 @@ optional arXiv version checks against https://arxiv.org/pdf/<id>), so reruns are
 OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer header; it is never printed, logged or written.
 
 usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
-Cached copies are looked up in docs/lab/pdf first (gitignored; filled by tools/downloads.py), then in the
+Cached copies are looked up in docs/lab/pdf first (gitignored, one flat folder without subfolders; filled by tools/downloads.py), then in the
 research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
 (run from anywhere; paths are resolved relative to this file)
 """
@@ -375,6 +375,10 @@ def main():
     for ri, rdir in enumerate(roots):
         if not os.path.isdir(rdir):
             continue
+        if ri == 0:  # docs/lab/pdf holds all PDFs in one flat folder (owner 2026-12-06): refuse subfolders
+            nested = [os.path.relpath(os.path.join(r, f), rdir) for r, _, fs in os.walk(rdir) if r != rdir for f in fs]
+            if nested:
+                sys.exit(f"docs/lab/pdf must be flat; move these files up one level first: {sorted(nested)[:10]}")
         for root, _, files in os.walk(rdir):
             for fn in files:
                 if fn.startswith(".git") or fn.endswith(".part"):
@@ -688,7 +692,7 @@ def write_md(records, s, uses):
          "reviews (`lit/review-*.json`, counting rule of `tools/integrate.py`), the compared systems of "
          "`novelty-matrix.md` and `bibliography.bib`. Do not edit by hand. Cached copies are looked up in the "
          "gitignored `docs/lab/pdf/` first, then in the research-paper worktree's `out/paper-cache/`; "
-         "`tools/downloads.py` fetches missing ones from the PDF URLs below into `docs/lab/pdf/` and checks sha256.", "",
+         "`tools/downloads.py` fetches missing ones from the PDF URLs below into `docs/lab/pdf/` (one flat folder, no subfolders) and checks sha256.", "",
          "## Summary", "",
          f"- Works: {s['works']} (with a counted link: {s['works_with_counted_link']}; compared systems: "
          f"{s['compared_systems']}; first cited in round 1: {s['round'].get('1', 0)}, round 2: {s['round'].get('2', 0)})",

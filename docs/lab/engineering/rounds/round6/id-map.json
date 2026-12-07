@@ -76,6 +76,15 @@
       "last": "MG-897",
       "count": 1,
       "research": "none"
+    },
+    {
+      "name": "round7pre1206",
+      "date": "2026-12-06",
+      "provenance": "owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+      "first": "MG-898",
+      "last": "MG-993",
+      "count": 96,
+      "research": "none"
     }
   ],
   "features": [
