@@ -459,6 +459,270 @@ CatalogInfo proportionCatalog() {
     return c;
 }
 
+// ---------------------------------------------------------------- stats association (MG-901)
+bool finiteNumbers(const Json& a, std::vector<double>& out) {  // x and y: finite JSON numbers, no booleans
+    if (!a.isArray()) return false;
+    for (const auto& v : a.asArray()) {
+        if (!v.isNumber() || !std::isfinite(v.asDouble())) return false;
+        out.push_back(v.asDouble());
+    }
+    return true;
+}
+
+bool listOfLists(const Json& a, std::vector<std::vector<double>>& out) {
+    if (!a.isArray()) return false;
+    for (const auto& c : a.asArray()) {
+        if (!c.isArray()) return false;
+        out.push_back(numbersOf(c));
+    }
+    return true;
+}
+
+// {metric: {song: number | bool | null}} -> MetricTable (NaN for null)
+bool metricTable(const Json& t, xstats::MetricTable& out) {
+    if (!t.isObject()) return false;
+    for (const auto& [m, col] : t.asObject()) {
+        if (!col.isObject()) return false;
+        auto& oc = out[m];
+        for (const auto& [song, v] : col.asObject()) {
+            if (v.isNull())
+                oc[song] = xstats::kNaN;
+            else if (xstats::isPyNumber(v))
+                oc[song] = xstats::pyNumber(v);
+            else
+                return false;
+        }
+    }
+    return true;
+}
+
+bool recordsOk(const Json& r) {
+    if (!r.isArray()) return false;
+    for (const auto& x : r.asArray()) {
+        if (!x.isObject() || !x["metric"].isString() || !(x["song"].isString() || x["song"].isInt())) return false;
+        const Json& v = x["value"];
+        if (!(v.isNull() || xstats::isPyNumber(v))) return false;
+        for (const auto& [k, _] : x.asObject())
+            if (k != "metric" && k != "song" && k != "value") return false;
+    }
+    return true;
+}
+
+bool stringMap(const Json& m, std::map<std::string, std::string>& out) {
+    if (!m.isObject()) return false;
+    for (const auto& [k, v] : m.asObject()) {
+        if (!v.isString()) return false;
+        out[k] = v.asString();
+    }
+    return true;
+}
+
+void noteOverrideD(Json& overrides, const char* name, double registered, const Json& given) {
+    if (given.isNull() || given.asDouble() == registered) return;
+    Json o = Json::object();
+    o["registered"] = registered;
+    o["given"] = given;
+    overrides[name] = o;
+}
+
+Result<Json> cmdAssociation(Invocation& inv) {
+    auto merged = mergeData(inv.params);
+    if (!merged.ok()) return merged;
+    const Json p = merged.value();
+    if (!p["method"].isString()) return usage("method is required: spearman, kendall, icc, auc, cliff, kappa, cluster_mean_t, matrix or mtmm");
+    const std::string method = p["method"].asString();
+    static const std::map<std::string, std::set<std::string>> allowed = {
+        {"spearman", {"x", "y", "clusters", "interval", "resamples", "seed", "level"}},
+        {"kendall", {"x", "y", "clusters", "interval", "resamples", "seed", "level"}},
+        {"icc", {"groups", "resamples", "seed", "level"}},
+        {"auc", {"high", "low", "songs", "resamples", "seed", "level"}},
+        {"cliff", {"high", "low", "songs", "resamples", "seed", "level"}},
+        {"kappa", {"rater1", "rater2"}},
+        {"cluster_mean_t", {"clusters", "mu"}},
+        {"matrix", {"table", "records", "max_unknown", "pearson", "effective_number", "ci", "min_abs_rho", "resamples", "seed", "level"}},
+        {"mtmm", {"table", "records", "traits", "methods"}}};
+    const auto it = allowed.find(method);
+    if (it == allowed.end()) return usage("method must be spearman, kendall, icc, auc, cliff, kappa, cluster_mean_t, matrix or mtmm");
+    for (const auto& [k, v] : p.asObject())
+        if (k != "method" && !it->second.count(k)) return usage("'" + k + "' is not a param of method " + method);
+    if (p.contains("resamples") && !isIntIn(p["resamples"], 1)) return usage("resamples must be an integer of at least 1");
+    if (p.contains("seed") && !isIntIn(p["seed"], 0)) return usage("seed must be a non-negative integer");
+    if (p.contains("level") && !isUnit(p["level"])) return usage("level must be a number between 0 and 1");
+    for (const char* k : {"max_unknown", "min_abs_rho"})
+        if (p.contains(k) && !(p[k].isNumber() && p[k].asDouble() >= 0.0 && p[k].asDouble() <= 1.0))
+            return usage(std::string(k) + " must be a number between 0 and 1");
+    for (const char* k : {"interval", "pearson", "effective_number", "ci"})
+        if (p.contains(k) && !p[k].isBool()) return usage(std::string(k) + " must be true or false");
+    if (p.contains("mu") && !(p["mu"].isNumber() && std::isfinite(p["mu"].asDouble()))) return usage("mu must be a finite number");
+    const int resamples = p.contains("resamples") ? static_cast<int>(p["resamples"].asInt()) : xstats::kBootstrapResamples;
+    const auto seed = p.contains("seed") ? static_cast<std::uint64_t>(p["seed"].asInt()) : xstats::kBootstrapSeed;
+    const double level = p.contains("level") ? p["level"].asDouble() : 0.95;
+
+    Json r = Json::object();
+    r["schema"] = "mg.stats.association/1";
+    r["method"] = method;
+    try {
+        if (method == "spearman" || method == "kendall") {
+            const bool kendall = method == "kendall";
+            const bool xy = p.contains("x") || p.contains("y");
+            if (xy == p.contains("clusters")) return usage("give x and y, or clusters of [x, y] pairs");
+            if (xy) {
+                std::vector<double> x, y;
+                if (!finiteNumbers(p["x"], x) || !finiteNumbers(p["y"], y)) return usage("x and y must be lists of finite numbers");
+                r["estimate"] = kendall ? xstats::kendallTauB(x, y) : xstats::spearman(x, y);
+                r["n"] = static_cast<std::int64_t>(std::min(x.size(), y.size()));
+                if (p["interval"].asBool()) r["row"] = xstats::correlationRow(kendall, x, y, nullptr, resamples, seed, level);
+            } else {
+                std::vector<std::vector<std::pair<double, double>>> cl;
+                std::vector<double> x, y;
+                if (!p["clusters"].isArray()) return usage("clusters must be a list of lists of [x, y] pairs");
+                for (const auto& c : p["clusters"].asArray()) {
+                    if (!c.isArray()) return usage("clusters must be a list of lists of [x, y] pairs");
+                    cl.emplace_back();
+                    for (const auto& pr : c.asArray()) {
+                        std::vector<double> two;
+                        if (!finiteNumbers(pr, two) || two.size() != 2) return usage("each cluster entry must be an [x, y] pair of finite numbers");
+                        cl.back().emplace_back(two[0], two[1]);
+                        x.push_back(two[0]);
+                        y.push_back(two[1]);
+                    }
+                }
+                r["estimate"] = kendall ? xstats::kendallTauB(x, y) : xstats::spearman(x, y);
+                r["n"] = static_cast<std::int64_t>(x.size());
+                r["row"] = xstats::correlationRow(kendall, x, y, &cl, resamples, seed, level);
+            }
+        } else if (method == "icc") {
+            std::vector<std::vector<double>> groups;
+            if (!listOfLists(p["groups"], groups)) return usage("groups must be a list of lists of values");
+            r["row"] = xstats::icc1(groups, resamples, seed, level);
+        } else if (method == "auc" || method == "cliff") {
+            const bool hl = p.contains("high") || p.contains("low");
+            if (hl == p.contains("songs")) return usage("give high and low, or songs");
+            if (hl) {
+                if (!p["high"].isArray() || !p["low"].isArray()) return usage("high and low must be lists of values");
+                const auto h = numbersOf(p["high"]), lo = numbersOf(p["low"]);
+                r["estimate"] = method == "auc" ? xstats::aucMannWhitney(h, lo) : xstats::cliffsDelta(h, lo);
+            } else {
+                std::vector<std::pair<std::vector<double>, std::vector<double>>> songs;
+                if (!p["songs"].isArray()) return usage("songs must be a list of [high_values, low_values] pairs");
+                for (const auto& s : p["songs"].asArray()) {
+                    if (!s.isArray() || s.size() != 2 || !s.asArray()[0].isArray() || !s.asArray()[1].isArray())
+                        return usage("songs must be a list of [high_values, low_values] pairs");
+                    songs.emplace_back(numbersOf(s.asArray()[0]), numbersOf(s.asArray()[1]));
+                }
+                r["known_groups"] = xstats::knownGroups(songs, resamples, seed, level);
+            }
+        } else if (method == "kappa") {
+            if (!p["rater1"].isArray() || !p["rater2"].isArray()) return usage("rater1 and rater2 must be lists");
+            std::vector<Json> r1(p["rater1"].asArray().begin(), p["rater1"].asArray().end());
+            std::vector<Json> r2(p["rater2"].asArray().begin(), p["rater2"].asArray().end());
+            int strings = 0, ints = 0;
+            for (const auto* v : {&r1, &r2})
+                for (const auto& x : *v) {
+                    strings += x.isString() ? 1 : 0;
+                    ints += x.isInt() ? 1 : 0;
+                }
+            if ((strings && ints) || static_cast<std::size_t>(strings + ints) != r1.size() + r2.size())
+                return usage("ratings must be all strings or all integers");
+            r["kappa"] = xstats::cohenKappa(r1, r2);
+        } else if (method == "cluster_mean_t") {
+            std::vector<std::vector<double>> cl;
+            if (!listOfLists(p["clusters"], cl)) return usage("clusters must be a list of lists of values");
+            r["test"] = xstats::clusterMeanT(cl, p.contains("mu") ? p["mu"].asDouble() : 0.0);
+        } else {  // matrix, mtmm
+            if (p.contains("table") == p.contains("records")) return usage("give table or records");
+            xstats::MetricTable table;
+            if (p.contains("table")) {
+                if (!metricTable(p["table"], table)) return usage("table must be {metric: {song: number or null}}");
+            } else {
+                if (!recordsOk(p["records"])) return usage("records must be a list of {song, metric, value}");
+                table = xstats::songMeans(p["records"]);
+            }
+            if (method == "matrix") {
+                const double maxUnknown = p.contains("max_unknown") ? p["max_unknown"].asDouble() : xstats::kMaxUnknownShare;
+                const Json mat = xstats::correlationMatrix(table, maxUnknown, p["pearson"].asBool());
+                r["matrix"] = mat;
+                if (p["effective_number"].asBool()) {
+                    std::vector<std::string> names;
+                    for (const auto& m : mat["metrics"].asArray()) names.push_back(m.asString());
+                    std::vector<std::vector<double>> rho;
+                    for (const auto& row : mat["rho"].asArray()) {
+                        rho.emplace_back();
+                        for (const auto& v : row.asArray()) rho.back().push_back(v.isNumber() ? v.asDouble() : xstats::kNaN);
+                    }
+                    r["effective_number"] = xstats::effectiveNumber(names, rho);
+                    r["linkage"] = xstats::averageLinkage(names, rho);
+                    r["clusters"] = xstats::clustersAt(names, rho, p.contains("min_abs_rho") ? p["min_abs_rho"].asDouble() : xstats::kRedundantRho);
+                }
+                if (p["ci"].asBool()) r["effective_number_ci"] = xstats::effectiveNumberCi(table, resamples, seed, level);
+            } else {
+                std::map<std::string, std::string> traits, methods;
+                if (!stringMap(p["traits"], traits) || !stringMap(p["methods"], methods))
+                    return usage("traits and methods must be {metric: name} objects");
+                r["mtmm"] = xstats::mtmm(table, traits, methods);
+            }
+        }
+    } catch (const std::invalid_argument& e) {
+        return usage(e.what());
+    } catch (const std::exception& e) {
+        return Result<Json>::fail("studio.stats.oracle_error", e.what());
+    }
+    Json overrides = Json::object();
+    noteOverride(overrides, "BOOTSTRAP_RESAMPLES", xstats::kBootstrapResamples, p["resamples"]);
+    noteOverride(overrides, "BOOTSTRAP_SEED", static_cast<std::int64_t>(xstats::kBootstrapSeed), p["seed"]);
+    noteOverrideD(overrides, "MAX_UNKNOWN_SHARE", xstats::kMaxUnknownShare, p["max_unknown"]);
+    noteOverrideD(overrides, "REDUNDANT_RHO", xstats::kRedundantRho, p["min_abs_rho"]);
+    r["overrides"] = overrides;
+    return r;
+}
+
+CatalogInfo associationCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["method"], "properties": {
+        "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
+        "method": {"type": "string", "enum": ["spearman", "kendall", "icc", "auc", "cliff", "kappa", "cluster_mean_t", "matrix", "mtmm"]},
+        "x": {"type": "array", "items": {"type": "number"}}, "y": {"type": "array", "items": {"type": "number"}},
+        "clusters": {"type": "array", "description": "spearman/kendall: lists of [x, y] pairs; cluster_mean_t: lists of values"},
+        "interval": {"type": "boolean", "description": "spearman/kendall: bootstrap row"},
+        "groups": {"type": "array", "description": "icc: values per cluster"},
+        "high": {"type": "array"}, "low": {"type": "array"},
+        "songs": {"type": "array", "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)"},
+        "rater1": {"type": "array"}, "rater2": {"type": "array"},
+        "mu": {"type": "number"},
+        "table": {"type": "object", "description": "{metric: {song: number or null}}"},
+        "records": {"type": "array", "description": "[{song, metric, value}] averaged per song (stats.py song_means)"},
+        "max_unknown": {"type": "number", "minimum": 0, "maximum": 1},
+        "pearson": {"type": "boolean"}, "effective_number": {"type": "boolean"}, "ci": {"type": "boolean"},
+        "min_abs_rho": {"type": "number", "minimum": 0, "maximum": 1},
+        "traits": {"type": "object"}, "methods": {"type": "object"},
+        "resamples": {"type": "integer", "minimum": 1},
+        "seed": {"type": "integer", "minimum": 0},
+        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "method", "overrides"],
+        "properties": {
+        "schema": {"type": "string", "enum": ["mg.stats.association/1"]},
+        "method": {"type": "string"},
+        "overrides": {"type": "object", "description": "registered constants given another value: {NAME: {registered, given}}"},
+        "estimate": {"type": ["number", "null"], "description": "spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value"},
+        "n": {"type": "integer", "description": "number of (x, y) pairs"},
+        "row": {"type": "object", "description": "stats.py spearman_row, kendall_row or icc1 row"},
+        "known_groups": {"type": "object", "description": "stats.py known_groups"},
+        "kappa": {"type": "object", "description": "stats.py cohen_kappa"},
+        "test": {"type": "object", "description": "stats.py cluster_mean_t"},
+        "matrix": {"type": "object", "description": "stats.py correlation_matrix"},
+        "effective_number": {"type": "object", "description": "stats.py effective_number"},
+        "linkage": {"type": "array", "description": "stats.py average_linkage merges [members_a, members_b, height]"},
+        "clusters": {"type": "array", "description": "stats.py clusters_at"},
+        "effective_number_ci": {"type": "object", "description": "stats.py effective_number_ci row"},
+        "mtmm": {"type": "object", "description": "stats.py mtmm"}}})js");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "stats", "association", "--params", R"({"method": "spearman", "x": [1, 2, 3, 4], "y": [2, 1, 4, 3]})", "--json"}, 0,
+                   "Spearman rho of four pairs"},
+                  {{"studio", "stats", "association", "--params", R"({"method": "pearsonish"})", "--json"}, 2, "an unknown method is refused"}};
+    return c;
+}
+
 }  // namespace
 
 void addStatsCommands(Registry& r) {
@@ -478,6 +742,12 @@ void addStatsCommands(Registry& r) {
     po.catalog = proportionCatalog();
     po.songOptional = true;
     r.add(std::move(po));
+    CommandRow as{"stats association",
+                  "Spearman, Kendall, ICC(1), AUC, Cliff's delta, kappa, cluster mean t, correlation matrix, effective number and MTMM equal to stats.py (no song needed)",
+                  nullptr, false, {0, 1, 2}, cmdAssociation};
+    as.catalog = associationCatalog();
+    as.songOptional = true;
+    r.add(std::move(as));
 }
 
 }  // namespace mg::studio

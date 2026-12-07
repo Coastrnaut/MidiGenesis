@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -212,5 +213,45 @@ Json pairedRiskDifference(std::int64_t a, std::int64_t b, std::int64_t c, std::i
 Json mcnemarOddsRatio(std::int64_t b, std::int64_t c, double level = 0.95);
 double powerBinomialLess(std::int64_t n, double p1, double p0, double alpha = 0.05);
 double binomialMde(std::int64_t n, double p0, double alpha = 0.05, double power = kPowerTarget);  // NaN where stats.py gives None
+
+// ---------------------------------------------------------------- association (stats.py names; MG-901)
+// `_boot_values` over arbitrary units by index: each resample draws indices with drawIndices (units) or
+// drawClusterUnits (clusters, as `_resample`), the statistic sees the drawn index list; NaN statistics are counted.
+using IndexStatistic = std::function<double(const std::vector<std::size_t>&)>;
+using ClusterIndexStatistic = std::function<double(const std::vector<std::pair<std::size_t, std::size_t>>&)>;
+BootValues bootIndexed(const IndexStatistic& stat, int resamples, std::uint64_t seed, std::size_t units);
+BootValues bootClusterIndexed(const ClusterIndexStatistic& stat, int resamples, std::uint64_t seed,
+                              const std::vector<std::size_t>& clusterSizes);
+std::vector<double> ranks(const std::vector<double>& xs);                      // `_ranks` (mid-ranks)
+double spearman(const std::vector<double>& x, const std::vector<double>& y);   // NaN when undefined
+double kendallTauB(const std::vector<double>& x, const std::vector<double>& y);
+double pearsonR(const std::vector<double>& x, const std::vector<double>& y);
+// spearman_row / kendall_row: pairs (x[i], y[i]) or clusters of pairs.
+Json correlationRow(bool kendall, const std::vector<double>& x, const std::vector<double>& y,
+                    const std::vector<std::vector<std::pair<double, double>>>* clusters, int resamples, std::uint64_t seed,
+                    double level);
+Json icc1(const std::vector<std::vector<double>>& groups, int resamples = kBootstrapResamples, std::uint64_t seed = kBootstrapSeed,
+          double level = 0.95);
+double aucMannWhitney(const std::vector<double>& high, const std::vector<double>& low);
+double cliffsDelta(const std::vector<double>& high, const std::vector<double>& low);
+// known_groups: per song (high values, low values), already `_finite`-filtered or raw (filtered here).
+Json knownGroups(const std::vector<std::pair<std::vector<double>, std::vector<double>>>& songs, int resamples = kBootstrapResamples,
+                 std::uint64_t seed = kBootstrapSeed, double level = 0.95);
+// cohen_kappa over integer or string ratings (Json values, all of one kind; categories ordered by str()).
+Json cohenKappa(const std::vector<Json>& rater1, const std::vector<Json>& rater2);
+double tSf(double t, double df);
+Json clusterMeanT(const std::vector<std::vector<double>>& clusters, double mu = 0.0);
+// table: metric -> song -> value (NaN for None / unknown); std::map keeps Python's sorted order.
+using MetricTable = std::map<std::string, std::map<std::string, double>>;
+Json correlationMatrix(const MetricTable& table, double maxUnknown = kMaxUnknownShare, bool withPearson = false);
+std::vector<double> jacobiEigenvalues(const std::vector<std::vector<double>>& matrix, double tol = 1e-14, int maxSweeps = 100);
+Json averageLinkage(const std::vector<std::string>& names, const std::vector<std::vector<double>>& rho);  // [[a, b, h], ...]
+Json clustersAt(const std::vector<std::string>& names, const std::vector<std::vector<double>>& rho, double minAbsRho = kRedundantRho);
+Json effectiveNumber(const std::vector<std::string>& names, const std::vector<std::vector<double>>& rho);
+Json effectiveNumberCi(const MetricTable& table, int resamples = kBootstrapResamples, std::uint64_t seed = kBootstrapSeed,
+                       double level = 0.95);
+// song_means: rows {song, metric, value}; returns the table and which (metric, song) cells are None.
+MetricTable songMeans(const Json& records);
+Json mtmm(const MetricTable& table, const std::map<std::string, std::string>& traits, const std::map<std::string, std::string>& methods);
 
 }  // namespace mg::xstats
