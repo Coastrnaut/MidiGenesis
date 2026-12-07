@@ -163,3 +163,6 @@ result_p_problems, including the exemption of `catalog:<command>` arm labels.
 - freeze.py's oracle outputs for the planted cases are produced once by a scratch script and recorded in
   specs/914-mg-914-mg-evidence-freeze/equivalence.md; the parity governance test runs freeze.py live while it exists.
 - freeze.py's Windows error-mode side effect is not part of the port (mg_evidence starts no process here).
+- Known differences: `--root` defaults to the current directory (freeze.py: its own repository); the result p rules
+  walk object keys in sorted order, so for an in-memory result whose keys are not sorted the problem order may differ
+  from Python's (results written by the pipeline are key-sorted, so read-back order is equal).
