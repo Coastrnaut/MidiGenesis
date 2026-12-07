@@ -19,11 +19,14 @@ endif()
 
 # ---- The list: one line per generator, fields separated by "@@":
 #      name @@ sources (repo-relative, comma separated) @@ forbidden-header regex @@ forbidden-symbol regex
-# G5a adds its generator (MG-924) with one more line here.
+# G5a (MG-924..926): the theory fixture generator, judged against the product theory checkers and key estimator.
 set(_critique_headers "critique_faults|orchestration/critique_check|independent_critic|critique_counterfactual|critique_iteration|durable_critique")
 set(_critique_symbols "checkCritique|splitCritique|matchCritique|critiqueMetricAliases|plantCritiqueFault|critiqueFaultClasses|critiqueFactsFromScore|critiqueFactSetFromJson|checkCriticDiffClaims|criticInputFrom|mg::orch::")
+set(_theory_headers "theory/checkers|theory/preprocess_v2|analysis/key_estimate|theory_reference")
+set(_theory_symbols "checkVoiceLeading|checkCadences|estimateKeyWith|voicedPassageFromNotes|voicedPassageFromComposition|applyPre1|separateSep1|sep1Lines|keyProfileValues|snapOnsetPre1")
 set(GENERATORS
     "MG-927 critique set@@src/analysis/critique_set.cpp,include/midigenesis/analysis/critique_set.h@@${_critique_headers}@@${_critique_symbols}"
+    "MG-924 theory fixtures@@src/theory/fixtures_v1.cpp,include/midigenesis/theory/fixtures.h@@${_theory_headers}@@${_theory_symbols}"
 )
 
 set(_failures 0)
@@ -168,6 +171,24 @@ if(NOT _v)
 endif()
 math(EXPR _self "${_self} + 1")
 file(REMOVE_RECURSE "${WORK}")
+# The theory fixture generator (G5a): a planted checker include and a planted key-estimator call must be reported.
+file(READ "${ROOT}/src/theory/fixtures_v1.cpp" _tgen)
+scan_text(_v planted "${_tgen}
+#include \"midigenesis/theory/checkers_harmony.h\"
+" "${_theory_headers}" "${_theory_symbols}")
+if(NOT _v)
+    message(STATUS "FAIL: self-test: a planted checkers_harmony.h include in the theory fixture generator was not reported")
+    math(EXPR _failures "${_failures} + 1")
+endif()
+math(EXPR _self "${_self} + 1")
+scan_text(_v planted "${_tgen}
+static auto planted = [](const auto& c) { return estimateKeyWith(c); };
+" "${_theory_headers}" "${_theory_symbols}")
+if(NOT _v)
+    message(STATUS "FAIL: self-test: a planted estimateKeyWith( call in the theory fixture generator was not reported")
+    math(EXPR _failures "${_failures} + 1")
+endif()
+math(EXPR _self "${_self} + 1")
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "r7_generator_independence: FAIL (${_failures})")
