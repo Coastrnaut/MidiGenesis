@@ -172,6 +172,149 @@ def r7_checks(exe):
     return bad, n
 
 
+# ---- MG-899: `studio stats paired` against stats.py, field by field ----
+def clean(x):
+    """The command's JSON view of a stats.py value: tuples as lists, nan and infinities as None."""
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean(v) for v in x]
+    if isinstance(x, float) and not math.isfinite(x):
+        return None
+    return x
+
+
+def paired_expected(a):
+    """What `studio stats paired` must return for params a, assembled from stats.py (contracts/stats-paired.md)."""
+    clusters = a.get("clusters")
+    diffs = [x for c in clusters for x in c] if clusters is not None else a["diffs"]
+    test, alt = a.get("test", "wilcoxon"), a.get("alternative", "two-sided")
+    zm = a.get("zero_method", "drop" if test == "sign" else "wilcox")
+    d = S._finite(diffs)
+    if test == "wilcoxon":
+        t, method = S.wilcoxon_signed_rank(diffs, zm), "wilcoxon_signed_rank_exact"
+    elif test == "sign":
+        t, method = S.sign_test(diffs, zm), "sign_test"
+    else:
+        t, method = S.permutation_test(diffs, seed=a.get("seed", S.MULTIVERSE_SEED)), "permutation_test"
+    zeros = sum(1 for x in d if x == 0.0)
+    r = {"schema": "mg.stats.paired/1", "test": test, "alternative": alt, "method": method, "test_result": t, "n": t["n"],
+         "pairs": len(d), "zeros": zeros, "p_two_sided": t["p_two_sided"],
+         "p_greater": None if test == "permutation" else t["p_greater"], "p_less": None if test == "permutation" else t["p_less"],
+         "estimable": bool(d) and zeros < len(d)}
+    r["p"] = {"two-sided": r["p_two_sided"], "greater": r["p_greater"], "less": r["p_less"]}[alt]
+    if test != "permutation":
+        r["zero_method"] = zm
+    if not d:
+        r["reason"] = "no units"
+    elif zeros == len(d):
+        r["reason"] = "no non-zero differences"
+    res, seed, level = a.get("resamples", S.BOOTSTRAP_RESAMPLES), a.get("seed", S.BOOTSTRAP_SEED), a.get("level", 0.95)
+    if a.get("hl"):
+        r["hl"] = (S.hodges_lehmann(None, clusters=clusters, resamples=res, seed=seed, level=level) if clusters is not None
+                   else S.hodges_lehmann(diffs, resamples=res, seed=seed, level=level))
+    if "mde_power" in a:
+        n, target, alpha, reps = len(d), a["mde_power"], a.get("alpha", 0.05), a.get("reps", S.POWER_REPS)
+        v = S.mde(lambda e: S.power_wilcoxon(n, e, alpha, reps, S.POWER_SEED)["power"], target, 0.0, 5.0, 0.005)
+        r["mde"] = {"reached": v is not None, "value": 5.0 if v is None else v, "n": n, "target": target, "alpha": alpha,
+                    "reps": reps, "seed": S.POWER_SEED, "bound": 5.0, "tol": 0.005,
+                    "test": "wilcoxon_signed_rank (one-sided, p_greater)",
+                    "note": None if v is not None else f"power {target:g} not reached for d <= 5 at n = {n}; the value is the search bound"}
+    if "tost_margin" in a:
+        r["tost"] = S.tost_paired(diffs, a["tost_margin"])
+    over = {}
+    for key, name, reg in (("resamples", "BOOTSTRAP_RESAMPLES", S.BOOTSTRAP_RESAMPLES),
+                           ("seed", "MULTIVERSE_SEED" if test == "permutation" else "BOOTSTRAP_SEED", S.BOOTSTRAP_SEED),
+                           ("reps", "POWER_REPS", S.POWER_REPS)):
+        if key in a and a[key] != reg:
+            over[name] = {"registered": reg, "given": a[key]}
+    if over:
+        r["overrides"] = over
+    return clean(r)
+
+
+def exact_diff(path, got, want, out):
+    """Exact comparison: same keys, same JSON types (bool, int, float apart), same float values."""
+    if isinstance(want, dict) and isinstance(got, dict):
+        for k in sorted(set(want) | set(got)):
+            if k not in want or k not in got:
+                out.append(f"{path}.{k}: present on one side only")
+            else:
+                exact_diff(f"{path}.{k}", got[k], want[k], out)
+    elif isinstance(want, list) and isinstance(got, list) and len(want) == len(got):
+        for i, (g, w) in enumerate(zip(got, want)):
+            exact_diff(f"{path}[{i}]", g, w, out)
+    elif type(got) is not type(want) or got != want:
+        out.append(f"{path}: C++ {got!r} != stats.py {want!r}")
+
+
+def paired_cases():
+    """(name, params) for every reference case of the five paired methods plus synthetic cases (no registered input)."""
+    ref = ROOT / "tests" / "r6" / "stats" / "reference"
+    cases = []
+    for mid, extra in (("wilcoxon_signed_rank_exact", {}), ("sign_test", {"test": "sign"}),
+                       ("permutation_test", {"test": "permutation"}), ("hodges_lehmann", {"hl": True, "resamples": 2000}),
+                       ("tost", {})):
+        doc = json.loads((ref / f"{mid}.json").read_text(encoding="utf-8"))
+        for c in doc["cases"]:
+            a = {"diffs": c["args"]["diffs"], **extra}
+            if "margin" in c["args"]:
+                a["tost_margin"] = c["args"]["margin"]
+            cases.append((f"{mid}/{c['name']}", a))
+    rng = S.RandomStream(899)
+    big = [round(rng.uniform() * 2.0 - 0.7, 3) for _ in range(310)]
+    flips20 = [((-1) ** i) * (0.25 + 0.5 * i) + 0.3 for i in range(20)]
+    ties = [0.5, -0.5, 0.5, 0.0, 1.0, -1.0, 1.0, 0.0, 0.25, 2.0, -0.25, 0.5]
+    cases += [
+        ("synthetic/ties_zeros_hl_default", {"diffs": ties, "hl": True}),
+        ("synthetic/pratt", {"diffs": ties, "zero_method": "pratt", "alternative": "greater"}),
+        ("synthetic/sign_pratt_less", {"diffs": ties, "test": "sign", "zero_method": "pratt", "alternative": "less"}),
+        ("synthetic/normal_approx_310", {"diffs": big}),
+        ("synthetic/permutation_sampled_20", {"diffs": flips20, "test": "permutation"}),
+        ("synthetic/permutation_seed", {"diffs": flips20, "test": "permutation", "seed": 7}),
+        ("synthetic/clusters_hl", {"clusters": [[0.2, 0.5, -0.1], [1.0, 0.0], [], [0.3, 0.7, 0.9, -0.2]], "hl": True,
+                                   "resamples": 1500, "seed": 11, "level": 0.9}),
+        ("synthetic/mde_tost", {"diffs": ties, "mde_power": 0.8, "reps": 200, "tost_margin": 1.5}),
+        ("synthetic/mde_not_reached", {"diffs": [0.3, -0.2], "mde_power": 0.8, "reps": 50}),
+        ("synthetic/tost_int_margin", {"diffs": big[:40], "tost_margin": 1}),
+        ("synthetic/empty", {"diffs": [], "hl": True, "tost_margin": 0.5}),
+        ("synthetic/all_zero", {"diffs": [0, 0.0, 0], "hl": True, "resamples": 300}),
+        ("synthetic/non_finite_and_bool", {"diffs": [0.4, None, "x", True, -0.3, 0.8]}),
+    ]
+    return cases
+
+
+def paired_checks(exe):
+    bad, n = [], 0
+    for name, a in paired_cases():
+        code, env = studio(exe, "stats", "paired", "--params", json.dumps(a))
+        if code != 0 or not env.get("ok"):
+            bad.append(f"{name}: exit {code} {env.get('error')}")
+            continue
+        want, diffs = paired_expected(a), []
+        exact_diff(name, env["result"], want, diffs)
+        bad += diffs
+        n += sum(1 for _ in _leaves(want))
+    # the stats.py defect is reported, not computed: Pratt above EXACT_LIMIT raises in stats.py
+    try:
+        S.wilcoxon_signed_rank([0.1 * (i + 1) for i in range(301)], "pratt")
+        bad.append("stats.py no longer raises for pratt above EXACT_LIMIT; update the oracle_error case")
+    except TypeError:
+        code, env = studio(exe, "stats", "paired", "--params", json.dumps({"diffs": [0.1 * (i + 1) for i in range(301)],
+                                                                          "zero_method": "pratt"}))
+        if code != 1 or (env.get("error") or {}).get("code") != "studio.stats.oracle_error":
+            bad.append(f"pratt above EXACT_LIMIT: exit {code}, expected 1 studio.stats.oracle_error")
+    # planted perturbation: one changed stats.py value must be reported
+    a = {"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5]}
+    code, env = studio(exe, "stats", "paired", "--params", json.dumps(a))
+    planted, caught = paired_expected(a), []
+    planted["p_two_sided"] += 1e-12
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted paired perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -207,8 +350,9 @@ def main():
     r7_note = ""
     if a.studio_core:
         r7_bad, r7_n = r7_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad]
-        r7_note = f", {r7_n} studio stats values equal to stats.py"
+        p_bad, p_n = paired_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad]
+        r7_note = f", {r7_n} studio stats describe values and {p_n} stats paired values equal to stats.py"
     for f in failures:
         print("error:", f)
     if failures:
