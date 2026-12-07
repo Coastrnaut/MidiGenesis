@@ -146,8 +146,24 @@ void TestOrchContext::defaultsFitLongComposition() {
         orch::ContextOptions o;
         o.role = p.id;
         const auto c = orch::compressContext(*st->current(), o);
+        // Chore C24: every role, mix_texture_reviewer included (MG-894's louder sections put it 15 bytes over), fits the
+        // default budget with every needed class kept; no role is exempt.
         QVERIFY2(c.ok(), (p.id + ": " + c.error).c_str());
-        QVERIFY(c.bytes <= 8192);
+        QVERIFY2(c.bytes <= 8192, (p.id + ": " + std::to_string(c.bytes) + " bytes").c_str());
+        QVERIFY(c.estimatedTokens <= 8192 / orch::kBytesPerTokenEstimate);
+        for (const auto& n : c.needs) QVERIFY2(std::find(c.omitted.begin(), c.omitted.end(), n) == c.omitted.end(), (p.id + ": " + n).c_str());
+        // A per-section summary keeps one feature per section in order, starting at the section's start bar, so a
+        // compact one (no label in the features) still maps every feature to its section.
+        if (c.detail == orch::ContextDetail::Sections) {
+            const auto& secs = c.context["sections"].asArray();
+            const auto& feats = c.context["features"].asArray();
+            QCOMPARE(feats.size(), secs.size());
+            for (std::size_t i = 0; i < secs.size(); ++i) {
+                const auto& f = feats[i];
+                QCOMPARE(f.contains("from") ? f["from"].asInt() : f["bar"].asInt(), secs[i]["start_bar"].asInt());
+                if (f.contains("section")) QCOMPARE(f["section"].asString(), secs[i]["label"].asString());
+            }
+        }
     }
 }
 

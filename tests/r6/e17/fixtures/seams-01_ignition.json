@@ -1,0 +1,253 @@
+{
+ "boundaries": [
+  {
+   "bar": 5,
+   "cadence_subtype": "none",
+   "index": 0,
+   "section_after": "VERSE1",
+   "section_before": "INTRO",
+   "tick": 7680,
+   "unknown": {
+    "seam.closing_long_note": "no_melody_before",
+    "seam.closing_tonic": "no_melody_before",
+    "seam.pitch_jump": "no_melody_before"
+   },
+   "values": {
+    "seam.cadence_at_boundary": 0.0,
+    "seam.closing_long_note": null,
+    "seam.closing_tonic": null,
+    "seam.density_step": 0.4166666666666667,
+    "seam.harmonic_continuity": 0.4,
+    "seam.pitch_jump": null
+   }
+  },
+  {
+   "bar": 21,
+   "cadence_subtype": "none",
+   "index": 1,
+   "section_after": "CHORUS1",
+   "section_before": "VERSE1",
+   "tick": 38400,
+   "unknown": {},
+   "values": {
+    "seam.cadence_at_boundary": 0.0,
+    "seam.closing_long_note": 1.0,
+    "seam.closing_tonic": 0.0,
+    "seam.density_step": 0.14545454545454545,
+    "seam.harmonic_continuity": 0.4,
+    "seam.pitch_jump": 2.0
+   }
+  },
+  {
+   "bar": 37,
+   "cadence_subtype": null,
+   "index": 2,
+   "section_after": "VERSE2",
+   "section_before": "CHORUS1",
+   "tick": 69120,
+   "unknown": {
+    "seam.cadence_at_boundary": "unknown_chord"
+   },
+   "values": {
+    "seam.cadence_at_boundary": null,
+    "seam.closing_long_note": 0.0,
+    "seam.closing_tonic": 1.0,
+    "seam.density_step": 0.0784313725490196,
+    "seam.harmonic_continuity": 0.3333333333333333,
+    "seam.pitch_jump": 0.0
+   }
+  },
+  {
+   "bar": 53,
+   "cadence_subtype": "none",
+   "index": 3,
+   "section_after": "CHORUS2",
+   "section_before": "VERSE2",
+   "tick": 99840,
+   "unknown": {},
+   "values": {
+    "seam.cadence_at_boundary": 0.0,
+    "seam.closing_long_note": 1.0,
+    "seam.closing_tonic": 0.0,
+    "seam.density_step": 0.09615384615384616,
+    "seam.harmonic_continuity": 0.4,
+    "seam.pitch_jump": 2.0
+   }
+  },
+  {
+   "bar": 69,
+   "cadence_subtype": null,
+   "index": 4,
+   "section_after": "BRIDGE",
+   "section_before": "CHORUS2",
+   "tick": 130560,
+   "unknown": {
+    "seam.cadence_at_boundary": "unknown_chord"
+   },
+   "values": {
+    "seam.cadence_at_boundary": null,
+    "seam.closing_long_note": 0.0,
+    "seam.closing_tonic": 1.0,
+    "seam.density_step": 0.36538461538461536,
+    "seam.harmonic_continuity": 0.3333333333333333,
+    "seam.pitch_jump": 9.0
+   }
+  },
+  {
+   "bar": 77,
+   "cadence_subtype": null,
+   "index": 5,
+   "section_after": "CHORUS3",
+   "section_before": "BRIDGE",
+   "tick": 145920,
+   "unknown": {
+    "seam.cadence_at_boundary": "unknown_chord"
+   },
+   "values": {
+    "seam.cadence_at_boundary": null,
+    "seam.closing_long_note": 0.0,
+    "seam.closing_tonic": 0.0,
+    "seam.density_step": 0.4074074074074074,
+    "seam.harmonic_continuity": 0.3333333333333333,
+    "seam.pitch_jump": 7.0
+   }
+  },
+  {
+   "bar": 93,
+   "cadence_subtype": null,
+   "index": 6,
+   "section_after": "OUTRO",
+   "section_before": "CHORUS3",
+   "tick": 176640,
+   "unknown": {
+    "seam.cadence_at_boundary": "unknown_chord"
+   },
+   "values": {
+    "seam.cadence_at_boundary": null,
+    "seam.closing_long_note": 0.0,
+    "seam.closing_tonic": 1.0,
+    "seam.density_step": 0.11538461538461539,
+    "seam.harmonic_continuity": 0.2857142857142857,
+    "seam.pitch_jump": 3.0
+   }
+  }
+ ],
+ "cadence_quantisation_guard": "v2_onset_pre1",
+ "cadence_scope": "monophonic_tracks",
+ "cadence_scope_flags": [
+  "monophonic_tracks"
+ ],
+ "cadence_theory": "v1",
+ "cadence_voice_separation": "sep/1",
+ "consumer_rule": "boundaries whose cadence scope is diagnostic_polyphonic or diagnostic_unquantised are excluded from primaries or reported separately with their counts, never pooled (MG-753 FR-023)",
+ "key": {
+  "scale": "major",
+  "tonic": 2
+ },
+ "schema": "mg.seam_report/2",
+ "scored_notes": {
+  "identity_rule": "per track, notes in onset order (stable); identity = sha256 of the pitch sequence, notes = sha256 of start:duration:pitch:velocity lines",
+  "identity_sha256": "df16b1e96a3b70f8ee824868b29426ec650c662a9197275c99057b8e334557e5",
+  "notes_sha256": "4f5354ce1f26c2a7230c148d08f7e0fb52bcbc7024697d47a35607da2bb71e6e",
+  "tracks": [
+   {
+    "identity_sha256": "97762080d5ebb14706dc461d20ac35091f01b07681108ec1fce535a3074fa9ed",
+    "index": 0,
+    "name": "DRUMS",
+    "notes_sha256": "bb356692fcee3bc39b3ddbed4ee5f097d7e68db5c3b474892a34a8c8e07531ab"
+   },
+   {
+    "identity_sha256": "c19bcf764562d494d8031a428d4de309732a0b8edfa958561b3f852a135a73ac",
+    "index": 1,
+    "name": "BASS",
+    "notes_sha256": "241a4c6241335b0c12445910f7a1a31c364b2898dfd50c3408da4af61764ab8d"
+   },
+   {
+    "identity_sha256": "411ce9389d3dd4b6ee8069258b75a92d89e0bb575acd3a01278a2f57d9eeeb13",
+    "index": 2,
+    "name": "PAD",
+    "notes_sha256": "bed7a5f3cfaaf391f2a929f09e7be333b3de409d71afb4d7f3f295fb7c7e802d"
+   },
+   {
+    "identity_sha256": "4befb72ea6b777f7dbb389943b3cfebf02d784d3c17f23b3f2795f6a875202ed",
+    "index": 3,
+    "name": "CHORDS",
+    "notes_sha256": "cfb9625709b9f3a602b51636cac2bb2637d1ee326131df5bcdee2804de2199f9"
+   },
+   {
+    "identity_sha256": "7dc9ebf50895cc04c948cb05c1e29197a28428b2238f836c5c4e346949d68908",
+    "index": 4,
+    "name": "ARP",
+    "notes_sha256": "ca77a8e308d76f0dcf5663b782c7381b24dcc4e175bf893694e0cb017be48143"
+   },
+   {
+    "identity_sha256": "2b50eec8e5aae6490232552c006298fe9295d82bd9d2f5bfb7b3c10622887e8a",
+    "index": 5,
+    "name": "LEAD_V",
+    "notes_sha256": "08e39e6d4acb184fdf08c60a1b3e4c5d30eceacc72655ac13961283c49781d77"
+   },
+   {
+    "identity_sha256": "f632f90b96ee82d5c18a7bc8da07b07793a873cdf69dfa1462cea8cc33f7ef8b",
+    "index": 6,
+    "name": "LEAD_C",
+    "notes_sha256": "a43120695114d99cdd95249a5d5635d6d80346beef426f44ab6999440f1b8280"
+   },
+   {
+    "identity_sha256": "1bf055427b793788c68326e06d200868809106b3df5817d1a5cf434360e2a9ab",
+    "index": 7,
+    "name": "LEAD_B",
+    "notes_sha256": "c5860e55bea64d8177584faa2e5ca08a98b7bbe6a4c7fb804e407b4050aaf018"
+   },
+   {
+    "identity_sha256": "9cb09801c35d4fa1af728f5419129508b43d96c4b3f5cb866a06ea3966e60b76",
+    "index": 8,
+    "name": "LEAD_O",
+    "notes_sha256": "e7d9641eb36f828835666a84fc14360e7189c09627c21c024ad68f39e6a446e8"
+   }
+  ]
+ },
+ "song": {
+  "seam.cadence_at_boundary": {
+   "defined": 3,
+   "raw": 0.0,
+   "reason": "",
+   "unknown": false,
+   "value": 0.0
+  },
+  "seam.closing_long_note": {
+   "defined": 6,
+   "raw": 0.3333333333333333,
+   "reason": "",
+   "unknown": false,
+   "value": 0.3333333333333333
+  },
+  "seam.closing_tonic": {
+   "defined": 6,
+   "raw": 0.5,
+   "reason": "",
+   "unknown": false,
+   "value": 0.5
+  },
+  "seam.density_step": {
+   "defined": 7,
+   "raw": 0.23212615271438802,
+   "reason": "",
+   "unknown": false,
+   "value": 0.23212615271438802
+  },
+  "seam.harmonic_continuity": {
+   "defined": 7,
+   "raw": 0.35510204081632646,
+   "reason": "",
+   "unknown": false,
+   "value": 0.35510204081632646
+  },
+  "seam.pitch_jump": {
+   "defined": 6,
+   "raw": 3.8333333333333335,
+   "reason": "",
+   "unknown": false,
+   "value": 0.3194444444444445
+  }
+ }
+}

@@ -1,0 +1,604 @@
+# mg.regression pins version=5
+# reason: MG-894: section ENERGY scales every note velocity by (0.6 + 0.4 e) / 0.8 (0.5 neutral); reference.mgl declares section ENERGY other than 0.5, so its MIDI velocities change (onsets, pitches, durations unchanged)
+# date: 2026-12-06
+# tolerance: metric values absolute 1e-9; hashes, counts and flags exact
+case=good.reference field=midi_sha256 value=9a4323a4d72eb68f3d8ea275accc4e9a4d7084e6aecf279c6bcd4abb940e7e8a
+case=good.reference field=tracks value=3
+case=good.reference field=notes value=104
+case=good.reference field=empty_tracks value=0
+case=good.reference field=end_tick value=30680
+case=good.reference field=roundtrip_notes value=1
+case=good.reference field=reexport_stable value=1
+case=good.reference field=metric:harmony.scale_alignment value=0.958955224 u=0
+case=good.reference field=metric:harmony.chord_tone_ratio value=0.777777778 u=0
+case=good.reference field=metric:harmony.dissonance_rate value=0.113207547 u=0
+case=good.reference field=metric:harmony.chromaticism value=0.400000000 u=0
+case=good.reference field=metric:harmony.voice_leading_smoothness value=0.857142857 u=0
+case=good.reference field=metric:harmony.chord_tone_duration value=0.901785714 u=0
+case=good.reference field=metric:melody.stepwise_ratio value=0.761904762 u=0
+case=good.reference field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=good.reference field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=good.reference field=metric:longform.repetition_balance value=1.000000000 u=0
+case=good.reference field=metric:expression.microtiming value=0.000000000 u=0
+case=good.reference field=metric:pitch.unique_count value=0.395833333 u=0
+case=good.reference field=metric:pitch.repeated_ratio value=0.117647059 u=0
+case=good.reference field=metric:interval.mean_abs value=0.212962963 u=0
+case=good.reference field=metric:interval.leap_ratio value=0.158730159 u=0
+case=good.reference field=metric:interval.longest_repeat value=1.000000000 u=0
+case=good.reference field=metric:voice.crossing_rate value=0.000000000 u=0
+case=good.reference field=metric:voice.parallel_perfect_rate value=0.076923077 u=0
+case=good.reference field=metric:voice.assignment_cost value=0.185483871 u=0
+case=good.reference field=metric:tension.key_distance value=0.207520003 u=0
+case=good.reference field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=good.reference field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=good.reference field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=good.reference field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=good.reference field=metric:rhythm.metric_accent_alignment value=0.788417893 u=0
+case=good.reference field=metric:groove.timing_deviation value=0.000000000 u=0
+case=good.reference field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=good.reference field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=good.reference field=metric:development.novelty_ratio value=0.322033898 u=0
+case=repetition.one_bar_loop field=midi_sha256 value=fd95f926ec60d90b3baf29b1a54b2add1045aac80cd411b29756c797606a3e53
+case=repetition.one_bar_loop field=tracks value=3
+case=repetition.one_bar_loop field=notes value=72
+case=repetition.one_bar_loop field=empty_tracks value=0
+case=repetition.one_bar_loop field=end_tick value=15360
+case=repetition.one_bar_loop field=roundtrip_notes value=1
+case=repetition.one_bar_loop field=reexport_stable value=1
+case=repetition.one_bar_loop field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:harmony.chord_tone_ratio value=0.805555556 u=0
+case=repetition.one_bar_loop field=metric:harmony.dissonance_rate value=0.079470199 u=0
+case=repetition.one_bar_loop field=metric:harmony.chromaticism value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:harmony.voice_leading_smoothness value=0.857142857 u=0
+case=repetition.one_bar_loop field=metric:harmony.chord_tone_duration value=0.914062500 u=0
+case=repetition.one_bar_loop field=metric:melody.stepwise_ratio value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:longform.repetition_balance value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:expression.microtiming value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:pitch.unique_count value=0.208333333 u=0
+case=repetition.one_bar_loop field=metric:pitch.repeated_ratio value=0.471698113 u=0
+case=repetition.one_bar_loop field=metric:interval.mean_abs value=0.129032258 u=0
+case=repetition.one_bar_loop field=metric:interval.leap_ratio value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:interval.longest_repeat value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:voice.crossing_rate value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:voice.parallel_perfect_rate value=0.250000000 u=0
+case=repetition.one_bar_loop field=metric:voice.assignment_cost value=0.261904762 u=0
+case=repetition.one_bar_loop field=metric:tension.key_distance value=0.080549304 u=0
+case=repetition.one_bar_loop field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=repetition.one_bar_loop field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=repetition.one_bar_loop field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:rhythm.metric_accent_alignment value=0.984866490 u=0
+case=repetition.one_bar_loop field=metric:groove.timing_deviation value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=repetition.one_bar_loop field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=repetition.one_bar_loop field=metric:development.novelty_ratio value=0.111111111 u=0
+case=repetition.varied_line field=midi_sha256 value=13cf88baf267acd77f48e58c4f29bf0cbf6292fa522ebe4e50341e3f459f5625
+case=repetition.varied_line field=tracks value=3
+case=repetition.varied_line field=notes value=72
+case=repetition.varied_line field=empty_tracks value=0
+case=repetition.varied_line field=end_tick value=15360
+case=repetition.varied_line field=roundtrip_notes value=1
+case=repetition.varied_line field=reexport_stable value=1
+case=repetition.varied_line field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=repetition.varied_line field=metric:harmony.chord_tone_ratio value=0.777777778 u=0
+case=repetition.varied_line field=metric:harmony.dissonance_rate value=0.123376623 u=0
+case=repetition.varied_line field=metric:harmony.chromaticism value=0.000000000 u=0
+case=repetition.varied_line field=metric:harmony.voice_leading_smoothness value=0.857142857 u=0
+case=repetition.varied_line field=metric:harmony.chord_tone_duration value=0.901785714 u=0
+case=repetition.varied_line field=metric:melody.stepwise_ratio value=0.645161290 u=0
+case=repetition.varied_line field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=repetition.varied_line field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=repetition.varied_line field=metric:longform.repetition_balance value=0.666666667 u=0
+case=repetition.varied_line field=metric:expression.microtiming value=0.000000000 u=0
+case=repetition.varied_line field=metric:pitch.unique_count value=0.291666667 u=0
+case=repetition.varied_line field=metric:pitch.repeated_ratio value=0.188679245 u=0
+case=repetition.varied_line field=metric:interval.mean_abs value=0.204301075 u=0
+case=repetition.varied_line field=metric:interval.leap_ratio value=0.064516129 u=0
+case=repetition.varied_line field=metric:interval.longest_repeat value=0.200000000 u=0
+case=repetition.varied_line field=metric:voice.crossing_rate value=0.229166667 u=0
+case=repetition.varied_line field=metric:voice.parallel_perfect_rate value=0.066666667 u=0
+case=repetition.varied_line field=metric:voice.assignment_cost value=0.222222222 u=0
+case=repetition.varied_line field=metric:tension.key_distance value=0.105775508 u=0
+case=repetition.varied_line field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=repetition.varied_line field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=repetition.varied_line field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=repetition.varied_line field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=repetition.varied_line field=metric:rhythm.metric_accent_alignment value=0.984866490 u=0
+case=repetition.varied_line field=metric:groove.timing_deviation value=0.000000000 u=0
+case=repetition.varied_line field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=repetition.varied_line field=metric:form.repeated_block_coverage value=0.000000000 u=0
+case=repetition.varied_line field=metric:development.novelty_ratio value=1.000000000 u=0
+case=incoherence.off_key field=midi_sha256 value=34a335321b2be5f31969290395fdbc5e66479483ff37262a6a3a3acc02035201
+case=incoherence.off_key field=tracks value=3
+case=incoherence.off_key field=notes value=104
+case=incoherence.off_key field=empty_tracks value=0
+case=incoherence.off_key field=end_tick value=30680
+case=incoherence.off_key field=roundtrip_notes value=1
+case=incoherence.off_key field=reexport_stable value=1
+case=incoherence.off_key field=metric:harmony.scale_alignment value=0.041977612 u=0
+case=incoherence.off_key field=metric:harmony.chord_tone_ratio value=0.000000000 u=0
+case=incoherence.off_key field=metric:harmony.dissonance_rate value=0.214285714 u=0
+case=incoherence.off_key field=metric:harmony.chromaticism value=1.000000000 u=0
+case=incoherence.off_key field=metric:harmony.voice_leading_smoothness value=1.000000000 u=0
+case=incoherence.off_key field=metric:harmony.chord_tone_duration value=0.000000000 u=0
+case=incoherence.off_key field=metric:melody.stepwise_ratio value=0.000000000 u=0
+case=incoherence.off_key field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=incoherence.off_key field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=incoherence.off_key field=metric:longform.repetition_balance value=1.000000000 u=0
+case=incoherence.off_key field=metric:expression.microtiming value=0.000000000 u=0
+case=incoherence.off_key field=metric:pitch.unique_count value=0.229166667 u=0
+case=incoherence.off_key field=metric:pitch.repeated_ratio value=0.188235294 u=0
+case=incoherence.off_key field=metric:interval.mean_abs value=0.636243386 u=0
+case=incoherence.off_key field=metric:interval.leap_ratio value=0.746031746 u=0
+case=incoherence.off_key field=metric:interval.longest_repeat value=1.000000000 u=0
+case=incoherence.off_key field=metric:voice.crossing_rate value=0.062500000 u=0
+case=incoherence.off_key field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=incoherence.off_key field=metric:voice.assignment_cost value=0.161290323 u=0
+case=incoherence.off_key field=metric:tension.key_distance value=0.694867574 u=0
+case=incoherence.off_key field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=incoherence.off_key field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=incoherence.off_key field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=incoherence.off_key field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=incoherence.off_key field=metric:rhythm.metric_accent_alignment value=0.800840579 u=0
+case=incoherence.off_key field=metric:groove.timing_deviation value=0.000000000 u=0
+case=incoherence.off_key field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=incoherence.off_key field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=incoherence.off_key field=metric:development.novelty_ratio value=0.254237288 u=0
+case=empty.declared_silent_tracks field=midi_sha256 value=2f601b08cb3b78824c6d3578ff64ee149ba6bba63546473dfb9a577a8dbcc604
+case=empty.declared_silent_tracks field=tracks value=5
+case=empty.declared_silent_tracks field=notes value=104
+case=empty.declared_silent_tracks field=empty_tracks value=2
+case=empty.declared_silent_tracks field=end_tick value=30680
+case=empty.declared_silent_tracks field=roundtrip_notes value=1
+case=empty.declared_silent_tracks field=reexport_stable value=1
+case=empty.declared_silent_tracks field=metric:harmony.scale_alignment value=0.958955224 u=0
+case=empty.declared_silent_tracks field=metric:harmony.chord_tone_ratio value=0.777777778 u=0
+case=empty.declared_silent_tracks field=metric:harmony.dissonance_rate value=0.113207547 u=0
+case=empty.declared_silent_tracks field=metric:harmony.chromaticism value=0.400000000 u=0
+case=empty.declared_silent_tracks field=metric:harmony.voice_leading_smoothness value=0.857142857 u=0
+case=empty.declared_silent_tracks field=metric:harmony.chord_tone_duration value=0.901785714 u=0
+case=empty.declared_silent_tracks field=metric:melody.stepwise_ratio value=0.761904762 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=empty.declared_silent_tracks field=metric:arrangement.instrumentation_coverage value=0.600000000 u=0
+case=empty.declared_silent_tracks field=metric:longform.repetition_balance value=1.000000000 u=0
+case=empty.declared_silent_tracks field=metric:expression.microtiming value=0.000000000 u=0
+case=empty.declared_silent_tracks field=metric:pitch.unique_count value=0.395833333 u=0
+case=empty.declared_silent_tracks field=metric:pitch.repeated_ratio value=0.117647059 u=0
+case=empty.declared_silent_tracks field=metric:interval.mean_abs value=0.212962963 u=0
+case=empty.declared_silent_tracks field=metric:interval.leap_ratio value=0.158730159 u=0
+case=empty.declared_silent_tracks field=metric:interval.longest_repeat value=1.000000000 u=0
+case=empty.declared_silent_tracks field=metric:voice.crossing_rate value=0.000000000 u=0
+case=empty.declared_silent_tracks field=metric:voice.parallel_perfect_rate value=0.076923077 u=0
+case=empty.declared_silent_tracks field=metric:voice.assignment_cost value=0.185483871 u=0
+case=empty.declared_silent_tracks field=metric:tension.key_distance value=0.207520003 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=empty.declared_silent_tracks field=metric:rhythm.metric_accent_alignment value=0.788417893 u=0
+case=empty.declared_silent_tracks field=metric:groove.timing_deviation value=0.000000000 u=0
+case=empty.declared_silent_tracks field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=empty.declared_silent_tracks field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=empty.declared_silent_tracks field=metric:development.novelty_ratio value=0.322033898 u=0
+case=empty.all_silent field=midi_sha256 value=c2b062a2ab8416945c6aef50e558f74e0e16709796a68bc190477fefedf45935
+case=empty.all_silent field=tracks value=3
+case=empty.all_silent field=notes value=0
+case=empty.all_silent field=empty_tracks value=3
+case=empty.all_silent field=end_tick value=15360
+case=empty.all_silent field=roundtrip_notes value=1
+case=empty.all_silent field=reexport_stable value=1
+case=empty.all_silent field=metric:harmony.scale_alignment value=0.000000000 u=1
+case=empty.all_silent field=metric:harmony.chord_tone_ratio value=0.000000000 u=1
+case=empty.all_silent field=metric:harmony.dissonance_rate value=0.000000000 u=1
+case=empty.all_silent field=metric:harmony.chromaticism value=0.000000000 u=1
+case=empty.all_silent field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=empty.all_silent field=metric:harmony.chord_tone_duration value=0.000000000 u=1
+case=empty.all_silent field=metric:melody.stepwise_ratio value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.meter_coherence value=0.000000000 u=1
+case=empty.all_silent field=metric:arrangement.instrumentation_coverage value=0.000000000 u=0
+case=empty.all_silent field=metric:longform.repetition_balance value=0.000000000 u=1
+case=empty.all_silent field=metric:expression.microtiming value=0.000000000 u=1
+case=empty.all_silent field=metric:pitch.unique_count value=0.000000000 u=1
+case=empty.all_silent field=metric:pitch.repeated_ratio value=0.000000000 u=1
+case=empty.all_silent field=metric:interval.mean_abs value=0.000000000 u=1
+case=empty.all_silent field=metric:interval.leap_ratio value=0.000000000 u=1
+case=empty.all_silent field=metric:interval.longest_repeat value=0.000000000 u=1
+case=empty.all_silent field=metric:voice.crossing_rate value=0.000000000 u=1
+case=empty.all_silent field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=empty.all_silent field=metric:voice.assignment_cost value=0.000000000 u=1
+case=empty.all_silent field=metric:tension.key_distance value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.onset_entropy value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.ioi_median value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.lhl_syncopation value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.pattern_similarity value=0.000000000 u=1
+case=empty.all_silent field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=empty.all_silent field=metric:groove.timing_deviation value=0.000000000 u=1
+case=empty.all_silent field=metric:texture.empty_beat_rate value=0.000000000 u=1
+case=empty.all_silent field=metric:form.repeated_block_coverage value=0.000000000 u=1
+case=empty.all_silent field=metric:development.novelty_ratio value=0.000000000 u=1
+case=voice.smooth_chorale field=midi_sha256 value=940019192413251d55d332ae3c2ab2d77ff6bb772a0eaeb6b94684cf21d301bf
+case=voice.smooth_chorale field=tracks value=4
+case=voice.smooth_chorale field=notes value=32
+case=voice.smooth_chorale field=empty_tracks value=0
+case=voice.smooth_chorale field=end_tick value=15360
+case=voice.smooth_chorale field=roundtrip_notes value=1
+case=voice.smooth_chorale field=reexport_stable value=1
+case=voice.smooth_chorale field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:harmony.chord_tone_ratio value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:harmony.chromaticism value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=voice.smooth_chorale field=metric:harmony.chord_tone_duration value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:melody.stepwise_ratio value=0.666666667 u=0
+case=voice.smooth_chorale field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:longform.repetition_balance value=0.906250000 u=0
+case=voice.smooth_chorale field=metric:expression.microtiming value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:pitch.unique_count value=0.229166667 u=0
+case=voice.smooth_chorale field=metric:pitch.repeated_ratio value=0.250000000 u=0
+case=voice.smooth_chorale field=metric:interval.mean_abs value=0.142857143 u=0
+case=voice.smooth_chorale field=metric:interval.leap_ratio value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:interval.longest_repeat value=0.666666667 u=0
+case=voice.smooth_chorale field=metric:voice.crossing_rate value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:voice.parallel_perfect_rate value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:voice.assignment_cost value=0.333333333 u=0
+case=voice.smooth_chorale field=metric:tension.key_distance value=0.130191103 u=0
+case=voice.smooth_chorale field=metric:rhythm.onset_entropy value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:rhythm.ioi_median value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=voice.smooth_chorale field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=voice.smooth_chorale field=metric:groove.timing_deviation value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=voice.smooth_chorale field=metric:form.repeated_block_coverage value=0.750000000 u=0
+case=voice.smooth_chorale field=metric:development.novelty_ratio value=1.000000000 u=0
+case=voice.awkward_parallels field=midi_sha256 value=76a0ebc477f35c274148b0a68c2c77afd66c9d04964fce2f3736296fa4782ed0
+case=voice.awkward_parallels field=tracks value=4
+case=voice.awkward_parallels field=notes value=32
+case=voice.awkward_parallels field=empty_tracks value=0
+case=voice.awkward_parallels field=end_tick value=15360
+case=voice.awkward_parallels field=roundtrip_notes value=1
+case=voice.awkward_parallels field=reexport_stable value=1
+case=voice.awkward_parallels field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:harmony.chord_tone_ratio value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:harmony.chromaticism value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=voice.awkward_parallels field=metric:harmony.chord_tone_duration value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:melody.stepwise_ratio value=0.333333333 u=0
+case=voice.awkward_parallels field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:longform.repetition_balance value=0.906250000 u=0
+case=voice.awkward_parallels field=metric:expression.microtiming value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:pitch.unique_count value=0.229166667 u=0
+case=voice.awkward_parallels field=metric:pitch.repeated_ratio value=0.107142857 u=0
+case=voice.awkward_parallels field=metric:interval.mean_abs value=0.333333333 u=0
+case=voice.awkward_parallels field=metric:interval.leap_ratio value=0.571428571 u=0
+case=voice.awkward_parallels field=metric:interval.longest_repeat value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:voice.crossing_rate value=0.100000000 u=0
+case=voice.awkward_parallels field=metric:voice.parallel_perfect_rate value=0.266666667 u=0
+case=voice.awkward_parallels field=metric:voice.assignment_cost value=0.190476190 u=0
+case=voice.awkward_parallels field=metric:tension.key_distance value=0.313240346 u=0
+case=voice.awkward_parallels field=metric:rhythm.onset_entropy value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:rhythm.ioi_median value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=voice.awkward_parallels field=metric:groove.timing_deviation value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=voice.awkward_parallels field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=voice.awkward_parallels field=metric:development.novelty_ratio value=1.000000000 u=0
+case=timing.quantized field=midi_sha256 value=d3b9a4df102d2d184bad0027c3bfa51d7d94fb3dce515a0a2b883ddd4d251fb0
+case=timing.quantized field=tracks value=2
+case=timing.quantized field=notes value=128
+case=timing.quantized field=empty_tracks value=0
+case=timing.quantized field=end_tick value=15420
+case=timing.quantized field=roundtrip_notes value=1
+case=timing.quantized field=reexport_stable value=1
+case=timing.quantized field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=timing.quantized field=metric:harmony.chord_tone_ratio value=0.000000000 u=1
+case=timing.quantized field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=timing.quantized field=metric:harmony.chromaticism value=0.000000000 u=0
+case=timing.quantized field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=timing.quantized field=metric:harmony.chord_tone_duration value=1.000000000 u=0
+case=timing.quantized field=metric:melody.stepwise_ratio value=0.333333333 u=0
+case=timing.quantized field=metric:rhythm.meter_coherence value=0.250000000 u=0
+case=timing.quantized field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=timing.quantized field=metric:longform.repetition_balance value=0.882352941 u=0
+case=timing.quantized field=metric:expression.microtiming value=0.000000000 u=0
+case=timing.quantized field=metric:pitch.unique_count value=0.062500000 u=0
+case=timing.quantized field=metric:pitch.repeated_ratio value=0.806451613 u=0
+case=timing.quantized field=metric:interval.mean_abs value=0.075268817 u=0
+case=timing.quantized field=metric:interval.leap_ratio value=0.129032258 u=0
+case=timing.quantized field=metric:interval.longest_repeat value=1.000000000 u=0
+case=timing.quantized field=metric:voice.crossing_rate value=0.000000000 u=1
+case=timing.quantized field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=timing.quantized field=metric:voice.assignment_cost value=0.000000000 u=1
+case=timing.quantized field=metric:tension.key_distance value=0.359102788 u=0
+case=timing.quantized field=metric:rhythm.onset_entropy value=0.750000000 u=0
+case=timing.quantized field=metric:rhythm.ioi_median value=0.125000000 u=0
+case=timing.quantized field=metric:rhythm.lhl_syncopation value=0.140957447 u=0
+case=timing.quantized field=metric:rhythm.pattern_similarity value=0.888888889 u=0
+case=timing.quantized field=metric:rhythm.metric_accent_alignment value=0.084626420 u=0
+case=timing.quantized field=metric:groove.timing_deviation value=0.000000000 u=0
+case=timing.quantized field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=timing.quantized field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=timing.quantized field=metric:development.novelty_ratio value=0.444444444 u=0
+case=timing.ragged field=midi_sha256 value=978f567fe18a819d24b9a2560d5fc73a41e1ccbd046d89c9f0dee434995f9b2c
+case=timing.ragged field=tracks value=2
+case=timing.ragged field=notes value=128
+case=timing.ragged field=empty_tracks value=0
+case=timing.ragged field=end_tick value=15407
+case=timing.ragged field=roundtrip_notes value=1
+case=timing.ragged field=reexport_stable value=1
+case=timing.ragged field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=timing.ragged field=metric:harmony.chord_tone_ratio value=0.000000000 u=1
+case=timing.ragged field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=timing.ragged field=metric:harmony.chromaticism value=0.000000000 u=0
+case=timing.ragged field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=timing.ragged field=metric:harmony.chord_tone_duration value=1.000000000 u=0
+case=timing.ragged field=metric:melody.stepwise_ratio value=0.333333333 u=0
+case=timing.ragged field=metric:rhythm.meter_coherence value=0.000000000 u=0
+case=timing.ragged field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=timing.ragged field=metric:longform.repetition_balance value=1.000000000 u=0
+case=timing.ragged field=metric:expression.microtiming value=1.000000000 u=0
+case=timing.ragged field=metric:pitch.unique_count value=0.062500000 u=0
+case=timing.ragged field=metric:pitch.repeated_ratio value=0.806451613 u=0
+case=timing.ragged field=metric:interval.mean_abs value=0.075268817 u=0
+case=timing.ragged field=metric:interval.leap_ratio value=0.129032258 u=0
+case=timing.ragged field=metric:interval.longest_repeat value=1.000000000 u=0
+case=timing.ragged field=metric:voice.crossing_rate value=0.000000000 u=1
+case=timing.ragged field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=timing.ragged field=metric:voice.assignment_cost value=0.000000000 u=1
+case=timing.ragged field=metric:tension.key_distance value=0.359102788 u=0
+case=timing.ragged field=metric:rhythm.onset_entropy value=0.750000000 u=0
+case=timing.ragged field=metric:rhythm.ioi_median value=0.125000000 u=0
+case=timing.ragged field=metric:rhythm.lhl_syncopation value=0.140957447 u=0
+case=timing.ragged field=metric:rhythm.pattern_similarity value=0.888888889 u=0
+case=timing.ragged field=metric:rhythm.metric_accent_alignment value=0.084626420 u=0
+case=timing.ragged field=metric:groove.timing_deviation value=0.960648148 u=0
+case=timing.ragged field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=timing.ragged field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=timing.ragged field=metric:development.novelty_ratio value=0.444444444 u=0
+case=exception.ninths_declared field=midi_sha256 value=0fad26efcff5e7982ec1e8228d139bf6ece2c2651d5d3b395ec3c788bd1c6cc4
+case=exception.ninths_declared field=tracks value=2
+case=exception.ninths_declared field=notes value=40
+case=exception.ninths_declared field=empty_tracks value=0
+case=exception.ninths_declared field=end_tick value=15360
+case=exception.ninths_declared field=roundtrip_notes value=1
+case=exception.ninths_declared field=reexport_stable value=1
+case=exception.ninths_declared field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.ninths_declared field=metric:harmony.chord_tone_ratio value=0.800000000 u=0
+case=exception.ninths_declared field=metric:harmony.dissonance_rate value=0.300000000 u=0
+case=exception.ninths_declared field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.ninths_declared field=metric:harmony.voice_leading_smoothness value=0.666666667 u=0
+case=exception.ninths_declared field=metric:harmony.chord_tone_duration value=1.000000000 u=0
+case=exception.ninths_declared field=metric:melody.stepwise_ratio value=0.333333333 u=0
+case=exception.ninths_declared field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=exception.ninths_declared field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.ninths_declared field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.ninths_declared field=metric:expression.microtiming value=0.000000000 u=0
+case=exception.ninths_declared field=metric:pitch.unique_count value=0.270833333 u=0
+case=exception.ninths_declared field=metric:pitch.repeated_ratio value=0.142857143 u=0
+case=exception.ninths_declared field=metric:interval.mean_abs value=0.333333333 u=0
+case=exception.ninths_declared field=metric:interval.leap_ratio value=0.571428571 u=0
+case=exception.ninths_declared field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.ninths_declared field=metric:voice.crossing_rate value=0.000000000 u=0
+case=exception.ninths_declared field=metric:voice.parallel_perfect_rate value=0.400000000 u=0
+case=exception.ninths_declared field=metric:voice.assignment_cost value=0.444444444 u=0
+case=exception.ninths_declared field=metric:tension.key_distance value=0.120401523 u=0
+case=exception.ninths_declared field=metric:rhythm.onset_entropy value=0.000000000 u=0
+case=exception.ninths_declared field=metric:rhythm.ioi_median value=1.000000000 u=0
+case=exception.ninths_declared field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.ninths_declared field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.ninths_declared field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=exception.ninths_declared field=metric:groove.timing_deviation value=0.000000000 u=0
+case=exception.ninths_declared field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.ninths_declared field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.ninths_declared field=metric:development.novelty_ratio value=1.000000000 u=0
+case=exception.ninths_undeclared field=midi_sha256 value=0fad26efcff5e7982ec1e8228d139bf6ece2c2651d5d3b395ec3c788bd1c6cc4
+case=exception.ninths_undeclared field=tracks value=2
+case=exception.ninths_undeclared field=notes value=40
+case=exception.ninths_undeclared field=empty_tracks value=0
+case=exception.ninths_undeclared field=end_tick value=15360
+case=exception.ninths_undeclared field=roundtrip_notes value=1
+case=exception.ninths_undeclared field=reexport_stable value=1
+case=exception.ninths_undeclared field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:harmony.chord_tone_ratio value=0.800000000 u=0
+case=exception.ninths_undeclared field=metric:harmony.dissonance_rate value=0.300000000 u=0
+case=exception.ninths_undeclared field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:harmony.voice_leading_smoothness value=0.666666667 u=0
+case=exception.ninths_undeclared field=metric:harmony.chord_tone_duration value=0.800000000 u=0
+case=exception.ninths_undeclared field=metric:melody.stepwise_ratio value=0.333333333 u=0
+case=exception.ninths_undeclared field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:expression.microtiming value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:pitch.unique_count value=0.270833333 u=0
+case=exception.ninths_undeclared field=metric:pitch.repeated_ratio value=0.142857143 u=0
+case=exception.ninths_undeclared field=metric:interval.mean_abs value=0.333333333 u=0
+case=exception.ninths_undeclared field=metric:interval.leap_ratio value=0.571428571 u=0
+case=exception.ninths_undeclared field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:voice.crossing_rate value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:voice.parallel_perfect_rate value=0.400000000 u=0
+case=exception.ninths_undeclared field=metric:voice.assignment_cost value=0.444444444 u=0
+case=exception.ninths_undeclared field=metric:tension.key_distance value=0.120401523 u=0
+case=exception.ninths_undeclared field=metric:rhythm.onset_entropy value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:rhythm.ioi_median value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=exception.ninths_undeclared field=metric:groove.timing_deviation value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.ninths_undeclared field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.ninths_undeclared field=metric:development.novelty_ratio value=1.000000000 u=0
+case=exception.power_riff field=midi_sha256 value=082ae6453733525cc1223ff1e8d7ea400593078cbf4934fa590d06e4f1488355
+case=exception.power_riff field=tracks value=1
+case=exception.power_riff field=notes value=64
+case=exception.power_riff field=empty_tracks value=0
+case=exception.power_riff field=end_tick value=15360
+case=exception.power_riff field=roundtrip_notes value=1
+case=exception.power_riff field=reexport_stable value=1
+case=exception.power_riff field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.power_riff field=metric:harmony.chord_tone_ratio value=0.406250000 u=0
+case=exception.power_riff field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=exception.power_riff field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.power_riff field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=exception.power_riff field=metric:harmony.chord_tone_duration value=0.406250000 u=0
+case=exception.power_riff field=metric:melody.stepwise_ratio value=1.000000000 u=0
+case=exception.power_riff field=metric:rhythm.meter_coherence value=1.000000000 u=0
+case=exception.power_riff field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.power_riff field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.power_riff field=metric:expression.microtiming value=0.000000000 u=0
+case=exception.power_riff field=metric:pitch.unique_count value=0.187500000 u=0
+case=exception.power_riff field=metric:pitch.repeated_ratio value=0.000000000 u=0
+case=exception.power_riff field=metric:interval.mean_abs value=0.145161290 u=0
+case=exception.power_riff field=metric:interval.leap_ratio value=0.000000000 u=0
+case=exception.power_riff field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.power_riff field=metric:voice.crossing_rate value=0.000000000 u=1
+case=exception.power_riff field=metric:voice.parallel_perfect_rate value=1.000000000 u=0
+case=exception.power_riff field=metric:voice.assignment_cost value=0.290322581 u=0
+case=exception.power_riff field=metric:tension.key_distance value=0.069814953 u=0
+case=exception.power_riff field=metric:rhythm.onset_entropy value=0.500000000 u=0
+case=exception.power_riff field=metric:rhythm.ioi_median value=0.250000000 u=0
+case=exception.power_riff field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.power_riff field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.power_riff field=metric:rhythm.metric_accent_alignment value=0.000000000 u=1
+case=exception.power_riff field=metric:groove.timing_deviation value=0.000000000 u=1
+case=exception.power_riff field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.power_riff field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.power_riff field=metric:development.novelty_ratio value=0.259259259 u=0
+case=exception.straight_eighths field=midi_sha256 value=5b6957f489273d430338c9f09bbaeb2bf7483789f6498647a18e22ff10f03bad
+case=exception.straight_eighths field=tracks value=1
+case=exception.straight_eighths field=notes value=64
+case=exception.straight_eighths field=empty_tracks value=0
+case=exception.straight_eighths field=end_tick value=15360
+case=exception.straight_eighths field=roundtrip_notes value=1
+case=exception.straight_eighths field=reexport_stable value=1
+case=exception.straight_eighths field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.straight_eighths field=metric:harmony.chord_tone_ratio value=0.625000000 u=0
+case=exception.straight_eighths field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=exception.straight_eighths field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.straight_eighths field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=exception.straight_eighths field=metric:harmony.chord_tone_duration value=0.468750000 u=0
+case=exception.straight_eighths field=metric:melody.stepwise_ratio value=0.825396825 u=0
+case=exception.straight_eighths field=metric:rhythm.meter_coherence value=0.500000000 u=0
+case=exception.straight_eighths field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.straight_eighths field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.straight_eighths field=metric:expression.microtiming value=0.000000000 u=0
+case=exception.straight_eighths field=metric:pitch.unique_count value=0.166666667 u=0
+case=exception.straight_eighths field=metric:pitch.repeated_ratio value=0.000000000 u=0
+case=exception.straight_eighths field=metric:interval.mean_abs value=0.174603175 u=0
+case=exception.straight_eighths field=metric:interval.leap_ratio value=0.063492063 u=0
+case=exception.straight_eighths field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.straight_eighths field=metric:voice.crossing_rate value=0.000000000 u=1
+case=exception.straight_eighths field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=exception.straight_eighths field=metric:voice.assignment_cost value=0.000000000 u=1
+case=exception.straight_eighths field=metric:tension.key_distance value=0.081027208 u=0
+case=exception.straight_eighths field=metric:rhythm.onset_entropy value=0.750000000 u=0
+case=exception.straight_eighths field=metric:rhythm.ioi_median value=0.125000000 u=0
+case=exception.straight_eighths field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.straight_eighths field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.straight_eighths field=metric:rhythm.metric_accent_alignment value=0.915373580 u=0
+case=exception.straight_eighths field=metric:groove.timing_deviation value=0.000000000 u=1
+case=exception.straight_eighths field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.straight_eighths field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.straight_eighths field=metric:development.novelty_ratio value=0.254237288 u=0
+case=exception.swung_declared field=midi_sha256 value=d60755bf19252f3671962d4335e774aa28e78239e5050787d0b8ffa6e7d7808e
+case=exception.swung_declared field=tracks value=1
+case=exception.swung_declared field=notes value=64
+case=exception.swung_declared field=empty_tracks value=0
+case=exception.swung_declared field=end_tick value=15360
+case=exception.swung_declared field=roundtrip_notes value=1
+case=exception.swung_declared field=reexport_stable value=1
+case=exception.swung_declared field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.swung_declared field=metric:harmony.chord_tone_ratio value=0.625000000 u=0
+case=exception.swung_declared field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=exception.swung_declared field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.swung_declared field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=exception.swung_declared field=metric:harmony.chord_tone_duration value=0.468750000 u=0
+case=exception.swung_declared field=metric:melody.stepwise_ratio value=0.825396825 u=0
+case=exception.swung_declared field=metric:rhythm.meter_coherence value=0.500000000 u=0
+case=exception.swung_declared field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.swung_declared field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.swung_declared field=metric:expression.microtiming value=1.000000000 u=0
+case=exception.swung_declared field=metric:pitch.unique_count value=0.166666667 u=0
+case=exception.swung_declared field=metric:pitch.repeated_ratio value=0.000000000 u=0
+case=exception.swung_declared field=metric:interval.mean_abs value=0.174603175 u=0
+case=exception.swung_declared field=metric:interval.leap_ratio value=0.063492063 u=0
+case=exception.swung_declared field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.swung_declared field=metric:voice.crossing_rate value=0.000000000 u=1
+case=exception.swung_declared field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=exception.swung_declared field=metric:voice.assignment_cost value=0.000000000 u=1
+case=exception.swung_declared field=metric:tension.key_distance value=0.081027208 u=0
+case=exception.swung_declared field=metric:rhythm.onset_entropy value=0.750000000 u=0
+case=exception.swung_declared field=metric:rhythm.ioi_median value=0.125000000 u=0
+case=exception.swung_declared field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.swung_declared field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.swung_declared field=metric:rhythm.metric_accent_alignment value=0.915373580 u=0
+case=exception.swung_declared field=metric:groove.timing_deviation value=0.000000000 u=1
+case=exception.swung_declared field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.swung_declared field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.swung_declared field=metric:development.novelty_ratio value=0.254237288 u=0
+case=exception.swung_undeclared field=midi_sha256 value=d60755bf19252f3671962d4335e774aa28e78239e5050787d0b8ffa6e7d7808e
+case=exception.swung_undeclared field=tracks value=1
+case=exception.swung_undeclared field=notes value=64
+case=exception.swung_undeclared field=empty_tracks value=0
+case=exception.swung_undeclared field=end_tick value=15360
+case=exception.swung_undeclared field=roundtrip_notes value=1
+case=exception.swung_undeclared field=reexport_stable value=1
+case=exception.swung_undeclared field=metric:harmony.scale_alignment value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:harmony.chord_tone_ratio value=0.625000000 u=0
+case=exception.swung_undeclared field=metric:harmony.dissonance_rate value=0.000000000 u=0
+case=exception.swung_undeclared field=metric:harmony.chromaticism value=0.000000000 u=0
+case=exception.swung_undeclared field=metric:harmony.voice_leading_smoothness value=0.000000000 u=1
+case=exception.swung_undeclared field=metric:harmony.chord_tone_duration value=0.468750000 u=0
+case=exception.swung_undeclared field=metric:melody.stepwise_ratio value=0.825396825 u=0
+case=exception.swung_undeclared field=metric:rhythm.meter_coherence value=0.500000000 u=0
+case=exception.swung_undeclared field=metric:arrangement.instrumentation_coverage value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:longform.repetition_balance value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:expression.microtiming value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:pitch.unique_count value=0.166666667 u=0
+case=exception.swung_undeclared field=metric:pitch.repeated_ratio value=0.000000000 u=0
+case=exception.swung_undeclared field=metric:interval.mean_abs value=0.174603175 u=0
+case=exception.swung_undeclared field=metric:interval.leap_ratio value=0.063492063 u=0
+case=exception.swung_undeclared field=metric:interval.longest_repeat value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:voice.crossing_rate value=0.000000000 u=1
+case=exception.swung_undeclared field=metric:voice.parallel_perfect_rate value=0.000000000 u=1
+case=exception.swung_undeclared field=metric:voice.assignment_cost value=0.000000000 u=1
+case=exception.swung_undeclared field=metric:tension.key_distance value=0.081027208 u=0
+case=exception.swung_undeclared field=metric:rhythm.onset_entropy value=0.750000000 u=0
+case=exception.swung_undeclared field=metric:rhythm.ioi_median value=0.187500000 u=0
+case=exception.swung_undeclared field=metric:rhythm.lhl_syncopation value=0.000000000 u=0
+case=exception.swung_undeclared field=metric:rhythm.pattern_similarity value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:rhythm.metric_accent_alignment value=0.959933106 u=0
+case=exception.swung_undeclared field=metric:groove.timing_deviation value=0.000000000 u=1
+case=exception.swung_undeclared field=metric:texture.empty_beat_rate value=0.000000000 u=0
+case=exception.swung_undeclared field=metric:form.repeated_block_coverage value=1.000000000 u=0
+case=exception.swung_undeclared field=metric:development.novelty_ratio value=0.254237288 u=0
+case=mgl.reference_compile field=midi_sha256 value=8cd0e52232a369a237c5501b4710e90df5ba84145f98b5c0d7c15cd57bad7e54
+case=mgl.reference_compile field=tracks value=3
+case=mgl.reference_compile field=notes value=311
+case=mgl.reference_compile field=source_map_entries value=33
+case=gen.synthwave_short field=midi_sha256 value=c9416f7fd85e67da3fe68fe84b829a849c663b0756999498088ab6740a6bc003
+case=gen.synthwave_short field=notes value=1037
+case=evo.mutate_phrase field=applied value=1
+case=evo.mutate_phrase field=midi_sha256 value=831ab07379911e4524e5e1d3b2b6ab64a7c7cdca938ca78d84bea99f62804213
+case=evo.mutate_rhythm field=applied value=0
+case=evo.mutate_rhythm field=midi_sha256 value=9a4323a4d72eb68f3d8ea275accc4e9a4d7084e6aecf279c6bcd4abb940e7e8a
+case=evo.mutate_chord field=applied value=1
+case=evo.mutate_chord field=midi_sha256 value=9a4323a4d72eb68f3d8ea275accc4e9a4d7084e6aecf279c6bcd4abb940e7e8a
+case=evo.mutate_octave field=applied value=1
+case=evo.mutate_octave field=midi_sha256 value=4fd1f4384a84c2cdffd2e50a865dfef3083024c794db1f44c448db151232bddf
+case=evo.mutate_arrangement field=applied value=1
+case=evo.mutate_arrangement field=midi_sha256 value=fe9ad58e298b5ba7ca1acad7bfc48864d0a6c4bda3b40b7e6da9d7a75cbcfd21
+case=evo.mutate_instrumentation field=applied value=1
+case=evo.mutate_instrumentation field=midi_sha256 value=2b5c2ecda0949d636c3b7f3ccd17020cd9e8732ccd8a2194e5879ec6122ce69d
+case=evo.crossover_loop_varied field=ok value=1
+case=evo.crossover_loop_varied field=midi_sha256 value=5c3cb14811ca7dbbcc0ce16025cfbda047fc502c9ebdf6e6f8b3749e3acc4218
+case=evo.evolve_small field=generations_run value=2
+case=evo.evolve_small field=stop_reason value=generations
+case=evo.evolve_small field=best_score value=0.652061856
+case=evo.evolve_small field=best_midi_sha256 value=b899306bf0e99157d077afa409660462ecbdab109d31278c15e3f8be6837bd2c

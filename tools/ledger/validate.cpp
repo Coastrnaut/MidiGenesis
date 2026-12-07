@@ -8,6 +8,8 @@
 #include "sha256.h"
 #include "text.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
 #include <cstdlib>
 #include <random>
@@ -713,11 +715,8 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
         std::vector<std::pair<std::u32string, fs::path>> found;
         for (fs::directory_iterator it(sp / "checklists", ec), end; !ec && it != end; it.increment(ec)) {
             std::u32string name = wtf8ToU32(pathToUtf8(it->path().filename()));
-#if defined(_WIN32)
-            std::u32string cmp = pyLower(name);  // Windows: case-insensitive glob and Path ordering
-#else
-            std::u32string cmp = name;
-#endif
+            // Windows: case-insensitive glob and Path ordering
+            std::u32string cmp = mg::platform::kCaseInsensitiveFileNames ? pyLower(name) : name;
             if (cmp.size() >= 3 && cmp.compare(cmp.size() - 3, 3, U".md") == 0) found.emplace_back(cmp, it->path());
         }
         std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });

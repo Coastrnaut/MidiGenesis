@@ -176,7 +176,7 @@ void ProviderStudio::build() {
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->setWindowTitle(tr("Claude keys"));
         auto* lay = new QVBoxLayout(dlg);
-        auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+        auto vault = std::make_shared<qt::CredentialKeyVault>(qt::makePlatformCredentialStore());
         lay->addWidget(new KeysPanel(vault, qt::defaultKeyRingLedgerPath(), [] { return QGuiApplication::clipboard()->text(); }, dlg));
         dlg->resize(640, 480);
         dlg->show();

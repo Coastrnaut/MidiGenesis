@@ -423,7 +423,8 @@ struct Fixture {
 
 vector<string> fixtureFiles(const fs::path& repo) {
     vector<string> files = {kPackaging, kReadme, kLedger, kQtCmake, kHyperv, "cmake/owner/midi_device_check.cmake",
-                            "cmake/owner/gpu_console_check.cmake", "src/gui/CMakeLists.txt", "tests/CMakeLists.txt"};
+                            "cmake/owner/gpu_console_check.cmake", "src/gui/CMakeLists.txt", "src/qt/CMakeLists.txt",
+                            "tests/CMakeLists.txt"};  // src/qt: MG-989 optional Qt6::DBus (Linux)
     // MG-652: test registrations (and their find_package(Qt6 ...) calls) live in per-area lists tests/<area>/CMakeLists.txt
     vector<string> areas;
     std::error_code ec;

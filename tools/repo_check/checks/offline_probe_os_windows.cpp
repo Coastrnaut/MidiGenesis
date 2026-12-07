@@ -1,16 +1,15 @@
-// Platform layer of `mg_repo_check offline-probe` (MG-857, R6-282); see offline_probe_os.h. This is the only file of
-// the repository tooling that calls the operating system directly (plan A1, allowlisted for the portability guard):
+// Windows platform layer of `mg_repo_check offline-probe` (MG-857, R6-282; MG-988: split from offline_probe_os.cpp, body
+// unchanged, built only on Windows); see offline_probe_os.h. With its POSIX counterpart offline_probe_os_posix.cpp it is
+// the only tooling code that calls the operating system directly (plan A1, allowlisted for the portability guard):
 // Windows IP Helper tables (GetExtendedTcpTable / GetExtendedUdpTable with owner pid, layouts from tcpmib.h/udpmib.h),
 // the Toolhelp process snapshot with process creation times, process creation with captured output, and Winsock for
-// the loopback proxy sink and the self-test child. No administrator rights, firewall rules or drivers. Elsewhere every
-// entry point reports the observer unavailable.
+// the loopback proxy sink and the self-test child. No administrator rights, firewall rules or drivers.
 #include "offline_probe_os.h"
 
 #include <atomic>
 #include <chrono>
 #include <thread>
 
-#if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -26,11 +25,8 @@
 #include <cstdio>
 #include <map>
 #include <mutex>
-#endif
 
 namespace mg::repo_check::offline {
-
-#if defined(_WIN32)
 
 namespace {
 
@@ -472,41 +468,5 @@ bool connectOnce(int p, double timeoutSeconds) {
     closesocket(c);
     return true;
 }
-
-#else  // !_WIN32: no observer on this host (as the Python tool off Windows)
-
-namespace {
-[[noreturn]] void unavailable() { throw Unavailable("the observer needs Windows (IP Helper API)"); }
-}  // namespace
-
-struct Observer::Impl {};
-Observer::Observer() { unavailable(); }
-Observer::~Observer() = default;
-std::vector<Row> Observer::rows() { unavailable(); }
-std::set<unsigned long> Observer::descendants(unsigned long root) { return {root}; }
-
-struct Child::Impl {};
-Child::Child(const std::vector<std::string>&, const std::optional<Env>&, const std::filesystem::path&) { unavailable(); }
-Child::~Child() = default;
-unsigned long Child::pid() const { return 0; }
-bool Child::wait(double) { return true; }
-void Child::kill() {}
-long long Child::exitCode() const { return -1; }
-std::string Child::out() { return {}; }
-std::string Child::err() { return {}; }
-
-struct ProxySink::Impl {};
-ProxySink::ProxySink() { unavailable(); }
-ProxySink::~ProxySink() = default;
-int ProxySink::port() const { return 0; }
-int ProxySink::attempts() const { return 0; }
-
-Env currentEnvironment() { return {}; }
-std::string selfPath() { return {}; }
-char pathSeparator() { return ':'; }
-int childSeeded() { unavailable(); }
-bool connectOnce(int, double) { unavailable(); }
-
-#endif
 
 }  // namespace mg::repo_check::offline

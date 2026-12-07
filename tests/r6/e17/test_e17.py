@@ -23,6 +23,9 @@ import entry_plant as EP  # noqa: E402
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
+# Chore C21 (research condition 9): the seams block of real `studio analyze --all` output on a development song
+# (tests/fixtures/album/01_ignition.mgl, seed 20261203, humanize off, groove 0); per-track note lists dropped for size.
+REAL_SEAMS = json.loads((Path(__file__).parent / "fixtures" / "seams-01_ignition.json").read_text(encoding="utf-8"))
 SONGS = [f"main-{i:02d}" for i in range(1, 25)]
 PPQ, BAR = 480, 1920
 SEEDS = [20261203, 20261204, 20261205, 20261206, 20261207]
@@ -411,6 +414,34 @@ def main() -> int:
     expect(res["outcome"] == "support" and res["out_of_scope"] == ["main-14"] and res["primary"]["n_units"] == 23,
            "with sep/1 reported, a song still out of scope is excluded and listed")
 
+    # chore C21: the real studio analyze --all key is cadence_voice_separation (metric_seam.cpp), never voice_separation
+    def poly_real(song, seed, mode, kind, env, variant):
+        poly(song, seed, mode, kind, env, variant)
+        env["result"]["seams"]["cadence_voice_separation"] = REAL_SEAMS["cadence_voice_separation"]
+    res, _ = run(mod, plant=poly_real)
+    expect(res["outcome"] == "support" and res["out_of_scope"] == ["main-14"],
+           f"chore C21: sep/1 read from cadence_voice_separation, as studio prints it: {res.get('reason')}")
+
+    # chore C20: voids and out-of-scope songs stay out of the raw table (fails when that filter is removed)
+    def void_and_poly(song, seed, mode, kind, env, variant):
+        drift(song, seed, mode, kind, env, variant)
+        poly_real(song, seed, mode, kind, env, variant)
+    res, sim = run(mod, plant=void_and_poly)
+    units = {r["unit"] for r in (sim.raw or {}).get("rows", [])}
+    expect(res["voids"] == ["main-09"] and res["out_of_scope"] == ["main-14"] and len(units) == 22
+           and not units & {"main-09", "main-14"},
+           f"chore C20: raw.json leaves out the void and the out-of-scope song: {sorted(units & {'main-09', 'main-14'})}")
+
+    # chore C21: an empty transition_counts {} is absent, never a zero count
+    res, _ = run(mod, plant=lambda s, sd, m, k, env, v: env["result"].update(transition_counts={}))
+    expect(res["mg766_check"]["mechanical"] == "not available" and len(res["mg766_check"]["songs_unchecked"]) == 24,
+           f"chore C21: transition_counts {{}} treated as absent: {res['mg766_check'].get('mechanical')}")
+
+    # chore C21: string-aware comment strip in the plan scan
+    expect(mod.plan_engines('TITLE "a//b"; TRACK T { ENGINE tr_dropout }') == {"tr_dropout"}
+           and mod.plan_engines('TITLE "x/*y"; TRACK T { ENGINE tr_lift } // ENGINE riser_build') == {"tr_lift"},
+           "chore C21: // and /* inside a quoted string are text; a real comment still hides its engine")
+
     # refusals before any realisation
     res, sim = run(mod, cat=catalog(drop=("analyze", "engine_mode")))
     expect(res["outcome"] == "not_estimable" and res["reason"] == "studio_route_missing" and sim.calls == [["--help"]],
@@ -464,6 +495,15 @@ def main() -> int:
             names.add((node.module or "").split(".")[0])
     expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "os"},
            f"no network, process or environment module: {sorted(names)}")
+
+    # chore C21 (research condition 9): every seams key E17 reads is in a fixture captured from real studio output
+    for k in ("cadence_voice_separation", "cadence_scope", "cadence_scope_flags", "boundaries", "scored_notes"):
+        expect(k in REAL_SEAMS, f"condition 9: real `studio analyze --all` seams carry {k}")
+    expect(REAL_SEAMS.get("cadence_voice_separation") == "sep/1" and "voice_separation" not in REAL_SEAMS,
+           f"condition 9: real seams report sep/1 under cadence_voice_separation: {REAL_SEAMS.get('cadence_voice_separation')}")
+    expect(all(k in REAL_SEAMS["scored_notes"] for k in ("notes_sha256", "tracks"))
+           and all(k in REAL_SEAMS["scored_notes"]["tracks"][0] for k in ("name", "identity_sha256", "notes_sha256")),
+           "condition 9: real scored_notes carry notes_sha256 and per-track name, identity_sha256, notes_sha256")
 
     if fails:
         print(f"r6_e17: {len(fails)} of {count} checks failed")

@@ -257,6 +257,17 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
     set_tests_properties(cli.r6_engine_family PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "r6_engine_family_cli: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-898..MG-902 (Round 7 G7a): `studio stats` commands on both studio hosts against committed real captures, with the
+# key-presence check of equivalence-checklist condition 9 (cmake -P; development and synthetic data only).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap)
+        add_test(NAME cli.r7_stats_${_r7}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" -DGROUP=${_r7}
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_${_r7}" -P "${PROJECT_SOURCE_DIR}/tests/r6/stats/r7/stats_cli.cmake")
+        set_tests_properties(cli.r7_stats_${_r7} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "r7_stats_cli ${_r7}: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
@@ -368,6 +379,8 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# Round 7 G5a (MG-924..MG-926): studio theory fixtures generate|check|write-manifest|check-definitions.
+include("${PROJECT_SOURCE_DIR}/tests/r7/theory_fixtures/cli_tests.cmake")
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"
@@ -398,6 +411,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
     set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-895: `studio analyze --composite [--weights NAME]` equals legacy `midigenesis analyze` composite on both studio hosts
+# (generated preset song, compiled reference plan, explicit weights); report unchanged without the option; refusals.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_composite
+        COMMAND ${CMAKE_COMMAND} "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_composite"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze_composite.cmake")
+    set_tests_properties(cli.r6_studio_analyze_composite PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_composite: OK"
+        TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-893: `studio export --format package --originality-screen` (the studio window's bundle options) through
@@ -575,6 +600,15 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+
+# MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
+# (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r6_energy_velocity_export COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DFIXTURES=${MG_FIXTURE_DIR}/mgl"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_energy_velocity_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_energy_velocity_export.cmake")
+    set_tests_properties(cli.r6_energy_velocity_export PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_energy_velocity_export: OK" TIMEOUT 600)
+endif()
 
 # MG-654 (R6-025): CLI and MCP promote and merge.
 # mcp.r6_promote_merge: Qt-free check (links mg_mcp, and through it only mg_core) of song.merge / song.promote under the
@@ -850,5 +884,50 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_album_sequence"
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_sequence/r6_album_sequence.cmake")
     set_tests_properties(cli.r6_album_sequence PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_sequence: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-917 (Round 7 G3): `studio smf dump|diff|write` on both hosts against the Python oracle values (development inputs
+# only; real-studio fixtures regenerated and key presence checked, condition 9).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mode smf write)
+        if(_mode STREQUAL "smf")
+            set(_name cli.r7_smf)
+        else()
+            set(_name cli.r7_smf_write)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_smf_${_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_cli.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_cli: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-918 (Round 7 G3): `studio mgl ablate` and `studio plan set` on both hosts against E02/E03 texts (development,
+# synthetic and planted plans; real-output fixture regenerated and key presence checked, condition 9).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mode ablate set)
+        if(_mode STREQUAL "ablate")
+            set(_name cli.r7_mgl_ablate)
+        else()
+            set(_name cli.r7_plan_set)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_plan_${_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r7/plan/plan_cli.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_plan_cli: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-919 (Round 7 G3): `studio lab control` and `studio lab perturb` on both hosts against E59/E64/E02 bytes (real-studio
+# development songs and synthetic songs; real-output fixture regenerated and key presence checked, condition 9).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_lab_control
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_control"
+                -P "${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_cli.cmake")
+    set_tests_properties(cli.r7_lab_control PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_cli: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

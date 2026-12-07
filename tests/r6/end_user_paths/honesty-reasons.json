@@ -47,6 +47,12 @@
       "id": "cmake-scripts",
       "programs": [
         "authored_replay.cmake",
+        "check_set_cli.cmake",
+        "critique_set_cli.cmake",
+        "key_batch_cli.cmake",
+        "levels_summary_cli.cmake",
+        "paraphrase_audit_cli.cmake",
+        "r7_generator_independence.cmake",
         "auto_album_cli.cmake",
         "auto_cli.cmake",
         "autogen_guard_test.cmake",
@@ -55,6 +61,8 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "no_std_distributions.cmake",
+        "stats_cli.cmake",
         "job_run_test.cmake",
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",
@@ -119,6 +127,7 @@
         "r6_critique_check.cmake",
         "r6_critique_consistency.cmake",
         "r6_critique_counterfactual.cmake",
+        "r6_energy_velocity_export.cmake",
         "r6_export_report_every_path.cmake",
         "r6_lab_arm_key_report.cmake",
         "r6_metric_cards_results.cmake",
@@ -126,6 +135,7 @@
         "r6_studio_adherence.cmake",
         "r6_studio_album_arc.cmake",
         "r6_studio_analyze.cmake",
+        "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
@@ -168,6 +178,8 @@
         "temp_leak.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
+        "theory_fixtures_check_cli.cmake",
+        "theory_fixtures_cli.cmake",
         "theory_key_cli.cmake",
         "transcript_chain.cmake",
         "transcript_dirty.cmake",
@@ -180,7 +192,12 @@
         "wrapper_smoke.cmake",
         "wrapper_table.cmake",
         "x1_census.cmake",
-        "x1_census_negative.cmake"
+        "x1_census_negative.cmake",
+        "cmake_scripts_portable_test.cmake",
+        "fp_flags_test.cmake",
+        "linux_presets_test.cmake",
+        "r7_portable.cmake",
+        "repo_check_portable_test.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -265,6 +282,7 @@
         "test_evidence_build_configurations.py",
         "test_evidence_build_record.py",
         "test_family_holm_once.py",
+        "test_helpers.py",
         "test_holdout_after_freeze.py",
         "test_holdout_unsealed.py",
         "test_journal_atomic.py",
@@ -284,6 +302,7 @@
         "test_pipeline_plan.py",
         "test_pipeline_reuse.py",
         "test_power.py",
+        "test_recording_step.py",
         "test_release.py",
         "test_raw_p_only.py",
         "test_reconcile_no_side_effects.py",
@@ -309,6 +328,28 @@
         "ws_cli_check.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
+    },
+    {
+      "id": "evidence-r7-scripts",
+      "programs": [
+        "compare.cmake",
+        "no_qt.cmake",
+        "refuses.cmake",
+        "registry.cmake",
+        "selfcheck.cmake",
+        "skeleton.cmake",
+        "transcript.cmake"
+      ],
+      "reason": "The Round 7 mg_evidence scripts under tests/evidence (MG-906..MG-908) count every check and print `<name>: OK (<n> checks ...)` as their last line only when no check failed; any failed check ends the script with message(FATAL_ERROR) listing the failures before that line is reached, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "r7-music-input-cli",
+      "programs": [
+        "smf_cli.cmake",
+        "plan_cli.cmake",
+        "lab_cli.cmake"
+      ],
+      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     }
   ]
 }

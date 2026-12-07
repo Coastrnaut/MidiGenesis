@@ -4,9 +4,11 @@
 #include "midigenesis/analysis/key_estimate.h"
 
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/preset_alias.h"
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
@@ -717,6 +719,16 @@ Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : genreWeightProfiles()) if (p.name == genre) return p;
     for (const auto& p : presetWeightProfiles()) if (p.name == genre) return p;  // MG-634: every catalogued preset
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
+}
+
+CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional<std::string>& explicitWeights) {
+    if (explicitWeights) return {*explicitWeights, "explicit", {}};
+    const auto p = c.metadata.find("preset");
+    if (p != c.metadata.end() && weightProfileFor(p->second)) return {p->second, "project", {}};
+    std::string note = p == c.metadata.end()
+                           ? std::string("no preset recorded in the file; scored with the default profile ") + gen::kPromptFallbackPreset
+                           : "the recorded preset '" + p->second + "' has no weight profile; scored with the default profile " + gen::kPromptFallbackPreset;
+    return {gen::kPromptFallbackPreset, "default", std::move(note)};
 }
 
 CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile) {

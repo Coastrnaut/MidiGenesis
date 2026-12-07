@@ -1,6 +1,7 @@
-// Starting git portably (MG-837, R6-261). C++20 has no process API; the C library's popen (MSVC: _popen) exists on
-// every target platform and needs no operating-system header. This file holds the only platform branch of mg_ledger:
-// the CRT function names and the argument quoting for the platform shell. stdin and stderr go through temporary files.
+// Starting git and other programs (MG-837, R6-261). C++20 has no process API; since MG-987 both functions go through
+// the platform seam's program runner (mg::platform::runCommand in include/midigenesis/core/platform.h, library
+// mg_platform), which owns the C runtime pipe, the argument quoting for the platform shell and the temporary files for
+// stdin and stderr. mg_ledger itself has no platform branch.
 #pragma once
 
 #include <filesystem>
@@ -26,7 +27,7 @@ struct ProgramResult {
 };
 
 // Runs `program args...` with the working directory `cwd` (MG-840, R6-264: bind starts the Spec Kit scripts), stdin
-// text optional (otherwise inherited). Arguments are UTF-8; on Windows the command goes through the wide CRT popen so
+// text optional (otherwise inherited). Arguments are UTF-8; on Windows the command goes through the wide CRT pipe so
 // non-ASCII arguments reach the child unchanged. The process working directory is switched for the call and restored
 // (mg_ledger is single-threaded).
 ProgramResult runProgram(const std::string& program, const std::vector<std::string>& args,

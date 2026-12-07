@@ -41,17 +41,15 @@ struct AllowEntry {
 // entries for the PowerShell MusicXML XSD drivers were removed once MG-860 merged.)
 const std::vector<AllowEntry>& realAllowlist() {
     static const std::vector<AllowEntry> list = {
-        {"tools/repo_check/checks/offline_probe_os.cpp", {"win-header", "win32-call"}, Kind::Permanent, "",
-         "MG-857: the offline observer reads the OS network-connection and process tables and starts the observed program "
-         "with its handles, which portable C++ cannot do; the Win32 calls are confined to this file and a non-Windows "
-         "stub reports \"observer unavailable\""},
+        {"tools/repo_check/checks/offline_probe_os_windows.cpp", {"win-header", "win32-call"}, Kind::Permanent, "",
+         "MG-857/MG-988: the offline observer reads the OS network-connection and process tables and starts the observed "
+         "program with its handles, which portable C++ cannot do; the Win32 calls are confined to this Windows layer "
+         "(CMake builds offline_probe_os_posix.cpp elsewhere)"},
+        {"tools/repo_check/checks/offline_probe_os_posix.cpp", {"shell-launch"}, Kind::Permanent, "",
+         "MG-988: the POSIX layer of the offline observer starts the observed program with fork/execve and its own pipes "
+         "(the counterpart of the Windows layer's process start); confined to this file, built only off Windows"},
         {"tools/repo_check/CMakeLists.txt", {"win-import-lib"}, Kind::Permanent, "",
-         "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os.cpp only"},
-        {"tools/ledger/process.cpp", {"shell-launch"}, Kind::Permanent, "",
-         "C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837)"},
-        {"tools/job_run/main.cpp", {"win-header", "win32-call", "shell-launch"}, Kind::Permanent, "",
-         "chore C6: mg_job_run keeps a killed build token wrapper's process tree in one kill-on-close job object, which "
-         "has no portable equivalent; the Win32 calls are confined to this file and other systems exec the command"},
+         "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os_windows.cpp only"},
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},

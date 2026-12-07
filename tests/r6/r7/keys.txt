@@ -1,0 +1,34 @@
+# MG-909 condition 9 (lead 2026-12-07): every key the run_experiment.py helpers, views and tests read from studio
+# output. research.r7_helpers fails when a key is absent from every real capture of MG-899/MG-900
+# (tests/r6/stats/r7/captures, real studio on dev or synthetic input) or from the live results of the slot studio;
+# envelope keys are checked against the recorded envelopes of the live calls.
+#   <envelope|paired|proportion> <dotted key>
+envelope ok
+envelope result
+envelope error.code
+paired method
+paired p_greater
+paired p_less
+paired n
+paired hl.estimate
+paired hl.interval
+paired hl.method
+paired hl.zeros
+paired mde.value
+paired mde.reached
+paired mde.bound
+paired mde.note
+paired tost.n
+paired tost.estimate
+paired tost.interval90
+paired tost.equivalent
+paired tost.outcome
+proportion schema
+proportion wilson
+proportion clopper_pearson
+proportion binomial
+proportion rule_of_three
+proportion mcnemar.p_two_sided
+proportion mcnemar.p_greater
+proportion fisher
+proportion risk_difference

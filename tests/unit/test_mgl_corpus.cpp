@@ -102,7 +102,8 @@ std::vector<Loaded> manifest(Json* rootOut = nullptr) {
         l.family = e["family"].asString();
         l.purpose = e["purpose"].asString();
         l.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
-        l.sha = e["midi_sha256"].asString();
+        // MG-894: a version 2 pin (midi_sha256_v2, reason pin_change_v2) supersedes midi_sha256, which is kept
+        l.sha = e["midi_sha256_v2"].asString().empty() ? e["midi_sha256"].asString() : e["midi_sha256_v2"].asString();
         l.text = readFile(kCorpus + "/" + QString::fromStdString(l.file));
         out.push_back(std::move(l));
     }
@@ -218,6 +219,7 @@ void TestMglCorpus::songsLastFiveMinutesAndExercisesAreShort() {
 }
 
 void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
+    std::string mismatches;  // every changed pin is listed at once (MG-894), not only the first
     for (const auto& e : manifest()) {
         auto p = mgl::parseText(e.text);
         QVERIFY(p.ok());
@@ -227,11 +229,12 @@ void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
         QVERIFY2(a.ok() && b.ok(), e.file.c_str());
         const std::string sa = midiSha(*a.composition), sb = midiSha(*b.composition);
         QCOMPARE(sa, sb);
-        QVERIFY2(sa == e.sha, (e.file + ": pinned " + e.sha + ", compiled " + sa).c_str());
+        if (sa != e.sha) mismatches += e.file + ": pinned " + e.sha + ", compiled " + sa + "\n";
         // the bytes read back as a valid MIDI file
         auto back = midi::readSmf(midi::writeSmf(midi::compositionToSmf(*a.composition)));
         QVERIFY2(back.ok(), e.file.c_str());
     }
+    QVERIFY2(mismatches.empty(), mismatches.c_str());
 }
 
 void TestMglCorpus::originalityGuards() {
@@ -304,7 +307,11 @@ void TestMglCorpus::preRepairPopCopyIsPinned() {
         auto c = mgl::compile(*p.document, o);
         QVERIFY2(c.ok(), (file + "\n" + joined(c.diagnostics)).c_str());
         const std::string sha = midiSha(*c.composition);
-        QVERIFY2(sha == e["midi_sha256"].asString(), (file + ": pinned " + e["midi_sha256"].asString() + ", compiled " + sha).c_str());
+        // MG-894: version 2 pin beside the kept version 1 pin (velocity factor of section ENERGY)
+        const std::string pin = e["midi_sha256_v2"].asString().empty() ? e["midi_sha256"].asString() : e["midi_sha256_v2"].asString();
+        if (!e["midi_sha256_v2"].asString().empty())
+            QVERIFY2(e["pin_change_v2"].asString().rfind("MG-894 ", 0) == 0 && pin != e["midi_sha256"].asString(), file.c_str());
+        QVERIFY2(sha == pin, (file + ": pinned " + pin + ", compiled " + sha).c_str());
         // negative oracle: the pre-repair copy keeps the failure that the repair removed
         const std::string oracle = e["negative_oracle"].asString();
         if (oracle == "lead_span") {
@@ -334,6 +341,13 @@ void TestMglCorpus::changedPinsRecordOldHashAndReason() {
         QVERIFY2(prev.size() == 64 && prev != e["midi_sha256"].asString(), e["file"].asString().c_str());
         // MG-616 corpus repair; MG-152: MODULATE writes a song key change (research mismatch item 10, ex04)
         QVERIFY2(why.rfind("MG-616 ", 0) == 0 || why.rfind("MG-152 ", 0) == 0, e["file"].asString().c_str());
+    }
+    // MG-894: a version 2 pin keeps version 1 (midi_sha256) and names its reason
+    for (const auto& e : root["entries"].asArray()) {
+        const std::string v2 = e["midi_sha256_v2"].asString(), why2 = e["pin_change_v2"].asString();
+        QVERIFY2(v2.empty() == why2.empty(), (e["file"].asString() + ": version 2 hash and reason come together").c_str());
+        if (v2.empty()) continue;
+        QVERIFY2(v2.size() == 64 && v2 != e["midi_sha256"].asString() && why2.rfind("MG-894 ", 0) == 0, e["file"].asString().c_str());
     }
     QCOMPARE(changed, std::size_t(11));  // the nine songs and exercise ex11 (MG-616), exercise ex04 (MG-152)
 }

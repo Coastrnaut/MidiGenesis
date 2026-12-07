@@ -1,0 +1,51 @@
+{
+ "identical": true,
+ "metre_identical": true,
+ "metre_map_a": [
+  [
+   0,
+   4,
+   4
+  ],
+  [
+   3840,
+   7,
+   8
+  ],
+  [
+   7200,
+   3,
+   4
+  ]
+ ],
+ "metre_map_b": [
+  [
+   0,
+   4,
+   4
+  ],
+  [
+   3840,
+   7,
+   8
+  ],
+  [
+   7200,
+   3,
+   4
+  ]
+ ],
+ "tempo_identical": true,
+ "tempo_map_a": [
+  [
+   0,
+   500000
+  ]
+ ],
+ "tempo_map_b": [
+  [
+   0,
+   500000
+  ]
+ ]
+}

@@ -93,7 +93,14 @@ sitem   = "TYPE" word
 ```
 
 Sections run in order from bar 1 and define the form. `TYPE` is the section type (`INTRO`, `VERSE`, `CHORUS`,
-`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section. `TENSION` (0..1) is stored on the
+`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section (MG-894): every note of the section,
+on every track (engine, THEME, PHRASE and drum notes alike), has its velocity multiplied by (0.6 + 0.4 e) / 0.8, where
+e = a + (b - a) t and t is the note's onset position in the section from 0 at its start towards 1 at its end. A single
+`ENERGY a` is the constant ramp a. Energy 0.5 is neutral (factor 1; a section without `ENERGY` keeps its velocities, as with `ENERGY 0.5`),
+energy 0 gives 0.75 and energy 1 gives 1.25, so higher energy is always louder, with no dead zone. The factor acts
+after the `TENSION` dynamics below; the result is rounded to the nearest whole number and kept within 1..127. Drum
+engines also receive the start energy as their pattern energy (threshold response, MG-653); a track `PARAM energy` or
+`PARAM energy_velocity` changes only the engine's own response. `TENSION` (0..1) is stored on the
 section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
 section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
 

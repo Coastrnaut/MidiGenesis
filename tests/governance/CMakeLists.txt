@@ -134,8 +134,13 @@ if(Python3_FOUND)
     # Round 6 experiment-pipeline tests (MG-786, MG-776, MG-777, MG-778, MG-779): tests/r6/experiments.cmake
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/experiments.cmake")
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
-             --core-tests "$<TARGET_FILE:mg_core_tests>")
+             --core-tests "$<TARGET_FILE:mg_core_tests>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
+    # MG-898 (Round 7): the stats.py C++ port uses no standard-library distribution or engine (planted case included)
+    add_test(NAME governance.r7_stats_no_std_distributions COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
+    set_tests_properties(governance.r7_stats_no_std_distributions PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r7_stats_no_std_distributions: OK" TIMEOUT 120)
     # MG-706 (R6-126): automatic preregistration-deviation report in scripts/experiments/run_experiment.py; planted runs
     # for the Round 5 classes D1-D10 and the plan items X1-X6 (tests/r6/runner/planted_deviations), and the runner
     # integration (generated section, hand notes kept, round summary, exit codes) on a planted root
@@ -417,12 +422,31 @@ set_tests_properties(governance.msvc_flags_guard PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "msvc_flags_guard: OK [(]13 checks[)]"
                      FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 # Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
+# Chore C25: the test hands the wrapper this build's own mg_job_run (RUNNER), so it never depends on the runner lookup
+# finding a build tree by name (CI builds in build/windows-msvc-ci-ninja, which the lookup does not search).
+set(_mg_token_runner "")
+if(TARGET mg_job_run)
+    set(_mg_token_runner "-DRUNNER=$<TARGET_FILE:mg_job_run>")
+endif()
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
-                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
+# MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
+# layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
+# MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
+# contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
+    add_test(NAME governance.r7_${_r7t}
+             COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
+    set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
+                         PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endforeach()
+# Chore C23: a compiler server started inside a command keeps its console host, and the shared sccache server is
+# pre-started outside the job with SCCACHE_IDLE_TIMEOUT=0 (cases 10-12).
 if(TARGET mg_job_run)
     # The error-mode probe prints the error mode it inherited (cases 8-9: no modal boxes under the runner).
     add_executable(mg_error_mode_probe "${CMAKE_CURRENT_LIST_DIR}/error_mode_probe.cpp")
@@ -433,7 +457,7 @@ if(TARGET mg_job_run)
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
                      "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
-    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]9 cases[)]")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]12 cases[)]")
 endif()
 # MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or

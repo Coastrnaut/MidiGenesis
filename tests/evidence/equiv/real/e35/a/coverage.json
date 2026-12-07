@@ -1,0 +1,911 @@
+{
+ "audited": 97,
+ "classes_missing": [],
+ "coverage": [
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.apply"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.density"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.orchestrate"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.roles"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.sections"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.templates"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "arrangement.transition"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "candidate.create"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "candidate.discard"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "candidate.list"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "edit.apply"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "edit.compare"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "edit.preview"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "edit.undo"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "engines.search"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.adherence"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.compare"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.critique_support"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.diagnose"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.gate"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.metrics"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evaluate.uncertainty"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.mutate"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.operators"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.rank"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.recombine"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.refine"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.refine_keep"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "evolve.search"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "export.audio_preview"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "export.midi"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "export.musicxml"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.apply"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.arpeggio"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.bass"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.chords"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.describe"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.drums"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.melody"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "generator.run"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "guide.read"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.apply"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.cadence"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.modulation"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.progression"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.substitute"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "harmony.voicing"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.apply_motif"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.constrained"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.counterpoint"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.motif"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.phrase"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "melody.vary"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "metrics.catalog"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "metrics.styles"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.compile_candidate"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.format"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.grammar"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.lint"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.registers"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "mgl.validate"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "permissions.status"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "plan.replay"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.accent"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.apply"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.drums"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.fill"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.groove"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "rhythm.polyrhythm"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.harmony"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.motifs"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.notes"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.screen"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.sections"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "score.summary"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.check_draft"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.compose_draft"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.export"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.harmony"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.history"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.info"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.merge"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.metrics"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.motifs"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.notes"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.plan"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.promote"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.propose"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": false,
+   "mcp": false,
+   "status": "missing_in_app",
+   "tool": "song.propose_change"
+  },
+  {
+   "exposed": [
+    "mcp",
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "song.read"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.sections"
+  },
+  {
+   "exposed": [
+    "in_app"
+   ],
+   "in_app": true,
+   "mcp": false,
+   "status": "fuzzed",
+   "tool": "song.summary"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "workspace.close_session"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "workspace.list_projects"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "workspace.open_project"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "workspace.open_session"
+  },
+  {
+   "exposed": [
+    "mcp"
+   ],
+   "in_app": false,
+   "mcp": true,
+   "status": "fuzzed",
+   "tool": "workspace.quota"
+  }
+ ]
+}

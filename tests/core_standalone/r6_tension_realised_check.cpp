@@ -66,6 +66,36 @@ const std::map<std::string, std::string> kPreFeature = {
     {"main-24.mgl", "9df1498fd1d9a4a6f32233521bc0ca3ff5474879e0a41b3216d17714e8b793f5"},
 };
 
+// Version 2 (MG-894): the 24 songs declare section ENERGY other than 0.5, so the section ENERGY velocity factor changed
+// their velocities (onsets, pitches and durations unchanged). Taken with --print-hashes after MG-894; version 1 above is
+// kept (a determinism pin is never changed in place). The test checks version 2 and that version 1 no longer matches.
+const std::map<std::string, std::string> kPreFeatureMg894 = {
+    {"main-01.mgl", "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341"},
+    {"main-02.mgl", "295bb1d30f56ae6c4037a3aa2dd3e092d89641b0d8037688ab745c72fe55accd"},
+    {"main-03.mgl", "52491f24ccb1fec0d58c4ff84eadb9cd9a021be196d57a11be50c5afe9acba97"},
+    {"main-04.mgl", "5095f03612df58e95a0aa0a42a78dfef94919a46f8ca2a1c39b0ba80d925d350"},
+    {"main-05.mgl", "16e459b3b54e39a9f04b267012f84cf427ff4e15df5ba762872008f0b50d5bfd"},
+    {"main-06.mgl", "d1e3fb20e09711b4f63fdadefba9315529b59fc78c4bdd5e9c7fb22e5e610958"},
+    {"main-07.mgl", "c6ff16f974c7abbda1d6c9480a8093acbe60678471518c8bd78d277970e2a7e0"},
+    {"main-08.mgl", "20bd0d1542d81ca51edf99b29fcdf09b9c5779f72a91741ff3dc840cbb15b6db"},
+    {"main-09.mgl", "363fc213f2c92ab9ab3af008c627c94a9e751575650e9eeb51946f8a32baa876"},
+    {"main-10.mgl", "8b1b4a300ddea253ab031aac73849884cb02b6c05f14e529216f90f70f5b7120"},
+    {"main-11.mgl", "e187188f17a848dd328d0474beeced133f78c517291a829e1c25461445d28b43"},
+    {"main-12.mgl", "25031e9633026688045c60304fbe256ab81be6290d7bb0a1ec1411be9397d1d2"},
+    {"main-13.mgl", "a712c6e3716990a791c482dab1e69039d9d155131779af2b2bb36468b7982d44"},
+    {"main-14.mgl", "1e2b6a9e14280eb016fed9bf3b95e4f62e1cf3df8c60ea9a4a39f60f31c916da"},
+    {"main-15.mgl", "11e8f37d4cff58c8485a658b1cba0c13a6d9e8804f700970c2fc45fc4a7e34e7"},
+    {"main-16.mgl", "8379dcc33ebc7f0d909e72ccb813348004d0c9a3e93dcc5de9f2db71c09f7db3"},
+    {"main-17.mgl", "7206eb765d0a1b24da6a4b0c30e74cc07f002601c56ad9d62ae923894f3fd8f2"},
+    {"main-18.mgl", "81497c1c7a4879cff96f1dfea370716af869930812f0cc4ab06e4a11f0ef1067"},
+    {"main-19.mgl", "e5b0bc9d14c0320a62a1b6f39d5ca4432c9a0c63c00a2360b1cd55d4557f1b8b"},
+    {"main-20.mgl", "e58079e86c7c3549531a90fc58b08e44b5eb39819d7d7f4e5ee1d228f489cd49"},
+    {"main-21.mgl", "9564d38165bf0236cd70acb7b7634ab29ae269e78acf4e2db473e63dc10c4d9c"},
+    {"main-22.mgl", "59a4731baa97f83198babb9275992ee787f5d78469d3caa0cb16f6532277cb1c"},
+    {"main-23.mgl", "578bfd1975ba1ef420e82df587a5a5df111a348b5f6ea69d1046d00153930cd4"},
+    {"main-24.mgl", "ca7b05fb446e03ba3b1e8617c21d951a12bb6d5dfd3c251c4b9ffcde87c1bc1d"},
+};
+
 CompileResult run(const std::string& text, std::uint64_t seed = 1) {
     auto r = parseAny(text);
     if (!r.ok()) {
@@ -273,12 +303,14 @@ MG_TEST_MAIN_ARGS(r6_tension_realised_check, int argc, char** argv) {
 
     // ---- US1-4: songs without TENSION keep their bytes ----
     CHECK(kPreFeature.size() == songs.size());
+    CHECK(kPreFeatureMg894.size() == songs.size());
     for (const auto& p : songs) {
         const std::string text = readFile(p);
         CHECK(text.find("TENSION") == std::string::npos && text.find("CADENCE") == std::string::npos);
         auto r = run(text, 1);
         CHECK(r.ok());
-        CHECK_MSG(scoreSha(*r.composition) == kPreFeature.at(p.filename().string()), p.filename().string());
+        CHECK_MSG(scoreSha(*r.composition) == kPreFeatureMg894.at(p.filename().string()), p.filename().string());
+        CHECK_MSG(scoreSha(*r.composition) != kPreFeature.at(p.filename().string()), p.filename().string());  // version 1
     }
 
     // ---- US1-1, US1-2: planted curves on the R6-004 songs, seeds 1-3 ----

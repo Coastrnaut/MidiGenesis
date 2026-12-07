@@ -334,7 +334,11 @@ void TestOrchExpression::velocityShapesRemoveJitter() {
                 QVERIFY2(std::abs(after[i].velocity - base) * 2 <= depth, (req.shape + " velocity " + std::to_string(after[i].velocity)).c_str());
             }
             const auto r = orch::analyseExpression(snap(applied), {"LEAD"});
-            QVERIFY2(!find(r, "expr.velocity_jitter", "LEAD"), req.shape.c_str());
+            // MG-894: only the shaped section A is judged; section B (ENERGY 0.8) now plays its engine velocities 1.15x
+            // louder, which can raise their own residual above the jitter limit without any change to section A.
+            bool jitterInA = false;
+            for (const auto& f : r.findings) jitterInA = jitterInA || (f.code == "expr.velocity_jitter" && f.track == "LEAD" && f.section == "A");
+            QVERIFY2(!jitterInA, req.shape.c_str());
             QVERIFY(oracleVelocityJitter(after) < orch::kExprJitterLimit);
             QVERIFY(cand.velocityJitterAfter < cand.velocityJitterBefore);
             QVERIFY(cand.maxVelocityOffset * 2 <= depth);

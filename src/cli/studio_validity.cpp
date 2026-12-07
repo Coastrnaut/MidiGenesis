@@ -295,6 +295,9 @@ Result<Composition> headScore(Invocation& inv) {
 
 // ---------------- levels ----------------
 Result<Json> cmdLevels(Invocation& inv) {
+    // MG-929: --summary rho summarises recorded results (no song); without it a song is still required.
+    if (inv.params["summary"].isString() || inv.params["recorded"].isString()) return cmdLevelsSummary(inv);
+    if (inv.inputPath.empty() && inv.projectDir.empty()) return Result<Json>::fail("studio.usage.song", "give --project DIR or --input FILE");
     if (refuseArgs(inv)) return usage("option", "validity levels takes no positional words; use --construct and --levels");
     const auto& names = analysis::constructNames();
     auto constructs = select(inv.params["construct"], names, names, "construct", "construct");
@@ -383,7 +386,9 @@ Result<Json> cmdLevels(Invocation& inv) {
 
 // ---------------- matrix ----------------
 // MG-897: the engine family block, printed only with --engine-family (without it the result is unchanged).
-Json familyJson(const std::string& name, const mgl::FamilyCounts& c) {
+// Chore C19 (E44 census) adds own_engine, the fallback rows (refusing engine and its diagnostic) and the realised-note
+// hash (the notes_sha256 of `realisation`), so duplicate realisations across families are found by notes alone.
+Json familyJson(const std::string& name, const mgl::FamilyCounts& c, const std::string& notesSha256) {
     Json f = Json::object();
     f["name"] = name;
     f["engine_cells"] = Json(static_cast<std::uint64_t>(c.engineCells));
@@ -391,6 +396,20 @@ Json familyJson(const std::string& name, const mgl::FamilyCounts& c) {
     f["kept_declared"] = Json(static_cast<std::uint64_t>(c.keptDeclared));
     f["fallback"] = Json(static_cast<std::uint64_t>(c.fallback));
     f["authored_cells"] = Json(static_cast<std::uint64_t>(c.authoredCells));
+    f["own_engine"] = Json(static_cast<std::uint64_t>(c.ownEngine));
+    Json rows = Json::array();
+    for (const auto& r : c.fallbacks) {
+        Json x = Json::object();
+        x["track"] = r.track;
+        x["section"] = r.section;
+        x["refusing_engine"] = r.requested;
+        x["fallback_engine"] = r.used;
+        x["diagnostic"] = r.code;
+        x["family_pick"] = r.familyPick;
+        rows.push(x);
+    }
+    f["fallbacks"] = rows;
+    f["notes_sha256"] = notesSha256;
     return f;
 }
 
@@ -427,7 +446,8 @@ Result<Json> cmdMatrix(Invocation& inv) {
     j["skipped"] = skipped;
     j["outcome"] = skipped.size() > 0 ? "incomplete" : "pass";
     j["manifest"] = manifest("validity matrix", inv.seed.value_or(pbt::kDefaultSeed), std::nullopt);
-    if (inv.inputEngineFamily) j["engine_family"] = familyJson(*inv.inputEngineFamily, inv.inputFamilyCounts);
+    if (inv.inputEngineFamily)
+        j["engine_family"] = familyJson(*inv.inputEngineFamily, inv.inputFamilyCounts, realisationJson(inv, score.value())["notes_sha256"].asString());
     return j;
 }
 
@@ -478,29 +498,37 @@ CatalogInfo levelsCatalog() {
     CatalogInfo c;
     c.params = schemaOf((std::string(R"json({"type": "object", "additionalProperties": false, "properties": {)json") + kListProps + R"json(,
         "construct": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "comma-separated construct names or all (default all)"},
-        "levels": {"type": "string", "minLength": 1, "maxLength": 64, "description": "comma-separated levels 0..5 (default all)"}}})json")
+        "levels": {"type": "string", "minLength": 1, "maxLength": 64, "description": "comma-separated levels 0..5 (default all)"},
+        "summary": {"type": "string", "enum": ["rho"], "description": "MG-929: summarise recorded results (E43 song and metric rows) instead of planting; needs --recorded, no song"},
+        "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "MG-929: list of recorded validity levels results {stratum, results [{song, seed, file, status}]}"},
+        "stratum": {"type": "string", "minLength": 1, "maxLength": 64, "description": "MG-929: stratum label of the summary rows (default the list's, else main)"},
+        "min_clusters": {"type": "string", "minLength": 1, "maxLength": 6, "description": "MG-929: validated minimum number of song clusters for intervals, integer >= 2 (default 12)"}}})json")
                             .c_str());
-    c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "outcome", "seed", "song_id", "input_sha256", "columns", "levels", "pieces",
-        "song", "skipped", "manifest"], "properties": {
-        "schema": {"type": "string", "enum": ["midigenesis.r6.validity_levels.v1"]},
+    c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "outcome"], "description": "the planting result, or with --summary rho the mg.studio.levels_summary/1 block (stratum, threshold, min_clusters, songs, metrics, controls, verdicts, void)", "properties": {
+        "schema": {"type": "string", "enum": ["midigenesis.r6.validity_levels.v1", "mg.studio.levels_summary/1"]},
+        "stratum": {"type": "string"}, "threshold": {"type": "number"}, "min_clusters": {"type": "integer", "minimum": 2},
+        "songs": {"type": "array", "items": {"type": "object"}}, "metrics": {"type": "array", "items": {"type": "object"}},
+        "controls": {"type": "array", "items": {"type": "object"}}, "verdicts": {"type": "object"}, "void": {"type": "array", "items": {"type": "string"}},
         "seed": {"type": "string"}, "song_id": {"type": "string"}, "input_sha256": {"type": "string"},
         "columns": {"type": "array", "items": {"type": "string"}}, "levels": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 5}},
         "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "reason"], "properties": {"metric": {"type": "string"}, "reason": {"type": "string"}}}},
-        "outcome": {"type": "string", "enum": ["pass", "violations", "incomplete"]},
+        "outcome": {"type": "string", "enum": ["pass", "violations", "incomplete", "summarised", "void"]},
         "pieces": {"type": "array", "items": {"type": "object", "required": ["construct", "level", "status", "label", "piece_sha256"], "properties": {"construct": {"type": "string"}, "level": {"type": "integer", "minimum": 0, "maximum": 5}, "status": {"type": "string", "enum": ["ok", "inconsistent", "inapplicable"]}, "label": {"type": "object"}, "piece_sha256": {"type": "string"}}}},
         "song": {"type": "object"}, )json") + kManifestOut + "}}")
                             .c_str());
-    c.outcomes = {"pass", "violations", "incomplete"};
+    c.outcomes = {"pass", "violations", "incomplete", "summarised", "void"};
     c.sideEffect = "read";
     c.examples = {{{"studio", "validity", "levels", "--input", "{song}", "--construct", "repetition", "--json"}, 0,
                    "the six repetition levels of the song with every non-audio metric value per piece"},
-                  {{"studio", "validity", "levels", "--input", "{song}", "--levels", "6", "--json"}, 2, "a level outside 0..5 is refused with studio.usage.level"}};
+                  {{"studio", "validity", "levels", "--input", "{song}", "--levels", "6", "--json"}, 2, "a level outside 0..5 is refused with studio.usage.level"},
+                  {{"studio", "validity", "levels", "--summary", "rho", "--recorded", "{outdir}/none.json", "--json"}, 3,
+                   "MG-929: a recorded list that does not exist is studio.io.levels_summary"}};
     return c;
 }
 
 const char* kFamilyParam = R"json(,
     "engine_family": {"type": "string", "minLength": 1, "maxLength": 64, "description": "declared (the plan's engines), primary, alternate or contrast: the engine family the --input MGL plan is realised with (MG-897); another name is refused with studio.usage.engine_family"})json";
-const char* kFamilyOut = R"json("engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, )json";
+const char* kFamilyOut = R"json("engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}, "own_engine": {"type": "integer", "minimum": 0}, "notes_sha256": {"type": "string"}, "fallbacks": {"type": "array", "items": {"type": "object", "required": ["track", "section", "refusing_engine", "fallback_engine", "diagnostic", "family_pick"], "properties": {"track": {"type": "string"}, "section": {"type": "string"}, "refusing_engine": {"type": "string"}, "fallback_engine": {"type": "string"}, "diagnostic": {"type": "string"}, "family_pick": {"type": "boolean"}}}}}}, )json";
 
 CatalogInfo matrixCatalog() {
     CatalogInfo c;
@@ -532,6 +560,7 @@ void addValidityCommands(Registry& r) {
     CommandRow l{"validity levels", "construct planting levels 0..5 of the song with metric values per piece and per song", nullptr, false,
                  {0, 1, 2, 3, 4, 5}, cmdLevels};
     l.catalog = levelsCatalog();
+    l.songOptional = true;  // MG-929: --summary rho reads --recorded; without it the handler requires a song
     r.add(std::move(l));
     CommandRow x{"validity matrix", "registered metric values of the song head (per piece and per song)", nullptr, false, {0, 1, 2, 3, 4, 5},
                  cmdMatrix};

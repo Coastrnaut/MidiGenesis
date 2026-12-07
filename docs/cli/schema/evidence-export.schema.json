@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-export.schema.json",
+  "title": "mg_evidence equiv export manifest (MG-907, Round 7)",
+  "description": "mg.evidence.export/1: scripts/experiments (or paths below it) at a revision, written byte for byte from git objects; also the command's result. B2: the oracle tree of every old entry test.",
+  "type": "object",
+  "required": ["schema", "rev", "paths", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.evidence.export/1"},
+    "rev": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "paths": {"type": "array", "items": {"type": "string", "pattern": "^scripts/experiments(/.+)?$"}},
+    "files": {"type": "array", "items": {
+      "type": "object", "required": ["path", "size", "sha256"], "additionalProperties": false,
+      "properties": {"path": {"type": "string"}, "size": {"type": "integer", "minimum": 0},
+                     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+  }
+}

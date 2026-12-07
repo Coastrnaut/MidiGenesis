@@ -12,6 +12,7 @@
 
 #include <algorithm>
 
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -19,6 +20,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#else
+#include "midigenesis/qt/native_library.h"
+#endif
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
@@ -28,6 +32,10 @@ namespace mg::qt {
 namespace {
 using LogFn = void (*)(int, const char*, void*);
 using SetLogFn = LogFn (*)(int, LogFn, void*);
+}  // namespace
+
+#ifdef _WIN32
+namespace {
 
 // Validates the PE image before any LoadLibrary call so a wrong file yields a typed error and never a system
 // "Bad Image" dialog: "MZ" DOS header, e_lfanew in range, "PE\0\0" signature and an AMD64 machine field.
@@ -96,6 +104,49 @@ Result<std::shared_ptr<FluidSynthLibrary>> FluidSynthLibrary::load(const QString
 FluidSynthLibrary::~FluidSynthLibrary() {
     if (module_) FreeLibrary(static_cast<HMODULE>(module_));
 }
+#else
+// MG-990: Linux. The same checks in the same order: absolute existing file with a library name, image header for this
+// platform, then dlopen with every dependency resolved at load time. Nothing is searched for or downloaded.
+Result<std::shared_ptr<FluidSynthLibrary>> FluidSynthLibrary::load(const QString& path) {
+    using R = Result<std::shared_ptr<FluidSynthLibrary>>;
+    namespace nl = native;
+    if (path.trimmed().isEmpty()) return R::fail("fluidsynth.not_configured", "no FluidSynth library configured");
+    QFileInfo fi(path);
+    if (fi.isRelative()) return R::fail("fluidsynth.library_missing", "the FluidSynth library path must be absolute");
+    if (!fi.exists() || !fi.isFile() || !nl::hasLibraryFileName(fi.fileName(), nl::kHostLibraryFormat))
+        return R::fail("fluidsynth.library_missing", "FluidSynth library not found (expected an existing .so file)");
+    QFile f(fi.absoluteFilePath());
+    if (!f.open(QIODevice::ReadOnly))
+        return R::fail("fluidsynth.load_failed", "the FluidSynth library could not be loaded: the file cannot be read");
+    if (const QString why = nl::libraryImageProblem(f.read(4096), nl::kHostLibraryFormat); !why.isEmpty())
+        return R::fail("fluidsynth.load_failed", ("the FluidSynth library could not be loaded: " + why).toStdString());
+    f.close();
+    QString err;
+    void* h = nl::openLibrary(fi.absoluteFilePath(), &err);
+    if (!h) return R::fail("fluidsynth.load_failed", ("the FluidSynth library could not be loaded (" + err + ")").toStdString());
+
+    std::shared_ptr<FluidSynthLibrary> lib(new FluidSynthLibrary());
+    lib->self_ = lib;
+    lib->module_ = h;
+    lib->path_ = fi.absoluteFilePath();
+    exporter::bindFluidApi(lib->api_, [h](const char* name) { return nl::librarySymbol(h, name); });
+    auto missing = lib->api_.missing();
+    if (!missing.empty()) {
+        std::string list;
+        for (const auto& m : missing) list += (list.empty() ? "" : ", ") + m;
+        return R::fail("fluidsynth.entry_points_missing", "the library does not export the FluidSynth entry points: " + list);
+    }
+    const char* v = lib->api_.versionStr();
+    lib->version_ = v ? QString::fromUtf8(v) : QString();
+    if (exporter::fluidMajorVersion(lib->version_.toStdString()) < exporter::kMinFluidMajor)
+        return R::fail("fluidsynth.version_unsupported", ("FluidSynth " + lib->version_ + " is not supported (2.0 or newer required)").toStdString());
+    if (auto setLog = reinterpret_cast<SetLogFn>(nl::librarySymbol(h, "fluid_set_log_function")))
+        for (int level = 0; level <= 4; ++level) setLog(level, nullptr, nullptr);
+    return lib;
+}
+
+FluidSynthLibrary::~FluidSynthLibrary() { native::closeLibrary(module_); }
+#endif
 
 std::shared_ptr<const exporter::FluidApi> FluidSynthLibrary::api() const {
     auto self = self_.lock();

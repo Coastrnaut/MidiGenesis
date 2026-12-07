@@ -3,6 +3,7 @@
 // per-user, local machine persistence) - never in projects, QSettings, logs, test fixtures or exports. A
 // development-only environment override exists but is off unless the caller explicitly enables it. Every
 // text that might carry a key (errors, diagnostics, logs) goes through redactSecrets().
+#include <QByteArray>
 #include <QString>
 #include <QStringList>
 #include <memory>
@@ -39,6 +40,48 @@ public:
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Windows Credential Manager"; }
 };
+
+// MG-989 credential-store seam. Linux keeps keys in the freedesktop Secret Service (GNOME Keyring, KWallet, ...)
+// over the session D-Bus; the portable store policy below talks to it through a SecretServiceBackend so tests can
+// replace the keyring with a mock. Contract: specs/989-mg-989-linux-credential-store/contracts/credential-seam.md.
+enum class SecretStatus { Ok, NotFound, Unavailable, Locked, Failed };
+struct SecretReply {
+    SecretStatus status = SecretStatus::Unavailable;
+    QByteArray secret;  // only for a successful lookup; the consumer zeroes it
+    QString detail;     // diagnostic text, never the secret
+};
+// Items carry the attributes {application: "MidiGenesis", target: <target>} and the label <target>.
+class SecretServiceBackend {
+public:
+    virtual ~SecretServiceBackend() = default;
+    virtual SecretReply lookup(const QString& target) = 0;                       // Ok + secret, NotFound, Unavailable, Locked, Failed
+    virtual SecretReply store(const QString& target, const QByteArray& secret) = 0;  // replaces an existing item
+    virtual SecretReply clear(const QString& target) = 0;                        // Ok when something was deleted
+};
+inline constexpr const char* kSecretServiceApplication = "MidiGenesis";
+inline constexpr int kSecretServiceTimeoutMs = 5000;
+
+// The Secret Service store: validates keys with the Windows codes first; refuses with cred.secret_service_unavailable
+// (no keyring), cred.secret_service_locked (locked, never prompts), cred.write_failed / cred.delete_failed. Never
+// writes a file.
+class SecretServiceCredentialStore : public CredentialStore {
+public:
+    explicit SecretServiceCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
+    std::optional<QString> read(const QString& target) const override;
+    Result<bool> write(const QString& target, const QString& secret) override;
+    Result<bool> remove(const QString& target) override;
+    QString backendName() const override { return "Secret Service"; }
+
+private:
+    std::shared_ptr<SecretServiceBackend> backend_;
+};
+
+// The production keyring transport: the QtDBus Secret Service client on Linux builds with Qt D-Bus; elsewhere a
+// backend that always answers Unavailable.
+std::shared_ptr<SecretServiceBackend> makeSecretServiceBackend();
+
+// The platform credential store: Windows Credential Manager on Windows, the Secret Service store elsewhere.
+std::shared_ptr<CredentialStore> makePlatformCredentialStore();
 
 struct CredentialPolicy {
     QString target = kClaudeCredentialTarget;

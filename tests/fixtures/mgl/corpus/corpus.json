@@ -10,7 +10,9 @@
       "seed": 1,
       "midi_sha256": "28cd51143d0e94b31650af3f2aff59fb0ec5e76ecdc99acb6973edc986b21fb8",
       "previous_midi_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
-      "pin_change": "MG-616 corpus repair: lead range: LEAD REGISTER D4..D5 (contour_arch spanned MIDI 36..96); lint: KEYS REGISTER C3..C5, PAD REGISTER G4..G6 (KEYS and PAD shared one sustained band)"
+      "pin_change": "MG-616 corpus repair: lead range: LEAD REGISTER D4..D5 (contour_arch spanned MIDI 36..96); lint: KEYS REGISTER C3..C5, PAD REGISTER G4..G6 (KEYS and PAD shared one sustained band)",
+      "midi_sha256_v2": "84eb70a5127d4a59e9acb10ecccdf271701e3c6493e7de1d2706ebc3398068bd",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/rock_iron_road.mgl",
@@ -20,7 +22,9 @@
       "seed": 1,
       "midi_sha256": "75812207f7363d9172faa1ceeced1d20872f42c246b2a0e64dcd3a1b3a7dbac8",
       "previous_midi_sha256": "d26a6c52034a9dc3334a3bdbe9181fc2e4a9b882ae60a61d7900105d8446b7ac",
-      "pin_change": "MG-616 corpus repair: lead range and trill: LEAD REGISTER E4..E5 (36..96 sweep), SOLO override beam_search_melody -> motif_interpolation (3-pitch trill); lint: GUITAR REGISTER E2..E4"
+      "pin_change": "MG-616 corpus repair: lead range and trill: LEAD REGISTER E4..E5 (36..96 sweep), SOLO override beam_search_melody -> motif_interpolation (3-pitch trill); lint: GUITAR REGISTER E2..E4",
+      "midi_sha256_v2": "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/house_night_signal.mgl",
@@ -30,7 +34,9 @@
       "seed": 1,
       "midi_sha256": "24da65ade987abfc17edb83cbad3fbc04b543b0851cfb2f9ce86e4e4ca6a313f",
       "previous_midi_sha256": "87cc6ea38914ceee5fb58ceb6896b66ad27104f1cdf22c0203559984b233c9f6",
-      "pin_change": "MG-616 corpus repair: lead range: LEAD REGISTER F4..F5 (markov_order2 spanned 43..77); lint: ARP REGISTER C3..C5, PAD REGISTER F4..F6"
+      "pin_change": "MG-616 corpus repair: lead range: LEAD REGISTER F4..F5 (markov_order2 spanned 43..77); lint: ARP REGISTER C3..C5, PAD REGISTER F4..F6",
+      "midi_sha256_v2": "0953da804b44a02924b65ca4a65238175187c3f9eaa987c6c4a09e5ffdcb85a6",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/lofi_rain_study.mgl",
@@ -40,7 +46,9 @@
       "seed": 1,
       "midi_sha256": "194420474429e02df69c4e894da831a53078d47e1875a5d23e7d701a95042454",
       "previous_midi_sha256": "f71dde64b6d5ea442fb0f2c6d8d88643579c0e1da1a801c1bd129f16f0d0d207",
-      "pin_change": "MG-616 corpus repair: gate: BASS REGISTER D1..D3 -> E1..E3 (MIDI 26 below synth_bass 28); lint: KEYS REGISTER C3..C5"
+      "pin_change": "MG-616 corpus repair: gate: BASS REGISTER D1..D3 -> E1..E3 (MIDI 26 below synth_bass 28); lint: KEYS REGISTER C3..C5",
+      "midi_sha256_v2": "0bcfc35e56bb5778601a77f4115c0b0e0ec0d63f49f4505c2f5d5b2bbc2d60b8",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/jazz_late_set.mgl",
@@ -50,7 +58,9 @@
       "seed": 1,
       "midi_sha256": "8d901967e94d288ab3e46fe65cb8f735b89c8b675bce04d28010f6abe547cb57",
       "previous_midi_sha256": "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
-      "pin_change": "MG-616 corpus repair: gate: BASS Bb0..Bb2 -> F1..F3 (MIDI 26); trill: SAX beam_search_melody -> search_cadence_target with REGISTER D4..D5; lead range: TRUMPET REGISTER F4..F5 (36..96); lint: PIANO REGISTER F2..F4"
+      "pin_change": "MG-616 corpus repair: gate: BASS Bb0..Bb2 -> F1..F3 (MIDI 26); trill: SAX beam_search_melody -> search_cadence_target with REGISTER D4..D5; lead range: TRUMPET REGISTER F4..F5 (36..96); lint: PIANO REGISTER F2..F4",
+      "midi_sha256_v2": "c065d0379eab8298b4506db12a55e60b1481f6673a1be4e457d296aec4ac8072",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/ambient_tidal_glass.mgl",
@@ -60,7 +70,9 @@
       "seed": 1,
       "midi_sha256": "e45e8f41bb77e9b666db0cc99756c812dccaee42742b3a41d2f42cffc4898c65",
       "previous_midi_sha256": "5d015ee18f1375a5d60bfed6fcb47aed247f44067a4246a92cdfd9d43fba43bb",
-      "pin_change": "MG-616 corpus repair: lead range: GLINT REGISTER A4..A5 (lorenz_melody spanned 37..95); lint: PAD REGISTER E4..E6, BELLS REGISTER C3..C5"
+      "pin_change": "MG-616 corpus repair: lead range: GLINT REGISTER A4..A5 (lorenz_melody spanned 37..95); lint: PAD REGISTER E4..E6, BELLS REGISTER C3..C5",
+      "midi_sha256_v2": "b3df273b72a94bbda125dfa272f491855d406c081c25e17bdc07684b1b068bf0",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/folk_hill_country.mgl",
@@ -70,7 +82,9 @@
       "seed": 1,
       "midi_sha256": "0320d41b02208786d6e40836ed4d3031a2a5947a8c65306ca69f3146ed8b109d",
       "previous_midi_sha256": "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d",
-      "pin_change": "MG-616 corpus repair: lead range: WHISTLE REGISTER D5..D6 (contour_ascending spanned 37..95); lint: GUITAR REGISTER D3..D5"
+      "pin_change": "MG-616 corpus repair: lead range: WHISTLE REGISTER D5..D6 (contour_ascending spanned 37..95); lint: GUITAR REGISTER D3..D5",
+      "midi_sha256_v2": "1a37830609f648b37e429abe6290587867fb8b718a2faf073d3cb73354a9bd6e",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/cinematic_northern_gate.mgl",
@@ -80,7 +94,9 @@
       "seed": 1,
       "midi_sha256": "27f49fd074d9b49f9318e4b0e8674678196f408faba7985d7a7fea704797e482",
       "previous_midi_sha256": "7f0968813ac03d271470cbfe589dcab5e79ada236f612bd74d1ea30197022c47",
-      "pin_change": "MG-616 corpus repair: gate: LOW REGISTER C1..C3 -> E1..C3 (bass_pedal on MIDI 24); lint: STRINGS REGISTER C4..C6, OSTINATO REGISTER C2..C4, COUNTER REGISTER G3..G5"
+      "pin_change": "MG-616 corpus repair: gate: LOW REGISTER C1..C3 -> E1..C3 (bass_pedal on MIDI 24); lint: STRINGS REGISTER C4..C6, OSTINATO REGISTER C2..C4, COUNTER REGISTER G3..G5",
+      "midi_sha256_v2": "dc51ce4d755150ee6601382b0522d350e73e58a7e8908154f20ace5f8f86da05",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "songs/latin_salt_harbor.mgl",
@@ -90,7 +106,9 @@
       "seed": 1,
       "midi_sha256": "092ae091330c368776a1782688baecf68441f3eb05f1303d86c1cb79daab9616",
       "previous_midi_sha256": "12fe390a7a3e51edf98bed8f08adaac3fc0d0e3afe4203eaaa21d6a28d5d929f",
-      "pin_change": "MG-616 corpus repair: lead range: FLUTE contour_wave -> search_cadence_target with REGISTER A4..A5 (36..96 sweep, stepwise 0.08); lint: PIANO REGISTER D3..D5, BRASS REGISTER D3..D4"
+      "pin_change": "MG-616 corpus repair: lead range: FLUTE contour_wave -> search_cadence_target with REGISTER A4..A5 (36..96 sweep, stepwise 0.08); lint: PIANO REGISTER D3..D5, BRASS REGISTER D3..D4",
+      "midi_sha256_v2": "d050a523349e44e10d1ffb67467dc2f411611527afe6393b3da9091413c1a96c",
+      "pin_change_v2": "MG-894 section ENERGY velocity factor: (0.6 + 0.4 e) / 0.8 with 0.5 neutral; this plan declares a section ENERGY other than 0.5, so only velocities changed"
     },
     {
       "file": "exercises/ex01_scale_steps.mgl",

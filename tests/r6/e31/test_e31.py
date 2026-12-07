@@ -149,6 +149,9 @@ def simulation(c):
     c.expect(res["secondary"]["b_c_by_construction"] is True, "B vs C labelled by_construction on these fixtures")
     c.expect("limitation" in res and "not an independent detector" in res["limitation"], "FR-007 limitation stated")
     c.expect(set(files) == {"albums.json", "conformance.json", "orders.json", "raw.json"}, f"run files written: {sorted(files)}")
+    raw_units = {r["unit"] for r in files["raw.json"]["rows"]}
+    c.expect(len(raw_units) == 15 and not raw_units & set(rel),
+             f"chore C20: raw.json holds the 15 unrelated albums, no related pair: {sorted(raw_units & set(rel))}")
     c.expect(len(sim.songs) == 24 * 3 * 3 * 6, f"FR-008 every realised song kept: {len(sim.songs)}")
     res, _, _ = simulate(mod, "tie")  # US1 AS2
     c.expect(res["outcome"] == "null" and "mde" in res["primary"], f"US1-2 equal: null with MDE: {res['outcome']}")

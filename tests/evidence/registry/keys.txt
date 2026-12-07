@@ -1,0 +1,25 @@
+# MG-908 condition 9 (equivalence-checklist section 1): every field the registry, selfcheck and transcript ports read,
+# checked against real inputs. A missing field fails the named test.
+#   registry <path> <text>  the real repository file contains the text (evidence.r7_registry)
+#   real <file> <key>       the real E35 development dry run (tests/evidence/equiv/real/e35/a) carries the key
+#                           (evidence.r7_selfcheck postflight)
+# Checked at test time on real output instead of here: version fields sourceCommit, buildType, fpMode, qt, compiler
+# (`--version --json` of the slot binaries, r7_selfcheck dev case); observer record endpoints, observer_error
+# (mg_repo_check offline-probe watch, r7_selfcheck planted cases); transcript seq, kind, sha256, prev_sha256 (a session
+# recorded with the real studio host, r7_transcript). primary.interval and primary.mde, which no development run emits
+# before the freeze, are read by postflight exactly as the runner's result check requires them (registry line below).
+registry docs/lab/round6/experiments-r6.md | [E35](#e35) |
+registry docs/lab/round6/experiments-r6.md ## E35
+registry docs/lab/engineering/rounds/round6/id-map.json "r6": "R6-001"
+registry docs/lab/engineering/rounds/round6/id-map.json "mg": "MG-644"
+registry docs/lab/round6/prompts.md <a id="r6-001"></a>
+registry docs/lab/round6/prompts.md Studio steps (owning feature): `studio
+registry tests/fixtures/r6/manifest.json "run_seeds"
+registry tests/fixtures/r6/manifest.json "set_sha256"
+registry scripts/experiments/run_experiment.py primary.get("interval")
+registry scripts/experiments/run_experiment.py primary.get("mde")
+real result.json outcome
+real result.json reason
+real result.json exclusions
+real attempts.jsonl seq
+real attempts.jsonl kind

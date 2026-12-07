@@ -102,6 +102,73 @@
         "MG_GATE_WORKTREE": "$env{MG_GATE_WORKTREE}",
         "MG_GATE_TEST_REGEX": "$env{MG_GATE_TEST_REGEX}"
       }
+    },
+    {
+      "name": "linux-base",
+      "hidden": true,
+      "displayName": "Linux x64 base (Round 7, MG-983)",
+      "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are not fatal until the Linux CI job (MG-993) records a clean build (reversible lead decision). Dev fixtures only; the run of record stays on Windows.",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "MIDIGENESIS_BUILD_QT": "ON",
+        "MIDIGENESIS_BUILD_TESTS": "ON",
+        "MIDIGENESIS_WARNINGS_AS_ERRORS": "OFF",
+        "CMAKE_SUPPRESS_REGENERATION": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "inherits": "linux-base",
+      "displayName": "Linux x64 GCC (Ninja Multi-Config, Qt 6)",
+      "description": "Linux x64 build with GCC (gcc/g++ as installed; no version pin). Unverified on the Windows host; first exercised by the Linux CI job (MG-993).",
+      "binaryDir": "${sourceDir}/build/linux-gcc",
+      "installDir": "${sourceDir}/out/install/linux-gcc",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-gcc-core",
+      "inherits": "linux-gcc",
+      "displayName": "Linux x64 GCC core only (no Qt)",
+      "description": "Proves the composition core, CLI and core tests build without Qt on Linux with GCC.",
+      "binaryDir": "${sourceDir}/build/linux-gcc-core",
+      "installDir": "${sourceDir}/out/install/linux-gcc-core",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "OFF"
+      }
+    },
+    {
+      "name": "linux-clang",
+      "inherits": "linux-base",
+      "displayName": "Linux x64 Clang (Ninja Multi-Config, Qt 6)",
+      "description": "Linux x64 build with Clang (clang/clang++ as installed; no version pin). Unverified on the Windows host; first exercised by the Linux CI job (MG-993).",
+      "binaryDir": "${sourceDir}/build/linux-clang",
+      "installDir": "${sourceDir}/out/install/linux-clang",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "linux-clang-core",
+      "inherits": "linux-clang",
+      "displayName": "Linux x64 Clang core only (no Qt)",
+      "description": "Proves the composition core, CLI and core tests build without Qt on Linux with Clang.",
+      "binaryDir": "${sourceDir}/build/linux-clang-core",
+      "installDir": "${sourceDir}/out/install/linux-clang-core",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -181,6 +248,62 @@
       "configuration": "Release",
       "jobs": 8,
       "displayName": "Ninja Release build limited to 8 jobs (agents)"
+    },
+    {
+      "name": "linux-gcc-debug",
+      "configurePreset": "linux-gcc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-gcc-core-debug",
+      "configurePreset": "linux-gcc-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-gcc-core-release",
+      "configurePreset": "linux-gcc-core",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-gcc-install",
+      "configurePreset": "linux-gcc",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "linux-clang-debug",
+      "configurePreset": "linux-clang",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-clang-release",
+      "configurePreset": "linux-clang",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-clang-core-debug",
+      "configurePreset": "linux-clang-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-clang-core-release",
+      "configurePreset": "linux-clang-core",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-clang-install",
+      "configurePreset": "linux-clang",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
     }
   ],
   "testPresets": [
@@ -330,6 +453,130 @@
       "execution": {
         "noTestsAction": "error",
         "jobs": 1
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "configurePreset": "linux-gcc",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-gcc-core-debug",
+      "configurePreset": "linux-gcc-core",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-gcc-core-release",
+      "configurePreset": "linux-gcc-core",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-clang-debug",
+      "configurePreset": "linux-clang",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-clang-release",
+      "configurePreset": "linux-clang",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-clang-core-debug",
+      "configurePreset": "linux-clang-core",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "linux-clang-core-release",
+      "configurePreset": "linux-clang-core",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
       }
     }
   ],
