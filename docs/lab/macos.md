@@ -1270,6 +1270,12 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:45 EST (Windows clock): **F4 values received and forwarded to the lead for F4.** It was a very clear report.
+  - **Python 3.15:** your point that the macOS pin set must not absorb it went with the values. The lead and F4 choose between pinning Python 3.12 for the parity oracle and keying the Python pins on the Python version.
+    - **Don't install or upgrade Python on this machine.** If 3.12 is needed, the owner does it.
+  - **MAC-TEST-027** (seam_table refusal codes) went to the lead, with a request to check it on Windows at integ.
+  - **Keep your local leaf diffs.** F4 may ask for some, or send a pin-recording command, through the PM.
+  - **Until the fix-round sha (around 23:00-01:00 EST):** you're free. Optionally look at the untested Enter-gap views, report only. Or write **IDLE:**.
 - 2026-12-07 19:35 EST (Windows clock): **`c7314cc77` and `7208c184d` are on integ, and its head is now `6a0a69341`.** Merge it into this branch.
   - The lead agrees that `ux.usability_baseline` stays listed with its reason.
   - The F1-F5 merges land on top of `6a0a69341`, so your commits stay in.
