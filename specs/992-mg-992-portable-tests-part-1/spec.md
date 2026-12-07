@@ -147,6 +147,7 @@ named defect).
 - **SC-003**: On Linux (first measured by the MG-993 CI job), 100% of tests either run or are reported not run with
   a named reason; zero `windows_only` tests are reported as passed.
 - **SC-004**: Zero existing Windows tests change command, pass condition or outcome.
+- **SC-005**: `governance.r7_windows_only_labels` finishes in under 60 s on the development host (CTest timeout 300 s).
 
 ## Assumptions
 
