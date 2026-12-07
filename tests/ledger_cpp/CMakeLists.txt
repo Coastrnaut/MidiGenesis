@@ -135,3 +135,11 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.r6_ledger_cpp_bind_start_failure PROPERTIES
         PASS_REGULAR_EXPRESSION "bind_start_failure.cmake: all cases ok" TIMEOUT 300 LABELS "governance;ledger_cpp")
 endif()
+
+# MG-987 (Round 7 L2): tools/ledger has no _WIN32, windows.h or direct C runtime pipe call (the platform seam answers);
+# planted self-test included.
+add_test(NAME ledger_cpp.r7_portable
+    COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r7_portable"
+            -P "${_mg_ledger_dir}/r7_portable.cmake")
+set_tests_properties(ledger_cpp.r7_portable PROPERTIES TIMEOUT 120 LABELS "governance;ledger_cpp"
+    PASS_REGULAR_EXPRESSION "r7_portable: OK")
