@@ -168,3 +168,21 @@ none of them is freeze-critical and no id is created for them. (c) was changed b
 - **(f)** ADVISORY for Round 6. E51 reports the two known development defects (MG-877 FR-018) as categorised
   inter-implementation disagreement; the fix does not land before the freeze.
 - **(g)** ADVISORY, chore C8.
+
+## Chore C16 (slot-1 agent, branch chore/c16-e15-poller-retry, 2026-12-06; lead decision, reversible, before the MG-769 freeze)
+
+### (i) E15 poller start retry under 0xC0000142 start-failure bursts
+
+- **Finding** (lead): during machine-wide 0xC0000142 start-failure bursts, one failed PowerShell start in E15's Bound
+  sweep set the unit to `poller_unavailable`, and `research.r6_e15` failed.
+- **Change** (scripts/experiments/run_experiment.py): `poll_process` now runs a poller start check before it launches
+  the measured studio CLI. The check runs the same `Get-NetTCPConnection -State Bound` cmdlet on the runner's own
+  process, with up to 3 tries 2 s apart (`POLLER_START_TRIES`, `POLLER_RETRY_WAIT_S`). It retries only a PowerShell that
+  produced no measurement: a start error, a timeout or a non-zero exit such as 0xC0000142. A completed sweep is never
+  retried. Every retry finishes before the CLI launch, so the observation window is never shortened. If all 3 tries
+  fail, the unit is still `poller_unavailable` and is never treated as a late-started measurement. In-run sweeps keep
+  MG-779's existing 2 tries with no wait, unchanged. No measured value, threshold, ordering or result field changed.
+- **Traceability**: every polled call in attempts.jsonl now carries `poller_start_attempts`, the number of poller start
+  attempts for that unit. Each retry is also listed under Notes in deviations.md. result.json is unchanged.
+- **Equivalence** (research's conditions 1-3; E15 is a check entry, so there is no deviation row): see the evidence
+  line below.
