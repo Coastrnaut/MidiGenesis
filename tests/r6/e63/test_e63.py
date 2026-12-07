@@ -7,6 +7,7 @@ binaries (a dry run, never of record). Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import re
 import sys
 import tempfile
@@ -17,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "holdout"))
 import entry_plant as EP  # noqa: E402
 import standin as SI  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e63" / "analysis.py"
+# MG-936 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e63" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 import freeze  # noqa: E402

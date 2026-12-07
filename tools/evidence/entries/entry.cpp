@@ -179,6 +179,7 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
         e59Entry(),
+        e43Entry(), e63Entry(), e57Entry(), e52Entry(), e31Entry(),  // M2 (MG-935..937)
     };
     return all;
 }
