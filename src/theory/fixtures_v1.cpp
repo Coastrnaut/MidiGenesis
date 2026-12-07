@@ -2818,14 +2818,14 @@ FileMap relabelled(const FileMap& v1Dev, const std::string& defs2) {
     return files;
 }
 
-using Line = std::vector<NoteEv>;
+using NoteLine = std::vector<NoteEv>;
 
 // rows: one (S, A, T, B) tuple per chord onset in `starts` (the last row lasts to the end of bar 2); NP continues the
 // previous note; returns the four note lines.
-std::vector<Line> blockLines(const std::vector<std::vector<int>>& rows, const std::vector<int>& starts) {
+std::vector<NoteLine> blockLines(const std::vector<std::vector<int>>& rows, const std::vector<int>& starts) {
     std::vector<int> ends(starts.begin() + 1, starts.end());
     ends.push_back(2 * BAR);
-    std::vector<Line> lines(rows[0].size());
+    std::vector<NoteLine> lines(rows[0].size());
     for (std::size_t k = 0; k < rows.size(); ++k) {
         for (std::size_t v = 0; v < rows[k].size(); ++v) {
             if (rows[k][v] == NP) {
@@ -2853,7 +2853,7 @@ struct NewExpected {
 struct NewPassage {
     std::string pid;
     std::vector<std::string> names;
-    std::vector<Line> lines;
+    std::vector<NoteLine> lines;
     std::vector<ChordSpan> chords;
     std::vector<int> ends;
     std::vector<std::string> scored;
@@ -2864,7 +2864,7 @@ struct NewPassage {
 };
 
 Json obj(std::initializer_list<std::pair<const std::string, Json>> kv) { return Json(JsonObject(kv)); }
-Line notesOf(std::initializer_list<NoteEv> l) { return Line(l); }
+NoteLine notesOf(std::initializer_list<NoteEv> l) { return NoteLine(l); }
 
 // New passages (V4-V12), in validity.py NEW_PASSAGES order.
 std::vector<NewPassage> newPassages() {
@@ -2905,8 +2905,8 @@ std::vector<NewPassage> newPassages() {
                  {{CROSS, {"U", "L"}, 1920, std::nullopt, obj({{"persistence_ticks", Json(1920)}})}},
                  std::nullopt, {"C6"}, "two_voice"});
     {
-        Line u = notesOf({{0, 960, 72}, {960, 960, 71}});
-        Line l = notesOf({{0, 960, 60}, {960, 960, 62}});
+        NoteLine u = notesOf({{0, 960, 72}, {960, 960, 71}});
+        NoteLine l = notesOf({{0, 960, 60}, {960, 960, 62}});
         for (int k = 0; k < 4; ++k) {
             u.push_back({1920 + 480 * k, 480, 64});
             l.push_back({1920 + 480 * k, 480, 67});
