@@ -193,16 +193,20 @@ class StudioGit : public co::GitQuery {
 public:
     explicit StudioGit(std::string root) : root_(std::move(root)) {}
     Result<std::vector<std::string>> addedCommits(const std::string& path) override {
-        auto r = git({"log", "--diff-filter=A", "--format=%H", "--", path});
+        // The shell pipe cannot carry a literal % (platform quoting), so the hashes come from --pretty=oneline with
+        // full ids: the first word of each line, the same list as corpus.py's --format=%H.
+        auto r = git({"log", "--diff-filter=A", "--pretty=oneline", "--no-abbrev-commit", "--", path});
         if (!r.ok()) return Result<std::vector<std::string>>(r.error());
         std::vector<std::string> out;
-        std::string cur;
+        std::string line;
         for (char ch : r.value() + "\n") {
-            if (ch == '\n' || ch == '\r' || ch == ' ' || ch == '\t') {
-                if (!cur.empty()) out.push_back(cur);
-                cur.clear();
+            if (ch == '\n') {
+                const auto sp = line.find_first_of(" \t\r");
+                const std::string id = line.substr(0, sp);
+                if (!id.empty()) out.push_back(id);
+                line.clear();
             } else {
-                cur.push_back(ch);
+                line.push_back(ch);
             }
         }
         return out;
