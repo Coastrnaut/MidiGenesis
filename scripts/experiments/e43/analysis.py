@@ -300,6 +300,20 @@ def write(ctx, name, obj):
     (ctx.out_dir / name).write_text(json.dumps(clean(obj), indent=1, sort_keys=True), encoding="utf-8")
 
 
+def of_record(ctx):
+    """C13: the holdout raw table is written only by the run of record (research condition 5)."""
+    return getattr(ctx, "mode", None) == "registered"
+
+
+def raw_table(ctx, h_rows):
+    """C13: E39's raw table of the primary: per holdout song, the song value (mean signed rho minus 0.8; seeds are
+    averaged per level before rho, so no seed and aggregation skipped); a crashed or refused song is a technical
+    failure, an inapplicable one (no declared pair defined) null."""
+    rows = [stats.raw_row(r["song"], "threshold_0.8", r["value"], None, r["status"] in ("ok", "inapplicable"))
+            for r in h_rows]
+    stats.write_raw_table(ctx.out_dir, rows, "threshold_0.8", skipped=["aggregation"])
+
+
 def analyze(ctx, holdout=None):
     h_songs, problem = holdout_songs(ctx, holdout)
     if problem:
@@ -319,6 +333,8 @@ def analyze(ctx, holdout=None):
     if matches:
         metrics += metric_rows("M", m, min_clusters)
     write(ctx, "songs.json", h_rows + m_rows)
+    if of_record(ctx):
+        raw_table(ctx, h_rows)
     write(ctx, "metrics.json", metrics)
 
     def summary(stratum):

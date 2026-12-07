@@ -148,7 +148,7 @@ def simulation(c):
              res["secondary"]["conformance"]["B"]["relations_pass"] == 1.0, "conformance per arm")
     c.expect(res["secondary"]["b_c_by_construction"] is True, "B vs C labelled by_construction on these fixtures")
     c.expect("limitation" in res and "not an independent detector" in res["limitation"], "FR-007 limitation stated")
-    c.expect(set(files) == {"albums.json", "conformance.json", "orders.json"}, f"run files written: {sorted(files)}")
+    c.expect(set(files) == {"albums.json", "conformance.json", "orders.json", "raw.json"}, f"run files written: {sorted(files)}")
     c.expect(len(sim.songs) == 24 * 3 * 3 * 6, f"FR-008 every realised song kept: {len(sim.songs)}")
     res, _, _ = simulate(mod, "tie")  # US1 AS2
     c.expect(res["outcome"] == "null" and "mde" in res["primary"], f"US1-2 equal: null with MDE: {res['outcome']}")
@@ -164,6 +164,8 @@ def simulation(c):
     res, sim, _ = simulate(mod, "A_better", crash="album-05|12|B")  # US2 AS4
     c.expect(any(u.startswith("album-05|12|B|add") for u, _ in sim.excluded) and
              any(x["status"] == "excluded" for x in res["coverage"]), f"US2-4 crash excluded and listed: {sim.excluded}")
+    EP.raw_table_checks(c, "E31", lambda: (lambda r: (r[0], r[2].get("raw.json")))(
+        simulate(mod, "A_better", crash="album-05|12|B")), failed=["album-05"])
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)} | \
             {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}

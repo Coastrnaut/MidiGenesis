@@ -77,6 +77,15 @@ def counterfactual(ctx, song, seed):
     return env.get("result") or {}, "observed"
 
 
+def raw_table(ctx, songs, differences, seed):
+    """C13: E39's raw table of the primary: per song, recall at 0.15 minus the random-locator expectation at the one
+    seed (aggregation skipped); a song whose counterfactual call failed is a technical failure, a song without a
+    scored pair null."""
+    ran, diff = {s for s, _ in songs}, {d["song"]: d["difference"] for d in differences}
+    rows = [stats.raw_row(s, "random_locator", diff.get(s), seed, s in ran) for s in SONGS]
+    stats.write_raw_table(ctx.out_dir, rows, "random_locator", skipped=["aggregation"])
+
+
 def analyze(ctx):
     return clean(scored_result(ctx))
 
@@ -121,6 +130,7 @@ def scored_result(ctx):
         base = sum(a["baseline"] for a in prim) / len(prim)
         differences.append({"song": song, "pairs": len(prim), "mentioned": k, "recall": k / len(prim),
                             "baseline": base, "difference": k / len(prim) - base})
+    raw_table(ctx, songs, differences, seed)
     if not differences:
         return {"outcome": "not_estimable", "reason": "no song has a scored pair", "coverage": coverage}
 

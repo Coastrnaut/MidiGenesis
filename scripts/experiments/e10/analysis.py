@@ -130,6 +130,15 @@ def contrast(ev, songs, arm):
     return diffs, w, hl
 
 
+def raw_table(ctx, ev, complete):
+    """C13: E39's raw table of the primary: per song and seed, the unguarded exploit event minus the random-search one;
+    a song the complete-case rule drops is a technical failure at every seed."""
+    rows = [stats.raw_row(song, "random", int(ev[(song, seed, "unguarded")]) - int(ev[(song, seed, "random")])
+                          if song in complete else None, seed, song in complete)
+            for song in SONG_IDS for seed in SEEDS]
+    stats.write_raw_table(ctx.out_dir, rows, "random")
+
+
 def discover(ctx):
     missing = []
     _, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
@@ -160,6 +169,7 @@ def analyze(ctx):
         c["event"] = None
     complete = [s for s in SONG_IDS if all(c["status"] == "observed" for c in cells if c["song"] == s)]
     ev = events(cells, complete)
+    raw_table(ctx, ev, complete)
     for c in cells:
         if (c["song"], c["seed"], c["arm"]) in ev:
             c["event"] = ev[(c["song"], c["seed"], c["arm"])]

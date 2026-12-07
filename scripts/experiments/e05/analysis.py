@@ -14,6 +14,13 @@ import re
 
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "binomial false-pass rate over the invalid items against 0.05 (exact one-sided binomial test, Wilson "
+    "interval); no paired units"
+)
+
 SONGS = "tests/fixtures/r6/main/songs"
 BRIEFS = [f"main-{n:02d}" for n in range(1, 25)]
 PER_CLASS = 50

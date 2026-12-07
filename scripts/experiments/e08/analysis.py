@@ -18,6 +18,13 @@ import time
 
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "binomial rate of histories with a lost or corrupted revision against 0.01 (exact one-sided binomial "
+    "test, rule of three); no paired units"
+)
+
 SONGS = "tests/fixtures/r6/main/songs"
 ALL_SONGS = [f"main-{n:02d}" for n in range(1, 25)]
 OPS = ("commit", "branch_commit", "merge")

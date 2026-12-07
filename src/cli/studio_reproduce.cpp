@@ -131,6 +131,12 @@ Result<Json> cmdReproduce(Invocation& inv) {
         if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
         engineMode = *m;
     }
+    std::optional<gen::EngineFamily> engineFamily;  // MG-897: only with --engine-family
+    if (params["engine_family"].isString()) {
+        engineFamily = gen::engineFamilyFromName(params["engine_family"].asString());
+        if (!engineFamily)
+            return Result<Json>::fail("studio.usage.engine_family", std::string("--engine-family must be one of ") + gen::kEngineFamilyValues);
+    }
 
     Json out = Json::object();
     std::string source;
@@ -190,7 +196,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.recordedName = fileName(path);
     }
 
-    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode);
+    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared));
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -206,6 +212,16 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["seed"] = Json(seed);
     out["smf_sha256"] = r.smfSha256;
     out["engine_mode"] = gen::engineModeName(engineMode);
+    if (engineFamily) {  // MG-897: named, with its cell counts, only when the option is given (otherwise unchanged)
+        Json f = Json::object();
+        f["name"] = gen::engineFamilyName(*engineFamily);
+        f["engine_cells"] = Json(static_cast<std::uint64_t>(r.familyCounts.engineCells));
+        f["substituted"] = Json(static_cast<std::uint64_t>(r.familyCounts.substituted));
+        f["kept_declared"] = Json(static_cast<std::uint64_t>(r.familyCounts.keptDeclared));
+        f["fallback"] = Json(static_cast<std::uint64_t>(r.familyCounts.fallback));
+        f["authored_cells"] = Json(static_cast<std::uint64_t>(r.familyCounts.authoredCells));
+        out["engine_family"] = f;
+    }
     out["tracks"] = tracksJson(r.tracks);
     out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
     if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
@@ -242,13 +258,15 @@ void addReproduceCommand(Registry& r) {
         "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded MGL plan file (MGL text or MGL JSON, at most 1 MiB)"},
         "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the recorded SMF to compare with, per track"},
         "expect_sha256": {"type": "string", "minLength": 1, "maxLength": 128, "description": "the recorded SMF sha256 (64 hex)"},
-        "engine_mode": {"type": "string", "minLength": 1, "maxLength": 64, "description": "default (the default) or boundary-aware (MG-760)"}}})js";
+        "engine_mode": {"type": "string", "minLength": 1, "maxLength": 64, "description": "default (the default) or boundary-aware (MG-760)"},
+        "engine_family": {"type": "string", "minLength": 1, "maxLength": 64, "description": "declared (the plan's engines), primary, alternate or contrast (MG-897)"}}})js";
     const std::string build = R"js({"type": "object", "required": ["compiler", "fpMode", "buildType", "engineVersion"], "properties": {
         "compiler": {"type": "string"}, "fpMode": {"type": "string"}, "buildType": {"type": "string"}, "engineVersion": {"type": "string"}}})js";
     const std::string output = std::string(R"js({"type": "object", "required": ["source", "plan_sha256", "seed", "smf_sha256", "engine_mode", "tracks", "build",
         "build_match", "expected", "outcome", "mismatches"], "properties": {"source": {"type": "string", "enum": ["file", "workspace"]},
         "file": {"type": "string"}, "revision": {"type": "string"}, "plan_sha256": {"type": "string"}, "seed": {"type": "integer"},
-        "smf_sha256": {"type": "string"}, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"]}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
+        "smf_sha256": {"type": "string"}, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"]},
+        "engine_family": {"type": "object", "required": ["name", "engine_cells", "substituted", "kept_declared", "fallback", "authored_cells"], "properties": {"name": {"type": "string", "enum": ["declared", "primary", "alternate", "contrast"]}, "engine_cells": {"type": "integer", "minimum": 0}, "substituted": {"type": "integer", "minimum": 0}, "kept_declared": {"type": "integer", "minimum": 0}, "fallback": {"type": "integer", "minimum": 0}, "authored_cells": {"type": "integer", "minimum": 0}}}, "tracks": {"type": "array", "items": {"type": "object", "required": ["index", "name", "sha256", "bytes"],
         "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "sha256": {"type": "string"}, "bytes": {"type": "integer"}}}},
         "build": )js") + build + R"js(, "recorded_build": )js" + build +
                                R"js(, "build_match": {"type": "string", "enum": ["same", "different", "unknown"]},
@@ -267,7 +285,11 @@ void addReproduceCommand(Registry& r) {
     c.examples = {{{"studio", "reproduce", "--mgl", "{song}", "--seed", "20261203", "--json"}, 0,
                    "re-realise a plan file with its seed and print the SMF and per-track sha256 (outcome not_compared)"},
                   {{"studio", "reproduce", "--mgl", "{song}", "--expect-sha256", "zz", "--json"}, 2,
-                   "an expected sha256 that is not 64 hex characters is a usage error"}};
+                   "an expected sha256 that is not 64 hex characters is a usage error"},
+                  {{"studio", "reproduce", "--mgl", "{song}", "--seed", "20261203", "--engine-family", "primary", "--json"}, 0,
+                   "re-realise the plan with the primary engine family (MG-897) and print its cell counts"},
+                  {{"studio", "reproduce", "--mgl", "{song}", "--engine-family", "nope", "--json"}, 2,
+                   "an unknown engine family is a usage error (studio.usage.engine_family)"}};
     CommandRow row{"reproduce",
                    "re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid "
                    "and/or --expect-sha256 per track",

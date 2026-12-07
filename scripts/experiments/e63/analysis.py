@@ -24,6 +24,13 @@ from statistics import NormalDist
 import corpus
 import stats
 
+# C13 (amendment (h), docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md): no mg.multiverse.raw/1
+# table; the runner lists this reason in the manifest's raw_tables and E39 lists the primary as not covered.
+RAW_TABLE_NOT_REPRESENTABLE = (
+    "difference of the means of two independent prompt sets (held-out minus tuning) against the margin -0.15 "
+    "(two-sample bootstrap); no paired units"
+)
+
 SEEDS = (20261203, 20261204, 20261205)
 CHECK_SEED = 2026  # the E57 equality check (R6-221 primary seed)
 MARGIN = -0.15

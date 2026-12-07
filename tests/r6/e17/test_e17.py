@@ -18,7 +18,8 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+import entry_plant as EP  # noqa: E402
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
@@ -81,18 +82,24 @@ BARS = [4, 5, 6, 7, 8]  # bar k (1..4) starts boundary k: a = (4 + k) / 4, b = (
 class Sim:
     """A simulated studio CLI and runner context. `plant(song, seed, mode, kind, env)` may change an envelope."""
 
-    def __init__(self, tmp, cat=None, seeds=None, plant=None, crash=(), smf_plant=None, plant_route=None):
+    def __init__(self, tmp, cat=None, seeds=None, plant=None, crash=(), smf_plant=None, plant_route=None,
+                 no_counts=False, plans=None, strategy_catalog=True):
         self.root, self.out_dir = tmp, tmp / "out"
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.bin_dirs, self.seeds = {"release": tmp}, list(seeds or SEEDS + [20261208])
         self.cat = cat or catalog()
         self.plant, self.crash, self.smf_plant = plant, set(crash), smf_plant
         self.plant_route = plant_route  # plants on the snapshot envelope (kind snapshot)
+        self.no_counts = no_counts  # C14: this build's envelopes carry no transition_counts
         self.calls, self.excluded, self.checks = [], [], []
         songs = tmp / "tests/fixtures/r6/main/songs"
         songs.mkdir(parents=True, exist_ok=True)
-        for s in SONGS:
-            (songs / f"{s}.mgl").write_text("MGL 1\n", encoding="utf-8")
+        for s in SONGS:  # hand-built dev plans (never the pinned R6-004 text); `plans` plants extra lines
+            (songs / f"{s}.mgl").write_text("MGL 1\n" + (plans or {}).get(s, ""), encoding="utf-8")
+        if strategy_catalog:  # the generated strategy catalog (engine registry) the plan scan reads
+            cat_path = tmp / "docs/lab/reference/catalog/strategies.md"
+            cat_path.parent.mkdir(parents=True, exist_ok=True)
+            cat_path.write_bytes((REPO / "docs/lab/reference/catalog/strategies.md").read_bytes())
 
     def check(self, *a):
         self.checks.append(a)
@@ -131,9 +138,9 @@ class Sim:
         env = {"ok": True, "result": {"seams": seams(song, mode, variant), "report": {"metrics": [  # the real shape
             {"id": "seam.pitch_jump", "value": 0.4, "unknown": False},
             {"id": "m.flow", "value": 0.51 if mode == "boundary-aware" else 0.5, "unknown": False}]},
-            "realisation": dict(real),
-            "transition_counts": {"transition.tr_lift": 3 if variant and mode == "boundary-aware" else 0},
-            "warnings": []}}
+            "realisation": dict(real), "warnings": []}}
+        if not self.no_counts:
+            env["result"]["transition_counts"] = {"transition.tr_lift": 3 if variant and mode == "boundary-aware" else 0}
         if self.plant:
             self.plant(song, seed, mode, "unhumanised" if unhum else "default", env, variant)
         return 0, env
@@ -144,6 +151,10 @@ def seams(song, mode, variant):
     ba = mode == "boundary-aware"
     subs = ["PAC", "HC", None, "DC"] if ba and i < 20 else ["PAC", "none", None, "PC"]
     hc = (0.3 if ba else 0.2) + (0.1 if variant and ba else 0.0)
+    tracks = [{"index": 0, "name": "LEAD", "identity_sha256": f"id-{song}", "notes_sha256": "l" * 64}]
+    if variant:  # the TRANSITION track responds to boundary-aware mode except on main-07 (planted inactive)
+        tracks.append({"index": 1, "name": "TRANSITION", "identity_sha256": f"tid-{song}",
+                       "notes_sha256": ("a" if ba and song != "main-07" else "b") * 64})
     rows = []
     for k in range(1, 5):
         rows.append({"index": k, "tick": k * BAR, "bar": k + 1, "section_before": f"S{k}", "section_after": f"S{k + 1}",
@@ -154,7 +165,7 @@ def seams(song, mode, variant):
     return {"schema": "mg.seam_report/2", "boundaries": rows, "cadence_scope": "monophonic_tracks",
             "cadence_scope_flags": [], "cadence_quantisation_guard": "v2_onset_pre1",
             "song": {"seam.cadence_at_boundary": {"value": 0.0}},
-            "scored_notes": {"notes_sha256": "n" * 64, "tracks": [{"index": 0, "identity_sha256": f"id-{song}"}]}}
+            "scored_notes": {"notes_sha256": "n" * 64, "tracks": tracks}}
 
 
 class Entry:
@@ -167,7 +178,10 @@ def run(mod, **kw):
         sim = Sim(tmp, **{k: v for k, v in kw.items() if k != "variants"})
         if kw.get("variants"):
             kw["variants"](tmp)
-        return mod.analyze(sim), sim
+        res = mod.analyze(sim)
+        raw = sim.out_dir / "raw.json"
+        sim.raw = json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None
+        return res, sim
     finally:
         cleanup_temp(tmp)
 
@@ -334,6 +348,8 @@ def main() -> int:
            "a failed seed is excluded and the song valued over the paired seeds")
     res, _ = run(mod, crash={("main-12", sd, "default", "snapshot") for sd in SEEDS})
     expect(res["excluded_technical"] == ["main-12"] and res["primary"]["n_units"] == 23, "a song with no paired seed")
+    EP.raw_table_checks(type("C", (), {"expect": staticmethod(expect)}), "E17", lambda: (lambda r: (r[0], r[1].raw))(
+        run(mod, plant=drift, crash={("main-12", sd, "default", "snapshot") for sd in SEEDS})), failed=["main-12"])
 
     # MG-766 off: transition counts, then a transition-off engine mode
     res, _ = run(mod, plant=lambda s, sd, m, k, env, v: env["result"]["transition_counts"].update(
@@ -344,6 +360,40 @@ def main() -> int:
                  smf_plant=lambda s, sd, m, data: data + b"x" if (s, m) == ("main-08", "boundary-aware") else data)
     expect(res["mg766_changed"] == ["main-08"] and "boundary-melody" in res["adapter"]["mg766_off"],
            f"SMF bytes differ from the transition-off mode: {res.get('mg766_changed')}")
+
+    # C14 (research 75cad296a): no transition-off mode and no transition_counts -> None, never False
+    sim3 = Sim(Path(tempfile.mkdtemp(prefix="r6-e17-")), no_counts=True)
+    r = mod.realise(sim3, str(sim3.root / "tests/fixtures/r6/main/songs/main-02.mgl"), "main-02", SEEDS[0],
+                    "boundary-aware", "original")
+    expect(r["mg766_differs"] is None and r["mg766_differs"] is not False and r["transition_counts"] is None
+           and r["mg766_reason"] == "no transition-off mode and no transition_counts on this build",
+           f"planted envelope without transition_counts -> mg766_differs None with its reason: {r['mg766_differs']!r}")
+    cleanup_temp(sim3.root)
+    res, _ = run(mod, no_counts=True)
+    chk = res.get("mg766_check") or {}
+    scan = chk.get("plan_scan") or {}
+    expect(chk.get("mechanical") == "not available" and chk.get("reasons") == [mod.NO_MG766_CHECK]
+           and len(chk.get("songs_unchecked") or []) == 24 and res["mg766_changed"] == [],
+           f"mechanical MG-766 check reported not available, nothing listed as changed: {chk}")
+    expect(scan.get("status") == "scanned" and scan.get("engines") == sorted(
+        ["riser_build", "tr_dropout", "tr_drum_fill", "tr_energy_ramp", "tr_motif_pickup", "tr_pivot_bridge",
+         "tr_register_sweep", "tr_rhythmic_thinning"]) and scan.get("count") == 0 and scan.get("of") == 24,
+           f"plan scan reads the 8 transition engines from the catalog and finds 0 of 24: {scan}")
+    expect("plan scan" in res["attribution"] and "mechanical MG-766 check was not available" in res["attribution"]
+           and "0 of 24" in res["attribution"] and chk.get("attribution_by_song") == {},
+           f"attribution rests on the plan scan: {res['attribution']}")
+    expect(res["outcome"] == "support", "the unavailable MG-766 check never changes the primary")
+    res, _ = run(mod, no_counts=True, plans={"main-03": "TRACK T { ENGINE tr_dropout; ROLE LEAD }\n",
+                                             "main-04": "// TRACK T { ENGINE riser_build }\n/* ENGINE tr_drum_fill */\n"
+                                                        "TRACK K { ENGINE comp_block }\n"})
+    chk = res.get("mg766_check") or {}
+    expect(chk["plan_scan"]["count"] == 1 and chk["plan_scan"]["songs_with_hits"] == {"main-03": ["tr_dropout"]}
+           and chk["attribution_by_song"] == {"main-03": "unverified"} and "1 of 24" in res["attribution"]
+           and "unverified" in res["by_construction"]["seam.density_step"],
+           f"a plan naming a transition engine is unverified; commented engines are not hits: {chk}")
+    res, _ = run(mod, no_counts=True, strategy_catalog=False)
+    expect(res["mg766_check"]["plan_scan"]["status"] == "catalog_missing" and "could not run" in res["attribution"]
+           and len(res["mg766_check"]["attribution_by_song"]) == 24, "no catalog: every unchecked song unverified")
 
     # sep/1
     def poly(song, seed, mode, kind, env, variant):
@@ -391,6 +441,13 @@ def main() -> int:
            f"manipulation check counts: {ex['manipulation_check']}")
     expect(not list(p_keys(ex)) and "claim-free" in ex["label"], "exploratory block has no p and is claim-free")
     expect(res["outcome"] == "support", "the exploratory block never changes the primary")
+
+    res, _ = run(mod, no_counts=True, variants=planted)
+    mc = res["exploratory"].get("manipulation_check") or {}
+    expect("TRANSITION-track" in mc.get("method", "") and mc.get("inactive") == ["main-07"]
+           and mc["by_song"]["main-07"] == "transition engine inactive"
+           and mc["by_song"]["main-01"] == "transition engine active" and len(mc["by_song"]) == 24,
+           f"no transition_counts: TRANSITION-track notes compared, identical notes -> inactive: {mc}")
 
     def tampered(t):
         mod.VARIANT_SET_SHA256 = plant_variants(t, tamper="plan")

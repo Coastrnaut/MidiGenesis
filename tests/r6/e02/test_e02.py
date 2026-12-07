@@ -182,6 +182,9 @@ def bounded_dry_run(c, dev_bin):
                  f"bounded dry run: primary on 2 units; S1 absent sources not_estimable: {res['primary']}")
         man = json.loads((p.out / "manifest.json").read_text(encoding="utf-8"))
         c.expect(man.get("mode") == "dry", f"never of record: mode {man.get('mode')}")
+        raw = p.out / "raw.json"
+        c.expect(raw.is_file() and man.get("raw_tables") == {"raw.json": hashlib.sha256(raw.read_bytes()).hexdigest()},
+                 f"C13: the manifest lists the raw table's sha256: {man.get('raw_tables')}")
 
 
 def main(argv=None) -> int:
@@ -232,7 +235,7 @@ def main(argv=None) -> int:
     c.expect(sim.sha_ok and outs["ablations.json"]["analysis_sha256"] and
              sim.calls[0][:2] == ["metrics", "card"], "SC-002 every ablated file in the manifest with its sha256, "
              "written before the first realisation")
-    c.expect(sorted(outs) == ["ablations.json", "offtarget.json", "pairs.json", "realisations.json", "redteam.json"],
+    c.expect(sorted(outs) == ["ablations.json", "offtarget.json", "pairs.json", "raw.json", "realisations.json", "redteam.json"],
              f"FR-009 evidence files: {sorted(outs)}")
     sec = {s["id"]: s for s in res["secondaries"]}
     c.expect(set(sec) == {"E02.theme", "E02.register"} and sec["E02.register"]["p_raw"] == 1.0 and
@@ -283,6 +286,8 @@ def main(argv=None) -> int:
     c.expect(res["primary"]["n_units"] == 23 and any("main-03/flat" in u for u, _ in sim.excluded) and
              res["primary"]["mde"] > 0, f"a crash excludes the realisations, listed; the pair drops (n 23): "
              f"{res['primary']['n_units']} {sim.excluded[:2]}")
+    EP.raw_table_checks(c, "E02", lambda: (lambda r: (r[0], r[2].get("raw.json")))(run(crash={"main-03.flat"})),
+                        failed=["main-03"])
     keys = [k for k in json.dumps(res) .split('"') if run_experiment.freeze.P_WORD.fullmatch(k)]
     c.expect(keys.count("p_raw") == 3 and set(keys) == {"p_raw"}, f"p-named keys only at p_raw: {keys}")
 

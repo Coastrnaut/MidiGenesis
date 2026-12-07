@@ -183,7 +183,7 @@ def main(argv=None) -> int:
     c.expect(p.get("method") == "wilcoxon_signed_rank_exact" and len(p.get("interval") or []) == 2 and
              "mde" in p, "primary carries method, 95% interval and MDE")
     c.expect(set(files) == {"anytime-curves.json", "stop-rules.json", "repair-vs-resample.json",
-                          "objective-seam-ids.json"} and
+                          "objective-seam-ids.json", "raw.json"} and
              sim.traces_written, f"result tables and traces written: {sorted(files)}")
     curves = files["anytime-curves.json"]
     c.expect(curves["L"][-1] >= curves["O"][0] and all(x <= y + 1e-12 for x, y in zip(curves["L"], curves["L"][1:])),
@@ -242,6 +242,8 @@ def main(argv=None) -> int:
     c.expect(("main-02|2|L|main", "crash exit 3221225477") in sim.excluded and
              any(x["status"] == "excluded" for x in res["coverage"]),
              f"US2-4 a crash is excluded and listed: {sim.excluded[:3]}")
+    EP.raw_table_checks(c, "E29", lambda: (lambda r: (r[0], r[2].get("raw.json")))(
+        simulate(c, mod, "L_better", crash="main-02|2|loop")), failed=["main-02"])
 
     res, sim, _ = simulate(c, mod, "L_better", recorded=True)  # US3 AS2, AS3
     rs = res["secondary"]["recorded_plan_stratum"]

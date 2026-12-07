@@ -131,7 +131,8 @@ std::string importScope(const LegacyRead& r) {
     return s;
 }
 
-Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed, gen::EngineMode engineMode) {
+Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed, gen::EngineMode engineMode,
+                              gen::EngineFamily family) {
     using R = Result<LegacyRead>;
     LegacyRead r;
     r.format = format;
@@ -197,8 +198,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             mgl::CompileOptions o;
             o.seed = seed;
             o.engineMode = engineMode;  // MG-891: the realisation only
+            o.engineFamily = family;  // MG-897
             auto compiled = mgl::compile(*parsed.document, o);
             if (!compiled.ok()) return planError(compiled.diagnostics);
+            r.familyCounts = compiled.familyCounts;
             for (const auto& d : compiled.diagnostics)
                 if (d.severity == mgl::Severity::Warning) r.warnings.push_back(d.code + ": " + d.message);
             mgl::Project project{*parsed.document, *compiled.composition};

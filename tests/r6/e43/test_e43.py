@@ -169,6 +169,13 @@ def simulated(c, mod):
     res, sim, _ = run(mod, crash={("song-03", mod.SEEDS[1])})
     c.expect(res["outcome"] == "support" and res["primary"]["n_units"] == 11 and
              any(u == f"H:song-03:{mod.SEEDS[1]}" for u, _ in sim.excluded), "a crashed song is excluded and listed (n 11)")
+    saved = mod.of_record  # C13: the table is written by the run of record only; here on the synthetic stand-in
+    mod.of_record = lambda ctx: True
+    try:
+        EP.raw_table_checks(c, "E43", lambda: (lambda r: (r[0], r[2].get("raw.json")))(
+            run(mod, crash={("song-03", mod.SEEDS[1])})), failed=["song-03"])
+    finally:
+        mod.of_record = saved
 
     with tempfile.TemporaryDirectory() as td:
         sim = Sim(Path(td), mod)
