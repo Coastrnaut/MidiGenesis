@@ -12,7 +12,9 @@ Ports of scripts/experiments/evidence.py `bundle` and `verify` (MG-791), the bun
 --reference --candidate` (MG-795, `compare_bundles` and the compare-mode report) and `lineage write|query|check`
 (MG-796). Acceptance rows of docs/lab/paper/v2/equivalence-checklist.md section 5: O6 (bundle write and verify), O7
 (the bundle-pair comparison part) and O8 (lineage), on mock or dry-run development and synthetic inputs only (5.1).
-The clean-room checkout, build and pipeline run (`cleanroom --commit`) stay with the orchestration group. The Python
+The clean-room checkout, build and pipeline run (`cleanroom --commit`) and the release cases of O8 (release
+assemble/check) stay with the orchestration group; the O6 `selfcheck` part and its planted outbound connection are
+MG-908's (G1). The Python
 stays the oracle until the removal features; this feature adds no caller switch.
 
 ## Clarifications
@@ -161,13 +163,18 @@ check those chains later.
 - **FR-007**: `mg_evidence lineage check BUNDLE [--lineage DIR]` MUST validate structure, walk every chain and compare
   every recorded value with the bundle in evidence.py's order, returning `lineage_ok` or `lineage_broken` with the
   same broken items (id and reason), sorted by id.
+  The default lineage folder of check is `lineage/` beside the bundle.
 - **FR-008**: `mg_evidence lineage query ID [--lineage DIR]` MUST return the same object as evidence.py
-  `lineage_query` (id, complete, missing, chain with each node's attributes and id).
+  `lineage_query` (id, complete, missing, chain with each node's attributes and id); default folder `./lineage`.
 - **FR-009**: Every command MUST use the mg_evidence envelope and exit table (0 done, 2 usage, 3 io, 5 validation);
   each refusal MUST map to the same exit code as the Python command; result objects have schemas under
   docs/cli/schema/.
 - **FR-010**: The commands MUST read and write only the files named on their command line and their stated default
   locations; no network connection, no Qt, no process start.
+- **FR-012**: Each written JSON file MUST use the Python form of its call site: bundle-manifest.json and
+  environment.json `json.dumps(indent=2, sort_keys=True)` (non-ASCII escaped); canonical `.json` content, lineage
+  records and cleanroom-report.json `json.dumps(indent=2, sort_keys=True, ensure_ascii=False)`; `.jsonl` content and
+  the root hashes `json.dumps(sort_keys=True, separators=(",", ":"), ensure_ascii=False)`.
 - **FR-011**: Equivalence MUST be shown by CTests `evidence.r7_bundle` and `evidence.r7_lineage` that run a short
   oracle (`python -I`) importing evidence.py on planted inputs built by the test from D/S/P classes only, and compare
   bytes and canonical JSON with mg_evidence; the oracles go with the Python in the removal features.
