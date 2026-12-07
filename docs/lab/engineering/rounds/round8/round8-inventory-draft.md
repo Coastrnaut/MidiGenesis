@@ -318,7 +318,7 @@ Source: `git ls-files '*.py'` and `wc -l` on main at 68ff31f9f (this never walks
 | `docs/lab/paper/exp/x567_run.py` | 239 | research | Paper experiments X5 (roundtrip), X6 (metric perturbation validity) and X7 (Pareto vs scalar), as preregistered. | untouched |
 | `docs/lab/paper/exp/x8_analyze.py` | 660 | research | Paper experiment X8 (RP-164) analysis, as fixed in x8-plan.md. | untouched |
 | `docs/lab/paper/exp/x8_run.py` | 191 | research | Paper experiment X8 (RP-164). | untouched |
-| `docs/lab/paper/peer-review/decisions.py` | 67 | research | Lead decisions per peer-review objection id (data table). | untouched |
+| `docs/lab/paper/archive/review-wave1/decisions.py` | 67 | research | Lead decisions per peer-review objection id (data table). | untouched |
 | `docs/lab/paper/tools/build_sources.py` | 769 | research | Build the paper's source register. | untouched |
 | `docs/lab/paper/tools/citation_health.py` | 341 | research | RP-180 citation-health builder (research tool, standard library only). | untouched |
 | `docs/lab/paper/tools/downloads.py` | 245 | research | Download the paper's source PDFs listed in sources.json (tools/build_sources.py) into docs/lab/pdf (gitignored). | untouched |
