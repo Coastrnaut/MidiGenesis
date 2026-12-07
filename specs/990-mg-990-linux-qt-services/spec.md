@@ -71,7 +71,7 @@ run a worker (`sandbox.unavailable`) and the native MIDI ports list no devices a
 **Why this priority**: refusing is the safe default; a Linux sandbox (namespaces) and ALSA MIDI are separate work.
 
 **Independent Test**: `qt.r7_linux_services` on Linux checks the sandbox refusal and the empty native port lists; on
-Windows it checks that the native port API name is unchanged (`winmm`) and the sandbox availability call answers.
+Windows it checks that the native port API name is unchanged (`WinMM`) and the sandbox availability call answers.
 
 **Acceptance Scenarios**:
 

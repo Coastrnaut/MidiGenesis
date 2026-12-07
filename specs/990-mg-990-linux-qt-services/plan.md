@@ -1,113 +1,57 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Linux Qt services (MG-990)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-989-991-linux-qt-hosts` (group L3) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/990-mg-990-linux-qt-services/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Give the Qt service layer and the workspace adapter real Linux branches where they had none or a Windows-only body:
+the project lock gets a POSIX implementation (open-file-description lock on the same lock byte, same description JSON
+and the same diagnosis text, now shared by both platforms); the FluidSynth and projectM loaders get a Linux branch
+(absolute path, Linux library name, ELF64 x86-64 shared-object image check, dlopen with RTLD_NOW | RTLD_LOCAL); a small
+portable helper (native_library) holds the library-name and image checks so they are tested on every platform. The
+sandbox and native MIDI ports keep their existing refusals on Linux (verified by test). Windows code paths keep their
+calls, codes and messages.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC; GCC/Clang on Linux)
+**Primary Dependencies**: Qt 6 Core; POSIX (fcntl, dlfcn) on Linux; `${CMAKE_DL_LIBS}`
+**Storage**: `<dir>/workspace.lock` (unchanged format)
+**Testing**: `qt.r7_linux_services` (mg_qt_tests runner, links mg_qtsupport and mg_workspace_qt)
+**Target Platform**: Windows x64 (byte-identical), Linux x64
+**Constraints**: no downloads, no dialogs, mg_core Qt-free, Windows unchanged
+**Scale/Scope**: 5 source files changed, 2 new (native_library.h/.cpp), 1 test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I: Windows paths unchanged; Linux per the 2026-12-06 amendment. PASS
+- II: no network, nothing downloaded; sandbox refusal keeps the offline rule. PASS
+- III: optional libraries loaded only from a user-given absolute path with checks first. PASS
+- IV: MIDI output path unchanged. PASS
+- V: test written with planted images and a real lock file. PASS
+- VI: Linux-only cases skip with a named reason on Windows; no Linux run is claimed from the agent machine. PASS
+- VII: lock description carries no host, user or path. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/qt/native_library.h   # new: LibraryFormat, hasLibraryFileName, libraryImageProblem (+ POSIX open/symbol/close)
+src/qt/native_library.cpp                 # new
+src/qt/fluidsynth_loader.cpp              # windows.h only on Windows; Linux load branch
+src/qt/projectm_library.cpp               # Linux load branch, dtor, initGlew "not_loaded"
+src/qt/CMakeLists.txt                     # UNIX: ${CMAKE_DL_LIBS}
+src/workspace_qt/project_lock.cpp         # shared diagnosis helpers; POSIX branch (open, F_OFD_SETLK, pread/pwrite)
+tests/r7/linux_qt/test_r7_linux_services.cpp, linux_qt.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+src/qt/sandbox.cpp and src/qt/midi_devices.cpp keep their non-Windows refusals (no code change needed beyond review).
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Out of scope (follow-ups reported to the lead)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Linux worker sandbox (namespaces, resource limits); ALSA sequencer MIDI ports.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
