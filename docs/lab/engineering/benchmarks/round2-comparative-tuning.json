@@ -56,18 +56,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.441496,
-   "fitness_start": 0.436633,
-   "midi_sha256": "9c057080e620b2f1a8771c8fa5ed0d0fb09350261bf842cd14b44d0deac562b0",
+   "evaluations": 11,
+   "fitness_end": 0.441112,
+   "fitness_start": 0.437674,
+   "midi_sha256": "6d9d2774b3e6d18745a75c89ed9e091f16dfd952fecbd052bc6f3fa5c052c1ec",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.020284,
+    "O3": 0.028906,
     "O4": 0.069767,
-    "O5": 0.547945
+    "O5": 0.521127
    },
    "prompt": "P001",
    "proposals": 24,
@@ -80,7 +80,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "6346285fddd1f41fe4fdb36460e52386925a2f7d9ccd9d418f48c0c9c2954278",
+   "midi_sha256": "f425aa80fc842eb009cfdf0ad217e4103cb890c0f96be398d751c849b1e22856",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -132,18 +132,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 13,
-   "fitness_end": 0.429066,
-   "fitness_start": 0.428772,
-   "midi_sha256": "15a8e8914712d8dde951e85c99fd26d93c2dfefec4dcafb57a5ce906b71cc0b3",
+   "evaluations": 14,
+   "fitness_end": 0.444313,
+   "fitness_start": 0.43048,
+   "midi_sha256": "34866ae793cd2fb632ffe7ff5275983de760ef55f3b5658bb454e839506ba364",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.750659,
-    "O4": 0.093023,
-    "O5": 0.438596
+    "O3": 0.767899,
+    "O4": 0.069767,
+    "O5": 0.45
    },
    "prompt": "P001",
    "proposals": 24,
@@ -156,7 +156,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "265cc523aec6e8e31401f5e00a6797c0a9c1b18fcd07a7a4125238714db16668",
+   "midi_sha256": "bcb85dfb2f97bd1d5f6d2b951501f5b96f41915149439d89d04b94f72fdd566e",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -208,18 +208,18 @@
    "status": "ok"
   },
   {
-   "accepted": 4,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 17,
-   "fitness_end": 0.51644,
-   "fitness_start": 0.413352,
-   "midi_sha256": "141da7ab697fa21f5e74937f281a00c92b9823a3f8a19d0845102eb487c1198e",
+   "fitness_end": 0.423695,
+   "fitness_start": 0.41456,
+   "midi_sha256": "45d736e72f717f7e7de85212b0eaf69f619984927544825071055e7e53887fc9",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.053012,
-    "O4": 0.023256,
-    "O5": 0.722772
+    "O3": 0.352726,
+    "O4": 0.116279,
+    "O5": 0.538462
    },
    "prompt": "P001",
    "proposals": 24,
@@ -232,7 +232,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "c0261e7d57a8c68c8344b61169e83d1f54eee33901cd726769814a40edc1d1b5",
+   "midi_sha256": "da36404a4b327296df7d4c2c7eb6d8586eea25a722f97345729b672f20afb336",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -270,13 +270,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "c526f69c86fe9fac716c2891d90a80f3c952e972a7d6160080f9e29c9a017fbc",
+   "midi_sha256": "8beb89a8834d7f32e860c1cc55f4f40e21d059f7d4f3ec84ad47b6f49c24a9ef",
    "outcomes": {
-    "O1": 0.5,
+    "O1": 0.678571,
     "O2": 1.0,
-    "O3": 0.989439,
-    "O4": 0.157895,
-    "O5": 0.183673
+    "O3": 0.82164,
+    "O4": 0.109091,
+    "O5": 0.670213
    },
    "prompt": "P002",
    "proposals": 0,
@@ -284,22 +284,98 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.592642,
+   "fitness_start": 0.585705,
+   "midi_sha256": "b77446b496d3e3357d199f2bf99fe2a649554c11333b3084e7c402631a443e16",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.817961,
+    "O4": 0.363636,
+    "O5": 0.83908
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fa1c8cc398ead6073aa8893bf477da3fdb8de3a731f5e1d9aa7b360fb6fb3974",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.81708,
+    "O4": 0.363636,
+    "O5": 0.835294
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.622814,
+   "fitness_start": 0.622725,
+   "midi_sha256": "2e96f0c676b2d29fd82485dd1cb16fd1cbc230b780c7b26dee1302acf180d01a",
+   "outcomes": {
+    "O1": 0.678571,
+    "O2": 1.0,
+    "O3": 0.822006,
+    "O4": 0.109091,
+    "O5": 0.72093
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d27b60b045a2a217262087cf67c9111f47157e69286c727be44283656529aa81",
+   "outcomes": {
+    "O1": 0.714286,
+    "O2": 1.0,
+    "O3": 0.844133,
+    "O4": 0.090909,
+    "O5": 0.8
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.328549,
-   "fitness_start": 0.32821,
-   "midi_sha256": "c673b4b9277e038aaa12e0837b2c1f103c3c763520bd59cfb2e32be5d7155842",
+   "fitness_end": 0.52579,
+   "fitness_start": 0.522614,
+   "midi_sha256": "0dd8fd55848b615d1bd30d55a0c6023ea5fb62043be9314ac849bffab8be0163",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.902689,
-    "O4": 0.443038,
-    "O5": 0.258099
+    "O3": 0.758686,
+    "O4": 0.218182,
+    "O5": 0.652542
    },
    "prompt": "P002",
    "proposals": 24,
-   "seed": 2026,
+   "seed": 7,
    "status": "ok"
   },
   {
@@ -308,36 +384,36 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "52655d3eba79122dd528879a47e8a24659d7bce5ed105f603ec76e0994baef86",
+   "midi_sha256": "d3587d9ead734ec0526f1ca6586d7669fd6978fdf5edbbe326c7450ce9c57929",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.90243,
-    "O4": 0.481013,
-    "O5": 0.258099
+    "O3": 0.763006,
+    "O4": 0.218182,
+    "O5": 0.647059
    },
    "prompt": "P002",
    "proposals": 0,
-   "seed": 2026,
+   "seed": 7,
    "status": "ok"
   },
   {
    "accepted": 3,
    "arm": "A3",
-   "evaluations": 19,
-   "fitness_end": 0.519394,
-   "fitness_start": 0.519363,
-   "midi_sha256": "de133e7fe1c099a113bff927426a1c5369aa77f9cf677092cccf0d72cd9debe3",
+   "evaluations": 18,
+   "fitness_end": 0.680953,
+   "fitness_start": 0.676149,
+   "midi_sha256": "b4a0e25673124b73c2859dc84f2e55ba16cfc055909845d2a3cfb56f595b4e49",
    "outcomes": {
-    "O1": 0.5,
+    "O1": 0.714286,
     "O2": 1.0,
-    "O3": 0.97874,
-    "O4": 0.157895,
-    "O5": 0.183673
+    "O3": 0.844716,
+    "O4": 0.090909,
+    "O5": 0.854167
    },
    "prompt": "P002",
    "proposals": 24,
-   "seed": 2026,
+   "seed": 7,
    "status": "ok"
   },
   {
@@ -346,108 +422,32 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "723a5f596eb67e354d5eeab1fb38a0ae13c9422bfa09782ddd9ae0ecf245c0b6",
+   "midi_sha256": "0940023008687c982a60e70bdc8e65e7052eb02e4964ef71e5a8022255b2f251",
    "outcomes": {
-    "O1": 0.55,
+    "O1": 0.821429,
     "O2": 1.0,
-    "O3": 0.988179,
-    "O4": 0.241379,
-    "O5": 0.238342
+    "O3": 0.829283,
+    "O4": 0.2,
+    "O5": 0.72093
    },
    "prompt": "P002",
    "proposals": 0,
-   "seed": 7,
+   "seed": 99,
    "status": "ok"
   },
   {
    "accepted": 2,
    "arm": "A1",
-   "evaluations": 11,
-   "fitness_end": 0.329263,
-   "fitness_start": 0.329177,
-   "midi_sha256": "c41bb3820dffdc0e2a464f3fb4a53d24fb155a4d1e686859d12d5b86c662c50d",
+   "evaluations": 13,
+   "fitness_end": 0.498397,
+   "fitness_start": 0.493278,
+   "midi_sha256": "063ed4dac054367b35aeac7cc86ad7f5e041e3ed880d6ec5d547f19bb600fc09",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.922615,
-    "O4": 0.556962,
-    "O5": 0.249729
-   },
-   "prompt": "P002",
-   "proposals": 24,
-   "seed": 7,
-   "status": "ok"
-  },
-  {
-   "accepted": 0,
-   "arm": "A2",
-   "evaluations": 1,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "e63ab7911edb5e4aa3b53543fd9729e072ea21d0391db4b4dc472f31b4072f97",
-   "outcomes": {
-    "O1": null,
-    "O2": null,
-    "O3": 0.92252,
-    "O4": 0.556962,
-    "O5": 0.249729
-   },
-   "prompt": "P002",
-   "proposals": 0,
-   "seed": 7,
-   "status": "ok"
-  },
-  {
-   "accepted": 3,
-   "arm": "A3",
-   "evaluations": 17,
-   "fitness_end": 0.533235,
-   "fitness_start": 0.532751,
-   "midi_sha256": "f31ff804a4c8a262e0bfbb2b9a792714082dc4c7744a1395c5fd98cf3353dd7d",
-   "outcomes": {
-    "O1": 0.55,
-    "O2": 1.0,
-    "O3": 0.97795,
-    "O4": 0.224138,
-    "O5": 0.244792
-   },
-   "prompt": "P002",
-   "proposals": 24,
-   "seed": 7,
-   "status": "ok"
-  },
-  {
-   "accepted": 0,
-   "arm": "A0",
-   "evaluations": 1,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "72e61e2eecf3565b53bc439869db4526c42dff218b1b25d488ce20da55c9ca8b",
-   "outcomes": {
-    "O1": 0.65,
-    "O2": 1.0,
-    "O3": 0.988757,
-    "O4": 0.140351,
-    "O5": 0.216931
-   },
-   "prompt": "P002",
-   "proposals": 0,
-   "seed": 99,
-   "status": "ok"
-  },
-  {
-   "accepted": 0,
-   "arm": "A1",
-   "evaluations": 11,
-   "fitness_end": 0.327835,
-   "fitness_start": 0.327835,
-   "midi_sha256": "07a9b32e47c3a349869e5137f51885e6efa2e676ac66951205d736890e5b8f7f",
-   "outcomes": {
-    "O1": null,
-    "O2": null,
-    "O3": 0.901025,
-    "O4": 0.43038,
-    "O5": 0.258134
+    "O3": 0.572992,
+    "O4": 0.145455,
+    "O5": 0.746479
    },
    "prompt": "P002",
    "proposals": 24,
@@ -460,13 +460,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "07a9b32e47c3a349869e5137f51885e6efa2e676ac66951205d736890e5b8f7f",
+   "midi_sha256": "312d5846f2ac2d984d3faf636f6acd383064ba1e5a71a40b891231a377d27f7e",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.901025,
-    "O4": 0.43038,
-    "O5": 0.258134
+    "O3": 0.579884,
+    "O4": 0.145455,
+    "O5": 0.760563
    },
    "prompt": "P002",
    "proposals": 0,
@@ -476,16 +476,16 @@
   {
    "accepted": 3,
    "arm": "A3",
-   "evaluations": 17,
-   "fitness_end": 0.543682,
-   "fitness_start": 0.543064,
-   "midi_sha256": "7d4b15b99a4bc77f777a9ba3a3c78e540621f72e4cfc01619cbbdbd4ca05abbc",
+   "evaluations": 18,
+   "fitness_end": 0.66344,
+   "fitness_start": 0.663145,
+   "midi_sha256": "a30241b5e8fd67263a31d46a561854c24d462975a8ac2ff8c19d5813555c0157",
    "outcomes": {
-    "O1": 0.65,
+    "O1": 0.821429,
     "O2": 1.0,
-    "O3": 0.978522,
-    "O4": 0.140351,
-    "O5": 0.21466
+    "O3": 0.826179,
+    "O4": 0.109091,
+    "O5": 0.820225
    },
    "prompt": "P002",
    "proposals": 24,
@@ -498,13 +498,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "46355959430dbf6b44a1f8cbffdac90e7473d3971c01d7a479b3f21a649b563d",
+   "midi_sha256": "97940ab0cfdb4763506b1d7d1bdcbbd94abfa698cf8bfea2162891bc5726d2fe",
    "outcomes": {
     "O1": 0.388889,
     "O2": 1.0,
     "O3": 0.914701,
-    "O4": 0.142857,
-    "O5": 0.740741
+    "O4": 0.2,
+    "O5": 0.772727
    },
    "prompt": "P003",
    "proposals": 0,
@@ -512,17 +512,17 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 17,
-   "fitness_end": 0.581762,
-   "fitness_start": 0.413575,
-   "midi_sha256": "49400e78a1dec907704983bc6b033b3dfc0aff2dfeb69109a26c85b26c03fb12",
+   "fitness_end": 0.576579,
+   "fitness_start": 0.408728,
+   "midi_sha256": "10135b29e5e1962524a2ed7ba464a603a69c7d6c929489f27de491ee9004d073",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.547904,
-    "O4": 0.285714,
+    "O3": 0.553856,
+    "O4": 0.314286,
     "O5": 1.0
    },
    "prompt": "P003",
@@ -536,7 +536,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "65dd53acddc4149a05ef1072e66e44f2bfd919e072efe23eb8c40f4ad6db138c",
+   "midi_sha256": "6125b2ed93ce88801653f04ccfd789f84981cf86adbd7774cf204bf8ff2a9910",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -574,13 +574,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1c515318f59d226175b5cc2bf18c5a55da2469c8f826b5b181fe3ea24ff30124",
+   "midi_sha256": "4035e6b59e82c3e76b2acbc104b62d5ef369ca3f347dfdd7a3dae3edd214cf0e",
    "outcomes": {
     "O1": 0.611111,
     "O2": 1.0,
     "O3": 0.951727,
-    "O4": 0.285714,
-    "O5": 0.653061
+    "O4": 0.257143,
+    "O5": 0.74
    },
    "prompt": "P003",
    "proposals": 0,
@@ -590,16 +590,16 @@
   {
    "accepted": 3,
    "arm": "A1",
-   "evaluations": 15,
-   "fitness_end": 0.449055,
-   "fitness_start": 0.379195,
-   "midi_sha256": "f4ed14ea131c23b055bb5465f2029b1f69108fc61b6ea810e4d75ad509102603",
+   "evaluations": 13,
+   "fitness_end": 0.463393,
+   "fitness_start": 0.375097,
+   "midi_sha256": "5bae778db5a7cacdfc644423a8e80a25014501ee313d42e166599fb30ee25963",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.918386,
-    "O4": 0.314286,
-    "O5": 0.647059
+    "O3": 0.909974,
+    "O4": 0.228571,
+    "O5": 0.705882
    },
    "prompt": "P003",
    "proposals": 24,
@@ -612,7 +612,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "cce82646322b610475f08a5ba4a750be3af813cd660c5ffd9e69175853ba7457",
+   "midi_sha256": "5aa0d0dbd185e0550fd16bdd1f597fe01f2e4c2109b195abb834d6bca4b22f7f",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -650,13 +650,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "13f3c883e83460338357a3ed07b0d943b401be48c07e5fa697f9637394ef50a0",
+   "midi_sha256": "6cf61110eedf521fe93bb8f83b56c9d8453a839e08a2d754237c361241a3a950",
    "outcomes": {
     "O1": 0.5,
     "O2": 1.0,
     "O3": 0.926691,
-    "O4": 0.2,
-    "O5": 0.910448
+    "O4": 0.314286,
+    "O5": 0.920635
    },
    "prompt": "P003",
    "proposals": 0,
@@ -664,16 +664,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 1,
    "arm": "A1",
    "evaluations": 15,
-   "fitness_end": 0.541859,
-   "fitness_start": 0.541573,
-   "midi_sha256": "ea6b11dc1afc7da695ea236f5100bded7f8de52ad1e9009977ea7e7eee01110a",
+   "fitness_end": 0.538454,
+   "fitness_start": 0.538315,
+   "midi_sha256": "b07306923cc6d659042c4c6a0b315979fcedc57159f005553da0e51fd1f550f3",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.672337,
+    "O3": 0.691111,
     "O4": 0.314286,
     "O5": 0.8
    },
@@ -688,7 +688,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "127da2a84b452f286e8a0b70d9abdec3652597903b75ca3edcfced8c6806813c",
+   "midi_sha256": "f77c91ec165edd6e355c6751203efcbaafd0b9344ec855c39e04999616ce3ab7",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -743,9 +743,9 @@
    "accepted": 5,
    "arm": "A1",
    "evaluations": 11,
-   "fitness_end": 0.405277,
-   "fitness_start": 0.402557,
-   "midi_sha256": "5140443a891a1e9dff0138a456b4875f6f33f3610584cef92ed3e1ddb68cb419",
+   "fitness_end": 0.405133,
+   "fitness_start": 0.402339,
+   "midi_sha256": "a1f9f62c0c09dd7d38881c9836ea89b1b01d9d7d24791d5e8e1ff5baa6423018",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -764,7 +764,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "6fd7da50198ef89356a5e93269c33af2addb49133f11bdc66434fa08ed063a4f",
+   "midi_sha256": "deecbbfaa43f95817691ea592e29aa6a5de20151924b21efcc1ea007c1bb73ee",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -819,9 +819,9 @@
    "accepted": 9,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.431703,
-   "fitness_start": 0.420591,
-   "midi_sha256": "ab0d23067d7d89183fa8548e112e4aaa0b63fb3a27f188e361293e6a9196a786",
+   "fitness_end": 0.432086,
+   "fitness_start": 0.42036,
+   "midi_sha256": "903bacf4d858e43f370131cd6a550fbcd39a9c4fa993db04b156a5342b565523",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -840,7 +840,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "a4e34d6c5060fd38efcbd584cc77b68d85c7e04175b067f58573793734157280",
+   "midi_sha256": "5064b1d196eb3b1bad165ef3ba20cd7608b174191dcfead413e96b5db841aa0c",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -895,9 +895,9 @@
    "accepted": 4,
    "arm": "A1",
    "evaluations": 18,
-   "fitness_end": 0.396452,
-   "fitness_start": 0.389514,
-   "midi_sha256": "d76341c2b600e3f31954194ff4d1ffb005ed12430cd43387fb1880c95ed9a409",
+   "fitness_end": 0.396402,
+   "fitness_start": 0.389358,
+   "midi_sha256": "e30d201ff4f974ffdf7aaa4a5c1e1f8afeeefe376bee232d20b3e9530d40ac2c",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -916,7 +916,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "fcefb749afc00879e02a8a123cd8ed15af558c4e6750779de732bd4847eff3d9",
+   "midi_sha256": "2a19beb89effb0eb4c8a869807b1aef77c5a4887972824f29fdb4c7fba29448b",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -959,8 +959,8 @@
     "O1": 0.25,
     "O2": 1.0,
     "O3": 0.83474,
-    "O4": 0.12963,
-    "O5": 0.826087
+    "O4": 0.489362,
+    "O5": 0.669492
    },
    "prompt": "P005",
    "proposals": 0,
@@ -970,10 +970,10 @@
   {
    "accepted": 0,
    "arm": "A1",
-   "evaluations": 12,
-   "fitness_end": 0.845256,
-   "fitness_start": 0.845256,
-   "midi_sha256": "3ea687636e151c013d9fe15d920bc3580028ae7a0ab2ead374401b105582d1d6",
+   "evaluations": 13,
+   "fitness_end": 0.841663,
+   "fitness_start": 0.841663,
+   "midi_sha256": "4130109ae48b5dc45601925afd826aa9e667df3b0b910115368b96af13e6eb7a",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -992,7 +992,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "3ea687636e151c013d9fe15d920bc3580028ae7a0ab2ead374401b105582d1d6",
+   "midi_sha256": "4130109ae48b5dc45601925afd826aa9e667df3b0b910115368b96af13e6eb7a",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1006,18 +1006,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 6,
    "arm": "A3",
-   "evaluations": 21,
-   "fitness_end": 0.690097,
-   "fitness_start": 0.689991,
-   "midi_sha256": "c5fbf1803147d02a37d2d90877d2614861b48ee8db0d82710fe11b23fdc29980",
+   "evaluations": 20,
+   "fitness_end": 0.633044,
+   "fitness_start": 0.630024,
+   "midi_sha256": "03ad3aaef7da898cb2fdfd0009b550b437925006978c91cbad3bb610f4729291",
    "outcomes": {
     "O1": 0.25,
     "O2": 1.0,
-    "O3": 0.836715,
-    "O4": 0.12963,
-    "O5": 0.826087
+    "O3": 0.835494,
+    "O4": 0.489362,
+    "O5": 0.677966
    },
    "prompt": "P005",
    "proposals": 24,
@@ -1035,8 +1035,8 @@
     "O1": 0.321429,
     "O2": 1.0,
     "O3": 0.822319,
-    "O4": 0.142857,
-    "O5": 0.928571
+    "O4": 0.531915,
+    "O5": 0.677419
    },
    "prompt": "P005",
    "proposals": 0,
@@ -1047,9 +1047,9 @@
    "accepted": 6,
    "arm": "A1",
    "evaluations": 20,
-   "fitness_end": 0.847517,
-   "fitness_start": 0.845478,
-   "midi_sha256": "820d8db88f5311482c1be5f0e83a47927e60c8275ffbc87e1dd8cb9fee106598",
+   "fitness_end": 0.844131,
+   "fitness_start": 0.841742,
+   "midi_sha256": "ed1c82f345c0d7e719864fc62159c3d46f710157cdb7c765f99521048afdbdcf",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1068,7 +1068,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "8a2d86b4e1b5a72767100d5d87974ea946a8bcd0554f8daabc1e5b3780cb563b",
+   "midi_sha256": "9e967964d89ff0d0fbb157e2f9b1acc771c67356f1fab6eac368320fd3e66e07",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1084,16 +1084,16 @@
   {
    "accepted": 4,
    "arm": "A3",
-   "evaluations": 19,
-   "fitness_end": 0.713737,
-   "fitness_start": 0.710495,
-   "midi_sha256": "4d62ce20e6631b4be875ef6fff6384935fc2c2875dcd04d3417368edb22a9f70",
+   "evaluations": 21,
+   "fitness_end": 0.627844,
+   "fitness_start": 0.625777,
+   "midi_sha256": "a37940af16f90ffa9edcafdbf6c46cb1999fea374f7183238e1ee8f90d60f85c",
    "outcomes": {
     "O1": 0.321429,
     "O2": 1.0,
     "O3": 0.823176,
-    "O4": 0.142857,
-    "O5": 0.928571
+    "O4": 0.553191,
+    "O5": 0.677419
    },
    "prompt": "P005",
    "proposals": 24,
@@ -1111,8 +1111,8 @@
     "O1": 0.392857,
     "O2": 1.0,
     "O3": 0.830047,
-    "O4": 0.018519,
-    "O5": 0.854167
+    "O4": 0.510638,
+    "O5": 0.723577
    },
    "prompt": "P005",
    "proposals": 0,
@@ -1123,9 +1123,9 @@
    "accepted": 2,
    "arm": "A1",
    "evaluations": 17,
-   "fitness_end": 0.843008,
-   "fitness_start": 0.842359,
-   "midi_sha256": "cfef6ad2a4cf721c012113c3fc7fa31ddd56f5025403e41c6e48abe8c6e85481",
+   "fitness_end": 0.839161,
+   "fitness_start": 0.838843,
+   "midi_sha256": "24cd6afc8677e7663d68455c98e122eba12745958b9383c7dd87421439fcf51f",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1144,7 +1144,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "8aad044f00274a33af4ca730f387f3115dad4067a526dc89ee6d92b91c8366f1",
+   "midi_sha256": "bfc08330bcfa6babcea81b94154a0b8f0324ecef2fc4f39153647a8597384d3b",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1160,16 +1160,16 @@
   {
    "accepted": 2,
    "arm": "A3",
-   "evaluations": 20,
-   "fitness_end": 0.707749,
-   "fitness_start": 0.706327,
-   "midi_sha256": "59cef8235dd3d1551fc132e8ffca12f54e495b10311e3c6a15c56d3dbbdc776e",
+   "evaluations": 19,
+   "fitness_end": 0.645266,
+   "fitness_start": 0.6451,
+   "midi_sha256": "3c01a3d1ded434fdd14f4d8a76b96a2dd0a49cfc9754fb624550a8f754318e39",
    "outcomes": {
     "O1": 0.392857,
     "O2": 1.0,
     "O3": 0.830047,
-    "O4": 0.018519,
-    "O5": 0.854167
+    "O4": 0.510638,
+    "O5": 0.723577
    },
    "prompt": "P005",
    "proposals": 24,
@@ -1196,18 +1196,18 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 6,
    "arm": "A1",
-   "evaluations": 17,
-   "fitness_end": 0.347769,
-   "fitness_start": 0.32821,
-   "midi_sha256": "1868205a5ded1e7ded710971a7adcbed60f5df86d620561d9ff2ffe6c9372e87",
+   "evaluations": 16,
+   "fitness_end": 0.329305,
+   "fitness_start": 0.31955,
+   "midi_sha256": "60ef9025808fdaff30d6abb43d9dbb15d0dc39558b7d5ee9e694aab018fbca3c",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.911089,
+    "O3": 0.910438,
     "O4": 0.0,
-    "O5": 0.259179
+    "O5": 0.25974
    },
    "prompt": "P006",
    "proposals": 24,
@@ -1220,7 +1220,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "fe515c8ab0f2b43c91cb79245a55314c7900ee95352402d24d6110a6fb36ff9b",
+   "midi_sha256": "3472c34e351a097c542bea8ba8140766d8bb435165e8c796ecd3f09844218417",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1275,15 +1275,15 @@
    "accepted": 3,
    "arm": "A1",
    "evaluations": 15,
-   "fitness_end": 0.330237,
-   "fitness_start": 0.329177,
-   "midi_sha256": "8738d1d98fa9c07652d810d3a8c24e72361f1ade36de5a672e87ccdba14cb29c",
+   "fitness_end": 0.320962,
+   "fitness_start": 0.320693,
+   "midi_sha256": "88dbdb725ac80239b1aaf21db0f9b7723ece484cd169faac085779ec8a8ac1c6",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.923606,
-    "O4": 0.443038,
-    "O5": 0.252711
+    "O3": 0.923021,
+    "O4": 0.481013,
+    "O5": 0.25
    },
    "prompt": "P006",
    "proposals": 24,
@@ -1296,7 +1296,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "6cc93c4e6c812ba6006ef125f9545900e51850a5c30f0b8c2e90dab1ad361819",
+   "midi_sha256": "1c5c47f659c856e1983f933291bd66e00b3c6c6e15f9faf3ad52c4647f9eea2f",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1350,10 +1350,10 @@
   {
    "accepted": 0,
    "arm": "A1",
-   "evaluations": 12,
-   "fitness_end": 0.328197,
-   "fitness_start": 0.328197,
-   "midi_sha256": "2eb5346dced9100fc275481b85d3d360d7dbd0bc10eb4e866214b16f87561b57",
+   "evaluations": 7,
+   "fitness_end": 0.319144,
+   "fitness_start": 0.319144,
+   "midi_sha256": "52dcfb87ab289c7a731dd5edfecfe6f23010e8e9330c878705d5eb88894ba7d3",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1372,7 +1372,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "2eb5346dced9100fc275481b85d3d360d7dbd0bc10eb4e866214b16f87561b57",
+   "midi_sha256": "52dcfb87ab289c7a731dd5edfecfe6f23010e8e9330c878705d5eb88894ba7d3",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1410,13 +1410,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "45dbab2dd46ace609fef26fc8f0b06807f2661978289cdb08a9c4cd1292240c3",
+   "midi_sha256": "70a1612bed0350fb206ca4e991a21ee99d1d1a90bc946431615d084875a456bf",
    "outcomes": {
     "O1": 0.321429,
     "O2": 1.0,
     "O3": 0.893068,
-    "O4": 0.212766,
-    "O5": 0.776699
+    "O4": 0.170213,
+    "O5": 0.669903
    },
    "prompt": "P007",
    "proposals": 0,
@@ -1426,10 +1426,10 @@
   {
    "accepted": 1,
    "arm": "A1",
-   "evaluations": 5,
-   "fitness_end": 0.583201,
-   "fitness_start": 0.583164,
-   "midi_sha256": "6e62906c14723372e01bf665a0b477d91d63b7b57eb5573663c6c5ff2d23b3c1",
+   "evaluations": 4,
+   "fitness_end": 0.588843,
+   "fitness_start": 0.588806,
+   "midi_sha256": "7c5accfd925fd8d057450b1a6cc148a8dfe553fb81f481d15bfbcff81c81fee0",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1448,7 +1448,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f0d7ab476dd88a90a4e47810e7c33782ad7ba69a53d59858ae4b074f8b604a45",
+   "midi_sha256": "df678741212d66510798800dadb0671f1cfa415da5461cbe0c5beeebd953a972",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1486,13 +1486,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "0b9735570e57867244118926ace0c29bda11993787822b16498869cede72719b",
+   "midi_sha256": "27ed9d585590d5860f2ac174d5380501da9c6d9b07669c6cdec70e02fc7d1f82",
    "outcomes": {
     "O1": 0.357143,
     "O2": 1.0,
     "O3": 0.901511,
-    "O4": 0.297872,
-    "O5": 0.472727
+    "O4": 0.255319,
+    "O5": 0.535714
    },
    "prompt": "P007",
    "proposals": 0,
@@ -1500,16 +1500,16 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 8,
-   "fitness_end": 0.493066,
-   "fitness_start": 0.492946,
-   "midi_sha256": "a922217ee0660e3fbc65d0cbc0cd55ed410b9aceaced78a72aadda89165d0b00",
+   "evaluations": 4,
+   "fitness_end": 0.495014,
+   "fitness_start": 0.494876,
+   "midi_sha256": "c4625682b70f7a1eeb1bac39dd43247174a65ab740fc38c17f886f924803a6a7",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.520606,
+    "O3": 0.515422,
     "O4": 0.145455,
     "O5": 0.594203
    },
@@ -1524,7 +1524,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "605e9f20a9faf07f7f2f64e34dea8aa5e8f763ac760f87516107bdddac5255ef",
+   "midi_sha256": "d308e966305a8446bcbdb2e87fe85e3d39c60a6ca5d52082c9a6f0d224d50853",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1562,13 +1562,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "988d6b80dff161db4772fe6039dc273ce682424c15aeb9d6b24f6c81a0fba6ef",
+   "midi_sha256": "6f8231666a08b1d82868054885b507d4ecc1c0a5e980bf1d5d94f068cc0dcb1e",
    "outcomes": {
     "O1": 0.321429,
     "O2": 1.0,
     "O3": 0.895233,
-    "O4": 0.042553,
-    "O5": 0.690476
+    "O4": 0.06383,
+    "O5": 0.709302
    },
    "prompt": "P007",
    "proposals": 0,
@@ -1576,16 +1576,16 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 8,
-   "fitness_end": 0.72705,
-   "fitness_start": 0.605021,
-   "midi_sha256": "a5b7125e29c589e5e8ad6677122a903516f2fbc0c397e541b08205a321579d0c",
+   "evaluations": 9,
+   "fitness_end": 0.728702,
+   "fitness_start": 0.606562,
+   "midi_sha256": "2d428ad8eb1b3995e342b7588e1a1af200ad511ac286d088ac6501e1846bb95d",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.85269,
+    "O3": 0.848259,
     "O4": 0.236364,
     "O5": 0.930233
    },
@@ -1600,7 +1600,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "93277721e4ccf2ecd1ad4cd52a287da4efe83aee83c99fa4c5649d8339898b75",
+   "midi_sha256": "b7b6ad70cbf6d49d6ed0071353dca497c38fabcbbd4f2d2a87beab3deae4761a",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1655,14 +1655,14 @@
    "accepted": 6,
    "arm": "A1",
    "evaluations": 23,
-   "fitness_end": 0.550606,
-   "fitness_start": 0.550408,
-   "midi_sha256": "61efff014767084e3109a7ba9086f44ee46eb8e04f22f8c2d634eff59ea44534",
+   "fitness_end": 0.55122,
+   "fitness_start": 0.550966,
+   "midi_sha256": "d2991d2a2cc119d60037227a05e3b960be78db431837de383a3beff78419c61b",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.884152,
-    "O4": 0.153846,
+    "O3": 0.804364,
+    "O4": 0.179487,
     "O5": 0.927673
    },
    "prompt": "P008",
@@ -1676,7 +1676,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "cab808c0404cbcba1f3ce0aba38998de20c833736073167dc2e7e4b178c75cc9",
+   "midi_sha256": "736395ffdba2e5c03c4c7cf7595af896444c751fec26d193babceeb20787a048",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1728,17 +1728,17 @@
    "status": "ok"
   },
   {
-   "accepted": 12,
+   "accepted": 10,
    "arm": "A1",
    "evaluations": 23,
-   "fitness_end": 0.557271,
-   "fitness_start": 0.556562,
-   "midi_sha256": "40a179c1eaa786a121b5bf183ec0d4ef6af950d68ac5e2115f01f865d0cdb421",
+   "fitness_end": 0.558518,
+   "fitness_start": 0.557546,
+   "midi_sha256": "1c77f174f1c87448a16a15a2c75caa1d2ae21f6502e510362783f629251b2a1d",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.818728,
-    "O4": 0.25641,
+    "O3": 0.838,
+    "O4": 0.205128,
     "O5": 0.927673
    },
    "prompt": "P008",
@@ -1752,7 +1752,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "b4bca71a5950344e8e180fbd6cb1f9602b2fc5157ed2b7887ad167461f483f69",
+   "midi_sha256": "ded60ba38977a738180d83665682f340d35f608e5775a4881523a54012e98508",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1766,18 +1766,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 5,
    "arm": "A3",
-   "evaluations": 15,
-   "fitness_end": 0.627293,
+   "evaluations": 19,
+   "fitness_end": 0.628431,
    "fitness_start": 0.627002,
-   "midi_sha256": "656d27adeb15026e264df63cfd074050421e4727042d28febfdfa852d5e5699b",
+   "midi_sha256": "05fe7524e30ab60fa091b1d586dd6ee8cee19bbf4839d309aac98bd1b8bf9106",
    "outcomes": {
     "O1": 0.833333,
     "O2": 1.0,
     "O3": 0.870383,
     "O4": 0.102564,
-    "O5": 0.799599
+    "O5": 0.802395
    },
    "prompt": "P008",
    "proposals": 24,
@@ -1804,17 +1804,17 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 6,
    "arm": "A1",
    "evaluations": 23,
-   "fitness_end": 0.552809,
-   "fitness_start": 0.551864,
-   "midi_sha256": "9cb0dbdf875a6e47dbe2413429f1f6218e9fe000c83f5a9d81a644acaaa12e5a",
+   "fitness_end": 0.553519,
+   "fitness_start": 0.55251,
+   "midi_sha256": "ddd20a84d763be4eeb752d8d55f79f32dc7415a0b5b1271334a7bd2db20c8b8e",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.931069,
-    "O4": 0.205128,
+    "O3": 0.90389,
+    "O4": 0.179487,
     "O5": 0.927673
    },
    "prompt": "P008",
@@ -1828,7 +1828,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "9634fe34fa9f5cfbd43661d6dc84a98c650b69720d8518cf4e584c9df70291e2",
+   "midi_sha256": "b4a5423c54f7ff23c4e2a6efc217cfd1b7a20279ecec77fb9a8dd90cd4cc0669",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1842,18 +1842,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 2,
    "arm": "A3",
-   "evaluations": 17,
-   "fitness_end": 0.639777,
+   "evaluations": 15,
+   "fitness_end": 0.6388,
    "fitness_start": 0.63877,
-   "midi_sha256": "c25510774233e5d504d57a791b27822d82fabd7278dda8fe1deaa2f57a4a489f",
+   "midi_sha256": "786e63efa4d5c6bcae5a3f68a8490e5eea9bd439366c615b2422779cf2de30f3",
    "outcomes": {
     "O1": 0.833333,
     "O2": 1.0,
     "O3": 0.840499,
     "O4": 0.102564,
-    "O5": 0.85575
+    "O5": 0.855469
    },
    "prompt": "P008",
    "proposals": 24,
@@ -1880,12 +1880,12 @@
    "status": "ok"
   },
   {
-   "accepted": 4,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.319315,
-   "fitness_start": 0.314663,
-   "midi_sha256": "fbcb9b70255664b63763d09ebd910ca4e2883309fa75491c88168849d4ca64f0",
+   "fitness_end": 0.314613,
+   "fitness_start": 0.310048,
+   "midi_sha256": "d72ce7a90377a7c4d9c3d77505033887b1fbe3faea3c611ffd550fe079e3d250",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1904,7 +1904,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "23ce36b36d2c1053d5279872fd4de5425e165936983c1dacbd3bc03362f4f76c",
+   "midi_sha256": "ba2a490b63e2e8bbbc24118fa183533c97b7389ab2bdb06120ff33ba8ace0408",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1956,12 +1956,12 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.321444,
-   "fitness_start": 0.31729,
-   "midi_sha256": "33f75b2ea1c68d0916b6e8d8b6ddcc32719d99f123b78f0b2a619b3c3c3e1514",
+   "evaluations": 15,
+   "fitness_end": 0.317035,
+   "fitness_start": 0.312672,
+   "midi_sha256": "1881cddefb1c2a6ca03452e05e58522ef103c2d5157d4e5afcf6f3d7e8cbd8b1",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -1980,7 +1980,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "77e3ba68559ae05be77b73634e1fe97859ba94c4221f66ec114a5af3bdbfaf8f",
+   "midi_sha256": "be905b9bea40ee5994c8fdd0e0d880fa91615d1d70f1c9318ea67ef0aa993be7",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2032,18 +2032,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 5,
    "arm": "A1",
-   "evaluations": 19,
-   "fitness_end": 0.340374,
-   "fitness_start": 0.319707,
-   "midi_sha256": "a6d4da301bd4e7696d2aee7844c170c1f033ddbfcc6b751b7d04c0a08fd0cb93",
+   "evaluations": 20,
+   "fitness_end": 0.344799,
+   "fitness_start": 0.314669,
+   "midi_sha256": "36ae183fc11fc47937f1ec0f20b27a301ba3e4db862d788dbc6d93860101310e",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.799198,
-    "O4": 0.556962,
-    "O5": 0.345566
+    "O3": 0.802746,
+    "O4": 0.0,
+    "O5": 0.35474
    },
    "prompt": "P009",
    "proposals": 24,
@@ -2056,7 +2056,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "ddef339fcabd57e296dafdc9a1a7231f6dcb2227b9593e43f479b83fe28ae8fe",
+   "midi_sha256": "c665346e87cbb7d00ecb2480e082992b4d63fb34ed15f2c7ed2aa27bd4c44902",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2309,9 +2309,9 @@
    "accepted": 1,
    "arm": "A1",
    "evaluations": 12,
-   "fitness_end": 0.295101,
-   "fitness_start": 0.295099,
-   "midi_sha256": "cd45f7cad8b9fe918ba061dbf5b68b1f88870091f638ddfd44a640a15888c9f9",
+   "fitness_end": 0.289875,
+   "fitness_start": 0.289859,
+   "midi_sha256": "7e8f546738687f02dd64a376a5479325a3fb13698abe5d0dc0ac50046eabe874",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2330,7 +2330,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1ca26b8d613398ca297531e1e7ab70fc8293ddf5ce3d25e1dab2273ad3f28c70",
+   "midi_sha256": "f9865fa2c1628959815c9c7c2726975da9b2303b1b2b4fd5fc13aba32552f9fa",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2385,9 +2385,9 @@
    "accepted": 3,
    "arm": "A1",
    "evaluations": 13,
-   "fitness_end": 0.29571,
-   "fitness_start": 0.29519,
-   "midi_sha256": "c268c80c66164c5f0f9d7ec29906016d8aa6c83b644e317c604ab9f7ba67b4fc",
+   "fitness_end": 0.290619,
+   "fitness_start": 0.290085,
+   "midi_sha256": "b0c5d4d554f59ab3c432b5ee90a00271ebed8a3d3b6fa6361347b5c12e3ef422",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2406,7 +2406,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "e36c786b4cbff697e1cd60452c8338ca9ccb8872a5246828244b9f7e64280105",
+   "midi_sha256": "caa5a71706b6d06eb1a9604b152ab6e465ddd13cca7b8722275b07005a11b399",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2461,9 +2461,9 @@
    "accepted": 4,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.297371,
-   "fitness_start": 0.294935,
-   "midi_sha256": "b4c4fa13661cd52b56b36cc086b2c0e5e74abdd6dff2f164d9b976ddf41f6f82",
+   "fitness_end": 0.291976,
+   "fitness_start": 0.289539,
+   "midi_sha256": "6117c7df6edebb5b4c39ae1dbeffd04b4b3fb652f98927d5d25bcd6955af8f58",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2482,7 +2482,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f576de3487288e4a20579fe2149bfac97f963c04a65625cfc735449cfdb33068",
+   "midi_sha256": "184c65dc58582aa01ec77d3767105d82833d03b98f789c8890ef75b75ad3a72d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2537,9 +2537,9 @@
    "accepted": 2,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.325069,
-   "fitness_start": 0.324944,
-   "midi_sha256": "b9e34c9f9e76ca26bf97ee33b35c9f325722179053fe5f67d3cfe1c7ad97d26b",
+   "fitness_end": 0.321287,
+   "fitness_start": 0.321145,
+   "midi_sha256": "4660dea4c5d3da1b7a03b60537cd9b593f41c932f0b69934385d827d6ae6a9a6",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2558,7 +2558,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "8203d4e65a73584a95ee060a3452944451fa540aa3cb2bbb3ca0b91697132720",
+   "midi_sha256": "3a6b503910a37546db60d0bfb94deba8cf70874b9533c2235e1fcb546e5c030d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2610,16 +2610,16 @@
    "status": "ok"
   },
   {
-   "accepted": 4,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 13,
-   "fitness_end": 0.325338,
-   "fitness_start": 0.325179,
-   "midi_sha256": "b86e682ece2e8f15ff31d16ca1afef41c690c921fa1dc60ad146cb3a2701aabd",
+   "evaluations": 14,
+   "fitness_end": 0.321637,
+   "fitness_start": 0.32151,
+   "midi_sha256": "80d308a16d8a136f510e8fca665320b75e9f858907abac96aca655411525abff",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.920598,
+    "O3": 0.920914,
     "O4": 0.443038,
     "O5": 0.244854
    },
@@ -2634,7 +2634,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "967777bc0109b5a1ab3e241349c573854d21553ac4687b57fc6d7a6702756d4b",
+   "midi_sha256": "f821b46dfe4a5f268c63a228ee16880899c1fe7126c509fcf94e965dfd7d0604",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2686,18 +2686,18 @@
    "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.324705,
-   "fitness_start": 0.324705,
-   "midi_sha256": "1ffd2f47e6b9d162b28395fa0e234652ac3a7c2d203f3cdd9a1f84d3da74b03c",
+   "fitness_end": 0.343348,
+   "fitness_start": 0.320617,
+   "midi_sha256": "d0fbac1cdf3933a3d0bd260cd55b4065de5656bf624bbb055e672eac56bf9c40",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.901025,
-    "O4": 0.481013,
-    "O5": 0.253796
+    "O3": 0.902293,
+    "O4": 0.468354,
+    "O5": 0.260823
    },
    "prompt": "P012",
    "proposals": 24,
@@ -2710,7 +2710,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1ffd2f47e6b9d162b28395fa0e234652ac3a7c2d203f3cdd9a1f84d3da74b03c",
+   "midi_sha256": "204a3f9ad33006cde7c8ccb642b514f444d49b0c8ae4b59dc850e1f1d5310ceb",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2762,18 +2762,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 12,
-   "fitness_end": 0.305087,
-   "fitness_start": 0.304579,
-   "midi_sha256": "58113c50a2916a0d90cf257b62c90dab8a4b18fa1f0e681d4505a5181798802d",
+   "evaluations": 13,
+   "fitness_end": 0.299042,
+   "fitness_start": 0.298015,
+   "midi_sha256": "36f081bcc3bfa53518636434b08c862042901ec40bc3688c114a1304d29b583c",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.897701,
-    "O4": 0.392405,
-    "O5": 0.253506
+    "O3": 0.897078,
+    "O4": 0.455696,
+    "O5": 0.2527
    },
    "prompt": "P013",
    "proposals": 24,
@@ -2786,7 +2786,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f74678dbd89cc83c9abb16203dc8cc6ffd718c6b77850364826ea8721778667f",
+   "midi_sha256": "ffab3fc60996324bd425c7fcd0c03e42a3a194aa59e1927c555fb76d73962576",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2838,16 +2838,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
    "evaluations": 15,
-   "fitness_end": 0.305872,
-   "fitness_start": 0.305498,
-   "midi_sha256": "f4ce02e66741448f7522104762c49dd49e23bc0ee4aa375b7e9b46ad769e8385",
+   "fitness_end": 0.299743,
+   "fitness_start": 0.299351,
+   "midi_sha256": "45ceaa63aa3cbd13a1a47a77e6f7d5c6db654a94c0a3937e1795d168171a509f",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.920987,
+    "O3": 0.921649,
     "O4": 0.43038,
     "O5": 0.2443
    },
@@ -2862,7 +2862,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "438098c882534edd58bacf7c894585d334a82681ae79d8504c9ec8588f1b2b84",
+   "midi_sha256": "3c0ff058e5e1b373b7980cb4a8b970eb312405af51393d3542d0d2fef03436e3",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2914,16 +2914,16 @@
    "status": "ok"
   },
   {
-   "accepted": 4,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.304544,
-   "fitness_start": 0.303817,
-   "midi_sha256": "4b357cb8f037ffbd010e8fb9d1f3589d97b0d020ce4bd2fce7155eaefe0460f5",
+   "fitness_end": 0.298532,
+   "fitness_start": 0.297787,
+   "midi_sha256": "f4662fa61e89dbbe02606e4e092f1d453cbbbdf9725de41bb242d38c864a35f1",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.893993,
+    "O3": 0.894046,
     "O4": 0.468354,
     "O5": 0.255965
    },
@@ -2938,7 +2938,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "0802424f7be031c6c94a06cdc64b000f1f16e2a694f53363343c6af6e4b8359b",
+   "midi_sha256": "41b7f164a6e543e4368717c17913c082d03f25dd6906c4eec2ee502e4fd9ee73",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -2976,13 +2976,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "6d408b0e13d2895e943794165b8a909a5583fa13fae65b7d1a1da59d8990d180",
+   "midi_sha256": "d0ecfc8435c52354779accd9a8a9a69f260d3c037d2c866db610094753c4043c",
    "outcomes": {
     "O1": 0.388889,
     "O2": 1.0,
     "O3": 0.912542,
-    "O4": 0.142857,
-    "O5": 0.795455
+    "O4": 0.2,
+    "O5": 0.734694
    },
    "prompt": "P014",
    "proposals": 0,
@@ -2990,17 +2990,17 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 3,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.603613,
-   "fitness_start": 0.436263,
-   "midi_sha256": "65cec1deff52f0e00f4fb332b2d51a8fe86c99e669fb13e815a48f4574de6e96",
+   "evaluations": 17,
+   "fitness_end": 0.599167,
+   "fitness_start": 0.432369,
+   "midi_sha256": "f9b5385abcb58b7dc20c0a018100960d918770c72866bf1e274641f8c1a6a80f",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.547904,
-    "O4": 0.285714,
+    "O3": 0.552013,
+    "O4": 0.314286,
     "O5": 1.0
    },
    "prompt": "P014",
@@ -3014,7 +3014,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "c03a8f8a417df681293408f4dca12a06421d6b6ba8403d66d4bc5e733474693d",
+   "midi_sha256": "2d7e52ba6e160e76b141814eabd7c4c10e6bd44967b8e8d4cd3007928cf63ca4",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3052,13 +3052,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "18a9461acdfc252cc5ee374f4a8d5d3906ca7c9ba4cb74c27682c8c6adc72229",
+   "midi_sha256": "e24a8888dab9c3e7f4218efe6dbd9d1f5d72b11931af720ffd499d18e5b0726c",
    "outcomes": {
     "O1": 0.611111,
     "O2": 1.0,
     "O3": 0.944691,
     "O4": 0.228571,
-    "O5": 0.7
+    "O5": 0.769231
    },
    "prompt": "P014",
    "proposals": 0,
@@ -3066,18 +3066,18 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 5,
    "arm": "A1",
-   "evaluations": 11,
-   "fitness_end": 0.470746,
-   "fitness_start": 0.402119,
-   "midi_sha256": "1f424aa2a4cce53e5df92cda590b7f3927bd60ca8f58ae9b51487f7e72727262",
+   "evaluations": 9,
+   "fitness_end": 0.683,
+   "fitness_start": 0.398966,
+   "midi_sha256": "5c64912731ebae0c4ec0d15ed5cff27637319020b49f73d5cc032f422949f144",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.918386,
-    "O4": 0.314286,
-    "O5": 0.647059
+    "O3": 0.847082,
+    "O4": 0.342857,
+    "O5": 0.846154
    },
    "prompt": "P014",
    "proposals": 24,
@@ -3090,7 +3090,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "c1148884a39a0ff9e9dca88dbd48387cb2a69b90ab62080eeb130998c7cf67ef",
+   "midi_sha256": "74dad5cb67f90377c29555564ffd79be043a173a34145cdfe474aae14d3b416d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3128,13 +3128,13 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "372a27ea5a86b730d6d16d906ebb9d79865c8b9708cdc23adae99ef65a7e9e5c",
+   "midi_sha256": "0ce6cafbf3c87af974334312e47d8af8aaceb98db0545780e5927fc8ee84d862",
    "outcomes": {
     "O1": 0.5,
     "O2": 1.0,
     "O3": 0.925783,
-    "O4": 0.228571,
-    "O5": 0.72093
+    "O4": 0.2,
+    "O5": 0.85
    },
    "prompt": "P014",
    "proposals": 0,
@@ -3142,16 +3142,16 @@
    "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 1,
    "arm": "A1",
    "evaluations": 13,
-   "fitness_end": 0.565312,
-   "fitness_start": 0.565312,
-   "midi_sha256": "8dd72ec60c01b41c41cc7d89069dec0eb1878faceb07462cb472a4a0fa84f63f",
+   "fitness_end": 0.563188,
+   "fitness_start": 0.563046,
+   "midi_sha256": "6484fe985657c7c9625399de74c09e66215d5f3285730b37f43a0d1cea6e0c74",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.691111,
+    "O3": 0.834468,
     "O4": 0.314286,
     "O5": 0.8
    },
@@ -3166,7 +3166,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "8dd72ec60c01b41c41cc7d89069dec0eb1878faceb07462cb472a4a0fa84f63f",
+   "midi_sha256": "dc4b340cbd2d004911ca97fb63e7def62e9db2b7e5f3956eba87de22ca2e89af",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3218,16 +3218,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 17,
-   "fitness_end": 0.315582,
-   "fitness_start": 0.315149,
-   "midi_sha256": "a8fabe7692f1e19e6a472391254ef43979d5b3b718f6840176b66d22aa5663d6",
+   "evaluations": 16,
+   "fitness_end": 0.312098,
+   "fitness_start": 0.311735,
+   "midi_sha256": "8ff1835d4cc7a56174de69b4283041d89161a9a9b56de73c6db4a72a499a691b",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.903654,
+    "O3": 0.902689,
     "O4": 0.417722,
     "O5": 0.258099
    },
@@ -3242,7 +3242,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "674ec6107eff49db7c1fbf7b66a7da6dcf9750f8a9b0bf232cb44cdb817b353f",
+   "midi_sha256": "44eb40c9a8f002a3b5d04a0834386240c0a6872e5a61bda835e57f9d746d6d26",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3297,13 +3297,13 @@
    "accepted": 5,
    "arm": "A1",
    "evaluations": 15,
-   "fitness_end": 0.316523,
-   "fitness_start": 0.315337,
-   "midi_sha256": "83f44984c82fe800c12beeeabf988f613626e002c60f667d0e0e642a07d9ca6c",
+   "fitness_end": 0.313258,
+   "fitness_start": 0.312041,
+   "midi_sha256": "6d91af82d16d39fdae02dbba2361f4013b8b5cd7f61a5e776f3b01387a0eca51",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.92114,
+    "O3": 0.920376,
     "O4": 0.455696,
     "O5": 0.253247
    },
@@ -3318,7 +3318,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "23e647724536519b3c0a1d0c7c3de49f49c49c846c9a026d1b8976343fc2532f",
+   "midi_sha256": "09b266a81dbc59a2d1f151c4bb39d9baa7cdcef6791c791f4be7b7780a0a33d2",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3370,16 +3370,16 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 2,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.315884,
-   "fitness_start": 0.314895,
-   "midi_sha256": "5d6d90dff63e370bf4053b894a3928f1b4b8b67de3486028c7e71f4444e32cdd",
+   "fitness_end": 0.312228,
+   "fitness_start": 0.311237,
+   "midi_sha256": "7d5b620af11200f1542a359f32dce6ea89def1ea36f60c3c79e142ace02a1d90",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.901025,
+    "O3": 0.901526,
     "O4": 0.518987,
     "O5": 0.262189
    },
@@ -3394,7 +3394,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "889e68c8a7b277a29b17f655c91ba0637e65b32eda09bb731dbdbd95a3fffd59",
+   "midi_sha256": "c0b93a3249ac04617666bbd0f8d5ccde8e98d74e5cfcd46699af0f50d4c5106d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3449,9 +3449,9 @@
    "accepted": 2,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.456616,
-   "fitness_start": 0.455611,
-   "midi_sha256": "36cfff8760d16771a30a78d05323e6d72254b1524191f7c6720c10203632524c",
+   "fitness_end": 0.456791,
+   "fitness_start": 0.455808,
+   "midi_sha256": "8ec9c2653dde4ac0c37ac0998f6c7c44108cc88f4c164fc57ab397ceeafc6632",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3470,7 +3470,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "914c0fd4daaeacfb9c85d69c02ce8348cb8663149030b3c91b175e56906083ed",
+   "midi_sha256": "788c96e7439a88eb63d52b0c7301aabbcbad0c12ec25f5d16abfc6bc11370330",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3525,9 +3525,9 @@
    "accepted": 7,
    "arm": "A1",
    "evaluations": 19,
-   "fitness_end": 0.473371,
-   "fitness_start": 0.45096,
-   "midi_sha256": "1933804f4cf5cf915e6c9b3a033d871ed4d7024e2cb6aed85f6eac8795337cb3",
+   "fitness_end": 0.473806,
+   "fitness_start": 0.451394,
+   "midi_sha256": "0d10152909d6c533417b4991db355e801b2e065f646d140392f3c7bc85f61d57",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3546,7 +3546,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "ee0bbef8dc5ee2b3bd85e76529ea0236ba6a52da2b92411cddbeca4ae5c0a6cb",
+   "midi_sha256": "dbd889fca57a0c8e2c634b6d279180059c3839c3de9852d5b527512252de33ca",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3601,9 +3601,9 @@
    "accepted": 4,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.482314,
-   "fitness_start": 0.467884,
-   "midi_sha256": "081732d9f76bb9f379996b7fa8738caef16f440ad80e9192fa8a256d1c97c297",
+   "fitness_end": 0.482166,
+   "fitness_start": 0.468374,
+   "midi_sha256": "23c29e544fe62955b770d784a85c4b7586437fc8ea56b4d549c2e3ec56fc6141",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3622,7 +3622,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "aa9cd6216ab26d4c149dc048a0d465799ac9e21e2e0a7e0b44d138d06525c01d",
+   "midi_sha256": "7c7521d9b989520747bf263fe8977450523cc30d0be151ae9e103d98b5ebc630",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3677,9 +3677,9 @@
    "accepted": 1,
    "arm": "A1",
    "evaluations": 12,
-   "fitness_end": 0.295101,
-   "fitness_start": 0.295099,
-   "midi_sha256": "a877beac407ee17aa24d6e9c3d499100c46b96496b4f0f9de52110aa4ebb5912",
+   "fitness_end": 0.289875,
+   "fitness_start": 0.289859,
+   "midi_sha256": "ee586a3811b8ed84a2207ed9c632c332a9fcf9f2091047dc7dee6b33566d7999",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3698,7 +3698,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1f784b3d8803dce98f6928edd5a8b7860ce701b45b72adbcc879fbe4d06949e6",
+   "midi_sha256": "f78a755fff138969c1a99ab85dca3538807460b68d9e1c335029153760f05368",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3753,9 +3753,9 @@
    "accepted": 3,
    "arm": "A1",
    "evaluations": 13,
-   "fitness_end": 0.29571,
-   "fitness_start": 0.29519,
-   "midi_sha256": "bee60c1ccfaa905d24b182a2b5d7d871fffb85e44b1cb1a9624f05afdad0aa24",
+   "fitness_end": 0.290619,
+   "fitness_start": 0.290085,
+   "midi_sha256": "3233cc67d0923bb09b12fb2834b5a663a855c2e56ad5b16337b73c8f8f0b0e76",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3774,7 +3774,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1f8077307ab3bfd6aae43d2d29ae3bc45910840a50c7942abf5212efe1016905",
+   "midi_sha256": "48114aa73af8ee72f6de57d76c5e8eb600768b2cc8a3e0248720713d69802fcb",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3829,9 +3829,9 @@
    "accepted": 4,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.297371,
-   "fitness_start": 0.294935,
-   "midi_sha256": "8f6aa066f260059f44869a9b2ef843fae9e95381c373e1af29f20d3dcda4b547",
+   "fitness_end": 0.291976,
+   "fitness_start": 0.289539,
+   "midi_sha256": "3fa42045db9135ad496cb057dd800b3b76382541a45d648095db197868e2c39d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3850,7 +3850,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "7a53b6a1d540a2866d4984730003040876454f3ca0324f60f311922f64f8839d",
+   "midi_sha256": "0db79ad954888ffe110fd250f18280bef65f14b3d936109053d7294664b23d36",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3902,16 +3902,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.314531,
-   "fitness_start": 0.314426,
-   "midi_sha256": "8d57753b8e1c3368ce47012338e7cda7314d529efe3b996ef3d549f72c879048",
+   "evaluations": 19,
+   "fitness_end": 0.306008,
+   "fitness_start": 0.305839,
+   "midi_sha256": "a9372bef43431f8a51e1a88fd658b7bd0b8377366c93f98a306ccf2eea5b6e7a",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.903109,
+    "O3": 0.900634,
     "O4": 0.43038,
     "O5": 0.252973
    },
@@ -3926,7 +3926,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f8290ed4fcabeccda4ed06b33d2385a8e22c0992175471d334d20c18d183dff8",
+   "midi_sha256": "2223f77999346e9c7b02639ff9bc17e1349c044d698063aba760e91af85fc84e",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -3980,14 +3980,14 @@
   {
    "accepted": 2,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.315469,
-   "fitness_start": 0.315188,
-   "midi_sha256": "acbbaf35e435b23be14257f29a0f60ba27306a14c7bbe4a2b2942cb396c36ea7",
+   "evaluations": 13,
+   "fitness_end": 0.306843,
+   "fitness_start": 0.306747,
+   "midi_sha256": "52eb5b5aa1b28791ee327d503ae7a51e4e5472c47cf2c92322c15543ba939aa6",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.92252,
+    "O3": 0.921413,
     "O4": 0.455696,
     "O5": 0.2443
    },
@@ -4002,7 +4002,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "a4b367dd87bd351b9a689bb17ce963048973bd9f71ead751469b1027c57b3ac6",
+   "midi_sha256": "92dce3ca24f3f80bf64b17b984d5d68d686e9c37a82d86053919dfbefb12b713",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4054,12 +4054,12 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 2,
    "arm": "A1",
    "evaluations": 11,
-   "fitness_end": 0.315229,
-   "fitness_start": 0.314238,
-   "midi_sha256": "3b8c237d9f6b49e680e91ee6366083cdc092d34d95d368c68ccb576be51d50b4",
+   "fitness_end": 0.306371,
+   "fitness_start": 0.305341,
+   "midi_sha256": "0af8f073e1ead9b593143c59dd480715ecce516868a2c088c6162a4ab92c8d47",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4078,7 +4078,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "44e194ac7fbac6dd731d5a3ee0685447e17faf1e1908924bcc5f18d7434ee0d3",
+   "midi_sha256": "8d6252984c63969ee50c39d1b2f078d6d286c728d9aaadd6bb0d624812da58c5",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4133,9 +4133,9 @@
    "accepted": 2,
    "arm": "A1",
    "evaluations": 16,
-   "fitness_end": 0.32687,
-   "fitness_start": 0.326744,
-   "midi_sha256": "30dd756f4e7ac7fb1c4778792d96557873dee8417bd14013d21eaa5cf4f1e9de",
+   "fitness_end": 0.323088,
+   "fitness_start": 0.322945,
+   "midi_sha256": "1ddfb627215843be7ec31df691eb216fa9ce4d4732c22fd43053df5927d39434",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4154,7 +4154,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "bb7800ce8a243af796305a0630c6bbe14b368a49b05215b71a8b958e1499e7d5",
+   "midi_sha256": "4534b418016c0928f0c65cbbb2d2c0c133a035e2490480e450a2d5cfb93d88dc",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4206,16 +4206,16 @@
    "status": "ok"
   },
   {
-   "accepted": 4,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 13,
-   "fitness_end": 0.327144,
-   "fitness_start": 0.326988,
-   "midi_sha256": "003e55cabaad5090779225a4d4e64ebe839dd716d30f4ba819e0015a12df6a97",
+   "evaluations": 14,
+   "fitness_end": 0.323442,
+   "fitness_start": 0.32332,
+   "midi_sha256": "296a7549667f488a35f92894a7b1fd38abd3a0e9668253c4cf827dff02be5bbe",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.920598,
+    "O3": 0.920914,
     "O4": 0.455696,
     "O5": 0.250271
    },
@@ -4230,7 +4230,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f88cba4146292619c0166d61a8632fc0b805c9089561cd9119caaeebce5ce7ee",
+   "midi_sha256": "33c00eb2690c766e39bb34c1a85614a8218f4d60b9a8a4ca54b1c7211c189bc8",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4282,18 +4282,18 @@
    "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.326513,
-   "fitness_start": 0.326513,
-   "midi_sha256": "b6d0655175210954f313154ff0c9b88158f23b0b0f995842c7f41dd1548a996c",
+   "evaluations": 16,
+   "fitness_end": 0.323794,
+   "fitness_start": 0.322425,
+   "midi_sha256": "07ef8cf7707d482e077db3018788a419225c853d348ae5bafcac172e6490c463",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.901025,
+    "O3": 0.900015,
     "O4": 0.531646,
-    "O5": 0.259219
+    "O5": 0.263272
    },
    "prompt": "P019",
    "proposals": 24,
@@ -4306,7 +4306,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "b6d0655175210954f313154ff0c9b88158f23b0b0f995842c7f41dd1548a996c",
+   "midi_sha256": "69972f98020c7d8a57bfcc373044660201e0c7cb62a3012f08f142ffe79f229f",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4358,16 +4358,16 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.310908,
-   "fitness_start": 0.309,
-   "midi_sha256": "88a3c5bcd96c7f612ae298586fb54f055e5c6d7a42b0709bd0d44e59371d7ad4",
+   "evaluations": 17,
+   "fitness_end": 0.300575,
+   "fitness_start": 0.300425,
+   "midi_sha256": "f874ec0f808c40d3d5eab4ae9953752fe6b24d9969c46b5a83663b1b83b351ce",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.904016,
+    "O3": 0.901058,
     "O4": 0.43038,
     "O5": 0.258378
    },
@@ -4382,7 +4382,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "2e5d0c96314d0f6f77d11d302c20d64efc808110f247ed7413591f8efff877fa",
+   "midi_sha256": "8842bf9291ca61d37ff8657b42e41f84583ac696fb7382be89208a78e9916d12",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4434,16 +4434,16 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 4,
    "arm": "A1",
    "evaluations": 17,
-   "fitness_end": 0.309386,
-   "fitness_start": 0.309375,
-   "midi_sha256": "04c9c4cf50f334ec38e23cc3d979f61814412b769d2ffef8ee9bca4698b3efe0",
+   "fitness_end": 0.30106,
+   "fitness_start": 0.300966,
+   "midi_sha256": "64e0613fb0c9e0ab1f956b24240b4b3e7f430c680381d46b3f326b9c6097b022",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.922615,
+    "O3": 0.92252,
     "O4": 0.493671,
     "O5": 0.248643
    },
@@ -4458,7 +4458,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "1b3894cedd65821eac25551447ae230434d2f8c672977bd8dce57742f5319041",
+   "midi_sha256": "32ebc86264d9702f52939228314ee487f7d468871ac2d84c7cbfcaf2bb55e5fe",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4513,9 +4513,9 @@
    "accepted": 0,
    "arm": "A1",
    "evaluations": 10,
-   "fitness_end": 0.308971,
-   "fitness_start": 0.308971,
-   "midi_sha256": "ec16190bd22ec0172617aca90a8ac8a97dd469cbec7546298dbaa96a0fd9ff96",
+   "fitness_end": 0.300179,
+   "fitness_start": 0.300179,
+   "midi_sha256": "896333c43c5d7734b9b4cc1edf05426d04e79e8951929d4a34eca588d1bfdd58",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4534,7 +4534,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "ec16190bd22ec0172617aca90a8ac8a97dd469cbec7546298dbaa96a0fd9ff96",
+   "midi_sha256": "896333c43c5d7734b9b4cc1edf05426d04e79e8951929d4a34eca588d1bfdd58",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4586,18 +4586,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 5,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.30925,
-   "fitness_start": 0.308161,
-   "midi_sha256": "268fc5d000db688fe15835e8687a0d9b13d5efad43cbf0d594af89561d1b8e23",
+   "evaluations": 13,
+   "fitness_end": 0.302125,
+   "fitness_start": 0.300185,
+   "midi_sha256": "55f1d95f5b234de1a313627d65125d6e3eb533225060ca335e7bbfab0c774dcc",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.90561,
+    "O3": 0.906545,
     "O4": 0.443038,
-    "O5": 0.155032
+    "O5": 0.157466
    },
    "prompt": "P021",
    "proposals": 24,
@@ -4610,7 +4610,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "fd838f91d50df6a8df036667b4bba6b2c36fae0295f8b000655b7fecefe859b2",
+   "midi_sha256": "69d122f910276e20b4739d86dc1769ca5f72d5d26c2ab18a2e91dfa71c073ae0",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4662,18 +4662,18 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 15,
-   "fitness_end": 0.309729,
-   "fitness_start": 0.308563,
-   "midi_sha256": "6fff4eef9753a5d4ce5eb5185ad1078c52e241f18968d65f75830339035fc11c",
+   "evaluations": 16,
+   "fitness_end": 0.303062,
+   "fitness_start": 0.300915,
+   "midi_sha256": "cdb570a0f7b076222aeb04b14f209d5d5ae09627087b1e84dd6eeec43749ef08",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.916503,
-    "O4": 0.329114,
-    "O5": 0.154851
+    "O3": 0.916504,
+    "O4": 0.341772,
+    "O5": 0.157649
    },
    "prompt": "P021",
    "proposals": 24,
@@ -4686,7 +4686,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f930d2c998d6578fce4da2b09402f262c429ac5b8e7c7acd7856930420e69e70",
+   "midi_sha256": "b6705a9fd1538843064e92fa80cbb7b83faf98a481de7cab90f71b91b242ad32",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4738,18 +4738,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 5,
    "arm": "A1",
    "evaluations": 15,
-   "fitness_end": 0.310418,
-   "fitness_start": 0.30843,
-   "midi_sha256": "1b24e13d75c9496b3de157a3b60b61ce84c4b01d4d35119fb2e4de9b1b88e889",
+   "fitness_end": 0.304941,
+   "fitness_start": 0.300793,
+   "midi_sha256": "9c5875b14b6e6a19b04e2c101e4000dfef45d2fa23197a62645f997f0e1b3bb1",
    "outcomes": {
     "O1": null,
     "O2": null,
     "O3": 0.898917,
-    "O4": 0.240506,
-    "O5": 0.157696
+    "O4": 0.227848,
+    "O5": 0.158341
    },
    "prompt": "P021",
    "proposals": 24,
@@ -4762,7 +4762,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d0cf30a513bba941d26c7636aee51fffe451c2c6136ee99a3fbebf8a32d46dcc",
+   "midi_sha256": "9b03a1faa53814c7c23f854e420049fae1c3a81ba66a159ccf8b581488613313",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4817,13 +4817,13 @@
    "accepted": 2,
    "arm": "A1",
    "evaluations": 9,
-   "fitness_end": 0.388006,
-   "fitness_start": 0.387057,
-   "midi_sha256": "96d662fb50c75953a3d3fba7b0377a782890a7d7e96aa135cf6761cdc73b2091",
+   "fitness_end": 0.389195,
+   "fitness_start": 0.388098,
+   "midi_sha256": "d2418538cd51d797b1d4d33af0fc1ff8774a29182de364c16d0948c7c8d78d80",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.028026,
+    "O3": 0.042543,
     "O4": 0.302326,
     "O5": 0.5
    },
@@ -4838,7 +4838,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "e8bc043954c5ab6c9e8c2548bec97a4731bef399ff5cb1a17d4d73bbb0f492c0",
+   "midi_sha256": "7c5cb4a6b1cf306f72e6c050ac5eeb30eadfa063d4d82b1eb3b2f034fadaf7a1",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4893,9 +4893,9 @@
    "accepted": 0,
    "arm": "A1",
    "evaluations": 8,
-   "fitness_end": 0.303243,
-   "fitness_start": 0.303243,
-   "midi_sha256": "d79ada3aff79c8893ea54d20dfe51f3e7f99dbb9e0d04c24957cf526fc3773d1",
+   "fitness_end": 0.30495,
+   "fitness_start": 0.30495,
+   "midi_sha256": "2b236b0bc7e91bacc38f3c0f9bed6d0ed201e0a2585ca8e1439b69dbc04a3691",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4914,7 +4914,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d79ada3aff79c8893ea54d20dfe51f3e7f99dbb9e0d04c24957cf526fc3773d1",
+   "midi_sha256": "2b236b0bc7e91bacc38f3c0f9bed6d0ed201e0a2585ca8e1439b69dbc04a3691",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -4966,18 +4966,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 8,
-   "fitness_end": 0.384451,
-   "fitness_start": 0.318743,
-   "midi_sha256": "d534f7683ae57a22a85b023e937495a710f32b83bd6d094331320af19ddc750b",
+   "evaluations": 9,
+   "fitness_end": 0.321958,
+   "fitness_start": 0.319951,
+   "midi_sha256": "e06b742c9500fb09d307fc75a8f8f3e4eed4e091d7375db2239abcff657675c7",
    "outcomes": {
     "O1": null,
     "O2": null,
     "O3": 0.352726,
-    "O4": 0.372093,
-    "O5": 0.593407
+    "O4": 0.325581,
+    "O5": 0.402439
    },
    "prompt": "P022",
    "proposals": 24,
@@ -4990,7 +4990,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "9f2dfca43241112e5ccbb22629059448902fad794a9a52974e8287fe3beab6b4",
+   "midi_sha256": "3221c7ebb33119d39dbbd27016bd68934dc40beca7455478296be5060931124c",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5042,16 +5042,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.314531,
-   "fitness_start": 0.314426,
-   "midi_sha256": "5153efef5d25f7c2b625733c90b3d29f10f4939a9088e8dd0ac779c0ca909941",
+   "evaluations": 19,
+   "fitness_end": 0.306008,
+   "fitness_start": 0.305839,
+   "midi_sha256": "e02211d0e5d9c03bf649a14f12b5cbdd02a574e1998ca53551bb6034f5862cf5",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.903109,
+    "O3": 0.900634,
     "O4": 0.43038,
     "O5": 0.252973
    },
@@ -5066,7 +5066,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "f15ccac17ea074acc63702dbcf98ec30e627cd087b162e8114cdcbe8eac2d7df",
+   "midi_sha256": "1a478cd090ec64a96eceb54aa384c64482f4b0e23610f318ee29a2f3770e3deb",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5120,14 +5120,14 @@
   {
    "accepted": 2,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.315469,
-   "fitness_start": 0.315188,
-   "midi_sha256": "7e3ae6d86182c97a14aeebba826441b33172e99a9ad5c8d5a8b7dab5fa101193",
+   "evaluations": 13,
+   "fitness_end": 0.306843,
+   "fitness_start": 0.306747,
+   "midi_sha256": "e13aa763b53265e0a5433f20a5fdd0372b2e075040ea1b19d804857346cc1522",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.92252,
+    "O3": 0.921413,
     "O4": 0.455696,
     "O5": 0.2443
    },
@@ -5142,7 +5142,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "701af246c6059600f4125bc110f89a6275742544ca7c4df505896bb87fc33189",
+   "midi_sha256": "bddcd0d2998acc18b5bfa03d46a41e8a2a185111c4f0f9c4ec0e9a5b38ea5dea",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5194,12 +5194,12 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 2,
    "arm": "A1",
    "evaluations": 11,
-   "fitness_end": 0.315229,
-   "fitness_start": 0.314238,
-   "midi_sha256": "170e96068a07a0b8a8969e8425a3b615de6ec467711b41fc679c7a42940e0f5c",
+   "fitness_end": 0.306371,
+   "fitness_start": 0.305341,
+   "midi_sha256": "ab4c4e65d9e2d6479642d1fde9225fb3757f7ef2eba350312d4dc723526da2dd",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5218,7 +5218,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "87da25ea2511fcfb5967647028a4b78df798b3fc9122a251612db2ec17fb9147",
+   "midi_sha256": "b5b5b9f8256ae31fd29e7df55f7acabf6a4504bc7f119cda4390aa8c3fe4c834",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5270,16 +5270,16 @@
    "status": "ok"
   },
   {
-   "accepted": 5,
+   "accepted": 4,
    "arm": "A1",
-   "evaluations": 18,
-   "fitness_end": 0.309106,
-   "fitness_start": 0.3072,
-   "midi_sha256": "19f7b3a8d5eb45d2f481fcc8f64f231efc7b4306c31e6db74db3c593c54f5d07",
+   "evaluations": 17,
+   "fitness_end": 0.298773,
+   "fitness_start": 0.298625,
+   "midi_sha256": "a52da7c121870bfea285f54fe3d6f0e0929353be32bb2d0280e9b6fb115b7e8a",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.904016,
+    "O3": 0.901058,
     "O4": 0.43038,
     "O5": 0.252973
    },
@@ -5294,7 +5294,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "23c7b091de6f4252b1b5fd98b9cd1d16bf545f8093bf7d77aaf902ea233d61a6",
+   "midi_sha256": "7ee130ebdc557068cbe902140216f7e95c4aec0b67123645c46e99355cb578de",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5346,18 +5346,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.308931,
-   "fitness_start": 0.307927,
-   "midi_sha256": "8a2f7c4173e83166bf7dd8d52fb07da9bed96f73dd2458c223c3da0c26b9c0db",
+   "evaluations": 16,
+   "fitness_end": 0.299581,
+   "fitness_start": 0.299518,
+   "midi_sha256": "296d181e2f22763d18e15dad6fdcbf6b7cf2e158ccfa3b20bab3841a9c3d16f4",
    "outcomes": {
     "O1": null,
     "O2": null,
     "O3": 0.92252,
     "O4": 0.455696,
-    "O5": 0.247289
+    "O5": 0.2443
    },
    "prompt": "P024",
    "proposals": 24,
@@ -5370,7 +5370,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "dabcd20c490a164d411c804773c1601a7782b9a3047c88c63b5969d1c20d35d1",
+   "midi_sha256": "cc24efe034a04db968f7f7ba9e224c462220e08dcb7f303ba86c5f043eb91368",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5425,9 +5425,9 @@
    "accepted": 0,
    "arm": "A1",
    "evaluations": 10,
-   "fitness_end": 0.307163,
-   "fitness_start": 0.307163,
-   "midi_sha256": "a574a0c75f87ff3ae7179d659ed7e159b0b3eb4ab66d5bf23836b33549912494",
+   "fitness_end": 0.298371,
+   "fitness_start": 0.298371,
+   "midi_sha256": "fc80fbf7b5bb8c4f8f56d6cba175aa49a98f340704f157cefd7443a09d21956d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5446,7 +5446,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "a574a0c75f87ff3ae7179d659ed7e159b0b3eb4ab66d5bf23836b33549912494",
+   "midi_sha256": "fc80fbf7b5bb8c4f8f56d6cba175aa49a98f340704f157cefd7443a09d21956d",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5498,18 +5498,18 @@
    "status": "ok"
   },
   {
-   "accepted": 6,
+   "accepted": 4,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.431085,
-   "fitness_start": 0.425154,
-   "midi_sha256": "3bcab30b96e1675f1f32acadb0b79b6c7f84ac480df8cd089f7de247cff4168b",
+   "fitness_end": 0.43159,
+   "fitness_start": 0.427068,
+   "midi_sha256": "f31f442071e0cb65bfde6277071090b434ff93c89051b655bf33fdc99ba6e660",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.840559,
+    "O3": 0.842761,
     "O4": 0.0,
-    "O5": 0.577206
+    "O5": 0.580882
    },
    "prompt": "P025",
    "proposals": 24,
@@ -5522,7 +5522,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "84547bd8bf7d6a4f65aed78dde32b0b819a3f4d5f4f2a745d5f6e74444956172",
+   "midi_sha256": "1b9169ffc96fb4c6b52c2a7f51ec1b1f7a4390df7a194e5a458a1b40199afc4b",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5577,9 +5577,9 @@
    "accepted": 0,
    "arm": "A1",
    "evaluations": 12,
-   "fitness_end": 0.425279,
-   "fitness_start": 0.425279,
-   "midi_sha256": "86b1b7f0fd62f617dc082898800faf63cb0329abea78a0c234579fb5b5035090",
+   "fitness_end": 0.4271,
+   "fitness_start": 0.4271,
+   "midi_sha256": "6bedf925762edebfecc6ae6e94f32895fb0a8add163c01d7a1787aa6b1ea7f82",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5598,7 +5598,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "86b1b7f0fd62f617dc082898800faf63cb0329abea78a0c234579fb5b5035090",
+   "midi_sha256": "6bedf925762edebfecc6ae6e94f32895fb0a8add163c01d7a1787aa6b1ea7f82",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5653,9 +5653,9 @@
    "accepted": 1,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.423334,
-   "fitness_start": 0.423105,
-   "midi_sha256": "504fbfb68a1d619fdbc300cbcc8891f72289938239949933b41f94560a81066a",
+   "fitness_end": 0.425056,
+   "fitness_start": 0.424827,
+   "midi_sha256": "9d5f2a6f0897704380a016fdd9280698f391d42e2d826c3d2cdcdb5b110f1f83",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5674,7 +5674,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "6180cefe690a4e358659a84bc9eb079b3e6f50575d26965d2fea0c8f0133ec8e",
+   "midi_sha256": "20ed9c6e3675eb89fc2d809f93b8b4ef6e5171fbba7067e57daf1e78379474b2",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5726,12 +5726,12 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 2,
    "arm": "A1",
    "evaluations": 18,
-   "fitness_end": 0.314553,
-   "fitness_start": 0.314426,
-   "midi_sha256": "c77c18647a7ce1ab9aa0517022e6791aabe2cd492ca3bc270b0e92131fdedaca",
+   "fitness_end": 0.305935,
+   "fitness_start": 0.305839,
+   "midi_sha256": "17695382c5a06f270cceb1b984d2c2aee6ae29565d7ed309d79178a6b767907f",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5750,7 +5750,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d6cbccbeceb523613c43d5b2fc4deb6569f41d23e00f6d5cc6a84c4e6bbe3e57",
+   "midi_sha256": "f2b72109dc743778f5ae17a1f3364c1461a469e11331472aed9bc1db21a201e0",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5804,14 +5804,14 @@
   {
    "accepted": 2,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.315469,
-   "fitness_start": 0.315188,
-   "midi_sha256": "4de06eb668891270da83dc90f792d1382aca2bdb944e73a00c583c48e57dec9a",
+   "evaluations": 15,
+   "fitness_end": 0.306843,
+   "fitness_start": 0.306747,
+   "midi_sha256": "f42e899a31981335335ddab3d5f37302a1a404c46083c2c73b488a651b91fef5",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.92252,
+    "O3": 0.921413,
     "O4": 0.455696,
     "O5": 0.2443
    },
@@ -5826,7 +5826,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d80514bda111ce5000989cf1fa85d02871706c90daa975c7c98576a92bf23682",
+   "midi_sha256": "c7c02e84e0b5ff0b3f45200516b8c3962287cb70de4d677939f4c60887fc62da",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5880,10 +5880,10 @@
   {
    "accepted": 2,
    "arm": "A1",
-   "evaluations": 13,
-   "fitness_end": 0.315245,
-   "fitness_start": 0.314238,
-   "midi_sha256": "4aeb9cc6ecb8dc621f5ca13fa0a21adc32be9ef1cf3cf65cbf8c01bb779ea5e1",
+   "evaluations": 14,
+   "fitness_end": 0.306361,
+   "fitness_start": 0.305341,
+   "midi_sha256": "42e998418a8ec79613fb5af966cea58742320a83ebb6eabe92d252e3d99d12be",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5902,7 +5902,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "5eb6ab6a94ac23f11638ca848fe0b0d474d55a6c84b594d4a79e1e5f8bc6ac07",
+   "midi_sha256": "b8d4ba52015e643d2522da1176df0b7138f2d7b675791999b70a8f1a88901e12",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5954,12 +5954,12 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 2,
    "arm": "A1",
    "evaluations": 19,
-   "fitness_end": 0.316464,
-   "fitness_start": 0.316125,
-   "midi_sha256": "9d94191241c1d372f835596e1913bc6636099dc9439d06baee6a757eb9630bc0",
+   "fitness_end": 0.307862,
+   "fitness_start": 0.307498,
+   "midi_sha256": "5c065e7fd03f27f6dd60b46e93e33defcac5a4d36a2df0cee597aaa2b4a58848",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -5978,7 +5978,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "0caaf6cafb0df542697b6acc0858eb26d22816dc08d0f72f54453f107abb6d4b",
+   "midi_sha256": "ab5ad295ea2fc3082752f1bdacfa9450beafc789832e055bae690da33c10dc56",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6030,16 +6030,16 @@
    "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 3,
    "arm": "A1",
-   "evaluations": 15,
-   "fitness_end": 0.31702,
-   "fitness_start": 0.31702,
-   "midi_sha256": "50356289d20c4f6410297fd1e6be610cdcc05e7512e75c074301b21089213bc6",
+   "evaluations": 16,
+   "fitness_end": 0.308716,
+   "fitness_start": 0.308586,
+   "midi_sha256": "b11667725ea658e725e3a20c7132453e4c528c9c818ddd38f9df43a198496c0d",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.92252,
+    "O3": 0.921889,
     "O4": 0.405063,
     "O5": 0.249729
    },
@@ -6054,7 +6054,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "50356289d20c4f6410297fd1e6be610cdcc05e7512e75c074301b21089213bc6",
+   "midi_sha256": "bc1a831057fe2e3b2c6bbbb1f80d17403fbce837e306523782d482e43097d7fc",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6106,12 +6106,12 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 1,
    "arm": "A1",
-   "evaluations": 14,
-   "fitness_end": 0.316349,
-   "fitness_start": 0.316251,
-   "midi_sha256": "21c8206276e391bd54115d8222ebbf382c6a40de27dca9370fc673f57c65f63f",
+   "evaluations": 12,
+   "fitness_end": 0.307373,
+   "fitness_start": 0.307369,
+   "midi_sha256": "d1ae94719822f46c3df2d0d33c766f6eb85588f386b03771723977bb3d7b2f72",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6130,7 +6130,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "9342544fe2bcf284b91787b85a712f3832fb7b8ee0755bbbe0a4a9159b3aef60",
+   "midi_sha256": "c932eab76d9110a1ef26ee051b3cfc9fbc6bb05ef0949f7392524e6c40b9d706",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6182,18 +6182,18 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 5,
    "arm": "A1",
-   "evaluations": 17,
-   "fitness_end": 0.335366,
-   "fitness_start": 0.321007,
-   "midi_sha256": "6114d63bf73c50ee20c887dbe2b6ac6b3d2080470fd82c805b07c0e0ff6f5222",
+   "evaluations": 18,
+   "fitness_end": 0.315728,
+   "fitness_start": 0.3143,
+   "midi_sha256": "6d9c2f699bcc7605bfb67225def83b6ba12dcef3bfea73a941eead583c6cead7",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.907789,
-    "O4": 0.0,
-    "O5": 0.15
+    "O3": 0.767175,
+    "O4": 0.076923,
+    "O5": 0.14924
    },
    "prompt": "P028",
    "proposals": 24,
@@ -6206,7 +6206,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "a8525e15090182528561d0c65787f3cbd414b0f12e69cce28eeae540b0b71e8c",
+   "midi_sha256": "e33765a95f1ba75de5d052f074a20ca0ba9763b40cc4887ca70664b1f6592991",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6258,17 +6258,17 @@
    "status": "ok"
   },
   {
-   "accepted": 6,
+   "accepted": 2,
    "arm": "A1",
-   "evaluations": 16,
-   "fitness_end": 0.3251,
-   "fitness_start": 0.323765,
-   "midi_sha256": "2c1d112e91e40f53bd3e9765d02b1f908007876ab2e18871e32ca925021a4fdf",
+   "evaluations": 15,
+   "fitness_end": 0.318078,
+   "fitness_start": 0.317399,
+   "midi_sha256": "a17c5ca68e891190560790d4cb296507649f71cbce337b96f536e596a715be08",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.901558,
-    "O4": 0.253165,
+    "O3": 0.901678,
+    "O4": 0.278481,
     "O5": 0.154143
    },
    "prompt": "P028",
@@ -6282,7 +6282,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "e7ccdbdf7224c0f2ee5b57d15728b4211b301b6dce59f459ee765c88816b977f",
+   "midi_sha256": "0c62dd07dc907de161546721b529837f2eeecd702ec36c722720b68a5320e165",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6334,18 +6334,18 @@
    "status": "ok"
   },
   {
-   "accepted": 2,
+   "accepted": 3,
    "arm": "A1",
    "evaluations": 17,
-   "fitness_end": 0.326268,
-   "fitness_start": 0.324592,
-   "midi_sha256": "497c1c08bc4cf82306023019c01fbeb9d06d86e533f055eddc81178efb5c19a5",
+   "fitness_end": 0.319527,
+   "fitness_start": 0.318283,
+   "midi_sha256": "cd8d2ab95471de437c24a27bb99cf5d397594b89c55aa97e4718309a06943d15",
    "outcomes": {
     "O1": null,
     "O2": null,
     "O3": 0.891247,
-    "O4": 0.367089,
-    "O5": 0.164165
+    "O4": 0.379747,
+    "O5": 0.161654
    },
    "prompt": "P028",
    "proposals": 24,
@@ -6358,7 +6358,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "29b77ed0cbc8536c62d02e89c1d4ad256ba3c726576cc5367516b09cea6030f7",
+   "midi_sha256": "107736f8d9cd430aa3486723455e4f434a6eef9efe935b443f6af17a218d5163",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6413,9 +6413,9 @@
    "accepted": 1,
    "arm": "A1",
    "evaluations": 11,
-   "fitness_end": 0.2933,
-   "fitness_start": 0.293298,
-   "midi_sha256": "d66dfcf453382f30764569330b230c4e2e4b9556a78e0ac3da20b0b47780dafc",
+   "fitness_end": 0.288074,
+   "fitness_start": 0.288058,
+   "midi_sha256": "208f4ba1b6441f6a805ae96e96dd552e59bf68d773672923a2c3ce54236953e5",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6434,7 +6434,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d7a6b2eea4ed7b9442372aab69a044e6ff0e2c923b98311a65a73df20da23c8d",
+   "midi_sha256": "079e5f17cb28b38dbba063c854cda727eca3d64e2591e1ef3637555b77f8f610",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6489,9 +6489,9 @@
    "accepted": 3,
    "arm": "A1",
    "evaluations": 13,
-   "fitness_end": 0.295265,
-   "fitness_start": 0.294742,
-   "midi_sha256": "19dcc622f7d420c55e9008fd5a579749a58b5b82f46785d9a8b362c8bd527928",
+   "fitness_end": 0.290174,
+   "fitness_start": 0.289636,
+   "midi_sha256": "68cba0e773cb701bf6c7067a2104c3394e7123af2ce15529460ce389cf2cafdf",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6510,7 +6510,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "d7fe450bed8a9edef39e2a9eec093221485daee2afee09491b070284b62b08a2",
+   "midi_sha256": "1a4537f11ddb5e3eed364efa98752ed9e0a7220c43e3a842186db651db8ddac1",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6565,9 +6565,9 @@
    "accepted": 4,
    "arm": "A1",
    "evaluations": 14,
-   "fitness_end": 0.295853,
-   "fitness_start": 0.293123,
-   "midi_sha256": "0c6e9f30f5d887c9efed0a3cc89a011a44fdfddbc9eaa4898dac8b075bb33d79",
+   "fitness_end": 0.290457,
+   "fitness_start": 0.287727,
+   "midi_sha256": "1394b56cd4f3359e9e742478081b32c49dc080cfd5ffb09a2a989a64bf40f7b0",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6586,7 +6586,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "9a9f636fe14564682d29d62bacad745dfc78ac913bee14235eb567f6f9e5cb27",
+   "midi_sha256": "c641af8819fb3311b54f408947f4a4f47391ffe501c53e48d4ca4b160bf86a3b",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6638,16 +6638,16 @@
    "status": "ok"
   },
   {
-   "accepted": 3,
+   "accepted": 4,
    "arm": "A1",
    "evaluations": 19,
-   "fitness_end": 0.314652,
-   "fitness_start": 0.314325,
-   "midi_sha256": "b8dcf43a9f3c10e07411e32970e13c421551a8af75bdd1a1827f7998c058cc05",
+   "fitness_end": 0.306135,
+   "fitness_start": 0.305698,
+   "midi_sha256": "4b91a861ff5cc66fad87bf7aedf4299948618b3a6336279743db4cbd231a1845",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.902689,
+    "O3": 0.9002,
     "O4": 0.405063,
     "O5": 0.2527
    },
@@ -6662,7 +6662,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "c29d093d4e7f37cb6c43d5e512b6a97845f7b162a05681c34758893ba650339a",
+   "midi_sha256": "eade26fe43724eec7d64c033b6c28c90e8ff537a0bd7b66d9ffc237ee984a625",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6714,16 +6714,16 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 3,
    "arm": "A1",
-   "evaluations": 17,
-   "fitness_end": 0.315222,
-   "fitness_start": 0.315211,
-   "midi_sha256": "ab2c370c6b9effffee611fe936391eda8c1f29c11152f1f9b4365752ce5fe563",
+   "evaluations": 16,
+   "fitness_end": 0.306907,
+   "fitness_start": 0.306776,
+   "midi_sha256": "53f2b2b3f5d41666844ade366386bff90055b3f4caf39f40eb7abc5547b77171",
    "outcomes": {
     "O1": null,
     "O2": null,
-    "O3": 0.922615,
+    "O3": 0.921889,
     "O4": 0.455696,
     "O5": 0.2443
    },
@@ -6738,7 +6738,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "5bc6c54a2e9404e6ff9f68dca1e606dea2359b5775f47300cd4981df6c1156af",
+   "midi_sha256": "21309d04fe4ba896f91abd739239807f409ae5178a925ea6969c71099c209a9c",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6790,12 +6790,12 @@
    "status": "ok"
   },
   {
-   "accepted": 1,
+   "accepted": 0,
    "arm": "A1",
-   "evaluations": 11,
-   "fitness_end": 0.314446,
-   "fitness_start": 0.314444,
-   "midi_sha256": "b8a34236b3308eef2476260fc6077bb08cb50573df05628aa1599c4680cc1f08",
+   "evaluations": 12,
+   "fitness_end": 0.305561,
+   "fitness_start": 0.305561,
+   "midi_sha256": "1a22f91629d5469f06fddc5a3e61580c140975d7d33d6ad859cb7d317cc75a63",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6814,7 +6814,7 @@
    "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "3620b99c2b849b56aef20215915a94288ec6645061f72233d02c5dca66b90c73",
+   "midi_sha256": "1a22f91629d5469f06fddc5a3e61580c140975d7d33d6ad859cb7d317cc75a63",
    "outcomes": {
     "O1": null,
     "O2": null,
@@ -6872,70 +6872,70 @@
   },
   {
    "ci95": [
-    -0.999478,
-    -0.799373
+    -1.0,
+    -0.804075
    ],
    "comparison": "A1 vs A0",
    "exact": true,
    "excluded_pairs": 3,
-   "holm_adjusted_p": 4.78051e-17,
+   "holm_adjusted_p": 3.09662e-17,
    "holm_rejected": true,
-   "mean_difference": -0.151919,
+   "mean_difference": -0.15104,
    "metric": "longform.energy_arc_fit",
    "n_nonzero": 87,
    "note": "",
    "outcome": "O3",
-   "p": 4.34592e-18,
+   "p": 2.81511e-18,
    "pairs": 87,
    "primary": true,
-   "rank_biserial": -0.920063,
+   "rank_biserial": -0.923197,
    "run": true,
-   "w_minus": 3675.0,
-   "w_plus": 153.0,
+   "w_minus": 3681.0,
+   "w_plus": 147.0,
    "zeros": 0
   },
   {
    "ci95": [
-    0.590698,
-    0.898122
+    0.449521,
+    0.834194
    ],
    "comparison": "A1 vs A0",
    "exact": true,
    "excluded_pairs": 3,
-   "mean_difference": 0.204902,
+   "mean_difference": 0.17854,
    "metric": "melody.phrase_development",
-   "n_nonzero": 86,
+   "n_nonzero": 85,
    "note": "",
    "outcome": "O4",
-   "p": 3.96273e-11,
+   "p": 3.36177e-08,
    "pairs": 87,
    "primary": false,
-   "rank_biserial": 0.758353,
+   "rank_biserial": 0.65472,
    "run": true,
-   "w_minus": 452.0,
-   "w_plus": 3289.0,
-   "zeros": 1
+   "w_minus": 631.0,
+   "w_plus": 3024.0,
+   "zeros": 2
   },
   {
    "ci95": [
-    0.489636,
-    0.838655
+    0.343417,
+    0.7507
    ],
    "comparison": "A1 vs A0",
    "exact": true,
    "excluded_pairs": 6,
-   "mean_difference": 0.030119,
+   "mean_difference": 0.024953,
    "metric": "interval.gap_fill",
    "n_nonzero": 84,
    "note": "",
    "outcome": "O5",
-   "p": 1.15332e-08,
+   "p": 3.94749e-06,
    "pairs": 84,
    "primary": false,
-   "rank_biserial": 0.677311,
+   "rank_biserial": 0.560224,
    "run": true,
-   "w_minus": 576.0,
-   "w_plus": 2994.0,
+   "w_minus": 785.0,
+   "w_plus": 2785.0,
    "zeros": 0
   },
   {
@@ -6962,71 +6962,71 @@
   },
   {
    "ci95": [
-    -0.399235,
-    0.214804
+    -0.122151,
+    0.450033
    ],
    "comparison": "A2 vs A1",
    "exact": true,
    "excluded_pairs": 3,
    "holm_adjusted_p": 1.0,
    "holm_rejected": false,
-   "mean_difference": 0.01422,
+   "mean_difference": 0.012253,
    "metric": "longform.energy_arc_fit",
-   "n_nonzero": 55,
+   "n_nonzero": 62,
    "note": "",
    "outcome": "O3",
-   "p": 0.573049,
+   "p": 0.260228,
    "pairs": 87,
    "primary": true,
-   "rank_biserial": -0.088312,
+   "rank_biserial": 0.165387,
    "run": true,
-   "w_minus": 838.0,
-   "w_plus": 702.0,
-   "zeros": 32
+   "w_minus": 815.0,
+   "w_plus": 1138.0,
+   "zeros": 25
   },
   {
    "ci95": [
-    0.144039,
-    0.739597
+    0.227625,
+    0.811741
    ],
    "comparison": "A2 vs A1",
    "exact": true,
    "excluded_pairs": 3,
-   "mean_difference": 0.019207,
+   "mean_difference": 0.023156,
    "metric": "melody.phrase_development",
-   "n_nonzero": 47,
+   "n_nonzero": 43,
    "note": "",
    "outcome": "O4",
-   "p": 0.00604596,
+   "p": 0.0019042,
    "pairs": 87,
    "primary": false,
-   "rank_biserial": 0.453014,
+   "rank_biserial": 0.530655,
    "run": true,
-   "w_minus": 308.5,
-   "w_plus": 819.5,
-   "zeros": 40
+   "w_minus": 222.0,
+   "w_plus": 724.0,
+   "zeros": 44
   },
   {
    "ci95": [
     -1.0,
-    -0.830581
+    -0.650587
    ],
    "comparison": "A2 vs A1",
    "exact": true,
    "excluded_pairs": 6,
-   "mean_difference": -0.019967,
+   "mean_difference": -0.018574,
    "metric": "interval.gap_fill",
-   "n_nonzero": 50,
+   "n_nonzero": 54,
    "note": "",
    "outcome": "O5",
-   "p": 4.63984e-12,
+   "p": 2.09936e-09,
    "pairs": 84,
    "primary": false,
-   "rank_biserial": -0.949804,
+   "rank_biserial": -0.843771,
    "run": true,
-   "w_minus": 1243.0,
-   "w_plus": 32.0,
-   "zeros": 34
+   "w_minus": 1369.0,
+   "w_plus": 116.0,
+   "zeros": 30
   },
   {
    "comparison": "A3 vs A1",
@@ -7052,70 +7052,70 @@
   },
   {
    "ci95": [
-    0.819749,
+    0.873041,
     1.0
    ],
    "comparison": "A3 vs A1",
    "exact": true,
    "excluded_pairs": 3,
-   "holm_adjusted_p": 1.28286e-17,
+   "holm_adjusted_p": 2.22614e-19,
    "holm_rejected": true,
-   "mean_difference": 0.151652,
+   "mean_difference": 0.151093,
    "metric": "longform.energy_arc_fit",
    "n_nonzero": 87,
    "note": "",
    "outcome": "O3",
-   "p": 1.06905e-18,
+   "p": 1.85512e-20,
    "pairs": 87,
    "primary": true,
-   "rank_biserial": 0.92999,
+   "rank_biserial": 0.955068,
    "run": true,
-   "w_minus": 134.0,
-   "w_plus": 3694.0,
+   "w_minus": 86.0,
+   "w_plus": 3742.0,
    "zeros": 0
   },
   {
    "ci95": [
-    -0.946708,
-    -0.72788
+    -0.893611,
+    -0.565308
    ],
    "comparison": "A3 vs A1",
    "exact": true,
    "excluded_pairs": 3,
-   "mean_difference": -0.222016,
+   "mean_difference": -0.197493,
    "metric": "melody.phrase_development",
    "n_nonzero": 86,
    "note": "",
    "outcome": "O4",
-   "p": 1.34875e-14,
+   "p": 1.06198e-10,
    "pairs": 87,
    "primary": false,
-   "rank_biserial": -0.853515,
+   "rank_biserial": -0.744453,
    "run": true,
-   "w_minus": 3467.0,
-   "w_plus": 274.0,
+   "w_minus": 3263.0,
+   "w_plus": 478.0,
    "zeros": 1
   },
   {
    "ci95": [
-    -0.836975,
-    -0.482353
+    -0.805602,
+    -0.410644
    ],
    "comparison": "A3 vs A1",
    "exact": true,
    "excluded_pairs": 6,
-   "mean_difference": -0.032775,
+   "mean_difference": -0.028075,
    "metric": "interval.gap_fill",
    "n_nonzero": 84,
    "note": "",
    "outcome": "O5",
-   "p": 1.22954e-08,
+   "p": 2.30476e-07,
    "pairs": 84,
    "primary": false,
-   "rank_biserial": -0.67619,
+   "rank_biserial": -0.621289,
    "run": true,
-   "w_minus": 2992.0,
-   "w_plus": 578.0,
+   "w_minus": 2894.0,
+   "w_plus": 676.0,
    "zeros": 0
   },
   {
@@ -7241,23 +7241,23 @@
    "run": false
   },
   {
-   "adjusted_p": 4.78051e-17,
+   "adjusted_p": 3.09662e-17,
    "cell": "O3:A1 vs A0",
-   "p": 4.34592e-18,
+   "p": 2.81511e-18,
    "rejected": true,
    "run": true
   },
   {
    "adjusted_p": 1.0,
    "cell": "O3:A2 vs A1",
-   "p": 0.573049,
+   "p": 0.260228,
    "rejected": false,
    "run": true
   },
   {
-   "adjusted_p": 1.28286e-17,
+   "adjusted_p": 2.22614e-19,
    "cell": "O3:A3 vs A1",
-   "p": 1.06905e-18,
+   "p": 1.85512e-20,
    "rejected": true,
    "run": true
   },

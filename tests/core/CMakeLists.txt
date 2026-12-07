@@ -358,6 +358,13 @@ target_link_libraries(r6_energy_response_check PRIVATE mg_core)
 mg_apply_flags(r6_energy_response_check)
 add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
 set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
+# MG-894: a section ENERGY scales note velocities as docs/mgl/grammar.md says (grid 0.0..1.0 strictly louder, ramps,
+# neutral plans keep their pinned hashes, factor values); hand-built fixtures tests/fixtures/mgl/energy only.
+mg_test_program(mg_core_tests r6_energy_velocity_monotone_check core_standalone/r6_energy_velocity_monotone_check.cpp)
+target_link_libraries(r6_energy_velocity_monotone_check PRIVATE mg_core)
+mg_apply_flags(r6_energy_velocity_monotone_check)
+add_test(NAME core.r6_energy_velocity_monotone COMMAND mg_core_tests r6_energy_velocity_monotone_check core "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.r6_energy_velocity_monotone PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_velocity_monotone_check: OK")
 # MG-661 (R6-049): Qt-free human-referenced style bands (frozen file equals the built-in table, planted refusals in the
 # fixed order, lookups, diagnosis) and soft genre ranges (style-metric and band targets soft, JSON soft flags).
 foreach(_r6 IN ITEMS style_bands genre_soft_ranges)
@@ -414,6 +421,8 @@ add_test(NAME governance.r6_bench_report_schema COMMAND mg_core_tests r6_bench_r
          ${PROJECT_SOURCE_DIR}/tests/r6/bench/smoke-report.json)
 set_tests_properties(governance.r6_bench_report_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_report_schema_check: OK" TIMEOUT 300)
 
+# MG-894: the four R6-004-derived sets read by these tests are version 2 (labels-v2, faults-v2, levels-v2, versions-v2,
+# each with a <set>-v2.version.json record); version 1 stays byte-identical beside it for results recorded before MG-894.
 # MG-675 (R6-018): planted-transform suite: 7 transforms x 4 levels on the 24 frozen R6-004 songs with frozen seeds,
 # byte-identical reruns, labels that match the planted notes, the verifier, refusals, locks and the committed golden
 # planted set tests/r6/transforms/labels (Qt-free; every preset incl. core-only).
@@ -421,7 +430,7 @@ mg_test_program(mg_core_tests r6_transform_suite_check core_standalone/r6_transf
 target_link_libraries(r6_transform_suite_check PRIVATE mg_core)
 mg_apply_flags(r6_transform_suite_check)
 add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
-         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
@@ -430,7 +439,7 @@ mg_test_program(mg_core_tests r6_fault_set_check core_standalone/r6_fault_set_ch
 target_link_libraries(r6_fault_set_check PRIVATE mg_core)
 mg_apply_flags(r6_fault_set_check)
 add_test(NAME governance.r6_fault_set_manifest COMMAND mg_core_tests r6_fault_set_check "${MG_FIXTURE_DIR}"
-         "${PROJECT_SOURCE_DIR}/tests/r6/faults")
+         "${PROJECT_SOURCE_DIR}/tests/r6/faults-v2")
 set_tests_properties(governance.r6_fault_set_manifest PROPERTIES PASS_REGULAR_EXPRESSION "r6_fault_set_check: OK")
 # MG-680 (R6-016): development detector: typed motif occurrences (exact, reharmonised, transposed, augmented, diminished,
 # varied, re_rhythmed, fragmented) on hand-built songs and every top-voice planting of the MG-675 golden planted set found
@@ -439,7 +448,7 @@ mg_test_program(mg_core_tests r6_development_detector_check core_standalone/r6_d
 target_link_libraries(r6_development_detector_check PRIVATE mg_core)
 mg_apply_flags(r6_development_detector_check)
 add_test(NAME core.r6_development_detector COMMAND mg_core_tests r6_development_detector_check "${MG_FIXTURE_DIR}"
-         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 set_tests_properties(core.r6_development_detector PROPERTIES PASS_REGULAR_EXPRESSION "r6_development_detector_check: OK")
 # MG-687 (R6-019): Qt-free all-voices motif search (hand-built inner and bass voices, every inner_voice planting of the
 # MG-675 golden set, negative controls, top1 equal to MG-680 on every planting) and all-voices fingerprints (top mode
@@ -448,7 +457,7 @@ foreach(_r6 IN ITEMS inner_voice_motif all_voices_fingerprint)
     mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
     target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
     mg_apply_flags(r6_${_r6}_check)
-    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
 # MG-743 (R6-219): near-duplicate representations of the shared detector library (interval, contour, onset; exact
@@ -462,7 +471,7 @@ foreach(_p IN ITEMS simrepr_invariance_check simrepr_containment_check simrepr_d
     target_link_libraries(${_p} PRIVATE mg_core)
     mg_apply_flags(${_p})
 endforeach()
-add_test(NAME core.r6_simrepr_invariance COMMAND mg_core_tests simrepr_invariance_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+add_test(NAME core.r6_simrepr_invariance COMMAND mg_core_tests simrepr_invariance_check "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 add_test(NAME core.r6_simrepr_containment COMMAND mg_core_tests simrepr_containment_check)
 add_test(NAME core.r6_simrepr_deterministic COMMAND mg_core_tests simrepr_deterministic_check "${MG_FIXTURE_DIR}" "${_simrepr_dir}")
 set_tests_properties(core.r6_simrepr_invariance PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_invariance_check: OK")
@@ -726,7 +735,7 @@ set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PRO
 # MG-727 (R6-171): MGL version corpus and migration registry (Qt-free program, mg_core only; every preset). The frozen
 # corpus, its recorded outcomes and the grammar revision records live in tests/r6/mgl/versions (contract
 # docs/mgl/grammar/versioning.md); `r6_mgl_versions record <dir>` rewrites the recorded outcomes (never run by a test).
-set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions")
+set(_mg_r6_mgl_versions "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/versions-v2")
 mg_test_program(mg_core_tests r6_mgl_versions r6/mgl/versions/version_corpus.cpp)
 target_link_libraries(r6_mgl_versions PRIVATE mg_core)
 mg_apply_flags(r6_mgl_versions)
@@ -971,7 +980,7 @@ set_tests_properties(core.r6_mt_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt
 mg_test_program(mg_core_tests r6_construct_levels_check r6/metamorphic/levels/construct_levels_check.cpp)
 target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_levels_check)
-add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels")
+add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels-v2")
 set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
 mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
 target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
