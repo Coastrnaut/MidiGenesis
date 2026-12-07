@@ -1,0 +1,2 @@
+file,kind,experiment,arm,unit,seed,model,sha256,command
+A/u1_s7.mid,midi,E90,A,u1,7,,planted,midigenesis_ws studio snapshot --seed 7

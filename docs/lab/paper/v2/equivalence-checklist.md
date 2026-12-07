@@ -38,7 +38,7 @@ Kind and primary status are as frozen. The 17 primaries are E02 E03 E04 E05 E06 
 | E11 | census | | 168 | none | S | four rankers over each pool |
 | E13 | census | | 196 | none | I (recorded calls: loader census counts only) | `scripts/r6/corpus/loader.py` behaviour as named in the entry |
 | E14 | check | | 244 | none | S | the 21 fault cells plus the 10-repeat determinism check |
-| E15 | check | | 296 | none | D | C16 poller retry ordering: every retry finishes before the CLI starts; attempt count in the log (C16 ruling) |
+| E15 | check | | 296 | none | D | C16 poller retry ordering: every retry finishes before the CLI starts; attempt count in the log (C16 ruling); C22: request-sending mock command, `mg.mock_script` spec, mock consent and budget setup in the mock state directory only, `payload_categories` taken from the received payload (planted undeclared and missing category cases), the four emitted keys read without defaults (deviation-log E15 C22 row) |
 | E17 | contrast | yes | 539 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, TOST, Holm | D (31 dev passages), I (R6-004 seam rows) | `--seed S` on every call; `realisation_ok`; `notes_sha256_mismatch` refusal; `mg766_differs` None when `transition_counts` is absent (C14); sep/1 scope fields (MG-890); TRANSITION-track variants exploratory (pre-run rows) |
 | E26 | check | | 259 | none | D | the list of differing content files per entry (feeds M-3) |
 | E29 | contrast | yes | 488 | wilcoxon exact, Hodges-Lehmann, percentile bootstrap, exact McNemar, Holm | D, S | seed-sensitivity census before the arms; ties reported; anytime AUC trace |

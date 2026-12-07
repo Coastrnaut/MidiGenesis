@@ -1,6 +1,7 @@
 // MG-038..MG-048, MG-050: Euclidean rhythm, groove, polyrhythm, drums, bass, arpeggiator, accompaniment,
 // pads, orchestration, section grammar, transitions and humanization.
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <map>
 #include <set>

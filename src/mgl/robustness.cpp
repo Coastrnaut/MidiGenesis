@@ -1,6 +1,7 @@
 // MGL robustness harness (MG-166): seeded mutation fuzzing and adversarial plans with bounded-failure checks.
 #include "midigenesis/mgl/robustness.h"
 
+#include <algorithm>
 #include <chrono>
 #include <exception>
 #include <functional>

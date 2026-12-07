@@ -1,6 +1,7 @@
 // Plan card (MG-451). Contract: specs/451-mg-451-plan-card/contracts/plan-card.md.
 #include "midigenesis/composer/plan_card.h"
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 

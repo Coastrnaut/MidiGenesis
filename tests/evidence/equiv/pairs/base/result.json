@@ -1,0 +1,23 @@
+{
+  "entry": "E90",
+  "exclusions": 0,
+  "mode": "dry",
+  "outcome": "support",
+  "primary": {
+    "estimate": 0.25,
+    "interval": [
+      0.125,
+      0.375
+    ],
+    "mde": 0.1,
+    "metric": "planted_metric",
+    "n": 12,
+    "p_raw": 0.03125
+  },
+  "reason": "planted reason",
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "log_ratio": -0.6931471805599453,
+    "share": 0.5
+  }
+}

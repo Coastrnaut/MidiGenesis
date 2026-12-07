@@ -2,6 +2,7 @@
 // scripts/experiments/e59/analysis.py shape, triad and make_control line for line.
 #include "midigenesis/generators/lab_controls.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 
