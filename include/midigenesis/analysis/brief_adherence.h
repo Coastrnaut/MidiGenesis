@@ -137,11 +137,7 @@ Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Co
 // {value, source} or null. The adherence document is the one `studio adherence` prints (adherenceInstrumentJson).
 inline constexpr const char* kLabAttributesSchema = "mg.lab_attributes/1";
 // e57/e63 NEUTRAL plan: the plan `studio adherence` is given when only the score's realised values are read.
-inline constexpr const char* kLabNeutralPlan = "MGL 1
-TEMPO 120
-METER 4/4
-SECTION A 8 BARS
-";
+inline constexpr const char* kLabNeutralPlan = "MGL 1\nTEMPO 120\nMETER 4/4\nSECTION A 8 BARS\n";
 
 enum class AttributeRule { E56, E57, E63 };
 
