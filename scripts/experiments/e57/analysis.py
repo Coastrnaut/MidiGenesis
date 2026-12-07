@@ -18,11 +18,11 @@ import corpus
 EVIDENCE_ENTRY = "E57"  # the runner reads the deviations from `entry describe`
 
 
-def constants(ctx):
-    code, env = ctx.evidence(["entry", "describe", "--entry", EVIDENCE_ENTRY])
+def evidence(ctx, command, *args):  # `mg_evidence entry COMMAND --entry E57 ARGS`: its result
+    code, env = ctx.evidence(["entry", command, "--entry", EVIDENCE_ENTRY, *args])
     if code != 0:
-        raise RuntimeError(f"mg_evidence entry describe --entry {EVIDENCE_ENTRY}: exit {code}")
-    return {name: c["value"] for name, c in env["result"]["constants"].items()}
+        raise RuntimeError(f"mg_evidence entry {command} --entry {EVIDENCE_ENTRY}: exit {code} {env}")
+    return env["result"]
 
 
 def call(ctx, args):  # one studio call of the release build: (exit code, its MG-909 call number)
@@ -72,7 +72,7 @@ def random_plans(ctx, k, tmp, neutral):  # per seed: attempts and the adherence 
 
 
 def analyze(ctx):
-    k = constants(ctx)
+    k = {name: c["value"] for name, c in evidence(ctx, "describe")["constants"].items()}
     steps = {"schema": "mg.entry.steps/1", "run_id": ctx.run_id, "entry": EVIDENCE_ENTRY,
              "context": {"root": os.path.relpath(ctx.root, ctx.out_dir), "dry_run": ctx.mode != "registered"}}
     missing = corpus.missing_local_sources(ctx.root)
@@ -81,7 +81,7 @@ def analyze(ctx):
         return entry_analyze(ctx, dict(steps, missing=missing))
     cells = [r for r in corpus.load(ctx.root).iter_records("cell") if r["arm"] in corpus.LLM_ARMS]
     steps["attrs"] = json.loads((ctx.root / corpus.TUNING_SIDECAR).read_text(encoding="utf-8"))["prompts"]
-    prompts = {p["id"]: p for p in json.loads((ctx.root / corpus.TUNING_PROMPTS).read_text(encoding="utf-8"))["prompts"]}
+    prompts = {p["id"]: p for p in json.loads((ctx.root / corpus.TUNING_PROMPTS).read_text("utf-8"))["prompts"]}
     listed, standins, tmp = [], [], Path(tempfile.mkdtemp(prefix="e57-"))
     try:
         neutral = tmp / "neutral.mgl"
@@ -116,8 +116,4 @@ def analyze(ctx):
 
 def entry_analyze(ctx, steps):
     (ctx.out_dir / "steps.json").write_text(json.dumps(steps, indent=1, sort_keys=True), encoding="utf-8")
-    code, env = ctx.evidence(["entry", "analyze", "--entry", EVIDENCE_ENTRY, "--run", str(ctx.out_dir),
-                              "--mode", ctx.mode])
-    if code != 0:
-        raise RuntimeError(f"mg_evidence entry analyze --entry {EVIDENCE_ENTRY}: exit {code} {env}")
-    return env["result"]["result"]
+    return evidence(ctx, "analyze", "--run", str(ctx.out_dir), "--mode", ctx.mode)["result"]

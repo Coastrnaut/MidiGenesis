@@ -78,3 +78,27 @@ docs/lab/engineering/rounds/round7/equivalence/e63.md, e57.md
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
 | `entry step --step random-plans` (a second entry verb for E57) | the random draw is computation and belongs in C++, while the attempt loop branches on studio exit codes | generating plans in Python keeps logic in the script; recording every attempt up front breaks the adaptive loop |
+
+## Implementation revision (2026-12-07)
+
+Reversible lead decisions taken at implementation; they replace the parts of this plan they name (contracts and
+research.md carry the same note, tasks.md marks the superseded tasks):
+
+1. **No `entry step` subcommand** (removes the Complexity Tracking row above). E57's `random_plan` draw stays in the
+   step list as input preparation (the attempt loop branches on studio exit codes, and the draw is the old code line for
+   line, so the plans and their order are unchanged), as do the corpus.py loader, the holdout check and the sealed-brief
+   lookup. All analysis (rows, verdicts, statistics, outcomes, run files) is in C++.
+2. **Exactly the old studio calls in the old order**: the step list keeps the old temp names and branches; the C++ reads
+   the calls by their MG-909 call numbers listed in steps.json and reclassifies crash, timeout and refusal from the
+   listing's exit and envelope with the old rule.
+3. **No `--root` option**: steps.json `context.root` is `os.path.relpath(ctx.root, ctx.out_dir)`; the step list passes
+   the sidecar attribute rows (E57 `attrs`, E63 per-unit text attributes and the check rows' full rows) in steps.json.
+   Sealed brief text is never written to steps.json or any run file.
+4. **Override refusal code** `entry.validation.override_fixed` (exit 5), as the M1 entries.
+5. **MG-923 functions only where byte-identical**: `analysis::attributeKeyMet` (corpus.key_met) and
+   `analysis::kLabNeutralPlan`; the tempo/metre verdicts, key-miss classes, Wilson share and Sattolo derangement are
+   ported literally into the header-only `tools/evidence/entries/attributes_common.h` (no new .cpp, no CMake change).
+6. **Tests in Python entry tests** (`tests/r6/e63/test_e63_entry.py`, `tests/r6/e57/test_e57_entry.py`, run by the
+   registered `research.r7_equiv_e63/e57`) instead of `tests/evidence/entries/test_entries.cpp` and
+   `equiv_entry.cmake`: the P cases run the oracle and the step list on two runner contexts with the old tests'
+   simulated studios (tests/r6/runner/entry_sim.py), the S case runs both through the runner on planted roots.

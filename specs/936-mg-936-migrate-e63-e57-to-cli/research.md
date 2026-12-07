@@ -62,3 +62,15 @@ Shared design D1-D9 (group M1) and MG-935 R1 (in-process mg_core code) apply. Re
   recorded files. Bounded oracle: the exported old script with the old bounded-test line replacements.
 - E57 S/P: the old test's synthetic corpus (fixture providers `claude-fixture-model`, `local-fixture-model`) and planted
   variants; RANDOM_PLANS bounded to 2 on both sides.
+
+## Implementation revision (2026-12-07)
+
+- R2: the shared helper is header-only (`attributes_common.h`); no new .cpp so the M1 CMake lists stay untouched.
+- R5: superseded. The random plans are drawn by the step list's `random_plan` (the old code), not by an `entry step`
+  verb; the C++ reads only the attempt count and the kept plans' adherence calls.
+- R6: no `--root`; steps.json carries the sidecar rows the analysis needs and `context.root` as a path relative to the
+  run folder. The holdout check and sealed lookup stay in the step list; sealed briefs are passed by id and attributes.
+- R7: steps.json lists call numbers (`arm_call`, `adherence`); the C++ derives ok, excluded and refused from the
+  MG-909 listing (code None, 1, or non-zero with no envelope = excluded; other non-zero = refused), as the old script.
+- Override refusal: `entry.validation.override_fixed` (exit 5). MG-923 functions used only where byte-identical
+  (attributeKeyMet, kLabNeutralPlan); the rest ported literally.
