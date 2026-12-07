@@ -50,10 +50,10 @@ tools/evidence/
 ├── CMakeLists.txt        # mg_evidence_lib, mg_evidence, deferred mg_assert_qt_free(mg_evidence)
 ├── main.cpp              # argv -> cli::run
 ├── cli.h / cli.cpp       # command table, envelope, exit table, option parsing, help
-├── pyjson.h / pyjson.cpp # Python-compatible writer (three forms, float repr)
+├── canonjson.h / canonjson.cpp # Python-compatible writer and parser (three forms, float repr)
 ├── canon.cpp             # the sample command `canon`
 ├── files.h / files.cpp   # bytes, sha256 (raw, LF), atomic write, relative paths
-└── process.h / process.cpp  # git and program runs through mgledger::runGit/runProgram
+└── proc.h / proc.cpp  # git and program runs through mgledger::runGit/runProgram ("process.h" is mg_ledger_lib's header)
 docs/cli/schema/
 ├── evidence-envelope.schema.json   # mg.evidence.cli/1
 └── evidence-help.schema.json       # help result

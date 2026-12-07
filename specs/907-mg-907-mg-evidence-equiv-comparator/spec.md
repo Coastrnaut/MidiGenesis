@@ -142,8 +142,8 @@ an estimate, interval or p field.
 
 - **FR-001**: `mg_evidence equiv compare A B [--class D|S|P|I] [--exclude FIELD]... [--causes FILE] [--out FILE]` MUST
   compare (and with `--out` also write atomically to FILE) the
-  run folders A and B: result.json, raw.json, manifest.json input hashes (`inputs` and every key ending in `_sha256`
-  except the excluded ones), songs/index.csv and the song files it lists; with `--class I` only intermediate artifacts
+  run folders A and B: result.json, raw.json, manifest.json identity fields (every key ending in `_sha256` plus `seeds`, `outcome`, `exit_code` and
+  `raw_tables`, except the excluded ones; the runner's manifest has no `inputs` key, condition 9), songs/index.csv and the song files it lists; with `--class I` only intermediate artifacts
   (files other than result.json, raw.json and result.md; see FR-007).
 - **FR-002**: Comparison MUST be on parsed canonical JSON per field (JSON path), with these classes from
   reproduction-rules.md section 2, decided by the last object key on the field's path: integers, strings, booleans,
@@ -173,14 +173,16 @@ an estimate, interval or p field.
   `--seeds` when given, the fixed `--clock 2000-01-01T00:00:00+00:00`) with the same arguments, under `--python EXE` or `python` on PATH, always with `-I`; copy each run's songs folder (the manifest's `songs` block) into
   its run folder; compare the two run folders with the default code-identity exclusions `scripts_r6_sha256` and
   `driving_clean` (the old side differs by design, rule 5.3) plus `--exclude`; write WORK/comparison.json and
-  WORK/run.json; remove both checkouts, also after a failing step (the record names the step). It never uses
+  WORK/run.json; remove both checkouts, also after a failing step (the error message names the failing step; no run.json
+  is written for a failed run). It never uses
   `--bin-root` (registered mode).
 - **FR-007**: `--inputs intermediate` (class I) MUST be refused by `equiv run` (exit 7, `evidence.refused.class_i_run`);
   `equiv compare --class I` MUST refuse a folder that contains result.json, raw.json or any JSON field named `p`,
   `p_raw`, `interval`, `estimate`, `outcome` or `holm_p` (exit 7, `evidence.refused.class_i_statistic`).
 - **FR-008**: Before anything runs or is written, `equiv run` and `equiv compare` MUST refuse (exit 7) any input path,
   folder or `--input` that resolves under out/r6-holdout, C:/GIT/MidiGenesis-holdout-backup (or any folder named
-  `MidiGenesis-holdout-backup`), tests/fixtures/r6/holdout/ or tests/fixtures/r6/main/ (the registered R6-004 set);
+  `MidiGenesis-holdout-backup`), tests/fixtures/r6/holdout/ or tests/fixtures/r6/main/ (the registered R6-004 set), or a folder that contains one of them
+  (`evidence.refused.contains_registered`);
   and for class S any `--seeds` value on the fixture manifest's `run_seeds` list; and a `--runner-arg` naming
   `--bin-root` (registered mode, `evidence.refused.registered_mode`). The refusal names the rule and the argument
   position, never lists or opens the refused location.
@@ -191,12 +193,14 @@ an estimate, interval or p field.
   scripts/experiments (exit 7), an unknown revision or a symlink or submodule entry (exit 5) and a non-empty DIR
   (exit 7).
 - **FR-010**: `mg_evidence equiv report COMPARISON [--out FILE]` MUST write the per-entry Markdown log of FR-004 data
-  with every value of a field named estimate, interval, p, p_raw, hl, mde, outcome or holm_p replaced by `<withheld>`,
+  with every value of a field named estimate, interval, p, p_raw, hl, mde, outcome or holm_p, and every value under
+  result.json's `$.primary` and `$.secondary` blocks, replaced by `<withheld>`,
   to standard output (`--json`: result `{markdown, sha256}`) or atomically to FILE.
 - **FR-011**: Every output MUST be byte-identical on repeat and contain no clock time, host or absolute path outside an
-  `environment` block (paths relative to WORK or the given folders).
+  `environment` block (paths relative to WORK; a compared folder is written relative to the current folder when it lies
+  below it, else by its last component).
 - **FR-012**: Schemas `mg.evidence.equiv.compare/1`, `mg.evidence.export/1`, `mg.evidence.equiv.run/1` and
-  `mg.evidence.equiv.causes/1` MUST be files
+  `mg.evidence.equiv.causes/1` and `mg.evidence.equiv.report/1` MUST be files
   under docs/cli/schema/.
 - **FR-013**: Fixtures for the comparator tests MUST include at least one pair of run folders captured from a real
   dry or mock run of a registered entry's runner on development inputs (condition 9 real-shaped inputs), so every

@@ -10,9 +10,9 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 [P] Implement the Python-compatible JSON writer (forms pretty, compact, compact-ascii; Python float repr per research D2; ASCII escapes per D4; non-finite refused) in tools/evidence/pyjson.h and tools/evidence/pyjson.cpp
+- [ ] T003 [P] Implement the Python-compatible JSON writer (forms pretty, compact, compact-ascii; Python float repr per research D2; ASCII escapes per D4; non-finite refused) in tools/evidence/canonjson.h and tools/evidence/canonjson.cpp
 - [ ] T004 [P] Implement file helpers (read/write bytes, sha256 raw and CRLF-to-LF, atomic write via temporary file and rename, generic relative paths) in tools/evidence/files.h and tools/evidence/files.cpp
-- [ ] T005 [P] Implement the process helper (git and programs through mgledger::runGit/runProgram, captured stdout/stderr and exit code) in tools/evidence/process.h and tools/evidence/process.cpp
+- [ ] T005 [P] Implement the process helper (git and programs through mgledger::runGit/runProgram, captured stdout/stderr and exit code) in tools/evidence/proc.h and tools/evidence/proc.cpp
 - [ ] T006 Implement the command table, option parsing, the `mg.evidence.cli/1` envelope ("schema", "command", "ok", "result" | "error" {code, message}), the R6-061 exit table (0 done, 1 internal, 2 usage, 3 io, 5 validation, 7 refused), binary LF-only stdout and the error line on stderr in tools/evidence/cli.h and tools/evidence/cli.cpp, with tools/evidence/main.cpp
 
 ## Phase 3: User Story 1 - Discover the evidence commands (P1)

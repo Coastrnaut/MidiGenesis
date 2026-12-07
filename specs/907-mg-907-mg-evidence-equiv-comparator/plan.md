@@ -72,6 +72,7 @@ tools/evidence/
 ├── equiv_export.cpp         # git ls-tree / cat-file export and manifest
 ├── equiv_run.cpp            # refusals, worktrees, runner starts, songs copy, record
 ├── equiv_report.cpp         # Markdown with withheld values
+├── equiv.h / equiv_commands.cpp  # the shared declarations and the compare, export and report registrations
 ├── refusals.h / .cpp        # registered-input and seed refusal rules (shared later by MG-908)
 └── commands.cpp             # registers the four commands
 docs/cli/schema/

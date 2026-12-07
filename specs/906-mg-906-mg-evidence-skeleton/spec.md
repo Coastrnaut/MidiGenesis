@@ -94,7 +94,8 @@ links a network library (must fail with the item named).
 - Non-finite numbers cannot appear in canonical output: a NaN or infinity in a result is an internal error (exit 1), as
   Python's `allow_nan=False` refuses it.
 - Integers outside the signed 64-bit range in an input file are refused (exit 5) rather than silently rounded.
-- Duplicate keys in an input object keep the last value, as Python's json module does.
+- Duplicate keys in an input object are refused (exit 5, `evidence.validation.json`): mg::Json keeps one value per key,
+  and the pipeline never writes duplicate keys, so a refusal is safer than silently keeping one of them.
 - Output paths in results are relative to the repository root or the given folder; no absolute path, clock time or host
   name appears outside an `environment` block.
 
