@@ -86,3 +86,22 @@ Answers given by the owner in the research session:
 4. Arm D: "Include (Recommended)".
 
 Before any call: engineering raises the research share in the C15 key ring to 500 USD before MG-769; the deviation-log registration row is written before MG-769; then step 0 and the no-send real-path probe.
+
+## 8. Route parameters (research answers to the lead's arm check at ca2413767, 2026-12-07)
+
+These parameters are registered with the protocol. Arms C and D depend on chores C33 and C28, so they are registered against those shas once they land.
+
+- **Model.** `claude-opus-5-5` (the newest Opus in the route's price table), unless a newer Opus is listed and priced before registration. An unknown id is refused (`real.price_unknown`), never substituted.
+- **Effort.** `--effort medium` for every Claude arm. Medium is the product route's default (aisong). Arm C stays the shipped route, and A, B and D are raised from bench's default of low to match it. The cost of that is covered by the preflight.
+- **Arm A.** `bench --arms claude-direct-mgl --repairs 1 --a4 no --effort medium --model <id>`. Both overrides of the route defaults (repairs 2, a4 yes) are stated.
+- **Arm B.** `bench --arms claude-tools --repairs 1 --tool-iterations 2 --a4 no --effort medium --model <id>`. The tools are the route's two read-only tools `mgl_check` and `mgl_engines` (src/evolution/comparative_benchmark.cpp:452-511). The draft's "two read-only MGL tools" means exactly these two. The request bound is 4.
+- **Arm C.** `aisong` with `--effort medium`, `--seed 1` for the coordinator, the same genre and tempo hints bench sends (C33 flag), and the brief id in the kept song name. One brief per process.
+- **Arm D.**
+  - Generation: `bench --arms claude-direct-mgl --seeds 1..k --repairs 0 --a4 no --effort medium` in its own --out folder. The request text carries no seed, so the k plans are independent samples.
+  - Selection: `studio lab rank --ranker composite` over the brief's k plans (C28 pools: each file compiled at its own seed, compile seed = the plan's seed number; a file that does not compile is reported and excluded).
+  - The objectives are the product's default composite objectives. The ranker must not see the brief's attribute verdicts, because selecting on the outcome would make arm D circular.
+  - Ties go to the lowest seed. If no plan compiles, the cell counts as a failure (0).
+  - k is fixed at registration from the C33 dry-run worst case, so that D's median USD per brief is about arm C's (10 at recorded prices).
+- **Arm R.** `studio lab arm --arm A0 --prompt <text> --seed 1`.
+- **Preflight.** `--dry-run yes` (C33) gives the worst-case USD per cell and per run. Stage 1's n and the final n are set from it by the rule in section 4. Arm C's worst case, about 34 x 8192 output tokens per cell, dominates.
+- **Order.** A and B share one bench loop, and C and D are separate commands. Runs go by blocks of 6 briefs in the order A+B, D, C, which reduces drift confounding without reordering within bench. The remaining confounding is stated.
