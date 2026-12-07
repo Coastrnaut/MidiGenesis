@@ -49,7 +49,8 @@ result's set hash with the committed manifest's `set_sha256`.
 
 1. **Given** the committed version 1 dev fixtures, version 2 definitions and amendments A1 and A2, **When** the command
    runs, **Then** exit 0 and all 317 files (manifest included) are byte-identical to tests/r6/theory/fixtures-v2.
-2. **Given** a copy of the inputs with one planted byte changed in a version 1 label that version 2 relabels, **When**
+2. **Given** a copy of the inputs with one planted change in a version 1 label that version 2 relabels (one digit of
+   an expected finding's tick), **When**
    the set is built from the copy, **Then** at least one output byte differs from the committed set (the comparison is
    live).
 3. **Given** a root without the version 2 definitions or an amendment file, **When** the command runs, **Then** exit 3
@@ -94,10 +95,17 @@ has only the development set).
   (the manifest's form: dev files only), `manifest_sha256`, `output` and `outcome` `generated`; no clock, host or
   absolute path.
 - **FR-007**: `--version` MUST accept 1 and 2 only (else exit 2); `--version 2` with `--split test` MUST exit 2
-  `studio.usage.params`; a missing input under REPO MUST exit 3 `studio.io.inputs`; output refusals as MG-924.
+  `studio.usage.params`; a missing input under REPO, an input that does not parse, or a relabelled label whose note list is missing MUST
+  exit 3 `studio.io.inputs` with nothing written; output refusals (exit 3 `studio.io.output`, exit 7
+  `studio.output.exists`, dry run writes nothing) as MG-924.
 - **FR-009**: `--definitions` with `--version 2` MUST exit 2 `studio.usage.params`; `--root` with `--version 1` is
   ignored (version 1 reads no repository file).
-- **FR-008**: Tests MUST use only committed fixtures and planted copies of them in a temporary folder.
+- **FR-008**: Tests MUST use only committed fixtures and planted copies of them (in memory or in a temporary folder);
+  never registered evaluation inputs or out/r6-holdout.
+- **FR-010**: The byte-identity comparison (317 files, the planted case) MUST be recorded in
+  `specs/925-mg-925-theory-fixtures-v2-relabel/equivalence-log.md` with the commit it ran on.
+- **FR-011**: The relabel code MUST be listed in `governance.r7_generator_independence` (G5b) with the MG-924 sources;
+  if that test is not on main when the group merges, a marked open task for the lead is left in tasks.md.
 
 ### Key Entities
 
@@ -111,7 +119,8 @@ has only the development set).
 - **SC-001**: 317 of 317 files (316 dev files and the manifest) byte-identical to tests/r6/theory/fixtures-v2.
 - **SC-002**: The planted change yields at least one differing output file.
 - **SC-003**: `ctest -R "^(core\.r7_theory_fixtures_v2|cli\.r7_theory_fixtures_generate)$"` passes.
-- **SC-004**: Two runs give byte-identical results.
+- **SC-004**: Two runs give byte-identical results; the result contains no absolute path, host name or clock value.
+- **SC-005**: The version 2 set builds in under 5 seconds on the development machine.
 
 ## Assumptions
 

@@ -9,7 +9,8 @@
 | 3 | studio.io.inputs | an input under REPO missing or unreadable (named by repository-relative path) |
 | 3 | studio.io.output | `--out` missing |
 | 7 | studio.output.exists | `DIR/fixtures-v2/` non-empty without `--overwrite` |
-| 1 | studio.internal | an input that does not parse |
+| 3 | studio.io.inputs | an input that does not parse, or a relabelled label whose note list is missing |
+| 1 | studio.internal | an unexpected internal failure |
 
 Result (`mg.studio.theory_fixtures_generate/1`): `version` 2, `split` dev, `definitions_sha256` (version 2),
 `files` 317, `groups` {`v2`: {files 317, sha256}}, `set_sha256` (the manifest's: dev files only),
