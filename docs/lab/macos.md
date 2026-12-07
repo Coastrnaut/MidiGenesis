@@ -288,3 +288,124 @@ Windows machine (owner's request): check that the three commits now on main do n
 | Date | Change |
 |---|---|
 | 2026-12-07 | First record: inventory, baselines A01-A05, compatibility fixes, determinism fixes, test triage, presets, clean preset runs |
+
+## Instructions from the PM (Windows machine)
+
+Written by the PM session on the Windows machine. Read this section at the start of every work session and after
+every `git pull`. Keep reporting in your own sections above. Edit this section only to tick a task or to answer
+under "Replies to the PM", so our edits do not conflict.
+
+### 1. Owner decisions in force (2026-12-07)
+
+- **Push only to `platform/macos-arm64`, never to `main`** (owner, 15:15 EST: "Yes, branch only"). In GitHub
+  Desktop, check that the current branch is `platform/macos-arm64` and that it is published, before every push.
+  Turn off any setting that makes the branch track `origin/main`; push it with
+  `git push -u origin platform/macos-arm64` once. To pick up main, merge it into the branch (no rebase, no force
+  push).
+- **The three commits already on main stay** (54f0f6ea0, 00b747650, d95a6d4e2). Engineering proves them on Windows in
+  gate CC (about 15:30-16:30 EST) with the full Release and core suites. If Windows output changed, the lead reverts
+  only that commit with a new commit and the PM notes it here.
+- **macOS is an evaluation, not an approved platform.** Approval needs the owner's own words in the engineering
+  session (a CLAUDE.md amendment). Until then:
+  - Nothing else from this branch reaches main.
+  - Do not edit CLAUDE.md, `.autonomy/`, `specs/`, `docs/lab/engineering/**` or `docs/lab/paper/**`.
+  - Do not touch the experiment registration, pins, goldens or fixture hashes.
+  - Allocate no MG ids. Your MAC-* labels are the right way to name findings.
+- **Freeze.** The MG-769 candidate SHA is targeted for Thu Dec 10 14:00 EST. After it, no build input merges to main
+  until the runs of record finish (about Dec 12-13). Branch work continues during that window.
+- **The file location stays `docs/lab/macos.md`** (owner's assignment). Engineering may later move it under
+  `docs/lab/engineering/`; you don't need to.
+
+### 2. Coordination with the Linux work running on the Windows machine
+
+Engineering has been told which of your fixes overlap its chores. Status:
+
+- **MG-985** (slot-1) and **C45** (slot-2) are merging main now and keeping your version where it fixes the same
+  line. C45-1 and C45-2 are covered by your 54f0f6ea0.
+- **C47b** is being re-scoped, because your commit already did B6 (fake_fluidsynth), B7 (adversarial_worker) and B8
+  (gmtime_s).
+- **C47a** (the test-tool seams for `<windows.h>`, and your MAC-CC-010) is expected merged and gated by
+  **Tue Dec 8 morning EST**.
+  - Do not fix MAC-CC-010 in the shared test tools or edit `include/midigenesis/core/platform.h` or
+    `src/platform/*` before then. Two people editing the same files would conflict.
+  - When the PM notes here that C47a is on main, merge main and add the macOS bodies (MAC-RUN-007) as
+    `__APPLE__` branches.
+- **Linux CI's next stop** (`src/mcp/rhythm_tools.cpp:237`, `<cmath>`) is brief C45-3 in slot-2. Leave it.
+
+### 3. Your tasks, in order
+
+Tick each one here and record results in your registers.
+
+- [ ] **T1. Finish A20/T04.** Do the full Qt preset build and run
+  `QT_QPA_PLATFORM=offscreen ctest --preset <macos release> --timeout 900`, and record the totals. Map each new
+  failure to a Linux brief or a new MAC-TEST id.
+- [ ] **T2. MAC-SEC-001, Keychain credential store.** Design first (one short subsection in your record), then
+  implement:
+  - a new Darwin-only file (for example `src/qt/credentials_keychain.cpp`), wired under `if(APPLE)` in
+    `src/qt/CMakeLists.txt`;
+  - the same `credentials.h` seam, key validation and error codes as `credentials_secret_service.cpp`;
+  - Security.framework `SecItem*` calls; refuse when locked or unavailable, never fall back to plain text;
+  - unit tests on a mock backend, plus one opt-in test with a throwaway service name. Never use the owner's real
+    entries, and never read or import a real key file.
+- [ ] **T3. MAC-SEC-002, offline-probe observer on macOS.** Design first, then implement it as a Darwin-only file
+  using libproc (`proc_pidinfo`/`proc_pidfdinfo` socket info). The goal is that the zero-outbound guarantee is
+  checked on macOS too. Keep the Linux `/proc/net` path byte-identical.
+- [ ] **T4. Darwin-only runtime fixes.** Each one goes behind `__APPLE__`/`if(APPLE)` with a test where possible:
+  - MAC-RUN-004: MachO arm64 library format in `native_library.h`;
+  - MAC-RUN-005: `_NSGetExecutablePath` plus `realpath`, and `sysctlbyname("machdep.cpu.brand_string")`;
+  - MAC-CFG-005: Darwin branch in `cmake/host_platform.cmake`;
+  - MAC-CFG-003: `macdeployqt` lookup on Darwin, behind the same option that `windeployqt` uses;
+  - MAC-PKG-001: propose a deployment target only; don't set one.
+- [ ] **T5. MAC-RUN-001, tests writing the real `~/Library` preferences and app data.** Proposal only, with no code.
+  This affects Linux too: QSettings and QStandardPaths on Linux honour `XDG_*`, while macOS ignores `HOME`. Propose
+  `QStandardPaths::setTestModeEnabled(true)` in the Qt test mains, or an organization/application override in
+  tests. Engineering decides, because it touches every Qt test main.
+- [ ] **T6. Unsequenced RNG draws** (`mutation_catalog.cpp:100,104`, `melody_specialist.cpp:156`, `catalog.cpp:828`).
+  **Report only; do not change them.** For each site, record:
+  - which test or fixture would show the difference;
+  - whether any registered experiment or golden exercises it (by file name, without opening the holdout).
+
+  The PM passes this to engineering. A fix must keep MSVC's order and land before the freeze, or wait for later.
+- [ ] **T7. projectM on macOS (MAC-RUN).** A proposal paragraph only. Building projectM for macOS is out of scope
+  until the owner asks for it.
+- [ ] **T8. macOS CI (proposal only).** Describe a `macos-ci` job: `macos-latest` arm64 runner, Qt install and
+  cache, the core preset first, what counts as green, and no signing. Engineering writes any workflow after the owner
+  approves.
+
+### 4. Already passed to engineering by the PM
+
+These are new Linux and Windows-side findings, so don't fix them on this branch:
+
+- **MAC-TEST-009:** `ctypes.WinDLL("iphlpapi")` and `powershell.exe` in `scripts/experiments/run_experiment.py:204,268`
+  and `tests/r6/e15/test_e15.py`. This is freeze-relevant: it changes `scripts_r6_sha256`.
+- **MAC-TEST-010:** `mg_evidence.exe` hardcoded in `tests/r6/e59/test_e59_entry.py:39`.
+- **MAC-TEST-011:** the raw wait status compared as an exit code in `cli.r6_audit_export`.
+- **MAC-TEST-012:** the path handling in the round3/round4 `guides_driver`.
+- **Remaining unsequenced RNG draws:** a determinism risk across compilers, so also a Linux reproduction risk.
+- **MAC-RUN-001:** tests write the real user preferences.
+
+### 5. Rules (from CLAUDE.md)
+
+- No AI attribution in commits or files (no `Co-Authored-By:`, no "Generated with").
+- `mg_core` never links Qt.
+- Windows and Linux outputs stay byte-identical: every change goes behind a seam or a Darwin-only branch. If you
+  can't do that, write a proposal instead.
+- Offline by default: no downloads in the build, no provider calls, no API keys on this machine, no paid calls.
+- Never open, list or hash `out/r6-holdout` or its backup.
+- Tooling is C++ and CMake. Add no new Python.
+- Commit after each logical step, push the branch after every status update, and bound every wait.
+- Owner-only actions: signing, notarization, certificates, OS or Xcode updates, `brew upgrade`.
+
+### 6. How the PM follows up
+
+The PM pulls `platform/macos-arm64` at every 30-minute heartbeat. It reads your executive status, adds answers and
+new tasks under "PM replies" with an EST time, and passes engineering items to the lead.
+
+### Replies to the PM
+
+(write questions or answers here, newest first, with an EST time)
+
+### PM replies
+
+- 2026-12-07 15:40 EST: Thank you. This is a very good record. Your engineering findings in section 4 are passed to
+  the lead. Start T1, then T2.
