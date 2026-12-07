@@ -51,3 +51,17 @@ T007 (data files) can be written beside T005; T009's make_pins change is indepen
 
 MVP: library plus reference checks (US2); then the registry form (US1) and bootstrap with draw order (US3); then
 refusals and captures (US4).
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| F1 | MEDIUM | SC-006 names cli.r7_stats_bootstrap, the plan's acceptance regex names only cli.r7_stats_adjust | kept the extra test (a superset of the plan's list); T011 registers both |
+| F2 | LOW | `--method` for bootstrap needs no new mapping (studio_core maps `method` for every command) | T008 maps only --statistic |
+| F3 | LOW | FR-009's permutation pin already exists (MG-898); only the BCa pin is new | T009 says so |
+
+Coverage: FR-001 T005-T006; FR-002 T005, T010; FR-003 T003, T005; FR-004 T005, T010, T011; FR-005/006 T008; FR-007
+T010; FR-008 T003-T004; FR-009 T009; FR-010 T010; FR-011 T005, T008, T011; FR-012 T005, T008, T012; FR-013 T011;
+FR-014 T008; FR-015 T002, T013; SC-001 T004; SC-002 T010; SC-003 T009; SC-004 T010-T011; SC-005 T013; SC-006 T013.
+No constitution conflict (Qt-free core, Python only as oracle and pins generator), no duplication, no placeholder.
+15 requirements, 6 success criteria, 13 tasks, coverage 100%, ambiguity 0, critical 0.
