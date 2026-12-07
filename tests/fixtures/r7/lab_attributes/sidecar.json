@@ -1,0 +1,223 @@
+{
+ "note": "synthetic R6-220-shaped rows for MG-923 tests (no registered prompt)",
+ "prompts": [
+  {
+   "id": "S01",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": {
+    "source": "text",
+    "value": "4/4"
+   },
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 120
+   }
+  },
+  {
+   "id": "S02",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "text",
+    "value": 90
+   }
+  },
+  {
+   "id": "S03",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": {
+    "source": "text",
+    "value": "3/4"
+   },
+   "mode": {
+    "source": "text",
+    "value": "dorian"
+   },
+   "tempo": null
+  },
+  {
+   "id": "S04",
+   "key_tonic": {
+    "pc": 6,
+    "source": "text",
+    "value": "F#"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "text",
+    "value": 128
+   }
+  },
+  {
+   "id": "S05",
+   "key_tonic": {
+    "pc": 10,
+    "source": "hint",
+    "value": "Bb"
+   },
+   "metre": {
+    "source": "hint",
+    "value": "6/8"
+   },
+   "mode": {
+    "source": "hint",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 70
+   }
+  },
+  {
+   "id": "S06",
+   "key_tonic": null,
+   "metre": null,
+   "mode": null,
+   "tempo": null
+  },
+  {
+   "id": "S07",
+   "key_tonic": null,
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "lydian"
+   },
+   "tempo": {
+    "source": "text",
+    "value": 120.5
+   }
+  },
+  {
+   "id": "S08",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "phrygian"
+   },
+   "tempo": null
+  },
+  {
+   "id": "S09",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": {
+    "source": "hint",
+    "value": "4/4"
+   },
+   "mode": {
+    "source": "hint",
+    "value": "mixolydian"
+   },
+   "tempo": null
+  },
+  {
+   "id": "S10",
+   "key_tonic": {
+    "pc": 11,
+    "source": "text",
+    "value": "B"
+   },
+   "metre": {
+    "source": "text",
+    "value": "4/4"
+   },
+   "mode": {
+    "source": "text",
+    "value": "locrian"
+   },
+   "tempo": null
+  },
+  {
+   "id": "S11",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "aeolian"
+   },
+   "tempo": {
+    "source": "text",
+    "value": "100"
+   }
+  },
+  {
+   "id": "S12",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "ionian"
+   },
+   "tempo": {
+    "source": "text",
+    "value": 119.6
+   }
+  },
+  {
+   "id": "S13",
+   "key_tonic": {
+    "pc": 1,
+    "source": "text",
+    "value": "Db"
+   },
+   "metre": {
+    "source": "text",
+    "value": "2/4"
+   },
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": null
+  },
+  {
+   "id": "S14",
+   "key_tonic": null,
+   "metre": {
+    "source": "text",
+    "value": "4/4"
+   },
+   "mode": null,
+   "tempo": null
+  }
+ ],
+ "schema": "midigenesis.r7.synthetic_attribute_sidecar/1"
+}

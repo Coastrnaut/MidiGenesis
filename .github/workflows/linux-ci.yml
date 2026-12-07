@@ -1,0 +1,91 @@
+# Linux CI (MG-993, Round 7 L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
+# Release test suite on dev fixtures only. The run of record stays on Windows (windows-ci.yml, unchanged).
+# GitHub-hosted ubuntu-latest only (no paid, larger or self-hosted runner); no secrets are used or required.
+# Build tools and Qt are installed inside this job only; the product build itself downloads nothing. Qt comes from
+# the official Qt archives through install-qt-action at the same version as windows-ci, cached.
+# governance.r7_linux_dev_only scans this file: it must never name registered evaluation inputs, a registered-mode
+# entry run or the private results repository.
+name: linux-ci
+# Same triggers and docs-only filters as windows-ci (owner 2026-12-04, speed-up B).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/lab/**'
+      - 'specs/rp-*/**'
+      - '*.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/lab/**'
+      - 'specs/rp-*/**'
+      - '*.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linux-ci-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-test-linux-gcc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # ledger audits resolve recorded gate revisions
+      # GCC and CMake come with the runner image (no compiler pin). Ninja and the shared libraries Qt loads for
+      # offscreen tests (GL, EGL, xkbcommon with its headers for Qt6::Gui's XKB target, fontconfig, freetype, D-Bus, GLib, xcb-cursor, PulseAudio) come from apt.
+      - name: Install build tools and Qt runtime libraries (apt, this job only)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
+            libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0
+          g++ --version
+          cmake --version
+          ninja --version
+      - name: Install Qt 6.8 (Linux GCC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtmultimedia
+          cache: true
+      # sccache only if the runner already has it (hosted images normally do not); nothing is downloaded.
+      - name: Compiler cache (only if already installed)
+        run: |
+          if command -v sccache >/dev/null 2>&1; then
+            echo "sccache found at $(command -v sccache): compiling through it"
+            echo "MG_CACHE_ARG=-DMIDIGENESIS_SCCACHE=ON" >> "$GITHUB_ENV"
+          else
+            echo "sccache not installed on this runner: compiling without a compiler cache"
+            echo "MG_CACHE_ARG=-DMIDIGENESIS_SCCACHE=OFF" >> "$GITHUB_ENV"
+          fi
+      - name: Configure (linux-gcc)
+        run: cmake --preset linux-gcc "$MG_CACHE_ARG"
+      - name: Build Release
+        run: cmake --build --preset linux-gcc-release -j 4
+      # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
+      # hashes, so a sort tie or a library difference shows up on its own before the full suite.
+      - name: Dev-fixture note identity and portable-source scans
+        run: >-
+          ctest --preset linux-gcc-release --output-on-failure
+          -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
+      # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
+      - name: Windows-only tests skipped on Linux (name, reason, registered)
+        run: |
+          cat build/linux-gcc/windows_only/registry.tsv
+          ctest --preset linux-gcc-release -N -L windows_only
+      - name: Test Release (offscreen)
+        run: >-
+          ctest --preset linux-gcc-release --output-on-failure -j 4
+          -E "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-ctest-logs
+          path: build/linux-gcc/Testing/Temporary/

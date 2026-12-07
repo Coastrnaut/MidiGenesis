@@ -200,6 +200,10 @@ void addCritiqueCounterfactualCommand(Registry& r);  // MG-748: critique counter
 void addCritiqueConsistencyCommand(Registry& r);  // MG-749: critique consistency (studio_critique_consistency.cpp)
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
+void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
+void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
+void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
+void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
 void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set|paraphrase-audit|plan-fields, lab check-set (studio_validity_sets.cpp)
 // MG-929: `validity levels --summary rho --recorded LIST` (studio_validity_sets.cpp); cmdLevels dispatches to it.
 Result<Json> cmdLevelsSummary(Invocation& inv);
