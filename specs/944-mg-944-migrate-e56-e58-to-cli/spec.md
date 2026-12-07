@@ -158,14 +158,19 @@ docs/lab/engineering/rounds/round7/equivalence/e56.md and e58.md.
 - **FR-009**: Every key read MUST appear in a real capture on a D or I input (intermediates only), with a key-presence
   test (condition 9).
 - **FR-010**: Where the old analysis raised, the record MUST be the old runner's (not_run, "analysis_error: <type>"),
-  same unit class (condition 5).
+  same unit class (condition 5), shown by one planted raising case per entry (a P input that makes a statistic raise, or
+  the MG-942 R8 test-mode throw hook) giving the same record old and new.
 - **FR-011**: Each entry MUST report its constants through `describe`; overrides only in test mode and refused in
   registered mode, rejected by the result check (B1).
 - **FR-012**: tests/r6/e56/test_e56.py and tests/r6/e58/test_e58.py MUST point at the `--old-rev` export with a
   load-path-only diff (B2).
 - **FR-013**: Equivalence MUST be mechanical, on P for all fields and I for intermediates only; never registered entries
   on registered inputs, never out/r6-holdout, its backup or the sealed briefs; any find or grep under out/ or the
-  repository root prunes out/r6-holdout first; no statistic or outcome on I inputs is written into any report.
+  repository root prunes out/r6-holdout first; no statistic or outcome on I inputs is written into any report. The run
+  folders of I comparisons live only under the gitignored out/ scratch area, are never committed, and only their
+  intermediate files are read by the comparator (result.json, arms.json, x8.json and variance.json of an I run are
+  never opened by the comparison or the report writer). D captures serve condition 9 only and are not an equivalence
+  input class here.
 - **FR-014**: The feature MUST deliver equivalence/e56.md and e58.md (inputs and classes, per-field verdicts, constants
   census, silent-default census, failure-path records, path-map proposals); an unproven field is a deviation and the
   group is returned before merge (condition 8).
