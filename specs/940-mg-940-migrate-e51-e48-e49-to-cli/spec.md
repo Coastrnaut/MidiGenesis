@@ -11,6 +11,34 @@ E49 MGL grammar-fuzz census to the CLI with their equivalence proofs (round7-pla
 equivalence-checklist.md rows E51, E48, E49, section 1 conditions 1-10, section 5.5, row O10; shared M1 design D1-D9 in
 specs/930-mg-930-migrate-e02-to-cli/research.md)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
+  the first script rewrite commit, exported with `mg_evidence equiv export --old-rev`; each report names its sha.
+- Q: How does the E51 analysis get the reference findings and the detector keys, given that the reference stays Python
+  and the analysis reads only listed files? → A: the step list runs the unchanged Python reference per passage and per
+  song note list and writes its findings as run files listed in steps.json with their sha256 (the analysis refuses a
+  missing or mismatched one with the recorded-input reasons); the exhaustive detector and match key run inside the
+  analysis from the fixture generator's ported code (MG-924), which never uses the product checker
+  (`governance.r7_generator_independence`), and a pinned test shows its keys equal validity.py's on the dev split.
+- Q: How do the old and new sides run bounded dry runs when the old scripts have no override mechanism? → A: the same
+  overrides on both sides (E51 SPLIT dev, LIMIT, SONGS, SONG_SEEDS, RESAMPLES; E48 LIMIT; E49 TARGET and
+  MAX_CASES_PER_CALL): new side `--test-overrides`, old side a test-only shim setting the module constants before
+  `analyze(ctx)`; the old scripts stay unedited.
+- Q: Which concrete inputs stand in for the registered songs, set and seed documents in each class? → A: E51 the
+  committed dev split (D) and, for the song stratum, development MGL songs (tests/fixtures/mgl/genres) placed under the
+  `main-NN` names on a planted root; E48 a statement set written by `studio validity critique-set write` from a seed on
+  no registered list (S), placed with its manifest and facts at the frozen set's path on a planted root, and no
+  recorded corpus (the stored arm's not-run path) plus a planted stored-items case; E49 development MGL documents under
+  the seed-document names with a small development subset under the Round 5 path, at a reduced target (S). The 24
+  R6-004 songs, the frozen R6-211 set and the stored corpus are never inputs to an old or new run here.
+- Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
+  with a missing predecessor, compared old and new.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E51 theory-checker precision and recall as a step list (Priority: P1)
