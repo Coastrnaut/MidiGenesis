@@ -17,7 +17,9 @@
 ## R3. Kill points
 - Decision: `point(label)` counts calls and appends `N label` to the pause file. When N equals `--test-pause-at` it
   appends `PAUSED N label` and sleeps 900 s. Labels are those of evidence.py: `start:<stage>`, `done:<stage>`,
-  `atomic:<file>`, and the bundle writer's `bundle:` points (MG-910 exposes the same hook).
+  `atomic:<file>`, and `bundle:mid` (evidence.py:541, inside the bundle writer). The MG-910 bundle writer has no
+  such point (checked on feat/mg-910-912-evidence-pack), so MG-950 adds an optional kill-point callback to it, inert by
+  default, that fires `bundle:mid` at evidence.py's position (analyze finding A1).
 - Rationale: the existing census (tests/r6/pipeline/resume/test_journal_kill_points.py) is reused unchanged, with a
   tool switch.
 

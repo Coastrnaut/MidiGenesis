@@ -119,6 +119,9 @@ tests/r6/pipeline/
 ├── orchestrator/pipeline_plant.py   # + mirror-registry plant (synthetic rows for the 42 ids, stand-in analyses)
 └── resume/resume_common.py          # + --tool python|evidence switch (default python; the CTests run both)
 tests/evidence/CMakeLists.txt        # registers evidence.r7_run_all inside if(TARGET midigenesis_ws)
+tools/evidence/bundle.cpp            # (MG-910) + optional kill-point callback firing `bundle:mid`, inert by default
+docs/lab/round6/experiments-path-map.md                      # + run-all rows and the declared 5.3 fields
+docs/lab/engineering/rounds/round7/equivalence/orchestration.md  # run-all part of the orchestration section (MG-960 consolidates)
 tests/r6/experiments.cmake           # passes --evidence $<TARGET_FILE:mg_evidence> to the two journal CTests
 ```
 
