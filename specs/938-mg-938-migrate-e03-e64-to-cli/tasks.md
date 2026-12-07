@@ -28,8 +28,8 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 - [ ] T010 [US1] Implement unit rows (Spearman, round 9, undefined, dead zones, pairs), per-song.json, coverage and not_estimable forms, decide() (Wilcoxon or sign test under fallback, intersection-union p, bootstrap median rows, permutation secondaries, MDE search cached per n with bound 5.0 and its note, RT-C16-2, interaction coefficient, outcome and reason texts) in tools/evidence/entries/e03.cpp
 - [ ] T011 [US1] Rewrite scripts/experiments/e03/analysis.py as a 50-120 line step list: catalog, per song/param/level `plan set --probe`, per seed the old export call, `smf dump --notes` for observed cells, keep_song, steps.json, `mg_evidence entry analyze --entry E03`
 - [ ] T012 [US1] Point tests/r6/e03/test_e03.py at the exported oracle (load path only, no assertion change)
-- [ ] T013 [P] [US1] New tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals (5 reasons), overrides refused in registered mode and rejected by the result check, ENERGY on non-R6-004 fixtures pinned test, measures and probe flag from captures, key presence for the contract keys
-- [ ] T014 [US1] Equivalence step in tests/evidence/entries/m3/equiv_m3.cmake: old (bounded planted copy of the oracle) vs new on D (MG-894 ENERGY fixture, 2 dev genre plans) and S (seed 7 synthetic plans), 2 non-registered seeds, 3 levels; plus planted crash (technical failure), no export (not_estimable) and missing predecessor (not_run); register `research.r7_equiv_e03`
+- [ ] T013 [P] [US1] New tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals (5 reasons), call-log extra and reordered call cases (FR-008, SC-003), overrides refused in registered mode and rejected by the result check, ENERGY on non-R6-004 fixtures pinned test, measures and probe flag from captures, key presence for the contract keys
+- [ ] T014 [US1] Equivalence step in tests/evidence/entries/m3/equiv_m3.cmake: old (bounded planted copy of the oracle) vs new on D (MG-894 ENERGY fixture, 2 dev genre plans) and S (seed 7 synthetic plans), 2 non-registered seeds, 3 levels, comparing every plan.mgl from `plan set` byte for byte with the old edit (FR-002); plus planted crash (technical failure), no export (not_estimable) and missing predecessor (not_run); register `research.r7_equiv_e03`
 
 ## Phase 4: User Story 2 - E64 step list and analysis (P1)
 
@@ -40,8 +40,8 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 - [ ] T017 [US2] Implement E64 analysis (null cells, moved per crossing, format loss, writer movers, perturbation cells with notes_changed and changes, graded rows, unexpected movers, cells.json, primary, coverage, outcome) in tools/evidence/entries/e64.cpp
 - [ ] T018 [US2] Rewrite scripts/experiments/e64/analysis.py as a step list: catalog, cards, perturbations step, per song the old chain, identity via `smf dump --notes` + `smf write --like`, writer step, nine `lab perturb` cells with old file names, analyze calls, steps.json, `entry analyze --entry E64`
 - [ ] T019 [US2] Point tests/r6/e64/test_e64.py at the exported oracle (load path only)
-- [ ] T020 [P] [US2] New tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals, overrides, card-input rule written before the arms (pinned), not_applicable perturbation on a drum-only song, no analyze/export coverage, key presence
-- [ ] T021 [US2] Equivalence step for E64 on S (synthetic plans from seeds 7 and 11, 2 songs) and P (planted SMF-to-SMF move, writer move, crash); register `research.r7_equiv_e64`
+- [ ] T020 [P] [US2] New tests in tests/evidence/entries/m3/test_m3.cpp: describe census, refusals, call-log extra and reordered call cases, overrides, card-input rule written before the arms (pinned), not_applicable perturbation on a drum-only song, no analyze/export coverage, key presence
+- [ ] T021 [US2] Equivalence step for E64 on S (synthetic plans from seeds 7 and 11, 2 songs) and P (planted SMF-to-SMF move, writer move, crash), comparing the identity and perturbation files byte for byte (FR-005); register `research.r7_equiv_e64`
 
 ## Phase 5: User Story 3 - Evidence for research (P2)
 
@@ -66,3 +66,9 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 ## Implementation strategy
 
 - MVP: US1 (E03, a primary). Then US2, then the reports. Commit after each task.
+
+## Analysis (2026-12-07)
+
+- /speckit-analyze: 17/17 FR and 5/5 SC covered after 2 medium fixes (call-log extra/reordered cases added to T013
+  and T020 for FR-008/SC-003; byte comparison of edited plans and written SMFs added to T014 and T021 for FR-002/FR-005);
+  0 critical/high; no constitution conflict.
