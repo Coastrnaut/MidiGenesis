@@ -62,6 +62,7 @@ section ENERGY other than 0.5.
 | tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json | golden | | regenerated (UPDATE=1) |
 | docs/samples/morning_canon.mid, samples.json | sample | cc0a5617bb88093c835367c89fad4a5a511319913df33063e1f7f17b3c4282db | 122ba6fc614d5a2d3e72321d65794ba22ee7b1fd6c6c6f0c636f67b9039542a9 |
 | docs/lab/engineering/benchmarks/round2-comparative-tuning.json (+ note in .md) | report | | re-run with the recorded configuration: 197 of 360 cells changed, every outcome and Holm decision unchanged |
+| docs/lab/engineering/metrics-studies/validity-study.json (+ note in .md) | report (reads the round-2 benchmark) | rank stability O3 0.508, O4 0.814, O5 0.49 | regenerated with `validity_tool run . --out ...`: O3 0.36, O4 0.875, O5 0.406; O3 ranking A3, A0, A2, A1 |
 | tests/r6/transforms/labels-v2, tests/r6/faults-v2, tests/r6/metamorphic/levels-v2, tests/r6/mgl/versions-v2 (new; version 1 kept byte-identical) | R6-004-derived determinism sets, version 2 | version 1 directories | written by value with each set's own write or record mode; nothing measured. See "Versioned sets" below |
 
 ## Versioned sets (lead decision (b), reversible)
