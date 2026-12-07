@@ -21,6 +21,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/analysis/auto_trace.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
@@ -501,6 +502,50 @@ R cmdAutoLog(Invocation& inv) {
     j["records"] = recs;
     j["chain"] = Json(JsonObject{{"intact", Json(chain.intact)}, {"first_bad", chain.firstBad < 0 ? Json() : Json(chain.firstBad)},
                                  {"checked", Json(chain.checked)}});
+    // MG-922: --trace adds the E29 trace (analysis/auto_trace.h); --census-runs the seed-sensitivity census over runs.
+    const Json& p = inv.params;
+    const bool wantTrace = p["trace"].isBool() && p["trace"].asBool();
+    if (!wantTrace && (p.contains("trace_budget") || p.contains("census_runs")))
+        return R::fail("studio.usage.trace", "--trace-budget and --census-runs need --trace");
+    if (wantTrace) {
+        int budget = analysis::kAutoTraceBudget;
+        if (p.contains("trace_budget")) {
+            const Json& b = p["trace_budget"];
+            std::int64_t v = 0;
+            if (b.isInt()) v = b.asInt();
+            else if (b.isString()) {
+                auto bj = Json::parse(b.asString());
+                if (bj.ok() && bj.value().isInt()) v = bj.value().asInt();
+            }
+            if (v < 1 || v > 64) return R::fail("studio.usage.trace_budget", "--trace-budget must be a whole number from 1 to 64");
+            budget = static_cast<int>(v);
+        }
+        j["trace"] = analysis::autoTrace(recs, budget);
+        if (p.contains("census_runs")) {
+            const std::string text = p["census_runs"].isString() ? p["census_runs"].asString() : std::string();
+            std::vector<std::pair<long long, Json>> traces;
+            traces.emplace_back(rr.value().n, j["trace"]);
+            std::size_t start = 0;
+            while (true) {
+                const std::size_t comma = text.find(',', start);
+                const std::string part = text.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+                if (part.empty() || part.size() > 6 || !std::all_of(part.begin(), part.end(), [](char c) { return c >= '0' && c <= '9'; }) ||
+                    std::stoi(part) < 1 || traces.size() > 64)
+                    return R::fail("studio.usage.census_runs", "--census-runs must be 1 to 64 run numbers from 1, comma-separated without spaces");
+                const int other = std::stoi(part);
+                auto osid = sessionOfRun(inv, *sv.value().sessions, other);
+                if (!osid.ok()) return R(osid.error());
+                auto orecs = sv.value().log->read(osid.value());
+                if (!orecs.ok()) return R(orecs.error());
+                Json oj = Json::array();
+                for (const auto& r : orecs.value()) oj.push(r.toJson());
+                traces.emplace_back(other, analysis::autoTrace(oj, budget));
+                if (comma == std::string::npos) break;
+                start = comma + 1;
+            }
+            j["census"] = analysis::autoTraceCensus(traces);
+        }
+    }
     return j;
 }
 
@@ -662,6 +707,12 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
 
+const char* kLogParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
+    "run": {"type": "integer", "description": "run number (branch auto/run-N)"},
+    "trace": {"type": "boolean", "description": "add the E29 trace (mg.auto_trace/1) of the run"},
+    "trace_budget": {"type": "integer", "minimum": 1, "maximum": 64, "description": "evaluations of the best-so-far trace (default 12); needs --trace"},
+    "census_runs": {"type": "string", "minLength": 1, "maxLength": 512, "description": "comma-separated other runs of the same brief for the seed-sensitivity census; needs --trace"}}})js";
+
 const std::vector<std::string>& runOutcomes() {
     static const std::vector<std::string> o = {"satisfied",       "patience",           "max_iterations",   "budget_requests", "budget_seconds",
                                                "budget_cost",     "budget_evaluations", "cancelled",        "plan_faults_only", "plan_refused",
@@ -702,11 +753,17 @@ void addAutoCommands(Registry& r) {
     r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
               kRunOnlyParams, kRunOutput, runOutcomes(), "read",
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
-    r.add(row("auto log", "decision records of autonomous run N with the hash-chain check", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoLog, kRunOnlyParams,
+    r.add(row("auto log", "decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)", false,
+              {0, 1, 2, 3, 4, 5, 7}, cmdAutoLog, kLogParams,
               R"js({"type": "object", "required": ["run", "records", "chain"], "properties": {"run": {"type": "integer"},
                   "records": {"type": "array", "items": {"type": "object"}}, "chain": {"type": "object", "description": "first_bad (always present): the first bad position, null when intact", "required": ["intact", "checked"],
-                  "properties": {"intact": {"type": "boolean"}, "checked": {"type": "integer"}}}}})js",
-              {}, "read", {{{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));
+                  "properties": {"intact": {"type": "boolean"}, "checked": {"type": "integer"}}},
+                  "trace": {"type": "object", "description": "with --trace (mg.auto_trace/1): evaluations, best-so-far trace with share and stop_rule_fired, anytime_auc, first_full, stop_at, by_construction"},
+                  "census": {"type": "object", "description": "with --census-runs: runs with their by_construction or contrast label against this run, distinct_shares, seed_sensitive"}}})js",
+              {}, "read",
+              {{{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"},
+               {{"studio", "auto", "log", "--project", "{project}", "--run", "1", "--trace", "--json"}, 5,
+                "the trace of an unknown run number is refused"}}));
     r.add(row("auto curve", "anytime-quality points of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoCurve, kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "points"], "properties": {"run": {"type": "integer"}, "points": {"type": "array", "items": {"type": "object"}}}})js",
               {}, "read", {{{"studio", "auto", "curve", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));

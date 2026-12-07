@@ -1,0 +1,60 @@
+{
+ "schema": "mg.multiverse.declaration/1",
+ "entry": "E-planted",
+ "primary": "P1",
+ "raw": "raw.json",
+ "raw_sha256": "d563a7e60c3d5711d9f74d5605477edfe24f8540a8573950ee8998c3d6e99f3e",
+ "dimensions": [
+  {
+   "name": "aggregation",
+   "options": [
+    "seed_mean",
+    "seed_median"
+   ],
+   "preregistered": "seed_mean"
+  },
+  {
+   "name": "zeros",
+   "options": [
+    "drop",
+    "pratt"
+   ],
+   "preregistered": "drop"
+  },
+  {
+   "name": "exclusions",
+   "options": [
+    "as_registered",
+    "failures_as_failures"
+   ],
+   "preregistered": "as_registered"
+  },
+  {
+   "name": "unknown",
+   "options": [
+    "exclude",
+    "pessimistic",
+    "incomparable"
+   ],
+   "preregistered": "exclude"
+  },
+  {
+   "name": "test",
+   "options": [
+    "wilcoxon",
+    "sign",
+    "permutation"
+   ],
+   "preregistered": "wilcoxon"
+  },
+  {
+   "name": "interval",
+   "options": [
+    "percentile",
+    "bca"
+   ],
+   "preregistered": "percentile"
+  }
+ ],
+ "resamples": 200
+}

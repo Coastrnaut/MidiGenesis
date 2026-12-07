@@ -345,10 +345,12 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                        "hl",              // MG-899: stats paired --hl
+                                       "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
-                                       "no-regenerate", "self-test"};  // MG-926: theory fixtures check
+                                       "no-regenerate", "self-test",  // MG-926: theory fixtures check
+                                       "trace"};                // MG-922: auto log --trace
 
 struct Parsed {
     std::vector<std::string> words;
@@ -698,6 +700,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && j.value().isInt() ? j.value() : Json(p.get(opt));
                     }
+            if (p.has("trace")) params["trace"] = true;  // MG-922: auto log --trace, --trace-budget, --census-runs
+            if (p.has("trace-budget")) {
+                auto j = Json::parse(p.get("trace-budget"));
+                params["trace_budget"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("trace-budget"));
+            }
+            if (p.has("census-runs")) params["census_runs"] = p.get("census-runs");
             if (p.has("events")) params["events"] = true;
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
@@ -740,6 +748,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"sources", "sources"}, {"source", "source"}, {"registry", "registry"},
                                                {"p1", "p1"}, {"json-out", "json_out"}, {"md", "md"}, {"check", "check"}})
                     if (p.has(opt)) params[key] = p.get(opt);
+            if (row->name.rfind("stats ", 0) == 0) {  // MG-903..MG-905: entry ids and file paths stay strings
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"entry", "entry"}, {"experiments", "experiments"},
+                                               {"declaration", "declaration_file"}, {"raw", "raw"}, {"manifest", "manifest"},
+                                               {"result", "result"}, {"reference-dir", "reference_dir"}, {"record", "record"},
+                                               {"record-out", "record_out"}})
+                    if (p.has(opt)) params[key] = p.get(opt);
+                if (p.has("simulate")) params["simulate"] = true;
+            }
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));

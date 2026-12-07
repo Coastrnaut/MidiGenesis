@@ -10,11 +10,11 @@ variations, MusicXML, JSON reports, `generation_settings.json`). Batch skips the
 | [seed_sweep.json](seed_sweep.json) | the same ambient form with seeds 1-3, plus cinematic and experimental |
 
 ```powershell
-$mg = ".\build\windows-msvc\Release\midigenesis.exe"
-& $mg batch examples\electronic_set.json    --dir "$env:TEMP\mg-examples"   # batch done=3 failed=0
-& $mg batch examples\acoustic_sketches.json --dir "$env:TEMP\mg-examples"   # batch done=3 failed=0
-& $mg batch examples\seed_sweep.json        --dir "$env:TEMP\mg-examples"   # batch done=5 failed=0
-& $mg reproduce "$env:TEMP\mg-examples\Jazz AABA\generation_settings.json"  # identical: identical canonical MIDI
+$env:PATH = "$PWD\build\windows-msvc\Release;$env:PATH"    # once per window, from the repository folder
+midigenesis batch examples\electronic_set.json    --dir "$env:TEMP\mg-examples"   # batch done=3 failed=0
+midigenesis batch examples\acoustic_sketches.json --dir "$env:TEMP\mg-examples"   # batch done=3 failed=0
+midigenesis batch examples\seed_sweep.json        --dir "$env:TEMP\mg-examples"   # batch done=5 failed=0
+midigenesis reproduce "$env:TEMP\mg-examples\Jazz AABA\generation_settings.json"  # identical: identical canonical MIDI
 ```
 
 All four commands exited 0 on the reference host (0.1.0 Release).

@@ -293,6 +293,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
 # MG-729 (R6-182) operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
 # scripts/experiments/studio.py against op-cli.md, catalog validation before any process starts, the one exit table.
 # cli.r6_operator_wrapper_smoke is registered in tests/cli/CMakeLists.txt.
+# MG-905 (Round 7 G7b): scripts/experiments/validated_methods.json equals a fresh `studio stats validate --out` from the
+# repository root; every id validated, bound to a mg::xstats:: function and a studio stats command, one deviation each.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME governance.r7_stats_binding
+             COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_binding" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/binding.cmake")
+    set_tests_properties(governance.r7_stats_binding PROPERTIES LABELS governance TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "r7_stats_binding: OK")
+endif()
 set(_mg729 "${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/wrapper")
 add_test(NAME governance.r6_operator_wrapper_table
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${_mg729}/wrapper_table.cmake")
@@ -451,6 +460,35 @@ add_test(NAME governance.r7_corpus_single_reader
                  -P "${CMAKE_CURRENT_LIST_DIR}/r7/corpus_single_reader_test.cmake")
 set_tests_properties(governance.r7_corpus_single_reader PROPERTIES TIMEOUT 300 LABELS governance
                      PASS_REGULAR_EXPRESSION "r7_corpus_single_reader: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+# MG-992 (Round 7 L4): Windows-only tests carry the windows_only label and a named reason (MG_SKIP_REASON), run
+# unchanged on Windows and are disabled elsewhere (tests/windows_only.cmake); planted listings in the check's self-test.
+if(TARGET mg_repo_check)
+    if(WIN32)
+        set(_mg992_platform windows)
+    else()
+        set(_mg992_platform posix)
+    endif()
+    add_test(NAME governance.r7_windows_only_labels
+             COMMAND "${CMAKE_COMMAND}" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+                     "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DREGISTRY=${CMAKE_BINARY_DIR}/windows_only/registry.tsv"
+                     "-DPLATFORM=${_mg992_platform}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_windows_only_labels"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/r7/windows_only_labels_test.cmake")
+    set_tests_properties(governance.r7_windows_only_labels PROPERTIES TIMEOUT 300 LABELS governance)
+endif()
+# MG-993 (Round 7 L4): Linux jobs and tests never name registered evaluation inputs, the sealed set or a registered entry
+# run (linux_dev_only, governance); the Track B runbook links reproduction-rules.md and states the Windows-only record
+# rules (track_b_runbook, docs). Planted cases in each check's self-test.
+if(TARGET mg_repo_check)
+    foreach(_mg993 governance:linux_dev_only docs:track_b_runbook)
+        string(REPLACE ":" ";" _mg993 "${_mg993}")
+        list(GET _mg993 0 _mg993_label)
+        list(GET _mg993 1 _mg993_name)
+        add_test(NAME ${_mg993_label}.r7_${_mg993_name}
+                 COMMAND "${CMAKE_COMMAND}" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                         -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_mg993_name}_test.cmake")
+        set_tests_properties(${_mg993_label}.r7_${_mg993_name} PROPERTIES TIMEOUT 300 LABELS ${_mg993_label})
+    endforeach()
+endif()
 # Chore C23: a compiler server started inside a command keeps its console host, and the shared sccache server is
 # pre-started outside the job with SCCACHE_IDLE_TIMEOUT=0 (cases 10-12).
 if(TARGET mg_job_run)
