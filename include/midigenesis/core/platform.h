@@ -6,8 +6,11 @@
 // that link no mg_core (mg_ledger, mg_job_run) may link mg_platform alone. Per-platform answers:
 // specs/986-mg-986-platform-seam-process-env/contracts/platform-seam.md. Windows behaviour is byte-identical to the
 // inline code it replaced; nothing here logs or prints environment values or command lines.
+#include <chrono>
+#include <cstdint>
 #include <ctime>
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -103,5 +106,67 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
 // (exit 130) and ends leftovers except sccache.exe, mspdbsrv.exe and conhost.exe; usage error 2, Windows API failure
 // 125. POSIX: the command replaces the process (execvp; 127 when it cannot start), no tree guarantee.
 int runOwnedTree(int argc, char** argv);
+
+// ---- process end (test tools; chore C47a) --------------------------------------------------------------------------
+// Ends this process at once with `code`: no destructor, atexit handler or stdio flush runs (a kill, not an exit).
+// Windows: TerminateProcess on the current process (ExitProcess only if that ever returns). POSIX: _exit.
+[[noreturn]] void terminateNow(int code);
+
+// ---- host and process measurements (test tools and benches only; no product output uses these; chore C47a) --------
+// The signatures name what is measured, not where it comes from, so each platform reads its own source behind them
+// (Linux procfs today; macOS host_statistics/task_info/sysctl/proc_listpids can be added behind the same functions).
+
+// Busy fraction in [0, 1] of all processors over `window` (blocks for the window). nullopt when the platform cannot
+// tell or no processor time passed. Windows: GetSystemTimes before and after (kernel time includes idle time).
+// Linux: the aggregate `cpu` line of /proc/stat before and after (idle + iowait over the sum of the first 8 fields).
+std::optional<double> hostCpuLoad(std::chrono::milliseconds window);
+
+struct ProcessMemory {
+    std::int64_t privateBytes = 0;      // memory private to this process now (Windows PrivateUsage, which equals
+                                        // PagefileUsage, the commit charge; Linux RssAnon)
+    std::int64_t workingSet = 0;        // resident set now (Windows WorkingSetSize, Linux VmRSS)
+    std::int64_t peakWorkingSet = 0;    // peak resident set (Windows PeakWorkingSetSize, Linux VmHWM)
+    std::int64_t peakPrivateBytes = 0;  // peak commit (Windows PeakPagefileUsage, Linux VmPeak)
+    std::string source;                 // "GetProcessMemoryInfo" | "procfs" | "<source> failed" | "unavailable"
+    bool ok = false;                    // false: every number is 0
+};
+// Memory counters of this process.
+ProcessMemory processMemory();
+
+// Installed physical memory in bytes; nullopt when unknown. Windows: GlobalMemoryStatusEx ullTotalPhys. POSIX:
+// sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGESIZE).
+std::optional<std::int64_t> physicalMemoryBytes();
+
+// The compiler that built the platform library, for report metadata: "MSVC <_MSC_FULL_VER>" (as the benches wrote it,
+// also under clang-cl), "Clang <major.minor.patch>", "GCC <major.minor.patch>", otherwise "unknown".
+std::string compilerDescription();
+
+// Processor brand string, trimmed of surrounding spaces. nullopt when the platform does not report one.
+// Windows and x86-64 Linux: CPUID leaves 0x80000002..4; other Linux: `model name` of /proc/cpuinfo.
+std::optional<std::string> cpuBrand();
+
+// Executable file names of the other processes this user can see (lower-case, as the system reports them, so with
+// kExecutableSuffix on Windows; this process excluded). Empty when the platform cannot list processes.
+std::vector<std::string> otherProcessExeNames();
+
+// A lock shared by the processes of this user on this machine, named by `name` (letters, digits, '-' and '_').
+// Windows: the named mutex Local\<name>. POSIX: flock on <temp directory>/midigenesis-<name>.lock. Released by the
+// destructor (or when the process ends).
+class NamedProcessLock {
+public:
+    explicit NamedProcessLock(std::string name);
+    ~NamedProcessLock();
+    NamedProcessLock(const NamedProcessLock&) = delete;
+    NamedProcessLock& operator=(const NamedProcessLock&) = delete;
+    // wait=true blocks until the lock is free; wait=false returns false at once when another process holds it.
+    // Also false when the lock cannot be created. Returns true at once when this object already holds it.
+    bool acquire(bool wait);
+    bool held() const;
+
+private:
+    struct Impl;
+    std::string name_;
+    std::unique_ptr<Impl> impl_;
+};
 
 }  // namespace mg::platform

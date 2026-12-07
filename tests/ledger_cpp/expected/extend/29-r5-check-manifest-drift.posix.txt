@@ -1,0 +1,4 @@
+exit 1
+ledger unchanged
+--- stdout
+STALE @CASE@/bad-manifest.json differs from the plan; run `mg_ledger extend --round 5 --write-manifest`

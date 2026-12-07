@@ -14,7 +14,8 @@
 // revision hashes). The per-line baseline must show at least one partial state (sensitivity check).
 // Child mode: `child <project> <script> <atomic|perline> <kill>`; kill is none, line:N, commit:K:b|a or count. It opens
 // the project's SQLite store through a test host and calls mg::studio::run; the line probe or the store's test-only
-// statement hook ends the process with TerminateProcess (no destructor, flush or atexit code runs).
+// statement hook ends the process with mg::platform::terminateNow (TerminateProcess on Windows, _exit on POSIX: no
+// destructor, flush or atexit code runs). The parent starts children through mg::platform::runCommand (chore C47a).
 // Offline: no provider, no network. Writes r6_studio_script_kill_census.txt and prints
 // "r6_studio_script_kill_census: OK" with the counts.
 #include "mg_test_main.h"
@@ -31,15 +32,8 @@
 #include <string>
 #include <vector>
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/service.h"
@@ -58,8 +52,7 @@ constexpr int kKilledExit = 9;
 
 [[noreturn]] void killSelf() {
     std::fflush(stdout);
-    TerminateProcess(GetCurrentProcess(), kKilledExit);
-    for (;;) Sleep(1000);
+    mg::platform::terminateNow(kKilledExit);
 }
 
 std::string dbPath(const std::string& dir) { return (fs::path(dir) / kDatabaseFileName).string(); }
@@ -116,44 +109,17 @@ struct Child {
     std::string out;
 };
 
-std::wstring widen(const std::string& s) { return fs::path(s).wstring(); }
-
+// Runs this test program again (the runner executable) with `args` in `cwd` and waits for it (chore C47a: the child
+// kills itself, so a synchronous run is enough; its exit code arrives through the platform seam, also kKilledExit).
+// Standard error follows standard output in `out`; only the STATEMENTS line of standard output is read.
 Child spawn(const std::vector<std::string>& args, const std::string& cwd) {
-    wchar_t self[32768];
-    GetModuleFileNameW(nullptr, self, 32768);
-    std::wstring cmd = L"\"" + std::wstring(self) + L"\"";
-    for (const auto& a : args) cmd += L" \"" + widen(a) + L"\"";
-    SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
-    HANDLE rd = nullptr, wr = nullptr;
-    CreatePipe(&rd, &wr, &sa, 0);
-    SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
-    STARTUPINFOW si{};
-    si.cb = sizeof(si);
-    si.dwFlags = STARTF_USESTDHANDLES;
-    si.hStdOutput = wr;
-    si.hStdError = wr;
-    si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-    PROCESS_INFORMATION pi{};
-    std::vector<wchar_t> buf(cmd.begin(), cmd.end());
-    buf.push_back(0);
+    const std::string self = QCoreApplication::applicationFilePath().toStdString();
+    mg::platform::CommandOptions options;
+    options.workingDirectory = fs::path(cwd);
+    const mg::platform::CommandResult r = mg::platform::runCommand(self, args, options);
     Child c;
-    const std::wstring wcwd = widen(cwd);
-    if (!CreateProcessW(nullptr, buf.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, wcwd.c_str(), &si, &pi)) {
-        CloseHandle(rd);
-        CloseHandle(wr);
-        return c;
-    }
-    CloseHandle(wr);
-    char chunk[4096];
-    DWORD n = 0;
-    while (ReadFile(rd, chunk, sizeof(chunk), &n, nullptr) && n > 0) c.out.append(chunk, n);
-    CloseHandle(rd);
-    WaitForSingleObject(pi.hProcess, 600000);
-    DWORD code = 0;
-    GetExitCodeProcess(pi.hProcess, &code);
-    c.exit = static_cast<int>(code);
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
+    c.exit = r.exitCode;
+    c.out = r.out + r.err;
     return c;
 }
 

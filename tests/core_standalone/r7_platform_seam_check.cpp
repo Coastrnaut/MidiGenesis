@@ -5,13 +5,19 @@
 // output, standard error, standard input and exit code; an unquotable argument starts nothing and returns -1), and
 // the link test of directory scans (chore C45: a regular directory is not a link; a symlink is, where the host allows
 // creating one; the Windows junction case stays covered by the workspace scan tests, mklink /J is not available here).
+// Chore C47a adds the test-tool seam: terminateNow in a child returns its code, hostCpuLoad is in [0, 1], processMemory
+// is positive with the platform's source, and NamedProcessLock keeps a second process out until it is released.
 // Usage: r7_platform_seam_check            (the test)
 //        r7_platform_seam_check --child <exit code>   (child mode: echoes stdin to stdout with a prefix, writes stderr)
+//        r7_platform_seam_check --terminate <code>    (child mode: ends itself with terminateNow(code))
+//        r7_platform_seam_check --try-lock <name>     (child mode: exit 0 when the lock was free, 3 when held elsewhere)
 #include "mg_test_main.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <optional>
 #include <iterator>
 #include <string>
 #include <vector>
@@ -45,6 +51,11 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     // The runner passes the program name after its own path: <runner> r7_platform_seam_check [args]; this program
     // sees argv[0] = runner path (mg_test_main.h).
     if (argc >= 3 && std::string(argv[1]) == "--child") return child(std::atoi(argv[2]));
+    if (argc >= 3 && std::string(argv[1]) == "--terminate") platform::terminateNow(std::atoi(argv[2]));
+    if (argc >= 3 && std::string(argv[1]) == "--try-lock") {
+        platform::NamedProcessLock lock(argv[2]);
+        return lock.acquire(false) ? 0 : 3;
+    }
 
     // traits
     if constexpr (platform::kWindows) {
@@ -147,6 +158,52 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     badDir.workingDirectory = std::filesystem::path("mg-r7-no-such-directory-xyz");
     r = platform::runCommand(self, {"r7_platform_seam_check", "--child", "0"}, badDir);
     CHECK(r.exitCode == -1);
+
+    // process end (chore C47a): the code arrives as the child's exit code
+    r = platform::runCommand(self, {"r7_platform_seam_check", "--terminate", "9"});
+    CHECK(r.exitCode == 9);
+
+    // host and process measurements (chore C47a). Windows and Linux implement them; other POSIX hosts answer
+    // "not available" until they get their own implementation file.
+    const bool measured = platform::kWindows || platform::processMemory().source != "unavailable";
+    const std::optional<double> load = platform::hostCpuLoad(std::chrono::milliseconds(200));
+    if (measured) CHECK(load.has_value());
+    if (load) CHECK(*load >= 0.0 && *load <= 1.0);
+    const platform::ProcessMemory mem = platform::processMemory();
+    if (measured) {
+        CHECK(mem.ok);
+        CHECK(mem.source == (platform::kWindows ? "GetProcessMemoryInfo" : "procfs"));
+        CHECK(mem.privateBytes > 0 && mem.peakWorkingSet > 0 && mem.peakPrivateBytes > 0);
+    } else {
+        CHECK(!mem.ok && mem.privateBytes == 0);
+    }
+    const std::optional<std::int64_t> ram = platform::physicalMemoryBytes();
+    CHECK(ram.has_value() && *ram > 0);
+    const std::string compiler = platform::compilerDescription();
+#if defined(_MSC_FULL_VER)
+    CHECK(compiler == "MSVC " + std::to_string(_MSC_FULL_VER));
+#else
+    CHECK(!compiler.empty());
+#endif
+    if (const auto brand = platform::cpuBrand()) CHECK(!brand->empty() && brand->front() != ' ' && brand->back() != ' ');
+    for (const std::string& exe : platform::otherProcessExeNames()) {
+        CHECK(!exe.empty());
+        for (char c : exe) CHECK(!(c >= 'A' && c <= 'Z'));
+    }
+
+    // named process lock (chore C47a): a second process is kept out while this one holds it
+    {
+        const std::string lockName = "MidiGenesisR7SeamCheck";
+        platform::NamedProcessLock lock(lockName);
+        CHECK(!lock.held());
+        CHECK(lock.acquire(false));
+        CHECK(lock.held());
+        CHECK(lock.acquire(false));  // already held by this object
+        r = platform::runCommand(self, {"r7_platform_seam_check", "--try-lock", lockName});
+        CHECK(r.exitCode == 3);
+    }
+    r = platform::runCommand(self, {"r7_platform_seam_check", "--try-lock", "MidiGenesisR7SeamCheck"});
+    CHECK(r.exitCode == 0);
 
     std::printf("r7_platform_seam_check: OK (%s)\n", std::string(platform::kPlatformName).c_str());
     return 0;

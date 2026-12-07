@@ -83,7 +83,7 @@ class Planted:
             rel = self.bin_root / "release"
             rel.mkdir(parents=True)
             for name, src in self.bins.items():
-                shutil.copyfile(src, rel / exe_name(name))
+                shutil.copy(src, rel / exe_name(name))  # content and mode bits: the copies stay executable on POSIX
         if evidence:
             v = version_json(self.bin_root / "release" / exe_name("midigenesis"))
             fm = json.loads((REPO / "tests/fixtures/r6/manifest.json").read_text(encoding="utf-8"))

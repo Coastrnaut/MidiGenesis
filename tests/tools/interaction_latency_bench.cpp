@@ -44,14 +44,7 @@
 #include <thread>
 #include <vector>
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <intrin.h>
+#include "midigenesis/core/platform.h"
 
 #include "document.h"
 #include "midigenesis/pianoroll/backend_select.h"
@@ -74,29 +67,9 @@ namespace {
 
 constexpr int kW = 1200, kH = 600;
 
-std::string cpuName() {
-    int regs[4] = {};
-    char brand[49] = {};
-    __cpuid(regs, int(0x80000000));
-    if (unsigned(regs[0]) < 0x80000004u) return "unknown CPU";
-    for (int i = 0; i < 3; ++i) {
-        __cpuid(regs, int(0x80000002 + i));
-        std::memcpy(brand + 16 * i, regs, 16);
-    }
-    std::string s = brand;
-    s.erase(0, s.find_first_not_of(' '));
-    s.erase(s.find_last_not_of(' ') + 1);
-    return s;
-}
-std::uint64_t ft(const FILETIME& f) { return (std::uint64_t(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
-double cpuLoad() {
-    FILETIME i0, k0, u0, i1, k1, u1;
-    if (!GetSystemTimes(&i0, &k0, &u0)) return 0;
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-    if (!GetSystemTimes(&i1, &k1, &u1)) return 0;
-    const double total = double(ft(k1) - ft(k0)) + double(ft(u1) - ft(u0));
-    return total > 0 ? std::clamp(1.0 - double(ft(i1) - ft(i0)) / total, 0.0, 1.0) : 0.0;
-}
+// Processor brand and host load through the platform seam (chore C47a; Windows: CPUID and GetSystemTimes as before).
+std::string cpuName() { return mg::platform::cpuBrand().value_or("unknown CPU"); }
+double cpuLoad() { return mg::platform::hostCpuLoad(std::chrono::seconds(1)).value_or(0.0); }
 double r4(double v) { return std::round(v * 10000.0) / 10000.0; }
 double msSince(Clock::time_point t0) { return std::chrono::duration<double, std::milli>(Clock::now() - t0).count(); }
 qint64 sequenceOf(const QString& token) { return token.section(QLatin1Char('-'), 1, 1).toLongLong(); }
@@ -362,15 +335,13 @@ MG_TEST_MAIN_ARGS(interaction_latency_bench, int argc, char** argv) {
         }
     }
     const double loadAfter = cpuLoad();
-    MEMORYSTATUSEX mem{};
-    mem.dwLength = sizeof(mem);
-    GlobalMemoryStatusEx(&mem);
+    const std::int64_t physicalMemory = mg::platform::physicalMemoryBytes().value_or(0);  // chore C47a seam
     QJsonObject meta;
     meta["cpu"] = QString::fromStdString(cpuName());
     meta["logical_processors"] = qint64(std::thread::hardware_concurrency());
-    meta["physical_memory_bytes"] = qint64(mem.ullTotalPhys);
+    meta["physical_memory_bytes"] = qint64(physicalMemory);
     meta["os"] = QSysInfo::prettyProductName() + QStringLiteral(" kernel ") + QSysInfo::kernelVersion();
-    meta["compiler"] = QStringLiteral("MSVC %1").arg(_MSC_FULL_VER);
+    meta["compiler"] = QString::fromStdString(mg::platform::compilerDescription());
     meta["qt"] = QString::fromLatin1(qVersion());
     meta["build_config"] = QStringLiteral(MG_STR(MG_BUILD_CONFIG));
     meta["platform"] = QGuiApplication::platformName();

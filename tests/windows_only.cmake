@@ -23,3 +23,11 @@ mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt run
     TESTS governance.qt_tests_headless)
 mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) built only on Windows; the Linux loader path is covered by MG-990 tests"
     TESTS visualhost.render_missing_package)
+mg_windows_only_tests(REASON "Windows AppContainer sandbox and job-object limits (MG-096) probed by the adversarial worker (chore C47b-2)"
+    TESTS test_sandbox)
+mg_windows_only_tests(REASON "real Windows Credential Manager target (MG-494 connect), MG-989 tests cover the Linux store (chore C47a)"
+    TESTS test_real_validation_connect)
+mg_windows_only_tests(REASON "one Windows Credential Manager entry per key label (MG-871), the Linux Secret Service store is covered by test_r7_credential_store (chore C47a)"
+    TESTS test_credentials_multikey)
+mg_windows_only_tests(REASON "Windows PE loader checks (LoadLibraryExW, .dll names, PE image validation) of the projectM loader, the Linux ELF/dlopen path is covered by MG-990 tests (chore C47a)"
+    TESTS test_projectm_loader)
