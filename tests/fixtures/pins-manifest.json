@@ -3897,6 +3897,30 @@
       "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
     },
     {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-chebyshev.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-composite.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-pareto.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-sweep.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
       "path": "tests/r6/e14/fixtures/provider-send-mock-malformed_output.json",
       "class": "input",
       "count": 4,
