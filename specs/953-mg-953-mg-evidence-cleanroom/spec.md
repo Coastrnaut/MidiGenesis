@@ -211,7 +211,7 @@ repository root is refused before any process starts.
   offset?}], environment_differences [{path, fields}], invalid [{bundle, mismatches}], worktree_removed,
   main_checkout {before, after, unchanged}, outcome.
 - **Checkout state**: head, branches, worktrees, status.
-- **Run folder**: out/cleanroom/cleanroom-<stamp>-<sha10>[-n]/ with src (removed), bin (registered mode), run; and the
+- **Run folder**: out/cleanroom/cleanroom-<stamp>-<sha10>[-n]/ with src (removed), bin and driver (registered mode), run; and the
   sibling report folder `<run>-report`.
 
 ## Success Criteria *(mandatory)*
