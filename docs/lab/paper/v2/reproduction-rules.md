@@ -1,10 +1,10 @@
 # Reproduction comparison rules (draft, research lead, 2026-12-06)
 
-These rules belong to `reproduction-plan.md`. They are written before any reproduction build or run, and before any Round 6 run of record. Once the MG-769 evidence-build record exists, its commit and record path are added in one dated commit. After that, the rules change only through a dated row in `deviation-log.md`, and never after any reproduction output has been seen.
+These rules belong to `reproduction-plan.md`. Amended 2026-12-06 for the owner direction to land Round 7 engineering before the freeze: Track B is now a same-commit comparison (the platform_patch cause is removed, since any patch invalidates the track), and Track C is the pre-freeze equivalence proof. They are written before any reproduction build or run, and before any Round 6 run of record. Once the MG-769 evidence-build record exists, its commit and record path are added in one dated commit. After that, the rules change only through a dated row in `deviation-log.md`, and never after any reproduction output has been seen.
 
 ## 1. Units of comparison
 
-| Artifact | Track A (independent Windows host) | Track B (WSL/Linux, frozen source plus platform patches) | Track C (Round 7 CLI simplification) |
+| Artifact | Track A (independent Windows host) | Track B (Linux, same commit, no patches) | Track C (pre-freeze equivalence, old vs simplified code, dev inputs only) |
 |---|---|---|---|
 | Realised notes per song, seed, arm and track (`notes_sha256` / `identity_sha256`) | identical | identical | identical |
 | Stored SMF files | byte-identical | reported only; a writer difference is a finding, not a failure, if the note hashes match | byte-identical |
@@ -34,11 +34,10 @@ A value outside its tolerance, or any difference in notes, counts, categories or
 
 Each mismatch is reported with the first differing event or value and exactly one cause:
 
-1. `platform_patch`: the difference traces to a listed Track B port patch (its diff is shown).
-2. `float_order`: shown by recomputing the value from the stored inputs in higher precision. If that cannot be shown, the cause is `unexplained`.
-3. `toolchain_version`: Track A used a near-match toolchain that the record does not name.
-4. `input_drift`: an input hash differs, so the run did not use the frozen inputs. That run is invalid and is re-run once on the correct inputs.
-5. `unexplained`.
+1. `float_order`: shown by recomputing the value from the stored inputs in higher precision. If that cannot be shown, the cause is `unexplained`.
+2. `toolchain_version`: Track A used a near-match toolchain that the record does not name.
+3. `input_drift`: an input hash differs, so the run did not use the frozen inputs. That run is invalid and is re-run once on the correct inputs.
+4. `unexplained`.
 
 An entry with any `unexplained` mismatch fails reproduction for that track. An entry with only `float_order` mismatches within 10x tolerance passes, with a note. Tolerances, seeds, inputs and code are never changed to remove a mismatch after it has been seen.
 
@@ -46,5 +45,5 @@ An entry with any `unexplained` mismatch fails reproduction for that track. An e
 
 - One report per track: `docs/lab/paper/v2/reproduction-<track>.md`. Outputs and full diffs go to the private MidiGenesis-out repository; this repository keeps only their hashes.
 - Per entry: reproduced / reproduced within tolerance / failed (with causes) / not reproduced (with reason, for example holdout custody or audio scope).
-- The paper's reproducibility text uses only these labels, per track. Track B is "frozen source plus listed platform patches, alternate OS and toolchain". Track C is "Round 7 CLI implementation of the same analysis". Neither is called an independent-host reproduction.
+- The paper's reproducibility text uses only these labels, per track. Track B is "same commit, alternate OS and toolchain". Track C is "equivalence of the simplified experiment code on development inputs, before the freeze"; it is not a reproduction of any result. Neither is called an independent-host reproduction.
 - The run of record is never overwritten or re-graded because of a reproduction outcome.

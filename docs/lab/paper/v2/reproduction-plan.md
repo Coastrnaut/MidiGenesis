@@ -4,6 +4,8 @@ This plan covers rebuilding the Round 6 evidence and re-running its experiments 
 
 Owner decision, 2026-12-06, in the research session. Asked to choose between freezing on Windows now and porting afterwards (A), or adding Linux support before the freeze (B), the owner answered "A is fine". The owner had said earlier that Linux support is wanted anyway. Steering references: 1C (no extra feature wave before the freeze), 9B (no build-input merges during the evidence window), and the reproduction line in docs/lab/agents/steering/2026-12-06.md.
 
+Owner direction, 2026-12-06 late evening EST, relayed by the PM with the owner's exact words: "change of plans, i want to execute all of round 7 before running the freeze and experiments". This supersedes the "A is fine" timing above for the engineering items: Linux support and the Python simplification now land before MG-769, so the frozen commit builds on Windows and Linux, and the simplified experiment code is what runs the record. The Round 7 studies themselves stay after the freeze (PM reading, agreed by research).
+
 ## What is reproduced
 
 - **Source.** The MG-769 evidence-build commit, read from `docs/lab/engineering/rounds/round6/evidence-build.json` once that record exists.
@@ -21,16 +23,14 @@ Owner decision, 2026-12-06, in the research session. Asked to choose between fre
 3. Run every reproducible entry with the runner, using the record's seeds.
 4. Compare under the rules fixed below, before any output is examined.
 
-## Track B: WSL/Linux, an alternate environment (labelled separately)
+## Track B: Linux, same commit (labelled separately)
 
-1. **Precondition.** Linux support lands as an engineering feature after the Round 6 runs of record. It is proposed as a Round 7 item.
-   - It needs GCC or Clang presets, Qt for Linux, a Linux CI job, and platform seams for the Windows-specific code. A grep at origin/main finds about 24 source files with `_WIN32`/`windows.h`, in src/cli, cli_ws, gui, qt, mcp, shell, workspace_qt and one in src/evolution, plus DPAPI credential storage.
-   - The CLAUDE.md hard rule "Native Windows x64 only" is amended by engineering when that work starts.
-   Before anyone builds or runs Track B, the owner gives the engineering lead a direct OK and the "Native Windows x64 only ... No WSL" hard rule is amended (the lead acts only on the owner's own words, 2026-12-06). Until then Track B is a plan only.
-2. **Source.** The frozen commit plus the listed Linux port patches. The patches are confined to build files and platform code: no change under src/generators, src/theory, src/analysis, src/mgl or src/core logic. Any patch outside that list is reported, with its diff, as a threat to the comparison.
-3. **Environment.** WSL2 (a Linux distribution and kernel to be named) on the same physical PC as the evidence build, or on a native Linux host if one is available. A WSL run is not an independent-host reproduction, and the paper says so.
-4. **Runs.** The same runner and seeds, launched by an agent session inside WSL. Offline only, with no provider calls.
-5. **Reporting.** Track B is reported as "frozen source plus listed platform patches, alternate OS and toolchain". It is never merged with Track A or with the run of record.
+1. **Precondition.** Linux support lands before MG-769 (owner direction above). The frozen commit builds on Windows and Linux from the same source, with no platform patches. Engineering amends the CLAUDE.md "Native Windows x64 only ... No WSL" hard rule. A Track B run on a commit that needs any patch is invalid, and is reported as not reproduced.
+2. **Run of record.** The run of record stays on Windows (the evidence-build record). The Linux run is a reproduction only. It is never pooled with the record or with Track A.
+3. **No-peek.** Before the Windows run of record exists, Linux CI and tests use development fixtures only. No registered entry runs on registered evaluation inputs on Linux before then.
+4. **Environment.** WSL2 (distribution and kernel named in the report) on the evidence PC, or a native Linux host if available. A WSL run is not an independent-host reproduction, and the paper says so.
+5. **Runs.** The same runner and seeds, launched by an agent session inside Linux. Offline only, with no provider calls.
+6. **Reporting.** "Same commit, alternate OS and toolchain".
 
 ## Comparison rules (fixed before any reproduction run)
 
@@ -43,15 +43,20 @@ Write `docs/lab/paper/v2/reproduction-rules.md` and commit it before the first r
 - **Mismatches.** Every mismatch is listed with the first differing event or value and a cause from a list fixed in the rules file. "Unexplained" is a valid cause, and the reproduction then fails for that entry. Tolerances, seeds and code are never changed after outputs have been seen.
 - **Run of record.** It is never overwritten. Reproduction outputs live in their own folder (Track A and Track B separately) in the private MidiGenesis-out repository, with hashes committed in this repository.
 
-## Track C: the Round 7 Python simplification (owner direction, 2026-12-06)
+## Track C: equivalence of the simplified experiment code (before the freeze)
 
-The owner directed, through the PM: "the python experiments are too complex to follow, add more c++ code to simplify the python scripting ... if that means adding more cli then do it". Timing: "After runs of record (Recommended)". Each simplified experiment is re-run through its new CLI commands on the frozen evidence-build inputs. It must reproduce the run-of-record result under the comparison rules below before any old Python is removed. Run-of-record outputs are never overwritten. The input list is in `docs/lab/round7/python-simplification-input.md`.
+The owner directed, through the PM: "the python experiments are too complex to follow, add more c++ code to simplify the python scripting ... if that means adding more cli then do it". Timing is now before the freeze (owner direction above). There is no run of record to reproduce yet, so Track C becomes a pre-freeze equivalence proof:
+- old pipeline vs new, per entry, on development, synthetic and planted inputs only;
+- never registered evaluation inputs, the holdout or its backup;
+- under the identity and tolerance rules of `reproduction-rules.md`.
+
+The conditions are in the deviation-log pre-run row of 2026-12-06 on M-4. The equivalence report is committed before any old Python is removed. Old code stays in git history. The input list is in `docs/lab/round7/python-simplification-input.md`.
 
 ## Order and owners
 
 1. **Research:** write and commit the comparison rules file after MG-769 and before any reproduction build.
-2. **Engineering:** Linux support (Track B precondition), proposed as Round 7 work under normal Spec Kit governance. It is not merged during the evidence window.
-3. **PM:** schedules Track A once a second Windows machine is available, and Track B after the Linux feature passes. The PM also records resource needs.
+2. **Engineering:** Linux support and the simplified experiment code, as Round 7 work under normal Spec Kit governance, merged before MG-769 (owner direction). Nothing is merged during the evidence window.
+3. **PM:** schedules Track A once a second Windows machine is available, and Track B after the Windows run of record. The PM also records resource needs.
 4. **Research:** runs both tracks through agent sessions, writes the reproduction report, and enters the result in the paper's reproducibility section in the scope observed.
 
 ## Not in scope
