@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "r6" / "runner"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import freeze  # noqa: E402
 import run_experiment as RX  # noqa: E402
@@ -422,7 +422,7 @@ def main(argv=None) -> int:
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
     c.expect(source_problems(step_list + "\ndef rank_auc(a, b):\n    return 0\n") == ["def rank_auc"],
              "source: a planted rank_auc is found")
-    real_dir = Path(__file__).resolve().parent / "e59" / "real"
+    real_dir = EP.REPO / "tests" / "evidence" / "entries" / "e59" / "real"
     real = {p.stem: p for p in real_dir.glob("*.json") if p.name != "manifest.json"}
     manifest = json.loads((real_dir / "manifest.json").read_text(encoding="utf-8"))
     c.expect(all(RX.sha256(real[n].read_bytes()) == h for n, h in manifest["files"].items()), "real: capture manifest")

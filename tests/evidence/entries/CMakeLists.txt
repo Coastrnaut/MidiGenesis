@@ -6,10 +6,11 @@
 set(MG_R7_ORACLE_E59_REV 4b6e6d62ce3cc2cd68a9eb5df26db9a2841d5fb4)  # main before the E59 rewrite (MG-934)
 set(MG_R7_ORACLE_E59 "${CMAKE_BINARY_DIR}/evidence/r7-oracle/e59")
 add_test(NAME evidence.r7_oracle_e59
-         COMMAND "$<TARGET_FILE:mg_evidence>" equiv export --old-rev ${MG_R7_ORACLE_E59_REV}
-                 --out "${MG_R7_ORACLE_E59}" --path scripts/experiments/e59 --root "${PROJECT_SOURCE_DIR}")
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_E59_REV}
+                 "-DOUT=${MG_R7_ORACLE_E59}" -DPATH=scripts/experiments/e59 "-DREPO=${PROJECT_SOURCE_DIR}" -DNAME=r7_oracle_e59
+                 -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
 set_tests_properties(evidence.r7_oracle_e59 PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_e59
-                     PASS_REGULAR_EXPRESSION "mg.evidence.export/1")
+                     PASS_REGULAR_EXPRESSION "r7_oracle_e59: OK")
 
 if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
     # MG-934: the old E59 test (35 assertions) runs on the oracle export (load path only).
@@ -21,7 +22,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
     # songs and seeds, I controls of the R6-004 references byte for byte, planted failure paths, refusals, describe,
     # overrides and the source check. Offline only, never registered, never the holdout.
     add_test(NAME research.r7_equiv_e59
-             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_LIST_DIR}/e59_entry.py"
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e59/test_e59_entry.py"
                      --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
     set_tests_properties(research.r7_equiv_e59 PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
                          FIXTURES_REQUIRED r7_oracle_e59

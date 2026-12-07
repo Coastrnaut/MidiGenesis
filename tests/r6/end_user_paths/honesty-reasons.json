@@ -325,7 +325,8 @@
         "test_wrong_build.py",
         "timeline_readonly_check.py",
         "validity.py",
-        "ws_cli_check.py"
+        "ws_cli_check.py",
+        "test_e59_entry.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
@@ -338,7 +339,8 @@
         "registry.cmake",
         "selfcheck.cmake",
         "skeleton.cmake",
-        "transcript.cmake"
+        "transcript.cmake",
+        "oracle_export.cmake"
       ],
       "reason": "The Round 7 mg_evidence scripts under tests/evidence (MG-906..MG-908) count every check and print `<name>: OK (<n> checks ...)` as their last line only when no check failed; any failed check ends the script with message(FATAL_ERROR) listing the failures before that line is reached, so the pattern cannot match a failing run."
     },
