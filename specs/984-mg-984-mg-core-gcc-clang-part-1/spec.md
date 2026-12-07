@@ -114,8 +114,9 @@ pins taken before any part 1 source changed.
 - **FR-006**: Every standard-library name on the checked list (containers, algorithms, utilities, numeric, text,
   streams and C library names, each mapped to its header) used in a part 1 file MUST be covered by its header in the
   file's include closure (the file and the project headers it includes, transitively).
-- **FR-007**: The 27 candidate sites found by review MUST get the direct standard include; the fixes add include
-  lines only.
+- **FR-007**: Every site the final header map reports (review found 27 candidates with an exploratory map; the
+  `std::size_t` and `std::initializer_list` candidates drop out under the Clarifications decision) MUST get the direct
+  standard include; the fixes add include lines only.
 - **FR-008**: Comments and string or character literals MUST NOT be scanned.
 - **FR-009**: CTest `core.r7_linux_build_part1` (Qt-free, in the core test runner) MUST run the planted self-test
   first (one planted text per rule of FR-002..FR-006 caught, plus one comment/literal-only text not reported), then

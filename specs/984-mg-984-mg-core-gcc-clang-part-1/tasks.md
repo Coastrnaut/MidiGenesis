@@ -20,7 +20,7 @@
 ## Phase 4: User Story 2 - standard headers (P1)
 
 - [ ] T006 [US2] Planted missing-header self-test text in tests/core_standalone/r7_linux_build_check.cpp
-- [ ] T007 [US2] Add the missing direct standard includes at the review sites in src/core (json.cpp, project.cpp, random.cpp, region_locks.cpp, score.cpp, time.cpp), src/midi/smf.cpp, src/mgl (coverage.cpp, format.cpp, grammar_export.cpp, grammar_fuzz.cpp, schema.cpp), src/theory (checkers_voice.cpp, fixtures_v1.cpp, harmony.cpp), src/export (package.cpp, production_midi.cpp, visual.cpp), include/midigenesis/core (json.h, random.h), include/midigenesis/export/package.h; added `#include` lines only (FR-007), until the scan reports 0 findings
+- [ ] T007 [US2] Add the missing direct standard includes at the sites the scan reports among the review candidates in src/core (json.cpp, project.cpp, random.cpp, region_locks.cpp, score.cpp, time.cpp), src/midi/smf.cpp, src/mgl (coverage.cpp, format.cpp, grammar_export.cpp, grammar_fuzz.cpp, schema.cpp), src/theory (checkers_voice.cpp, fixtures_v1.cpp, harmony.cpp), src/export (package.cpp, production_midi.cpp, visual.cpp), include/midigenesis/core (json.h, random.h), include/midigenesis/export/package.h; added `#include` lines only (FR-007), until the scan reports 0 findings
 
 ## Phase 5: User Story 3 - Windows byte-identical (P1)
 
