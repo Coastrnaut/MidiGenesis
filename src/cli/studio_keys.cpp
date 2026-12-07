@@ -1,11 +1,13 @@
 // Claude key-ring commands (MG-872): studio keys list|add|remove|caps over the MG-871 key ring. Contract:
-// specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover/contracts/studio-keys.md.
+// specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover/contracts/studio-keys.md. Chore C34 (owner
+// 2026-12-07) adds `studio keys import --file PATH`: every key line of a key file becomes its own ring entry.
 // Qt-free and network-free: the secure key store, the default ledger path and the clipboard reader come from the host
 // (Host::keyRing; midigenesis_ws fills it, midigenesis_studio_core has none and refuses with studio.host.no_key_store).
 // A key is read from standard input or the clipboard only, never from the command line, and no output, warning or
 // error message carries key text: results show labels and amounts only. The combined cap is never changed here.
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <istream>
 #include <iterator>
 #include <string>
@@ -13,6 +15,8 @@
 #include "studio_core.h"
 
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/core/fs.h"
 
 namespace mg::studio {
 
@@ -186,7 +190,8 @@ R cmdKeysRemove(Invocation& inv) {
 R cmdKeysCaps(Invocation& inv) {
     if (inv.params.contains("combined_usd"))
         return R::fail("studio.keys.combined_cap_fixed",
-                       "the combined cap of " + ai::formatMicrosUsd(ai::kCombinedCapMicros) + " is fixed by the owner and is never changed here");
+                       "the combined cap of " + ai::formatMicrosUsd(ai::kCombinedCapMicros) +
+                           " (key-ring spent + reserved only; hard stop " + ai::kKeyRingHardStopText + ") is fixed by the owner and is never changed here");
     const std::string label = argWord(inv.params, 0);
     if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
     const bool clear = inv.params["clear_exhausted"].isBool() && inv.params["clear_exhausted"].asBool();
@@ -215,6 +220,187 @@ R cmdKeysCaps(Invocation& inv) {
     j["label"] = label;
     j["cap_usd"] = usdJson(k ? k->capMicros : 0);
     j["exhausted"] = k && k->exhausted;
+    return j;
+}
+
+// ---------------- chore C34: keys import ----------------
+// One key per line. Accepted lines: a bare key, "email key" or "email,key" (the MG-169 key-file one-line form); an
+// e-mail line on its own (the block form's first line), blank lines and '#' comments carry no key and are passed over.
+// Anything else is refused by line number only: neither the line nor any part of it is ever echoed.
+struct ImportLine {
+    int line = 0;
+    std::string key;   // empty: no key on this line
+    std::string code;  // refusal code, empty when the line is fine
+};
+
+std::vector<ImportLine> parseImportFile(std::string& text) {
+    std::vector<ImportLine> out;
+    if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF && static_cast<unsigned char>(text[1]) == 0xBB &&
+        static_cast<unsigned char>(text[2]) == 0xBF)
+        text.erase(0, 3);
+    int lineNo = 0;
+    std::size_t pos = 0;
+    while (pos <= text.size()) {
+        const std::size_t nl = text.find('\n', pos);
+        std::string_view raw(text.data() + pos, (nl == std::string::npos ? text.size() : nl) - pos);
+        pos = nl == std::string::npos ? text.size() + 1 : nl + 1;
+        ++lineNo;
+        while (!raw.empty() && (raw.back() == '\r' || raw.back() == ' ' || raw.back() == '\t')) raw.remove_suffix(1);
+        while (!raw.empty() && (raw.front() == ' ' || raw.front() == '\t')) raw.remove_prefix(1);
+        if (raw.empty() || raw.front() == '#') continue;
+        std::vector<std::string_view> tokens;
+        std::size_t i = 0;
+        while (i < raw.size()) {
+            while (i < raw.size() && (raw[i] == ' ' || raw[i] == '\t' || raw[i] == ',')) ++i;
+            const std::size_t b = i;
+            while (i < raw.size() && raw[i] != ' ' && raw[i] != '\t' && raw[i] != ',') ++i;
+            if (i > b) tokens.push_back(raw.substr(b, i - b));
+        }
+        std::vector<std::string_view> keys;
+        bool email = false;
+        for (auto t : tokens) {
+            if (ai::looksLikeEmail(t)) email = true;
+            else keys.push_back(t);
+        }
+        ImportLine l;
+        l.line = lineNo;
+        if (keys.empty() && email) continue;  // an e-mail line of the block form
+        if (keys.size() != 1) {
+            l.code = "keyring.import_malformed_line";
+        } else if (auto v = ai::validateKeySecret(keys.front()); !v.ok()) {
+            l.code = v.error().code;
+        } else {
+            l.key = std::move(v).take();
+        }
+        out.push_back(std::move(l));
+    }
+    return out;
+}
+
+// Masked display: the last 4 characters at most.
+std::string maskedLast4(const std::string& key) { return key.size() >= 4 ? "..." + key.substr(key.size() - 4) : "..."; }
+
+R cmdKeysImport(Invocation& inv) {
+    const std::string file = inv.params["file"].asString();
+    if (file.empty()) return R::fail("studio.usage.file", "give --file PATH: the key file to import (it is only read, never changed)");
+    const std::string prefix = inv.params["label_prefix"].isString() ? inv.params["label_prefix"].asString() : std::string("key");
+    if (auto s = ai::validateKeyLabel(prefix + "-1"); !s.ok() || prefix.size() > 24)
+        return R::fail("keyring.bad_label", "--label-prefix must be 1-24 characters A-Z a-z 0-9 . _ - and not start with sk-");
+    std::int64_t cap = ai::kDefaultKeyCapMicros;
+    if (inv.params.contains("cap_usd")) {
+        auto c = capMicrosOf(inv.params["cap_usd"]);
+        if (!c.ok()) return c.error();
+        cap = c.value();
+    }
+    const bool ownerOverride = inv.params["owner_override"].isBool() && inv.params["owner_override"].asBool();
+    // Read only: opened for input, never written, moved or deleted. Checked before the key store, so a missing file is
+    // studio.io.key_file on every host.
+    std::string text;
+    {
+        std::error_code ec;
+        const auto path = pathFromUtf8(file);
+        if (!std::filesystem::is_regular_file(path, ec)) return R::fail("studio.io.key_file", "the key file does not exist or is not a file");
+        const auto size = std::filesystem::file_size(path, ec);
+        if (ec) return R::fail("studio.io.key_file", "the key file could not be read");
+        if (size > ai::kMaxKeyFileBytes) return R::fail("studio.io.key_file", "the key file is larger than 64 KiB");
+        std::ifstream in(path, std::ios::binary);
+        if (!in) return R::fail("studio.io.key_file", "the key file could not be read");
+        text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    std::vector<ImportLine> lines = parseImportFile(text);
+    wipe(text);
+    auto ring = openRing(inv);
+    if (!ring.ok()) {
+        for (auto& l : lines) ai::wipeString(l.key);
+        return ring.error();
+    }
+    ai::KeyRingLedger next = ring->ledger;
+    Json imported = Json::array(), skipped = Json::array(), refused = Json::array();
+    std::vector<std::pair<std::string, std::string>> toStore;  // label, key
+    std::vector<std::string> seen;                             // keys of this file already taken
+    int n = 0;
+    auto nextLabel = [&]() {
+        std::string l;
+        do l = prefix + "-" + std::to_string(++n);
+        while (next.find(l));
+        return l;
+    };
+    for (auto& l : lines) {
+        if (!l.code.empty()) {
+            Json r = Json::object();
+            r["line"] = l.line;
+            r["code"] = l.code;
+            refused.push(r);
+            continue;
+        }
+        if (l.key.empty()) continue;
+        std::string dupOf;
+        for (const auto& k : next.keys)
+            if (!k.removed && ring->access.vault->holdsSecret(k.label, l.key)) dupOf = k.label;
+        for (std::size_t i = 0; dupOf.empty() && i < seen.size(); ++i)
+            if (seen[i] == l.key) dupOf = toStore[i].first;
+        if (!dupOf.empty()) {
+            Json r = Json::object();
+            r["line"] = l.line;
+            r["duplicate_of"] = dupOf;
+            skipped.push(r);
+            ai::wipeString(l.key);
+            continue;
+        }
+        const std::string label = nextLabel();
+        if (auto s = ai::addKey(next, label, cap, ownerOverride); !s.ok()) {
+            Json r = Json::object();
+            r["line"] = l.line;
+            r["code"] = s.error().code;
+            refused.push(r);
+            ai::wipeString(l.key);
+            continue;
+        }
+        Json r = Json::object();
+        r["line"] = l.line;
+        r["label"] = label;
+        r["cap_usd"] = usdJson(cap);
+        r["masked"] = maskedLast4(l.key);
+        imported.push(r);
+        seen.push_back(l.key);
+        toStore.emplace_back(label, std::move(l.key));
+    }
+    auto wipeAll = [&]() {
+        for (auto& [label, key] : toStore) ai::wipeString(key);
+        for (auto& k : seen) ai::wipeString(k);
+    };
+    if (!inv.dryRun && !toStore.empty()) {
+        std::vector<std::string> stored;
+        for (auto& [label, key] : toStore) {
+            if (auto put = ring->access.vault->put(label, key); !put.ok()) {
+                for (const auto& s : stored) (void)ring->access.vault->remove(s);  // rollback: nothing half imported
+                wipeAll();
+                return put.error();
+            }
+            stored.push_back(label);
+        }
+        if (auto s = ai::saveKeyRingLedger(ring->ledgerPath, next); !s.ok()) {
+            for (const auto& l : stored) (void)ring->access.vault->remove(l);  // no credential without a ledger entry
+            wipeAll();
+            return s.error();
+        }
+    } else if (inv.dryRun) {
+        inv.warnings.push_back("dry run: the keys were checked but neither stored nor added to the ring");
+    }
+    wipeAll();
+    for (const auto& r : refused.asArray())
+        inv.warnings.push_back("line " + std::to_string(r["line"].asInt()) + " refused (" + r["code"].asString() + ")");
+    Json j = Json::object();
+    j["imported"] = imported;
+    j["skipped_duplicate"] = skipped;
+    j["refused"] = refused;
+    Json counts = Json::object();
+    counts["imported"] = static_cast<std::int64_t>(imported.size());
+    counts["skipped_duplicate"] = static_cast<std::int64_t>(skipped.size());
+    counts["refused"] = static_cast<std::int64_t>(refused.size());
+    j["counts"] = counts;
+    j["active"] = next.active;
+    j["stored"] = !inv.dryRun && !toStore.empty();
     return j;
 }
 
@@ -274,6 +460,12 @@ void addKeysCommands(Registry& r) {
          R"J("clear_exhausted": {"type": "boolean", "description": "clear the credit-exhausted mark of the key (a person action)"})J",
          R"J("combined_usd": {"type": "number", "description": "always refused: the combined cap is fixed"})J", kLedgerProp},
         nullptr);  // no required parameter: --combined-usd is refused before the label is checked
+    static const std::string importParams = obj(
+        {R"J("file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the key file: one key per line (a bare key, 'email key' or 'email,key'; e-mail lines, blank lines and # comments carry no key); only read, never changed"})J",
+         R"J("label_prefix": {"type": "string", "minLength": 1, "maxLength": 24, "description": "labels are PREFIX-1, PREFIX-2, ... (the next free numbers; default key)"})J",
+         R"J("cap_usd": {"type": "number", "description": "per-key cap in US dollars for every imported key (default 200; more only with owner_override)"})J",
+         R"J("owner_override": {"type": "boolean", "description": "the owner allows a per-key cap above 200 US dollars"})J", kLedgerProp},
+        R"J(["file"])J");
     const std::vector<int> readCodes = {0, 1, 2, 3, 4, 7};
     const std::vector<int> writeCodes = {0, 1, 2, 3, 4, 5, 7};
     r.add(row("keys list", "the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text)", readCodes, cmdKeysList,
@@ -299,6 +491,24 @@ void addKeysCommands(Registry& r) {
                      "a label that looks like a key is refused with keyring.bad_label"},
                     {{"studio", "keys", "add", "k1", "--key-from", "stdin", "--cap-usd", "250", "--ledger", "{outdir}/keyring-ledger.json", "--json"},
                      7, "a per-key cap above 200 US dollars without --owner-override is refused with keyring.cap_above_default"}})));
+    r.add(row("keys import",
+              "import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed "
+              "line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)",
+              writeCodes, cmdKeysImport,
+              info(importParams.c_str(),
+                   R"J({"type": "object", "required": ["imported", "skipped_duplicate", "refused", "counts", "active", "stored"], "properties": {
+                       "imported": {"type": "array", "items": {"type": "object", "required": ["line", "label", "cap_usd", "masked"], "properties": {
+                           "line": {"type": "integer"}, "label": {"type": "string"}, "cap_usd": {"type": "number"}, "masked": {"type": "string"}}}},
+                       "skipped_duplicate": {"type": "array", "items": {"type": "object", "required": ["line", "duplicate_of"], "properties": {
+                           "line": {"type": "integer"}, "duplicate_of": {"type": "string"}}}},
+                       "refused": {"type": "array", "items": {"type": "object", "required": ["line", "code"], "properties": {
+                           "line": {"type": "integer"}, "code": {"type": "string"}}}},
+                       "counts": {"type": "object", "required": ["imported", "skipped_duplicate", "refused"], "properties": {
+                           "imported": {"type": "integer"}, "skipped_duplicate": {"type": "integer"}, "refused": {"type": "integer"}}},
+                       "active": {"type": "string"}, "stored": {"type": "boolean"}}})J",
+                   "write",
+                   {{{"studio", "keys", "import", "--file", "{outdir}/absent-keys.txt", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 3,
+                     "a missing key file is refused with studio.io.key_file and nothing is stored"}})));
     r.add(row("keys remove", "remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active",
               writeCodes, cmdKeysRemove,
               info(removeParams.c_str(),

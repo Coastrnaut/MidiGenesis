@@ -83,11 +83,12 @@ void dumpString(std::string& out, std::string_view s, bool ascii) {
 }
 
 void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
-    const bool pretty = form == Form::Pretty;
-    const bool ascii = form != Form::Compact;
+    const bool pretty = form == Form::Pretty || form == Form::PrettyUnicode || form == Form::Indent1;
+    const bool ascii = form != Form::Compact && form != Form::PrettyUnicode;
+    const int width = form == Form::Indent1 ? 1 : 2;
     auto newline = [&](int lvl) {
         out.push_back('\n');
-        out.append(static_cast<std::size_t>(2 * lvl), ' ');
+        out.append(static_cast<std::size_t>(width * lvl), ' ');
     };
     switch (v.type()) {
         case mg::Json::Type::Null: out += "null"; break;
@@ -148,6 +149,8 @@ const char* formName(Form f) {
         case Form::Pretty: return "pretty";
         case Form::Compact: return "compact";
         case Form::CompactAscii: return "compact-ascii";
+        case Form::PrettyUnicode: return "pretty-unicode";
+        case Form::Indent1: return "indent1";
     }
     return "pretty";
 }

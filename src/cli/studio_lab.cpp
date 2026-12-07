@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <sstream>
 #include <string>
@@ -252,31 +254,250 @@ R cmdDetect(Invocation& inv) {
     return j;
 }
 
+// ---- lab rank pools (chore C28) ----
+// A pool is (a) a plan realised at each seed of a list (--plan FILE with --seeds LIST or repeated --compile-seed, or a
+// pool.json {"plan": FILE, "seeds": [N, ...]} in --pool DIR), (b) listed plan files each compiled at its own seed
+// (pool.json {"candidates": [{"file": FILE, "seed": N}, ...]}, or the .mgl files of --pool DIR in name order with one
+// --compile-seed per file), or (c) the .mgl files of --pool DIR at one compile seed (the MG-720 form; candidate ids are
+// the file names). A candidate that does not compile is reported in pool.excluded and left out; the pool never aborts
+// on it, and a pool where nothing compiles fails (exit 5). Ids of seeded candidates start with "seed-" and the seed
+// zero-padded to the pool's widest seed, so every ranker's last tie-break (the id) picks the lowest seed. lab rank opens
+// only pool.json and the plan files it names (never prompt_attributes.json or any other file of the pool directory).
+struct PoolMember {
+    std::string id;
+    fs::path file;
+    std::optional<long long> seed;
+};
+
+constexpr long long kMaxSeed = 999999999999999999LL;
+constexpr std::size_t kMaxPool = 200;
+
+// A whole number 0..kMaxSeed from a decimal string or a JSON integer.
+std::optional<long long> seedValue(const Json& v) {
+    if (v.isInt()) {
+        const auto n = v.asInt();
+        if (n < 0 || n > kMaxSeed) return std::nullopt;
+        return static_cast<long long>(n);
+    }
+    if (!v.isString()) return std::nullopt;
+    const std::string s = v.asString();
+    if (s.empty() || s.size() > 18) return std::nullopt;
+    for (char ch : s)
+        if (ch < '0' || ch > '9') return std::nullopt;
+    return std::stoll(s);
+}
+
+// --seeds "a,b,c" with "a..b" ranges (inclusive); at most kMaxPool seeds.
+Result<std::vector<long long>> parseSeedList(const std::string& text) {
+    const auto bad = [&](const std::string& why) {
+        return Result<std::vector<long long>>::fail("studio.usage.seeds", "--seeds takes whole numbers and ranges a..b separated by commas: " + why);
+    };
+    std::vector<long long> out;
+    std::stringstream ss(text);
+    std::string item;
+    while (std::getline(ss, item, ',')) {
+        const auto dots = item.find("..");
+        if (dots == std::string::npos) {
+            auto v = seedValue(Json(item));
+            if (!v) return bad("'" + item + "'");
+            out.push_back(*v);
+        } else {
+            auto a = seedValue(Json(item.substr(0, dots)));
+            auto b = seedValue(Json(item.substr(dots + 2)));
+            if (!a || !b || *b < *a || *b - *a >= static_cast<long long>(kMaxPool)) return bad("'" + item + "'");
+            for (long long s = *a; s <= *b; ++s) out.push_back(s);
+        }
+        if (out.size() > kMaxPool) return bad("more than 200 seeds");
+    }
+    if (out.empty()) return bad("no seed given");
+    return out;
+}
+
+std::string seedId(long long seed, std::size_t width) {
+    std::string s = std::to_string(seed);
+    if (s.size() < width) s.insert(0, width - s.size(), '0');
+    return "seed-" + s;
+}
+
+// Reads pool.json (condition 10: each key read is required in its form; a missing or mistyped key exits 5 naming the
+// key and the file). Relative file names are resolved against the pool directory.
+Result<std::pair<std::string, std::vector<PoolMember>>> readPoolFile(const fs::path& poolDir) {
+    using PR = Result<std::pair<std::string, std::vector<PoolMember>>>;
+    const fs::path pf = poolDir / "pool.json";
+    auto j = readJsonFile(pathToUtf8(pf), "pool_file");
+    if (!j) return j.error();
+    const Json& doc = j.value();
+    const auto need = [](const std::string& key, const std::string& why) {
+        return PR::fail("studio.validation.lab.pool_file", "pool.json: key '" + key + "' " + why);
+    };
+    const auto resolve = [&](const std::string& name) {
+        fs::path p = pathFromUtf8(name);
+        return p.is_absolute() ? p : poolDir / p;
+    };
+    if (!doc.isObject()) return need("plan", "missing (pool.json must be an object with plan and seeds, or candidates)");
+    const bool hasPlan = doc.contains("plan"), hasCands = doc.contains("candidates");
+    if (hasPlan == hasCands)
+        return need(hasPlan ? "candidates" : "plan", hasPlan ? "given beside plan (give one form)" : "missing (give plan and seeds, or candidates)");
+    std::vector<PoolMember> out;
+    if (hasPlan) {
+        if (!doc["plan"].isString() || doc["plan"].asString().empty()) return need("plan", "must be a file name");
+        if (!doc.contains("seeds")) return need("seeds", "missing (required with plan)");
+        if (!doc["seeds"].isArray() || doc["seeds"].size() == 0) return need("seeds", "must be a non-empty array of whole numbers");
+        if (doc["seeds"].size() > kMaxPool) return need("seeds", "lists more than 200 seeds");
+        for (const auto& s : doc["seeds"].asArray()) {
+            auto v = seedValue(s);
+            if (!v) return need("seeds", "must hold whole numbers 0..999999999999999999");
+            out.push_back({"", resolve(doc["plan"].asString()), *v});
+        }
+        return std::make_pair(std::string("plan_seeds"), out);
+    }
+    if (!doc["candidates"].isArray() || doc["candidates"].size() == 0) return need("candidates", "must be a non-empty array");
+    if (doc["candidates"].size() > kMaxPool) return need("candidates", "lists more than 200 candidates");
+    for (const auto& c : doc["candidates"].asArray()) {
+        if (!c.isObject() || !c.contains("file")) return need("candidates[].file", "missing");
+        if (!c["file"].isString() || c["file"].asString().empty()) return need("candidates[].file", "must be a file name");
+        if (!c.contains("seed")) return need("candidates[].seed", "missing");
+        auto v = seedValue(c["seed"]);
+        if (!v) return need("candidates[].seed", "must be a whole number 0..999999999999999999");
+        out.push_back({"", resolve(c["file"].asString()), *v});
+    }
+    return std::make_pair(std::string("listed"), out);
+}
+
 R cmdRank(Invocation& inv) {
     const std::string ranker = str(inv, "ranker");
     if (ranker.empty()) return R::fail("studio.usage.ranker", "give --ranker pareto|composite|chebyshev|sweep");
     if (ranker != "pareto" && ranker != "composite" && ranker != "chebyshev" && ranker != "sweep")
         return R::fail("studio.usage.ranker", "unknown ranker '" + ranker + "' (pareto, composite, chebyshev, sweep)");
-    const std::string pool = str(inv, "pool");
-    if (pool.empty()) return R::fail("studio.usage.pool", "give --pool DIR");
-    std::error_code ec;
-    if (!fs::is_directory(pathFromUtf8(pool), ec)) return R::fail("studio.io.pool", "the pool directory cannot be read");
+    const std::string pool = str(inv, "pool"), plan = str(inv, "plan");
+    if (pool.empty() && plan.empty()) return R::fail("studio.usage.pool", "give --pool DIR, or --plan FILE with --seeds LIST");
+    if (!pool.empty() && !plan.empty()) return R::fail("studio.usage.pool", "give --pool DIR or --plan FILE, not both");
+
+    // Seeds given on the command line: --seeds LIST or repeated --compile-seed (two or more).
+    std::optional<std::vector<long long>> cliSeeds;
+    const Json& many = inv.params["compile_seeds"];
+    if (many.isArray()) {
+        if (inv.params["seeds"].isString()) return R::fail("studio.usage.seeds", "give --seeds or repeated --compile-seed, not both");
+        if (many.size() > kMaxPool) return R::fail("studio.usage.compile_seed", "more than 200 --compile-seed values");
+        std::vector<long long> v;
+        for (const auto& s : many.asArray()) {
+            auto n = seedValue(s);
+            if (!n) return R::fail("studio.usage.compile_seed", "--compile-seed must be a whole number from 0 to 999999999999999999");
+            v.push_back(*n);
+        }
+        cliSeeds = v;
+    } else if (inv.params["seeds"].isString()) {
+        auto v = parseSeedList(str(inv, "seeds"));
+        if (!v) return v.error();
+        cliSeeds = v.value();
+    }
+    const bool oneSeedGiven = !many.isArray() && !inv.params["compile_seed"].isNull();
     auto cs = compileSeedOf(inv);
     if (!cs) return cs.error();
-    std::vector<fs::path> files;
-    for (const auto& e : fs::directory_iterator(pathFromUtf8(pool), ec))
-        if (e.is_regular_file() && e.path().extension() == ".mgl") files.push_back(e.path());
-    std::sort(files.begin(), files.end());
-    if (files.size() > 200) return R::fail("studio.validation.lab.pool", "the pool holds more than 200 candidate songs");
+
+    std::string mode, source;
+    std::vector<PoolMember> members;
+    std::error_code ec;
+    if (!plan.empty()) {
+        source = "--plan";
+        mode = "plan_seeds";
+        if (!cliSeeds && !oneSeedGiven) return R::fail("studio.usage.seeds", "--plan needs --seeds LIST or --compile-seed N (repeatable)");
+        for (long long s : cliSeeds ? *cliSeeds : std::vector<long long>{cs.value()}) members.push_back({"", pathFromUtf8(plan), s});
+    } else {
+        const fs::path dir = pathFromUtf8(pool);
+        if (!fs::is_directory(dir, ec)) return R::fail("studio.io.pool", "the pool directory cannot be read");
+        if (fs::is_regular_file(dir / "pool.json", ec)) {
+            if (cliSeeds || oneSeedGiven)
+                return R::fail("studio.usage.compile_seed", "the pool's pool.json lists the seeds; give no --seeds or --compile-seed with it");
+            source = "pool.json";
+            auto pf = readPoolFile(dir);
+            if (!pf) return pf.error();
+            mode = pf.value().first;
+            members = pf.value().second;
+        } else {
+            source = "directory";
+            std::vector<fs::path> files;
+            for (const auto& e : fs::directory_iterator(dir, ec))
+                if (e.is_regular_file() && e.path().extension() == ".mgl") files.push_back(e.path());
+            std::sort(files.begin(), files.end());
+            if (files.size() > kMaxPool) return R::fail("studio.validation.lab.pool", "the pool holds more than 200 candidate songs");
+            if (cliSeeds) {
+                if (cliSeeds->size() != files.size())
+                    return R::fail("studio.usage.compile_seed", "give one --compile-seed per .mgl file of the pool (" + std::to_string(files.size()) +
+                                                                    " files in name order, " + std::to_string(cliSeeds->size()) + " seeds)");
+                mode = "files_per_seed";
+                for (std::size_t i = 0; i < files.size(); ++i) members.push_back({"", files[i], (*cliSeeds)[i]});
+            } else {
+                mode = "files";
+                for (const auto& f : files) members.push_back({pathToUtf8(f.filename()), f, std::nullopt});
+            }
+        }
+    }
+    if (members.size() > kMaxPool) return R::fail("studio.validation.lab.pool", "the pool holds more than 200 candidate songs");
+    if (members.empty()) return R::fail("studio.validation.lab.pool", "the pool has no candidate songs (.mgl files)");
+
+    // Ids: seeded candidates "seed-<padded seed>" (plan pools) or "seed-<padded seed>-<file name>" (listed files).
+    std::size_t width = 0;
+    for (const auto& m : members)
+        if (m.seed) width = std::max(width, std::to_string(*m.seed).size());
+    std::set<std::string> ids;
+    for (auto& m : members) {
+        if (m.file.extension() != ".mgl")
+            return R::fail("studio.validation.lab.pool_file", "a pool candidate must be an .mgl plan: " + pathToUtf8(m.file.filename()));
+        if (m.seed) m.id = mode == "plan_seeds" ? seedId(*m.seed, width) : seedId(*m.seed, width) + "-" + pathToUtf8(m.file.filename());
+        if (!ids.insert(m.id).second) return R::fail("studio.validation.lab.pool_file", "the pool lists candidate '" + m.id + "' twice");
+    }
+    // Seeded pools are ranked in seed order (then file name), so order-dependent tie-breaks (Pareto crowding at the
+    // ends of a tied front) also favour the lowest seed.
+    if (mode != "files")
+        std::stable_sort(members.begin(), members.end(), [](const PoolMember& a, const PoolMember& b) {
+            return *a.seed != *b.seed ? *a.seed < *b.seed : a.id < b.id;
+        });
+
     std::vector<std::pair<std::string, Composition>> cands;
-    for (const auto& f : files) {
-        auto s = readSong(pathToUtf8(f), static_cast<std::uint64_t>(cs.value()), "pool");
-        if (!s) return s.error();
-        cands.emplace_back(pathToUtf8(f.filename()), s.value());
+    Json kept = Json::array(), excluded = Json::array();
+    std::map<std::string, std::string> fileSha;
+    for (const auto& m : members) {
+        const std::string path = pathToUtf8(m.file);
+        auto s = readSong(path, static_cast<std::uint64_t>(m.seed ? *m.seed : cs.value()), "pool");
+        Json row = Json::object();
+        row["id"] = m.id;
+        row["file"] = pathToUtf8(m.file.filename());
+        row["seed"] = m.seed ? Json(static_cast<std::int64_t>(*m.seed)) : Json(static_cast<std::int64_t>(cs.value()));
+        if (!s) {
+            if (s.error().code.rfind("studio.validation.", 0) != 0) return s.error();  // unreadable or unknown format: not a compile failure
+            row["code"] = s.error().code;
+            row["message"] = s.error().message;
+            excluded.push(row);
+            continue;
+        }
+        if (!fileSha.count(path)) {
+            auto bytes = readFile(path, "pool");
+            if (!bytes) return bytes.error();
+            fileSha[path] = sha256Hex(bytes.value());
+        }
+        row["sha256"] = fileSha[path];
+        kept.push(row);
+        cands.emplace_back(m.id, s.value());
+    }
+    if (cands.empty()) {
+        std::string why;
+        for (const auto& x : excluded.asArray()) why += (why.empty() ? "" : "; ") + x["id"].asString() + ": " + x["code"].asString();
+        return R::fail("studio.validation.lab.pool_none_compiles",
+                       "no candidate of the pool compiles (" + std::to_string(excluded.size()) + " excluded: " + why.substr(0, 2000) + ")");
     }
     auto r = labcmd::rank(cands, ranker, str(inv, "objectives"));
     if (!r) return mapError(r.error());
-    return r.value();
+    Json j = r.value();
+    Json pj = Json::object();
+    pj["mode"] = mode;
+    pj["source"] = source;
+    pj["requested"] = static_cast<std::int64_t>(members.size());
+    pj["compiled"] = static_cast<std::int64_t>(cands.size());
+    pj["members"] = kept;
+    pj["excluded"] = excluded;
+    j["pool"] = pj;
+    return j;
 }
 
 R cmdCriticAblation(Invocation& inv) {
@@ -447,14 +668,28 @@ void addLabCommand(Registry& r) {
                     "matches": {"type": "array", "items": {"type": "object", "required": ["track", "voice", "type", "bar", "beat", "span_ticks", "score"], "properties": {"track": {"type": "string"}, "voice": {"type": "string"}, "type": {"type": "string"}, "bar": {"type": "integer"}, "beat": {"type": "integer"}, "span_ticks": {"type": "integer"}, "score": {"type": "number"}}}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "detect", "--song", "{song}", "--detector", "nosuch", "--json"}, 2, "an unknown detector is a usage error"}}));
-    addRow(r, "lab rank", "rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto|composite|chebyshev|sweep)", false, cmdRank,
-           info("\"pool\": " + file("directory of candidate .mgl songs") + ", \"ranker\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, "
+    addRow(r, "lab rank",
+           "rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR "
+           "at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or "
+           "pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed",
+           false, cmdRank,
+           info("\"pool\": " + file("directory of candidate .mgl songs, or holding pool.json {plan, seeds} or {candidates: [{file, seed}]}") +
+                ", \"plan\": " + file("one .mgl plan realised at each seed of --seeds or of the repeated --compile-seed") +
+                ", \"seeds\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 8000, \"description\": \"compile seeds: N,N,... or a..b (at most 200)\"}, "
+                "\"ranker\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, "
                 "\"objectives\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4000, \"description\": \"id[:more|less][:weight],...\"}, "
-                "\"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203)"),
-                "[\"pool\", \"ranker\"]",
-                R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives"], "properties": {
-                    "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "string"}}, "candidates": {"type": "array", "items": {"type": "object"}}, "ranking": {"type": "object"},
-                    "missing_objectives": {"type": "array", "items": {"type": "string"}}}})js",
+                "\"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203); repeated: one per candidate") +
+                ", \"compile_seeds\": {\"type\": \"array\", \"minItems\": 2, \"maxItems\": 200, \"items\": " + wholeSchema("compile seed") +
+                ", \"description\": \"the values of a repeated --compile-seed\"}",
+                "[\"ranker\"]",
+                R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives", "pool"], "properties": {
+                    "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "object"}}, "candidates": {"type": "array", "items": {"type": "string"}}, "ranking": {"type": "object"},
+                    "missing_objectives": {"type": "array", "items": {"type": "object"}},
+                    "pool": {"type": "object", "required": ["mode", "source", "requested", "compiled", "members", "excluded"], "properties": {
+                        "mode": {"type": "string", "enum": ["files", "files_per_seed", "plan_seeds", "listed"]}, "source": {"type": "string", "enum": ["directory", "pool.json", "--plan"]},
+                        "requested": {"type": "integer"}, "compiled": {"type": "integer"},
+                        "members": {"type": "array", "items": {"type": "object", "required": ["id", "file", "seed", "sha256"], "properties": {"id": {"type": "string"}, "file": {"type": "string"}, "seed": {"type": "integer"}, "sha256": {"type": "string"}}}},
+                        "excluded": {"type": "array", "items": {"type": "object", "required": ["id", "file", "seed", "code", "message"], "properties": {"id": {"type": "string"}, "file": {"type": "string"}, "seed": {"type": "integer"}, "code": {"type": "string"}, "message": {"type": "string"}}}}}}}})js",
                 {}, "read",
                 {{{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "nosuch", "--json"}, 2, "an unknown ranker is a usage error"},
                  {{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "pareto", "--json"}, 5, "a pool without candidate songs is refused"}}));

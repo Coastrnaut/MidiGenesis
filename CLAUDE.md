@@ -74,7 +74,7 @@ Engineering plans, round folders, release, security, research register and repor
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
-  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
@@ -129,7 +129,11 @@ Engineering plans, round folders, release, security, research register and repor
   process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
   stays; gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
   3 of the 5 tokens (the gate holds `gate.lock` in the token folder and never waits; agents already holding token 4
-  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Owner 2026-12-07
+  ("approved", build engineer's test-token proposal): once `build/test-token-pool` is merged and gated, the token
+  folder has two pools: 4 build tokens for `cmake --build` (including scripts that build before testing) and 3 test
+  tokens for `ctest` runs (`-DPOOL=test`); while a gate holds `gate.lock`, builds get 3 and tests 2; holders are not
+  preempted. Until then the 5-token rule above applies. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
   /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).

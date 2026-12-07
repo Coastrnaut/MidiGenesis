@@ -28,7 +28,7 @@ constexpr int kDrumChannel = 9;
 
 bool isDrumTrack(const Track& t) { return t.channel == kDrumChannel || t.role == TrackRole::Drums || t.role == TrackRole::Percussion; }
 
-std::string fmtNum(double v) {
+[[maybe_unused]] std::string fmtNum(double v) {
     char buf[64];
     std::snprintf(buf, sizeof buf, "%.17g", v);
     return buf;

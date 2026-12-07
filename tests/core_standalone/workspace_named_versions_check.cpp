@@ -143,7 +143,7 @@ int checkRefusals() {
     const RevisionId v1 = edit(s, "main", 0)->revision;
     // Name rules.
     CHECK(normalizeVersionName("  Mix A ").value() == "Mix A");
-    for (const std::string bad : {std::string(""), std::string("   "), std::string(129, 'x'), std::string("tab\there"),
+    for (const std::string& bad : {std::string(""), std::string("   "), std::string(129, 'x'), std::string("tab\there"),
                                   std::string("line\nbreak"), std::string("del\x7f"), std::string("bad \xc3"), std::string("\xff\xfe"),
                                   std::string("over\xc0\xafong")})
         CHECK(CODE(normalizeVersionName(bad), "ws.version.name"));

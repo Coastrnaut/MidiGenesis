@@ -26,8 +26,11 @@ if(MIDIGENESIS_BUILD_QT)
 
     mg_test_program(mg_core_tests mock_worker tools/mock_worker.cpp)
     mg_apply_flags(mock_worker)
-    mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
-    mg_apply_flags(adversarial_worker)
+    # The adversarial worker attacks the Win32 job-object sandbox (MG-096) and is Win32 code throughout.
+    if(WIN32)
+        mg_test_program(mg_core_tests adversarial_worker tools/adversarial_worker.cpp)
+        mg_apply_flags(adversarial_worker)
+    endif()
 
     file(GLOB _qt_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qt/test_*.cpp")
     foreach(src IN LISTS _qt_tests)

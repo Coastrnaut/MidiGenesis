@@ -3,6 +3,13 @@
 // kill-on-close job object; a console control event ends the whole job; when the command ends, every process left in
 // the job is ended except the shared compiler servers (sccache.exe, mspdbsrv.exe) and console hosts (conhost.exe); the
 // shared sccache server is pre-started outside the job. The command line is the raw text after this program's name.
+//
+// Private desktop (chore C26, 2026-12-07): the job tree starts on a private, non-interactive window station and desktop
+// with its own desktop heap (MG_JOB_RUN_DESKTOP_HEAP_KB, default 8192 KB), so a parallel test run never draws on the
+// interactive desktop's heap and a hard error raised during loader init (0xC0000142), which ignores the error mode, is
+// never shown to the person. user32 and advapi32 are loaded at run time, so the runner's static imports stay kernel32
+// only. A runner already on such a station (a nested mg_job_run) reuses it. When the station or desktop cannot be made,
+// or MG_JOB_RUN_DESKTOP=0, the tree runs on the current desktop as before and one line on stderr gives the reason.
 #include "midigenesis/core/platform.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -14,6 +21,7 @@
 #include <windows.h>
 
 #include <cstdio>
+#include <cwchar>
 #include <cwctype>
 #include <string>
 #include <vector>
@@ -116,6 +124,162 @@ int endLeftovers(HANDLE job) {
     return ended;
 }
 
+// The private window station and desktop of chore C26 (see the header). All entry points come from user32/advapi32 at
+// run time; any missing piece is a fallback, never an error.
+class PrivateDesktop {
+public:
+    ~PrivateDesktop() { close(); }
+
+    // Prepares the station and desktop; returns the STARTUPINFO lpDesktop text ("" = inherit the current one).
+    std::wstring prepare() {
+        wchar_t flag[8];
+        if (GetEnvironmentVariableW(L"MG_JOB_RUN_DESKTOP", flag, 8) == 1 && flag[0] == L'0')
+            return fallback("turned off by MG_JOB_RUN_DESKTOP=0", 0);
+        user32_ = LoadLibraryW(L"user32.dll");
+        advapi_ = LoadLibraryW(L"advapi32.dll");
+        if (!user32_ || !advapi_) return fallback("loading user32/advapi32", GetLastError());
+        if (!bind()) return fallback("finding the window station functions", GetLastError());
+        if (!visible(getProcessWinsta_())) return L"";  // already on a non-interactive station (nested runner): inherit
+        std::wstring sddl;
+        if (!stationSddl(sddl)) return fallback("reading the user SID", GetLastError());
+        PSECURITY_DESCRIPTOR sd = nullptr;
+        if (!toSd_(sddl.c_str(), 1 /* SDDL_REVISION_1 */, &sd, nullptr))
+            return fallback("building the security descriptor", GetLastError());
+        SECURITY_ATTRIBUTES sa{sizeof sa, sd, FALSE};
+        // No name: the system creates (or opens) this logon session's own non-interactive station; a named station
+        // needs rights an ordinary user may lack (ERROR_ACCESS_DENIED seen on Windows 11). Each runner gets its own
+        // desktop, so each tree still has its own desktop heap.
+        station_ = createWinsta_(nullptr, 0, kGenericAll, &sa);
+        if (!station_) {
+            const DWORD e = GetLastError();
+            LocalFree(sd);
+            return fallback("CreateWindowStation", e);
+        }
+        HWINSTA old = getProcessWinsta_();
+        if (!setProcessWinsta_(station_)) {
+            const DWORD e = GetLastError();
+            LocalFree(sd);
+            return fallback("SetProcessWindowStation", e);
+        }
+        const std::wstring desk = std::wstring(kPrefix) + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
+        desktop_ = createDesktopEx_(desk.c_str(), nullptr, nullptr, 0, kGenericAll, &sa, heapKb(), nullptr);
+        const DWORD e = GetLastError();
+        setProcessWinsta_(old);
+        LocalFree(sd);
+        if (!desktop_) return fallback("CreateDesktopEx", e);
+        const std::wstring station = objectName(station_);
+        if (station.empty()) return fallback("reading the window station name", GetLastError());
+        return station + L"\\" + desk;
+    }
+
+    // Closes the handles; processes still attached keep the objects alive until they end.
+    void close() {
+        if (desktop_ && closeDesktop_) closeDesktop_(desktop_);
+        if (station_ && closeWinsta_) closeWinsta_(station_);
+        desktop_ = nullptr;
+        station_ = nullptr;
+    }
+
+private:
+    static constexpr const wchar_t* kPrefix = L"MgJobRun-";
+    static constexpr ACCESS_MASK kGenericAll = GENERIC_ALL;
+
+    using CreateWinstaFn = HWINSTA(WINAPI*)(LPCWSTR, DWORD, ACCESS_MASK, LPSECURITY_ATTRIBUTES);
+    using GetWinstaFn = HWINSTA(WINAPI*)();
+    using SetWinstaFn = BOOL(WINAPI*)(HWINSTA);
+    using CloseWinstaFn = BOOL(WINAPI*)(HWINSTA);
+    using CreateDesktopExFn = HDESK(WINAPI*)(LPCWSTR, LPCWSTR, void*, DWORD, ACCESS_MASK, LPSECURITY_ATTRIBUTES, ULONG, PVOID);
+    using CloseDesktopFn = BOOL(WINAPI*)(HDESK);
+    using GetObjInfoFn = BOOL(WINAPI*)(HANDLE, int, PVOID, DWORD, LPDWORD);
+    using ToSdFn = BOOL(WINAPI*)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR*, PULONG);
+    using SidToStringFn = BOOL(WINAPI*)(PSID, LPWSTR*);
+    using OpenTokenFn = BOOL(WINAPI*)(HANDLE, DWORD, PHANDLE);
+    using TokenInfoFn = BOOL(WINAPI*)(HANDLE, TOKEN_INFORMATION_CLASS, LPVOID, DWORD, PDWORD);
+
+    template <class F>
+    bool load(HMODULE m, const char* name, F& out) {
+        out = reinterpret_cast<F>(reinterpret_cast<void*>(GetProcAddress(m, name)));
+        return out != nullptr;
+    }
+
+    bool bind() {
+        return load(user32_, "CreateWindowStationW", createWinsta_) && load(user32_, "GetProcessWindowStation", getProcessWinsta_) &&
+               load(user32_, "SetProcessWindowStation", setProcessWinsta_) && load(user32_, "CloseWindowStation", closeWinsta_) &&
+               load(user32_, "CreateDesktopExW", createDesktopEx_) && load(user32_, "CloseDesktop", closeDesktop_) &&
+               load(user32_, "GetUserObjectInformationW", objInfo_) &&
+               load(advapi_, "ConvertStringSecurityDescriptorToSecurityDescriptorW", toSd_) &&
+               load(advapi_, "ConvertSidToStringSidW", sidToString_) && load(advapi_, "OpenProcessToken", openToken_) &&
+               load(advapi_, "GetTokenInformation", tokenInfo_);
+    }
+
+    bool visible(HANDLE station) {
+        USEROBJECTFLAGS flags{};
+        DWORD needed = 0;
+        return station && objInfo_(station, 1 /* UOI_FLAGS */, &flags, sizeof flags, &needed) && (flags.dwFlags & WSF_VISIBLE);
+    }
+
+    std::wstring objectName(HANDLE h) {
+        wchar_t buf[256] = {};
+        DWORD needed = 0;
+        if (!h || !objInfo_(h, 2 /* UOI_NAME */, buf, sizeof buf - sizeof buf[0], &needed)) return L"";
+        return buf;
+    }
+
+    // Full access for SYSTEM, this user and ALL APPLICATION PACKAGES (the AppContainer sandbox of MG-096 attaches to the
+    // station like any child), with a low mandatory label so a low-integrity child can open them too.
+    bool stationSddl(std::wstring& out) {
+        HANDLE token = nullptr;
+        if (!openToken_(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
+        unsigned char buf[512];
+        DWORD n = 0;
+        const BOOL ok = tokenInfo_(token, TokenUser, buf, sizeof buf, &n);
+        CloseHandle(token);
+        if (!ok) return false;
+        LPWSTR sid = nullptr;
+        if (!sidToString_(reinterpret_cast<TOKEN_USER*>(buf)->User.Sid, &sid)) return false;
+        out = L"D:(A;;GA;;;SY)(A;;GA;;;" + std::wstring(sid) + L")(A;;GA;;;AC)S:(ML;;NW;;;LW)";
+        LocalFree(sid);
+        return true;
+    }
+
+    static ULONG heapKb() {
+        wchar_t v[16];
+        const DWORD n = GetEnvironmentVariableW(L"MG_JOB_RUN_DESKTOP_HEAP_KB", v, 16);
+        if (n > 0 && n < 16) {
+            const unsigned long kb = std::wcstoul(v, nullptr, 10);
+            if (kb >= 512 && kb <= 65536) return static_cast<ULONG>(kb);
+        }
+        return 8192;
+    }
+
+    std::wstring fallback(const char* what, DWORD error) {
+        close();
+        if (error)
+            std::fprintf(stderr,
+                         "mg_job_run: no private desktop (%s failed, Windows error %lu); "
+                         "the command runs on the current desktop\n",
+                         what, error);
+        else
+            std::fprintf(stderr, "mg_job_run: no private desktop (%s); the command runs on the current desktop\n", what);
+        return L"";
+    }
+
+    HMODULE user32_ = nullptr, advapi_ = nullptr;
+    HWINSTA station_ = nullptr;
+    HDESK desktop_ = nullptr;
+    CreateWinstaFn createWinsta_ = nullptr;
+    GetWinstaFn getProcessWinsta_ = nullptr;
+    SetWinstaFn setProcessWinsta_ = nullptr;
+    CloseWinstaFn closeWinsta_ = nullptr;
+    CreateDesktopExFn createDesktopEx_ = nullptr;
+    CloseDesktopFn closeDesktop_ = nullptr;
+    GetObjInfoFn objInfo_ = nullptr;
+    ToSdFn toSd_ = nullptr;
+    SidToStringFn sidToString_ = nullptr;
+    OpenTokenFn openToken_ = nullptr;
+    TokenInfoFn tokenInfo_ = nullptr;
+};
+
 }  // namespace
 
 namespace mg::platform {
@@ -140,8 +304,11 @@ int runOwnedTree(int, char**) {
         return fail("SetInformationJobObject");
     SetConsoleCtrlHandler(onControl, TRUE);
 
+    PrivateDesktop desk;  // chore C26: closed when the runner returns (attached leftovers keep it alive)
+    std::wstring deskPath = desk.prepare();
     STARTUPINFOW si{};
     si.cb = sizeof si;
+    if (!deskPath.empty()) si.lpDesktop = deskPath.data();
     si.dwFlags = STARTF_USESTDHANDLES;
     si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
     si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);

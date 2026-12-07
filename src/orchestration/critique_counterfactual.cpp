@@ -171,7 +171,7 @@ const std::string& frozenCritiqueMappingText() {
     static const std::string t = [] {  // LF bytes whatever the checkout's line endings
         std::string s;
         for (const char* c = kMappingText; *c; ++c)
-            if (*c != '') s += *c;
+            if (*c != '\r') s += *c;
         return s;
     }();
     return t;

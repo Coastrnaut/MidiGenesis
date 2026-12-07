@@ -97,7 +97,7 @@ std::string reprOpt(const Value* v) {
     return v ? pyRepr(*v) : std::string("None");
 }
 
-std::string strOpt(const Value* v) {
+[[maybe_unused]] std::string strOpt(const Value* v) {
     return v ? pyStr(*v) : std::string("None");
 }
 

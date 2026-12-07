@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-bundle.schema.json",
+  "title": "mg_evidence bundle write|verify|compare and lineage write|query|check results (MG-910, Round 7)",
+  "description": "Results of the bundle and lineage commands, byte-identical to `evidence.py bundle|verify`, `evidence.py cleanroom --candidate` (compare mode) and `evidence.py lineage write|query|check`. Verdicts (bundle_mismatch, invalid_bundle, content_differs, lineage_broken) are outcomes with exit 0.",
+  "oneOf": [{"$ref": "#/$defs/write"}, {"$ref": "#/$defs/verify"}, {"$ref": "#/$defs/compare"},
+            {"$ref": "#/$defs/lineage_write"}, {"$ref": "#/$defs/lineage_check"}, {"$ref": "#/$defs/lineage_query"}],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "write": {
+      "type": "object", "required": ["schema", "outcome", "run_id", "files", "content_root", "environment_root"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "midigenesis.r6.bundle_manifest.v1"}, "outcome": {"const": "bundled"},
+        "run_id": {"type": "string"}, "files": {"type": "integer", "minimum": 1},
+        "content_root": {"$ref": "#/$defs/sha"}, "environment_root": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "verify": {
+      "type": "object", "required": ["schema", "outcome", "files", "content_root", "mismatches"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "midigenesis.r6.bundle_verify.v1"}, "outcome": {"enum": ["verified", "bundle_mismatch"]},
+        "files": {"type": "integer", "minimum": 0}, "content_root": {},
+        "mismatches": {"type": "array", "items": {"type": "object", "required": ["path", "reason"],
+                       "properties": {"path": {"type": "string"},
+                                      "reason": {"enum": ["unlisted", "missing", "size", "sha256", "root"]}}}}
+      }
+    },
+    "compare": {
+      "type": "object", "required": ["schema", "mode", "outcome", "reference", "candidate", "content_differences",
+                                     "environment_differences", "invalid"],
+      "properties": {
+        "schema": {"const": "midigenesis.r6.cleanroom_report.v1"}, "mode": {"const": "compare"},
+        "outcome": {"enum": ["identical", "content_differs", "invalid_bundle"]},
+        "reference": {"type": "object"}, "candidate": {"type": ["object", "null"]},
+        "content_differences": {"type": "array"}, "environment_differences": {"type": "array"},
+        "invalid": {"type": "array"}
+      }
+    },
+    "lineage_write": {
+      "type": "object", "required": ["schema", "outcome", "records"], "additionalProperties": false,
+      "properties": {"schema": {"const": "midigenesis.r6.lineage_write.v1"}, "outcome": {"const": "written"},
+                     "records": {"type": "integer", "minimum": 0}}
+    },
+    "lineage_check": {
+      "type": "object", "required": ["schema", "outcome", "records", "broken"], "additionalProperties": false,
+      "properties": {"schema": {"const": "midigenesis.r6.lineage_check.v1"},
+                     "outcome": {"enum": ["lineage_ok", "lineage_broken"]}, "records": {"type": "integer", "minimum": 0},
+                     "broken": {"type": "array", "items": {"type": "object", "required": ["id", "reason"]}}}
+    },
+    "lineage_query": {"type": "object", "description": "The chain of one table or number (evidence.lineage_query)."}
+  }
+}

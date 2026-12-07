@@ -10,6 +10,7 @@
 #include "premerge.h"
 #include "process.h"
 #include "pyfmt.h"
+#include "repath.h"
 #include "sha256.h"
 #include "text.h"
 #include "validate.h"
@@ -449,6 +450,10 @@ std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const 
                                                     long long frm, bool all) {
     const std::string sha = resolveRev(root, rev);
     std::vector<Finding> out;
+    // chore C39: changed files that a recorded repath may explain, checked in one batch after the loop
+    const bool repins = hasRepins(led);
+    std::vector<size_t> repathAt;
+    std::vector<RepathItem> repathItems;
     for (const Value& f : pyIter(pyItem(led, "features"))) {
         if (!isStr(pyGet(f, "state"), "pass")) continue;
         if (!all && fnum(&pyItem(f, "id")) < frm) continue;
@@ -498,8 +503,21 @@ std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const 
             }
             if (status.empty()) throw PythonError("IndexError: string index out of range");
             std::string what = status[0] == 'A' ? "added" : status[0] == 'M' ? "changed" : status[0] == 'D' ? "removed" : status;
+            if (repins && status == "M") {
+                repathAt.push_back(out.size());
+                repathItems.push_back({srcSha + ":" + path, sha + ":" + path, path});
+            }
             out.push_back({"FROZEN-DRIFT", fid, path, what + " after gated revision " + pySliceTo(src->text, 10)});
         }
+    }
+    if (!repathItems.empty()) {
+        const std::vector<bool> ok = repathAccepts(root, led, sha, repathItems);
+        std::vector<bool> drop(out.size(), false);
+        for (size_t i = 0; i < ok.size(); ++i) drop[repathAt[i]] = ok[i];
+        std::vector<Finding> kept;
+        for (size_t i = 0; i < out.size(); ++i)
+            if (!drop[i]) kept.push_back(std::move(out[i]));
+        out = std::move(kept);
     }
     return out;
 }

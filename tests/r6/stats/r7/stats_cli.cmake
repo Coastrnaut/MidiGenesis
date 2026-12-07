@@ -4,8 +4,8 @@
 # (tests/r6/stats/r7/captures/<name>.json, written from the real host with -DWRITE=ON). Key presence (equivalence
 # checklist condition 9, real-shaped inputs): every property of the command's catalog result schema appears in at least
 # one real capture of that command. Cases come from cases/<GROUP>.txt: one case per line,
-#   <capture name or -> <expected exit> <command words and options ...>      (fields separated by " | ")
-# where {here} is replaced by this folder; words are split as a POSIX shell would (single quotes keep JSON). Exit code and the OK line decide.
+#   <capture name or -> <expected exit> <command words and options ...> [expect: <refusal text>]   (fields separated by " | ")
+# where {here} is replaced by this folder and {work} by WORK (outputs a case writes); words are split as a POSIX shell would (single quotes keep JSON). Exit code and the OK line decide.
 #   cmake -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DGROUP=<describe|paired|...> -DWORK=<dir> [-DWRITE=ON] -P stats_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 
@@ -39,8 +39,17 @@ foreach(_line IN LISTS _lines)
         continue()
     endif()
     string(REPLACE "{here}" "${HERE}" _line "${_line}")
+    string(REPLACE "{work}" "${WORK}" _line "${_line}")  # MG-905: files a case writes go under WORK only
     string(REPLACE " | " ";" _f "${_line}")
     list(POP_FRONT _f _capture _exit _words)
+    # MG-904: an optional fourth field "expect: <text>" requires that text in a refusal's output (no ';' in the text)
+    set(_expect "")
+    if(_f)
+        list(GET _f 0 _x)
+        if(_x MATCHES "^expect: (.+)$")
+            set(_expect "${CMAKE_MATCH_1}")
+        endif()
+    endif()
     separate_arguments(_args UNIX_COMMAND "${_words}")
     # the command id: the words after "stats" until the first option
     set(_cmd "")
@@ -73,6 +82,12 @@ foreach(_line IN LISTS _lines)
             string(JSON _code ERROR_VARIABLE _e3 GET "${_out}" error code)
             if(_e3)
                 fail("${_host} studio ${_words}: exit ${_rc} without error code")
+            endif()
+            if(NOT _expect STREQUAL "")
+                string(FIND "${_out}${_err}" "${_expect}" _at)
+                if(_at EQUAL -1)
+                    fail("${_host} studio ${_words}: refusal does not say '${_expect}': ${_out}${_err}")
+                endif()
             endif()
             continue()
         endif()

@@ -1,0 +1,35 @@
+{
+  "form" : "units",
+  "freeze_problem" : "power 0.235 < 0.8 at n = 12: label the entry precision-only with a target half-width, or raise n",
+  "overrides" : 
+  {
+    "POWER_REPS" : 
+    {
+      "given" : 1000,
+      "registered" : 10000
+    },
+    "POWER_SEED" : 
+    {
+      "given" : 5,
+      "registered" : 20261203
+    }
+  },
+  "schema" : "mg.stats.power/1",
+  "sizing" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "alpha_default" : true,
+    "effect" : 0.5,
+    "kind" : "sign",
+    "mc_se" : 0.013408019988051927,
+    "mde" : null,
+    "n" : 12,
+    "n_for_power" : null,
+    "power" : 0.23499999999999999,
+    "prob_positive" : 0.69146246127401301,
+    "reps" : 1000,
+    "seed" : 5,
+    "target_power" : 0.80000000000000004,
+    "text" : "n = 12 pairs, sign test, d 0.5"
+  }
+}

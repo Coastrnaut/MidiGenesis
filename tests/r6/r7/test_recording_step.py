@@ -6,7 +6,8 @@
 (b) The five refusals on copies of that run folder, through read_recorded and Context.recorded.
 (c) A planted extra call and a planted reordered call, reported by call_log_difference.
 (d) The E35 development dry run, this commit against the pinned baseline runner (before MG-909) through
-    `mg_evidence equiv run`: verdict identical and equal `call` lines in both attempt logs.
+    `mg_evidence equiv run`: verdict identical (or the one chore C37 addition, result.json secondary.cells, with every
+    other field identical) and equal `call` lines in both attempt logs.
 Dev, synthetic and planted inputs only; never --bin-root, never registered mode, never the holdout.
   python -I test_recording_step.py --midigenesis EXE --studio-core EXE --evidence EXE"""
 import argparse
@@ -156,6 +157,16 @@ def check_call_log(listing):
     return 2
 
 
+def c37_addition_only(cmp):
+    """True when the one differing field is result.json $.secondary.cells, absent on the old side (chore C37: E35
+    gives every (tool, path) cell its fuzzed count; the existing fields stay byte-identical)."""
+    diff = [f for f in cmp.get("files") or [] if f.get("verdict") != "identical"]
+    first = (diff[0].get("first_difference") or {}) if len(diff) == 1 else {}
+    return ((cmp.get("counts") or {}).get("different") == 1 and (cmp.get("counts") or {}).get("not_reproduced") == 0
+            and first.get("file") == "result.json" and first.get("path") == "$.secondary.cells"
+            and first.get("cause") == "missing" and first.get("old") == "<absent>")
+
+
 def check_baseline(evidence, release, tmp):
     """(d): E35 dev dry run, this commit against the baseline runner."""
     work = tmp / "equiv"
@@ -164,8 +175,11 @@ def check_baseline(evidence, release, tmp):
                         "--out", str(work), "--json"], capture_output=True, text=True, timeout=1500)
     expect(r.returncode == 0, f"equiv run exit {r.returncode}: {r.stdout[-400:]} {r.stderr[-400:]}")
     cmp_file = work / "comparison.json"
-    verdict = json.loads(cmp_file.read_text(encoding="utf-8")).get("verdict") if cmp_file.is_file() else None
-    expect(verdict == "identical", f"baseline equivalence verdict {verdict}")
+    cmp = json.loads(cmp_file.read_text(encoding="utf-8")) if cmp_file.is_file() else {}
+    verdict = cmp.get("verdict")
+    if verdict == "different" and c37_addition_only(cmp):  # chore C37 adds secondary.cells; every old field is identical
+        verdict = "identical apart from the chore C37 secondary.cells addition"
+    expect(verdict.startswith("identical") if verdict else False, f"baseline equivalence verdict {verdict}")
     old, new = (work / side / "run" / "attempts.jsonl" for side in ("old", "new"))
     if old.is_file() and new.is_file():
         o = [a for a in lines(old) if a.get("kind") == "call"]

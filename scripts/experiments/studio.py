@@ -380,7 +380,7 @@ def find_command(catalog, words):
 
 def check_value(name, value, spec):
     t = spec.get("type")
-    if t == "boolean" and value not in (True, "true", "false"):
+    if t == "boolean" and not (isinstance(value, bool) or value in ("true", "false")):  # False from a --params object too
         return "expects true or false"
     if t == "integer" and not re.fullmatch(r"-?[0-9]+", str(value)):
         return "expects an integer"
@@ -1542,6 +1542,11 @@ class api:
         return client.call("keys caps", *words, **given(locals()))
 
     @staticmethod
+    def keys_import(client, *words, cap_usd: float = None, file: str = None, label_prefix: str = None,
+                    ledger: str = None, owner_override: bool = None, **host) -> Result:
+        return client.call("keys import", *words, **given(locals()))
+
+    @staticmethod
     def keys_list(client, *words, ledger: str = None, **host) -> Result:
         return client.call("keys list", *words, **given(locals()))
 
@@ -1608,8 +1613,9 @@ class api:
         return client.call("lab qd", *words, **given(locals()))
 
     @staticmethod
-    def lab_rank(client, *words, branch: str = None, compile_seed: str = None, objectives: str = None, pool: str = None,
-                 ranker: str = None, **host) -> Result:
+    def lab_rank(client, *words, branch: str = None, compile_seed: str = None, compile_seeds: list = None,
+                 objectives: str = None, plan: str = None, pool: str = None, ranker: str = None, seeds: str = None,
+                 **host) -> Result:
         return client.call("lab rank", *words, **given(locals()))
 
     @staticmethod
@@ -1831,6 +1837,12 @@ class api:
         return client.call("stats describe", *words, **given(locals()))
 
     @staticmethod
+    def stats_multiverse(client, *words, data: str = None, declaration: dict = None, declaration_file: str = None,
+                         frozen_estimate: float = None, manifest: str = None, raw: str = None, result: str = None,
+                         **host) -> Result:
+        return client.call("stats multiverse", *words, **given(locals()))
+
+    @staticmethod
     def stats_paired(client, *words, alpha: float = None, alternative: str = None, clusters: list = None,
                      data: str = None, diffs: list = None, hl: bool = None, level: float = None,
                      mde_power: float = None, reps: int = None, resamples: int = None, seed: int = None,
@@ -1838,11 +1850,22 @@ class api:
         return client.call("stats paired", *words, **given(locals()))
 
     @staticmethod
+    def stats_power(client, *words, data: str = None, design: dict = None, entry: str = None, experiments: str = None,
+                    reps: int = None, searches: bool = None, seed: int = None, units_text: str = None,
+                    **host) -> Result:
+        return client.call("stats power", *words, **given(locals()))
+
+    @staticmethod
     def stats_proportion(client, *words, a: int = None, alpha: float = None, alternative: str = None, b: int = None,
                          c: int = None, d: int = None, data: str = None, k: int = None, k1: int = None, k2: int = None,
                          level: float = None, mde_power: float = None, n: int = None, n1: int = None, n2: int = None,
                          p0: float = None, **host) -> Result:
         return client.call("stats proportion", *words, **given(locals()))
+
+    @staticmethod
+    def stats_validate(client, *words, data: str = None, out: str = None, record: str = None, record_out: str = None,
+                       reference_dir: str = None, simulate: bool = None, **host) -> Result:
+        return client.call("stats validate", *words, **given(locals()))
 
     @staticmethod
     def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,

@@ -67,7 +67,7 @@ new_repo("${R}")
 set(GATE "${R}/cmake/gate.cmake")
 
 # --- workflow: default list, missing feature id, unknown step --------------------------------------------------
-foreach(v MG_GATE_FEATURE MG_GATE_STEPS MG_GATE_RESUME MG_GATE_COMMIT MG_GATE_WORKTREE MG_GATE_TEST_REGEX)
+foreach(v MG_GATE_FEATURE MG_GATE_STEPS MG_GATE_RESUME MG_GATE_COMMIT MG_GATE_WORKTREE MG_GATE_TEST_REGEX MG_GATE_PRESET_FAMILY)
     unset(ENV{${v}})
 endforeach()
 run("${R}" rc out "${CMAKE_COMMAND}" --preset gate)

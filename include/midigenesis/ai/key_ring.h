@@ -2,8 +2,10 @@
 // Multi-key Claude key ring and announced key rollover (MG-871). Contract:
 // specs/871-mg-871-multi-key-claude-credential-store-and-announced-key/contracts/key-ring.md.
 //
-// Owner decision 2026-12-05: up to five Claude API keys of at most 200 USD each, a combined Round 6 cap of
-// 491.711733 USD, and an announced rollover to the next key. Pure C++20 in the composition core: no Qt, no network,
+// Owner decision 2026-12-05: up to five Claude API keys of at most 200 USD each and an announced rollover to the next
+// key. Owner decision 2026-12-07 (chore C32): the combined cap is 1000 USD over the key ring's own spent + reserved
+// amounts only (the earlier 91.711733 USD opening balance stays recorded but is outside it), and every key-ring
+// dispatch stops at 2026-12-12 23:59 EST (the keys expire on 2026-12-13). Pure C++20 in the composition core: no Qt, no network,
 // no Windows calls. Key material never enters this module: keys are addressed by label only, and the secret store
 // (src/qt, Windows Credential Manager) is reached through the KeyVault interface. The active key rolls over ONLY when
 // it cannot cover a request's worst case within its own cap (before sending) or when a sent request meets a
@@ -28,7 +30,14 @@ namespace mg::ai {
 
 inline constexpr std::size_t kMaxRingKeys = 5;
 inline constexpr std::int64_t kDefaultKeyCapMicros = 200'000'000;  // 200 USD
-inline constexpr std::int64_t kCombinedCapMicros = 491'711'733;    // 491.711733 USD (owner 2026-12-05)
+inline constexpr std::int64_t kCombinedCapMicros = 1'000'000'000;  // 1000 USD, ring spent + reserved only (owner 2026-12-07)
+// The 2026-12-05 combined cap. A saved ledger holding exactly this value was written under the old default and loads
+// with kCombinedCapMicros (chore C32); any other saved value is kept as written.
+inline constexpr std::int64_t kLegacyCombinedCapMicros = 491'711'733;
+// Hard stop of every key-ring dispatch (owner 2026-12-07): 2026-12-12 23:59 EST = 2026-12-13 04:59 UTC. A request is
+// refused before sending (keyring.hard_stop) when the session clock reads this instant or later.
+inline constexpr const char* kKeyRingHardStopUtc = "2026-12-13T04:59:00.000Z";
+inline constexpr const char* kKeyRingHardStopText = "2026-12-12 23:59 EST";
 inline constexpr std::size_t kMaxRolloverRecords = 10'000;
 inline constexpr const char* kKeyRingLedgerFormat = "mg.keyring_ledger/1";
 inline constexpr const char* kKeyRolloverEvent = "provider.key_rollover";
@@ -40,6 +49,10 @@ Status validateKeyLabel(std::string_view label);
 // printable ASCII characters without spaces. Errors: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. The
 // messages never contain key text. Returns the trimmed key.
 Result<std::string> validateKeySecret(std::string_view raw);
+
+// True when `utcNow` ("YYYY-MM-DDTHH:MM:SS[.mmm]Z") is at or after kKeyRingHardStopUtc. Fails closed: text that is
+// not in that form counts as reached.
+bool keyRingHardStopReached(std::string_view utcNow);
 
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);
@@ -126,6 +139,13 @@ public:
     virtual Status put(const std::string& label, const std::string& secret) = 0;  // validates the key shape first
     virtual Result<bool> remove(const std::string& label) = 0;                   // true if something was deleted
     virtual bool has(const std::string& label) const = 0;
+    // True when the credential of `label` holds exactly `secret` (chore C34 duplicate check of `studio keys import`).
+    // Compares without printing or keeping the stored key. Vaults that cannot read back answer false.
+    virtual bool holdsSecret(const std::string& label, const std::string& secret) const {
+        (void)label;
+        (void)secret;
+        return false;
+    }
 };
 
 // ---------------- session ----------------
@@ -161,6 +181,9 @@ public:
     // on the resulting active key. Errors (nothing may be sent): keyring.combined_cap, keyring.all_keys_exhausted,
     // keyring.ledger_write.
     Result<std::string> preflight(std::int64_t worstMicros);
+    // Chore C32 hard stop on the session clock: keyring.hard_stop (announced as a stop notice, nothing recorded or
+    // changed in the ledger) at or after kKeyRingHardStopUtc.
+    Status checkHardStop();
     // Moves the reservation: charged = actual cost (reported) or the worst case (unknown/uncertain); released when
     // `released` is true (the request was refused before it was billed).
     Status settle(const std::string& label, std::int64_t worstMicros, std::optional<std::int64_t> chargedMicros, bool released, bool keepReserved);
@@ -185,7 +208,9 @@ private:
 };
 
 // Decorator around the Claude adapter whose credential source reads the session's active label. One send() makes at
-// most one inner call. Refusals before sending carry FailureKind::SpendLimit and code keyring.<reason>.
+// most one inner call. Refusals before sending carry FailureKind::SpendLimit and code keyring.<reason>. A real (non-mock)
+// inner provider is refused with keyring.hard_stop at or after the hard stop (KeyRingSession::checkHardStop); a mock
+// adapter cannot spend and is exempt, so offline tests do not depend on the calendar.
 class KeyRolloverProvider : public ModelProvider {
 public:
     KeyRolloverProvider(ModelProvider& inner, KeyRingSession& session, PriceTable prices)

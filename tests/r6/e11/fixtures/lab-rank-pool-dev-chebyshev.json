@@ -1,0 +1,939 @@
+{
+ "command": "lab rank",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "candidates": [
+   "seed-01",
+   "seed-02",
+   "seed-03",
+   "seed-04",
+   "seed-05",
+   "seed-06",
+   "seed-07",
+   "seed-08",
+   "seed-09",
+   "seed-10",
+   "seed-11",
+   "seed-12",
+   "seed-13",
+   "seed-14",
+   "seed-15",
+   "seed-16",
+   "seed-17",
+   "seed-18",
+   "seed-19",
+   "seed-20",
+   "seed-21",
+   "seed-22",
+   "seed-23",
+   "seed-24",
+   "seed-25",
+   "seed-26",
+   "seed-27",
+   "seed-28",
+   "seed-29",
+   "seed-30",
+   "seed-31",
+   "seed-32"
+  ],
+  "missing_objectives": [],
+  "objectives": [
+   {
+    "metric": "melody.leap_recovery",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "interval.gap_fill",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "harmony.chord_tone_ratio",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "rhythm.accent_alignment",
+    "sense": "more",
+    "weight": 1.0
+   }
+  ],
+  "pool": {
+   "compiled": 32,
+   "excluded": [],
+   "members": [
+    {
+     "file": "pop.mgl",
+     "id": "seed-01",
+     "seed": 1,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-02",
+     "seed": 2,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-03",
+     "seed": 3,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-04",
+     "seed": 4,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-05",
+     "seed": 5,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-06",
+     "seed": 6,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-07",
+     "seed": 7,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-08",
+     "seed": 8,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-09",
+     "seed": 9,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-10",
+     "seed": 10,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-11",
+     "seed": 11,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-12",
+     "seed": 12,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-13",
+     "seed": 13,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-14",
+     "seed": 14,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-15",
+     "seed": 15,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-16",
+     "seed": 16,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-17",
+     "seed": 17,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-18",
+     "seed": 18,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-19",
+     "seed": 19,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-20",
+     "seed": 20,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-21",
+     "seed": 21,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-22",
+     "seed": 22,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-23",
+     "seed": 23,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-24",
+     "seed": 24,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-25",
+     "seed": 25,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-26",
+     "seed": 26,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-27",
+     "seed": 27,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-28",
+     "seed": 28,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-29",
+     "seed": 29,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-30",
+     "seed": 30,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-31",
+     "seed": 31,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    },
+    {
+     "file": "pop.mgl",
+     "id": "seed-32",
+     "seed": 32,
+     "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+    }
+   ],
+   "mode": "plan_seeds",
+   "requested": 32,
+   "source": "pool.json"
+  },
+  "ranker": "chebyshev",
+  "ranking": {
+   "diagnostic": {
+    "candidates": 32,
+    "front_size": 14,
+    "missing_rate": 0.0,
+    "missingness": [
+     {
+      "known": 32,
+      "metric": "melody.leap_recovery",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 32,
+      "metric": "interval.gap_fill",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 32,
+      "metric": "harmony.chord_tone_ratio",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 32,
+      "metric": "rhythm.accent_alignment",
+      "rate": 0.0,
+      "unknown": 0
+     }
+    ],
+    "pairs": [
+     {
+      "a": 0,
+      "b": 1,
+      "conflicting": true,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "interval.gap_fill",
+      "n": 32,
+      "reason": "",
+      "tau": -0.10696271843297328
+     },
+     {
+      "a": 0,
+      "b": 2,
+      "conflicting": false,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 32,
+      "reason": "",
+      "tau": 0.05055634988319217
+     },
+     {
+      "a": 0,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 32,
+      "reason": "",
+      "tau": -0.04032258064516129
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "conflicting": true,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 32,
+      "reason": "",
+      "tau": -0.04048591291029681
+     },
+     {
+      "a": 1,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 32,
+      "reason": "",
+      "tau": -0.11907170542538535
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "harmony.chord_tone_ratio",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 32,
+      "reason": "",
+      "tau": -0.135491017686955
+     }
+    ],
+    "policy": "incomparable"
+   },
+   "objectives": [
+    {
+     "metric": "melody.leap_recovery",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "interval.gap_fill",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "harmony.chord_tone_ratio",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "rhythm.accent_alignment",
+     "sense": "more",
+     "weight": 1.0
+    }
+   ],
+   "order": [
+    {
+     "front": 0,
+     "id": "seed-01",
+     "index": 0,
+     "rank": 0,
+     "resolved_objectives": 4,
+     "score": 0.08044953427504598,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.7321428571428571,
+      0.9285714285714286,
+      0.9215406562054208,
+      0.6782018628998161
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-11",
+     "index": 10,
+     "rank": 1,
+     "resolved_objectives": 4,
+     "score": 0.08218562157406256,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.7297297297297297,
+      0.8918918918918919,
+      0.9281524926686217,
+      0.6712575137037498
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-18",
+     "index": 17,
+     "rank": 2,
+     "resolved_objectives": 4,
+     "score": 0.0861226399739583,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.6727272727272727,
+      0.8181818181818182,
+      0.9195906432748538,
+      0.6555094401041668
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-14",
+     "index": 13,
+     "rank": 3,
+     "resolved_objectives": 4,
+     "score": 0.09803921568627452,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.6078431372549019,
+      0.8235294117647058,
+      0.9304733727810651,
+      0.6695040116133868
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-02",
+     "index": 1,
+     "rank": 4,
+     "resolved_objectives": 4,
+     "score": 0.10245901639344263,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5901639344262295,
+      0.7704918032786885,
+      0.922173274596182,
+      0.6517420917134604
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-10",
+     "index": 9,
+     "rank": 5,
+     "resolved_objectives": 4,
+     "score": 0.10267857142857142,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5892857142857143,
+      0.8392857142857143,
+      0.93026706231454,
+      0.6632664554630563
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-32",
+     "index": 31,
+     "rank": 6,
+     "resolved_objectives": 4,
+     "score": 0.10416666666666666,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5833333333333334,
+      0.9791666666666666,
+      0.9122807017543859,
+      0.6696388833715867
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-07",
+     "index": 6,
+     "rank": 7,
+     "resolved_objectives": 4,
+     "score": 0.11249999999999999,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.55,
+      0.9666666666666667,
+      0.940387481371088,
+      0.6710051130483194
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-25",
+     "index": 24,
+     "rank": 8,
+     "resolved_objectives": 4,
+     "score": 0.11290322580645162,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5483870967741935,
+      0.8548387096774194,
+      0.9188034188034188,
+      0.6748072687224669
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-03",
+     "index": 2,
+     "rank": 9,
+     "resolved_objectives": 4,
+     "score": 0.1141304347826087,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5434782608695652,
+      0.8695652173913043,
+      0.9193548387096774,
+      0.6833075549797776
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-19",
+     "index": 18,
+     "rank": 10,
+     "resolved_objectives": 4,
+     "score": 0.12323943661971831,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5070422535211268,
+      0.7464788732394366,
+      0.9172610556348074,
+      0.6788747324519135
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-23",
+     "index": 22,
+     "rank": 11,
+     "resolved_objectives": 4,
+     "score": 0.1282894736842105,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.4868421052631579,
+      0.881578947368421,
+      0.8951048951048951,
+      0.6692067253782323
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-05",
+     "index": 4,
+     "rank": 12,
+     "resolved_objectives": 4,
+     "score": 0.13020833333333331,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.4791666666666667,
+      0.9166666666666666,
+      0.9321533923303835,
+      0.6564731610134098
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-16",
+     "index": 15,
+     "rank": 13,
+     "resolved_objectives": 4,
+     "score": 0.13059701492537312,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.47761194029850745,
+      0.8507462686567164,
+      0.9274074074074075,
+      0.6619751237877178
+     ]
+    },
+    {
+     "front": 2,
+     "id": "seed-13",
+     "index": 12,
+     "rank": 14,
+     "resolved_objectives": 4,
+     "score": 0.1323529411764706,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.47058823529411764,
+      0.9019607843137255,
+      0.9197080291970803,
+      0.6529506373643792
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-24",
+     "index": 23,
+     "rank": 15,
+     "resolved_objectives": 4,
+     "score": 0.13356164383561644,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.4657534246575342,
+      0.9178082191780822,
+      0.9191919191919192,
+      0.6575510059191998
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-27",
+     "index": 26,
+     "rank": 16,
+     "resolved_objectives": 4,
+     "score": 0.13524590163934425,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.45901639344262296,
+      0.7377049180327869,
+      0.9314456035767511,
+      0.6767157909046493
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-21",
+     "index": 20,
+     "rank": 17,
+     "resolved_objectives": 4,
+     "score": 0.1411290322580645,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.43548387096774194,
+      0.8225806451612904,
+      0.9301634472511144,
+      0.6578409389260782
+     ]
+    },
+    {
+     "front": 2,
+     "id": "seed-04",
+     "index": 3,
+     "rank": 18,
+     "resolved_objectives": 4,
+     "score": 0.14285714285714285,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.42857142857142855,
+      0.7714285714285715,
+      0.9186046511627907,
+      0.6596260715951947
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-15",
+     "index": 14,
+     "rank": 19,
+     "resolved_objectives": 4,
+     "score": 0.14583333333333331,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.4166666666666667,
+      0.8958333333333334,
+      0.9159420289855073,
+      0.669954724026369
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-31",
+     "index": 30,
+     "rank": 20,
+     "resolved_objectives": 4,
+     "score": 0.1532258064516129,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.3870967741935484,
+      0.8870967741935484,
+      0.922514619883041,
+      0.6661848403918287
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-29",
+     "index": 28,
+     "rank": 21,
+     "resolved_objectives": 4,
+     "score": 0.1557377049180328,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.3770491803278688,
+      0.7213114754098361,
+      0.9289940828402367,
+      0.6806880071206611
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-28",
+     "index": 27,
+     "rank": 22,
+     "resolved_objectives": 4,
+     "score": 0.15579710144927536,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.37681159420289856,
+      0.9710144927536232,
+      0.923943661971831,
+      0.6618838233970361
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-30",
+     "index": 29,
+     "rank": 23,
+     "resolved_objectives": 4,
+     "score": 0.16203703703703703,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.35185185185185186,
+      0.9444444444444444,
+      0.9191919191919192,
+      0.6624654704931985
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-06",
+     "index": 5,
+     "rank": 24,
+     "resolved_objectives": 4,
+     "score": 0.16304347826086957,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.34782608695652173,
+      0.9710144927536232,
+      0.9287833827893175,
+      0.6657342242053881
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-20",
+     "index": 19,
+     "rank": 25,
+     "resolved_objectives": 4,
+     "score": 0.16666666666666669,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.3333333333333333,
+      0.8833333333333333,
+      0.922173274596182,
+      0.6753670028468819
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-09",
+     "index": 8,
+     "rank": 26,
+     "resolved_objectives": 4,
+     "score": 0.16785714285714287,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.32857142857142857,
+      0.9428571428571428,
+      0.9067796610169492,
+      0.6643524687432609
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-17",
+     "index": 16,
+     "rank": 27,
+     "resolved_objectives": 4,
+     "score": 0.17391304347826086,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.30434782608695654,
+      0.782608695652174,
+      0.9260355029585798,
+      0.6733084182766387
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-12",
+     "index": 11,
+     "rank": 28,
+     "resolved_objectives": 4,
+     "score": 0.18258426966292135,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.2696629213483146,
+      0.898876404494382,
+      0.9347181008902077,
+      0.6583916022292144
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-08",
+     "index": 7,
+     "rank": 29,
+     "resolved_objectives": 4,
+     "score": 0.18292682926829268,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.2682926829268293,
+      0.9390243902439024,
+      0.9148629148629148,
+      0.6758007624567604
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-26",
+     "index": 25,
+     "rank": 30,
+     "resolved_objectives": 4,
+     "score": 0.1842105263157895,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.2631578947368421,
+      0.8026315789473685,
+      0.9155749636098981,
+      0.6797008659535104
+     ]
+    },
+    {
+     "front": 1,
+     "id": "seed-22",
+     "index": 21,
+     "rank": 31,
+     "resolved_objectives": 4,
+     "score": 0.19827586206896552,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.20689655172413793,
+      0.9425287356321839,
+      0.9304733727810651,
+      0.6592296223280265
+     ]
+    }
+   ],
+   "policy": "incomparable",
+   "ranker": "chebyshev",
+   "rule": "exclude: an unknown value is left out of its objective and counted, never imputed as 0; every ranker applies the same rule",
+   "schema": "mg.selection.v1",
+   "sweep_vectors": 0
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

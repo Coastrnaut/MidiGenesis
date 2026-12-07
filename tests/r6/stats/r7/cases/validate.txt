@@ -1,0 +1,10 @@
+# MG-905 `studio stats validate`: the MG-721 reference files and the committed coverage record (no simulation here; the
+# full simulation runs in core.r7_stats_validate). Fields: capture | exit | words [| expect: refusal text].
+validate-default | 0 | stats validate --reference-dir {here}/../reference --record {here}/../cluster_bootstrap_coverage.json
+validate-out | 0 | stats validate --reference-dir {here}/../reference --record {here}/../cluster_bootstrap_coverage.json --out {work}/validated_methods.json
+validate-no-record | 0 | stats validate --reference-dir {here}/../reference --record {here}/data/no-such-record.json
+- | 2 | stats validate --reference-dir {here}/../reference --record-out {work}/record.json | expect: needs --simulate
+- | 2 | stats validate --reference-dir {here}/../reference --params '{"bogus": 1}'
+- | 2 | stats validate --reference-dir {here}/no-such-folder | expect: reference directory no-such-folder cannot be read
+- | 2 | stats validate --reference-dir {here}/../reference --record {here}/cases/validate.txt | expect: the coverage record is not JSON
+- | 2 | stats validate --reference-dir {here}/../reference --out {here}/no-such-folder/x.json | expect: cannot write the document x.json

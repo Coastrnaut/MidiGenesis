@@ -344,6 +344,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                        "hl",              // MG-899: stats paired --hl
+                                       "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
@@ -354,6 +355,7 @@ struct Parsed {
     std::vector<std::string> words;
     std::map<std::string, std::string> opts;
     std::set<std::string> repeated;  // MG-891: options given more than once (the last value is kept in opts)
+    std::map<std::string, std::vector<std::string>> all;  // chore C28: every value of an option, in order
     std::optional<Error> error;
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k) const {
@@ -373,6 +375,7 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
+                p.all[k].push_back(p.opts[k]);
             } else {
                 p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
             }
@@ -416,6 +419,7 @@ void addKeyOptions(const std::map<std::string, std::string>& opts, Json& params)
     };
     if (const auto* v = get("key-from")) params["key_from"] = *v;
     if (const auto* v = get("ledger")) params["ledger"] = *v;
+    if (const auto* v = get("label-prefix")) params["label_prefix"] = *v;  // chore C34: keys import
     for (const char* k : {"cap-usd", "combined-usd"}) {
         const auto* v = get(k);
         if (!v) continue;
@@ -654,6 +658,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                            {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
                                            {"motif-bars", "motif_bars"}})
                 if (p.has(opt)) params[key] = p.get(opt);
+            if (row->name == "lab rank" && p.all["compile-seed"].size() > 1) {  // chore C28: one compile seed per candidate
+                Json seeds = Json::array();
+                for (const auto& v : p.all["compile-seed"]) seeds.push(v);
+                params["compile_seeds"] = seeds;
+            }
             if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);
@@ -742,6 +751,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));
                     }
+            if (row->name.rfind("stats ", 0) == 0) {  // MG-903..MG-905: entry ids and file paths stay strings
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"entry", "entry"}, {"experiments", "experiments"},
+                                               {"declaration", "declaration_file"}, {"raw", "raw"}, {"manifest", "manifest"},
+                                               {"result", "result"}, {"reference-dir", "reference_dir"}, {"record", "record"},
+                                               {"record-out", "record_out"}})
+                    if (p.has(opt)) params[key] = p.get(opt);
+                if (p.has("simulate")) params["simulate"] = true;
+            }
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));

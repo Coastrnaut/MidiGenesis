@@ -9,7 +9,7 @@ runners in CMake scripts:
 | Batch gate | `cmake --workflow --preset gate` (inputs from `MG_GATE_*` variables) or `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN [-DGATE_WORKTREE=ON] [-DGATE_COMMIT=<rev>] [-DGATE_STEPS=a,b] -P cmake/gate.cmake` |
 | Warm build slots | `cmake -DSLOT=N -DBRANCH=<branch> -P cmake/agent_slot.cmake`, `-DACTION=check`, `-DACTION=release`, `-DACTION=list` (default pre-merge check: `mg_ledger premerge`) |
 | Build and test tokens | `cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 machine-wide; in Git Bash write `cmd //c`, not `cmd /c`, for a wrapped `cmd` command) |
-| Ledger | `mg_ledger record|set|validate|wording|current|real|summary|bind|premerge|evidence|owner-review --write|baseline|round|lint|extend|amend-round6` |
+| Ledger | `mg_ledger record|set|validate|wording|repath|registration-unchanged|current|real|summary|bind|premerge|evidence|owner-review --write|baseline|round|lint|extend|amend-round6` |
 | Repository checks | `mg_repo_check list`, `mg_repo_check <subcommand> [--self-test]` (CTest runs them) |
 
 CTest `governance.r6_no_python_tooling` (MG-869) fails on any Python or PowerShell file outside the allowed places and
