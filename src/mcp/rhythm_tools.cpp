@@ -7,6 +7,7 @@
 // workspace candidate through MGL adjust_track + regenerate_phrase (locks and base revision enforced by the transaction engine;
 // nothing written to disk) and checks that the candidate keeps the base's meters, sections and total bars.
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
