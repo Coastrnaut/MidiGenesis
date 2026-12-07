@@ -256,7 +256,10 @@ CatalogInfo censusCatalog() {
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "loader_version", "basis", "sources", "metadata_files", "records", "accepted_plans", "hash_mismatches", "grades", "a4", "report_offline_cells", "output_caps", "unlisted_recorded_dirs", "prompt_checks", "sidecars"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.corpus_census.v1"]}, "outcome": {"type": "string", "enum": ["equal", "differs"]},
-        "differing_keys": {"type": "array", "items": {"type": "string"}}, "written": {"type": "object"}}})json");
+        "differing_keys": {"type": "array", "items": {"type": "string"}}, "written": {"type": "object"},
+        "loader_version": {"type": "string"}, "basis": {"type": "string"}, "sources": {"type": "object"}, "metadata_files": {"type": "object"}, "records": {"type": "object"}, "accepted_plans": {"type": "object"},
+        "hash_mismatches": {"type": "array", "items": {"type": "string"}}, "grades": {"type": "object"}, "a4": {"type": "object"}, "report_offline_cells": {"type": "object"}, "output_caps": {"type": "object"},
+        "unlisted_recorded_dirs": {"type": "array", "items": {"type": "string"}}, "prompt_checks": {"type": "object"}, "sidecars": {"type": "object"}}})json");
     c.outcomes = {"equal", "differs"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -273,7 +276,8 @@ CatalogInfo readCatalog() {
         "source": {"type": "string", "minLength": 1, "maxLength": 256, "description": "only records of this source id"})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "count", "records"], "properties": {
         "schema": {"type": "string", "enum": ["mg.corpus.records/1"]}, "count": {"type": "integer", "minimum": 0},
-        "records": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "source", "file", "label", "grade"]}}}})json");
+        "records": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "source", "file", "grade"], "properties": {
+            "id": {"type": "string"}, "kind": {"type": "string"}, "source": {"type": "string"}, "file": {"type": "string"}, "grade": {"type": "string"}}}}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "corpus", "read", "--root", "{outdir}", "--kind", "cell", "--json"}, 3, "a root without a source list is studio.io.corpus"}};
@@ -287,7 +291,7 @@ CatalogInfo attributesCatalog() {
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "reasons", "sidecars"], "properties": {
         "schema": {"type": "string", "enum": ["mg.corpus.attributes/1"]}, "outcome": {"type": "string", "enum": ["equal", "differs"]},
         "reasons": {"type": "array", "items": {"type": "string"}},
-        "sidecars": {"type": "array", "items": {"type": "object", "required": ["file", "sha256_lf", "pin", "rows"]}}}})json");
+        "sidecars": {"type": "array", "items": {"type": "object", "required": ["file", "rows"], "properties": {"file": {"type": "string"}, "rows": {"type": "integer", "minimum": 0}}}}}})json");
     c.outcomes = {"equal", "differs"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -307,7 +311,9 @@ CatalogInfo taxonomyCatalog() {
         "overwrite": {"type": "boolean", "description": "replace existing files"})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "basis", "inputs", "records", "codes", "unregistered", "families", "turn_rules"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.mgl_error_taxonomy.v1"]}, "outcome": {"type": "string", "enum": ["equal", "differs"]},
-        "differing_files": {"type": "array", "items": {"type": "string"}}, "written": {"type": "array", "items": {"type": "object"}}}})json");
+        "differing_files": {"type": "array", "items": {"type": "string"}}, "written": {"type": "array", "items": {"type": "object"}},
+        "basis": {"type": "string"}, "inputs": {"type": "object"}, "records": {"type": "object"}, "codes": {"type": "array", "items": {"type": "object"}},
+        "unregistered": {"type": "array", "items": {"type": "object"}}, "families": {"type": "object"}, "turn_rules": {"type": "string"}}})json");
     c.outcomes = {"equal", "differs"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -323,7 +329,7 @@ CatalogInfo holdoutCatalog() {
         "schema": {"type": "string", "enum": ["midigenesis.r6.holdout_check.v1"]},
         "outcome": {"type": "string", "enum": ["sealed", "holdout_files_unexpected", "holdout_files_missing", "holdout_hash_mismatch", "unseal_not_after_freeze", "unseal_not_committed", "verified"]},
         "files": {"type": "integer", "minimum": 0}, "set_sha256": {"type": "string"}, "problems": {"type": "array", "items": {"type": "string"}},
-        "not_estimable": {"type": "string"}, "unseal_commit": {"type": "string"}, "evidence_source_commit": {"type": "string"}, "excluded": {"type": "array"}}})json");
+        "not_estimable": {"type": "string"}, "unseal_commit": {"type": "string"}, "evidence_source_commit": {"type": "string"}, "excluded": {"type": "array", "items": {"type": "object"}}}})json");
     c.outcomes = {"sealed", "holdout_files_unexpected", "holdout_files_missing", "holdout_hash_mismatch", "unseal_not_after_freeze", "unseal_not_committed", "verified"};
     c.sideEffect = "read";
     c.baseRevision = "none";
