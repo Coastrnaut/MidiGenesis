@@ -37,6 +37,12 @@
 // command and its whole tree inherit it, so a test that fails to start under load (0xC0000142) ends with its status
 // instead of a modal dialog that waits for a click (owner rule: fixed in code, never in Windows settings).
 //
+// Private desktop (chore C26): the error mode cannot stop the hard error a process raises when it fails during loader
+// init (0xC0000142), and under heavy parallel load the interactive desktop's heap runs out, which is a likely cause of
+// those failures. The tree therefore starts on a private non-interactive window station and desktop with its own heap
+// (MG_JOB_RUN_DESKTOP_HEAP_KB, default 8192 KB); a nested runner reuses it. If it cannot be made (or
+// MG_JOB_RUN_DESKTOP=0) one stderr line gives the reason and the tree runs on the current desktop as before.
+//
 // Elsewhere the command replaces the runner (execvp): the same exit code and the same process, no tree guarantee.
 //
 // The command line is passed to the child exactly as the runner received it (Windows: the raw text after the runner's
