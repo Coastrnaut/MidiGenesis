@@ -1,113 +1,64 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio lab attributes` (MG-923)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-920-923-analysis-outputs` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+corpus.key_met, corpus.brief_targets, e63 `brief_attrs`/`text_attrs` and the e56/e57/e63 verdict rules are ported to
+src/analysis/brief_adherence.cpp (`attributeKeyMet`, `briefTargetsFromAttributes`, `attributesFromBriefTargets`,
+`labAttributeVerdicts`). A new studio command file reads the brief, picks the attribute row, runs the existing
+adherence instrument (`adherenceInstrumentJson`, the document `studio adherence` prints) on the opened song with the
+given or neutral plan, and judges the row with the named rule. Equivalence is shown by a scratchpad step that runs the
+unchanged Python functions on real `studio adherence` documents of realised development fixtures and on synthetic
+rows; its expected values are pinned as an oracle fixture the CLI test compares with.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Python 3.12 (`python -I`) only to compute the oracle values from the
+unchanged corpus/e56/e57/e63 code
+**Primary Dependencies**: mg_core (Json, sha256, adherence instrument), mg_studio_cli
+**Storage**: none (stdout); oracle and synthetic rows under tests/fixtures/r7/lab_attributes/
+**Testing**: `core.r7_lab_attributes` (mg_core_tests program: key_met on hand-written cases with hand-computed
+answers, each rule on planted adherence documents shaped from a real one), `cli.r7_lab_attributes` (cmake -P: real
+`studio snapshot` of genre fixtures, real `studio adherence` key-presence check, `studio lab attributes` on both hosts
+compared with the oracle, refusals)
+**Target Platform**: Windows x64
+**Project Type**: core analysis + CLI command
+**Performance Goals**: one adherence pass per call (well under 1 s for a development song)
+**Constraints**: Qt-free core; offline; deterministic; no clock/host/path; no registered or held-out input
+**Scale/Scope**: about 400 lines C++, 300 lines of tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++/CMake; Python only for oracle values from the unchanged code |
+| II Offline, deterministic core | pass: no network, clock or randomness; Qt-free |
+| III Modular engines | pass: no engine touched |
+| IV Verified MIDI correctness | pass: realised values from the existing adherence instrument |
+| V Test-first, evidence | pass: two CTests, oracle, equivalence log |
+| VI Honest quality claims | pass: verdicts only, tolerances fixed, nothing stated gives null share |
+| VII Provenance, privacy | pass: file names and sha256 only |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/923-mg-923-studio-lab-attributes/  spec, plan, research, data-model, quickstart, equivalence, contracts/, checklists/, tasks
+include/midigenesis/analysis/brief_adherence.h   # AttributeRule, attributeKeyMet, briefTargetsFromAttributes,
+src/analysis/brief_adherence.cpp                 #   attributesFromBriefTargets, labAttributeVerdicts, kLabNeutralPlan
+src/cli/studio_lab_attributes.cpp                # command, schema, catalog row
+src/cli/studio_core.h, src/cli/studio_commands.cpp
+tests/r7/analysis_outputs/analysis_outputs.cmake # adds the two tests
+tests/r7/analysis_outputs/lab_attributes_check.cpp, lab_attributes_cli.cmake
+tests/fixtures/r7/lab_attributes/                # synthetic sidecar, brief-targets documents, oracle
+docs (generated): command catalog, studio action audit, studio client api block
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the verdicts sit with the existing brief-adherence code the round plan names, so the realised
+values and the verdicts come from one unit; the command reuses the adherence instrument instead of re-deriving the key.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
