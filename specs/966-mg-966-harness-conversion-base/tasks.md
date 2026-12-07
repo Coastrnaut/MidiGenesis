@@ -40,14 +40,14 @@ core presets (B6). Commit after every phase.
 
 - [ ] T011 [P] [US1] Add planted inputs under tests/harness/planted/allowlist/: subject_header (source includes its SUBJECT_HEADERS entry), unlisted_link (target_link_libraries of a product library not on ALLOW_LINKS), helper_indirect (local helper header includes the subject header), missing_lists (registration without ALLOW_INCLUDES/ALLOW_LINKS); each with its own .cmake registration text
 - [ ] T012 [US1] Implement tests/governance/r7/test_oracle_allowlist.cmake (cmake -P, -DROOT -DWORK): parse every `mg_r7_converted_test(` call in tests/**/*.cmake and tests/**/CMakeLists.txt except tests/harness/planted/; resolve quoted includes in the test folder and tests/harness/; fixed rule: angle-bracket std/OS headers, tests/harness/*.h, tests/support/mg_test_main.h and mg_temp_dir.h; refuse subject headers even if listed; refuse `mg::` names and `namespace mg` blocks unless a header of that area is listed; collect `target_link_libraries(<PROGRAM> ...)` anywhere under tests/ and refuse libraries not on ALLOW_LINKS or in SUBJECT_LIBS; check tests/harness/ (excluding tests/harness/planted/) and the two support headers include no product header; then run the four plantings and require each reported; print `r7_test_oracle_allowlist: OK tests=<n>` only when all hold
-- [ ] T013 [US1] Register `governance.r7_test_oracle_allowlist` in tests/harness/harness.cmake: `${CMAKE_COMMAND} -DROOT=${PROJECT_SOURCE_DIR} -DWORK=<bin>/r7_test_oracle_allowlist -P ...`, PASS_REGULAR_EXPRESSION `r7_test_oracle_allowlist: OK`, LABELS governance, TIMEOUT 120
+- [ ] T013 [US1] Register `governance.r7_test_oracle_allowlist` in tests/harness/harness.cmake: `${CMAKE_COMMAND} -DROOT=${PROJECT_SOURCE_DIR} -DWORK=<bin>/r7_test_oracle_allowlist -P ...`, PASS_REGULAR_EXPRESSION `r7_test_oracle_allowlist: OK`, LABELS governance, TIMEOUT 120; add `test_oracle_allowlist.cmake` to the `cmake-scripts` entry of tests/r6/end_user_paths/honesty-reasons.json (pass-pattern test, `governance.r6_test_honesty`)
 
 ## Phase 5: User Story 3 - no holdout names (P1)
 
 **Independent test**: `governance.r7_tests_no_holdout_names` passes and reports both run-time plantings.
 
 - [ ] T014 [US3] Implement tests/governance/r7/tests_no_holdout_names.cmake: build the two folder-name patterns from string pieces; scan the SOURCES/SCRIPT/FIXTURES of every registration, the CMake file containing it and tests/harness/ (never anything under out/); write two planted files to WORK at run time (one per name) and require both reported; print `r7_tests_no_holdout_names: OK files=<n>`
-- [ ] T015 [US3] Register `governance.r7_tests_no_holdout_names` in tests/harness/harness.cmake (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION on the OK line)
+- [ ] T015 [US3] Register `governance.r7_tests_no_holdout_names` in tests/harness/harness.cmake (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION on the OK line); add `tests_no_holdout_names.cmake` to the `cmake-scripts` entry of tests/r6/end_user_paths/honesty-reasons.json (pass-pattern test, `governance.r6_test_honesty`)
 
 ## Phase 6: User Story 2 - mutation driver, assertion map and property comparison (P1)
 
@@ -57,14 +57,14 @@ core presets (B6). Commit after every phase.
 - [ ] T017 [US2] Add mode `map-lint` (header `old: <path> assertions: <n> new: <path>` and a `guard: old=<cond> new=<cond>` line; rows >= n; old line unique; each new id present exactly once as a string literal in NEW_SOURCE; every group named; with CASES given, at least one `<group>-inv-<n>` case per group)
 - [ ] T018 [US2] Add modes `props-snapshot` (`ctest --show-only=json-v1` on BUILD_DIR filtered by REGEX to the FR-008 properties; build/source dirs replaced by tokens; command excluded; sorted `<test>\t<property>\t<value>` lines) and `props-compare` (`DIFF`/`MISSING` lines; names in ADDED allowed only in AFTER; `properties: OK tests=<n>`)
 - [ ] T019 [P] [US2] Add planted inputs under tests/harness/planted/mutation/: stand-in old/new commands (`cmake -E` and small cmake -P scripts), agree.cases (baseline pass/pass, two mutations fail/fail), mismatch.cases (new passes, old fails), map_missing_row.md, map_unknown_id.md with a tiny new source, snap_before.txt / snap_changed.txt (one RUN_SERIAL change) / snap_missing.txt (one name removed)
-- [ ] T020 [US2] Implement tests/governance/r7/harness_mutation_driver_test.cmake running every mode on the plantings (agree OK; mismatch detected without OK; both map defects detected; both property defects detected; equal snapshots OK) and printing `r7_harness_mutation_driver: OK`; register `governance.r7_harness_mutation_driver` in tests/harness/harness.cmake (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION on the OK line)
+- [ ] T020 [US2] Implement tests/governance/r7/harness_mutation_driver_test.cmake running every mode on the plantings (agree OK; mismatch detected without OK; both map defects detected; both property defects detected; equal snapshots OK) and printing `r7_harness_mutation_driver: OK`; register `governance.r7_harness_mutation_driver` in tests/harness/harness.cmake (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION on the OK line); add `harness_mutation_driver_test.cmake` to the `cmake-scripts` entry of tests/r6/end_user_paths/honesty-reasons.json (pass-pattern test, `governance.r6_test_honesty`)
 
 ## Phase 7: Polish and verification
 
 - [ ] T021 Reconfigure the slot (`cmake --preset windows-msvc-ninja` through msvc_env), build Release through the build token, run `ctest --preset agent-ninja-release -R "^(governance\.r7_test_oracle_allowlist|governance\.r7_tests_no_holdout_names|governance\.r7_harness_mutation_driver|core\.r7_harness_helpers)$"`
 - [ ] T022 Take `props-snapshot` of the whole test list on main's build and on the branch build and run `props-compare` with ADDED = the four new tests (SC-005); commit both snapshots under specs/966-mg-966-harness-conversion-base/evidence/
 - [ ] T023 Update quickstart.md and contracts/ where the implemented commands, outputs or file names differ (before the gate only); confirm mg_test_harness reaches the runner link (plan item 1)
-- [ ] T024 Confirm `governance.qt_free_core`, `governance.r6_no_python_tooling` and the `^(governance|docs)\.` set pass; full Release ctest after the final `git merge main` (group-level, shared with MG-967..969)
+- [ ] T024 Confirm `governance.qt_free_core`, `governance.r6_no_python_tooling`, `governance.r6_test_honesty` and the `^(governance|docs)\.` set pass; full Release ctest after the final `git merge main` (group-level, shared with MG-967..969)
 - [ ] T025 Pass record (lead): gate after MG-905, MG-907 and MG-930..MG-934 are recorded; this is the only step that waits on predecessors
 
 ## Dependencies
