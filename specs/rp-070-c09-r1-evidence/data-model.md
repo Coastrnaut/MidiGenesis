@@ -1,6 +1,6 @@
 # Data model: RP-070 (C09-R1)
 
-Schema of `lit/C09.json` per `docs/lab/paper/lit/WORKER-BRIEF.md`; this feature adds fields only as listed.
+Schema of `lit/C09.json` per `docs/lab/paper/evidence/literature/WORKER-BRIEF.md`; this feature adds fields only as listed.
 
 ## Reason (C09-R1)
 | Field | Change |

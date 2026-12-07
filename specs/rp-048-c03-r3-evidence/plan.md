@@ -35,9 +35,9 @@ Post-design re-check: PASS.
 ## Project Structure
 ```text
 specs/rp-048-c03-r3-evidence/  spec.md plan.md research.md data-model.md quickstart.md contracts/ checklists/ tasks.md
-docs/lab/paper/lit/C03.json              reason C03-R3 only
-docs/lab/paper/lit/search-log-C03.jsonl  identity lookups
-docs/lab/paper/lit/screening-C03.csv     3 rows
+docs/lab/paper/evidence/literature/C03.json              reason C03-R3 only
+docs/lab/paper/evidence/literature/search-log-C03.jsonl  identity lookups
+docs/lab/paper/evidence/literature/screening-C03.csv     3 rows
 ```
 **Structure Decision**: sequential edit of one reason in the shared per-claim file.
 

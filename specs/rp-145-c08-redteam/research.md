@@ -7,4 +7,4 @@
 - **Decision**: Inclusion only with OA full text cached and the locator read; otherwise excluded "no OA full text".
   **Rationale**: FR-005. **Alternatives**: abstract-only inclusion (rejected, unverifiable).
 - **Decision**: Directness: all four C08 reasons are music-format claims, so direct = measured on symbolic music files/encodings/generation.
-- **Decision**: Phase 2 reads `git show HEAD:docs/lab/paper/lit/C08.json` and the working copy; audit the working copy and note diffs.
+- **Decision**: Phase 2 reads `git show HEAD:docs/lab/paper/evidence/literature/C08.json` and the working copy; audit the working copy and note diffs.

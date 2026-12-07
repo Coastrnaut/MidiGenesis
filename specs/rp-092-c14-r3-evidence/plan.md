@@ -15,7 +15,7 @@ counted or newly merged links, state the author overlap, concede measure validit
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s, 60 s on 429), `pdftotext`
-**Storage**: `docs/lab/paper/lit/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C14-R3 keeps 3 counted links; merged items carry revision 3, merged_from, music_domain and a matching sha256; no_direct_search is one line and the log holds >= 6 RP-092 queries across >= 2 sources; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
 **Project Type**: research documentation (doc/research-only: no native build)
@@ -45,9 +45,9 @@ specs/rp-092-c14-r3-evidence/
 ```
 ### Research artifacts touched (Phase B)
 ```text
-docs/lab/paper/lit/C14.json              reason C14-R3 only (links, argument_note, no_direct_search)
-docs/lab/paper/lit/search-log-C14.jsonl  verification and direct-search queries, tagged RP-092
-docs/lab/paper/lit/screening-C14.csv     candidate rows and examined near-misses
+docs/lab/paper/evidence/literature/C14.json              reason C14-R3 only (links, argument_note, no_direct_search)
+docs/lab/paper/evidence/literature/search-log-C14.jsonl  verification and direct-search queries, tagged RP-092
+docs/lab/paper/evidence/literature/screening-C14.csv     candidate rows and examined near-misses
 docs/pdf/arxiv-1207.6083.pdf, arxiv-1811.06804.pdf   cached (present)
 ```
 **Structure Decision**: edit only C14-R3; worked after RP-091 in the same session, never concurrently.

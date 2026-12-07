@@ -164,10 +164,21 @@ def stats_call(exe, cmd, a):
 def r7_checks(exe):
     """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
     bad, n = [], 0
-    pins = subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")],
-                          capture_output=True, text=True, timeout=600)
+    make_pins = [sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")]
+    pins = subprocess.run(make_pins, capture_output=True, text=True, timeout=600)
     if pins.returncode != 0:
         bad.append("pins: " + (pins.stdout + pins.stderr).strip())
+    for line in pins.stdout.splitlines():  # chore C42: another math runtime is said aloud, never hidden
+        if line.startswith("CRT differs from pins:"):
+            print(line)
+    # chore C42 planted cases: a forged runtime takes the cross-runtime path; the comparator's own planted cases.
+    forged = subprocess.run(make_pins + ["--crt", "ucrtbase 0.0.0.0"], capture_output=True, text=True, timeout=600)
+    if forged.returncode != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in forged.stdout:
+        bad.append("pins: a forged runtime did not take the cross-runtime path: " + (forged.stdout + forged.stderr).strip())
+    selftest = subprocess.run(make_pins + ["--self-test"], capture_output=True, text=True, timeout=600)
+    if selftest.returncode != 0:
+        bad.append("pins: " + (selftest.stdout + selftest.stderr).strip())
+    n += 3
     code, env = studio(exe, "stats", "describe")
     res = env.get("result") or {}
     if code != 0 or not env.get("ok"):
@@ -971,6 +982,19 @@ def main():
     caught = compare({k: cpp[k] for k in ("vectors", "holm_families")}, planted)
     if len(caught) != 2:
         failures.append(f"planted perturbation not reported exactly twice: {caught}")
+    # chore C42: the C++ exp/erfc/lgamma against live Python on this machine (bit-exact on one runtime; a planted 1 ULP
+    # split must fail), from `r7_stats_check python_math_dump`.
+    with tempfile.TemporaryDirectory(prefix="c42-math-") as tmp:
+        dump = Path(tmp) / "cpp-math.json"
+        proc = subprocess.run([str(Path(a.core_tests).resolve()), "r7_stats_check", "python_math_dump",
+                               str(ROOT / "tests" / "r6" / "stats" / "r7" / "pins"), str(dump)], capture_output=True, text=True, timeout=240)
+        cmp = subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py"), "--compare-cpp", str(dump)],
+                             capture_output=True, text=True, timeout=600) if proc.returncode == 0 else proc
+        for line in cmp.stdout.splitlines():
+            if line.startswith("CRT differs"):
+                print(line)
+        if cmp.returncode != 0:
+            failures.append("C++ math vs live Python: " + (cmp.stdout + cmp.stderr).strip())
     pub_bad, pub_n = published_checks()
     failures += [f"published {b}" for b in pub_bad]
     r7_note = ""

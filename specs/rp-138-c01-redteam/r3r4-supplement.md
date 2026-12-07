@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Written before any R3/R4 supplementary query was run (T016, FR-001).
 
-Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/lit/C01.json` only `claim_text`, `revised_claim`
+Blind inputs read: `docs/lab/paper/scope.md`; from `docs/lab/paper/evidence/literature/C01.json` only `claim_text`, `revised_claim`
 and C01-R3 / C01-R4 `text` / `revised_text`. Not read until Phase 2 (T019): R3/R4 links, contrary, note,
 argument_note, open_items, the C01 argument node, the C01 section of counterarguments.md, review files and the
 first-round `redteam-C01.json` (whose R3/R4 covered the earlier wording: seeded execution and localized edits).

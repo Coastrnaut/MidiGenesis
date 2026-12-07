@@ -18,7 +18,7 @@ proposed wording. A follow-up task reruns the queries on OpenAlex after the budg
 **Language/Version**: Python 3 stdlib only (run with `-I`), curl for downloads; no C++/CMake changes
 **Primary Dependencies**: Crossref REST (`query.bibliographic`) and DataCite REST (`query`) with User-Agent
 `MidiGenesis-research/0.1`; OpenAlex (bearer key header only) for the deferred rerun; arxiv.org/pdf and OA publisher PDFs
-**Storage**: JSON / JSONL / CSV under docs/lab/paper/lit (worktree); PDFs in gitignored C:/GIT/MidiGenesis/docs/pdf
+**Storage**: JSON / JSONL / CSV under docs/lab/paper/evidence/literature (worktree); PDFs in gitignored C:/GIT/MidiGenesis/docs/pdf
 **Testing**: JSON parse, JSONL line parse, CSV column check, quote-length (<15 words) check, sha256 recomputation
 **Target Platform**: Windows 11, Git Bash
 **Project Type**: research / literature review (documentation-only)
@@ -52,9 +52,9 @@ specs/rp-155-c18-redteam/
 ### Outputs
 
 ```text
-docs/lab/paper/lit/redteam-C18.json
-docs/lab/paper/lit/search-log-redteam-C18.jsonl
-docs/lab/paper/lit/screening-redteam-C18.csv
+docs/lab/paper/evidence/literature/redteam-C18.json
+docs/lab/paper/evidence/literature/search-log-redteam-C18.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv
 C:/GIT/MidiGenesis/docs/pdf/<key>.pdf   (shared gitignored cache)
 ```
 

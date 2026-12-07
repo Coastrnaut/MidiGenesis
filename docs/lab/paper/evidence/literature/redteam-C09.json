@@ -1,0 +1,563 @@
+{
+ "claim": "C09",
+ "rp": "RP-146",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C09.json: claim_text, revised_claim, reasons[].text, reasons[].revised_text only",
+  "docs/lab/paper/scope.md"
+ ],
+ "search_note": "OpenAlex key daily budget was exhausted at the start (HTTP 429, daily_budget) by other agents; searches used the free anonymous OpenAlex tier (no key sent, no spend) with page 1 at per-page 10, plus Crossref top 15 for every query, so each query screened 25 hits (10 OpenAlex + 15 Crossref). Five C09-R2 OpenAlex/Crossref calls were logged twice because the first R2 run stopped on a Crossref 429 and was re-run in full. Screening is per unique work per reason; the CSV has one row per unique (work_key, reason). Blind opposing arguments were drafted before unblinding (scratchpad blind-arguments.md) and are reproduced in opposing_argument unchanged in substance. Deviation note 2026-12-03: the anonymous OpenAlex calls (the 39 calls with source openalex in search-log-redteam-C09.jsonl; page 1 only, per-page 10, no key sent) were made against the owner rule (OpenAlex only with the bearer key; no keyless fallback after a 429). They are disclosed here and in docs/lab/paper/deviations.md item 19. The queries will be re-run with the bearer key when OpenAlex is available, and the base rates replaced if they differ. Re-run 2026-12-03: OpenAlex was reachable again, and all 36 unique preregistered OpenAlex queries (covering the 39 logged anonymous calls; three R2 calls were duplicates) were re-run with the bearer key, page 1, per-page 10. Every query returned the same total count, and all 360 returned works were already screened for the same reason in screening-redteam-C09.csv, so no new screening rows were needed and the base rates are unchanged (R1 18/40/21, R2 9/36/22, R3 17/18/46, R4 26/28/53 opposes/supports/mixed). The authenticated calls are logged in search-log-redteam-C09.jsonl with a re-run note; the anonymous calls stay in the log as the record of the deviation. Re-run 2026-12-04 with the shared oa.py client (bearer header, page 1, per-page 10, same 36 query strings): every total count had grown by 0.3-5% since the anonymous run (index growth; e.g. 17031 -> 17285), so the 2026-12-03 statement that counts were equal no longer holds for today's index. 31 of 36 queries returned the same 10 works as on 2026-12-03; 5 C09-R4 queries each returned one work not seen before (W4389519979, W7168196151, W4391740237, W7133959607, W7166510588), screened from title/abstract and added to screening-redteam-C09.csv for C09-R4 (2 mixed, 3 irrelevant, all excluded). Base rates: R1-R3 unchanged; R4 218 screened 26/28/53/111 -> 223 screened 26/28/55/114 (opposes/supports/mixed/irrelevant). No verdict or proposed wording changes. Details: specs/rp-146-c09-redteam/openalex-rerun-2026-12-04.json; calls logged in search-log-C09.jsonl.",
+ "preregistered_queries": {
+  "R1": [
+   "application crash consistency vulnerabilities file system",
+   "power fault database failure testing",
+   "fsync failure application recovery",
+   "crash recovery bugs empirical study",
+   "file system crash consistency bug finding",
+   "SSD power failure data corruption",
+   "transaction isolation anomalies web applications",
+   "write-ahead logging crash recovery evaluation",
+   "crash consistency survey"
+  ],
+  "R2": [
+   "compilability of past commits snapshots",
+   "perils of mining git history rewriting",
+   "Jupyter notebooks reproducibility large-scale study",
+   "version history navigation exploratory programming",
+   "version control reproducibility research limitations",
+   "music production version control study",
+   "provenance capture incomplete workflow reproducibility",
+   "history rewriting squash commits information loss",
+   "undo history reconstruction user study"
+  ],
+  "R3": [
+   "merge conflicts empirical study frequency",
+   "branching strategy cost integration problems",
+   "semantic merge conflicts detection",
+   "exploratory programming alternatives versioning",
+   "snapshot isolation anomalies",
+   "trunk-based development feature branches",
+   "collaborative music editing version control branching",
+   "parallel development conflicts awareness",
+   "design alternatives exploration creative tools"
+  ],
+  "R4": [
+   "research code re-execution failure large-scale",
+   "Dockerfile build failures empirical",
+   "artifact evaluation reproducibility computer systems",
+   "electroacoustic music preservation obsolescence",
+   "digital preservation file format obsolescence",
+   "reproducibility packaging tools ReproZip evaluation",
+   "software dependency decay reproducibility",
+   "computer music works sustainability reproduction",
+   "research software archive Zenodo reuse"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 197,
+   "opposes": 18,
+   "supports": 40,
+   "mixed": 21,
+   "irrelevant": 118
+  },
+  "R2": {
+   "screened": 214,
+   "opposes": 9,
+   "supports": 36,
+   "mixed": 22,
+   "irrelevant": 147
+  },
+  "R3": {
+   "screened": 212,
+   "opposes": 17,
+   "supports": 18,
+   "mixed": 46,
+   "irrelevant": 131
+  },
+  "R4": {
+   "screened": 223,
+   "opposes": 26,
+   "supports": 28,
+   "mixed": 55,
+   "irrelevant": 114
+  }
+ },
+ "reasons": [
+  {
+   "reason": "C09-R1",
+   "negation": "Transactions do not reliably guard interrupted writes in deployed storage stacks: the guarantee holds only if every layer below (file system, device cache, fsync error handling) honours ordering and durability, and measured fault-injection studies find that these layers, and the applications using them, routinely violate those assumptions; applications also misuse transactions.",
+   "opposing_argument": "Why would a transactional workspace not return to its last committed state after an interruption? Because the protocol's guarantee is conditional on the layers beneath it, and every independent fault-injection study in the screened corpus that measured those layers found violations: ALICE found 60 crash vulnerabilities across 11 widely used applications, including databases, Git and Mercurial (Pillai 2014); 13 of 15 SSDs, enterprise-class included, lost data that should have survived a power cut, and 2 were massively corrupted (Zheng 2013); bounded crash testing reproduced 24 of 26 known file-system crash bugs and found 10 new ones in mature Linux file systems plus one in a verified file system (Mohan 2018). And because applications misuse transactions: 17 of 22 verified isolation vulnerabilities in 12 widely deployed applications came from incorrect transaction usage, not from the database (Warszawski and Bailis 2017). The 40 screened 'supporting' works are WAL/recovery designs and performance papers that assume the stack is honest; none measures recovery success under real faults. So the mechanism is well established in principle, but 'guard' is an engineering outcome that measured studies mostly find violated unless tested, and MidiGenesis has run no fault injection on its save path.",
+   "audit": {
+    "missed_contrary": [
+     "openalex:W1444959585 Zheng et al. FAST 2013 (Abstract; Sec 1 p. 271): 13/15 SSDs lost data under power faults, 2 massively corrupted. Device-layer violations sit below any transaction protocol and below the proviso C09 relies on; the paper cites Zheng et al. OSDI 2014 (databases) but not the device study.",
+     "doi:10.1145/3035918.3064037 Warszawski and Bailis SIGMOD 2017 (Abstract; Sec 1): 22 isolation vulnerabilities in 12 apps, 17 from incorrect transaction usage. Relevant because the workspace takes concurrent edits from GUI, CLI, MCP and agents; C09 never addresses transaction scope or isolation level, only crashes.",
+     "doi:10.1145/3236024.3236030 Gao et al. FSE 2018 (lead only, no OA text read): empirical study of crash-recovery bugs in distributed systems; recovery code itself is a bug source."
+    ],
+    "cherry_picking": [
+     "R1 counts Pillai et al. 2014 as a supporting link and also lists it three times as contrary. Its measured result is 60 vulnerabilities; as support it contributes only the background that update protocols exist. Count it once, as contrary, or state that it supports the proviso, not the guarantee.",
+     "The two remaining supports (Haerder and Reuter 1983; Gray 1981) are design and principle papers. Every measured study in the C09 record (Pillai, Zheng 2014, Rebello, Mohan) is on the contrary side. The support is therefore entirely non-empirical, while the measured evidence opposes the unconditioned statement."
+    ],
+    "overstated_links": [
+     "The revised reason 'return storage to the last transaction-consistent state ... provided the storage stack honours the protocol's persistence assumptions' is close to true by definition: any failure can be attributed to the stack not honouring assumptions. As worded it cannot be falsified by the contrary studies and so does not answer them."
+    ],
+    "directness_disputes": [
+     "None beyond the record: all R1 links are correctly marked indirect; no music-domain or Windows/NTFS crash-recovery study of an editor exists in the red-team corpus either (0 of 197 screened)."
+    ],
+    "base_rate_comment": "Screened 197 unique works: 18 oppose, 40 support, 21 mixed, 118 irrelevant. The support count is inflated by WAL/recovery design and performance papers (ARIES lineage, instant recovery, PM logging) that do not measure recovery under real faults; among works that measured crash behaviour under injected faults, the screened corpus is essentially one-sided against the unconditioned claim (Pillai, Zheng 2013, CrashMonkey, Chipmunk, PM file-system bug studies, parallel-FS bugs, CrashTuner). C09 lists 3 supports and 5 contrary entries for R1, a plausible ratio, but treating the 3 supports as evidence of a guarantee is not."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because a write-ahead log with crash recovery is designed to return storage to the last committed transaction, but measured fault-injection studies show this holds only when the device, file system, fsync error handling and the application's own transaction scope behave as assumed (60 crash vulnerabilities in 11 applications; 13 of 15 SSDs losing data under power cuts; 17 of 22 isolation bugs from incorrect transaction use), so recovery of the MidiGenesis workspace is a design property until its save path is fault-injected.",
+   "must_answer": "Does the MidiGenesis save path survive injected crashes, power loss and failed fsyncs on Windows/NTFS with its actual SQLite journal mode and synchronous setting, and are concurrent edits from GUI, CLI, MCP and agents serialized (transaction scope and isolation level stated)? Without a test, R1 supports only \"designed for\", not \"improves\".",
+   "evidence": [
+    {
+     "work_key": "openalex:W1412006679",
+     "title": "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications",
+     "authors": [
+      "Thanumalayan Sankaranarayana Pillai",
+      "Vijay Chidambaram",
+      "Ramnatthan Alagappan",
+      "Samer Al-Kiswany",
+      "Andrea C. Arpaci-Dusseau",
+      "Remzi H. Arpaci-Dusseau"
+     ],
+     "year": 2014,
+     "venue": "OSDI 2014 (USENIX)",
+     "doi": null,
+     "arxiv": null,
+     "openalex": "W1412006679",
+     "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
+     "pdf_path": "docs/pdf/pillai2014.pdf",
+     "locator": "Abstract; Sec 1 (p. 433)",
+     "method": "Tool study: BOB measured persistence properties of 6 Linux file systems; ALICE recorded and replayed crash states of the update protocols of 11 widely used applications (databases, key-value stores, Git, Mercurial, distributed systems, virtualization).",
+     "finding": "60 crash vulnerabilities across the 11 applications, many with severe consequences (data loss, unavailability); roughly half manifest on current ext3, ext4 and btrfs.",
+     "quote": "find a total of 60 vulnerabilities, many of which lead to severe consequences",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Linux file systems only; vulnerabilities are conditional on file-system persistence properties; already linked by C09 (as both support and contrary).",
+     "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.1810.02904",
+     "title": "Finding Crash-Consistency Bugs with Bounded Black-Box Crash Testing",
+     "authors": [
+      "Jayashree Mohan",
+      "Ashlie Martinez",
+      "Soujanya Ponnapalli",
+      "Pandian Raju",
+      "Vijay Chidambaram"
+     ],
+     "year": 2018,
+     "venue": "arXiv preprint of OSDI 2018",
+     "doi": "10.48550/arXiv.1810.02904",
+     "arxiv": "1810.02904",
+     "openalex": "W2895482461",
+     "url": "https://arxiv.org/abs/1810.02904",
+     "pdf_path": "docs/pdf/repro-crashmonkey-1810.02904.pdf",
+     "locator": "Abstract; Sec 1",
+     "method": "Bounded black-box crash testing (CrashMonkey, ACE) with simulated power-loss crashes after persistence points, on Linux file systems and the verified FSCQ.",
+     "finding": "Reproduced 24 of 26 crash-consistency bugs reported over five years; found 10 new bugs in mature Linux file systems (7 present since 2014) and one in a verified file system.",
+     "quote": "Our tools also revealed 10 new crash-consistency bugs in widely-used, mature",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Crashes only after persistence points; file-system bugs, not application transactions; already a C09 contrary.",
+     "cache_sha256": "b1010a175576611e01e60a33a32004f0082a7d806c4ba5eb694d9fa32f27230c"
+    },
+    {
+     "work_key": "openalex:W1444959585",
+     "title": "Understanding the Robustness of SSDs under Power Fault",
+     "authors": [
+      "Mai Zheng",
+      "Joseph Tucek",
+      "Feng Qin",
+      "Mark Lillibridge"
+     ],
+     "year": 2013,
+     "venue": "FAST 2013 (USENIX)",
+     "doi": null,
+     "arxiv": null,
+     "openalex": "W1444959585",
+     "url": "https://www.usenix.org/conference/fast13/technical-sessions/presentation/zheng",
+     "pdf_path": "docs/pdf/redteam-c09-zheng2013-fast-ssd-powerfault.pdf",
+     "locator": "Abstract; Sec 1 (p. 271)",
+     "method": "Hardware power-cut injection on 15 commodity SSDs from 5 vendors, >3,000 fault cycles, checker for bit corruption, shorn/flying writes, unserializability, metadata corruption, dead device.",
+     "finding": "13 of 15 devices (including enterprise-class) lost data that should have survived; 2 became massively corrupted (one dead after 136 cycles, one lost a third of its blocks after 8).",
+     "quote": "thirteen out of the fifteen tested SSD devices exhibit surprising failure behaviors",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "2013 hardware; block-device level, below any transaction protocol; consumer laptops/desktops may differ. Shows the proviso (\"storage stack honours its assumptions\") is frequently false at the device layer, which no application transaction can repair.",
+     "cache_sha256": "42174236846ef0231755a92d7141c79395a6b9543598c827882e72f8220fa52f"
+    },
+    {
+     "work_key": "doi:10.1145/3035918.3064037",
+     "title": "ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications",
+     "authors": [
+      "Todd Warszawski",
+      "Peter Bailis"
+     ],
+     "year": 2017,
+     "venue": "SIGMOD 2017",
+     "doi": "10.1145/3035918.3064037",
+     "arxiv": null,
+     "openalex": "W2613747361",
+     "url": "http://www.bailis.org/papers/acidrain-sigmod2017.pdf",
+     "pdf_path": "docs/pdf/redteam-c09-acidrain2017.pdf",
+     "locator": "Abstract; Sec 1 (contributions paragraph)",
+     "method": "Abstract Anomaly Detection (2AD) over dynamic database traces of 12 popular self-hosted eCommerce applications (4 languages, >2M deployments).",
+     "finding": "22 verified isolation/transaction vulnerabilities, all manifesting under default isolation; 17 of the 22 were due to incorrect transaction usage, not preventable by stronger database isolation alone.",
+     "quote": "Of the 22 vulnerabilities, 17 occur due to incorrect transaction usage",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Concurrency anomalies, not crash recovery; web shops, not editors. Bears on R1 because the workspace accepts concurrent edits (GUI, CLI, MCP, agents): \"uses transactions\" does not imply correct transaction scope or isolation.",
+     "cache_sha256": "ae412aa104970a5333276a243c843393edd20f636c70189fc1bd57b94164b52b"
+    }
+   ]
+  },
+  {
+   "reason": "C09-R2",
+   "negation": "A revision history does not by itself support reconstruction: it records states but not the conditions needed to rebuild or re-execute them; histories decay (dependencies vanish), are incomplete about how changes were made (agent or prompt involvement), and measured attempts to rebuild past states from repositories mostly fail.",
+   "opposing_argument": "Why would a kept history not let earlier states be rebuilt? Because a history keeps data and code, not the environment that gives them meaning, and measured rebuilding fails at scale: only 38% of past snapshots of 100 Apache projects built, and in a 2020 replication half of 80 large Java projects had fewer than 10% of commits buildable because dependencies vanished (Maes-Bermejo 2022); all tests passed in only 52.5% of buildable past snapshots (Maes-Bermejo 2024); of 15,817 notebook re-runs from repositories linked to papers, 879 reproduced identical results (Samuel and Mietchen 2024). And because a history records what changed, not who or what caused it: in two AI-assisted repositories the agent-attribution trailer covered 1 of 39 commits that revised the agent's notes file (Wu 2026). Against this, C09's R2 support is two database designs (Gray; Decibel), a provenance survey that lists uses, and three qualitative music demonstrations of in-session undo or backtracking (MOODS 2002, SHARP n=6, IteraSong one recorded session), none measuring reconstruction fidelity or persistence across restarts. The reason holds for restoring stored score data from an immutable version store; it does not hold for reconstructing the computation (engine version, provider output, environment) that produced a state.",
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1007/s10664-022-10117-6 Maes-Bermejo et al. EMSE 2022 (Sec 1 p. 2; Sec 7.2 p. 20-21): 38% of past snapshots buildable (Tufano et al.); in replication, <10% of commits buildable for half of 80 projects.",
+     "doi:10.1007/s10664-024-10530-z Maes-Bermejo et al. EMSE 2024 (Abstract): all tests pass in 52.53% of buildable past snapshots (mixed: 94% of individual tests pass).",
+     "doi:10.1093/gigascience/giad113 Samuel and Mietchen GigaScience 2024 (Abstract): 879 of 15,817 attempted notebooks reproduced identical results.",
+     "doi:10.48550/arxiv.2610.28655 Wu et al. 2026 (Abstract): Git history does not legibly record AI-agent involvement (trailer on 1 of 39 relevant commits; 21.8% of a narrative trace visible at HEAD). Directly relevant to C09's provenance half and to the counterargument about prompts and model versions."
+    ],
+    "cherry_picking": [
+     "R2's contrary list (Gray on compensation bookkeeping; Pillai on crash safety) does not engage the reconstruction literature at all; the large measured studies of rebuilding past states were not screened, giving 6 links vs 2 tangential contrary entries.",
+     "doi:10.1145/1084805.1084812 (Simmhan et al. survey) is counted as support but only lists intended uses of provenance (replication recipes); it is not evidence that reconstruction succeeds."
+    ],
+    "overstated_links": [
+     "arxiv:2611.29225 IteraSong: 'two undo turns restored the prior notes and harmony' in one recorded session is an in-session undo demonstration, not reconstruction from persisted history; the record itself says persistence across restart is unknown.",
+     "doi:10.1145/3635636.3656195 SHARP: version trees were not kept between sessions; a six-person study of in-performance backtracking does not support recoverability or provenance of persisted work."
+    ],
+    "directness_disputes": [
+     "arxiv:2611.29225 and doi:10.1145/3635636.3656195 are labelled direct. They are music-domain, but they test in-session undo/backtracking, not the reason's persisted revision history; under C09's own rule (mechanism tested) they are direct only for in-session reconstruction and should be labelled so.",
+     "doi:10.1145/568513.568515 MOODS (2002) counted direct: rehearsal restarts from a stored base are reported qualitatively; acceptable, but it is the only persisted-reconstruction music link, and it also serves R3 (not independent)."
+    ],
+    "base_rate_comment": "Screened 214: 9 oppose, 36 support, 22 mixed, 147 irrelevant. Supports are dominated by provenance-capture and workflow-versioning system descriptions without outcome measurement; the opposing works are large measured studies (hundreds of thousands of commits; tens of thousands of notebooks). C09's 6:2 support-to-contrary ratio is plausible numerically but its contrary side omits the measured studies, so the ratio understates measured opposition."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because a version store that never overwrites keeps earlier stored states addressable, so earlier score data can be restored exactly; it does not by itself reproduce the computation that produced a state (engine version, provider output, environment) or record how a change was caused, and measured attempts to rebuild past software states from histories mostly fail (fewer than 10% of commits buildable in half of 80 Java projects). Music-domain support is limited to in-session undo and backtracking demonstrations.",
+   "must_answer": "Distinguish restoring stored score data (supported by design, testable by a round-trip of every revision) from regenerating a state (depends on C20 determinism and provider nondeterminism). Report a measured reconstruction test on MidiGenesis revisions, and say what provenance the history omits (model id, prompt, provider settings) given Wu et al.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1007/s10664-022-10117-6",
+     "title": "Revisiting the building of past snapshots - a replication and reproduction study",
+     "authors": [
+      "Michel Maes-Bermejo",
+      "Micael Gallego",
+      "Francisco Gortazar",
+      "Gregorio Robles",
+      "Jesus M. Gonzalez-Barahona"
+     ],
+     "year": 2022,
+     "venue": "Empirical Software Engineering 27:65",
+     "doi": "10.1007/s10664-022-10117-6",
+     "arxiv": null,
+     "openalex": "W4220763157",
+     "url": "https://doi.org/10.1007/s10664-022-10117-6",
+     "pdf_path": "docs/pdf/redteam-c09-maesbermejo2022-past-snapshots.pdf",
+     "locator": "Abstract; Sec 1 p. 2 (Tufano et al. 38%); Sec 7.2 p. 20-21",
+     "method": "Replication of Tufano et al. on 79 repositories (139,389 commits) and reproduction on 80 large Java projects (300,873 commits), building every past snapshot automatically.",
+     "finding": "Original study: only 38% of snapshots buildable; replication: compilability degraded over time (medium-history projects from ~36% to 1.7% median built), mainly due to vanished dependencies; for half the projects <10% of commits build.",
+     "quote": "For half the projects analyzed, less than 10% of the commits can be built",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Rebuilding code from history, not restoring stored data; Java/Maven; automatic builds only. Opposes reconstruction of a computation from history; does not oppose restoring a stored score state.",
+     "cache_sha256": "a79874707e07783cab0a6d28398fecc7f2497943bb65df13ccf5f41d74533b37"
+    },
+    {
+     "work_key": "doi:10.1007/s10664-024-10530-z",
+     "title": "Testing the past: can we still run tests in past snapshots for Java projects?",
+     "authors": [
+      "Michel Maes-Bermejo",
+      "Micael Gallego",
+      "Francisco Gortazar",
+      "Gregorio Robles",
+      "Jesus M. Gonzalez-Barahona"
+     ],
+     "year": 2024,
+     "venue": "Empirical Software Engineering",
+     "doi": "10.1007/s10664-024-10530-z",
+     "arxiv": null,
+     "openalex": "W4401140659",
+     "url": "https://doi.org/10.1007/s10664-024-10530-z",
+     "pdf_path": "docs/pdf/redteam-c09-maesbermejo2024-testing-past.pdf",
+     "locator": "Abstract",
+     "method": "Built all past snapshots of 86 Java projects including tests and ran the tests.",
+     "finding": "All tests pass in 52.53% of buildable snapshots on average; 94.14% of tests pass when weighted by tests; building is the main limitation.",
+     "quote": "running tests in past snapshots is not something that we can take for granted",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Java only; mixed result (most individual tests pass once built).",
+     "cache_sha256": "39a1289ae1fe04c31cd76473ef6b0ec5d97f8c1c6da8a8bd851a24b7b5b923d1"
+    },
+    {
+     "work_key": "doi:10.1093/gigascience/giad113",
+     "title": "Computational reproducibility of Jupyter notebooks from biomedical publications",
+     "authors": [
+      "Sheeba Samuel",
+      "Daniel Mietchen"
+     ],
+     "year": 2024,
+     "venue": "GigaScience",
+     "doi": "10.1093/gigascience/giad113",
+     "arxiv": "2308.07333",
+     "openalex": "W4390739569",
+     "url": "https://doi.org/10.1093/gigascience/giad113",
+     "pdf_path": "docs/pdf/redteam-c09-samuel2024-jupyter-biomed-2308.07333.pdf",
+     "locator": "Abstract (Results); Key Points",
+     "method": "Automatic re-run of 27,271 notebooks from 2,660 GitHub repositories linked to 3,467 PubMed Central articles; 15,817 Python notebooks with declared dependencies attempted.",
+     "finding": "Dependencies installed for 10,388; 1,203 ran without errors; 879 reproduced identical results (5.6% of the 15,817 attempted).",
+     "quote": "1,203 notebooks ran through without any errors, including 879 that produced results identical",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Preprint version read (arXiv 2308.07333) of the GigaScience article; notebooks, not versioned workspaces; automatic re-run only.",
+     "cache_sha256": "ee2e54bc4348df2cb2748790d729e0c3425fc8c5ef71938d0d9f9f15f3e75004"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2610.28655",
+     "title": "What Git Does Not Record: Provenance Legibility in Two AI-Assisted Research Repositories",
+     "authors": [
+      "Koutian Wu",
+      "Zesen Huang",
+      "Hejia Geng"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arXiv.2610.28655",
+     "arxiv": "2610.28655",
+     "openalex": "W7223220022",
+     "url": "https://arxiv.org/abs/2610.28655",
+     "pdf_path": "docs/pdf/redteam-c09-gitnotrecord-2610.28655.pdf",
+     "locator": "Abstract",
+     "method": "Audit of two single-investigator AI-assisted repositories (466 and 103 commits) for what Git history reveals about agent involvement.",
+     "finding": "Only 21.8% of lines ever committed to a narrative agent trace are visible at HEAD (85.6% for rule files); the Co-Authored-By trailer appeared on 1 of 39 commits revising an agent notes file (2.6%); repository channels disagree.",
+     "quote": "Repository channels disagree, and neither rate can be read as an involvement rate",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "n=2 repositories, one author, preprint, not peer reviewed. Direct for LLM-assisted provenance, not music. Bears on the provenance half of C09: a version history records what changed, not how an agent or prompt caused it.",
+     "cache_sha256": "17e7c38077e9317ed4271582cf7482f1f79781d880799b393f500cc6cc99b12f"
+    }
+   ]
+  },
+  {
+   "reason": "C09-R3",
+   "negation": "Branches do not deliver useful isolation of alternatives: isolation only defers integration, and recombining or promoting alternatives produces frequent and hard-to-detect conflicts, worse for parallel AI agents; creative users rarely use formal branches; isolation guarantees in databases admit anomalies.",
+   "opposing_argument": "Why would branches not help with alternative states? They do isolate (no screened study disputes that a branch hides its changes until merged), but isolation is the cheap half; the cost is paid when alternatives are recombined or promoted. 13.6% of 117,218 merge scenarios in 208 Java projects had textual conflicts, and build and test conflicts, though rarer, were harder to detect and resolve (Shen 2023). For LLM agents working in parallel, which is how MidiGenesis's autonomous mode works on a draft branch, textual conflict rates were 19.8% for pairs of PRs by the same agent and 41.7% across agents (Xu 2026). For non-text musical data no automatic merge exists (C09's own contrary, Kleppmann). So R3 supports keeping alternatives apart, not using them: it says nothing about promotion, comparison or merge, and two of its four links (MOODS, SHARP) isolate per command list or per pattern rather than whole-workspace branches.",
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1145/3546944 Shen et al. TOSEM 2023 (Abstract; Sec 1): 13.6% of 117,218 merging scenarios conflicted; higher-order conflicts harder.",
+     "doi:10.48550/arxiv.2607.04697 Xu et al. 2026 (Abstract; Sec 5.2): agent PR conflict rates 19.8% intra-agent, 41.7% cross-agent; the closest evidence to LLM agents on branches.",
+     "doi:10.1145/3025453.3025626 Kery et al. CHI 2017 Variolite and doi:10.1145/3555756 Sterman et al. CSCW 2022 (leads, full text not retrieved): exploratory and creative practitioners version informally rather than with branches."
+    ],
+    "cherry_picking": [
+     "R3 has one contrary entry (an essay) against four links; the empirical merge-conflict literature (17 opposing works screened) is absent. The links are all about isolation, which is not in dispute, so the selection avoids the contested part (recombination)."
+    ],
+    "overstated_links": [
+     "doi:10.1145/3635636.3656195 SHARP \"branch a new variation\" is per-pattern code variants during a performance; as evidence for workspace branches of a multitrack song it is overstated (the argument_note concedes this; the claim wording should too)."
+    ],
+    "directness_disputes": [
+     "doi:10.1145/568513.568515 and doi:10.1145/3635636.3656195 are direct for music, but for per-list or per-pattern variants, not branches of a whole workspace; MOODS and SHARP each serve R2 and R3 from one design, so R3 has at most two independent music sources."
+    ],
+    "base_rate_comment": "Screened 212: 17 oppose, 18 support, 46 mixed, 131 irrelevant. The mixed bulk is conflict-detection and resolution tool papers, which presuppose that merging isolated work conflicts. The literature is balanced on isolation and opposed on recombination; C09's 4:1 ratio reflects only the isolation half."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because branches keep alternative states apart until one is promoted, so an alternative can be explored without changing the main version; recombining branches has a measured cost (13.6% of merges in Java projects conflicted; about 20-42% for parallel AI-agent pull requests) and non-text musical data cannot be merged automatically, so the reason supports isolation and promotion of whole alternatives, not merging.",
+   "must_answer": "How does MidiGenesis promote or merge a draft branch (whole-branch replace vs merge), what happens when main changed since the branch point (stale-revision refusal from C07?), and has a branch promotion been tested?",
+   "evidence": [
+    {
+     "work_key": "doi:10.1145/3546944",
+     "title": "A Characterization Study of Merge Conflicts in Java Projects",
+     "authors": [
+      "Bowen Shen",
+      "Muhammad Ali Gulzar",
+      "Fei He",
+      "Na Meng"
+     ],
+     "year": 2023,
+     "venue": "ACM TOSEM",
+     "doi": "10.1145/3546944",
+     "arxiv": null,
+     "openalex": "W4283831104",
+     "url": "https://doi.org/10.1145/3546944",
+     "pdf_path": "docs/pdf/redteam-c09-shen2023-merge-conflicts-java.pdf",
+     "locator": "Abstract; Sec 1 (merging-scenario counts)",
+     "method": "Automated textual merge, compilation and testing of 117,218 merging scenarios in 208 open-source Java repositories; manual inspection of 538 conflicts and resolutions.",
+     "finding": "15,886 scenarios (13.6%) had textual conflicts, 79 build and 33 test conflicts; higher-order conflicts are harder to detect and resolve; 64% of true textual conflicts were resolved by keeping one side entirely.",
+     "quote": "higher-order conflicts (i.e., build and test conflicts) are harder to detect and resolve",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "mixed",
+     "limitations": "Branches did isolate work until merge (not disputed); cost appears at recombination. Java code, text merge.",
+     "cache_sha256": "70f5a7eedd65974819c1c5a84baa814aef7d44689f998a36e8b463d96b0f9340"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2607.04697",
+     "title": "AI Agent Pull Requests on GitHub: Frequency, Structure, and Merge Conflict Rates",
+     "authors": [
+      "George Xu",
+      "Arjun Subramanian",
+      "Nithilan Karthik"
+     ],
+     "year": 2026,
+     "venue": "arXiv",
+     "doi": "10.48550/arXiv.2607.04697",
+     "arxiv": "2607.04697",
+     "openalex": "W7167604696",
+     "url": "https://arxiv.org/abs/2607.04697",
+     "pdf_path": "docs/pdf/redteam-c09-agentpr-conflicts-2607.04697.pdf",
+     "locator": "Abstract; Sec 5.2 (conflict rates)",
+     "method": "AIDev-pop dataset (33,596 agent PRs in 2,807 repositories); three-way git merges replayed on 747 co-active PR pairs.",
+     "finding": "40.2% of repositories had temporally co-active agent PR pairs; textual conflict rate 19.8% for intra-agent pairs (119/601) and 41.7% for cross-agent pairs (48/115).",
+     "quote": "cross-agent conflicts occur at approximately double the rate of intra-agent conflicts",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Preprint; text conflicts only (lower bound); code, not music. Direct for LLM agents working on parallel branches, which is MidiGenesis autonomous-mode draft branches by analogy.",
+     "cache_sha256": "c25d62cf20c051b9d3140d4129a1ca54ad1da1ecae7babb1c487edc3d798853e"
+    }
+   ]
+  },
+  {
+   "reason": "C09-R4",
+   "negation": "Portable archives do not enable snapshot transfer in practice: archived research code and environments mostly fail to re-execute elsewhere, container recipes fail to rebuild or become flaky, and digital music works and files are lost to obsolescence of the software and devices that read them.",
+   "opposing_argument": "Why would a portable archive not transfer a snapshot? Because an archive holds what was captured, and the transfer studies that measured outcomes at scale found most captured states do not run elsewhere: 74% of >9,000 archived R files failed in a clean environment, 56% after automatic cleaning (Trisovic 2022); 55% of 18,055 Dockerized projects failed to build and about 10% of those that built failed intermittently over nine months with no Dockerfile change (Shabani 2025); of 15,817 notebook re-runs, 879 reproduced identical results (Samuel and Mietchen 2024). In music, 47% of composers surveyed in 2004 had lost valued files through hardware or software obsolescence despite 97% trying to keep them (reported by Berweck 2012). C09's support for executable transfer is author-run tool evaluations (CDE: 107 of 108 configurations on the authors' own 18 packages), a perspective (Boettiger) and a tool description (ReproZip). The red-team corpus also contains support for the narrower case: experts expected 50 common formats to remain readable for 20 years or more (Ryan 2014). So archives of data in open formats transfer well; archives that must re-execute an environment do not, unless tested.",
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1038/s41597-022-01143-6 Trisovic et al. Scientific Data 2022 (Abstract): 74% / 56% of archived R files fail to re-execute. The PDF is already cached in docs/pdf, but it is not in C09.",
+     "doi:10.1109/icse55347.2025.00238 Shabani et al. ICSE 2025 (Abstract; Sec III.A): 54.96% of Docker builds failed; 9.81% of buildable ones flaky over 9 months. It qualifies the Boettiger link (Docker for reproducible research).",
+     "openalex:W1778950907 Berweck 2012 thesis (Sec 5.2.1 p. 169): music domain; 47% of composers lost valued files through obsolescence (InterPARES 2 survey, secondary).",
+     "doi:10.1093/gigascience/giad113 Samuel and Mietchen 2024: also bears on R4 (repositories of code plus declared dependencies transferred to a new machine)."
+    ],
+    "cherry_picking": [
+     "url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf CDE 107/108 is an author-run evaluation of the authors' own 18 packages: the favourable arm. Independent large-scale re-execution studies (Trisovic; Samuel and Mietchen) report majority failure, so citing CDE alone as the measured support is unrepresentative.",
+     "doi:10.1145/2723872.2723882 Boettiger is a perspective; the measured Docker literature (Shabani) shows recipe rebuilds failing. The link should be restricted to archived image tarballs, which neither Boettiger nor the red team found measured."
+    ],
+    "overstated_links": [
+     "doi:10.29173/iq969 ReproZip: \"another user can unpack and rerun it on a different operating system\" is a developer statement; already partial, and correctly not counted."
+    ],
+    "directness_disputes": [
+     "doi:10.1038/s41597-025-04976-z Hentschel et al. stays indirect and uncounted (agreed with round-3 review): reuse asserted, not tested. No music-domain study measuring transfer of a project archive exists in the red-team corpus either (0 of 223 screened; 218 before the 2026-12-04 OpenAlex re-run)."
+    ],
+    "base_rate_comment": "Screened 223: 26 oppose, 28 support, 55 mixed, 114 irrelevant (before the 2026-12-04 OpenAlex re-run: 218 screened, 26/28/53/111; the 5 new works were 2 mixed and 3 irrelevant). Supports are mostly tool descriptions and FAIR or packaging guidelines without measured transfer outcomes; opposes include the largest measured re-execution studies. C09 lists 5 links vs 4 contrary, but its contrary entries are music-preservation position papers, while the large measured failures are missing; against measured studies the ratio favours the negation for executable archives and the claim for data-only archives."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because a self-contained archive of a captured state in open, documented data formats (score files plus machine-readable metadata) can be copied to and read on another machine; archives that must re-execute software environments often fail on transfer (74% of archived R files failed to run; 55% of Docker builds failed), so the reason covers data-only snapshots, and transfer of a MidiGenesis archive remains untested.",
+   "must_answer": "Is the MidiGenesis portable archive data-only (MGL, MIDI, JSON) and readable without the app version that wrote it, and has an export-import round trip on a second machine or clean profile been run? If the archive depends on the engine version to regenerate content, R4 inherits the environment-decay evidence.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1038/s41597-022-01143-6",
+     "title": "A large-scale study on research code quality and execution",
+     "authors": [
+      "Ana Trisovic",
+      "Matthew K. Lau",
+      "Thomas Pasquier",
+      "Merce Crosas"
+     ],
+     "year": 2022,
+     "venue": "Scientific Data 9:60",
+     "doi": "10.1038/s41597-022-01143-6",
+     "arxiv": null,
+     "openalex": "W3137174954",
+     "url": "https://doi.org/10.1038/s41597-022-01143-6",
+     "pdf_path": "docs/pdf/trisovic2022.pdf",
+     "locator": "Abstract (p. 1)",
+     "method": "Re-executed >9,000 R files from Harvard Dataverse replication packages (2010-2020) in a clean runtime, with and without automatic code cleaning.",
+     "finding": "74% of R files failed in the initial execution; 56% still failed after automatic code cleaning.",
+     "quote": "74% of R files failed to complete without error in the initial execution",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Deposited replication packages without captured environments; R only; one clean environment, so some failures are environment mismatch, which is exactly the transfer risk.",
+     "cache_sha256": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9"
+    },
+    {
+     "work_key": "doi:10.1109/icse55347.2025.00238",
+     "title": "Dockerfile Flakiness: Characterization and Repair",
+     "authors": [
+      "Taha Shabani",
+      "Noor Nashid",
+      "Parsa Alian",
+      "Ali Mesbah"
+     ],
+     "year": 2025,
+     "venue": "ICSE 2025",
+     "doi": "10.1109/ICSE55347.2025.00238",
+     "arxiv": "2408.05379",
+     "openalex": "W4411552880",
+     "url": "https://arxiv.org/abs/2408.05379",
+     "pdf_path": "docs/pdf/redteam-c09-dockerflaky-2408.05379.pdf",
+     "locator": "Abstract; Sec III.A (Filtering Phase)",
+     "method": "Built 18,055 Dockerized GitHub projects, then rebuilt the 8,132 that built weekly for nine months (32 times).",
+     "finding": "9,923 (54.96%) failed the initial build; of the 8,132 that built, 798 (9.81%) later failed intermittently without any Dockerfile change.",
+     "quote": "8,132 Dockerized projects, revealing that around 10% exhibit flaky behavior",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes",
+     "limitations": "Rebuilding from Dockerfile recipes, not reloading archived images (Boettiger recommends archiving the image tarball, which this does not test).",
+     "cache_sha256": "79c6b78a59374b8ef986ed4764adc23f2f62532b92a1b244b37f481b93bd23de"
+    },
+    {
+     "work_key": "openalex:W1778950907",
+     "title": "It worked yesterday: on (re-)performing electroacoustic music",
+     "authors": [
+      "Sebastian Berweck"
+     ],
+     "year": 2012,
+     "venue": "PhD thesis, University of Huddersfield",
+     "doi": null,
+     "arxiv": null,
+     "openalex": "W1778950907",
+     "url": "https://eprints.hud.ac.uk/id/eprint/17540/",
+     "pdf_path": "docs/pdf/redteam-c09-berweck2012-thesis.pdf",
+     "locator": "Sec 5.2.1 Material is lost or deteriorated (p. 169)",
+     "method": "Practice-based thesis with interviews of about two dozen composers; reports the InterPARES 2 (2004) survey of composer record keeping.",
+     "finding": "97% of surveyed composers attempt to keep digital files, yet 47% had lost files they valued through hardware or software obsolescence and 40% keep no record of their digital records; interviews suggested little change by 2012.",
+     "quote": "almost half (47 %) of the respondents have lost files they considered valuable",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "opposes",
+     "limitations": "Secondary report of a 2004 survey (sample size not given here); live-electronics practice, not symbolic workspaces; obsolescence of readers, not of archives per se. No DOI (institutional repository); identity by OpenAlex and the repository record.",
+     "cache_sha256": "6a5fe66681c092f0319aca11856b99d50f6807efb417885528ad039bf9bb1206"
+    },
+    {
+     "work_key": "doi:10.17615/fhkk-dv90",
+     "title": "Who's afraid of file format obsolescence? Evaluating file format endangerment levels and factors for the creation of a file format endangerment index",
+     "authors": [
+      "Heather Ryan"
+     ],
+     "year": 2014,
+     "venue": "PhD dissertation, University of North Carolina at Chapel Hill",
+     "doi": "10.17615/fhkk-dv90",
+     "arxiv": null,
+     "openalex": "W2955298743",
+     "url": "https://doi.org/10.17615/fhkk-dv90",
+     "pdf_path": "docs/pdf/redteam-c09-unc2014-format-obsolescence.pdf",
+     "locator": "Abstract",
+     "method": "Two Delphi studies collecting expert opinion on endangerment of 50 file formats and relevance of 21 endangerment factors.",
+     "finding": "Experts generally believed information in the rated formats will be accessible for 20 years or more, i.e. little short-term obsolescence risk for common formats.",
+     "quote": "the rated file formats will be accessible for 20 years or more",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "supports",
+     "limitations": "Expert opinion, not measured access; counted on the support side for fairness: it supports data-only archives in common open formats (MIDI, JSON, text), not executable environments.",
+     "cache_sha256": "0ac0424755d74ae736af81db995613bbcca30c69bb027223204722c005630af8"
+    }
+   ]
+  }
+ ],
+ "claim_verdict": "narrow: every reason survives only in a narrower scope. The mechanisms are well established by design (WAL recovery, immutable versions, branches, packaging), but each measured, independent study of those mechanisms in the red-team corpus found frequent failure when its assumptions were not verified, all C09 support for recoverability is either principle papers, author-run tool evaluations or qualitative music demonstrations, and MidiGenesis has run no recovery, reconstruction, branching or transfer test (X4 scope). \"Can improve computational recoverability and provenance\" should become a design-rationale claim scoped to stored score data, with fault injection and round-trip tests stated as unmet conditions.",
+ "strongest_counterargument": "C09 argues from mechanisms that the measured literature finds unreliable in practice, and offers no measurement of its own. Independent fault-injection and re-execution studies found 60 crash vulnerabilities in 11 widely used applications, including Git and Mercurial; 13 of 15 SSDs losing data under power cuts; fewer than 10% of past commits buildable in half of 80 Java projects; 74% of archived research scripts failing to run elsewhere; and 20-42% merge-conflict rates for parallel AI-agent branches. The supporting links are designs (Haerder and Reuter, Gray, Decibel, OrpheusDB), an author-run tool test (CDE) and three qualitative music demonstrations of in-session undo. The paper must either measure MidiGenesis recovery, revision round trip, branch promotion and archive transfer, or present C09 as a design rationale whose benefits are conditional and untested.",
+ "proposed_claim_wording": "Transactional, versioned workspace persistence is designed to support recovery to the last committed state, exact restoration of earlier stored score states, isolation of alternative drafts until promotion, and transfer of data-only snapshots in open formats. Measured studies show each of these fails often when its assumptions go unverified: storage-stack durability (60 crash vulnerabilities across 11 widely used applications, data loss in 13 of 15 SSDs under power faults), environments for regenerating past states (fewer than 10% of commits buildable in half of 80 projects), conflict-free recombination (13.6% of merges; 20-42% for parallel AI-agent branches) and captured dependencies (74% of archived scripts failing elsewhere). The history records changes made through the workspace, not the prompts, model versions or environment that caused them. MidiGenesis has not yet tested recovery, reconstruction, branching or transfer, so these are design properties, not measured results."
+}

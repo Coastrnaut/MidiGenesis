@@ -68,7 +68,7 @@ screening CSV were read).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C19.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
+- `docs/lab/paper/evidence/literature/C19.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
   (C19-R1..R4; all four `revised_text` values are "same").
 - `docs/lab/paper/scope.md` (computational-only systems paper; no listening tests; no claims of legal originality).
 
@@ -224,7 +224,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, limitation,
   survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C19.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C19.jsonl` as
   `{"ts","rp":"RP-156","reason","source","query","hits","screened"}`.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C19.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; every exclude carries a reason.

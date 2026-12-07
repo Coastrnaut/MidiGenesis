@@ -25,10 +25,10 @@ empty, and the theme agents read a1ce75bd (A), 9299b8e3 (B, D) and 8bd65cb9 (C) 
 ## Method
 
 - Inputs read: the four theme files (each passed `check_opportunities.py --theme`); the RP-176 re-read summary
-  (section Handed to RP-177 of docs/lab/paper/audit/reread-summary.md) and the `engineering_opportunities` arrays of
-  all 20 files docs/lab/paper/audit/reread-C01.json .. reread-C20.json (absent when the theme agents ran, present at
+  (section Handed to RP-177 of docs/lab/paper/archive/reread-audit/reread-summary.md) and the `engineering_opportunities` arrays of
+  all 20 files docs/lab/paper/archive/reread-audit/reread-C01.json .. reread-C20.json (absent when the theme agents ran, present at
   merge time); docs/lab/round6/ledger-proposal.json (184 features) and docs/lab/engineering/rounds/round6/round6-plan.md
-  for dedup; the cached full texts listed in docs/lab/paper/audit/manifest.json for the lead's own source checks.
+  for dedup; the cached full texts listed in docs/lab/paper/archive/reread-audit/manifest.json for the lead's own source checks.
   No new download and no scholarly API query was made by the lead.
 - Rule for read: a source counts only when its full text was opened (hash-verified cache or the gitignored
   open-access copies under docs/lab/pdf/); an RP-176 note is a pointer and counts only through the work it
@@ -1018,7 +1018,7 @@ features; see Method). Verdict `new` means no Round 6 feature requires the same 
 ## Source table
 
 Every work cited by a ranked direction. Read via = cached full text (hash-verified cache listed in
-docs/lab/paper/audit/manifest.json, or the gitignored docs/lab/pdf/ open-access downloads).
+docs/lab/paper/archive/reread-audit/manifest.json, or the gitignored docs/lab/pdf/ open-access downloads).
 
 | Work key | Locators | Directions | Read via |
 |---|---|---|---|
@@ -1129,8 +1129,8 @@ docs/lab/paper/audit/manifest.json, or the gitignored docs/lab/pdf/ open-access 
 
 ### RP-176 re-read notes: triage of all 60
 
-Source: section Handed to RP-177 of docs/lab/paper/audit/reread-summary.md and the `engineering_opportunities`
-arrays of docs/lab/paper/audit/reread-C01.json .. reread-C20.json (re-scanned at merge time, all 20 present).
+Source: section Handed to RP-177 of docs/lab/paper/archive/reread-audit/reread-summary.md and the `engineering_opportunities`
+arrays of docs/lab/paper/archive/reread-audit/reread-C01.json .. reread-C20.json (re-scanned at merge time, all 20 present).
 A note is a pointer, not a source: it became its own entry only when two of its works were read at the
 locator in the cached full text, a code gap was found at a real path:line and an offline test exists.
 

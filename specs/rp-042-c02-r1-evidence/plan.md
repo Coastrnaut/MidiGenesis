@@ -24,7 +24,7 @@ scratch directory.
 - Crossref and DataCite for identity.
 - Local PDF text extraction of cached files.
 
-**Storage**: `docs/lab/paper/lit/C02.json` (reason C02-R1 only), `lit/search-log-C02.jsonl`, `lit/screening-C02.csv`.
+**Storage**: `docs/lab/paper/evidence/literature/C02.json` (reason C02-R1 only), `lit/search-log-C02.jsonl`, `lit/screening-C02.csv`.
 PDFs are in `docs/pdf/` (gitignored).
 
 **Testing**:
@@ -83,11 +83,11 @@ specs/rp-042-c02-r1-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C02.json              reason C02-R1: links[], argument_note, (no_direct_search)
-docs/lab/paper/lit/search-log-C02.jsonl  appended lookup/query lines
-docs/lab/paper/lit/screening-C02.csv     appended screening rows
+docs/lab/paper/evidence/literature/C02.json              reason C02-R1: links[], argument_note, (no_direct_search)
+docs/lab/paper/evidence/literature/search-log-C02.jsonl  appended lookup/query lines
+docs/lab/paper/evidence/literature/screening-C02.csv     appended screening rows
 docs/pdf/                                cached PDFs (read only unless a copy is missing)
-docs/lab/paper/lit/candidates/scout-music/C02-R1.json   input (read only)
+docs/lab/paper/evidence/literature/candidates/scout-music/C02-R1.json   input (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

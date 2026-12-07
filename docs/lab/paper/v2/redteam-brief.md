@@ -27,7 +27,7 @@ independently and do not see each other's output.
 
 - `docs/lab/paper/v2/decision-rules.md`, `regrade-worksheet.*`, `README.md` and `deviation-log.md` (they state the
   grading rationale and expected branches; you judge the text against the evidence, not against the rules).
-- Earlier review answers (`peer-review/answers-*.md`, `review2/answers-*.md`) and claim-strength.md.
+- Earlier review answers (`archive/review-wave1/answers-*.md`, `archive/review-wave2/answers-*.md`) and claim-strength.md.
 - Any other red-team agent's output.
 
 ## Method

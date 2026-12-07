@@ -22,7 +22,7 @@ Implementation waits for "proceed".
 
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed); Crossref; `pdftotext`.
 
-**Storage**: `docs/lab/paper/lit/C19.json` (reason C19-R4 only), `lit/search-log-C19.jsonl`, `lit/screening-C19.csv`.
+**Storage**: `docs/lab/paper/evidence/literature/C19.json` (reason C19-R4 only), `lit/search-log-C19.jsonl`, `lit/screening-C19.csv`.
 PDFs in `docs/pdf/`: all three present with matching sha256 prefixes (research R1). Verification table:
 `specs/rp-113-c19-r4-evidence/verification.md`.
 
@@ -73,11 +73,11 @@ specs/rp-113-c19-r4-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C19.json              reason C19-R4: links[] (contrary[] only if a monotonic finding appears), argument_note(+revision)
-docs/lab/paper/lit/search-log-C19.jsonl  appended lookup lines tagged RP-113
-docs/lab/paper/lit/screening-C19.csv     appended screening rows (reason starts "RP-113:")
+docs/lab/paper/evidence/literature/C19.json              reason C19-R4: links[] (contrary[] only if a monotonic finding appears), argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C19.jsonl  appended lookup lines tagged RP-113
+docs/lab/paper/evidence/literature/screening-C19.csv     appended screening rows (reason starts "RP-113:")
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-eval/C19-R4.json   input (read only)
+docs/lab/paper/evidence/literature/candidates/scout-eval/C19-R4.json   input (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

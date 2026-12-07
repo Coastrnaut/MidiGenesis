@@ -20,7 +20,7 @@ and answers the overlap/outlier and non-monotone-optimum counterevidence. Resear
 **Primary Dependencies**: Crossref REST (plain User-Agent), OpenAlex (bearer header, never printed); cached PDFs
 `docs/pdf/nelias2022-commphys-swing.pdf`, `docs/pdf/srinivasamurthy2017-fdigh-hindustani.pdf`,
 `docs/pdf/polak2016-pbr-malian.pdf`; `pdftotext`
-**Storage**: `docs/lab/paper/lit/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv`; audit trace here
+**Storage**: `docs/lab/paper/evidence/literature/C16.json`, `lit/search-log-C16.jsonl`, `lit/screening-C16.csv`; audit trace here
 **Testing**: JSON parses; merged items carry all fields; note <= 4 sentences naming only counted or merged works;
 recomputed hashes equal recorded; `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -60,9 +60,9 @@ specs/rp-101-c16-r4-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C16.json              C16-R4.links (+Nelias, +Srinivasamurthy, +Polak), argument_note
-docs/lab/paper/lit/search-log-C16.jsonl  verification queries (tag RP-101)
-docs/lab/paper/lit/screening-C16.csv     one decision row per candidate
+docs/lab/paper/evidence/literature/C16.json              C16-R4.links (+Nelias, +Srinivasamurthy, +Polak), argument_note
+docs/lab/paper/evidence/literature/search-log-C16.jsonl  verification queries (tag RP-101)
+docs/lab/paper/evidence/literature/screening-C16.csv     one decision row per candidate
 docs/pdf/*.pdf                           read only (hash check, locator)
 ```
 

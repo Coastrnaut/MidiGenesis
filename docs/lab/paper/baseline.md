@@ -181,7 +181,7 @@ use rates), not as confirmatory comparisons.
 `docs/lab/paper/evidence-register.json`: status empty-awaiting-verification, 0 works, 0 links. Seed list has 5
 entry points (ComposerX, MuseCoco, ChatMusician, ByteComposer, an evaluation survey), not verified. The engineering
 source register (`docs/research/source-register.md`) references about 589 distinct S-IDs; reuse only after
-independent verification. `access-probes.jsonl` (8 lines) and `lit/` are untracked RP-002 work in progress.
+independent verification. `access-probes.jsonl` (8 lines) and `evidence/literature/` are untracked RP-002 work in progress.
 
 > Update 2026-12-03 (later): superseded. The regenerated register counts 366 of 460 proposed links (292 distinct
 > works); 80 of 80 reasons have at least 2 counted links, 76 have at least 3, and 8 have no counted direct link

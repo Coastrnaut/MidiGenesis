@@ -20,7 +20,7 @@ concession. Research only; no native build.
 OpenAlex bearer header from `openalex_key` (never printed) for OpenAlex IDs; cached PDFs
 `scirep2025-harmonicity-voices.pdf` and `ragert2014-plosone-streams.pdf` in `docs/pdf/` (pre-check 2026-12-03: both
 sha256 match)
-**Storage**: `docs/lab/paper/lit/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
 **Testing**: JSON parses; merged item fields present; note sentence count <= 4; hashes recomputed;
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -60,9 +60,9 @@ specs/rp-097-c15-r4-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C15.json              C15-R4.links (+Sci Rep 2025; Ragert only if its own results bear), argument_note
-docs/lab/paper/lit/search-log-C15.jsonl  verification queries tagged RP-097
-docs/lab/paper/lit/screening-C15.csv     2 candidate decisions (claim_reason C15-R4)
+docs/lab/paper/evidence/literature/C15.json              C15-R4.links (+Sci Rep 2025; Ragert only if its own results bear), argument_note
+docs/lab/paper/evidence/literature/search-log-C15.jsonl  verification queries tagged RP-097
+docs/lab/paper/evidence/literature/screening-C15.csv     2 candidate decisions (claim_reason C15-R4)
 docs/pdf/scirep2025-harmonicity-voices.pdf, ragert2014-plosone-streams.pdf   read only
 ```
 

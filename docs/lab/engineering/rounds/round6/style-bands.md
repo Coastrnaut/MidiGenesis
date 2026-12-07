@@ -7,7 +7,7 @@ claim reason. Offline, 0 USD; no literature search, download or reading beyond t
 
 The frozen file [style-bands-sources.json](style-bands-sources.json) (schema `mg.style_bands_sources.v1`, frozen
 2026-12-04 in the feature's plan commit, before any code) lists every verified link of
-`docs/lab/paper/lit/C13.json`, `C15.json` and `C16.json` whose finding quotes numbers (the finding text contains a
+`docs/lab/paper/evidence/literature/C13.json`, `C15.json` and `C16.json` whose finding quotes numbers (the finding text contains a
 digit): 52 sources, keyed `<claim reason>:<work_key>`, each with the finding copied verbatim as `quote`, the `locator`
 (page, section or table), the lit record path and the record's cache sha256. Quotes, locators and hashes were re-copied on 2026-12-04 after the research
 RP-176 record fixes; the source list, mapping table and result did not change. Later drift of a literature-only

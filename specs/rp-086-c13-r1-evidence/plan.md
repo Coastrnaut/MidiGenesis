@@ -17,7 +17,7 @@ generation methodology (Yin). No product code, no native build.
 **Language/Version**: Python 3 stdlib (`python -I`) one-liners for hashing and keyed JSON edits; Markdown/JSON/CSV
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed), Crossref (plain User-Agent), cached PDFs in
 `docs/pdf/` (gitignored); `pdftotext` if present, else Python reading of the PDF text layer
-**Storage**: `docs/lab/paper/lit/C13.json` (reason C13-R1 only), `lit/search-log-C13.jsonl`, `lit/screening-C13.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C13.json` (reason C13-R1 only), `lit/search-log-C13.jsonl`, `lit/screening-C13.csv`
 **Testing**: quickstart checks (counts, hashes, sentence count, write scope) and
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` (no product change)
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes; lead commits)
@@ -52,9 +52,9 @@ specs/rp-086-c13-r1-evidence/
 ```
 ### Research artifacts touched in Phase B
 ```text
-docs/lab/paper/lit/C13.json              reason C13-R1 only (links, argument_note)
-docs/lab/paper/lit/search-log-C13.jsonl  one line per verification query, tagged RP-086
-docs/lab/paper/lit/screening-C13.csv     one row per candidate decision
+docs/lab/paper/evidence/literature/C13.json              reason C13-R1 only (links, argument_note)
+docs/lab/paper/evidence/literature/search-log-C13.jsonl  one line per verification query, tagged RP-086
+docs/lab/paper/evidence/literature/screening-C13.csv     one row per candidate decision
 docs/pdf/                                cached PDFs (already present; gitignored)
 ```
 **Structure Decision**: reuse the umbrella pipeline; this feature edits only reason C13-R1 within `lit/C13.json` and

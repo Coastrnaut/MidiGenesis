@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R2'][0];print(len(r['links']),len(r.get('dropped_links',[])))"`
+1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R2'][0];print(len(r['links']),len(r.get('dropped_links',[])))"`
    Expected: links 3 + merged (up to 6), dropped_links 1.
 2. No link has a title starting "Hooked".
 3. Merged items carry `revision` 3, `merged_from`, `music_domain`, `verification`, `review_status` "awaiting re-review".

@@ -3,7 +3,7 @@
 Reviewer stance: hostile but fair, computational-systems venue (ISMIR / NIME / ICSE tools track).
 Material reviewed: `manuscript.md` (RP-034 draft, 963 lines), `experiments.md`, `preregistration.json`, `deviations.md`,
 `baseline.md`, `novelty-matrix.md`, `claim-evidence-matrix.csv`, `counterarguments.md`, `validation-report.md`,
-`lit/C01..C20.json`, `exp/*.py`, and the raw outputs in `out/paper-exp/run1/`. Every number below was recomputed with
+`evidence/literature/C01..C20.json`, `exp/*.py`, and the raw outputs in `out/paper-exp/run1/`. Every number below was recomputed with
 `python -I` from the raw JSON or JSONL files, or from the run artefacts (`gen/*.mgproj`, `x5/*.rt.mgproj`,
 `gen/*.analyze.json`). Three checks re-ran the pinned Release `midigenesis.exe` offline (`catalog`, `preview`); nothing
 else was executed. Line numbers refer to `manuscript.md`.
@@ -233,7 +233,7 @@ The design flaws in the preregistration itself (disclosed only as "ceiling"):
 ## 5. Citation audit against `claim-evidence-matrix.csv` (task 4)
 
 Method: every author-year citation in §1-§10 was mapped to its reason and checked against that reason's counted links
-(`counted == True`) and revised wording in `lit/C*.json`. "But see" citations were checked against
+(`counted == True`) and revised wording in `evidence/literature/C*.json`. "But see" citations were checked against
 `counterarguments.md`.
 
 **All 47 cited groups use counted links of a matching reason, or a listed contrary work.** No citation cites a work
@@ -413,7 +413,7 @@ All checks used only local files and the pinned binary offline:
 ## Round 2 (node checks)
 
 Recorded 2026-12-03 (RP-002 FR-007, T047). The independent per-node checks are the review files
-`docs/lab/paper/lit/review-round*-C##.json`: each was written by a reviewer who did not write the node, and its
+`docs/lab/paper/evidence/literature/review-round*-C##.json`: each was written by a reviewer who did not write the node, and its
 `node_review` holds the objections and its closure field (`closure`, `closure_verdict` or `closure_decision`; where a
 file has none, the `node_review` verdict) holds the resolution. Each line below names the latest review file with a
 `node_review` for that claim and maps its closure to the FR-007 verdict: **pass** = can close now or acceptable as is;
