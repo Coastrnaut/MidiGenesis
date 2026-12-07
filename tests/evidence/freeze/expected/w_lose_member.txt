@@ -1,0 +1,4 @@
+exit=7
+scripts/experiments/multiplicity_registry.json: family C02-R1 would lose a member; refused
+frozen=unchanged
+registry=unchanged

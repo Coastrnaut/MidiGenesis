@@ -499,6 +499,14 @@ FreezeWrite freezeWrite(const fs::path& root, std::size_t* entryCount) {
     return {kExitOk, msgs};
 }
 
+std::optional<mg::Json> readFrozen(const fs::path& root) {
+    return readJsonFile(root / pathFromUtf8(kFrozenFile), kFrozenFile);
+}
+std::optional<std::string> claimRulesSha256(const fs::path& root) { return rulesSha256(root); }
+std::vector<std::string> multiplicityProblems(const fs::path& root, const mg::Json& frozen, const FreezeLoad& l) {
+    return registryProblems(root, frozen, l);
+}
+
 std::vector<std::string> resultPProblems(const mg::Json& result, const std::string& entryId, const mg::Json& registry) {
     static const std::regex adjusted("holm|adjust|fdr|q_value", std::regex::icase);
     static const std::regex catalogArm("catalog:[a-z][a-z0-9 -]*");  // C30(a) narrowing pending (see freeze.h)

@@ -47,6 +47,11 @@ std::optional<std::string> entryMarginProblem(const FreezeEntry& e);
 mg::Json multiplicityRegistry(const FreezeLoad& l);
 std::string multiplicityText(const mg::Json& reg);
 
+// freeze.read_frozen (nullopt when absent; invalid JSON exits 5), freeze.rules_sha256, freeze.registry_problems.
+std::optional<mg::Json> readFrozen(const fs::path& root);
+std::optional<std::string> claimRulesSha256(const fs::path& root);
+std::vector<std::string> multiplicityProblems(const fs::path& root, const mg::Json& frozen, const FreezeLoad& l);
+
 // freeze.check: problems in freeze.py's order and wording (empty when frozen: OK).
 std::vector<std::string> freezeCheck(const fs::path& root, std::size_t* entryCount = nullptr);
 
