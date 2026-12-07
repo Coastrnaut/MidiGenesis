@@ -79221,8 +79221,8 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-06T13:12:00+00:00",
+      "updated_utc": "2026-12-07T00:18:56+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -79236,7 +79236,8 @@
         "R6 proposal evidence_expected: [\"docs/lab/engineering/rounds/round6/results/E-44/result.md\",\"docs/lab/engineering/rounds/round6/results/E-44/matrix.json\"]",
         "R6 proposal files: [\"tests/r6/e44/\",\"docs/lab/engineering/rounds/round6/results/E-44/\"]",
         "R6 proposal kind: experiment",
-        "R6 proposal cost: offline"
+        "R6 proposal cost: offline",
+        "amendment specs/801-mg-801-e44-effective-number-of-metrics-on-untouched-rea/amendments/001.md (2026-12-06): MG-897 (owner \"Want 480\", contract docs/lab/engineering/rounds/round6/contracts/engine-families.md) replaces preregistration mismatch 1 and the 120-row design with 480 realisations over 4 engine families; spec.md unchanged"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -87320,7 +87321,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T00:00:36+00:00",
+  "updated_utc": "2026-12-07T00:19:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
