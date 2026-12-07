@@ -39,7 +39,9 @@ def expect(ok, what):
 
 
 def canon(x):
-    return json.dumps(x, sort_keys=True)
+    """Canonical JSON as the analyses write it: non-finite floats as null (the old `clean`, applied in `write`), so an
+    old infinite TOST bound or NaN rule-of-three bound equals the studio's null."""
+    return json.dumps(R.clean(x), sort_keys=True)
 
 
 def old_functions(path, names, env):
