@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -104,5 +105,66 @@ std::vector<std::size_t> drawIndices(RandomStream& rng, std::size_t n, int level
 std::vector<std::pair<std::size_t, std::size_t>> drawClusterUnits(RandomStream& rng, const std::vector<std::size_t>& clusterSizes);
 // One sign-flip arrangement of the permutation test: flipped[i] = !(rng.random() < 0.5).
 std::vector<bool> drawFlips(PyRandom& rng, std::size_t n);
+
+// ---------------------------------------------------------------- shared numerics (stats.py names; MG-899)
+inline constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+double quantile7(std::vector<double> values, double p);   // Hyndman-Fan type 7; NaN without values
+double mean(const std::vector<double>& v);                // stats.mean: plain loop; NaN without values
+double median(const std::vector<double>& v);
+std::vector<double> finite(const std::vector<double>& v); // `_finite`: the finite values as floats
+double phi(double x);                                     // `_phi`
+double phiInv(double p);                                  // `_phi_inv` (bisection, 200 steps)
+double zOf(double level);                                 // `_z`
+double binomCdf(std::int64_t k, std::int64_t n, double p);  // `_binom_cdf` (log space, CPython sum)
+// "difference" / "equivalent within +/-m" / "difference but within margin" / "inconclusive"
+std::string equivalenceOutcome(bool different, bool equivalent, double margin);
+// `effect_row`: {effect, estimate, interval, level, method, n_units, n_clusters, zeros} plus `extra` keys.
+Json effectRow(const std::string& effect, double estimate, double low, double high, const std::string& method,
+               std::int64_t nUnits, std::int64_t nClusters, std::int64_t zeros, double level, const Json& extra = Json::object());
+
+// ---------------------------------------------------------------- bootstrap engine (stats.py `_boot_values`; MG-899)
+using Statistic = std::function<double(const std::vector<double>&)>;
+struct BootValues {
+    std::vector<double> values;   // statistics of the resamples that are defined
+    std::int64_t undefined = 0;   // resamples whose statistic is NaN
+};
+BootValues bootValues(const Statistic& stat, int resamples, std::uint64_t seed, const std::vector<double>* units,
+                      const std::vector<std::vector<double>>* clusters);
+std::pair<double, double> limits(const std::vector<double>& vals, double level);  // `_limits`
+Json percentileBootstrapCi(const std::vector<double>& units, const Statistic& stat, int resamples, std::uint64_t seed,
+                           double level, const std::string& effect, std::int64_t zeros = 0);
+Json clusterBootstrapCi(const std::vector<std::vector<double>>& clusters, const Statistic& stat, int resamples,
+                        std::uint64_t seed, double level, const std::string& effect, std::int64_t zeros = 0);
+
+// ---------------------------------------------------------------- paired tests and effects (MG-899)
+// `_signed_ranks` + `wilcoxon_signed_rank`: keys pairs, zeros, n, w_plus, w_minus, p_two_sided, p_greater, p_less,
+// exact, ties, min_attainable_p. zeroMethod "wilcox" or "pratt" (std::invalid_argument otherwise).
+struct SignedRanks {
+    std::vector<std::int64_t> doubled;
+    double wPlus = 0.0, wMinus = 0.0;
+    std::int64_t pairs = 0, zeros = 0;
+    double tieCorrection = 0.0;
+    bool ties = false, pratt = false;
+};
+SignedRanks signedRanks(const std::vector<double>& diffs, const std::string& zeroMethod = "wilcox");
+Json wilcoxonSignedRank(const std::vector<double>& diffs, const std::string& zeroMethod = "wilcox");
+double rankBiserial(const SignedRanks& r);
+Json signTest(const std::vector<double>& diffs, const std::string& zeroMethod = "drop");  // keys n, positive, negative, zeros, p_*
+// Sign-flip permutation test (keys n, mean, p_two_sided, exact, and flips and seed when sampled).
+Json permutationTest(const std::vector<double>& diffs, std::uint64_t seed = kMultiverseSeed, int flips = kPermutationFlips);
+double walshMedian(const std::vector<double>& d);
+// `hodges_lehmann`: percentile (or, with clusters, cluster) bootstrap row of the Walsh median, zeros counted.
+Json hodgesLehmann(const std::vector<double>& diffs, int resamples = kBootstrapResamples, std::uint64_t seed = kBootstrapSeed,
+                   double level = 0.95);
+Json hodgesLehmannClustered(const std::vector<std::vector<double>>& clusters, int resamples = kBootstrapResamples,
+                            std::uint64_t seed = kBootstrapSeed, double level = 0.95);
+// `hl_exact_interval`: ((low, high), C); (-inf, inf) and 0 when n is too small.
+std::pair<std::pair<double, double>, std::int64_t> hlExactInterval(const std::vector<double>& diffs, double level = 0.90);
+// `tost_paired` (margin must be a positive finite number: std::invalid_argument otherwise).
+Json tostPaired(const std::vector<double>& diffs, double margin, bool marginIsInt = false);
+// `power_wilcoxon` and `mde` over it (`mde` returns NaN where stats.py returns None).
+Json powerWilcoxon(std::int64_t n, double effect, double alpha = 0.05, int reps = kPowerReps, std::uint64_t seed = kPowerSeed);
+double mde(const std::function<double(double)>& powerOfEffect, double target = kPowerTarget, double lo = 0.0, double hi = 5.0,
+           double tol = 0.005);
 
 }  // namespace mg::xstats

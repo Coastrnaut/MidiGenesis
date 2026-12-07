@@ -343,6 +343,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
+                                      "hl",              // MG-899: stats paired --hl
                                       "originality-screen"};  // MG-893: export --originality-screen
 
 struct Parsed {
@@ -691,6 +692,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
+            if (row->name.rfind("stats ", 0) == 0)  // MG-899..MG-902: stats options (numbers and booleans parsed, else the string)
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"data", "data"}, {"test", "test"}, {"zero-method", "zero_method"},
+                                               {"alternative", "alternative"}, {"hl", "hl"}, {"resamples", "resamples"}, {"seed", "seed"},
+                                               {"level", "level"}, {"mde-power", "mde_power"}, {"alpha", "alpha"}, {"reps", "reps"},
+                                               {"tost-margin", "tost_margin"}})
+                    if (p.has(opt)) {
+                        auto j = Json::parse(p.get(opt));
+                        params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));
+                    }
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));

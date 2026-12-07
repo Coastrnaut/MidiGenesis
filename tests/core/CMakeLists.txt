@@ -800,6 +800,9 @@ foreach(_r7 IN ITEMS portable_math python_rng draw_order)
     add_test(NAME core.r7_stats_${_r7} COMMAND mg_core_tests r7_stats_check ${_r7} "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins")
     set_tests_properties(core.r7_stats_${_r7} PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_${_r7}: OK" TIMEOUT 300)
 endforeach()
+# MG-899: the paired methods against the MG-721 reference files
+add_test(NAME core.r7_stats_paired COMMAND mg_core_tests r7_stats_check paired "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
+set_tests_properties(core.r7_stats_paired PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_paired: OK" TIMEOUT 300)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).

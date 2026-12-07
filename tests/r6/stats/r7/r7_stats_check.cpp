@@ -4,6 +4,7 @@
 //   r7_stats_check portable_math <pins dir>   core.r7_stats_portable_math
 //   r7_stats_check python_rng <pins dir>      core.r7_stats_python_rng
 //   r7_stats_check draw_order <pins dir>      core.r7_stats_draw_order
+//   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -11,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <initializer_list>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -223,6 +225,84 @@ int drawOrder(const std::string& dir) {
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-721 reference files (stats.py check_reference rule)
+std::vector<double> numbers(const mg::Json& a) {
+    std::vector<double> v;
+    if (a.isArray())
+        for (const auto& x : a.asArray()) v.push_back(mg::xstats::isPyNumber(x) ? mg::xstats::pyNumber(x) : std::nan(""));
+    return v;
+}
+
+// stats.py `_close`: lists element-wise, null expected means undefined (NaN or null), otherwise |got - want| <= tol.
+bool closeTo(const mg::Json& got, const mg::Json& want, double tol) {
+    if (want.isArray()) {
+        if (!got.isArray() || got.size() != want.size()) return false;
+        for (std::size_t i = 0; i < want.size(); ++i)
+            if (!closeTo(got.asArray()[i], want.asArray()[i], tol)) return false;
+        return true;
+    }
+    const bool gotUndefined = got.isNull() || (got.isNumber() && std::isnan(got.asDouble()));
+    if (want.isNull()) return gotUndefined;
+    return !gotUndefined && (got.isNumber() || got.isBool()) && std::fabs(got.asDouble() - want.asDouble()) <= tol;
+}
+
+mg::Json fields(const mg::Json& r, std::initializer_list<const char*> names) {
+    mg::Json o = mg::Json::object();
+    for (const char* n : names) o[n] = r[n];
+    return o;
+}
+
+// The REFERENCE_CALLS of the methods ported so far; returns null Json for an id not yet ported.
+mg::Json referenceCall(const std::string& id, const mg::Json& a) {
+    using namespace mg::xstats;
+    if (id == "wilcoxon_signed_rank_exact") return fields(wilcoxonSignedRank(numbers(a["diffs"])), {"w_plus", "p_two_sided", "p_greater", "p_less"});
+    if (id == "sign_test") return fields(signTest(numbers(a["diffs"])), {"n", "p_two_sided", "p_greater", "p_less"});
+    if (id == "hodges_lehmann") {
+        mg::Json o = mg::Json::object();
+        o["estimate"] = hodgesLehmann(numbers(a["diffs"]), 1)["estimate"];
+        return o;
+    }
+    if (id == "tost") return fields(tostPaired(numbers(a["diffs"]), pyNumber(a["margin"]), a["margin"].isInt()), {"p_lower", "p_upper", "p_tost", "interval90"});
+    if (id == "permutation_test") {
+        mg::Json o = mg::Json::object();
+        o["p_two_sided"] = permutationTest(numbers(a["diffs"]))["p_two_sided"];
+        return o;
+    }
+    return mg::Json();
+}
+
+int referenceFiles(const std::string& dir, std::initializer_list<const char*> ids, const char* label) {
+    int cases = 0;
+    for (const char* id : ids) {
+        mg::Json doc;
+        if (!loadJson(dir + "/" + id + ".json", doc)) {
+            expect(false, std::string("cannot read reference ") + id);
+            continue;
+        }
+        std::string fn;
+        for (const auto& [mid, f] : mg::xstats::validatedMethods())
+            if (mid == id) fn = f;
+        expect(doc["id"].asString() == id && !fn.empty() && doc["function"].asString() == fn, std::string(id) + ": id or function differs from VALIDATED_METHODS");
+        for (const auto& c : doc["cases"].asArray()) {
+            ++cases;
+            const std::string name = std::string(id) + "/" + c["name"].asString();
+            mg::Json got;
+            try {
+                got = referenceCall(id, c["args"]);
+            } catch (const std::exception& e) {
+                expect(false, name + ": " + e.what());
+                continue;
+            }
+            const double tol = c.contains("tolerance") ? c["tolerance"].asDouble() : mg::xstats::kToleranceClosed;
+            for (const auto& [key, want] : c["expect"].asObject())
+                expect(closeTo(got[key], want, tol), name + ": " + key + " = " + got[key].dump() + ", expected " + want.dump());
+        }
+    }
+    if (failures) return 1;
+    std::printf("%s: OK (%d reference cases, %d checks)\n", label, cases, checked);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
@@ -231,7 +311,9 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
         if (mode == "portable_math") return portableMath(argv[2]);
         if (mode == "python_rng") return pythonRng(argv[2]);
         if (mode == "draw_order") return drawOrder(argv[2]);
+        if (mode == "paired")  // MG-899
+            return referenceFiles(argv[2], {"wilcoxon_signed_rank_exact", "sign_test", "permutation_test", "hodges_lehmann", "tost"}, "r7_stats_paired");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir>\n");
+    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired <reference dir>\n");
     return 2;
 }
