@@ -37,10 +37,10 @@ Independent test: written bytes have the Python writers' sha256.
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T010 Run the Python oracles once on the T001/T005 inputs (scratch script, not committed) and commit the expected JSON and sha256 values in tests/fixtures/r7/smf/expected/; record the script, inputs by class and per-field verdicts in specs/917-mg-917-studio-smf-dump-and-diff/equivalence.md with path-map row proposals
-- [ ] T011 cli.r7_smf and cli.r7_smf_write in tests/r7/smf/smf_cli.cmake on both hosts: dump and diff equal the expected JSON, write sha256 equal pinned values, failure exits (2, 3, 4, 5, 7), dry run, the regeneration check of the real fixtures and the condition-9 key-presence list; registered in tests/cli/CMakeLists.txt
+- [ ] T011 cli.r7_smf and cli.r7_smf_write in tests/r7/smf/smf_cli.cmake on both hosts: dump and diff equal the expected JSON, write sha256 equal pinned values, failure exits (2, 3, 4, 5, 7), dry run, the regeneration check of the real fixtures, the condition-9 key-presence list and determinism (a repeat run is byte-identical and no output contains an absolute path, FR-010); registered in tests/cli/CMakeLists.txt
 - [ ] T012 Regenerate the command catalog, studio action audit and the studio.py client api block (`cmake -DCLASS=catalogs -P cmake/goldens_update.cmake`)
 - [ ] T013 Release build and `ctest -R "^(core\.r7_smf_dump|cli\.r7_smf|core\.r7_smf_write|cli\.r7_smf_write)$"` through the build token
-- [ ] T014 Merge main, full Release ctest (group run, after MG-919), fix fallout
+- [ ] T014 Merge main, full Release ctest (group run, after MG-919), fix fallout; confirm `git diff main -- scripts/experiments` is empty (FR-014)
 
 ## Dependencies
 
