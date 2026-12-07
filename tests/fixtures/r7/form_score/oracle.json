@@ -26,7 +26,7 @@
    "input": "mgl/genres/lofi_hiphop.mgl",
    "kind": "fixture",
    "name": "lofi_hiphop",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "target": "INTRO,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -45,7 +45,7 @@
    "input": "r7/form_score/lofi_hiphop.flat.mgl",
    "kind": "flat",
    "name": "lofi_hiphop.flat",
-   "smf_sha256": "3789af1fe9737c7e61092d42ac728b50b7e0846c9a9aa028ce1db58b5eca839b",
+   "smf_sha256": "6e2bf5b6d9e2b1d9d16d853be463e48694e6714dad80e99fb739817a3854d48b",
    "target": "INTRO,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -82,7 +82,7 @@
    "input": "mgl/genres/pop.mgl",
    "kind": "fixture",
    "name": "pop",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "target": "INTRO,VERSE,BUILD,CHORUS,VERSE,BUILD,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -101,7 +101,7 @@
    "input": "r7/form_score/pop.flat.mgl",
    "kind": "flat",
    "name": "pop.flat",
-   "smf_sha256": "f74e893188e33c1984ceb39e089b80486be4ddf5a16a301ce70ba64c5454b8ae",
+   "smf_sha256": "e3283bc513e55e8a42c4940440fddb37fe9c456787d959bab80f5fc6adad2809",
    "target": "INTRO,VERSE,BUILD,CHORUS,VERSE,BUILD,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -134,7 +134,7 @@
    "input": "mgl/genres/rnb.mgl",
    "kind": "fixture",
    "name": "rnb",
-   "smf_sha256": "3b0045feb3834f2ae4fad314602528047eccbf9a29f00e50bddff6a4d12c0fb2",
+   "smf_sha256": "2b5cfdb96fd7adbfa2fe4f16664f0d4e9553f95be2fe82cabb8fed2f7c058fcb",
    "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -153,7 +153,7 @@
    "input": "r7/form_score/rnb.flat.mgl",
    "kind": "flat",
    "name": "rnb.flat",
-   "smf_sha256": "5ae8b28d5e0ad4a38827e07c9d1d14b957001aa02c0606e4edf1faa9761f594c",
+   "smf_sha256": "81f2a8bf7cca8d28c50456709e5cda56de6497517085de650c16170bcd1cc037",
    "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -186,7 +186,7 @@
    "input": "mgl/genres/rock.mgl",
    "kind": "fixture",
    "name": "rock",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -205,7 +205,7 @@
    "input": "r7/form_score/rock.flat.mgl",
    "kind": "flat",
    "name": "rock.flat",
-   "smf_sha256": "6e42a1adc28dc6463cce600bec56ce5ef0669a875369290e2d0dfd4e334c48d0",
+   "smf_sha256": "e918cfae7e33691cfcbe085fc1a1469de8540161f0e1157ca17dbc2c9e1adcbe",
    "target": "INTRO,VERSE,CHORUS,VERSE,CHORUS,BRIDGE,CHORUS,OUTRO"
   },
   {
@@ -236,7 +236,7 @@
    "input": "mgl/genres/trap.mgl",
    "kind": "fixture",
    "name": "trap",
-   "smf_sha256": "706731204d493bb2e3af337f07b555dbf404e0796157c1d76158ef6521939180",
+   "smf_sha256": "26e49417f68e7adeeae1dee591654d44609c109240d4b61dbec2d135c1863042",
    "target": "INTRO,CHORUS,VERSE,CHORUS,VERSE,CHORUS,OUTRO"
   },
   {
@@ -255,7 +255,7 @@
    "input": "r7/form_score/trap.flat.mgl",
    "kind": "flat",
    "name": "trap.flat",
-   "smf_sha256": "88cf4c40f1870b2683eb9ee40032e4ea9d899caa077f1fe65aa29822fd345923",
+   "smf_sha256": "57ba285121c8ffd3b10c0ff760a6ef6e40f0514d913634b410359ec3ea3ecfe7",
    "target": "INTRO,CHORUS,VERSE,CHORUS,VERSE,CHORUS,OUTRO"
   },
   {

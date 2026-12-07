@@ -18,7 +18,7 @@
    "name": "pop-S01-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S01",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -38,7 +38,7 @@
    "name": "pop-S01-e57",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -59,7 +59,7 @@
    "name": "pop-S01-e63",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -80,7 +80,7 @@
    "name": "pop-S02-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S02",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -100,7 +100,7 @@
    "name": "pop-S02-e57",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -121,7 +121,7 @@
    "name": "pop-S02-e63",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -142,7 +142,7 @@
    "name": "pop-S03-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S03",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -162,7 +162,7 @@
    "name": "pop-S03-e57",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -183,7 +183,7 @@
    "name": "pop-S03-e63",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -204,7 +204,7 @@
    "name": "pop-S04-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S04",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -224,7 +224,7 @@
    "name": "pop-S04-e57",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -245,7 +245,7 @@
    "name": "pop-S04-e63",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -266,7 +266,7 @@
    "name": "pop-S05-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S05",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -286,7 +286,7 @@
    "name": "pop-S05-e57",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -307,7 +307,7 @@
    "name": "pop-S05-e63",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -318,7 +318,7 @@
    "name": "pop-S06-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S06",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -338,7 +338,7 @@
    "name": "pop-S06-e57",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -359,7 +359,7 @@
    "name": "pop-S06-e63",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -380,7 +380,7 @@
    "name": "pop-S07-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S07",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -400,7 +400,7 @@
    "name": "pop-S07-e57",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -421,7 +421,7 @@
    "name": "pop-S07-e63",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -442,7 +442,7 @@
    "name": "pop-S08-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S08",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -462,7 +462,7 @@
    "name": "pop-S08-e57",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -483,7 +483,7 @@
    "name": "pop-S08-e63",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -504,7 +504,7 @@
    "name": "pop-S09-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S09",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -524,7 +524,7 @@
    "name": "pop-S09-e57",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -545,7 +545,7 @@
    "name": "pop-S09-e63",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -566,7 +566,7 @@
    "name": "pop-S10-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S10",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -586,7 +586,7 @@
    "name": "pop-S10-e57",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -607,7 +607,7 @@
    "name": "pop-S10-e63",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -618,7 +618,7 @@
    "name": "pop-S11-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S11",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -638,7 +638,7 @@
    "name": "pop-S11-e57",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -659,7 +659,7 @@
    "name": "pop-S11-e63",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -680,7 +680,7 @@
    "name": "pop-S12-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S12",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -700,7 +700,7 @@
    "name": "pop-S12-e57",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -721,7 +721,7 @@
    "name": "pop-S12-e63",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -742,7 +742,7 @@
    "name": "pop-S13-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S13",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -762,7 +762,7 @@
    "name": "pop-S13-e57",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -783,7 +783,7 @@
    "name": "pop-S13-e63",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -804,7 +804,7 @@
    "name": "pop-S14-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": "S14",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -824,7 +824,7 @@
    "name": "pop-S14-e57",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -845,7 +845,7 @@
    "name": "pop-S14-e63",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -866,7 +866,7 @@
    "name": "pop-B1-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -886,7 +886,7 @@
    "name": "pop-B1-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -907,7 +907,7 @@
    "name": "pop-B1-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -928,7 +928,7 @@
    "name": "pop-bt2-e56",
    "plan": "mgl/genres/pop.mgl",
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -948,7 +948,7 @@
    "name": "pop-bt2-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -969,7 +969,7 @@
    "name": "pop-bt2-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "b011f09c21326cd1a40570ecf9372c805ae905815a9def2a8dfb7b8cc8a736a2",
+   "smf_sha256": "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
    "song": "mgl/genres/pop.mgl"
   },
   {
@@ -990,7 +990,7 @@
    "name": "rock-S01-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S01",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1010,7 +1010,7 @@
    "name": "rock-S01-e57",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1031,7 +1031,7 @@
    "name": "rock-S01-e63",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1052,7 +1052,7 @@
    "name": "rock-S02-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S02",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1072,7 +1072,7 @@
    "name": "rock-S02-e57",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1093,7 +1093,7 @@
    "name": "rock-S02-e63",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1114,7 +1114,7 @@
    "name": "rock-S03-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S03",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1134,7 +1134,7 @@
    "name": "rock-S03-e57",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1155,7 +1155,7 @@
    "name": "rock-S03-e63",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1176,7 +1176,7 @@
    "name": "rock-S04-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S04",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1196,7 +1196,7 @@
    "name": "rock-S04-e57",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1217,7 +1217,7 @@
    "name": "rock-S04-e63",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1238,7 +1238,7 @@
    "name": "rock-S05-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S05",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1258,7 +1258,7 @@
    "name": "rock-S05-e57",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1279,7 +1279,7 @@
    "name": "rock-S05-e63",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1290,7 +1290,7 @@
    "name": "rock-S06-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S06",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1310,7 +1310,7 @@
    "name": "rock-S06-e57",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1331,7 +1331,7 @@
    "name": "rock-S06-e63",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1352,7 +1352,7 @@
    "name": "rock-S07-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S07",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1372,7 +1372,7 @@
    "name": "rock-S07-e57",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1393,7 +1393,7 @@
    "name": "rock-S07-e63",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1414,7 +1414,7 @@
    "name": "rock-S08-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S08",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1434,7 +1434,7 @@
    "name": "rock-S08-e57",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1455,7 +1455,7 @@
    "name": "rock-S08-e63",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1476,7 +1476,7 @@
    "name": "rock-S09-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S09",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1496,7 +1496,7 @@
    "name": "rock-S09-e57",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1517,7 +1517,7 @@
    "name": "rock-S09-e63",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1538,7 +1538,7 @@
    "name": "rock-S10-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S10",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1558,7 +1558,7 @@
    "name": "rock-S10-e57",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1579,7 +1579,7 @@
    "name": "rock-S10-e63",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1590,7 +1590,7 @@
    "name": "rock-S11-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S11",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1610,7 +1610,7 @@
    "name": "rock-S11-e57",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1631,7 +1631,7 @@
    "name": "rock-S11-e63",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1652,7 +1652,7 @@
    "name": "rock-S12-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S12",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1672,7 +1672,7 @@
    "name": "rock-S12-e57",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1693,7 +1693,7 @@
    "name": "rock-S12-e63",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1714,7 +1714,7 @@
    "name": "rock-S13-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S13",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1734,7 +1734,7 @@
    "name": "rock-S13-e57",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1755,7 +1755,7 @@
    "name": "rock-S13-e63",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1776,7 +1776,7 @@
    "name": "rock-S14-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": "S14",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1796,7 +1796,7 @@
    "name": "rock-S14-e57",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1817,7 +1817,7 @@
    "name": "rock-S14-e63",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1838,7 +1838,7 @@
    "name": "rock-B1-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1858,7 +1858,7 @@
    "name": "rock-B1-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1879,7 +1879,7 @@
    "name": "rock-B1-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1900,7 +1900,7 @@
    "name": "rock-bt2-e56",
    "plan": "mgl/genres/rock.mgl",
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1920,7 +1920,7 @@
    "name": "rock-bt2-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1941,7 +1941,7 @@
    "name": "rock-bt2-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "6ce78917bd3cc1e32f0db5897457902c79cac56cae64f18d33251474f84bceb3",
+   "smf_sha256": "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
    "song": "mgl/genres/rock.mgl"
   },
   {
@@ -1962,7 +1962,7 @@
    "name": "lofi_hiphop-S01-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S01",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -1982,7 +1982,7 @@
    "name": "lofi_hiphop-S01-e57",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2003,7 +2003,7 @@
    "name": "lofi_hiphop-S01-e63",
    "plan": null,
    "prompt_id": "S01",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2024,7 +2024,7 @@
    "name": "lofi_hiphop-S02-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S02",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2044,7 +2044,7 @@
    "name": "lofi_hiphop-S02-e57",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2065,7 +2065,7 @@
    "name": "lofi_hiphop-S02-e63",
    "plan": null,
    "prompt_id": "S02",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2086,7 +2086,7 @@
    "name": "lofi_hiphop-S03-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S03",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2106,7 +2106,7 @@
    "name": "lofi_hiphop-S03-e57",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2127,7 +2127,7 @@
    "name": "lofi_hiphop-S03-e63",
    "plan": null,
    "prompt_id": "S03",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2148,7 +2148,7 @@
    "name": "lofi_hiphop-S04-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S04",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2168,7 +2168,7 @@
    "name": "lofi_hiphop-S04-e57",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2189,7 +2189,7 @@
    "name": "lofi_hiphop-S04-e63",
    "plan": null,
    "prompt_id": "S04",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2210,7 +2210,7 @@
    "name": "lofi_hiphop-S05-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S05",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2230,7 +2230,7 @@
    "name": "lofi_hiphop-S05-e57",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2251,7 +2251,7 @@
    "name": "lofi_hiphop-S05-e63",
    "plan": null,
    "prompt_id": "S05",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2262,7 +2262,7 @@
    "name": "lofi_hiphop-S06-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S06",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2282,7 +2282,7 @@
    "name": "lofi_hiphop-S06-e57",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2303,7 +2303,7 @@
    "name": "lofi_hiphop-S06-e63",
    "plan": null,
    "prompt_id": "S06",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2324,7 +2324,7 @@
    "name": "lofi_hiphop-S07-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S07",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2344,7 +2344,7 @@
    "name": "lofi_hiphop-S07-e57",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2365,7 +2365,7 @@
    "name": "lofi_hiphop-S07-e63",
    "plan": null,
    "prompt_id": "S07",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2386,7 +2386,7 @@
    "name": "lofi_hiphop-S08-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S08",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2406,7 +2406,7 @@
    "name": "lofi_hiphop-S08-e57",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2427,7 +2427,7 @@
    "name": "lofi_hiphop-S08-e63",
    "plan": null,
    "prompt_id": "S08",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2448,7 +2448,7 @@
    "name": "lofi_hiphop-S09-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S09",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2468,7 +2468,7 @@
    "name": "lofi_hiphop-S09-e57",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2489,7 +2489,7 @@
    "name": "lofi_hiphop-S09-e63",
    "plan": null,
    "prompt_id": "S09",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2510,7 +2510,7 @@
    "name": "lofi_hiphop-S10-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S10",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2530,7 +2530,7 @@
    "name": "lofi_hiphop-S10-e57",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2551,7 +2551,7 @@
    "name": "lofi_hiphop-S10-e63",
    "plan": null,
    "prompt_id": "S10",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2562,7 +2562,7 @@
    "name": "lofi_hiphop-S11-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S11",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2582,7 +2582,7 @@
    "name": "lofi_hiphop-S11-e57",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2603,7 +2603,7 @@
    "name": "lofi_hiphop-S11-e63",
    "plan": null,
    "prompt_id": "S11",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2624,7 +2624,7 @@
    "name": "lofi_hiphop-S12-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S12",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2644,7 +2644,7 @@
    "name": "lofi_hiphop-S12-e57",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2665,7 +2665,7 @@
    "name": "lofi_hiphop-S12-e63",
    "plan": null,
    "prompt_id": "S12",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2686,7 +2686,7 @@
    "name": "lofi_hiphop-S13-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S13",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2706,7 +2706,7 @@
    "name": "lofi_hiphop-S13-e57",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2727,7 +2727,7 @@
    "name": "lofi_hiphop-S13-e63",
    "plan": null,
    "prompt_id": "S13",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2748,7 +2748,7 @@
    "name": "lofi_hiphop-S14-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": "S14",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2768,7 +2768,7 @@
    "name": "lofi_hiphop-S14-e57",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2789,7 +2789,7 @@
    "name": "lofi_hiphop-S14-e63",
    "plan": null,
    "prompt_id": "S14",
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2810,7 +2810,7 @@
    "name": "lofi_hiphop-B1-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2830,7 +2830,7 @@
    "name": "lofi_hiphop-B1-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2851,7 +2851,7 @@
    "name": "lofi_hiphop-B1-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2872,7 +2872,7 @@
    "name": "lofi_hiphop-bt2-e56",
    "plan": "mgl/genres/lofi_hiphop.mgl",
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2892,7 +2892,7 @@
    "name": "lofi_hiphop-bt2-e57",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   },
   {
@@ -2913,7 +2913,7 @@
    "name": "lofi_hiphop-bt2-e63",
    "plan": null,
    "prompt_id": null,
-   "smf_sha256": "c13aace945b4713e93a2d15bc3fdd4e2f42d1e3ddb89ee642b95048d59d4804b",
+   "smf_sha256": "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
    "song": "mgl/genres/lofi_hiphop.mgl"
   }
  ],
