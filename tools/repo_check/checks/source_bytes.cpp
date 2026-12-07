@@ -24,13 +24,12 @@ struct AllowEntry {
     const char* reason;
 };
 
-// The three files with lone CR bytes found by the WSL trial of 2026-12-07; MG-985 (mg_core GCC/Clang part 2) normalises
-// them. Chore C45 does not edit them.
+// Lone CR bytes found by the WSL trial of 2026-12-07. The two B3 files (critique_counterfactual.cpp,
+// mgl_theme_follow_check.cpp) were fixed on main by the macOS commit 54f0f6ea0; diagnostic.cpp is normalised by MG-985
+// (mg_core GCC/Clang part 2). Chore C45 does not edit it.
 const std::vector<AllowEntry>& allowlist() {
     static const std::vector<AllowEntry> list = {
         {"src/mgl/diagnostic.cpp", "MG-985", "46 CR CR LF line ends; normalised by MG-985 beside B3"},
-        {"src/orchestration/critique_counterfactual.cpp", "MG-985", "lone CR (WSL finding B3); fixed by MG-985"},
-        {"tests/core_standalone/mgl_theme_follow_check.cpp", "MG-985", "lone CR (WSL finding B3); fixed by MG-985"},
     };
     return list;
 }
