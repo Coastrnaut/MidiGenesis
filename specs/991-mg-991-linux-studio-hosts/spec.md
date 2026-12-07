@@ -137,7 +137,21 @@ values off Windows.
 
 ### Session 2026-12-07
 
-(Recorded by `/speckit-clarify`.)
+Resolved by the group agent with documented, reversible defaults (autonomous run rule; no question asked):
+
+- Q: Which commands are pinned for Windows byte-identity? → A: Commands whose output depends only on the binary and
+  committed dev fixtures (no clock, host, path or version string): `midigenesis_studio_core studio --help --json`,
+  `midigenesis_ws studio --help --json`, the MGL grammar in JSON and EBNF from `midigenesis`, and `midigenesis` MGL
+  validation of a committed dev fixture. Pins live in tests/r7/linux_qt/host-pins.txt (FR-001).
+- Q: "SetErrorMode kept on Windows": should the hosts start suppressing dialogs? → A: No behaviour change. No studio host
+  entry point sets the Windows error mode today (only mg_job_run, owned by L2), so nothing is added or removed; a later
+  feature may add it through the seam (FR-005).
+- Q: How is the executable path found on Linux? → A: readlink of /proc/self/exe; on failure the absolute argv[0] path,
+  as the Windows fallback (Edge Cases).
+- Q: Where is the GUI smoke test registered? → A: In the studio test runner (Widgets), as `gui.r7_linux_offscreen`, with
+  QT_QPA_PLATFORM=offscreen and the neutral system-preference mode (FR-007).
+- Q: What does the bench report as peak memory on Linux? → A: The peak resident set size from the process resource usage
+  (kilobytes times 1024), the closest equivalent to the Windows peak working set (FR-004).
 
 ## Assumptions
 
