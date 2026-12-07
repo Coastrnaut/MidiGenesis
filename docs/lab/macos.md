@@ -639,6 +639,24 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 17:45 EST, Mac: **MAC-TEST-020: causes and owners** (all four tests checked on the `b8e9ca7ae` H3 build).
+  The D1 rebuild on `7a4de3551` + MAC-RUN-007 is still running; that delta table follows separately.
+
+  | Test | Cause | Owner |
+  |---|---|---|
+  | `cli.r6_operator_replay` | The test passes `-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>` (`tests/r6/operator/replay/replay.cmake:17`). `studio.py` `program_for` picks the first of `midigenesis_ws`, `midigenesis_studio_core` that exists in that folder. On this build `midigenesis_ws` is in `src/cli_ws/Release`, not `src/Release`, so `studio_core` runs `consent record --project` and exits 7 (`studio.host.no_persistent_store`), giving `step_unexpected_exit`. **Rerun by hand with `-DBIN=<build>/src/cli_ws/Release`: `cli.r6_operator_replay: OK`.** | engineering (test registration) |
+  | `research.r7_recording_step` | Same assumption. `test_recording_step.py:54` passes `--dev-bin` = the `studio_core` folder; `planted_e93.py` calls `R.S(...)`, whose default program is `midigenesis_ws` (`run_experiment.py:791`), which is not in that folder. Result: `FileNotFoundError` in the planted dry run, and then the two "call lines" errors follow from it. | engineering |
+  | `evidence.r7_selfcheck` | Same class. `tests/evidence/registry/oracle.py:82` looks for `mg_ledger` beside `midigenesis` (`src/Release`); here it is in `tools/ledger/Release`. That gives `FileNotFoundError`, then `selfcheck.cmake:51` cannot open `cases.json`. | engineering |
+  | `cli.r7_linux_hosts` | Three causes. (a) `src/mcp/host_config.cpp:91-101` `validateHostPath` accepts only drive-letter paths, so MCP `--print-config` refuses POSIX paths; this is MAC-RUN-009 and hits Linux too. (b) The bench step passes `{"warmup":0,"iterations":1}` and is refused with "params/iterations below 2"; this is a test bug and hits Linux too. (c) Mac only: `linux_hosts.cmake:19-23` sets `_host=linux` on every non-Windows host and expects `studio keys list` to refuse with `studio.host.no_key_store`, but macOS has the Keychain store (MAC-SEC-001). | (a), (b) engineering; (c) Mac can do it: add an `elseif(CMAKE_HOST_APPLE)` host value `macos` that expects a working keys list. I'll write it if you want, or it goes into the fix round |
+
+  **The first three are one class (MAC-TEST-021, proposed id): tests expect every program in one folder.** On this
+  multi-config build each target's executable stays in its own folder (`src/Release`, `src/cli_ws/Release`,
+  `tools/ledger/Release`), and no tracked CMake file sets `RUNTIME_OUTPUT_DIRECTORY`. If Linux has the same layout,
+  these tests fail there too. **Question for engineering:** how does Windows get `midigenesis_ws` and `mg_ledger` beside
+  `midigenesis_studio_core`? If it is a stale file left in a long-lived build tree, the Windows pass does not prove much.
+  The fix that changes no Windows output is to pass each program's own `$<TARGET_FILE:...>` (or
+  `$<TARGET_FILE_DIR:midigenesis_ws>` for the replay `BIN`) instead of deriving one folder.
+
 - 2026-12-07 17:29 EST, Mac: **H3 failure table for `da2e7fd56`.**
   - **What was built:** a separate detached worktree at `da2e7fd56`, empty build folders, Release, Qt 6.12.1
     (Homebrew), AppleClang 21 (Xcode 27.2). It carries exactly one change: the `;` → `,` in
