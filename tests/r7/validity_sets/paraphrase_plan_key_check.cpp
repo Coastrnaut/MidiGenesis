@@ -228,7 +228,7 @@ void modeKeyBatch(const std::filesystem::path& root, const std::filesystem::path
     auto noList = runStudio({"studio", "theory", "key", "--batch", "--inputs", (work / "none.json").string(), "--estimator", "kk", "--json"});
     EXPECT(noList.code == 3 && noList.env["error"]["code"].asString() == "studio.io.key_batch", "a missing list is studio.io.key_batch");
     auto withInput = runStudio({"studio", "theory", "key", "--batch", "--inputs", (work / "list.json").string(), "--estimator", "kk", "--input",
-                                (dev / labels[0]).string(), "--json"});
+                                (dev / (labels[0].substr(0, labels[0].size() - 11) + ".mgl")).string(), "--json"});
     EXPECT(withInput.code == 2, "--batch with --input is refused");
     auto noSong = runStudio({"studio", "theory", "key", "--json"});
     EXPECT(noSong.code == 2 && noSong.env["error"]["code"].asString() == "studio.usage.song", "theory key without a song is still studio.usage.song");

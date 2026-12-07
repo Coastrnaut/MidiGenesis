@@ -396,7 +396,13 @@ Result<Json> cmdTheoryKeyBatch(Invocation& inv) {
         } else {
             Json er = Json::object();
             er["code"] = env.ok() && env.value()["error"]["code"].isString() ? env.value()["error"]["code"] : Json("studio.io.key_batch");
-            er["message"] = env.ok() && env.value()["error"]["message"].isString() ? env.value()["error"]["message"] : Json("no envelope");
+            std::string msg = env.ok() && env.value()["error"]["message"].isString() ? env.value()["error"]["message"].asString() : std::string("no envelope");
+            // No host path in a row: the single call's message names the file by its full path; keep the base name.
+            for (const std::string& full : {f.string(), f.generic_string(), f.make_preferred().string()}) {
+                for (std::size_t at; !full.empty() && (at = msg.find(full)) != std::string::npos;)
+                    msg.replace(at, full.size(), row["file"].asString());
+            }
+            er["message"] = msg;
             row["outcome"] = "error";
             row["key"] = Json();
             row["tied"] = false;

@@ -96,7 +96,8 @@ void modeCheck(const std::string& root) {
     const auto stmts = statements(data.at(cs::kStatementsPath));
     const Json tpl = Json::parse(data.at(cs::kTemplatesPath)).value();
     std::map<std::string, Json> facts;
-    for (const auto& s : Json::parse(data.at(cs::kFactsPath)).value()["songs"].asArray())
+    const Json factsDoc = Json::parse(data.at(cs::kFactsPath)).value();  // a named value: no dangling temporary
+    for (const auto& s : factsDoc["songs"].asArray())
         for (const auto& f : s["facts"].asArray()) facts[f["id"].asString()] = f;
     std::map<std::string, std::size_t> first;
     for (std::size_t i = 0; i < stmts.size(); ++i)
