@@ -26,6 +26,7 @@ Owner decision, 2026-12-06, in the research session. Asked to choose between fre
 1. **Precondition.** Linux support lands as an engineering feature after the Round 6 runs of record. It is proposed as a Round 7 item.
    - It needs GCC or Clang presets, Qt for Linux, a Linux CI job, and platform seams for the Windows-specific code. A grep at origin/main finds about 24 source files with `_WIN32`/`windows.h`, in src/cli, cli_ws, gui, qt, mcp, shell, workspace_qt and one in src/evolution, plus DPAPI credential storage.
    - The CLAUDE.md hard rule "Native Windows x64 only" is amended by engineering when that work starts.
+   Before anyone builds or runs Track B, the owner gives the engineering lead a direct OK and the "Native Windows x64 only ... No WSL" hard rule is amended (the lead acts only on the owner's own words, 2026-12-06). Until then Track B is a plan only.
 2. **Source.** The frozen commit plus the listed Linux port patches. The patches are confined to build files and platform code: no change under src/generators, src/theory, src/analysis, src/mgl or src/core logic. Any patch outside that list is reported, with its diff, as a threat to the comparison.
 3. **Environment.** WSL2 (a Linux distribution and kernel to be named) on the same physical PC as the evidence build, or on a native Linux host if one is available. A WSL run is not an independent-host reproduction, and the paper says so.
 4. **Runs.** The same runner and seeds, launched by an agent session inside WSL. Offline only, with no provider calls.
