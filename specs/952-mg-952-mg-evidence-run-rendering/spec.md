@@ -142,7 +142,8 @@ clean text, give the same findings (line, rule, text) and the same deviation lin
   R6-004 songs, never the holdout, its backup or the sealed briefs. The comparison MUST be mechanical
   (`mg_evidence equiv`). The feature delivers the path-map rows (render_md, wording guard call, finish, manifest write,
   evidence-dir copy), specs/952-mg-952-mg-evidence-run-rendering/equivalence.md, and the rendering part of the
-  orchestration section.
+  orchestration section. The O5 guard-vs-lint comparison reads only the committed result.md texts as text; it
+  computes no outcome and opens no song, so no I-class input is used.
 - **FR-010**: Verdict tests MUST print their OK line only on an ok outcome (or use FAIL_REGULAR_EXPRESSION), and each
   MUST include one planted failing-verdict case it expects to fail. Tests that start the studio CLI (midigenesis_ws)
   MUST be registered only where that target exists, because the Qt-free core build lacks it.
@@ -174,5 +175,8 @@ clean text, give the same findings (line, rule, text) and the same deviation lin
 
 - MG-951 (the run driver, validation and manifest document) and MG-915 (wording and deviation-report libraries) are on
   the branch before this feature implements.
+- The finish is split as in MG-951 FR-010: MG-951 writes result.json, builds the manifest document and decides the exit
+  code; MG-952 renders result.md, runs the guard, writes deviations.md, adds raw_tables, writes manifest.json, copies
+  to `--evidence-dir` and prints the outcome line.
 - The banned-wording list is the one in run_experiment.py today (OVERCLAIM, SIGNIFICANT, the two null rules). This
   feature adds no new rule.

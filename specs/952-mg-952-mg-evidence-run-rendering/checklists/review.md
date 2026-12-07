@@ -12,61 +12,61 @@ text forms
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all five render branches (support, null, contrary, not_estimable, not_run) named as required render targets? [Completeness, Spec §FR-001, SC-001]
-- [ ] CHK002 Are the wording guard's four rules, paragraph scope and quoted-consequence exemption specified by reference to one named source? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the deviations.md structure (header, lines or `none`, Notes, generated section and its markers) fully specified? [Completeness, Spec §FR-003, US1 scenario 4]
-- [ ] CHK004 Are the three raw_tables cases and the write order (deviations.md, manifest.json, evidence-dir, outcome line) defined? [Completeness, Spec §FR-004]
-- [ ] CHK005 Are the runner-run.json fields listed? [Completeness, US1 scenario 5, Key Entities]
-- [ ] CHK006 Are the deliverables for equivalence (path-map rows, equivalence.md, orchestration section) named with paths? [Completeness, Spec §FR-009]
+- [x] CHK001 Are all five render branches (support, null, contrary, not_estimable, not_run) named as required render targets? [Completeness, Spec §FR-001, SC-001]
+- [x] CHK002 Are the wording guard's four rules, paragraph scope and quoted-consequence exemption specified by reference to one named source? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the deviations.md structure (header, lines or `none`, Notes, generated section and its markers) fully specified? [Completeness, Spec §FR-003, US1 scenario 4]
+- [x] CHK004 Are the three raw_tables cases and the write order (deviations.md, manifest.json, evidence-dir, outcome line) defined? [Completeness, Spec §FR-004]
+- [x] CHK005 Are the runner-run.json fields listed? [Completeness, US1 scenario 5, Key Entities]
+- [x] CHK006 Are the deliverables for equivalence (path-map rows, equivalence.md, orchestration section) named with paths? [Completeness, Spec §FR-009]
 
 ## Research Condition 10 (keys and defaults)
 
-- [ ] CHK007 Is every key the finish reads classed as required or optional, with an emitter file:line citation? [Condition 10, Spec §FR-006, Plan census]
-- [ ] CHK008 Is the distinction between a required key with a nullable value and an optional key stated, with the kept default text for each? [Clarity, Spec §FR-006]
-- [ ] CHK009 Is a missing required key defined as exit 5 naming the key and result.json, and as fix-and-rerun in a run of record (never exclusion)? [Condition 10, Spec §FR-006]
-- [ ] CHK010 Is the requirement that the equivalence report lists every old silent default with its class stated? [Condition 10, Spec §FR-006]
-- [ ] CHK011 Is it stated whether MG-952 reads any studio output, so no studio-envelope key class is missing? [Coverage, Spec §FR-006]
+- [x] CHK007 Is every key the finish reads classed as required or optional, with an emitter file:line citation? [Condition 10, Spec §FR-006, Plan census]
+- [x] CHK008 Is the distinction between a required key with a nullable value and an optional key stated, with the kept default text for each? [Clarity, Spec §FR-006]
+- [x] CHK009 Is a missing required key defined as exit 5 naming the key and result.json, and as fix-and-rerun in a run of record (never exclusion)? [Condition 10, Spec §FR-006]
+- [x] CHK010 Is the requirement that the equivalence report lists every old silent default with its class stated? [Condition 10, Spec §FR-006]
+- [x] CHK011 Is it stated whether MG-952 reads any studio output, so no studio-envelope key class is missing? [Coverage, Spec §FR-006]
 
 ## Research Condition 5 (raises to records)
 
-- [ ] CHK012 Is every raise of the old finish (OSError, KeyError, the allow_nan ValueError) mapped to an exit code and record? [Condition 5, Spec §FR-007]
-- [ ] CHK013 Is the allow_nan mapping marked as a declared difference, since the old runner died without a record? [Clarity, Spec §FR-007]
-- [ ] CHK014 Is the partial evidence-dir copy behavior defined (what stays, what is named, which exit)? [Edge Case, Clarifications, Spec Edge Cases]
+- [x] CHK012 Is every raise of the old finish (OSError, KeyError, the allow_nan ValueError) mapped to an exit code and record? [Condition 5, Spec §FR-007]
+- [x] CHK013 Is the allow_nan mapping marked as a declared difference, since the old runner died without a record? [Clarity, Spec §FR-007]
+- [x] CHK014 Is the partial evidence-dir copy behavior defined (what stays, what is named, which exit)? [Edge Case, Clarifications, Spec Edge Cases]
 
 ## Python Text Forms
 
-- [ ] CHK015 Are the value text forms (`.6g` floats, None/True/False, single-quoted strings, repr of lists and objects) specified exactly? [Clarity, Spec §FR-001, Edge Cases]
-- [ ] CHK016 Is the key-order source for objects in result.md (insertion order carried unsorted through the analysis report) defined, and kept separate from result.json's sorted form? [Consistency, Clarifications, Spec §FR-001]
-- [ ] CHK017 Are float edge values (1e-05, -0.0, inf, large integers as floats) named as planted cases? [Edge Case, Plan Technical Context]
-- [ ] CHK018 Are CRLF line ends and the census/check result (no `primary`) covered? [Edge Case, Spec Edge Cases]
+- [x] CHK015 Are the value text forms (`.6g` floats, None/True/False, single-quoted strings, repr of lists and objects) specified exactly? [Clarity, Spec §FR-001, Edge Cases]
+- [x] CHK016 Is the key-order source for objects in result.md (insertion order carried unsorted through the analysis report) defined, and kept separate from result.json's sorted form? [Consistency, Clarifications, Spec §FR-001]
+- [x] CHK017 Are float edge values (1e-05, -0.0, inf, large integers as floats) named as planted cases? [Edge Case, Plan Technical Context]
+- [x] CHK018 Are CRLF line ends and the census/check result (no `primary`) covered? [Edge Case, Spec Edge Cases]
 
 ## Equivalence and Record Identity (rows O2, O5, rule 5.3)
 
-- [ ] CHK019 Is byte identity the target for result.md and deviations.md, with 0 differences measurable? [Measurability, Spec §SC-001]
-- [ ] CHK020 Are the declared 5.3 fields listed exhaustively (runner-run.json `command`; none in manifest.json), with any other difference returning the group? [Clarity, Spec §FR-005, Plan 5.3]
-- [ ] CHK021 Is RUNNER_VERSION's unchanged value and the reason (reuse key, frozen.json) stated? [Consistency, Spec §FR-005]
-- [ ] CHK022 Is the O5 comparison of the in-run guard against MG-915's `result wording` lint over the repository's result.md files defined with "same findings, same order"? [Measurability, Clarifications]
-- [ ] CHK023 Is the minimum count of planted banned wordings (7) and the exemption and clean cases quantified? [Measurability, Spec §SC-003]
-- [ ] CHK024 Is the comparison required to be mechanical (`mg_evidence equiv`) rather than by inspection? [Clarity, Spec §FR-009]
+- [x] CHK019 Is byte identity the target for result.md and deviations.md, with 0 differences measurable? [Measurability, Spec §SC-001]
+- [x] CHK020 Are the declared 5.3 fields listed exhaustively (runner-run.json `command`; none in manifest.json), with any other difference returning the group? [Clarity, Spec §FR-005, Plan 5.3]
+- [x] CHK021 Is RUNNER_VERSION's unchanged value and the reason (reuse key, frozen.json) stated? [Consistency, Spec §FR-005]
+- [x] CHK022 Is the O5 comparison of the in-run guard against MG-915's `result wording` lint over the repository's result.md files defined with "same findings, same order"? [Measurability, Clarifications]
+- [x] CHK023 Is the minimum count of planted banned wordings (7) and the exemption and clean cases quantified? [Measurability, Spec §SC-003]
+- [x] CHK024 Is the comparison required to be mechanical (`mg_evidence equiv`) rather than by inspection? [Clarity, Spec §FR-009]
 
 ## No-peek Inputs
 
-- [ ] CHK025 Are allowed inputs limited to dev, synthetic and planted inputs, and are registered inputs, the R6-004 songs, the holdout, its backup and the sealed briefs excluded by name? [Coverage, Spec §FR-009]
-- [ ] CHK026 Is it stated that the repository result.md lint comparison reads only committed result.md text (no outcome computed on I-class inputs)? [Consistency, Clarifications, Spec §FR-009]
+- [x] CHK025 Are allowed inputs limited to dev, synthetic and planted inputs, and are registered inputs, the R6-004 songs, the holdout, its backup and the sealed briefs excluded by name? [Coverage, Spec §FR-009]
+- [x] CHK026 Is it stated that the repository result.md lint comparison reads only committed result.md text (no outcome computed on I-class inputs)? [Consistency, Clarifications, Spec §FR-009]
 
 ## Tests, OK Line and Registration
 
-- [ ] CHK027 Is the OK-line rule (OK printed only on an ok outcome, or FAIL_REGULAR_EXPRESSION) and one planted failing-verdict case required? [Coverage, Spec §FR-010, contracts/finish.md]
-- [ ] CHK028 Is registration of the test only where midigenesis_ws exists required and justified (core build lacks it)? [Coverage, Spec §FR-010, Plan structure]
-- [ ] CHK029 Does SC-004 name exactly the plan's acceptance CTest regex? [Traceability, Spec §SC-004]
+- [x] CHK027 Is the OK-line rule (OK printed only on an ok outcome, or FAIL_REGULAR_EXPRESSION) and one planted failing-verdict case required? [Coverage, Spec §FR-010, contracts/finish.md]
+- [x] CHK028 Is registration of the test only where midigenesis_ws exists required and justified (core build lacks it)? [Coverage, Spec §FR-010, Plan structure]
+- [x] CHK029 Does SC-004 name exactly the plan's acceptance CTest regex? [Traceability, Spec §SC-004]
 
 ## Non-Functional, Dependencies and Scope
 
-- [ ] CHK030 Are Qt-free and network-free requirements stated, including how the D6 git query runs? [Non-Functional, Spec §FR-008]
-- [ ] CHK031 Is the no-home-path rule stated for every written file? [Non-Functional, Spec Edge Cases]
-- [ ] CHK032 Are dependencies on MG-951 and MG-915 and the split of the finish between MG-951 and MG-952 stated consistently? [Dependency, Assumptions, Spec §FR-010 of MG-951]
-- [ ] CHK033 Is it stated that run_experiment.py stays unchanged as the oracle and that no new wording rule is added? [Scope, Spec §FR-011, Assumptions]
-- [ ] CHK034 Is the outcome line format (reason only for not_run and not_estimable, stdout, diagnostics on stderr first) defined? [Clarity, Clarifications, Spec §FR-004]
+- [x] CHK030 Are Qt-free and network-free requirements stated, including how the D6 git query runs? [Non-Functional, Spec §FR-008]
+- [x] CHK031 Is the no-home-path rule stated for every written file? [Non-Functional, Spec Edge Cases]
+- [x] CHK032 Are dependencies on MG-951 and MG-915 and the split of the finish between MG-951 and MG-952 stated consistently? [Dependency, Assumptions, Spec §FR-010 of MG-951]
+- [x] CHK033 Is it stated that run_experiment.py stays unchanged as the oracle and that no new wording rule is added? [Scope, Spec §FR-011, Assumptions]
+- [x] CHK034 Is the outcome line format (reason only for not_run and not_estimable, stdout, diagnostics on stderr first) defined? [Clarity, Clarifications, Spec §FR-004]
 
 ## Notes
 
