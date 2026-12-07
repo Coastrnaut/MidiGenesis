@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the branch contains the MG-984 part 1 fixes and that no part 2 source (src/generators, src/analysis, src/evolution, src/composer, include/midigenesis/{generators,analysis,evolution,composer}) differs from main; record the pin revision
+- [X] T001 Confirm the branch contains the MG-984 part 1 fixes and that no part 2 source (src/generators, src/analysis, src/evolution, src/composer, include/midigenesis/{generators,analysis,evolution,composer}) differs from main; record the pin revision
 
 ## Phase 2: Foundational (pins before any part 2 edit)
 
-- [ ] T002 [US3] Write tests/core_standalone/r7_note_identity_check.cpp per contracts/r7-note-identity.md: fixed song list lofi_hiphop, pop, rnb, rock, trap under `<fixture dir>/mgl/genres`; seeds 1 and 20261203; arms default and boundary-aware; declared family; cell key `<song>/s<seed>/<arm>`; pin key `<cell>~notes|identity`; exit 0/1/2
-- [ ] T003 [US3] Add the planted case to tests/core_standalone/r7_note_identity_check.cpp: cell lofi_hiphop/s1/default, first note of the first track with notes, velocity +1 (-1 at 127); notes hash must differ, identity hash must match
-- [ ] T004 [US3] Register core.r7_note_identity in tests/core/CMakeLists.txt (mg_test_program in mg_core_tests, link mg_core, mg_apply_flags, PASS `r7_note_identity_check: OK`, TIMEOUT 600) and core.r7_linux_build_part2 (args `part2 <repo root>`, PASS `r7_linux_build_check: OK`, TIMEOUT 300)
-- [ ] T005 [US3] Build Windows Release (token), run with an empty pin table to capture the 40 values, paste them into tests/core_standalone/r7_note_identity_check.cpp with the pin revision, rebuild, and run core.r7_note_identity to all 40 ok
-- [ ] T006 [US3] Register the pins in tests/fixtures/pins-manifest.json (path tests/core_standalone/r7_note_identity_check.cpp, class determinism) and pass governance.r6_pin_manifest
+- [X] T002 [US3] Write tests/core_standalone/r7_note_identity_check.cpp per contracts/r7-note-identity.md: fixed song list lofi_hiphop, pop, rnb, rock, trap under `<fixture dir>/mgl/genres`; seeds 1 and 20261203; arms default and boundary-aware; declared family; cell key `<song>/s<seed>/<arm>`; pin key `<cell>~notes|identity`; exit 0/1/2
+- [X] T003 [US3] Add the planted case to tests/core_standalone/r7_note_identity_check.cpp: cell lofi_hiphop/s1/default, first note of the first track with notes, velocity +1 (-1 at 127); notes hash must differ, identity hash must match
+- [X] T004 [US3] Register core.r7_note_identity in tests/core/CMakeLists.txt (mg_test_program in mg_core_tests, link mg_core, mg_apply_flags, PASS `r7_note_identity_check: OK`, TIMEOUT 600) and core.r7_linux_build_part2 (args `part2 <repo root>`, PASS `r7_linux_build_check: OK`, TIMEOUT 300)
+- [X] T005 [US3] Build Windows Release (token), run with an empty pin table to capture the 40 values, paste them into tests/core_standalone/r7_note_identity_check.cpp with the pin revision, rebuild, and run core.r7_note_identity to all 40 ok
+- [X] T006 [US3] Register the pins in tests/fixtures/pins-manifest.json (path tests/core_standalone/r7_note_identity_check.cpp, class determinism) and pass governance.r6_pin_manifest
 
 ## Phase 3: User Story 1 - no Windows-only or MSVC-only code (P1)
 
 **Independent test**: core.r7_linux_build_part2 self-test passes and reports no win-header, msvc-construct, ms-crt or platform-macro finding.
 
-- [ ] T007 [US1] Run core.r7_linux_build_part2 and fix any non-header finding in part 2 by review (none expected; the allowlist stays empty)
+- [X] T007 [US1] Run core.r7_linux_build_part2 and fix any non-header finding in part 2 by review (none expected; the allowlist stays empty)
 
 ## Phase 4: User Story 2 - every standard name has its header (P1)
 
 **Independent test**: core.r7_linux_build_part2 reports 0 std-header findings.
 
-- [ ] T008 [US2] Add the direct standard includes the part 2 scan reports in src/{generators,analysis,evolution,composer} and include/midigenesis/{generators,analysis,evolution,composer} (added `#include` lines only)
-- [ ] T009 [US2] Rebuild and run core.r7_linux_build_part2 (0 findings), core.r7_note_identity (40 ok) and core.r7_linux_build_part1 (4 ok)
+- [X] T008 [US2] Add the direct standard includes the part 2 scan reports in src/{generators,analysis,evolution,composer} and include/midigenesis/{generators,analysis,evolution,composer} (added `#include` lines only)
+- [X] T009 [US2] Rebuild and run core.r7_linux_build_part2 (0 findings), core.r7_note_identity (40 ok) and core.r7_linux_build_part1 (4 ok)
 
 ## Phase 5: Polish
 
