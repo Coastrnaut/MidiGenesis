@@ -119,6 +119,12 @@ const std::vector<Entry>& realAllowlist() {
             // selfcheck/, bundle/), so the whole pipeline test folder is allowed.
             {"tests/r6/pipeline/", Kind::Permanent, "",
              "tests of the evidence pipeline in scripts/experiments/evidence.py (orchestrator, journal, self-check, bundle)"},
+            // MG-908: the Python oracle the mg_evidence registry, selfcheck and transcript ports are compared with; it
+            // imports evidence.py and studio.py and goes with them in the Python removal (MG-962..965).
+            {"tests/evidence/registry/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence registry/selfcheck/transcript ports (removed with that Python)"},
+            // MG-909: tests of the shared helpers and the recording step in scripts/experiments/run_experiment.py.
+            {"tests/r6/r7/", Kind::Permanent, "", "tests of the Round 7 runner helpers in scripts/experiments/"},
             {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},
             {"tests/r6/e48/", Kind::Permanent, "", "tests of the E48 analysis in scripts/experiments/"},
             {"tests/r6/e51/", Kind::Permanent, "", "tests of the E51 analysis in scripts/experiments/"},
@@ -470,9 +476,9 @@ void selfTest(Cases& c, const Context&) {
         for (const auto& e : realAllowlist()) {
             ok = ok && seen.insert(e.path).second && !e.reason.empty();
             if (e.kind == Kind::Temporary)
-                ok = ok && e.successor == "MG-869c (port)";
+                ok = ok && (e.successor == "MG-869c (port)" || e.successor == "MG-962");
         }
-        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors");
+        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors (MG-869c, MG-962)");
     }
 }
 
