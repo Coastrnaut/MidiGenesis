@@ -46,22 +46,31 @@ judgements of quality; no listening study was run. What is not done or not verif
 
 ## Quick start
 
-
 Full walkthrough: [build guide](docs/guides/build.md). You need Visual Studio 2026 (or 2022) with the C++ workload,
 CMake 3.25 or newer, and Qt 6.5 or newer for MSVC x64.
+
+### Build and open the studio
+
+Run these in PowerShell from the repository folder:
 
 ```powershell
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release
 ctest --preset windows-msvc-release
 
-$mg = ".\build\windows-msvc\Release\midigenesis.exe"
-$env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"    # your Qt kit; the installed package ships Qt
-.\build\windows-msvc\Release\midigenesis_studio.exe      # studio: Generate > Compose... (Ctrl+G)
+# Let PowerShell find the programs you just built and your Qt kit (change the Qt path to match your install;
+# the installed package already includes Qt):
+$env:PATH = "$PWD\build\windows-msvc\Release;C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"
+
+midigenesis_studio    # opens the studio; make a song with Generate > Compose... (Ctrl+G)
 ```
 
-With `midigenesis` standing for `& $mg`, a first song, checked by the documentation checker against the current
-build:
+### Make your first song from the command line
+
+`midigenesis` is the command-line program you just built. In the same PowerShell window, these four commands make a
+five-minute progressive trance track, check the MIDI file, export the project as a bundle of files, and confirm that
+the saved settings rebuild exactly the same MIDI. Lines with `...` are shortened output. The documentation checker
+runs these commands against every build, so the output shown is what you should see:
 
 ```console mg-verify
 $ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out song.mid --project song.mgproj

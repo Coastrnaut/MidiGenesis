@@ -1,5 +1,9 @@
 # Round 7 backlog (engineering, proposals only)
 
+Status 2026-12-07: the owner started the Round 7 engineering items on 2026-12-06 (Linux support and moving experiment
+logic into C++; [round7-plan.md](round7-plan.md), MG-898..MG-993, before the MG-769 freeze). The proposals below are
+not in that scope and stay backlog until the owner schedules them.
+
 Proposals stay backlog until the owner starts Round 7; none of them is in Round 6 scope. Source of the research
 handoff: docs/lab/eng-support/opportunities.md ("Engineering handoff" holds the task briefs with finding, evidence,
 proposed change, acceptance test and size).

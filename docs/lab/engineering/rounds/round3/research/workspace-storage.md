@@ -1,7 +1,7 @@
 # Round 3 research note: workspace storage, identity and hashing (MG-317..MG-321)
 
 Read 2026-11-30, official pages only, no downloads. Entries with full fields are in
-[sources.json](../../../research/sources.json) and [source-register.md](../../../research/source-register.md) (S360..S377).
+[register/sources/](../../../research/register/sources/) and [source-register.md](../../../research/source-register.md) (S360..S377).
 Decisions are MidiGenesis design proposals to be tested; they are not claims made by the sources.
 Local observations (no source ID) are recorded in [ADR R3-0001](../adr/0001-workspace.md#local-availability).
 
