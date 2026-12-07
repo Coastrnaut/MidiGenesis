@@ -108,6 +108,10 @@ bool selfTest() {
 const std::map<std::string, std::string>& part1Pins() {
     static const std::map<std::string, std::string> p = {
         // PINS-BEGIN
+        {"mgl/compile/exact.mgl~smf", "d4be283553bf74a023f58ff8acbfff8e052950929014809894df593cc72df376"},
+        {"mgl/compile/reference.mgl~smf", "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6"},
+        {"mgl/format/extended.canonical.mgl~mgl", "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b"},
+        {"mgl/format/extended.loose.mgl~mgl", "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b"},
         // PINS-END
     };
     return p;

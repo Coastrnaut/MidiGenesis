@@ -786,6 +786,17 @@
       "why": "MG-986: SHA-256 of the campaign outputs of tests/fixtures/campaign_small.json (campaign.json, 4 best.mid, 4 result.json and the checkpoint.json projections without timing fields), taken from the build before campaign.cpp moved onto the platform seam (main edd176914); must stay byte-exact on Windows"
     },
     {
+      "path": "tests/core_standalone/r7_linux_build_check.cpp",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b",
+        "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6",
+        "d4be283553bf74a023f58ff8acbfff8e052950929014809894df593cc72df376"
+      ],
+      "why": "MG-984: SHA-256 of the canonical MIDI of tests/fixtures/mgl/compile/exact.mgl and reference.mgl and of the canonical MGL text of tests/fixtures/mgl/format/extended.loose.mgl and extended.canonical.mgl (the two format pins are the same text), taken from the Windows x64 MSVC Release build before any mg_core part 1 source edit (base main 3b357b5b3 plus MG-983); the include-only portability fixes must leave them byte-exact"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,

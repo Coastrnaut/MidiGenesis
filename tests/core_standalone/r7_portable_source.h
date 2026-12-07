@@ -359,8 +359,11 @@ inline const std::map<std::string, std::vector<std::string>>& stdNameHeaders() {
         add({"exception", "stdexcept"}, {"exception", "exception_ptr", "current_exception", "rethrow_exception",
                                          "terminate", "make_exception_ptr", "uncaught_exceptions", "nested_exception",
                                          "throw_with_nested", "rethrow_if_nested"});
-        add({"system_error"}, {"error_code", "system_error", "errc", "error_category", "generic_category",
-                               "system_category", "make_error_code", "error_condition"});
+        add({"system_error"}, {"system_error", "error_category", "generic_category", "system_category",
+                               "make_error_code", "error_condition"});
+        // <filesystem> and <charconv> take or return these, so they declare them as well.
+        add({"system_error", "filesystem", "ios", "iostream", "fstream", "sstream"}, {"error_code"});
+        add({"system_error", "charconv"}, {"errc"});
         add({"cstdarg", "stdarg.h"}, {"va_list"});
         add({"csignal", "signal.h"}, {"signal", "raise", "sig_atomic_t"});
         add({"locale"}, {"locale", "use_facet", "codecvt"});
@@ -374,7 +377,7 @@ inline const std::map<std::string, std::vector<std::string>>& stdNameHeaders() {
         add({"format"}, {"format", "vformat", "format_to", "formatter"});
         add({"valarray"}, {"valarray", "slice"});
         add({"complex"}, {"complex", "polar"});
-        add({"ratio"}, {"ratio", "milli", "micro", "nano"});
+        add({"ratio", "chrono"}, {"ratio", "milli", "micro", "nano"});
         add({"cfenv", "fenv.h"}, {"fesetround", "fegetround", "feclearexcept", "fetestexcept", "fenv_t"});
         add({"cuchar", "uchar.h"}, {"mbrtoc8", "c8rtomb", "mbrtoc16", "c16rtomb", "mbrtoc32", "c32rtomb"});
         add({"cwchar", "wchar.h"}, {"wcslen", "wcscmp", "mbstate_t", "wcstombs", "mbstowcs"});
