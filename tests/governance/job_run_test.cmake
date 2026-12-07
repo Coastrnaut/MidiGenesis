@@ -1,6 +1,6 @@
 # governance.job_run (chore C6): mg_job_run keeps the command's whole process tree in a kill-on-close job, so killing the
 # runner, or the build token wrapper above it, leaves no orphan behind.
-# Inputs: ROOT (source dir), RUNNER (mg_job_run), WORK (scratch dir).
+# Inputs: ROOT (source dir), RUNNER (mg_job_run), PROBE (mg_error_mode_probe), WORK (scratch dir).
 #
 # A planted tree: outer.cmake starts writer.cmake, which sleeps 8 s and then writes a marker file. Each case starts the
 # tree and kills its top process after 3 s (execute_process TIMEOUT); a surviving writer would write its marker. Output
@@ -63,6 +63,29 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DMARK=${WORK}/control_leftover.mark
                 OUTPUT_FILE "${WORK}/control_leftover.out" ERROR_FILE "${WORK}/control_leftover.err")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 12)
 
+# 8-9. Error mode (lead 2026-12-06): a process under the runner, started directly (8) or through cmake, which starts
+# processes the way ctest does (9), inherits SEM_FAILCRITICALERRORS (0x1) and SEM_NOGPFAULTERRORBOX (0x2), so a test
+# that fails during loader init (0xC0000142) gets no modal "Application Error" dialog.
+function(_expect_mode name)
+    execute_process(COMMAND ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc EQUAL 0 OR NOT out MATCHES "error mode: ([0-9]+)")
+        message(FATAL_ERROR "job run case '${name}': the probe did not report its error mode (exit ${rc})
+${out}
+${err}")
+    endif()
+    math(EXPR bits "${CMAKE_MATCH_1} & 3")
+    if(NOT bits EQUAL 3)
+        message(FATAL_ERROR "job run case '${name}': inherited error mode ${CMAKE_MATCH_1} lacks SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX")
+    endif()
+    message(STATUS "job run case '${name}': inherited error mode ${CMAKE_MATCH_1} (no modal boxes)")
+endfunction()
+_expect_mode(error_mode_direct "${RUNNER}" "${PROBE}")
+_expect_mode(error_mode_through_cmake "${RUNNER}" "${CMAKE_COMMAND}" -E env MG_PROBE=1 "${PROBE}")
+# Control (reported, not checked): the probe without the runner shows the mode this test itself inherited.
+execute_process(COMMAND "${PROBE}" OUTPUT_VARIABLE _mode_out ERROR_QUIET)
+string(STRIP "${_mode_out}" _mode_out)
+message(STATUS "job run control_error_mode: without the runner the probe reports '${_mode_out}'")
+
 foreach(name runner_killed wrapper_killed leftover_ended)
     if(EXISTS "${WORK}/${name}.marker")
         message(FATAL_ERROR "job run case '${name}': an orphaned process outlived the kill and wrote its marker")
@@ -75,4 +98,4 @@ foreach(name control_no_runner control_leftover)
         message(STATUS "job run ${name}: without the runner no orphan survived on this host")
     endif()
 endforeach()
-message(STATUS "job run: OK (7 cases)")
+message(STATUS "job run: OK (9 cases)")

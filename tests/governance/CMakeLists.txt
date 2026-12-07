@@ -424,10 +424,16 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]15 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 if(TARGET mg_job_run)
+    # The error-mode probe prints the error mode it inherited (cases 8-9: no modal boxes under the runner).
+    add_executable(mg_error_mode_probe "${CMAKE_CURRENT_LIST_DIR}/error_mode_probe.cpp")
+    if(COMMAND mg_apply_flags)
+        mg_apply_flags(mg_error_mode_probe)
+    endif()
     add_test(NAME governance.job_run
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
+                     "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
-    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]7 cases[)]")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]9 cases[)]")
 endif()
 # MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or

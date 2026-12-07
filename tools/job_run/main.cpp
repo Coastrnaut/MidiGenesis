@@ -19,6 +19,10 @@
 //     the build starts on purpose and other slots may be using (sccache.exe, mspdbsrv.exe); then the kill limit is
 //     cleared so those live on as they would without the runner.
 //
+// Error mode: the runner sets SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX first, and the
+// command and its whole tree inherit it, so a test that fails to start under load (0xC0000142) ends with its status
+// instead of a modal dialog that waits for a click (owner rule: fixed in code, never in Windows settings).
+//
 // Elsewhere the command replaces the runner (execvp): the same exit code and the same process, no tree guarantee.
 //
 // The command line is passed to the child exactly as the runner received it (Windows: the raw text after the runner's
@@ -104,6 +108,11 @@ int endLeftovers(HANDLE job) {
 }  // namespace
 
 int wmain() {
+    // First statement (lead, 2026-12-06): no modal error box for this process or, by inheritance, any process it
+    // starts. A child that fails during loader init (0xC0000142 under load) never reaches its own SetErrorMode, so only
+    // the inherited mode suppresses the "Application Error" dialog. CreateProcessW below never passes
+    // CREATE_DEFAULT_ERROR_MODE, so ctest and every test it starts inherit this mode.
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     std::wstring command = commandTail(GetCommandLineW());
     if (command.empty()) {
         std::fprintf(stderr, "usage: mg_job_run <command> [args...]\n");
