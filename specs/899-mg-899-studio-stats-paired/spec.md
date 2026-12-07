@@ -13,6 +13,25 @@ migrates only after every method it uses has passed its stats feature: MG-899 co
 sign and permutation); docs/lab/paper/v2/equivalence-checklist.md section 1 (conditions 7 and 9). The command
 replaces the copies of `one_sided`, `shift`, `mde_at` and `tost_row` in the experiment analyses (e02, e03, e43).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: For which number of pairs is the MDE computed? → A: For the number of finite differences (zeros included), as
+  the analyses' `mde_at(len(d))` does; the result names that n (FR-004).
+- Q: What does the MDE report when the power is not reached within the search bound? → A: `reached` false, `value`
+  the bound 5.0 and the e02 note "power <target> not reached for d <= 5 at n = <n>; the value is the search bound"
+  (FR-004).
+- Q: With clusters, what do the tests see? → A: The flattened finite values of all clusters in order (as the analyses
+  pass them); only the Hodges-Lehmann interval uses the cluster bootstrap (FR-001, FR-003).
+- Q: What happens when the permutation test is asked for a one-sided alternative? → A: Exit 2
+  `studio.usage.params`: stats.py's permutation test is two-sided only, so a one-sided p would be invented (FR-009).
+- Q: How do `--data FILE` and `--params` combine? → A: The file holds a JSON object of the same params; its keys fill
+  the ones not given inline, and a key given in both exits 2 (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One call gives every paired result an analysis needs (Priority: P1)
@@ -113,7 +132,8 @@ the stats.py "not estimable" result, never a made-up number.
 
 - **FR-001**: `studio stats paired` MUST accept paired differences either as `diffs` (list of numbers) or as
   `clusters` (list of lists of numbers) through `--params` or a `--data FILE` JSON object, on both studio hosts
-  (midigenesis_ws and midigenesis_studio_core), without a song.
+  (midigenesis_ws and midigenesis_studio_core), without a song. The `--data` object's keys fill the params not given
+  inline; a key given in both exits 2. With clusters the tests use the flattened finite values in order.
 - **FR-002**: The command MUST run the test named by `test` (wilcoxon, the default; sign; permutation) with the
   `zero_method` of stats.py (wilcox or pratt for Wilcoxon, drop or pratt for sign) and return n, zeros, p_two_sided,
   p_greater, p_less (null for the permutation test, which is two-sided only), `p` for the chosen `alternative`
@@ -122,8 +142,9 @@ the stats.py "not estimable" result, never a made-up number.
   bootstrap when clusters are given) using `resamples` (default 10,000), `seed` (default 20261203) and `level`
   (default 0.95).
 - **FR-004**: With `mde_power`, the command MUST return the stats.py MDE of the one-sided Wilcoxon test for the
-  number of finite pairs (`alpha` default 0.05, `reps` default 10,000, power seed 20261203, search bound 5.0,
-  tolerance 0.005), with `reached` false, the bound as value and a note when the power is not reached.
+  number of finite differences n (`alpha` default 0.05, `reps` default 10,000, power seed 20261203, search bound 5.0,
+  tolerance 0.005), with `reached` false, the bound as value and the note "power <target> not reached for d <= 5 at
+  n = <n>; the value is the search bound" when the power is not reached.
 - **FR-005**: With `tost_margin`, the command MUST return the stats.py `tost_paired` row.
 - **FR-006**: Every number MUST equal its stats.py counterpart bit for bit on the primary platform (the MG-898 base:
   Python-equal math, CPython sum, the random.Random port, the RandomStream draws); int and float types MUST match;
@@ -133,7 +154,7 @@ the stats.py "not estimable" result, never a made-up number.
 - **FR-008**: `governance.r6_stats_parity` MUST compare the command result with stats.py on every reference case of
   these five methods and on synthetic cases (ties, zeros, Pratt, more than 300 pairs, more than 16 permutation pairs,
   clusters, TOST margins, MDE), field by field, and report a planted perturbation.
-- **FR-009**: Unknown `test`, `alternative` or `zero_method` values, unknown params and a non-positive or non-numeric
+- **FR-009**: Unknown `test`, `alternative` or `zero_method` values, a one-sided alternative for the permutation test, unknown params and a non-positive or non-numeric
   margin MUST exit 2; an empty or all-zero input MUST give `estimable: false` with the reason (FR text in User
   Story 3).
 - **FR-010**: A registered constant given another value (resamples, seed, reps) MUST be listed in `overrides` (name,
