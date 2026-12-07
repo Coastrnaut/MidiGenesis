@@ -1,0 +1,38 @@
+# Tasks: tools/ledger and tools/job_run on the platform seam (MG-987)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/r7-portable-test.md, quickstart.md
+**Tests**: requested (FR-005): `ledger_cpp.r7_portable`; existing ledger_cpp case sets must stay green.
+
+## Phase 1: Setup
+
+- [ ] T001 Copy the slot's built mg_ledger.exe (ledger sources unchanged, MG-986 merged in the branch) to the scratchpad as the old binary
+
+## Phase 2: Foundational
+
+- [ ] T002 Link mg_platform into mg_ledger_lib in tools/ledger/CMakeLists.txt and update its portable-rule comment
+
+## Phase 3: User Story 1 - ledger on the seam (P1)
+
+- [ ] T003 [US1] tools/ledger/process.cpp: build commands with `mg::platform::quoteArgument`, run them with `mg::platform::runShellPipe`; keep the temp-file names and cleanup; no `_WIN32`, no pipe call; update tools/ledger/process.h header comment
+- [ ] T004 [P] [US1] tools/ledger/reports.cpp: `kWindows` flag, `pathSortKey` and `platformNewlines` through the seam traits (`kCaseInsensitiveFileNames`, `toTextNewlines`)
+- [ ] T005 [P] [US1] tools/ledger/text.cpp: `nativeRel`, `encodeStdout`, `decodeLocale` through `if constexpr (mg::platform::kWindows)`
+- [ ] T006 [P] [US1] tools/ledger/validate.cpp and tools/ledger/bind.cpp: checklist ordering through `kCaseInsensitiveFileNames`, Windows flag through `kWindows`
+- [ ] T007 [US1] Remove the `tools/ledger/process.cpp` shell-launch entry from tools/repo_check/checks/tooling_portable.cpp
+- [ ] T008 [US1] Write tests/ledger_cpp/r7_portable.cmake per contracts/r7-portable-test.md (scan list tools/ledger; patterns `_WIN32`, `windows.h`, `popen(`, `_popen(`, `_wpopen(`; line comments skipped; planted self-test) and register `ledger_cpp.r7_portable` in tests/ledger_cpp/CMakeLists.txt (PASS_REGULAR_EXPRESSION `r7_portable: OK`, LABELS governance;ledger_cpp)
+- [ ] T009 [US1] Build; run the ledger_cpp case sets, `ledger_cpp.r7_portable` and `governance.r6_tooling_portable*`; compare old and new `mg_ledger --root <slot> validate` (stdout, stderr, exit code)
+
+## Phase 4: User Story 2 - job_run on the seam (P2; only after chore C23 is on main)
+
+- [ ] T010 [US2] Check `git log main --oneline | grep -i C23`; when present, `git merge main` and commit the merge
+- [ ] T011 [US2] Add the tree-owning runner primitive to include/midigenesis/core/platform.h and src/platform/platform_windows.cpp / platform_posix.cpp (Windows: tools/job_run/main.cpp job-object code moved verbatim incl. C23's changes; POSIX: execvp)
+- [ ] T012 [US2] tools/job_run/main.cpp on the primitive (no `_WIN32`), tools/job_run/CMakeLists.txt links mg_platform; update its tooling_portable allowlist entry; add tools/job_run to the r7_portable scan list
+- [ ] T013 [US2] Build; run the build-token and job-run tests (`governance.*build_token*`, `governance.*job_run*`) and `ledger_cpp.r7_portable`
+
+## Phase 5: Polish
+
+- [ ] T014 Linux compile of mg_ledger (and mg_job_run) from this commit when WSL has a toolchain; otherwise record "not run: no GCC/CMake in WSL"
+- [ ] T015 Commit; report SC-001..SC-005
+
+## Dependencies
+
+T001 before T003..T006. T002 -> T003..T006 (parallel) -> T007 -> T008 -> T009. T010 gates T011..T013. MVP: US1.
