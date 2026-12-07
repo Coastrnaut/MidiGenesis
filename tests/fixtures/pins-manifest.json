@@ -157,6 +157,7 @@
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       }
     },
+    {"glob": "tests/r7/validity_sets/fixtures/mg929/**", "class": "input", "why": "MG-929 synthetic recorded results and frozen level set: hashes are test inputs, not output pins"},
     {
       "glob": "tests/r6/operator/replay/*.cmake",
       "class": "input",

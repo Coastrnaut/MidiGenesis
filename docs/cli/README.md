@@ -382,6 +382,11 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-matrix) |
+| `studio validity critique-set write` | write the MG-701 critique set (facts, templates) as statements.jsonl, README.md and manifest.json; labels come only from templates and facts (MG-927, no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-critique-set-write) |
+| `studio validity critique-set check` | regenerate a critique set folder from its facts and templates and compare it byte for byte (MG-927, no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-critique-set-check) |
+| `studio validity paraphrase-audit` | audit paraphrased briefs against their sidecars and the frozen set (MG-928, no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-paraphrase-audit) |
+| `studio validity plan-fields` | compare the plan fields of two MGL plans, optionally against --targets (MG-928, no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-plan-fields) |
+| `studio lab check-set` | experimental research command: regenerate a frozen set (construct levels, E06 or E60 cases) and compare it with its frozen record (MG-929) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-check-set) |
 
 ## Campaigns
 

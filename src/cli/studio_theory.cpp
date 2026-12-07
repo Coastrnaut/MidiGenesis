@@ -702,7 +702,7 @@ CatalogInfo keyCatalog() {
         "key": {"type": "object", "description": "the key module's canonical result (MG-736)"},
         "outcome": {"type": "string", "enum": ["defined", "undefined", "scored"]},
         "estimator": {"type": "string", "description": "with --batch"},
-        "rows": {"type": "array", "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error"},
+        "rows": {"type": "array", "items": {"type": "object"}, "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error"},
         "counts": {"type": "object", "description": "with --batch: inputs, defined, undefined, error, hits, misses"}}})json");
     c.outcomes = {"defined", "undefined", "scored"};
     c.sideEffect = "read";

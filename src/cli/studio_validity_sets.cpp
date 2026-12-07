@@ -137,7 +137,7 @@ Result<Json> cmdCritiqueSetCheck(Invocation& inv) {
     return j;
 }
 
-const char* kCountsOut = R"json("counts": {"type": ["object", "null"], "description": "{by_label, by_class} of the regenerated statements"})json";
+const char* kCountsOut = R"json("counts": {"type": "object", "description": "{by_label, by_class} of the regenerated statements"})json";
 
 CatalogInfo critiqueSetWriteCatalog() {
     CatalogInfo c;
@@ -172,11 +172,10 @@ CatalogInfo critiqueSetCheckCatalog() {
         "set": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a critique set folder holding facts.json, statements.jsonl, README.md and manifest.json"},
         "templates": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the frozen template list"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})json");
-    c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "action", "outcome", "problems", "statements", "counts", "set_sha256", "manifest_sha256"], "properties": {
+    c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "action", "outcome", "problems", "manifest_sha256"], "description": "statements, counts and set_sha256 are always present and null when the set could not be regenerated", "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.critique_set/1"]}, "action": {"type": "string", "enum": ["check"]},
         "outcome": {"type": "string", "enum": ["matches", "differs"]}, "problems": {"type": "array", "items": {"type": "string"}},
-        "statements": {"type": ["integer", "null"]}, "set_sha256": {"type": ["string", "null"]}, "manifest_sha256": {"type": "string"}, )json") +
-                         kCountsOut + "}}")
+        "manifest_sha256": {"type": "string"}}})json"))
                             .c_str());
     c.outcomes = {"matches", "differs"};
     c.sideEffect = "read";
@@ -401,9 +400,9 @@ CatalogInfo planFieldsCatalog() {
         "genre_probe": {"type": "string", "minLength": 1, "maxLength": 128, "description": "genre used for the probe"},
         "announced": {"type": "string", "minLength": 1, "maxLength": 256, "description": "comma list of fields whose fallback was announced"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "a", "b", "defaults", "fields", "flips"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "a", "b", "fields", "flips"], "description": "defaults (an object, or null without --defaults) is always present", "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.plan_fields/1"]}, "outcome": {"type": "string", "enum": ["agree", "differ"]},
-        "a": {"type": "object"}, "b": {"type": "object"}, "defaults": {"type": ["object", "null"]},
+        "a": {"type": "object"}, "b": {"type": "object"},
         "fields": {"type": "object", "description": "per field {original, paraphrase, verdict} plus target, stated and target_check with --targets"},
         "flips": {"type": "integer", "minimum": 0}}})json");
     c.outcomes = {"agree", "differ"};
@@ -563,13 +562,13 @@ CatalogInfo labCheckSetCatalog() {
         "recorded": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "list of recorded validity levels results {stratum, results [{song, seed, file, status}]} (level sets)"},
         "frozen": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "frozen record of a level manifest (default frozen.json beside it)"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "kind", "outcome", "matches", "expected_sha256", "actual_sha256", "regenerated_sha256", "compared", "differing", "differing_entries"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "kind", "outcome", "matches", "expected_sha256", "actual_sha256", "regenerated_sha256", "compared", "differing_entries"], "description": "differing (a count, or null when the frozen record cannot be compared entry by entry) is always present", "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.check_set/1"]}, "kind": {"type": "string", "enum": ["levels", "e06-cases", "e60-cases"]},
         "outcome": {"type": "string", "enum": ["matches", "differs", "level_set_mismatch", "manifest_not_frozen"]}, "matches": {"type": "boolean"},
         "expected_sha256": {"type": "string", "description": "frozen record: frozen.json manifest_sha256, or the canonical dump of the frozen cases"},
         "actual_sha256": {"type": "string", "description": "the manifest file bytes, or the canonical dump of the regenerated cases"},
         "regenerated_sha256": {"type": "string"}, "regenerated_entries": {"type": "integer", "minimum": 0},
-        "compared": {"type": "integer", "minimum": 0}, "differing": {"type": ["integer", "null"], "minimum": 0},
+        "compared": {"type": "integer", "minimum": 0},
         "differing_entries": {"type": "array", "maxItems": 20, "items": {"type": "string"}}, "reason": {"type": "string"}}})json");
     c.outcomes = {"matches", "differs", "level_set_mismatch", "manifest_not_frozen"};
     c.sideEffect = "read";

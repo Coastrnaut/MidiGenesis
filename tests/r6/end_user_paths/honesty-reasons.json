@@ -47,6 +47,12 @@
       "id": "cmake-scripts",
       "programs": [
         "authored_replay.cmake",
+        "check_set_cli.cmake",
+        "critique_set_cli.cmake",
+        "key_batch_cli.cmake",
+        "levels_summary_cli.cmake",
+        "paraphrase_audit_cli.cmake",
+        "r7_generator_independence.cmake",
         "auto_album_cli.cmake",
         "auto_cli.cmake",
         "autogen_guard_test.cmake",
