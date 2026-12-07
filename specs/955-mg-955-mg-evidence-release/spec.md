@@ -142,8 +142,8 @@ verdict; a planted extra difference outside the declared fields is reported as d
   with codes incomplete, hash_mismatch, selfcheck_failed, claim_status_mismatch, holm_mismatch and reproduce_differs;
   findings block).
 - **FR-006**: The tool MUST make no stage, commit, tag, upload, push or release of any kind (it writes files only): it starts only run-all, reproduce, the
-  studio program for the CLI reference and the citation tool, all through the process helper, and contains no git
-  write command and no network code (owner release hold).
+  studio program for the CLI reference and the citation tool, all through the process helper, runs no git command at all
+  and contains no network code (owner release hold).
 - **FR-007**: Exit codes MUST be 0 when the command did its job (verdict in outcome or defects), 2 usage, 3 io, 5
   validation (a malformed registry, a missing required key, FR-008); `--json` wraps the document in the mg.evidence.cli/1
   envelope with its schema under docs/cli/schema/; without it stdout is evidence.py's `dumps` document.
@@ -164,7 +164,7 @@ verdict; a planted extra difference outside the declared fields is reported as d
 - **FR-011**: Equivalence MUST be shown only on allowed inputs (checklist 5.1): the MG-826 planted root with synthetic
   entries, a synthetic evidence-build record naming the development binaries, a planted manuscript and planted copies
   of the release; assembly from `--run` (the same run folder for both tools) and `--dev-bin`; `--bin-root` only on that
-  planted root (P class, MG-951 precedent), with the harness refusing the repository root. Never the repository's
+  planted root (P class, MG-951 precedent), with the harness refusing the repository root; the of-record path (re-run run files copied into the results folder) is reached in tests only on that planted root. Never the repository's
   results, the committed evidence release, the holdout, its backup or the sealed briefs; committed fixtures that need
   holdout path text carry `@HOLDOUT@`, replaced at run time. The comparison MUST be mechanical (`mg_evidence equiv`).
   Only the volatile fields (the work-folder stamp in `run.folder`, step errors that carry it) and the code-identity
