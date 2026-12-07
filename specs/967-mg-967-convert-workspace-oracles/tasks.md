@@ -42,13 +42,14 @@ Order: smallest first. Each task ends with its commit (US3 rule).
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the quickstart step 4 regex plus `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names` and `governance.r6_no_python_tooling`; full Release ctest after the final `git merge main` (group-level)
+- [ ] T015 Run the quickstart step 4 regex plus `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r6_no_python_tooling` and `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level)
 - [ ] T016 Update quickstart.md / contracts/conversions.md where the implemented command lines differ (before the gate only)
 
 ## Dependencies
 
 - T001-T004: no dependency (start now, doc work). T005+: MG-966 T003-T018 and a Release build.
-- T006-T011 sequential (shared CMake files and the pending list); T013-T014 only after a D2 acceptance.
+- T006-T011 sequential (shared CMake files and the pending list); MG-968 and MG-969 deletions edit the same pending
+  list, so the group's deletion commits are serialized on the branch; T013-T014 only after a D2 acceptance.
 - MG-976..MG-982 later use these conversions as predecessors (group HD/HE).
 
 ## Parallel examples
