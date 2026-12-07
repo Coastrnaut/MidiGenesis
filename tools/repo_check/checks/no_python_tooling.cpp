@@ -157,7 +157,6 @@ const std::vector<Entry>& realAllowlist() {
                               "tests/scripts/r6_export_report_check.py", "tests/scripts/r6_version_json_check.py",
                               "tests/scripts/round5_cli_journey.py", "tests/scripts/round5_journey_oracles.py",
                               "tests/scripts/test_reconcile_no_side_effects.py",
-                              "tests/scripts/test_workspace_envelope.py",
                               "tests/scripts/test_workspace_fault_oracle.py",
                               "tests/scripts/test_workspace_schema.py",
                               "tests/scripts/test_workspace_sqlite_oracle.py", "tests/scripts/ws_cli_check.py",

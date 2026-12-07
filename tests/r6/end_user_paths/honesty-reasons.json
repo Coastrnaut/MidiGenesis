@@ -328,7 +328,6 @@
         "test_tost.py",
         "test_unvalidated_method.py",
         "test_validation.py",
-        "test_workspace_envelope.py",
         "test_workspace_fault_oracle.py",
         "test_workspace_schema.py",
         "test_workspace_sqlite_oracle.py",
