@@ -218,7 +218,9 @@ merge.
   names, draw seeds shifted off every registered list, reduced items per class), E08 S (development songs under the
   R6-004 names, history and calibration seed bases on no registered list, reduced counts) plus P planted cases on those
   inputs (planted studio replies, the simulated store); never registered mode, the holdout, its backup or the sealed
-  briefs, and estimates on S inputs are never written into a summary, message or report.
+  briefs, and estimates on S inputs are never written into a summary, message or report. The E05 generator
+  identity test with the registered seed formula on development songs is input construction only: it makes no studio
+  call and computes no estimate.
 - **FR-016**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e05.md and e08.md: oracle sha,
   inputs and classes, per-field verdicts, failure-path records (technical failure, not_estimable, not_run), constants
   census, required-versus-optional key census, code-identity fields that may differ, timing fields compared only by
