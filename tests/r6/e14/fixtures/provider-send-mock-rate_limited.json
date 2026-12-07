@@ -1,0 +1,43 @@
+{
+ "envelope": {
+  "command": "provider send",
+  "content_hash": "0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+  "dry_run": false,
+  "error": {
+   "code": "studio.provider.rate_limited",
+   "message": "provider failure [rate_limited] http.429: HTTP 429 (injected); attempt failed_sent, delivery failed, 1 provider call; no other provider was tried and nothing was resent"
+  },
+  "ok": false,
+  "revision": "rev_01a24e84-867f-7db3-99a8-15b35a187a6d",
+  "schema": "mg.studio.cli/1",
+  "warnings": []
+ },
+ "exit": 10,
+ "manifest": {
+  "attempt": {
+   "id": "pat_01a24e85-b977-7a32-a95a-32df4eb4c1a3",
+   "state": "failed_sent"
+  },
+  "budget_session": "studio",
+  "consent_scope": "mock",
+  "cost_usd": 0,
+  "delivery": "failed",
+  "error_code": "studio.provider.rate_limited",
+  "exit": 10,
+  "fallback": false,
+  "file_sha256": "322849c602c3666200148d62067c22701a5696084e56aba2b498620a758d4073",
+  "format": "mg.studio.provider_run",
+  "is_mock": true,
+  "live": false,
+  "outcome": "provider_failure",
+  "provider": "e14-rate_limited",
+  "provider_calls": 1,
+  "provider_class": "mock",
+  "redaction_altered": false,
+  "request_hash": "b56fa6fd7d9839e257c37e33aeeee9ffef6945c45689e2710779cbaa1b985ba4",
+  "resent": false,
+  "response_hash": null,
+  "switched": false,
+  "version": 1
+ }
+}
