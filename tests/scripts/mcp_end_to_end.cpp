@@ -349,7 +349,8 @@ int session(const std::string& exe, const std::vector<std::string>& program, con
         need(initVersion.text == "2025-11-25", "E2E-006", "initialize answered " + mgh::canonical(init));
         c.send("{\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}");
         std::set<std::string> tools;
-        for (const auto& t : member(member(c.request("tools/list", "{}", false), "result"), "tools").items) {
+        const JsonValue listed = c.request("tools/list", "{}", false);  // kept alive for the loop (C++20 range-for)
+        for (const auto& t : member(member(listed, "result"), "tools").items) {
             tools.insert(member(t, "name").text);
         }
         bool all = true;

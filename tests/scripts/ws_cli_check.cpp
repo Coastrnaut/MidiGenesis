@@ -227,7 +227,8 @@ MG_TEST_MAIN_ARGS(ws_cli_check, int argc, char** argv) {
         check(r.code == 7 && isString(at(json(r.out), {"error", "code"}), "ws.cli.in_use"), "WSCLI-008",
               "write while held: exit " + std::to_string(r.code));
         r = run(wsExe, {"command", ws, "--request", "-"}, command("branch.list", "{}"));
-        const auto* branches = at(json(r.out), {"result", "branches"});
+        const auto listed = json(r.out);  // kept alive: at() points into it
+        const auto* branches = at(listed, {"result", "branches"});
         check(r.code == 0 && branches && branches->kind == mgh::JsonValue::Kind::Array && branches->items.size() == 1,
               "WSCLI-009", "read command while held");
         if (!mcpExe.empty()) {
