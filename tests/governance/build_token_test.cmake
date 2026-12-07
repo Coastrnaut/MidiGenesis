@@ -45,4 +45,42 @@ _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "start /belownormal /wait /b cmake --build --preset agent-ninja-release")
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
-message(STATUS "build token: OK (12 cases)")
+# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 5 tokens.
+# gate_hold.cmake stands in for a gate: it holds gate.lock (as cmake/gate.cmake does) and runs its command. Three
+# nested wrappers take tokens 1-3; a fourth in try mode then gets exit 2 and says why.
+file(WRITE "${WORK}/gate_hold.cmake" [=[
+file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE r)
+if(NOT r STREQUAL "0")
+    message(FATAL_ERROR "gate_hold: gate.lock not free: ${r}")
+endif()
+set(_cmd "")
+set(_seen FALSE)
+math(EXPR _last "${CMAKE_ARGC} - 1")
+foreach(i RANGE 0 ${_last})
+    if(_seen)
+        list(APPEND _cmd "${CMAKE_ARGV${i}}")
+    elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
+        set(_seen TRUE)
+    endif()
+endforeach()
+execute_process(COMMAND ${_cmd} RESULT_VARIABLE rc)
+cmake_language(EXIT ${rc})
+]=])
+set(_w "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --)
+set(_try "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DMODE=try -P "${_wrap}" --)
+set(_hold "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${WORK}/gate_hold.cmake" --)
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS ${_hold} ${_w} ${_w} ${_w} ${_try}
+                        "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "gate running: agents limited to 3 tokens")
+    message(FATAL_ERROR "build_token case 'gate_share_busy': expected exit 2 and the gate message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'gate_share_busy': exit 2 with the gate message as expected")
+# 14. With the gate gone, the same fourth wrapper gets token 4.
+_case(gate_released_token4 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true)
+# 15. MG_BUILD_TOKEN_GATE_SLOTS widens the gate share: with 4, the fourth wrapper runs under the gate.
+_case(gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_BUILD_TOKEN_GATE_SLOTS=4 ${_hold} ${_w} ${_w} ${_w} ${_try}
+      "${CMAKE_COMMAND}" -E true)
+message(STATUS "build token: OK (15 cases)")

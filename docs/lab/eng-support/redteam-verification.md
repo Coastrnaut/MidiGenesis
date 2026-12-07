@@ -939,3 +939,33 @@ Contract: `docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md` on br
 **Holdout.** The C13 change on the branch touches only the contract, `scripts/experiments/*/analysis.py`, `run_experiment.py` and `stats.py`; no test or fixture references the holdout. E43's raw table is written only by the E43 run of record after MG-769 and the R6-235 unseal. It is never written from development material, and nothing in C13 reads `out/r6-holdout`.
 
 **Grading consequence (frozen rule M-2, applied as written).** The 9 uncovered primaries count as `mixed`, which gives an indirect link. The paper must say this is the rule's default for a primary E39 cannot cover, not evidence of fragility. It names the 9 and why each is not representable, and it never calls them `mixed` in the robustness sense.
+
+## MG-890 sep/1 census on the merge 1b5be5fbc (research lead, 2026-12-06 late evening EST)
+
+**Method.** Read-only. The 24 R6-004 development plans (`main-01..24.mgl`, the same files as the c885 census) are compiled with `midigenesis mgl compile --seed 20261203` and analysed with `midigenesis analyze --all`, then compared with the earlier census (c885, built before MG-890). Outputs are in `out/research-tools/c890` (not committed). No registered entry was run, and no holdout was read.
+
+**Binary provenance.**
+- The slot-8 Ninja Release `midigenesis.exe` (19:05 local) was built from the feature tip e37f2d5f3. Between that tip and the merge 1b5be5fbc, only src/cli studio sources, src/mcp and the workspace legacy import changed (11 files; `git diff --stat e37f2d5f3 1b5be5fbc -- src include`). Nothing changed in src/analysis, src/generators, src/mgl or src/midi, the code that `mgl compile` and `analyze` use. So the binary is equivalent for this census.
+- A parallel run with the gate's VS binary was discarded: the gate rebuilt that binary during the run (10 songs failed and the file disappeared).
+
+**Results.**
+
+| Check | Expected (slot-8 counts) | Observed |
+|---|---|---|
+| Songs polyphonic before separation | 14 | 14: 01, 02, 04, 05, 06, 07, 09, 13, 14, 15, 17, 18, 19, 21. Same set as the lead's list (KEYS 01/02/19/21, GUITAR 04/05/06, PIANO 07/09, PAD 13/14/15, CHORDS 17/18) |
+| Polyphonic after sep/1 | 0 | 0; all 24 report `cadence_scope: monophonic_tracks` and `cadence_voice_separation: "sep/1"` |
+| 10 monophonic songs | byte-identical apart from the sep/1 fields | Identical apart from one new field, `seams.cadence_voice_separation`. The lead reported two sep/1 fields; only one differs here, which is not material |
+| 14 separated songs | scope changes only | `cadence_scope`, `cadence_scope_flags` and the new field change. Outside `seams`, only the scope wording in six `metrics/seam.*/explanation` strings changes. No metric value changes |
+| Realised MIDI | unchanged (separation is analysis-only) | all 24 SMF byte-identical |
+| Cadence at boundary | count reported | 93 boundaries, 25 defined, in 10 songs: identical per boundary before and after. Subtypes: none 14, HC 10, PC 1. Undefined: unknown_phrase_end 32, unlabelled_span 26, unknown_chord 10 |
+| 31 dev passages byte-identical | yes (slot-8) | not re-run here; covered by the MG-890 tests in gate BL4 |
+
+**Verdict.** The census matches slot-8's counts. MG-890's E17 run blocker is cleared for research, subject to gate BL4 passing on 1b5be5fbc. Under sep/1 the 14 formerly diagnostic songs now enter E17's cadence secondary as monophonic tracks, with the same 25 defined values. No pre-run row changes. Under the Round 7 timing, these counts are re-verified at the new candidate SHA (ruling (d)).
+
+**MG-887 amendment A2 (inner-voice exception).** It is not needed before the freeze. The two development passages stay listed as known label defects under FR-018 (limitations-prerun L14). If Round 7 capacity allows it before the freeze, it may land under a new id, on these conditions:
+- the rule is written from the A2 text before any code;
+- it is tested on the development split only;
+- the registered E51 inputs are untouched;
+- a pre-run deviation-log row records it.
+
+L14 is then withdrawn by a dated row. Otherwise it is Round 7 or later work after the runs. This is the lead's capacity call.

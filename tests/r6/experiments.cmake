@@ -426,3 +426,10 @@ foreach(_mg_r6x IN ITEMS record after_products configurations)
     set_tests_properties(governance.r6_evidence_build_${_mg_r6x} PROPERTIES LABELS governance TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "evidence build ${_mg769_check}: OK")
 endforeach()
+
+# MG-792 (R6-105): E32 near-duplicate guard calibration and album duplicate rate (scripts/experiments/e32/analysis.py)
+# on a simulated studio CLI only: route refusal per missing step or fixture, support, null, both contrary rules,
+# not_estimable, fold isolation, technical exclusions and part 2 (guard off vs on). Pre-build: the run of record waits
+# for MG-768, MG-769 and the route items (tests/r6/e32/README.md).
+add_test(NAME research.r6_e32 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e32/test_e32.py")
+set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e32: OK" TIMEOUT 600)

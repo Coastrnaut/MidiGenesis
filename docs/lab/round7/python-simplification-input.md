@@ -4,7 +4,7 @@ This is input for the Round 7 engineering item that comes from the owner directi
 
 > "the python experiments are too complex to follow, add more c++ code to simplify the python scripting, the experiments should be easy to understand from the python scripts, if that means adding more cli then do it"
 
-Timing, owner's choice: "After runs of record (Recommended)". Nothing here changes Round 6 registrations, pre-run notes or runners. The document is docs only and creates no ids.
+Timing, owner's choice: "After runs of record (Recommended)", superseded on 2026-12-06 late evening EST by the owner direction relayed by the PM: "change of plans, i want to execute all of round 7 before running the freeze and experiments". The simplification now lands before MG-769. Nothing here changes Round 6 registrations, pre-run notes or runners. The document is docs only and creates no ids.
 
 ## Measured size at origin/main (2026-12-06)
 
@@ -32,10 +32,11 @@ Shared modules are the larger problem: evidence.py 4,085 lines, validity.py 3,84
    Input generation, music analysis and file formats live in C++.
 3. Each new CLI command gets the normal CLI contract, catalog entry and tests. The scripts call it through the generated `studio.py` client.
 
-## Reproduction condition (applies to every migrated experiment)
+## Equivalence condition (applies to every migrated experiment, before the freeze)
 
-Before any old Python is removed, each migrated experiment is re-run through the new CLI on the frozen evidence build inputs. It must reproduce its Round 6 run-of-record result:
-- byte for byte for `result.json`, `raw.json` and stored songs; or
-- exactly within the tolerances declared in `docs/lab/paper/v2/reproduction-rules.md`, where floating-point order changes.
+Before any old Python is removed, each migrated experiment is run old vs new on development, synthetic and planted inputs only (never registered evaluation inputs, the holdout or its backup). The checks:
+- `result.json`, `raw.json`, stored songs and manifest input hashes are byte-identical, or within the `docs/lab/paper/v2/reproduction-rules.md` Track B tolerances where only floating-point order changes;
+- the outcome category, sign, p, Holm input and not_estimable reasons match;
+- the behaviours fixed in the deviation-log pre-run rows are pinned by tests.
 
-Run-of-record outputs are never overwritten. A mismatch is reported and fixed in the new code, never in the record. See `docs/lab/paper/v2/reproduction-plan.md`.
+Entry text is not edited: each moved function gets a row in `docs/lab/round6/experiments-path-map.md`. An entry whose new code is not proven equivalent is a logged deviation, and M-4 applies to it. The full conditions are in the deviation-log pre-run row of 2026-12-06 on M-4.
