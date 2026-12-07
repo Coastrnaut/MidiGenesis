@@ -18,6 +18,29 @@ path, sha256, argv and exit code, so a later C++ analysis reads recorded files i
 Lead condition 9 applies: every field read from studio output appears in a fixture captured from the real studio on a
 development or synthetic input.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: Where are recorded files written and how are they named? → A: In the run's output folder (beside result.json),
+  as `recorded/call-NNNN.json` (call number, 4 digits, from 1) with the listing `recorded/index.jsonl` (one canonical
+  JSON line per file, sorted keys); paths in the listing and manifest are relative to the run folder (FR-008, FR-009).
+- Q: Does the recording step also run in registered mode? → A: Yes; it is part of the one studio path, so the run of
+  record records its own files in its own run folder under its own run id (section 5.5). Tests exercise it only on
+  development and synthetic dry or mock runs (FR-014).
+- Q: Which runs prove row O10? → A: The E35 development dry run (seed 7, fixed clock, slot binaries; the MG-907
+  condition 9 capture) against the runner of the pinned baseline commit through `mg_evidence equiv run`, plus a
+  planted entry on a planted root whose analysis calls the new helpers against the real slot studio, which gives
+  several calls in a known order for the call-log, reader and refusal cases (FR-013).
+- Q: Which studio program serves the statistics helpers? → A: `midigenesis_studio_core` (Qt-free; `studio stats` is
+  registered on both hosts), configuration `release`; `S` keeps `midigenesis_ws` as its default like the analyses'
+  `call` copies (FR-002, FR-003).
+- Q: What happens to the run when the reader refuses a recorded file? → A: The reader returns None and appends the
+  technical-failure attempt line; the outcome follows the analysis's existing technical-failure rule (for example an
+  exclusion), exactly as for a crashed call; the runner itself does not change the outcome (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One set of statistics helpers for every migrated script (Priority: P1)
@@ -115,7 +138,9 @@ manifest lists every file, and that the run's other outputs equal those of the r
   statistics module and calls no statistics function; every number comes from a studio call. A source check in the
   tests fails on a planted statistics call in the helper block.
 - **FR-007**: Statistics inputs MUST be passed to the studio as a data file in the run folder (not in the command
-  line), so the command length does not depend on the input size; the data file is part of the run folder.
+  line), written as `stats-inputs/NNNN-<command>.json` (the call number of the studio call that reads it), so the
+  command length does not depend on the input size; the argv in the attempt log and the listing names it relative to
+  the root. The studio result is recorded like any other call (FR-008).
 - **FR-008**: Every studio call made through the Context MUST write its stdout bytes, unchanged, to a recorded file in
   the run folder and append one line to the run's recorded listing: run id, call number, attempt seq, path (relative
   to the run folder), sha256, program, configuration, argv (the program, `studio` and the shortened arguments as the
