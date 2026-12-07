@@ -135,3 +135,47 @@ class Checks:
             return 1
         print(f"{self.name}: OK ({self.count} checks)")
         return 0
+
+
+def raw_table_checks(c, entry, scenario, failed=(), unknown=()):
+    """C13 (amendment (h)): E39's raw table of a source entry, on one dev-fixture scenario. scenario() runs it and returns
+    (result, raw.json content or None). Checks: (1) the result is identical without the table; (2) E39's declaration of
+    the table, on the preregistered specification, gives the frozen estimate (1e-12); (3) the listed failed units have
+    technical_failure rows and the unknown units null values (kept, never dropped)."""
+    import hashlib
+    import importlib.util
+    import stats
+    res, raw = scenario()
+    saved = stats.write_raw_table
+    stats.write_raw_table = lambda *a, **k: None
+    try:
+        res0, raw0 = scenario()
+    finally:
+        stats.write_raw_table = saved
+    canon = lambda r: json.dumps(r, sort_keys=True, allow_nan=True)  # noqa: E731
+    c.expect(raw is not None and raw0 is None and canon(res) == canon(res0),
+             f"C13 {entry}: raw.json written, and the result is identical with and without it "
+             f"(outcome {res.get('outcome')} vs {res0.get('outcome')})")
+    if raw is None:
+        return
+    spec = importlib.util.spec_from_file_location("e39_for_raw", REPO / "scripts/experiments/e39/analysis.py")
+    e39 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(e39)
+    data = (json.dumps(raw, indent=1, sort_keys=True) + "\n").encode("utf-8")
+    decl, info = e39.declaration(entry, f"{entry}.primary", raw, hashlib.sha256(data).hexdigest(), None)
+    problems = stats.validate_multiverse(decl, raw["rows"]) if decl else [info]
+    c.expect(raw.get("schema") == "mg.multiverse.raw/1" and not problems, f"C13 {entry}: raw table valid: {problems}")
+    if problems:
+        return
+    dims = stats.multiverse_dimensions(decl, raw["rows"])
+    row = stats.analyse_specification(raw["rows"], {n: d[1] for n, d in dims.items()}, decl, resamples=20)
+    want = (res.get("primary") or {}).get("estimate")
+    c.expect(isinstance(want, (int, float)) and row["estimate"] is not None and abs(row["estimate"] - want) <= 1e-12,
+             f"C13 {entry}: baseline identity, preregistered specification {row['estimate']} vs frozen {want}")
+    rows = raw["rows"]
+    for u in failed:
+        c.expect(any(r["unit"] == u and r["status"] == "technical_failure" for r in rows),
+                 f"C13 {entry}: failed unit {u} kept as a technical_failure row")
+    for u in unknown:
+        c.expect(any(r["unit"] == u and r["status"] == "ok" and None in r["values"].values() for r in rows),
+                 f"C13 {entry}: unknown unit {u} kept as a row with a null value")

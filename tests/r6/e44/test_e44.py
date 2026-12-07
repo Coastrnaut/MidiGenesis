@@ -2,7 +2,10 @@
 CLI whose `validity matrix` replies have planted columns (independent noise, copies, a column unknown on 30% of
 songs, a constant) and on a synthetic recorded corpus read through the R6-220 loader; the bootstrap's fast ratio is
 checked equal to the MG-718 toolkit; the registered entry then runs through the repository's runner on a planted root
-with the slot's binaries, bounded to a few songs, seeds and resamples (a dry run, never of record). Offline only."""
+with the slot's binaries, bounded to a few songs, seeds and resamples (a dry run, never of record). MG-897: the design
+is 24 songs x 5 seeds x 4 engine families = 480 rows in 24 song clusters; the real dry run plants development songs
+(tests/fixtures/album) under the R6-004 file names, so no metric matrix is ever computed on an R6-004 realisation
+before the run of record. Offline only."""
 import ast
 import hashlib
 import importlib.util
@@ -34,25 +37,30 @@ def load():
     return mod
 
 
-def value(stem, seed, col):
-    return random.Random(f"{stem}|{seed}|{col}").random()
+def value(stem, seed, col, family=None):
+    return random.Random(f"{stem}|{seed}|{family}|{col}").random()
 
 
-def reply(stem, seed, columns):
+def reply(stem, seed, columns, family=None):
     vals = []
     for c in columns:
         if c.startswith("copy."):
-            vals.append(value(stem, seed, "copy"))
+            vals.append(value(stem, seed, "copy", family))
         elif c == "gap.u":
-            vals.append(None if int(stem[-2:]) % 3 == 0 else value(stem, seed, c))   # 8 of the 24 songs
+            vals.append(None if int(stem[-2:]) % 3 == 0 else value(stem, seed, c, family))   # 8 of the 24 songs
         elif c == "flat.c":
             vals.append(0.5)
         else:
-            vals.append(value(stem, seed, c))
-    return {"schema": "x", "song_id": stem, "outcome": "pass", "skipped": [], "unknown": vals.count(None),
-            "columns": list(columns), "pieces": [{"piece": "head", "piece_sha256": hashlib.sha256(
-                f"{stem}|{seed}".encode()).hexdigest(), "values": vals}],
-            "manifest": {"metric_registry_size": 124, "seed": str(seed)}}
+            vals.append(value(stem, seed, c, family))
+    out = {"schema": "x", "song_id": stem, "outcome": "pass", "skipped": [], "unknown": vals.count(None),
+           "columns": list(columns), "pieces": [{"piece": "head", "piece_sha256": hashlib.sha256(
+               f"{stem}|{seed}|{family}".encode()).hexdigest(), "values": vals}],
+           "manifest": {"metric_registry_size": 124, "seed": str(seed)}}
+    if family:  # MG-897: 5 engine cells and 1 authored cell; one cell keeps its engine outside declared
+        sub = 0 if family == "declared" else 4
+        out["engine_family"] = {"name": family, "engine_cells": 5, "substituted": sub,
+                                "kept_declared": 0 if family == "declared" else 1, "fallback": 0, "authored_cells": 1}
+    return out
 
 
 PLAN = "MGL 1\nTEMPO 90\nSECTION A 2 BARS { TYPE verse }\n"
@@ -114,9 +122,10 @@ class Sim:
             return 0, {"ok": True, "result": {"commands": [{"id": "validity matrix"}] if self.catalog else []}}
         assert args[:3] == ["validity", "matrix", "--input"] and Path(args[3]).is_file(), args
         stem, seed = Path(args[3]).stem, int(args[args.index("--seed") + 1])
+        family = args[args.index("--engine-family") + 1] if "--engine-family" in args else None
         if (stem, seed) in self.crash or (stem, None) in self.crash:
             return 3221225477, None
-        return 0, {"ok": True, "result": reply(stem, seed, self.columns)}
+        return 0, {"ok": True, "result": reply(stem, seed, self.columns, family)}
 
 
 def fast_equals_toolkit(c, mod):
@@ -150,8 +159,9 @@ def bounded_dry_run(c, dev_bin):
         text = text.replace(old, new)
     files = {"scripts/experiments/e44/analysis.py": text, "scripts/experiments/corpus.py": None,
              "scripts/experiments/corpus_sources.json": None, "scripts/experiments/validated_methods.json": None}
-    for n in (1, 2, 3):
-        files[f"tests/fixtures/r6/main/songs/main-{n:02d}.mgl"] = None
+    dev = ("01_ignition", "02_long_watch", "03_squall_line")  # MG-897 no-peek: development songs, never R6-004 ones
+    for n, stem in enumerate(dev, 1):
+        files[f"tests/fixtures/r6/main/songs/main-{n:02d}.mgl"] = (EP.REPO / "tests/fixtures/album" / f"{stem}.mgl").read_bytes()
     with EP.EntryRoot("E44", files) as p:
         r, res = p.run(dev_bin=dev_bin)
         good = res is not None and res.get("outcome") == "support"
@@ -160,9 +170,18 @@ def bounded_dry_run(c, dev_bin):
         if not good:
             return
         pr, sec = res["primary"], res["secondary"]
-        c.expect(pr["n_realisations"] == 6 and pr["n_songs"] == 3 and pr["n_metrics"] > 20 and
+        c.expect(pr["n_realisations"] == 24 and pr["n_songs"] == 3 and pr["n_metrics"] > 20 and
                  pr["n_registry"] and pr["n_columns"] <= pr["n_registry"],
-                 f"dry run: 3 songs x 2 seeds, metrics kept and registry size: {pr}")
+                 f"dry run: 3 songs x 2 seeds x 4 families, metrics kept and registry size: {pr}")
+        fam = sec["families"]
+        per = fam["per_family"]
+        summary = {f: (v["observed"], v["distinct_realisations"], v["substituted"], v["kept_declared"], v["fallback"])
+                   for f, v in per.items()}
+        c.expect(fam["expected_rows"] == fam["planned_rows"] == fam["observed_rows"] == 24 and fam["clusters"] == 3 and
+                 all(per[f]["observed"] == 6 and per[f]["distinct_realisations"] == 6 for f in fam["families"]) and
+                 per["declared"]["substituted"] == 0 and
+                 all(per[f]["substituted"] > 0 for f in ("primary", "alternate", "contrast")),
+                 f"dry run (MG-897): four families, 6 distinct realisations each, declared untouched: {summary}")
         c.expect(1.0 <= pr["estimate"] <= pr["n_metrics"] and sec["control"]["holds"] and
                  abs(sec["fast_minus_toolkit"]) <= 1e-9, f"dry run: ratio in range, control holds: {sec['control']}")
         c.expect(sec["recorded_plans"]["status"] == "not_estimable" and sec["recorded_plans"].get("missing_sources"),
@@ -181,6 +200,8 @@ def main(argv=None) -> int:
     mod = load()
     reg = json.loads((EP.REPO / "scripts/experiments/multiplicity_registry.json").read_text(encoding="utf-8"))
     entry = freeze.load(EP.REPO)[0]["E44"]
+    c.expect(mod.FAMILIES == ("declared", "primary", "alternate", "contrast"),
+             "MG-897: the four engine families of the contract, in contract order")
     c.expect(mod.SEEDS == (20261203, 20261204, 20261205, 20261206, 20261207) and mod.SEED == 20261203 and
              mod.RESAMPLES == 10000 and mod.NULL_SHUFFLES == 1000 and not entry.confirmatory,
              "E44 settings: five run seeds, bootstrap 10,000 at seed 20261203, 1,000 shuffles; a census")
@@ -198,9 +219,19 @@ def main(argv=None) -> int:
     pr = res["primary"]
     c.expect(res["outcome"] == "support" and abs(pr["estimate"] - 5) <= 1.25 and
              3.0 <= pr["interval"][0] <= pr["interval"][1] <= 5.0 + 1e-9 and pr["resamples"] == 10000 and
-             pr["n_realisations"] == 120 and pr["n_songs"] == 24 and probs == [],
+             pr["n_realisations"] == 480 and pr["n_songs"] == 24 and probs == [],
              f"US1-1 five independent columns: ratio near 5 with an interval, support: {pr} {probs}")
-    c.expect(len(sim.calls) == 1 + 120, f"one call per song and seed: {len(sim.calls)}")
+    c.expect(len(sim.calls) == 1 + 480, f"one call per song, seed and family: {len(sim.calls)}")
+    fam = res["secondary"]["families"]
+    per = fam["per_family"]
+    c.expect(fam["expected_rows"] == fam["planned_rows"] == fam["observed_rows"] == 480 and fam["clusters"] == 24 and
+             all(per[f]["observed"] == 120 and per[f]["distinct_realisations"] == 120 and len(per[f]["per_song"]) == 24
+                 for f in mod.FAMILIES) and per["declared"]["substituted"] == 0 and per["contrast"]["kept_declared"] == 120
+             and per["primary"]["authored_cells"] == 120,
+             f"MG-897: 480 rows in 24 clusters, distinct realisations and cell counts per family: {fam['expected_rows']}")
+    fam_calls = [x[x.index("--engine-family") + 1] for x in sim.calls if "--engine-family" in x]
+    c.expect(sorted(set(fam_calls)) == sorted(mod.FAMILIES) and all(fam_calls.count(f) == 120 for f in mod.FAMILIES),
+             "MG-897: every song and seed realised once per family")
     mod.RESAMPLES, mod.NULL_SHUFFLES = 300, 40
 
     res, sim, outs, probs = run()  # US1-2, US1-4, US2
@@ -222,9 +253,9 @@ def main(argv=None) -> int:
     c.expect(nl["shuffles"] == 40 and nl["defined"] == 40 and nl["p2_5"] <= nl["median"] <= nl["p97_5"] and
              nl["median"] > pr["estimate"], f"US2 column-shuffle null above the planted structure: {nl}")
     st = sec["stability"]
-    c.expect([s["seed"] for s in st] == list(mod.SEEDS) and all(s["n"] == 24 and 0 <= s["rand_index"] <= 1 for s in st)
+    c.expect([s["seed"] for s in st] == list(mod.SEEDS) and all(s["n"] == 96 and 0 <= s["rand_index"] <= 1 for s in st)
              and all(s["clusters"] >= 1 for s in st), f"US2 per-seed stability with Rand index: {st}")
-    c.expect(len(outs["realisations.json"]) == 120 and outs["matrix.json"]["metrics"] == sorted(INDEPENDENT + COPIES),
+    c.expect(len(outs["realisations.json"]) == 480 and outs["matrix.json"]["metrics"] == sorted(INDEPENDENT + COPIES),
              "realisations.json and matrix.json written")
     rp = sec["recorded_plans"]
     c.expect(rp["status"] == "not_estimable" and rp["missing_sources"] == ["ev/MG-286/absent"],
@@ -234,7 +265,7 @@ def main(argv=None) -> int:
     rp = res["secondary"]["recorded_plans"]
     c.expect(res["outcome"] == "support" and rp["status"] == "observed" and rp["n_plans"] == 5 and
              len(rp["plans"]) == 5 and all(p["provider"] == "local" for p in rp["plans"]) and
-             res["primary"]["n_realisations"] == 120 and probs == [],
+             res["primary"]["n_realisations"] == 480 and probs == [],
              f"US3 recorded plans: own block, 5 plans, never pooled: {rp.get('status')} {rp.get('reason')}")
     plan_calls = [x for x in sim.calls if len(x) > 3 and Path(x[3]).parent.name == "mgl"]
     c.expect(len(plan_calls) == 5 and all(x[x.index("--seed") + 1] == "20261203" for x in plan_calls),
@@ -248,11 +279,12 @@ def main(argv=None) -> int:
              and probs == [], f"US1-3 the control does not cluster: void: {res.get('reason')}")
 
     res, sim, _, probs = run(crash={("main-02", 20261204), ("main-05", None)})
-    c.expect(res["outcome"] == "support" and res["primary"]["n_realisations"] == 114 and
-             res["primary"]["n_songs"] == 23 and len(sim.excluded) == 6 and probs == [],
+    c.expect(res["outcome"] == "support" and res["primary"]["n_realisations"] == 456 and
+             res["primary"]["n_songs"] == 23 and len(sim.excluded) == 24 and probs == [] and
+             res["secondary"]["families"]["observed_rows"] == 456 and res["secondary"]["families"]["planned_rows"] == 480,
              f"excluded calls are counted and listed, never resent: {len(sim.excluded)} {res['primary']['n_songs']}")
     res, sim, _, probs = run(crash={(f"main-{i:02d}", None) for i in range(1, 25)})
-    c.expect(res["outcome"] == "not_estimable" and len(sim.excluded) == 120 and probs == [],
+    c.expect(res["outcome"] == "not_estimable" and len(sim.excluded) == 480 and probs == [],
              f"every call excluded: not_estimable: {res.get('reason')}")
     res, _, _, probs = run(catalog=False)
     c.expect(res["outcome"] == "not_estimable" and probs == [], "missing command")

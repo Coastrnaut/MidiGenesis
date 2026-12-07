@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 
 namespace mg::mgl {
@@ -32,12 +33,15 @@ struct Replay {
     std::vector<std::uint8_t> smf;        // empty when the plan did not compile
     std::string smfSha256;
     std::vector<ReplayTrack> tracks;
+    FamilyCounts familyCounts;  // MG-897
     bool ok() const { return !smf.empty(); }
 };
 
 // Load (MGL text or JSON), compile with `seed`, export SMF version 3; the bytes `midigenesis mgl compile --seed S --out`
 // writes for the same plan on the same build. MG-760: `engineMode` is the `--engine-mode` of both commands.
-Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default);
+// MG-897: `engineFamily` is the `--engine-family` of studio reproduce (Declared: unchanged output).
+Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default,
+                  gen::EngineFamily engineFamily = gen::EngineFamily::Declared);
 
 // Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
 // (header MThd of length >= 6 followed by complete chunks).

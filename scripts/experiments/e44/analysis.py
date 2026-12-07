@@ -2,8 +2,11 @@
 run_experiment.py (outside ctest).
 
 Weight census (no family, no p). `midigenesis_ws studio validity matrix` realises each of the 24 R6-004 songs at the
-run seeds 20261203..20261207 (120 untouched realisations, no planted levels) and returns one value per tabulated
-metric. The MG-718 toolkit gives the Spearman matrix over realisations (pairwise deletion; a metric unknown on more
+run seeds 20261203..20261207 with each of the four engine families of MG-897 (`--engine-family declared|primary|
+alternate|contrast`, rules in docs/lab/engineering/rounds/round6/contracts/engine-families.md): 24 x 5 x 4 = 480
+untouched realisations, no planted levels, default engine mode; each returns one value per tabulated metric. The unit
+is the song (24 clusters); per family the result reports the distinct realisations (piece sha256) and the cells that
+were substituted, stayed declared, fell back or are authored (theme or phrase). The MG-718 toolkit gives the Spearman matrix over realisations (pairwise deletion; a metric unknown on more
 than 20% of realisations, or constant, is left out and listed), its eigenvalues and the participation ratio, the
 primary, with a two-stage song-cluster percentile bootstrap interval (MG-721 `cluster_bootstrap_ci`, 10,000 resamples,
 seed 20261203). The bootstrap uses `fast_ratio`, the same ratio as k^2 / sum of squared matrix entries (the matrix has
@@ -22,6 +25,8 @@ import stats
 
 SONGS = "tests/fixtures/r6/main/songs"   # the 24 R6-004 songs
 SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)
+FAMILIES = ("declared", "primary", "alternate", "contrast")   # MG-897 contract, fixed before any E44 run
+FAMILY_COUNTS = ("engine_cells", "substituted", "kept_declared", "fallback", "authored_cells")
 SEED = 20261203
 RESAMPLES = stats.BOOTSTRAP_RESAMPLES
 NULL_SHUFFLES = 1000
@@ -30,8 +35,9 @@ CONTROL = "control.duplicate"
 TIMEOUT = 300
 NAN = float("nan")
 DEVIATIONS = [
-    "E44 method note: the studio CLI has no engine-family control for an MGL song, so the design is 24 songs x 5 seeds "
-    "= 120 realisations instead of 24 x 5 x 4 = 480; the bootstrap still has 24 song clusters.",
+    "E44 method note: the four engine families are the rules of MG-897 (docs/lab/engineering/rounds/round6/contracts/"
+    "engine-families.md, fixed before any E44 run): declared, primary, alternate and contrast; 24 songs x 5 seeds x 4 "
+    "families = 480 realisations in 24 song clusters (MG-801's earlier 120-realisation mismatch no longer applies).",
     "E44 method note: `studio validity matrix` tabulates the registered metrics that are one number per realisation; "
     "the result reports its column count beside the registry size.",
     "E44 method note: the column-shuffle null uses 1,000 shuffles (seed 20261203) and the duplicated-metric control "
@@ -43,19 +49,23 @@ DEVIATIONS = [
 ]
 
 
-def realise(ctx, path, seed, unit):
-    """One realisation row: {unit, seed, status, piece_sha256, values, manifest}."""
-    code, env = ctx.studio("release", "midigenesis_ws", ["validity", "matrix", "--input", str(path), "--seed", str(seed)],
-                           timeout=TIMEOUT)
+def realise(ctx, path, seed, unit, family=None):
+    """One realisation row: {unit, seed, family, status, piece_sha256, values, counts, manifest}."""
+    extra = ["--engine-family", family] if family else []
+    code, env = ctx.studio("release", "midigenesis_ws", ["validity", "matrix", "--input", str(path), "--seed", str(seed)]
+                           + extra, timeout=TIMEOUT)
     res = (env or {}).get("result") if code == 0 else None
-    row = {"unit": unit, "seed": seed}
+    row = {"unit": unit, "seed": seed, "family": family}
+    key = f"{unit}|{seed}" + (f"|{family}" if family else "")
     if res is None or not res.get("pieces"):
         if code is None or code == 1 or env is None:
-            ctx.exclude(f"{unit}|{seed}", "timeout" if code is None else f"crash exit {code}")
+            ctx.exclude(key, "timeout" if code is None else f"crash exit {code}")
             return dict(row, status="excluded")
         return dict(row, status=f"refused exit {code}")
     piece = res["pieces"][0]
+    fam = res.get("engine_family") or {}
     return dict(row, status="observed", piece_sha256=piece.get("piece_sha256"),
+                counts={k: fam.get(k) for k in FAMILY_COUNTS},
                 values=dict(zip(res.get("columns") or [], piece.get("values") or [])),
                 skipped=res.get("skipped") or [], manifest=res.get("manifest") or {})
 
@@ -187,6 +197,23 @@ def recorded_plans(ctx, columns):
                 excluded=mat["excluded"])
 
 
+def family_report(reals, obs, n_songs):
+    """Design check and per-family coverage (MG-897): rows planned and observed, song clusters, distinct realisations
+    (piece sha256) and the summed cell counts; nothing is dropped or re-picked."""
+    per = {}
+    for f in FAMILIES:
+        rows = [r for r in obs if r["family"] == f]
+        counts = {k: sum((r.get("counts") or {}).get(k) or 0 for r in rows) for k in FAMILY_COUNTS}
+        per[f] = dict(counts, observed=len(rows), planned=sum(r["family"] == f for r in reals),
+                      distinct_realisations=len({r["piece_sha256"] for r in rows}),
+                      per_song={u: {k: sum((r.get("counts") or {}).get(k) or 0 for r in rows if r["unit"] == u)
+                                    for k in ("kept_declared", "fallback", "authored_cells")}
+                                for u in sorted({r["unit"] for r in rows})})
+    return {"families": list(FAMILIES), "seeds": list(SEEDS), "songs": n_songs,
+            "planned_rows": len(reals), "expected_rows": n_songs * len(SEEDS) * len(FAMILIES),
+            "observed_rows": len(obs), "clusters": len({r["unit"] for r in obs}), "per_family": per}
+
+
 def clean(x):
     if isinstance(x, float) and math.isnan(x):
         return None
@@ -205,11 +232,11 @@ def analyze(ctx):
         return {"outcome": "not_estimable", "reason": "midigenesis_ws (release) has no studio validity matrix",
                 "coverage": [{"arm": "catalog", "status": "missing validity matrix"}]}
     songs = sorted((ctx.root / SONGS).glob("*.mgl"))
-    reals = [realise(ctx, p, s, p.stem) for p in songs for s in SEEDS]
+    reals = [realise(ctx, p, s, p.stem, f) for p in songs for s in SEEDS for f in FAMILIES]
     (ctx.out_dir / "realisations.json").write_text(json.dumps(
-        [{k: r.get(k) for k in ("unit", "seed", "status", "piece_sha256", "values")} for r in reals],
+        [{k: r.get(k) for k in ("unit", "seed", "family", "status", "piece_sha256", "counts", "values")} for r in reals],
         indent=1, sort_keys=True), encoding="utf-8")
-    coverage = [{"arm": f"{r['unit']}|{r['seed']}", "status": r["status"]} for r in reals]
+    coverage = [{"arm": f"{r['unit']}|{r['seed']}|{r['family']}", "status": r["status"]} for r in reals]
     obs = [r for r in reals if r["status"] == "observed"]
     by_song = {}
     for r in obs:
@@ -262,6 +289,7 @@ def analyze(ctx):
                      bootstrap_estimate_fast=boot["estimate"],
                      fast_minus_toolkit=boot["estimate"] - eff["participation_ratio"])
     secondary.pop("participation_ratio")
+    secondary["families"] = family_report(reals, obs, len(songs))
     return {"outcome": "support",
             "primary": {"metric": "participation ratio of the Spearman matrix over untouched realisations",
                         "estimate": eff["participation_ratio"], "interval": boot["interval"], "level": 0.95,

@@ -1202,8 +1202,12 @@ class Run:
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
         getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []).clear()  # MG-721 cluster-count gate
+        stale = self.out_dir / "raw.json"
+        if stale.is_file():  # C13: only the raw table this run writes is listed
+            stale.unlink()
         try:
             spec.loader.exec_module(mod)
+            self.raw_not_representable = getattr(mod, "RAW_TABLE_NOT_REPRESENTABLE", None)
             # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
             self.deviations += [d for d in getattr(mod, "DEVIATIONS", ()) if d not in self.deviations]
             if self.deviations:
@@ -1216,6 +1220,14 @@ class Run:
             # MG-706: the statistics methods the analysis called (the package logs them), one attempt line each
             for c in list(getattr(sys.modules.get("stats"), "CALLS", [])):
                 self.ctx._append({"kind": "stats", "function": c.get("function"), "method": c.get("method")})
+
+    def raw_tables(self):
+        """C13 (amendment (h)): the raw table this run wrote for E39, or the analysis's not-representable reason."""
+        raw = self.out_dir / "raw.json"
+        if raw.is_file():
+            return {"raw.json": sha256(raw.read_bytes())}
+        why = getattr(self, "raw_not_representable", None)
+        return {"not_representable": why} if why else None
 
     def manifest(self, outcome, exit_code):
         e = self.entry
@@ -1273,6 +1285,8 @@ class Run:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
         # MG-706: the generated deviation report (outcome and exit code unchanged)
         man = self.manifest(res["outcome"], exit_code)
+        if self.raw_tables():
+            man["raw_tables"] = self.raw_tables()
         section = render_section(deviation_report(run_inputs(out, self.root, man)))
         (out / "deviations.md").write_bytes(merge_section("\n".join(dev) + "\n", section).encode("utf-8"))
         write_json(out / "manifest.json", man)

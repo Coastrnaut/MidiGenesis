@@ -362,6 +362,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         out1.loc = ts.loc;
         const Tick s0 = sec.startTick, s1 = sec.endTick;
         if (!cell.engine.empty()) {
+            // MG-897: the engine family picks the realising engine (Declared: the plan's engine, unchanged).
+            ++out.familyCounts.engineCells;
+            const std::optional<std::string> familyPick = gen::familyEngine(reg, options.engineFamily, at.role, cell.engine);
+            if (options.engineFamily != gen::EngineFamily::Declared) ++(familyPick ? out.familyCounts.substituted : out.familyCounts.keptDeclared);
+            const std::string& cellEngine = familyPick ? *familyPick : cell.engine;
             gen::StrategyInput in;
             in.ctx = ctx;
             in.role = at.role;
@@ -376,6 +381,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
             }
             in.params = cell.params;
+            if (familyPick) {  // MG-897: the substitute keeps only the parameters it declares, clamped (the MG-636 rule)
+                std::map<std::string, double> kept;
+                if (auto info = reg.info(cellEngine); info.ok())
+                    for (const auto& p : info.value().params)
+                        if (auto v = in.params.find(p.name); v != in.params.end()) kept[p.name] = std::clamp(v->second, p.min, p.max);
+                if (auto dm = in.params.find(kDensityModeParam); dm != in.params.end()) kept[dm->first] = dm->second;  // a track parameter
+                in.params = std::move(kept);
+            }
             // MG-673 (R6-013) position-in-form cue: section position, declared TENSION and the cadence points in the section.
             in.form.sectionIndex = static_cast<int>(cell.section);
             in.form.sectionCount = static_cast<int>(a.sections.size());
@@ -387,7 +400,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 sustain = dm->second >= 0.5;
                 in.params.erase(dm);
             }
-            if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
+            if (auto info = reg.info(cellEngine); info.ok() && cell.energyStart)
                 for (const auto& p : info.value().params)
                     if (p.name == "energy" && !in.params.count("energy")) {
                         in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
@@ -401,23 +414,24 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always announced.
             const RandomStream cellStream = root.substream("mgl/" + at.name + "/" + sec.name);
             gen::SectionRun run;
-            if (options.engineFallback) run = gen::runWithFallback(reg, cell.engine, in, cellStream);
+            if (options.engineFallback) run = gen::runWithFallback(reg, cellEngine, in, cellStream);
             else {
-                auto notes = reg.run(cell.engine, in, cellStream);
+                auto notes = reg.run(cellEngine, in, cellStream);
                 if (!notes.ok()) {
-                    error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
+                    error(ds, "mgl.compile.engine_failed", "engine " + cellEngine + " failed for track " + at.name + " in section " + sec.name + ": [" +
                                                                notes.error().code + "] " + notes.error().message,
                           tpath, ts.loc, "check the engine parameters and register");
                     return fail();
                 }
                 run.notes = notes.value();
             }
-            out1.origin = cell.engine;
+            out1.origin = cellEngine;
             if (run.fallback) {
                 note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
-                     gen::fallbackHint(reg, cell.engine, sec.bars, in.high - in.low));
+                     gen::fallbackHint(reg, cellEngine, sec.bars, in.high - in.low));
                 ds.back().severity = Severity::Warning;
                 if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
+                ++out.familyCounts.fallback;
             }
             for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
@@ -468,6 +482,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             else if (options.engineMode == gen::EngineMode::BoundaryAware && at.role == TrackRole::Lead)
                 gen::applyBoundaryClose(out1.notes, in.form, ctx, s1, in.low, in.high);
         } else if (!cell.theme.empty()) {
+            ++out.familyCounts.authoredCells;  // MG-897: authored material, identical across engine families
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.
             const std::string& theme = cell.theme;
