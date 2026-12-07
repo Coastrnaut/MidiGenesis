@@ -45,7 +45,7 @@ head (or --revision) summary; --out FILE realises it as SMF, score JSON or proje
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `branch`, `content_hash`, `notes`, `output`, `revision`, `score_hash`, `sequence`, `tracks`
+- Answer fields: `branch`, `content_hash`, `notes`, `output`, `realisation`, `revision`, `score_hash`, `sequence`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
 
 ### studio do
@@ -378,7 +378,7 @@ registry metrics of one revision (--all: every registered metric; --seeds LIST; 
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `interpretation`, `report`, `schema`, `scope`, `seeds`, `source`, `unknown_count`
+- Answer fields: `interpretation`, `realisation`, `report`, `schema`, `scope`, `seams`, `seeds`, `source`, `unknown_count`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio metrics

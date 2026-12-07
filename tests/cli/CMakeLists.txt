@@ -317,6 +317,26 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_seam_metrics_in_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_seam_metrics_in_analyze: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-891: the seams block of `studio analyze --all` equals legacy `midigenesis analyze --all` on the 24 R6-004 songs in
+# default mode (cmake -P, offline; research condition 4).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_seams_block
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DLEGACY=$<TARGET_FILE:midigenesis>"
+                "-DSONGS=${MG_FIXTURE_DIR}/r6/main/songs" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_seams_block"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/studio_seams_block.cmake")
+    set_tests_properties(cli.r6_studio_analyze_seams_block PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seams_block: OK"
+        TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-891: --engine-mode, --humanize off and --groove 0 on studio snapshot and analyze, on a hand-built plan only
+# (cmake -P, offline; research condition 5).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_engine_mode
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DLEGACY=$<TARGET_FILE:midigenesis>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_engine_mode"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/studio_engine_mode.cmake")
+    set_tests_properties(cli.r6_studio_analyze_engine_mode PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_engine_mode: OK"
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-757 (R6-218): studio theory check|key|export-notes equal the product library (cmake -P, offline).
 if(TARGET midigenesis_ws)
     foreach(_mg757 check key export)

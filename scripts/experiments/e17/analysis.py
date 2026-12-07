@@ -2,8 +2,16 @@
 
 The 24 R6-004 plans x seeds 20261203..20261207 x engine modes `default` and `boundary-aware`, realised through the
 studio CLI. Every seam number is scored on the unhumanised realisation (humanize off, groove 0; deviation log M4a); the
-default (humanised) realisation of the same plan and seed is analysed only for the note-identity check and as a scope
-diagnostic. The studio route (MG-891) is found by one adapter, `studio_route`.
+default user realisation of the same plan and seed (no --humanize/--groove) is analysed only for the note-identity check
+and as a scope diagnostic. The studio route (MG-891) is found by one adapter, `studio_route`.
+
+Route (MG-891, research rulings 2026-12-06): `--input` and `--seed` are global studio options; every call passes
+`--seed S`, so `seams` and `realisation` are the seed-S song. The .mgl route has no humanised path, so per call the
+runner asserts `realisation` = seed S, humanize off and groove 0; analyze's `scored_notes.notes_sha256` must equal the
+`realisation.notes_sha256` snapshot reports for the notes it realised (same rule; the SMF writer may shorten
+same-pitch overlaps, so the SMF bytes are not the reference); the step-6 identity
+check against the default user realisation is reported as `holds by construction` when that call's realisation shows
+humanize off and groove 0, and is computed otherwise (never skipped silently).
 
 Rulings applied here (docs/lab/paper/v2/deviation-log.md, E17 rows of 2026-12-05 and 2026-12-06; spec
 specs/785-mg-785-e17-seam-baseline/spec.md):
@@ -37,8 +45,9 @@ VARIANT_DIR = "docs/lab/round6/e17-transition-variants"
 VARIANT_SET_SHA256 = "aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c"
 ALPHA, MARGIN, DEFINABILITY_SHIFT = 0.05, 0.05, 0.10
 MDE = 0.55  # registered: d 0.55 at the family level (RP-175)
-SNAPSHOT_PARAMS = ("input", "seed", "engine_mode", "out", "humanize", "groove")
-ANALYZE_PARAMS = ("input", "all", "seeds", "engine_mode", "humanize", "groove")
+GLOBAL_OPTIONS = ("input", "seed")  # studio global options, not in any command's params_schema (MG-891)
+SNAPSHOT_PARAMS = ("engine_mode", "out", "humanize", "groove")
+ANALYZE_PARAMS = ("all", "engine_mode", "humanize", "groove")
 SECONDARIES = ("pitch_jump_semitones", "density_step_signed", "density_step_abs", "harmonic_continuity")
 BY_CONSTRUCTION = {"seam.closing_tonic": "boundary-aware arm (MG-760 places closing tones); not an E17 metric",
                    "seam.closing_long_note": "boundary-aware arm (MG-760 places long final notes); not an E17 metric"}
@@ -63,6 +72,33 @@ def find(obj, key, default=None):
         if got is not None:
             return got
     return default
+
+
+def metric_values(env):
+    """{metric id: {"normalised": value}} from studio analyze: `report.metrics` is a list of {id, value, unknown}."""
+    report = find(env, "report")
+    m = report.get("metrics") if isinstance(report, dict) else find(env, "metrics")
+    if isinstance(m, list):
+        m = {e.get("id"): {"normalised": None if e.get("unknown") else e.get("value")} for e in m if isinstance(e, dict)}
+    return m or {}
+
+
+def fallback_warning(w):
+    """A TRANSITION engine fallback: studio prints warnings as text ("input: mgl.compile.engine_fallback: ...")."""
+    text = w if isinstance(w, str) else json.dumps(w)
+    return "mgl.compile.engine_fallback" in text and "TRANSITION" in text
+
+
+def overlap_block(records):
+    by_song = {}
+    for (s, _, _), r in records.items():
+        if r and isinstance(r.get("overlap_rewrites"), int):
+            by_song[s] = by_song.get(s, 0) + r["overlap_rewrites"]
+    return {"by_song": {s: n for s, n in sorted(by_song.items()) if n},
+            "total": sum(by_song.values()),
+            "units_reported": sum(1 for r in records.values() if r and isinstance(r.get("overlap_rewrites"), int)),
+            "note": "seams are scored on the realised (in-memory) notes; the kept .mid shortens these same-pitch "
+                    "overlaps, so the file differs from the scored notes there"}
 
 
 def defined_mean(values):
@@ -94,8 +130,17 @@ def snapshot_args(plan, seed, mode, out):
 
 
 def analyze_args(plan, seed, mode, unhumanised=True):
-    tail = ["--humanize", "off", "--groove", "0"] if unhumanised else ["--humanize", "on"]
-    return ["analyze", "--all", "--input", plan, "--seeds", seed, "--engine-mode", mode] + tail
+    """unhumanised: the scored call (asserts humanize off, groove 0); otherwise the default user realisation."""
+    tail = ["--humanize", "off", "--groove", "0"] if unhumanised else []
+    return ["analyze", "--all", "--input", plan, "--seed", seed, "--engine-mode", mode] + tail
+
+
+def realisation_ok(env, seed, need_unhumanised=True):
+    r = find(env, "realisation") or {}
+    ok = str(r.get("seed")) == str(seed)
+    if need_unhumanised:
+        ok = ok and r.get("humanize") in (False, "off") and r.get("groove") in (0, 0.0)
+    return ok
 
 
 # ------------------------------------------------------------------------------------------------ one realisation
@@ -164,25 +209,31 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         envs.append(env)
     smf_bytes = out.read_bytes() if out.is_file() else b""
     seams, seams_default = find(envs[1], "seams") or {}, find(envs[2], "seams") or {}
-    realisation = find(envs[1], "realisation") or {}
     scored, scored_default = seams.get("scored_notes") or {}, seams_default.get("scored_notes") or {}
+    snap_notes = (find(envs[0], "realisation") or {}).get("notes_sha256")
+    default_real = find(envs[2], "realisation") or {}
+    by_construction = realisation_ok(envs[2], seed) and default_real.get("source", "mgl_plan") == "mgl_plan"
+    identity = ([t.get("identity_sha256") for t in scored.get("tracks") or []]
+                == [t.get("identity_sha256") for t in scored_default.get("tracks") or []] and bool(scored.get("tracks")))
     problems = []
     rec = {
         "unit": unit, "smf_sha256": sha(smf_bytes) if smf_bytes else None,
-        "assert_ok": realisation.get("humanize") in (False, "off") and realisation.get("groove") in (0, 0.0)
-        and bool(scored.get("notes_sha256")),
+        # per call: realisation = seed S, humanize off, groove 0 (snapshot and the scored analyze); default call: seed S
+        "assert_ok": realisation_ok(envs[0], seed) and realisation_ok(envs[1], seed)
+        and realisation_ok(envs[2], seed, need_unhumanised=False) and bool(scored.get("notes_sha256")),
         "notes_sha256": scored.get("notes_sha256"),
-        "identity_same": [t.get("identity_sha256") for t in scored.get("tracks") or []]
-        == [t.get("identity_sha256") for t in scored_default.get("tracks") or []] and bool(scored.get("tracks")),
+        "smf_notes_match": bool(scored.get("notes_sha256")) and scored.get("notes_sha256") == snap_notes,
+        "identity_same": identity,
+        "overlap_rewrites": (find(envs[0], "output") or {}).get("overlap_rewrites"),
+        "identity_check": "holds by construction" if by_construction and identity else "computed",
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
         "sep1": seams.get("voice_separation") == "sep/1" or "sep/1" in (seams.get("cadence_scope_flags") or []),
         "boundaries": boundary_rows(seams, smf_bytes, problems),
-        "metrics": {k: v.get("normalised") for k, v in (find(envs[1], "metrics") or {}).items()
+        "metrics": {k: v.get("normalised") for k, v in metric_values(envs[1]).items()
                     if not k.startswith("seam.") and isinstance(v, dict)
                     and isinstance(v.get("normalised"), (int, float)) and not isinstance(v.get("normalised"), bool)},
         "transition_counts": find(envs[1], "transition_counts") or {},
-        "transition_fallback": any(isinstance(w, dict) and w.get("code") == "mgl.compile.engine_fallback"
-                                   and "TRANSITION" in json.dumps(w) for w in find(envs[1], "warnings") or []),
+        "transition_fallback": any(fallback_warning(w) for w in find(envs[1], "warnings") or []),
         "density_problems": problems, "mg766_differs": None,
     }
     if mode == "boundary-aware":
@@ -427,6 +478,10 @@ def analyze(ctx):
         bad = [r["unit"] for r in done if not r["assert_ok"]]
         return refuse("m4a_assertion_missing", [{"unit": u, "status": "humanize/groove/notes_sha256 not asserted"}
                                                 for u in bad] or [{"unit": "all", "status": "nothing realised"}])
+    mismatch = [r["unit"] for r in done if not r["smf_notes_match"]]
+    if mismatch:  # research ruling 2026-12-06: the analysed notes must be the snapshot's notes
+        return refuse("notes_sha256_mismatch", [{"unit": u, "status": "analyze scored_notes.notes_sha256 != snapshot realisation"}
+                                                for u in mismatch])
     voids = sorted({s for (s, _, _), r in records.items() if r and not r["identity_same"]})
     live = [s for s in songs if s not in voids]
     table = song_table(records, live)
@@ -436,6 +491,11 @@ def analyze(ctx):
     sep1 = all(r["sep1"] for r in done)
     common = {
         "seeds": SEEDS, "voids": voids, "excluded_technical": excluded_technical,
+        # research 603b92af9: seams are scored on the in-memory notes; the kept .mid can differ at same-pitch overlaps
+        # the SMF writer shortened. Counted per song (summed over seeds and modes) and in total; never hidden.
+        "smf_overlap_rewrites": overlap_block(records),
+        "identity_check": ("holds by construction" if all(r["identity_check"] == "holds by construction" for r in done)
+                           else "computed"),
         "adapter": {"route": "studio snapshot + studio analyze --all (MG-891)",
                     "mg766_off": f"engine mode {route['melody_only']}" if route["melody_only"]
                     else "transition rule counts (no transition-off mode catalogued)"},

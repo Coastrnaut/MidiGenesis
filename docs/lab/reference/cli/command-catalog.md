@@ -171,12 +171,34 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "engine_mode": {
+      "description": "realise the MGL plan in this engine mode; MGL plan inputs only, MG-891",
+      "enum": [
+        "default",
+        "boundary-aware"
+      ],
+      "type": "string"
+    },
     "format": {
       "description": "output format, default from the file name",
       "enum": [
         "mid",
         "mgproj",
         "json"
+      ],
+      "type": "string"
+    },
+    "groove": {
+      "description": "assert no groove; MGL plan inputs only",
+      "enum": [
+        "0"
+      ],
+      "type": "string"
+    },
+    "humanize": {
+      "description": "assert the unhumanised realisation; MGL plan inputs only",
+      "enum": [
+        "off"
       ],
       "type": "string"
     },
@@ -225,6 +247,11 @@ Output schema (`result`):
         "format": {
           "type": "string"
         },
+        "overlap_rewrites": {
+          "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there",
+          "minimum": 0,
+          "type": "integer"
+        },
         "sha256": {
           "type": "string"
         },
@@ -238,6 +265,10 @@ Output schema (`result`):
         "sha256",
         "written"
       ],
+      "type": "object"
+    },
+    "realisation": {
+      "description": "MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0",
       "type": "object"
     },
     "revision": {
@@ -4742,6 +4773,28 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "engine_mode": {
+      "description": "realise the MGL plan in this engine mode (MGL plan inputs only)",
+      "enum": [
+        "default",
+        "boundary-aware"
+      ],
+      "type": "string"
+    },
+    "groove": {
+      "description": "assert no groove (MGL plan inputs only)",
+      "enum": [
+        "0"
+      ],
+      "type": "string"
+    },
+    "humanize": {
+      "description": "assert the unhumanised realisation (MGL plan inputs only)",
+      "enum": [
+        "off"
+      ],
+      "type": "string"
+    },
     "mgl": {
       "description": "an MGL plan outside any workspace (opens like --input)",
       "maxLength": 4096,
@@ -4776,6 +4829,10 @@ Output schema (`result`):
         "diagnostic, not quality"
       ],
       "type": "string"
+    },
+    "realisation": {
+      "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0",
+      "type": "object"
     },
     "report": {
       "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)",
@@ -4821,6 +4878,10 @@ Output schema (`result`):
         "baseline"
       ],
       "type": "string"
+    },
+    "seams": {
+      "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it",
+      "type": "object"
     },
     "seeds": {
       "description": "mg.analyze_seeds.v1 over the listed seeds",
