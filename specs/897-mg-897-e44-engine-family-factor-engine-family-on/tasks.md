@@ -1,0 +1,41 @@
+# Tasks: E44 engine-family factor (MG-897)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/engine-family-cli.md
+**Tests**: required (SC-001..SC-005).
+
+## Phase 1: Setup
+
+- [ ] T001 Register CTest `core.r6_engine_family` in tests/core/CMakeLists.txt and `cli.r6_engine_family` in tests/cli/CMakeLists.txt; reconfigure the slot
+
+## Phase 2: Foundational (blocking)
+
+- [ ] T002 Add `EngineFamily`, `engineFamilyName`, `engineFamilyFromName`, `familyEngine()` per the contract rule in include/midigenesis/generators/engine_limits.h and src/generators/engine_limits.cpp
+- [ ] T003 Add `CompileOptions.engineFamily` (default declared) and `FamilyCounts` in include/midigenesis/mgl/compiler.h; substitute in the ENGINE cell branch with parameter filtering, fallback and counts in src/mgl/compiler.cpp (FR-001..FR-005)
+
+## Phase 3: User Story 1 - Realise a song with a named family (P1)
+
+- [ ] T004 [US1] Thread the family through replayPlan (include/midigenesis/mgl/replay.h, src/mgl/replay.cpp) and readLegacy (include/midigenesis/workspace/legacy_import.h, src/workspace/legacy_import.cpp)
+- [ ] T005 [US1] Map `--engine-family` to params and the input import in src/cli/studio_core.h and src/cli/studio_core.cpp
+- [ ] T006 [US1] `studio validity matrix`: refusal without MGL input, engine_family block, schema and example in src/cli/studio_validity.cpp
+- [ ] T007 [US1] `studio reproduce`: param, refusal, engine_family block, schema and examples in src/cli/studio_reproduce.cpp
+- [ ] T008 [US1] CLI test tests/r6/engine_family/engine_family_cli.cmake (C1 pinned default, C2 declared, C3 distinct and repeatable, C4 unknown, C5 MIDI refusal)
+
+## Phase 4: User Story 2 - Families follow the contract (P1)
+
+- [ ] T009 [US2] Core check tests/r6/engine_family/engine_family_check.cpp: T1 derived table for 13 roles, T2 names, T3 declared equals no option, T4 distinct and repeatable, T5 counts and authored notes unchanged on tests/fixtures/album
+
+## Phase 5: User Story 3 - E44 480 realisations (P1)
+
+- [ ] T010 [US3] scripts/experiments/e44/analysis.py: songs x seeds x families loop, rows with family and counts, `secondary.families` report, DEVIATIONS note 1 rewritten
+- [ ] T011 [US3] tests/r6/e44/test_e44.py: simulated 480 calls/rows, 120 distinct per family, crash cases, bounded dry run on development songs (24 rows, 6 distinct per family)
+
+## Phase 6: Polish and cross-cutting
+
+- [ ] T012 Regenerate the command catalog, CLI reference, parity map and studio client API (FR-012)
+- [ ] T013 Confirm no seam code-map file changed and no test reads an R6-004 song or out/r6-holdout (FR-013, FR-014)
+- [ ] T014 Build the slot; run `^(core\.r6_engine_family|cli\.r6_engine_family|research\.r6_e44)$` and `^(governance|docs)\.`
+- [ ] T015 Merge main, build, run the full Release ctest once, rerun any failure alone
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> (T006, T007) -> T008; T003 -> T009; T006 -> T010 -> T011; all -> T012 -> T013 -> T014 -> T015.

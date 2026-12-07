@@ -198,3 +198,5 @@ the real entry on development songs planted under the R6-004 file names.
 - The family is not stored in the song (the stored score of a family realisation records no family); reproducing a
   stored family realisation needs the same `--engine-family`.
 - MG-769 (evidence build freeze) waits on MG-897 (its next_action names it).
+- Predecessors (plan entry): MG-801 (E44 analysis), MG-722, MG-760, MG-651, MG-652; the substitution reuses the MG-636
+  fallback chain and per-section fallback.
