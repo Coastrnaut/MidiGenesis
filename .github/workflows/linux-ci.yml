@@ -36,7 +36,7 @@ jobs:
         with:
           fetch-depth: 0  # ledger audits resolve recorded gate revisions
       # GCC and CMake come with the runner image (no compiler pin). Ninja and the shared libraries Qt loads for
-      # offscreen tests (GL, EGL, xkbcommon, fontconfig, freetype, D-Bus, GLib, xcb-cursor, PulseAudio) come from apt.
+      # offscreen tests (GL, EGL, xkbcommon with its headers for Qt6::Gui's XKB target, fontconfig, freetype, D-Bus, GLib, xcb-cursor, PulseAudio) come from apt.
       - name: Install build tools and Qt runtime libraries (apt, this job only)
         run: |
           sudo apt-get update
