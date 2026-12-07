@@ -150,7 +150,7 @@ jobs:
   # a test that needs another test's output must say so with FIXTURES_REQUIRED, not only DEPENDS.
   test:
     needs: build-release
-    runs-on: windows-2022
+    runs-on: windows-2025  # C54 trial: newer UCRT, see the erfc pins
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -197,7 +197,7 @@ jobs:
       - name: Restore the recorded test durations
         uses: actions/cache/restore@v4
         with:
-          path: ../ci-test-cost
+          path: ~/ci-test-cost
           key: ctest-cost-${{ github.run_id }}
           restore-keys: ctest-cost-
           enableCrossOsArchive: true
@@ -209,7 +209,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          $costFile = '../ci-test-cost/CTestCostData.txt'
+          $costFile = "$HOME/ci-test-cost/CTestCostData.txt"
           $list = Join-Path $env:RUNNER_TEMP 'shard-tests.txt'
           if (-not (Test-Path $costFile)) { "no recorded durations: interleaved split"; "MG_SHARD_ARGS=-I $env:SHARD,,8" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV; exit 0 }
           $cost = @{}
@@ -344,15 +344,15 @@ jobs:
           $files = @(Get-ChildItem shards -Recurse -Filter 'CTestCostData.txt')
           if ($files.Count -ne 8) { "found $($files.Count) of 8 cost files: not saved"; exit 0 }
           $seen = @{}; $lines = foreach ($f in $files) { foreach ($l in Get-Content $f.FullName) { if ($l -eq '---') { break }; $n = ($l -split ' ')[0]; if ($n -and -not $seen.ContainsKey($n)) { $seen[$n] = 1; $l } } }
-          New-Item -ItemType Directory -Force ../ci-test-cost | Out-Null
-          @($lines) + '---' | Set-Content -Encoding utf8 ../ci-test-cost/CTestCostData.txt
+          New-Item -ItemType Directory -Force "$HOME/ci-test-cost" | Out-Null
+          @($lines) + '---' | Set-Content -Encoding utf8 "$HOME/ci-test-cost/CTestCostData.txt"
           "merged durations of $($seen.Count) tests"
           "save=true" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
       - name: Save the recorded test durations
         if: always() && steps.cost.outputs.save == 'true'
         uses: actions/cache/save@v4
         with:
-          path: ../ci-test-cost
+          path: ~/ci-test-cost
           key: ctest-cost-${{ github.run_id }}
           enableCrossOsArchive: true
   # Debug compile check of the full build, on every push (CLAUDE.md: "CI keeps the Debug compile check for the full
