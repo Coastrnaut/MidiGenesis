@@ -34,7 +34,7 @@
 ## Phase 6: Polish
 
 - [ ] T010 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T011 Build Release; run core.r7_stats_proportion, cli.r7_stats_proportion, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; time one single-form call with MDE at n = 200 (SC-004, under 10 s); record results in the commit
+- [ ] T011 Build Release; run core.r7_stats_proportion, cli.r7_stats_proportion, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm `git diff main -- scripts/experiments/stats.py` is empty (FR-012); time one single-form call with MDE at n = 200 (SC-004, under 10 s); record results in the commit
 
 ## Dependencies
 
@@ -48,3 +48,15 @@ T004 and T006 touch different files once T003 builds; T009's case file can be wr
 
 MVP: big integer plus library plus core.r7_stats_proportion (US2); then the command and parity (US1); then refusals
 and captures (US3).
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| E1 | MEDIUM | FR-012 "stats.py unchanged" had no task checking it | T011 diffs stats.py against main |
+| E2 | LOW | data-model.md lists `overrides` but the contract's assembly rules did not | contract follows data-model.md (FR-013); T006 names overrides |
+
+Coverage: FR-001..FR-013 and SC-001..SC-005 each map to at least one task (FR-001/002/003/004/005/009/010/013 T006-T007;
+FR-006 T002-T003, T008; FR-007 T004-T005; FR-008 T008; FR-011 T009; FR-012 T003, T011; SC-001 T005; SC-002 T008;
+SC-003 T009; SC-004 T011; SC-005 T011). No constitution conflict, no duplication, no unresolved placeholder.
+13 requirements, 5 success criteria, 11 tasks, coverage 100%, critical issues 0.

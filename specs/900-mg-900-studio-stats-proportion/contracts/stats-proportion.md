@@ -17,5 +17,6 @@ midigenesis_ws studio stats proportion ...   (same catalog entry)
     d, level); mcnemar_odds_ratio(b, c, level).
   - independent: risk_difference(k1, n1, k2, n2, level); fisher_exact(k1, n1 - k1, k2, n2 - k2); p = Fisher p of
     `alternative`.
+- overrides: {"POWER_TARGET": {registered 0.8, used mde_power}} when mde_power is not 0.8, else empty.
 - Examples (executed by the catalog check): `--params '{"k": 3, "n": 20}'` exit 0;
   `--params '{"k": 3}'` exit 2.
