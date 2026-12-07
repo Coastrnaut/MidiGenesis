@@ -1,0 +1,122 @@
+{
+ "census": {
+  "distinct_shares": [
+   0.8333333333333334
+  ],
+  "runs": [
+   {
+    "evaluations": 1,
+    "label": null,
+    "run": 1
+   },
+   {
+    "evaluations": 1,
+    "label": "contrast",
+    "run": 2
+   },
+   {
+    "evaluations": 1,
+    "label": "by_construction",
+    "run": 3
+   }
+  ],
+  "seed_sensitive": false
+ },
+ "generated_by": {
+  "e29/analysis.py": "804f80469798e8770a7e1af72d191febacc684e7bd1fa118c5db13bfa38cacce",
+  "note": "unchanged e29 summary, best_trace, share, auc, first_full, stop_index(('D',)) on real `studio auto log` output of offline runs (loop seed 1, loop seed 2, single seed 1; budget 12; loop stop max_iterations 3) in a workspace imported from tests/fixtures/mgl/genres/pop.mgl (MG-922 equivalence)"
+ },
+ "runs": [
+  {
+   "anytime_auc": 0.8333333333333334,
+   "first_full": null,
+   "note_shares": [
+    0.8333333333333334
+   ],
+   "objectives": [
+    [
+     9,
+     -0.005208
+    ]
+   ],
+   "plan_ok_at_first": true,
+   "run": 1,
+   "shares": [
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334
+   ],
+   "stop_at": 3
+  },
+  {
+   "anytime_auc": 0.8333333333333334,
+   "first_full": null,
+   "note_shares": [
+    0.8333333333333334
+   ],
+   "objectives": [
+    [
+     9,
+     -0.177083
+    ]
+   ],
+   "plan_ok_at_first": true,
+   "run": 2,
+   "shares": [
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334
+   ],
+   "stop_at": 3
+  },
+  {
+   "anytime_auc": 0.8333333333333334,
+   "first_full": null,
+   "note_shares": [
+    0.8333333333333334
+   ],
+   "objectives": [
+    [
+     9,
+     -0.005208
+    ]
+   ],
+   "plan_ok_at_first": true,
+   "run": 3,
+   "shares": [
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334,
+    0.8333333333333334
+   ],
+   "stop_at": 3
+  }
+ ],
+ "schema": "mg.r7.auto_trace_oracle/1"
+}
