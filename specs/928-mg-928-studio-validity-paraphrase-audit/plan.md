@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio validity paraphrase-audit`, `validity plan-fields`, `theory key --batch` (MG-928)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-927-929-validity-sets` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three per-input pieces of experiment logic move into the Qt-free core. `mg::analysis::paraphrase` ports the MG-713
+canonical mentions (`mentions`), the paraphrase audit (`audit_paraphrase`, `para_target_problems`) and the set hash
+rule (`para_set_problems`, manifest `set_sha256`); `mg::analysis::planfields` ports the MG-716 plan field extraction
+and comparison (`key_parts`, `section_name`, `plan_fields`, `target_fields`, `same`, `compare`). The mentions are
+matched by a hand-written scanner (Python lookbehind and Unicode `\b` have no `std::regex` equivalent; the inputs are
+ASCII, which the scanner checks). Two studio commands (`validity paraphrase-audit`, `validity plan-fields`) join
+`validity critique-set` in `src/cli/studio_validity_sets.cpp`. `theory key` gains `--batch --inputs L --estimator
+kk|temperley`: the handler refuses `as` first, then runs the single `theory key --input FILE` command in process
+(`studio::run` with the invocation's host and command table) once per listed file, so batch rows are the single
+calls by construction; `theory key` becomes song-optional and keeps `studio.usage.song` itself when neither a song
+nor `--batch` is given. Equivalence: golden outputs of the Python helpers on development and planted inputs, pinned
+in the tests and logged in equivalence.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_core (`mg::Json`, `sha256Hex`, `readText`), mg_studio_cli (`studio::run`, command table),
+the py_json writer of MG-927
+**Storage**: reads files only; writes nothing
+**Testing**: `core.r7_paraphrase_audit`, `core.r7_plan_fields`, `core.r7_key_batch` (one mg_core_tests program with
+modes), `cli.r7_paraphrase_audit`, `cli.r7_key_batch` (cmake -P through midigenesis_ws)
+**Target Platform**: Windows x64
+**Project Type**: core modules + studio CLI commands
+**Performance Goals**: audit of 240 paraphrases and a batch of 100 passages each under a few seconds
+**Constraints**: Qt-free core; no process launch (batch runs in process); no clock, host or absolute path in results;
+the reference key finder (theory_reference/) untouched; Python untouched
+**Scale/Scope**: about 600 lines C++, 300 lines tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: no draws, no network, Qt-free |
+| III Modular engines | pass: no engine touched; the key estimator is reused, not changed |
+| IV Verified MIDI correctness | n/a: reads MGL/SMF through the existing loaders |
+| V Test-first, evidence | pass: Python goldens on D/P inputs, equivalence log |
+| VI Honest quality claims | pass: `as` stays refused; reference estimator not moved (I2) |
+| VII Provenance, privacy | pass: base names and list ids only |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/928-mg-928-studio-validity-paraphrase-audit/  spec, plan, research, data-model, quickstart, contracts/, checklists/, tasks, equivalence
+include/midigenesis/analysis/paraphrase_audit.h, src/analysis/paraphrase_audit.cpp   # MG-713 mentions + audit + set hash
+include/midigenesis/analysis/plan_fields.h, src/analysis/plan_fields.cpp             # MG-716 fields + compare
+src/cli/studio_validity_sets.cpp     # validity paraphrase-audit, validity plan-fields
+src/cli/studio_theory.cpp            # theory key --batch (song-optional row, catalog params)
+tests/r7/validity_sets/paraphrase_plan_key_check.cpp   # core.r7_paraphrase_audit, core.r7_plan_fields, core.r7_key_batch
+tests/r7/validity_sets/paraphrase_cli.cmake, key_batch_cli.cmake   # cli tests
+tests/r7/validity_sets/fixtures/mg928/       # hand-built plans, list, Python goldens
+docs (generated): command catalog page, studio.py api block
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: two small analysis modules rather than one, because plan fields serve E42 and the audit serves
+the set check; the batch stays in studio_theory.cpp next to the single command it repeats.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
