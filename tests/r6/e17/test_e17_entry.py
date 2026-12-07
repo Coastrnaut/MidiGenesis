@@ -191,6 +191,27 @@ def p_equivalence(c, T, oldmod, newmod, dev_bin, work):
              ("exploratory", {"plant": fallback, "variants": T.plant_variants}),
              ("explo_counts", {"no_counts": True, "variants": T.plant_variants}),
              ("tampered", {"variants": lambda t: T.plant_variants(t, tamper="plan")})]
+    # T018 pinned violations (the planted cases of tests/r6/e17/test_e17.py), each old = new
+    S = T.SEEDS
+
+    def at(match, edit):
+        return lambda s, sd, m, k, env, v: edit(env) if match(s, sd, m, k) else None
+    cases += [
+        ("m4a", {"plant": at(lambda s, sd, m, k: (s, sd, k) == ("main-07", S[2], "unhumanised"),
+                             lambda env: env["result"]["realisation"].update(humanize=True))}),
+        ("other_seed", {"plant_route": at(lambda s, sd, m, k: (s, sd, k) == ("main-04", S[1], "snapshot"),
+                                          lambda env: env["result"]["realisation"].update(seed=1))}),
+        ("notes_mismatch", {"plant_route": at(
+            lambda s, sd, m, k: (s, sd, m, k) == ("main-05", S[3], "boundary-aware", "snapshot"),
+            lambda env: env["result"]["realisation"].update(notes_sha256="m" * 64))}),
+        ("void", {"plant": at(lambda s, sd, m, k: s == "main-09" and k == "default" and m == "default",
+                              lambda env: env["result"]["seams"]["scored_notes"]["tracks"][0].update(
+                                  identity_sha256="other"))}),
+        ("sep1_missing", {"plant": at(lambda s, sd, m, k: s == "main-14" and k == "unhumanised",
+                                      lambda env: env["result"]["seams"].update(cadence_scope="diagnostic_polyphonic"))}),
+        ("sep1_scope", {"plant": at(lambda s, sd, m, k: s == "main-14" and k == "unhumanised",
+                                    lambda env: env["result"]["seams"].update(cadence_scope="diagnostic_polyphonic",
+                                                                              voice_separation="sep/1"))})]
     keep = None
     for name, kw in cases:
         o = pair(T, oldmod, newmod, dev_bin, work, name, **kw)
