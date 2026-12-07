@@ -4,7 +4,7 @@
 #  - check on a copy of the fixtures with one byte appended to a dev .mid: exit 0, outcome fail, problems include
 #    "fixture file changed: dev/<name>";
 #  - check-definitions --root <repo> --self-test: exit 0, outcome pass;
-#  - a root without the inputs: 3 studio.io.inputs (all three commands); an unknown option: 2 studio.usage.params;
+#  - a root without the inputs: 3 studio.io.inputs (all three commands); write-manifest without --out: 2 studio.usage.params;
 #  - no result carries the scratch folder or repository path.
 # write-manifest's byte identity is proved in core.r7_theory_fixtures_check (it regenerates the test split).
 # Inputs: -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DREPO=<source root> -DWORK=<scratch dir>
@@ -84,7 +84,7 @@ endif()
 expect_error("check missing inputs" check 3 studio.io.inputs --root "${WORK}/empty" --no-regenerate)
 expect_error("check-definitions missing inputs" check-definitions 3 studio.io.inputs --root "${WORK}/empty")
 expect_error("write-manifest missing inputs" write-manifest 3 studio.io.inputs --root "${WORK}/empty" --out "${WORK}/empty")
-expect_error("unknown option" check 2 studio.usage.params --root "${REPO}" --bogus)
+expect_error("write-manifest without --out" write-manifest 2 studio.usage.params --root "${REPO}")
 
 if(_failures)
     message(FATAL_ERROR "r7_theory_fixtures: ${_failures} failure(s)")
