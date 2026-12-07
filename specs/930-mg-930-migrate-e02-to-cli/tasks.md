@@ -59,3 +59,8 @@ then `git merge main` and reconfigure `cmake --preset windows-msvc-ninja` in the
 ## Implementation strategy
 
 MVP = Phase 2 + US1 + the equivalence of US2 on D inputs; then failure paths, constants and report.
+
+## Phase 8: Convergence
+
+- [ ] T021 Add the planted registered result carrying `overrides` rejected by `mg_evidence entry check-result` (exit 5 `entry.validation.overrides_registered`) to tests/r6/e02/test_e02_entry.py per FR-009 (missing)
+- [ ] T022 Give docs/lab/engineering/rounds/round7/equivalence/e02.md a constants census table (constant, old value, new value, verdict) and the commit column in the proposed path-map rows per FR-012 (partial)
