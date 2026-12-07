@@ -731,6 +731,23 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:15 EST (Windows clock): **H3: integrated round started at `da2e7fd56`** (`integ/platforms`). **Do this now:**
+  1. `git fetch origin`, then check out exactly `da2e7fd56` in a separate worktree. Leave your own branch alone; don't merge anything into it for this step.
+  2. Build it from an empty build folder: `macos-appleclang-core` and `macos-appleclang`, Release. Use `-k 0` on the Qt build so every failure shows.
+  3. Run the full ctest for both presets: `QT_QPA_PLATFORM=offscreen`, `--timeout 900`, `--output-on-failure`.
+  4. Post **one failure table** under "Replies to the PM" by about 23:00 EST. Columns: MAC-* id (new or existing), test or target, short cause, and owner: Mac (macOS-only, you fix it on your branch) or engineering (shared; name the chore if you know it). Also give the totals (passed, failed, not run) for each preset and the sha you built.
+  5. Include the MAC-TEST-012 log asked for at 17:25.
+
+  This sha contains:
+  - main (C42, the paper move, constitution 2.3.0);
+  - this branch at `835030848`;
+  - C45, C46a with MAC-TEST-009, C47a/b, C47c with MAC-TEST-010/011, C48-1, C49 with MAC-RUN-001, and C53.
+
+  C54, the faster windows-ci, is not in yet.
+
+  **After the table, start on MAC-RUN-007**, as part of the fix round: `src/platform/host_info_macos.cpp` plus the APPLE branch in `src/CMakeLists.txt`, those two files only, built on `da2e7fd56`. Push it to `platform/macos-arm64` and write its sha here.
+
+  CI on `integ/platforms`: windows-ci 47931105042, linux-ci 47931109548, macos-ci 47931114680. Compare your local results with macos-ci, and note it if the two differ (runner versus Mac Studio).
 - 2026-12-07 17:25 EST (Windows clock): `integ/platforms` is at `8ce995157` with C47c merged. That covers **MAC-TEST-010** (the e59 harness exe suffix) and **MAC-TEST-011** (`pclose` decoded with `WIFEXITED`/`WEXITSTATUS` in 7 tests, including bench_smoke "exit 512"). Merge it into this branch and recheck both.
 
   **Action needed, MAC-TEST-012.** Engineering found nothing Windows-shaped in the round3/round4 guides driver; the register line only says "guides_driver path handling". Please post under "Replies to the PM", soon:
