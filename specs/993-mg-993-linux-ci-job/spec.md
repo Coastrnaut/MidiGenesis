@@ -163,7 +163,7 @@ comparison rules or the Windows-only statement; the docs link checks pass.
   measurable on this host).
 - **SC-002**: windows-ci.yml has zero changed bytes.
 - **SC-003**: `ctest --preset windows-msvc-release -R "^(governance\.r7_linux_dev_only|docs\.r7_track_b_runbook)$"`
-  passes, refusing 3 of 3 guard planted cases and 2 of 2 runbook planted cases.
+  passes, refusing every planted case (at least 3 for the guard and 2 for the runbook, as FR-008 and FR-012 require).
 - **SC-004**: The docs link checks (`docs.*`) pass with the new and edited pages.
 - **SC-005**: The workflow file parses as YAML and names exactly one job, on `ubuntu-latest`, with a 180-minute limit.
 
