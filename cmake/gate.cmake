@@ -1078,7 +1078,7 @@ if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
 
-# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 5 build tokens (cmake/build_token.cmake
+# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 4 build tokens (cmake/build_token.cmake
 # probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
 # workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
 # already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
@@ -1103,6 +1103,15 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
         file(LOCK "${_gate_tokdir}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE _gate_lockrc)
         if(_gate_lockrc STREQUAL "0")
             message(STATUS "[gate] holding ${_gate_tokdir}/gate.lock: agents limited to the gate share of build tokens")
+            # gate.owner (2026-12-07): who holds the lock, printed by build_token.cmake when it limits agents. It is
+            # read only while gate.lock is held, so the file left behind after a gate ends is harmless.
+            string(TIMESTAMP _gate_owner_t "%Y-%m-%dT%H:%M:%SZ" UTC)
+            set(_gate_owner_c "${GATE_COMMIT}")
+            if(_gate_owner_c STREQUAL "")
+                set(_gate_owner_c "checkout HEAD")
+            endif()
+            file(WRITE "${_gate_tokdir}/gate.owner"
+                 "${GATE_ACTION} ${GATE_FEATURE} ${GATE_STEP} at ${_gate_owner_c}, started ${_gate_owner_t}, repo ${GATE_REPO}\n")
         else()
             message(STATUS "[gate] gate.lock already held (another gate); continuing")
         endif()

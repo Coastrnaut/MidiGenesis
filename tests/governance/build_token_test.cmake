@@ -153,4 +153,17 @@ _case(bad_pool 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=deploy -P "${_wra
 if(NOT EXISTS "${_dir}/test-1.lock" OR EXISTS "${_dir}/token-6.lock")
     message(FATAL_ERROR "build_token pools: expected test-1.lock and no token-6.lock in ${_dir}")
 endif()
-message(STATUS "build token: OK (24 cases)")
+# 25. gate.owner (cmake/gate.cmake) names the gate in the busy message while gate.lock is held.
+file(WRITE "${_dir}/gate.owner" "run MG-000 at abc123, started 2026-12-07T18:00:00Z, repo planted
+")
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS ${_hold} ${_w} ${_w} ${_w} ${_try}
+                        "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+file(REMOVE "${_dir}/gate.owner")
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "[(]gate: run MG-000 at abc123, started 2026-12-07T18:00:00Z")
+    message(FATAL_ERROR "build_token case 'gate_owner_named': expected exit 2 naming the gate, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'gate_owner_named': exit 2 naming the gate as expected")
+message(STATUS "build token: OK (25 cases)")
