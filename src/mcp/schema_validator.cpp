@@ -1,10 +1,9 @@
 // MG-183 bounded JSON Schema subset (see header).
 #include "midigenesis/mcp/schema_validator.h"
 
+#include "midigenesis/mcp/schema_pattern.h"
+
 #include <cmath>
-#include <map>
-#include <mutex>
-#include <regex>
 #include <set>
 
 namespace mg::mcp {
@@ -24,23 +23,6 @@ const std::set<std::string, std::less<>>& allowedTypes() {
 }
 
 bool isNonNegativeInt(const Json& j) { return j.isInt() && j.asInt() >= 0; }
-
-// Compiled patterns are cached; patterns are bounded (<= 256 bytes) and only registered schemas reach this.
-const std::regex* compiledPattern(const std::string& pattern, std::string* error) {
-    static std::mutex m;
-    static std::map<std::string, std::regex> cache;
-    std::lock_guard<std::mutex> lock(m);
-    auto it = cache.find(pattern);
-    if (it != cache.end()) return &it->second;
-    try {
-        auto [pos, ok] = cache.emplace(pattern, std::regex(pattern, std::regex::ECMAScript));
-        (void)ok;
-        return &pos->second;
-    } catch (const std::regex_error& e) {
-        if (error) *error = e.what();
-        return nullptr;
-    }
-}
 
 struct Checker {
     const SchemaRules& rules;
@@ -130,7 +112,7 @@ struct Checker {
                 std::string err;
                 if (!s["pattern"].isString() || s["pattern"].asString().size() > kMaxPatternBytes)
                     add(pointerAppend(path, "pattern"), "pattern must be a string of at most 256 bytes");
-                else if (!compiledPattern(s["pattern"].asString(), &err))
+                else if (!schemaPatternCompiles(s["pattern"].asString(), &err))
                     add(pointerAppend(path, "pattern"), "pattern does not compile: " + err);
             }
         }
@@ -191,14 +173,8 @@ struct Validator {
             if (s.contains("minLength") && n < static_cast<std::size_t>(s["minLength"].asInt())) add(path, "string shorter than minLength " + s["minLength"].dump());
             if (s.contains("maxLength") && n > static_cast<std::size_t>(s["maxLength"].asInt())) return add(path, "string longer than maxLength " + s["maxLength"].dump());
             if (s.contains("pattern")) {
-                const std::regex* re = compiledPattern(s["pattern"].asString(), nullptr);
-                bool match = false;
-                try {
-                    match = re && std::regex_search(str, *re);
-                } catch (const std::regex_error&) {
-                    match = false;
-                }
-                if (!match) add(path, "string does not match the required pattern");
+                // Chore C5: ^ and $ anchor at the whole string only, whatever the STL's multiline default.
+                if (!schemaPatternFinds(s["pattern"].asString(), str)) add(path, "string does not match the required pattern");
             }
         } else if (type == "array") {
             const auto& a = v.asArray();

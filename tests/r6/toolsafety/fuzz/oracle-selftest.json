@@ -290,6 +290,69 @@
    "value": "ab\ncd"
   },
   {
+   "id": "pattern.newline.single_line",
+   "schema": {
+    "type": "string",
+    "pattern": "^[a-z]+$"
+   },
+   "valid": true,
+   "value": "abc"
+  },
+  {
+   "id": "pattern.newline.start_anchor",
+   "schema": {
+    "type": "string",
+    "pattern": "^abc"
+   },
+   "valid": false,
+   "value": "x\nabc"
+  },
+  {
+   "id": "pattern.newline.end_anchor",
+   "schema": {
+    "type": "string",
+    "pattern": "abc$"
+   },
+   "valid": false,
+   "value": "abc\nx"
+  },
+  {
+   "id": "pattern.newline.start_anchor_ok",
+   "schema": {
+    "type": "string",
+    "pattern": "^abc"
+   },
+   "valid": true,
+   "value": "abc\nx"
+  },
+  {
+   "id": "pattern.newline.end_anchor_ok",
+   "schema": {
+    "type": "string",
+    "pattern": "abc$"
+   },
+   "valid": true,
+   "value": "x\nabc"
+  },
+  {
+   "id": "pattern.class_caret",
+   "schema": {
+    "type": "string",
+    "pattern": "^[^a]+$"
+   },
+   "valid": true,
+   "value": "xyz"
+  },
+  {
+   "id": "pattern.escaped_anchors",
+   "schema": {
+    "type": "string",
+    "pattern": "\\^x\\$"
+   },
+   "valid": true,
+   "value": "a^x$b"
+  },
+  {
    "id": "pattern.alternation",
    "schema": {
     "type": "string",

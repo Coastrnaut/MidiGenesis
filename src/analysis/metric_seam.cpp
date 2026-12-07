@@ -144,6 +144,7 @@ SeamReport seamReport(const Composition& c) {
     if (!ticks.empty()) {
         theory::CadenceOptions co;
         co.quantisationGuard = theory::QuantisationGuard::V2;  // MG-885 (seam deviation 2): E17 onset-only scope rule
+        co.voiceSeparation = theory::VoiceSeparation::Sep1;    // MG-890 (seam deviation 3): V7 outer-voice separation
         auto cr = theory::checkCadences(c, co);
         if (!cr.ok()) {
             cadenceError = "cadence_checker_error";  // red-team m2: an error is not a missing key
@@ -299,6 +300,7 @@ Json seamReportToJson(const SeamReport& r) {
     j["consumer_rule"] = kConsumerRule;
     j["cadence_theory"] = kSeamCadenceTheory;
     j["cadence_quantisation_guard"] = theory::kQuantisationGuardV2;
+    j["cadence_voice_separation"] = theory::kVoiceSeparationSep1;
     Json tracks = Json::array();
     for (const auto& t : r.scoredTracks) {
         Json e = Json::object();

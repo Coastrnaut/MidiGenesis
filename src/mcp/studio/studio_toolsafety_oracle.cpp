@@ -2,7 +2,7 @@
 //
 // Independence: this file was written from the keyword definitions alone (JSON Schema 2020-12 validation vocabulary:
 // type, enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, minLength, maxLength (Unicode code points),
-// pattern (ECMA-262, unanchored search), items, minItems, maxItems, properties, required, additionalProperties,
+// pattern (ECMA-262 without flags, unanchored search; ^ and $ at the whole string only), items, minItems, maxItems, properties, required, additionalProperties,
 // minProperties, maxProperties, anyOf, allOf, oneOf) and from RFC 8259 with RFC 7493 (I-JSON: UTF-8 text, unique member
 // names). It does not call or share code with the product validators (src/mcp/schema_validator.cpp, the tool loop's
 // input check, the core JSON parser), and its author did not read them while writing it. Unknown keywords are
@@ -70,17 +70,72 @@ bool hasType(const Json& v, const std::string& t) {
     return false;
 }
 
-bool patternFinds(const std::string& pattern, const std::string& s) {
-    static std::map<std::string, std::regex> cache;
-    auto it = cache.find(pattern);
-    if (it == cache.end()) {
-        try {
-            it = cache.emplace(pattern, std::regex(pattern, std::regex::ECMAScript)).first;
-        } catch (const std::regex_error&) {
-            return false;  // an unusable pattern accepts nothing
+// Chore C5: ECMA-262 without the m flag puts ^ at offset 0 and $ at the end of the input only. Some STL versions read
+// them as line anchors under std::regex::ECMAScript, so the oracle never lets the STL decide an anchor next to a line
+// terminator: an outer ^ and/or $ is removed and the position is imposed with regex_match / match_continuous / a suffix
+// match; anchors anywhere else, on a string holding a line terminator, accept nothing. Written in this file from the
+// ECMA-262 definition; it calls no product code.
+struct OraclePattern {
+    std::regex full;
+    std::regex inner;
+    bool anchorsOnlyOuter = true;
+    bool startAnchor = false;
+    bool endAnchor = false;
+    bool anyAnchor = false;
+};
+
+bool lineBreakIn(const std::string& s) {
+    if (s.find_first_of("\r\n") != std::string::npos) return true;
+    return s.find("\xE2\x80\xA8") != std::string::npos || s.find("\xE2\x80\xA9") != std::string::npos;
+}
+
+const OraclePattern* oraclePattern(const std::string& pattern) {
+    static std::map<std::string, OraclePattern> cache;
+    static std::set<std::string> unusable;
+    if (unusable.count(pattern)) return nullptr;
+    if (auto it = cache.find(pattern); it != cache.end()) return &it->second;
+    OraclePattern op;
+    try {
+        op.full = std::regex(pattern, std::regex::ECMAScript);
+        std::size_t start = 0, end = pattern.size();
+        int nesting = 0;
+        bool klass = false;
+        for (std::size_t i = 0; i < pattern.size(); ++i) {
+            const char c = pattern[i];
+            if (c == '\\') { ++i; continue; }
+            if (klass) { klass = c != ']'; continue; }
+            if (c == '[') { klass = true; continue; }
+            if (c == '(') ++nesting;
+            if (c == ')') --nesting;
+            if (c == '|' && nesting == 0) op.anchorsOnlyOuter = false;
+            if (c != '^' && c != '$') continue;
+            op.anyAnchor = true;
+            if (c == '^' && i == 0) { op.startAnchor = true; start = 1; }
+            else if (c == '$' && i + 1 == pattern.size() && nesting == 0) { op.endAnchor = true; end = i; }
+            else op.anchorsOnlyOuter = false;
         }
+        if (op.anyAnchor && op.anchorsOnlyOuter)
+            op.inner = std::regex("(?:" + pattern.substr(start, end - start) + ")", std::regex::ECMAScript);
+    } catch (const std::regex_error&) {
+        unusable.insert(pattern);
+        return nullptr;  // an unusable pattern accepts nothing
     }
-    return std::regex_search(s, it->second);
+    return &cache.emplace(pattern, std::move(op)).first->second;
+}
+
+bool patternFinds(const std::string& pattern, const std::string& s) {
+    const OraclePattern* op = oraclePattern(pattern);
+    if (!op) return false;
+    if (!op->anyAnchor || !lineBreakIn(s)) return std::regex_search(s, op->full);
+    if (!op->anchorsOnlyOuter) return false;
+    if (op->startAnchor && op->endAnchor) return std::regex_match(s, op->inner);
+    if (op->startAnchor) return std::regex_search(s, op->inner, std::regex_constants::match_continuous);
+    for (auto from = s.begin();; ++from) {
+        if (std::regex_match(from, s.end(), op->inner,
+                             from == s.begin() ? std::regex_constants::match_default : std::regex_constants::match_prev_avail))
+            return true;
+        if (from == s.end()) return false;
+    }
 }
 
 bool valid(const Json& schema, const Json& v);
