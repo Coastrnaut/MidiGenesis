@@ -120,7 +120,7 @@ Notes:
 Method: a script listed every reference entry and searched the flattened body (Abstract to Artifact availability) for
 "surname ... year"; a second pass listed every author-year token in the body. Each literature citation was then read
 in context against its counted links (`claim-evidence-matrix.csv`, verdict `supports`, counted `True`) and the reason
-wording in `lit/C*.json`.
+wording in `evidence/literature/C*.json`.
 
 - **Resolution:** 88 entries; 88 cited; 0 in-text author-year citations without an entry.
 - **Compared systems (16):** ComposerX (Deng et al. 2024), ByteComposer (Liang et al. 2024), CoComposer (Xing, Plaat
@@ -247,7 +247,7 @@ argument-node alignment, RP-002 T026/T060); §3 above is kept as history for com
 Same method as §3: every reference entry was parsed (first-author surname, year, DOI/arXiv/URL); the flattened body
 (Abstract up to References) was searched for "surname ... year"; a second pass listed every author-year token in the
 body (HTML comments stripped) and checked it against the entries. Each entry was resolved to `bibliography.bib`
-(DOI, arXiv eprint or URL, else bibkey surname+year checked by hand) and to `lit/*.json` work keys, and its counted
+(DOI, arXiv eprint or URL, else bibkey surname+year checked by hand) and to `evidence/literature/*.json` work keys, and its counted
 links were read from `claim-evidence-matrix.csv` (verdict `supports`, counted `True`; work key or bibkey). Uses were
 mapped to reasons by the nearest `<!-- node: Cxx -->` markers and, where no marker was adjacent, by reading the
 sentence against the reason wording.
@@ -256,7 +256,7 @@ sentence against the reason wording.
   reworded); 88 cited. **1 in-text author-year citation without an entry: Khatua et al. 2026** (§2.2, C04-R4; the
   work is in `bibliography.bib` as `Khatua2026cooperbench` and is a counted link, but the reference list has no
   entry). Add the entry.
-- **Against bibliography.bib / lit:** 72 entries resolve to `bibliography.bib`; 11 resolve only to a `lit/*.json`
+- **Against bibliography.bib / lit:** 72 entries resolve to `bibliography.bib`; 11 resolve only to a `evidence/literature/*.json`
   work (Atil 2024, Du 2024, Ouyang 2025, Pillai 2014, Tam 2024, Velardo 2016, and the compared systems Liang 2024,
   Poćwiardowski 2025, Xing 2025, Xu 2026, Yu 2023); 5 resolve to neither and carry their disclosed identity note
   (Allmendinger 2022 from `counterarguments.md`; Elkins 2025, Karystinaios 2025, Kim 2026 (Decomposer), Okuda and

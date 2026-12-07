@@ -19,7 +19,7 @@ no native build.
 **Primary Dependencies**: Crossref REST (plain User-Agent) for the three DOIs (TISMIR, J-STAGE/IPSJ, MTO); OpenAlex
 (bearer header built from `openalex_key` at call time, never printed) for OpenAlex IDs; cached PDFs in `docs/pdf/`
 (gitignored); text extraction of the cached PDF to read each locator
-**Storage**: `docs/lab/paper/lit/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
 **Testing**: JSON parses; merged items carry all candidate fields plus `revision`, `merged_from`, `music_domain`;
 note sentence count <= 4; recomputed sha256 equals recorded (pre-checked 2026-12-03: 3 of 3 match);
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected
@@ -61,9 +61,9 @@ specs/rp-094-c15-r1-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C15.json              C15-R1.links (+MPB, +Classical NCT), C15-R1.contrary (+Reed), argument_note
-docs/lab/paper/lit/search-log-C15.jsonl  verification queries tagged RP-094
-docs/lab/paper/lit/screening-C15.csv     3 candidate decisions (claim_reason C15-R1)
+docs/lab/paper/evidence/literature/C15.json              C15-R1.links (+MPB, +Classical NCT), C15-R1.contrary (+Reed), argument_note
+docs/lab/paper/evidence/literature/search-log-C15.jsonl  verification queries tagged RP-094
+docs/lab/paper/evidence/literature/screening-C15.csv     3 candidate decisions (claim_reason C15-R1)
 docs/pdf/tismir2026-mpb-corpus.pdf, jip2026-classical-nct.pdf, reed2022-mto-subcircle.pdf   read only
 ```
 

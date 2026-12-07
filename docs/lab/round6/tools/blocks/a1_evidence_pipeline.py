@@ -364,7 +364,7 @@ F(83, "Manuscript drift check", "N", [R + "082"], "T17", "build", "offline", ["C
 F(86, "Citation integrity check in the release", "N", [R + "001"], "T17", "build", "offline", [], [],
   ["scripts/experiments/citations.py", "tests/r6/paper/citations/"],
   "Offline, read-only check of the paper's sources, reusing the research tools' rules: recount counted links per "
-  "reason from docs/lab/paper/lit/C##.json and lit/review-*.json with the same counting rule as "
+  "reason from docs/lab/paper/evidence/literature/C##.json and lit/review-*.json with the same counting rule as "
   "docs/lab/paper/tools/integrate.py (`countable`: identity ok, locator checked, finding accurate, verdict supports; "
   "loaded from that file by path, not copied), compare with the summary in docs/lab/paper/sources.json and "
   "SOURCES.md, recompute sha256 of cached PDFs (docs/pdf/, gitignored) against each record's cache_sha256 as "

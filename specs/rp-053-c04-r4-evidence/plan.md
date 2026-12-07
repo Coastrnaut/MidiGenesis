@@ -16,7 +16,7 @@ code, no native build.
 ## Technical Context
 **Language/Version**: Python 3 stdlib (`python -I`); Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer key from file), Crossref, cached PDFs in `docs/pdf/`, `pdftotext`
-**Storage**: `docs/lab/paper/lit/C04.json` (reason C04-R4 only), `lit/search-log-C04.jsonl`, `lit/screening-C04.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C04.json` (reason C04-R4 only), `lit/search-log-C04.jsonl`, `lit/screening-C04.csv`
 **Testing**: quickstart checks; `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes)
 **Project Type**: research documentation (evidence feature, P1, formerly blocked)
@@ -42,8 +42,8 @@ Post-design re-check: PASS.
 ```text
 specs/rp-053-c04-r4-evidence/  spec.md plan.md research.md data-model.md quickstart.md contracts/merge-record.md
                                checklists/ tasks.md
-docs/lab/paper/lit/C04.json (C04-R4 links, removed_links, contrary, argument_note, no_direct_search)
-docs/lab/paper/lit/search-log-C04.jsonl  docs/lab/paper/lit/screening-C04.csv
+docs/lab/paper/evidence/literature/C04.json (C04-R4 links, removed_links, contrary, argument_note, no_direct_search)
+docs/lab/paper/evidence/literature/search-log-C04.jsonl  docs/lab/paper/evidence/literature/screening-C04.csv
 ```
 **Structure Decision**: umbrella pipeline; keyed edits to C04-R4 only.
 

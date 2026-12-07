@@ -15,34 +15,34 @@ S = scratchpad `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ec
 ## Phase 1: Setup
 
 - [X] T001 Confirm blind inputs only (C11.json claim_text, revised_claim, reasons[].text/revised_text; scope.md) and record them in spec.md §Blind inputs (done at specify) in specs/rp-148-c11-redteam/spec.md
-- [X] T002 Write the search runner S/search.py (OpenAlex per-page 10, pages 1-2; Crossref rows 15 for (X) queries; bearer key read from openalex_key, never printed; appends SearchCall lines to docs/lab/paper/lit/search-log-redteam-C11.jsonl and raw hits to S/hits/)
+- [X] T002 Write the search runner S/search.py (OpenAlex per-page 10, pages 1-2; Crossref rows 15 for (X) queries; bearer key read from openalex_key, never printed; appends SearchCall lines to docs/lab/paper/evidence/literature/search-log-redteam-C11.jsonl and raw hits to S/hits/)
 
 ## Phase 2: Foundational
 
-- [X] T003 Run all 44 preregistered queries (R1..R4 x 9, claim x 8) plus 9 Crossref repeats; every call logged with `{ts, rp, reason, source, query, hits, screened}` in docs/lab/paper/lit/search-log-redteam-C11.jsonl
+- [X] T003 Run all 44 preregistered queries (R1..R4 x 9, claim x 8) plus 9 Crossref repeats; every call logged with `{ts, rp, reason, source, query, hits, screened}` in docs/lab/paper/evidence/literature/search-log-redteam-C11.jsonl
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
 
 **Goal**: strongest verified opposing argument per reason, built blind.
 **Independent Test**: redteam-C11.json reasons[] carry negation, opposing_argument, verified evidence.
 
-- [X] T004 [US1] Screen every hit (>= 15 per query, deduplicated per reason) with stance in {opposes, supports, mixed, irrelevant} and decision in {include, exclude} (exclude rows carry a reason) into docs/lab/paper/lit/screening-redteam-C11.csv
+- [X] T004 [US1] Screen every hit (>= 15 per query, deduplicated per reason) with stance in {opposes, supports, mixed, irrelevant} and decision in {include, exclude} (exclude rows carry a reason) into docs/lab/paper/evidence/literature/screening-redteam-C11.csv
 - [X] T005 [US1] Resolve identity of included works in OpenAlex plus Crossref or DataCite (S/verify.py), download OA PDFs to docs/pdf/, record sha256
 - [X] T006 [US1] Read locators in the cached PDFs; record method, sample, result with numbers, quote < 15 words, direct, music_domain, bearing, limitations in S/evidence.json
 - [X] T007 [US1] Draft negation and opposing_argument per reason (why?/because tests) from verified evidence only in S/draft-blind.json
-- [X] T008 [US1] Compute base rates per reason and claim (screened, opposes, supports, mixed) from docs/lab/paper/lit/screening-redteam-C11.csv
+- [X] T008 [US1] Compute base rates per reason and claim (screened, opposes, supports, mixed) from docs/lab/paper/evidence/literature/screening-redteam-C11.csv
 
 ## Phase 4: User Story 2 - Audit of the paper's selection (P1)
 
 **Goal**: unblind audit and verdicts. Depends on T007 (blind drafts frozen first).
 **Independent Test**: each reason has audit, verdict, proposed_wording, must_answer.
 
-- [X] T009 [US2] Read docs/lab/paper/lit/C11.json in full, lit/review-round2-*.json and lit/review-round3-C11.json if present, docs/lab/paper/argument-nodes/C11.md, C11 section of docs/lab/paper/counterarguments.md
+- [X] T009 [US2] Read docs/lab/paper/evidence/literature/C11.json in full, lit/review-round2-*.json and lit/review-round3-C11.json if present, docs/lab/paper/argument-nodes/C11.md, C11 section of docs/lab/paper/counterarguments.md
 - [X] T010 [US2] Per reason: missed contrary works, cherry-picking, overstated links, directness disputes, base-rate comment; verdict in {stands, narrow, concede, drop}; proposed wording; must_answer in S/audit.json
 
 ## Phase 5: User Story 3 - Claim-level verdict (P2)
 
-- [X] T011 [US3] Write claim_verdict, strongest_counterargument, proposed_claim_wording and assemble docs/lab/paper/lit/redteam-C11.json (indent=1, UTF-8, LF)
+- [X] T011 [US3] Write claim_verdict, strongest_counterargument, proposed_claim_wording and assemble docs/lab/paper/evidence/literature/redteam-C11.json (indent=1, UTF-8, LF)
 
 ## Phase 6: Polish
 

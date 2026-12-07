@@ -17,7 +17,7 @@ awaiting re-review; closure counts only reviewed (counted) links."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C14.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C14.json`
 (after the review-fix commit 560379dd): C14-R1 status `narrowed`. Counted links in `claim-evidence-matrix.csv`:
 Freitas and Guimaraes 2011 (Zenodo 849964, constructed harmonization objectives, indirect) and Jaques et al. 2017
 (Sequence Tutor, arXiv 1611.02796, likelihood versus music-theory reward, indirect). Cideron et al. 2024 (arXiv

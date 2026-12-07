@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R3'][0];print(len(r['links']),len(r['contrary']),[l['work_key'] for l in r['links'] if l.get('merged_from') and l.get('directness')=='direct'],'no_direct_search' in r)"`
+1. `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C12.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C12-R3'][0];print(len(r['links']),len(r['contrary']),[l['work_key'] for l in r['links'] if l.get('merged_from') and l.get('directness')=='direct'],'no_direct_search' in r)"`
    Expected: links >= 4; contrary >= 2 plus merged contrary entries; either a merged direct link or
    `no_direct_search` True.
 2. Merged items carry `revision` 3, `merged_from`, `music_domain`, `directness` (`scout_directness` where changed),

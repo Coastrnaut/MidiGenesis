@@ -51,7 +51,7 @@ Counts after review: **counted 6 (4 direct)**. C12-R2 meets the 3-link acceptanc
 
 ## Red team RP-149 (2026-12-03)
 
-Input: `docs/lab/paper/lit/redteam-C12.json`, C12-R2 verdict **narrow**.
+Input: `docs/lab/paper/evidence/literature/redteam-C12.json`, C12-R2 verdict **narrow**.
 
 | Work | Role | Identity | sha256 | Locator read | Setting |
 |---|---|---|---|---|---|

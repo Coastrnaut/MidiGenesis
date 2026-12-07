@@ -18,7 +18,7 @@ with schema-bound placeholders and per-outcome branches, a placeholder register,
 `out/rp184/` only, used to parse the frozen entries and the grade table and to cross-check the deliverables.
 **Primary Dependencies**: read-only inputs: `docs/lab/round6/experiments-r6.md` (42 frozen entries, hashes checked
 42/42 against its Index), `docs/lab/round6/prompts.md` (R6-002, R6-090, R6-127, R6-230, R6-242, R6-243),
-`docs/lab/paper/peer-review/claim-strength.md` (round 2 table), `docs/lab/paper/assertionoutline.md` (reason status),
+`docs/lab/paper/archive/review-wave1/claim-strength.md` (round 2 table), `docs/lab/paper/assertionoutline.md` (reason status),
 `docs/lab/round6/experiments-path-map.md` (current script names).
 **Storage**: new files under `docs/lab/paper/v2/`; spec artifacts in this directory.
 **Testing**: helper checks (out/rp184/): grade reproduction 20/20; 80 worksheet rows; placeholder set equality between

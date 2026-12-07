@@ -16,7 +16,7 @@ has 4 counted links and 2 direct; the work adds a large, independent-dataset stu
 **Language/Version**: Python 3 stdlib (`python -I`) one-liners for hashing and keyed JSON edits; Markdown/JSON/CSV
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed), DOI resolution (doi.org) for Zenodo DOIs,
 cached PDF in `docs/pdf/` (gitignored), `pdftotext` (present at /mingw64/bin) for locator reading
-**Storage**: `docs/lab/paper/lit/C18.json` (reason C18-R1 only), `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C18.json` (reason C18-R1 only), `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`
 **Testing**: quickstart checks (counts, hash, sentence count, write scope) and
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` (no product change)
 **Target Platform**: written in the shared checkout `C:/GIT/MidiGenesis`; since the owner rule of 2026-12-03 research files live in the research worktree `.claude/worktrees/research-paper` (branch research/paper); no git writes, the lead commits
@@ -51,9 +51,9 @@ specs/rp-106-c18-r1-evidence/
 ```
 ### Research artifacts touched in Phase B
 ```text
-docs/lab/paper/lit/C18.json              reason C18-R1 only (links, argument_note)
-docs/lab/paper/lit/search-log-C18.jsonl  one line per verification query, tagged RP-106
-docs/lab/paper/lit/screening-C18.csv     one row per candidate decision
+docs/lab/paper/evidence/literature/C18.json              reason C18-R1 only (links, argument_note)
+docs/lab/paper/evidence/literature/search-log-C18.jsonl  one line per verification query, tagged RP-106
+docs/lab/paper/evidence/literature/screening-C18.csv     one row per candidate decision
 docs/pdf/                                cached PDF (already present; gitignored)
 ```
 **Structure Decision**: reuse the umbrella pipeline; this feature edits only reason C18-R1 within `lit/C18.json` and

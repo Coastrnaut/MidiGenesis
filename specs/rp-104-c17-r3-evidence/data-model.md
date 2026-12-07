@@ -1,6 +1,6 @@
 # Data model: RP-104 (C17-R3)
 
-Schema of `lit/C17.json` per `docs/lab/paper/lit/WORKER-BRIEF.md`; changes only as listed.
+Schema of `lit/C17.json` per `docs/lab/paper/evidence/literature/WORKER-BRIEF.md`; changes only as listed.
 
 ## Reason (C17-R3)
 | Field | Change |

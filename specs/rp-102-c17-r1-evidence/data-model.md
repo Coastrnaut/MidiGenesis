@@ -1,6 +1,6 @@
 # Data model: RP-102 (C17-R1)
 
-Schema of `lit/C17.json` per `docs/lab/paper/lit/WORKER-BRIEF.md`; this feature adds or changes fields only as listed.
+Schema of `lit/C17.json` per `docs/lab/paper/evidence/literature/WORKER-BRIEF.md`; this feature adds or changes fields only as listed.
 
 ## Reason (C17-R1)
 | Field | Change |

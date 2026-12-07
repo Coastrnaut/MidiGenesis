@@ -17,7 +17,7 @@ no-direct queries and add a one-line `no_direct_search`. Research only; umbrella
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref and DataCite (Zenodo DOI;
 `MidiGenesis-research/0.1` UA), ISMIR 2018 proceedings PDF, arXiv direct PDF only for a re-fetch (>= 3 s spacing, 60 s
 on 429); `pdftotext` or equivalent for reading
-**Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
 (`ismir2018-medeot-structurenet.pdf`, `arxiv-2502.18008.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
@@ -50,9 +50,9 @@ specs/rp-102-c17-r1-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C17.json              reason C17-R1: links, contrary, directness, argument_note, no_direct_search
-docs/lab/paper/lit/search-log-C17.jsonl  appended queries (notes tag RP-102)
-docs/lab/paper/lit/screening-C17.csv     appended decisions
+docs/lab/paper/evidence/literature/C17.json              reason C17-R1: links, contrary, directness, argument_note, no_direct_search
+docs/lab/paper/evidence/literature/search-log-C17.jsonl  appended queries (notes tag RP-102)
+docs/lab/paper/evidence/literature/screening-C17.csv     appended decisions
 docs/pdf/                                cached PDFs (read; re-fetch only on hash mismatch)
 ```
 **Structure Decision**: edit only the C17-R1 object inside `C17.json`; RP-103..RP-105 follow serially (single writer).

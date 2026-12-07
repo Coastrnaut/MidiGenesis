@@ -161,7 +161,7 @@ motif-link checks must be symbolic, transformation-aware and report error.
 - **FR-007**: Merged links MUST stay unreviewed; closure reports "counted N + merged pending M" and the feature ends
   "implemented, awaiting re-review". Two lead gates apply: no write to `lit/C18.json` before the lead's "proceed"
   message, and a merged link counts only after the lead's independent re-review (`review-round3-C18.json` or later).
-- **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R2 only),
+- **FR-008**: Writes MUST be limited to `docs/lab/paper/evidence/literature/C18.json` (reason C18-R2 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.
 - **FR-009**: Quotes MUST be under 15 words; open access only; no provider spend; the OpenAlex key only as a bearer

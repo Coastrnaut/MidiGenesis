@@ -11,7 +11,7 @@
 
 ## Phase 2: Foundational
 
-- [X] T002 Collect the node's sources: final C07-R1..R4 links and argument notes from `docs/lab/paper/lit/C07.json` (counted per `docs/lab/paper/claim-evidence-matrix.csv`, revision-3 merges noted as unreviewed), the C07 entry of `docs/lab/paper/counterarguments.md`, X4 from `docs/lab/paper/experiments.md`, pillar and dependency lines from `docs/lab/paper/argument-map.md`; ignore the stale `closest_work`/`gaps` text of `lit/C07.json`
+- [X] T002 Collect the node's sources: final C07-R1..R4 links and argument notes from `docs/lab/paper/evidence/literature/C07.json` (counted per `docs/lab/paper/claim-evidence-matrix.csv`, revision-3 merges noted as unreviewed), the C07 entry of `docs/lab/paper/counterarguments.md`, X4 from `docs/lab/paper/experiments.md`, pillar and dependency lines from `docs/lab/paper/argument-map.md`; ignore the stale `closest_work`/`gaps` text of `lit/C07.json`
 
 ## Phase 3: User Story 1 - Reader sees why C07 holds and how far (P1)
 
@@ -57,8 +57,8 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 
 ## Phase 8: Convergence
 
-- [X] T018 Replace `revised_claim` in docs/lab/paper/lit/C07.json with the red team's proposed claim wording adapted to the reconciled reasons (base-revision check at whole-branch grain, all-or-nothing commit as a design property, commit-time locks, typed region-scoped edits; semantic staleness on merges, crash-time atomicity and persistent user-set locks not established; completion cost), logging the old text in `wording_log`, per redteam-C07 claim_verdict and proposed_claim_wording (contradicts)
-- [X] T019 Update `counterargument`, `gaps` and `closest_work` in docs/lab/paper/lit/C07.json for the reconciled direct counts (R1 1, R2 1, R3 1, R4 2), the R4 replacement and the merged red-team works, and add a claim-level `redteam_response` answering strongest_counterargument and claim_verdict, per redteam-C07 strongest_counterargument (missing)
+- [X] T018 Replace `revised_claim` in docs/lab/paper/evidence/literature/C07.json with the red team's proposed claim wording adapted to the reconciled reasons (base-revision check at whole-branch grain, all-or-nothing commit as a design property, commit-time locks, typed region-scoped edits; semantic staleness on merges, crash-time atomicity and persistent user-set locks not established; completion cost), logging the old text in `wording_log`, per redteam-C07 claim_verdict and proposed_claim_wording (contradicts)
+- [X] T019 Update `counterargument`, `gaps` and `closest_work` in docs/lab/paper/evidence/literature/C07.json for the reconciled direct counts (R1 1, R2 1, R3 1, R4 2), the R4 replacement and the merged red-team works, and add a claim-level `redteam_response` answering strongest_counterargument and claim_verdict, per redteam-C07 strongest_counterargument (missing)
 - [X] T020 Rewrite docs/lab/paper/argument-nodes/C07.md (six fields, at most 275 words): final wording; warrant from counted links including the write-skew limit (R1) and the new R4; qualifiers; counterargument field stating the red team's strongest counterargument and the honest answer (whole-branch check refuses same-branch cross-unit staleness but over-refuses disjoint work, unmeasured); X4 with whole-score caveat; edges incl. C01 (R4 moved from C01); pending items marked "(pending re-review)", per RP-124 acceptance and redteam-C07 (contradicts)
 - [X] T021 Check the node word count and that every cited work is counted or a reviewed/merged contrary entry; record the count in specs/rp-124-c07-argument/tasks.md notes, per FR-003/FR-004 (missing)
 
@@ -66,8 +66,8 @@ Note (T021, 2026-12-03): node is 260 words (251 excluding field labels and headi
 
 ## Phase 9: Convergence
 
-- [X] T022 In docs/lab/paper/lit/C07.json `revised_claim`, list MOODS as context only ("and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS)") and keep the rest consistent with the round-4 R3 wording, per review-round4-C07 claim_wording.revised_claim_issue (contradicts)
-- [X] T023 Rewrite `gaps` in docs/lab/paper/lit/C07.json with the round-4 direct counts (R1 1, R2 1, R3 0 with MOODS and SeraEdit partial, R4 2), drop "(pending re-review)", and give claim-level `redteam_response` items CL-01.. ids and `answer_type` codes, per review-round4-C07 claim_wording.gaps_fix and reconcile-brief answer-code legend (partial)
+- [X] T022 In docs/lab/paper/evidence/literature/C07.json `revised_claim`, list MOODS as context only ("and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS)") and keep the rest consistent with the round-4 R3 wording, per review-round4-C07 claim_wording.revised_claim_issue (contradicts)
+- [X] T023 Rewrite `gaps` in docs/lab/paper/evidence/literature/C07.json with the round-4 direct counts (R1 1, R2 1, R3 0 with MOODS and SeraEdit partial, R4 2), drop "(pending re-review)", and give claim-level `redteam_response` items CL-01.. ids and `answer_type` codes, per review-round4-C07 claim_wording.gaps_fix and reconcile-brief answer-code legend (partial)
 - [X] T024 Rewrite docs/lab/paper/argument-nodes/C07.md (<= 275 words): reviewer's final wording (locality credited to MGL region operations); R3 warrant by analogy (Gray et al. 1976; Ellis and Gibbs; no counted music link); delete both "(pending re-review)" markers; qualifiers stating SeraEdit (one author, one model alias, 20 synthetic scores) is the only direct link for R1 and R2 and one of two for R4, and R3 has no counted music link; edges: justify C06, drop C05, per review-round4-C07 node_review.issues (contradicts)
 - [X] T025 Check the node word count and that every cited work is a counted link (revision >= 3 with source_url and cache_sha256) or a reviewed contrary entry; record the count as a note, per FR-003/FR-004 (missing)
 
@@ -78,13 +78,13 @@ Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no 
 **Goal**: paper text for C07 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T026 Verify the code facts of paper-code-mismatches item(s) 7 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/state.cpp:363-368 and include/midigenesis/core/score.h:67-76 (section lock compares the Section record, not notes)
-- [X] T027 Correct `docs/lab/paper/lit/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T027 Correct `docs/lab/paper/evidence/literature/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T028 Correct `docs/lab/paper/argument-nodes/C07.md`: Qualifiers: section locks check metadata at commit, MGL refuses note edits (<= 275 words, whole file); shorten fields, never drop them
 - [X] T029 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C07.json` parses
 
 ## Phase 11: Convergence
 
-- [X] T030 Rewrite the code-alignment sentence of `gaps` in docs/lab/paper/lit/C07.json so a locked section's notes are protected only by a region lock (state.cpp:369) or MGL replaceRegion (transaction.cpp:93-103) and an envelope-level proposal changing them passes the commit (read from code, not tested), logging the previous wording, per review-round5-C07 W5 and claim_wording.gaps_fix (contradicts)
+- [X] T030 Rewrite the code-alignment sentence of `gaps` in docs/lab/paper/evidence/literature/C07.json so a locked section's notes are protected only by a region lock (state.cpp:369) or MGL replaceRegion (transaction.cpp:93-103) and an envelope-level proposal changing them passes the commit (read from code, not tested), logging the previous wording, per review-round5-C07 W5 and claim_wording.gaps_fix (contradicts)
 - [X] T031 Fix the stray 'and' in the closing list of `revised_claim`, logging the previous wording, per review-round5-C07 W10 (partial)
 - [X] T032 Edit docs/lab/paper/argument-nodes/C07.md: Qualifiers 'Section locks guard only section metadata at commit; envelope edits to their notes pass.'; Final wording '; only at the checked granularity'; Experiments 'state unchanged; stale cases are whole older scores; no AI actor' and 'locked-track'; Edges 'P4 with C08, C09, C20'; keep <= 275 words by wc -w on the whole file, per review-round5-C07 W6, W11 and node_review.issues (partial)
 - [X] T033 Add claim-level `redteam_response` items CL-07.. answering every review-round5-C07 finding (W1-W11, redteam_response_audit issues, node edges for argument-map.md/C06.md left to the lead) with answer_type a/b/c/d, per reconcile-brief answer codes (missing)

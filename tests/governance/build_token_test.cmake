@@ -54,7 +54,7 @@ _case(start_program_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "start /belownormal /wait /b cmake --build --preset agent-ninja-release")
 _case(cmd_without_start_ok 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
       "${CMAKE_COMMAND}" -E echo "call slot2-build.cmd")
-# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 5 tokens.
+# 13-15. Gate share (chore C12): while a gate holds gate.lock, agents get only GATE_SLOTS (default 3) of the 4 build tokens.
 # gate_hold.cmake stands in for a gate: it holds gate.lock (as cmake/gate.cmake does) and runs its command. Three
 # nested wrappers take tokens 1-3; a fourth in try mode then gets exit 2 and says why.
 file(WRITE "${WORK}/gate_hold.cmake" [=[
@@ -101,4 +101,69 @@ if(CMAKE_HOST_WIN32)
 else()
     message(STATUS "build_token case 'runner_missing': exit 1 as expected (not Windows: no runner needed)")
 endif()
-message(STATUS "build token: OK (16 cases)")
+# 17-24. Pools (owner 2026-12-07: 4 build tokens plus 3 test tokens): -DPOOL=test is a separate pool (test-N.lock, 3 tokens,
+# gate share 2 from MG_TEST_TOKEN_GATE_SLOTS). The pools never block each other; gate.lock limits both.
+set(_wt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -P "${_wrap}" --)
+set(_tryt "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DMODE=try -P "${_wrap}" --)
+# 17. A held test pool does not block a build: test-1 (the only test slot) is held, a one-slot build try still runs.
+_case(test_held_build_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DSLOTS=1 -P "${_wrap}" --
+      "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=1 -DMODE=try -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+# 18. A held build pool does not block a test run.
+_case(build_held_test_runs 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=1 -P "${_wrap}" --
+      "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=test -DSLOTS=1 -DMODE=try -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+# 19. The build-pool limit (4) holds with test tokens taken: three test runs and four builds held, a fifth is busy.
+execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_w} ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 4 tokens are taken")
+    message(FATAL_ERROR "build_token case 'build_limit_holds': expected exit 2 and 'all 4 tokens are taken', got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'build_limit_holds': exit 2 as expected (4 build tokens)")
+# 20. The test-pool limit holds: three test runs held, a fourth is busy with the test-token message.
+execute_process(COMMAND ${_wt} ${_wt} ${_wt} ${_tryt} "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "all 3 test tokens are taken")
+    message(FATAL_ERROR "build_token case 'test_limit_holds': expected exit 2 and the test-token message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'test_limit_holds': exit 2 with the test-token message as expected")
+# 21. gate.lock limits the test pool to 2: under a gate, two test runs held, a third is busy and says why.
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_TEST_TOKEN_GATE_SLOTS ${_hold} ${_wt} ${_wt} ${_tryt}
+                        "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "gate running: agents limited to 2 test tokens")
+    message(FATAL_ERROR "build_token case 'gate_limits_test_pool': expected exit 2 and the gate message, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'gate_limits_test_pool': exit 2 with the gate message as expected")
+# 22. MG_TEST_TOKEN_GATE_SLOTS widens the test gate share: with 3, the third test run goes ahead under the gate.
+_case(test_gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_TEST_TOKEN_GATE_SLOTS=3 ${_hold} ${_wt} ${_wt} ${_tryt}
+      "${CMAKE_COMMAND}" -E true)
+# 23. No preemption in either pool: holders of build token 4 and test token 3 started before the gate keep running
+# under it; new requests in both pools are busy (exit 2 from the innermost) and every holder ends normally.
+_case(no_preempt_build 2 "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS
+      ${_w} ${_w} ${_w} ${_w} ${_hold} ${_try} "${CMAKE_COMMAND}" -E true)
+_case(no_preempt_test 2 "${CMAKE_COMMAND}" -E env --unset=MG_TEST_TOKEN_GATE_SLOTS
+      ${_wt} ${_wt} ${_wt} ${_hold} ${_tryt} "${CMAKE_COMMAND}" -E true)
+# 24. An unknown pool is a usage error, before any token is taken.
+_case(bad_pool 1 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DPOOL=deploy -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+if(NOT EXISTS "${_dir}/test-1.lock" OR EXISTS "${_dir}/token-6.lock")
+    message(FATAL_ERROR "build_token pools: expected test-1.lock and no token-6.lock in ${_dir}")
+endif()
+# 25. gate.owner (cmake/gate.cmake) names the gate in the busy message while gate.lock is held.
+file(WRITE "${_dir}/gate.owner" "run MG-000 at abc123, started 2026-12-07T18:00:00Z, repo planted
+")
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=MG_BUILD_TOKEN_GATE_SLOTS ${_hold} ${_w} ${_w} ${_w} ${_try}
+                        "${CMAKE_COMMAND}" -E true
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+file(REMOVE "${_dir}/gate.owner")
+if(NOT _rc STREQUAL "2" OR NOT _out MATCHES "[(]gate: run MG-000 at abc123, started 2026-12-07T18:00:00Z")
+    message(FATAL_ERROR "build_token case 'gate_owner_named': expected exit 2 naming the gate, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'gate_owner_named': exit 2 naming the gate as expected")
+message(STATUS "build token: OK (25 cases)")

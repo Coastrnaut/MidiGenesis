@@ -4,7 +4,7 @@ Pinned: **specify-cli 1.2.4** (`specify --version`), integration **claude** (ski
 **python** (`.specify/scripts/python`). Initialized with
 `specify init --here --force --non-interactive --integration claude --script py`
 (log: `.autonomy/logs/mg-005-specify-init.log`; existing README/LICENSE/.gitignore verified unchanged
-in a scratch dry run first). Constitution v1.0.0 at initialization; now v2.2.0 (last amended 2026-12-01) in
+in a scratch dry run first). Constitution v1.0.0 at initialization; now v2.3.0 (last amended 2026-12-07) in
 `.specify/memory/constitution.md`. Every feature runs all eight skills in order (specify, clarify, plan, checklist,
 tasks, analyze, implement, converge) before its gate (CLAUDE.md, "Spec Kit").
 

@@ -1,6 +1,6 @@
 # Data model: Evidence C19-R1
 
-Base schema: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions for
+Base schema: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions for
 this round are in **bold**.
 
 - **Reason C19-R1** (`reasons[0]` in `lit/C19.json`): id, text, revised_text ("same"), status (supported), links[],

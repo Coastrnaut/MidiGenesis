@@ -10,7 +10,7 @@
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C10.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C10-R1..R4).
+- `docs/lab/paper/evidence/literature/C10.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C10-R1..R4).
 - `docs/lab/paper/scope.md`.
 
 Claim (original): "Explicit offline and remote execution boundaries can reduce unnecessary network disclosure."

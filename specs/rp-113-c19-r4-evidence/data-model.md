@@ -1,6 +1,6 @@
 # Data model: Evidence C19-R4
 
-Base schema: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions in **bold**.
+Base schema: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`. Additions in **bold**.
 
 - **Reason C19-R4** (`reasons[3]` in `lit/C19.json`): id, text, revised_text ("same"), status, links[] (3 counted),
   contrary[] (none at baseline), note, argument_note (4 sentences or fewer, no "no counterevidence" claim),

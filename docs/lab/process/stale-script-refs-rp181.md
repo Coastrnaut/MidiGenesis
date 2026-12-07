@@ -29,7 +29,7 @@ Where the lines are:
 - `docs/lab/process/**` (408): the rename map, dated inventories and one plan row.
 - `docs/lab/eng-support/**` (49) and `docs/lab/paper/baseline.md` (1): audit findings, trace tables, the RP-174
   validator spec and research tools where script names are data or descriptive comments.
-- Protected (241): manuscript, `docs/lab/paper/lit/`, `docs/lab/paper/exp/`, JSON/CSV/text data and fixtures.
+- Protected (241): manuscript, `docs/lab/paper/evidence/literature/`, `docs/lab/paper/exp/`, JSON/CSV/text data and fixtures.
 
 ## Rule
 
