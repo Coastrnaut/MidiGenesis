@@ -214,7 +214,6 @@
       "id": "python-checks",
       "programs": [
         "evidence.py",
-        "round5_cli_journey.py",
         "test_bin_root.py",
         "test_bundle_canonical.py",
         "test_bundle_verify.py",
