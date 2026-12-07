@@ -227,7 +227,7 @@ def main(argv=None) -> int:
     c.expect(not imports & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(imports)}")
 
-    exe = Path(a.dev_bin or "") / "midigenesis_ws.exe"
+    exe = EP.exe(a.dev_bin or "", "midigenesis_ws")
     if not (a.dev_bin and exe.is_file()):
         print("skip: the real-binary runs need midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()

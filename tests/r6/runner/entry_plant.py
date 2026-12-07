@@ -32,6 +32,11 @@ def args(argv=None):
     return a
 
 
+def exe(folder, name: str) -> Path:
+    """The program `name` in `folder` (a build's single bin folder): name.exe on Windows, name elsewhere."""
+    return Path(folder) / (name + ".exe" if os.name == "nt" else name)
+
+
 def real_entry(eid: str):
     """(entry text, Index row) of a preregistered entry, byte-for-byte from the repository."""
     text = freeze.read_text_lf(REPO / EXPERIMENTS)

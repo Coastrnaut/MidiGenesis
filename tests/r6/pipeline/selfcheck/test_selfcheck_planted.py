@@ -25,7 +25,7 @@ def edit_json(path: Path, change):
 def main():
     bins = PP.bins_from_args()
     f, rows = [], []
-    ledger = Path(bins["midigenesis"]).resolve().parent / "mg_ledger.exe"  # another program of the same build
+    ledger = Path(bins["midigenesis"]).resolve().parent / PP.P.exe_name("mg_ledger")  # another program of the same build
     with SC.planted(bins) as p:
         clean, r = SC.clean_run(p)
         if r.returncode or (r.doc or {}).get("selfcheck") != "pass":
@@ -35,9 +35,9 @@ def main():
         swapped = p.tmp / "swapped"
         shutil.copytree(SC.bin_root(p), swapped)
         if ledger.is_file():
-            shutil.copyfile(ledger, swapped / "release" / "midigenesis_studio_core.exe")
+            shutil.copyfile(ledger, swapped / "release" / PP.P.exe_name("midigenesis_studio_core"))
         else:
-            f.append("mg_ledger.exe not beside the binaries: the swapped-binary defect cannot be planted")
+            f.append(f"{ledger.name} not beside the binaries: the swapped-binary defect cannot be planted")
 
         def root_edit(path, old, new):
             def plant(run):
