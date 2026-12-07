@@ -95,7 +95,7 @@ its MIDI and MusicXML exports are the only bridge, and none was opened in a DAW 
 write ABC notation; ChatMusician (Yuan et al. 2024) is a fine-tuned 7B model that writes ABC; Libretto (Xu 2026)
 encodes an LLM-native note grammar directly. In all of them the model writes every note. Measurements of how well
 general-purpose LLMs meet explicit constraints this way are preprints. On MusicConstraintBench, a 70B
-model writing ABC satisfied every constraint on 0.630 of single-constraint items but on 0.044 of four-constraint items
+model writing ABC satisfied every constraint on 0.630 of single-constraint items but on 0.044 of four-constraint items, slices that pool different item suites, so the drop is not a controlled stacking effect
 (Liu and Tang 2026). An 8B model editing a persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes
 et al. 2026). A pipeline that compiles a twelve-tone brief to a specification, plans, assigns pitches symbolically and
 verifies raised schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against one-shot LLM writing (7.9% to 35.4% on the stricter blueprint check), with the
@@ -1248,7 +1248,7 @@ generative engine adds notes the LLM did not write.
 
 How well general-purpose LLMs meet explicit constraints when they write notes directly has now been measured; all
 three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630 of
-single-constraint items but on 0.044 of four-constraint items, and it wrote a parseable score for 0.970 of mixed items
+single-constraint items but on 0.044 of four-constraint items (each count pools a different item suite, 354 to 700 items, so this is not a controlled stacking effect), and it wrote a parseable score for 0.970 of mixed items
 while satisfying all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs did far worse on the metre family, which checks the requested time signature and every bar's duration (at most 0.248), and on length (at most 0.281) than the two strongest did on a key check that accepts the relative major or minor (0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026). An 8B instruction model editing a persistent ABC score was
 admissible to an operation checker in 29.37% of 1,750 attempts, partly through format failures (Fernandes et al.
 2026). On 40 twelve-tone briefs with four paired models, a pipeline that compiles the brief to a structured

@@ -226,5 +226,17 @@
   "old": "X1 found byte-identical reproduction for",
   "new": "X1 found byte-identical repetition (same machine and build) for",
   "why": "'Reproduction' contradicts the paper's own definition: repeatability in ACM's terms, not reproduction (Section 1 thesis, Section 7.1 statistics item)."
+ },
+ {
+  "line": 98,
+  "old": "0.044 of four-constraint items\n(Liu and Tang 2026). An 8B model",
+  "new": "0.044 of four-constraint items, slices that pool different item suites, so the drop is not a controlled stacking effect\n(Liu and Tang 2026). An 8B model",
+  "why": "link 3 REV-02 note: Fig. 1 caption, each k slice pools different suites (354/614/512/700 items)"
+ },
+ {
+  "line": 1251,
+  "old": "0.044 of four-constraint items, and it wrote",
+  "new": "0.044 of four-constraint items (each count pools a different item suite, 354 to 700 items, so this is not a controlled stacking effect), and it wrote",
+  "why": "link 3 REV-02 note: Fig. 1 caption"
  }
 ]
