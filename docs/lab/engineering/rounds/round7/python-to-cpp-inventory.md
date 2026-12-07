@@ -6,11 +6,14 @@ result. Proposals stay backlog until the owner starts Round 7.
 - Owner direction (2026-12-06, PM session): "the python experiments are too complex to follow, add more c++ code to
   simplify the python scripting, the experiments should be easy to understand from the python scripts, if that means
   adding more cli then do it".
-- Timing (owner's choice): implementation **after the Round 6 runs of record**. Nothing here merges into product code
-  before then.
+- Timing: superseded on 2026-12-06 late evening EST by the owner direction relayed by the PM, "change of plans, i want
+  to execute all of round 7 before running the freeze and experiments", and CLAUDE.md e912ef9cf. Round 7 now runs
+  **before the MG-769 freeze**; the firm plan is [round7-plan.md](round7-plan.md) (MG-898..MG-993). (Research review R1,
+  docs/lab/round7/inventory-review.md.)
 - Research input: [docs/lab/round7/python-simplification-input.md](../../../round7/python-simplification-input.md)
   (hardest scripts ranked, candidate CLI homes, a 50-120 line target per experiment script, and the reproduction
-  condition). Research's Track C plan is docs/lab/paper/v2/reproduction-plan.md (research-owned; read only here).
+  condition). Track C is now the pre-freeze equivalence proof (reproduction-plan.md) and its per-entry acceptance list
+  is docs/lab/paper/v2/equivalence-checklist.md (both research-owned; read only here; review R2).
 - Measured on main at c9de1e5fb (2026-12-06) with `wc -l`.
 
 Contents: 1 inventory, 2 classification, 3 proposed CLI surface, 4 worked examples, 5 migration and acceptance plan,
@@ -20,7 +23,8 @@ Contents: 1 inventory, 2 classification, 3 proposed CLI surface, 4 worked exampl
 
 ## 1. Inventory of scripts/experiments/
 
-Python total: **28,441 lines** in 52 files (10 shared modules, 41 experiment analyses, 1 reference test). JSON data
+Python total: **28,441 lines** in 52 files (10 shared modules, 41 experiment analyses, 1 reference test) at c9de1e5fb; main now
+also has e32 (364 lines), so 42 analyses (review R3). JSON data
 files (registries, frozen cases, attribute sidecars; 13,726 lines) are inputs, not code, and are out of scope except
 where a generator of them moves.
 
@@ -39,7 +43,7 @@ where a generator of them moves.
 | `smf.py` | 149 | A small SMF reader and writer: events, notes, tempo and metre maps, first differing event, `write`. | None. It duplicates `include/midigenesis/midi/smf.h` (`readSmf`/`writeSmf`). |
 | `theory_reference/theory_reference.py` + `test_theory_reference.py` | 785 + 739 | The frozen **independent** reference theory checker (parallels, hidden outer, crossing, spacing, tendency tones, cadence classes, key finder) that E51/E52 compare the product checker with. | None. It is independent of the product by design. |
 
-### 1.2 Experiment analyses (41 folders, 11,152 lines)
+### 1.2 Experiment analyses (42 folders; 11,152 lines measured at c9de1e5fb, plus e32 and the e48 correction)
 
 Each `eNN/analysis.py` defines `analyze(ctx)` and is run by `run_experiment.py`. In the "calls" column, *s* is the
 number of `ctx.studio(...)` call sites. "Built in Python" is the heavy work the script does itself.
@@ -64,6 +68,7 @@ number of `ctx.studio(...)` call sites. "Built in Python" is the heavy work the 
 | e26 | 259 | 0 | end-to-end rerun reproducibility | bundle census (calls `evidence.py`) |
 | e29 | 488 | 1 | loop vs one-shot best-of-N | anytime AUC traces, stop rules, rerun census |
 | e31 | 299 | 1 | album coherence | order percentiles, conformance tables |
+| e32 | 364 | 2 | fold-threshold transfer (primary; imports the E04 fold structure) | planted pairs, 2-fold cross-fit, cluster_mean_t, secondaries (added after the measurement, review R3) |
 | e34 | 156 | 2 | injection containment | counts only (already near target) |
 | e35 | 153 | 2 | schema fuzz rejection census | Wilson per class (already near target) |
 | e36 | 204 | 2 | tool-safety enforcement census | case table |
@@ -74,7 +79,7 @@ number of `ctx.studio(...)` call sites. "Built in Python" is the heavy work the 
 | e44 | 273 | 2 | effective number of metrics | participation ratio, fast ratio bootstrap, shuffle null, clusters |
 | e46 | 157 | 2 | performance scaling | ln/ln least squares |
 | e47 | 200 | 2 | critique counterfactual recall | per-song recall minus random expectation, Wilcoxon |
-| e48 | 208 | 4 | critique checker validity | statement census |
+| e48 | 288 | 4 | critique checker validity | statement census (line count corrected from 208, review R4) |
 | e49 | 208 | 3 | MGL grammar fuzz | rule-of-three bounds |
 | e50 | 247 | 5 | diagnostic fix effectiveness | items from the registry, `cluster_mean_t` |
 | e51 | 289 | 3 | theory-checker precision/recall | match key, Wilson, kappa, cluster bootstrap (imports validity, theory_reference) |
@@ -371,7 +376,7 @@ The script reads the same either way. Per-metric verdict tables (`metric_rows`) 
 | G6 Corpus and build | `corpus census/read/taxonomy/holdout-verify`, `build freeze/check`, catalog generator target, (`citations`) | 6 h | G1 | src/analysis (corpus), tools/evidence/build |
 | G7a Stats I (option A only) | `stats paired`, `proportion`, `association`, `adjust` | 6 h | - | src/analysis/experiment_stats |
 | G7b Stats II (option A only) | `stats power`, `multiverse`, `validate` (+ simulation) | 6 h | G7a | src/analysis/experiment_stats |
-| M1..M8 Script migration | 41 experiments in 8 waves of about 5. M1: e02, e06, e17, e29, e59 (research's top five). M2: e43, e63, e57, e52, e31. M3-M8: the rest, smallest last. | 8 x 4 h | the commands each wave uses | scripts/experiments/eNN/ |
+| M1..M8 Script migration | 42 experiments (e32 added) in 8 waves of about 5. M1: e02, e06, e17, e29, e59 (research's top five). M2: e43, e63, e57, e52, e31. M3-M8: the rest, smallest last. | 8 x 4 h | the commands each wave uses | scripts/experiments/eNN/ |
 | R Removal | slim `run_experiment.py` and `evidence.py`, delete `smf.py`, the validity generators and the duplicated helpers, update the README | 4 h | all M waves passed | scripts/experiments/ |
 
 Total: about **82 h under option A** (70 h under option B). Order: G1, G3, G4, G5a, G5b and G7a can start in parallel.
