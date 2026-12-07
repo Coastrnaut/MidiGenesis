@@ -5,7 +5,7 @@
 # checklist condition 9, real-shaped inputs): every property of the command's catalog result schema appears in at least
 # one real capture of that command. Cases come from cases/<GROUP>.txt: one case per line,
 #   <capture name or -> <expected exit> <command words and options ...> [expect: <refusal text>]   (fields separated by " | ")
-# where {here} is replaced by this folder; words are split as a POSIX shell would (single quotes keep JSON). Exit code and the OK line decide.
+# where {here} is replaced by this folder and {work} by WORK (outputs a case writes); words are split as a POSIX shell would (single quotes keep JSON). Exit code and the OK line decide.
 #   cmake -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DGROUP=<describe|paired|...> -DWORK=<dir> [-DWRITE=ON] -P stats_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 
@@ -39,6 +39,7 @@ foreach(_line IN LISTS _lines)
         continue()
     endif()
     string(REPLACE "{here}" "${HERE}" _line "${_line}")
+    string(REPLACE "{work}" "${WORK}" _line "${_line}")  # MG-905: files a case writes go under WORK only
     string(REPLACE " | " ";" _f "${_line}")
     list(POP_FRONT _f _capture _exit _words)
     # MG-904: an optional fourth field "expect: <text>" requires that text in a refusal's output (no ';' in the text)

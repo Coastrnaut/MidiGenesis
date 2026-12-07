@@ -8,6 +8,7 @@
 //   r7_stats_check proportion <reference dir> core.r7_stats_proportion (MG-900; plus Python-integer rounding cases)
 //   r7_stats_check power <pins dir> <power_reference.json>   core.r7_stats_power (MG-903)
 //   r7_stats_check multiverse <pins dir> <multiverse_reference.json> <data dir>   core.r7_stats_multiverse (MG-904)
+//   r7_stats_check validate <reference dir> <coverage record> <work dir>   core.r7_stats_validate (MG-905)
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -15,6 +16,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <initializer_list>
@@ -169,6 +171,16 @@ int pythonRng(const std::string& dir) {
             expect(digest(lines) == want["sha256"].asString(), std::string(kind) + " seed " + std::to_string(seed) + " sha256 of 10,000 draws");
         }
     }
+    for (const auto& c : p["betavariate"].asArray()) {  // MG-905: both gammavariate branches
+        mg::xstats::PyRandom r(static_cast<std::uint64_t>(c["seed"].asInt()));
+        std::vector<std::string> lines;
+        for (int i = 0; i < static_cast<int>(c["draws"].asInt()); ++i)
+            lines.push_back(mg::xstats::pyRepr(r.betavariate(c["alpha"].asDouble(), c["beta"].asDouble())));
+        const std::string what = "betavariate(" + mg::xstats::pyRepr(c["alpha"].asDouble()) + ", " + mg::xstats::pyRepr(c["beta"].asDouble()) + ")";
+        for (std::size_t i = 0; i < c["first"].size(); ++i)
+            expect(lines[i] == c["first"].asArray()[i].asString(), what + " draw " + std::to_string(i) + ": " + lines[i]);
+        expect(digest(lines) == c["sha256"].asString(), what + " sha256 of 1,000 draws");
+    }
     for (const auto& c : p["sample"].asArray()) {
         mg::xstats::PyRandom r(static_cast<std::uint64_t>(c["seed"].asInt()));
         const auto got = r.sampleIndices(static_cast<std::size_t>(c["n"].asInt()), static_cast<std::size_t>(c["k"].asInt()));
@@ -281,109 +293,8 @@ bool closeTo(const mg::Json& got, const mg::Json& want, double tol) {
     return !gotUndefined && (got.isNumber() || got.isBool()) && std::fabs(got.asDouble() - want.asDouble()) <= tol;
 }
 
-mg::Json fields(const mg::Json& r, std::initializer_list<const char*> names) {
-    mg::Json o = mg::Json::object();
-    for (const char* n : names) o[n] = r[n];
-    return o;
-}
-
-// The REFERENCE_CALLS of the methods ported so far; returns null Json for an id not yet ported.
-mg::Json referenceCall(const std::string& id, const mg::Json& a) {
-    using namespace mg::xstats;
-    if (id == "wilcoxon_signed_rank_exact") return fields(wilcoxonSignedRank(numbers(a["diffs"])), {"w_plus", "p_two_sided", "p_greater", "p_less"});
-    if (id == "sign_test") return fields(signTest(numbers(a["diffs"])), {"n", "p_two_sided", "p_greater", "p_less"});
-    if (id == "hodges_lehmann") {
-        mg::Json o = mg::Json::object();
-        o["estimate"] = hodgesLehmann(numbers(a["diffs"]), 1)["estimate"];
-        return o;
-    }
-    if (id == "tost") return fields(tostPaired(numbers(a["diffs"]), pyNumber(a["margin"]), a["margin"].isInt()), {"p_lower", "p_upper", "p_tost", "interval90"});
-    if (id == "permutation_test") {
-        mg::Json o = mg::Json::object();
-        o["p_two_sided"] = permutationTest(numbers(a["diffs"]))["p_two_sided"];
-        return o;
-    }
-    if (id == "exact_mcnemar") {
-        mg::Json o = mg::Json::object();
-        o["p"] = mcnemarExact(a["b"].asInt(), a["c"].asInt(), a.contains("alternative") ? a["alternative"].asString() : "two-sided");
-        return o;
-    }
-    if (id == "exact_binomial") return fields(binomialExact(a["k"].asInt(), a["n"].asInt(), pyNumber(a["p0"])), {"p_two_sided", "p_greater", "p_less"});
-    if (id == "fisher_exact") {
-        const auto& t = a["table"].asArray();
-        return fields(fisherExact(t[0].asInt(), t[1].asInt(), t[2].asInt(), t[3].asInt()), {"p_two_sided", "p_greater", "p_less"});
-    }
-    if (id == "wilson_ci") {
-        const auto w = wilson(a["k"].asInt(), a["n"].asInt());
-        mg::Json o = mg::Json::object();
-        o["low"] = w.first;
-        o["high"] = w.second;
-        return o;
-    }
-    if (id == "rule_of_three") {
-        mg::Json o = mg::Json::object();
-        o["upper"] = ruleOfThree(a["events"].asInt(), a["n"].asInt())["upper"];
-        return o;
-    }
-    if (id == "spearman" || id == "kendall_tau_b" || id == "mann_whitney_auc") {
-        mg::Json o = mg::Json::object();
-        if (id == "spearman") o["rho"] = spearman(numbers(a["x"]), numbers(a["y"]));
-        if (id == "kendall_tau_b") o["tau_b"] = kendallTauB(numbers(a["x"]), numbers(a["y"]));
-        if (id == "mann_whitney_auc") o["auc"] = aucMannWhitney(numbers(a["high"]), numbers(a["low"]));
-        return o;
-    }
-    if (id == "icc_oneway" || id == "cluster_mean_t") {
-        std::vector<std::vector<double>> g;
-        for (const auto& c : a[id == "icc_oneway" ? "groups" : "clusters"].asArray()) g.push_back(numbers(c));
-        if (id == "cluster_mean_t") return fields(clusterMeanT(g, a.contains("mu") ? pyNumber(a["mu"]) : 0.0), {"t", "df", "p_two_sided", "p_greater", "p_less"});
-        mg::Json o = mg::Json::object();
-        o["icc"] = icc1(g, 1)["estimate"];
-        return o;
-    }
-    if (id == "cohen_kappa") {
-        const std::vector<mg::Json> r1(a["rater1"].asArray().begin(), a["rater1"].asArray().end());
-        const std::vector<mg::Json> r2(a["rater2"].asArray().begin(), a["rater2"].asArray().end());
-        mg::Json o = mg::Json::object();
-        o["kappa"] = cohenKappa(r1, r2)["kappa"];
-        return o;
-    }
-    if (id == "holm" || id == "bh_fdr") {
-        std::vector<PCell> cells;
-        const auto& ps = a["p"].asArray();
-        for (std::size_t i = 0; i < ps.size(); ++i)
-            cells.emplace_back(mg::Json(static_cast<std::int64_t>(i)), ps[i].isNull() ? std::nullopt : std::optional<double>(pyNumber(ps[i])));
-        const bool isHolm = id == "holm";
-        const char* key = isHolm ? "alpha" : "q";
-        const double level = a.contains(key) ? pyNumber(a[key]) : 0.05;
-        const mg::Json rows = isHolm ? holm(cells, level) : bh(cells, level);
-        mg::Json o = mg::Json::object(), adj = mg::Json::array();
-        std::int64_t rejected = 0;
-        for (const auto& r : rows.asArray()) {
-            adj.push(r["adjusted_p"]);
-            rejected += r["rejected"].asBool() ? 1 : 0;
-        }
-        o["adjusted_p"] = adj;
-        o["rejected"] = rejected;
-        return o;
-    }
-    if (id == "percentile_bootstrap_ci" || id == "cluster_bootstrap_ci") {
-        const Statistic m = [](const std::vector<double>& v) { return mean(v); };
-        mg::Json row;
-        if (id == "percentile_bootstrap_ci") {
-            row = percentileBootstrapCi(numbers(a["units"]), m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
-        } else {
-            std::vector<std::vector<double>> cl;
-            for (const auto& c : a["clusters"].asArray()) cl.push_back(numbers(c));
-            row = clusterBootstrapCi(cl, m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
-        }
-        mg::Json o = mg::Json::object();
-        o["estimate"] = row["estimate"];
-        o["low"] = row["interval"].asArray()[0];
-        o["high"] = row["interval"].asArray()[1];
-        return o;
-    }
-    return mg::Json();
-}
+// The REFERENCE_CALLS (MG-905 moved them into the library: experiment_stats_validate.cpp).
+mg::Json referenceCall(const std::string& id, const mg::Json& a) { return mg::xstats::referenceCall(id, a); }
 
 // Python-integer conversions against values fixed by IEEE 754 and exact arithmetic (not by the code under test).
 void pyIntCases() {
@@ -680,6 +591,116 @@ int multiverseChecks(const std::string& pinsDir, const std::string& referencePat
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-905 validation and the coverage simulation
+// Expected values: the reference files, the committed coverage record (written by stats.py validate --simulate) and
+// planted edits of a copy of the reference folder.
+std::string readAll(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    std::string t = ss.str(), out;
+    for (char ch : t)
+        if (ch != '\r') out += ch;  // the committed files may be checked out with CRLF
+    return out;
+}
+
+int validateChecks(const std::string& refDir, const std::string& recordPath, const std::string& workDir) {
+    namespace fs = std::filesystem;
+    using namespace mg::xstats;
+    mg::Json record;
+    if (!loadJson(recordPath, record)) {
+        std::fprintf(stderr, "r7_stats_validate: cannot read %s\n", recordPath.c_str());
+        return 3;
+    }
+    // 1. every id validated with its reference case count, bound to a C++ function, one deviation per id
+    const mg::Json doc = validatedMethodsDocument(refDir, record);
+    int ids = 0;
+    for (const auto& b : methodBindings()) {
+        ++ids;
+        mg::Json ref;
+        expect(loadJson(refDir + "/" + b.id + ".json", ref), b.id + ": reference readable");
+        const mg::Json row = doc["methods"][b.id];
+        expect(row["status"].asString() == "validated", b.id + ": validated (" + row["failures"].dump() + ")");
+        expect(row["cases"].asInt() == static_cast<std::int64_t>(ref["cases"].size()) && row["cases"].asInt() > 0, b.id + ": case count");
+        expect(row["oracle"].asString() == ref["function"].asString(), b.id + ": oracle is the reference file's stats.py function");
+        expect(row["function"].asString().rfind("mg::xstats::", 0) == 0 && row["command"].asString().rfind("studio stats ", 0) == 0,
+               b.id + ": bound to a C++ function and a command");
+        int dev = 0;
+        for (const auto& d : doc["deviations"].asArray())
+            if (d["id"].asString() == b.id) {
+                ++dev;
+                expect(d["old"].asString() == "stats.py:" + ref["function"].asString() && d["new"].asString() == row["function"].asString() &&
+                           d["date"].asString() == "2026-12-07",
+                       b.id + ": deviation old/new/date");
+            }
+        expect(dev == 1, b.id + ": exactly one deviation");
+    }
+    expect(ids == 20 && doc["methods"].size() == 20 && doc["deviations"].size() == 20, "20 ids");
+    expect(doc["methods"]["cluster_bootstrap_ci"]["min_clusters"] == record["min_clusters"], "min_clusters from the record");
+    // 2. no record: the cluster bootstrap fails with the stats.py text
+    const mg::Json noRecord = validatedMethodsDocument(refDir, mg::Json());
+    const mg::Json cb = noRecord["methods"]["cluster_bootstrap_ci"];
+    expect(cb["status"].asString() == "failed" && cb["failures"].size() >= 1 &&
+               cb["failures"].asArray().back().asString() == "no simulated cluster count reaches coverage 0.93",
+           "no record: cluster_bootstrap_ci failed");
+    expect(noRecord["notes"]["wilson_ci_clustered"].asString().find("coverage nan, not simulated") != std::string::npos, "no record: Wilson note");
+    // 3. planted: fisher_exact expectation + 1e-4 fails with the stats.py text; a missing file is unreadable
+    std::error_code ec;
+    const fs::path work = fs::path(workDir) / "r7_stats_validate";
+    fs::remove_all(work, ec);
+    fs::create_directories(work, ec);
+    fs::copy(refDir, work, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+    mg::Json fisher;
+    loadJson((work / "fisher_exact.json").string(), fisher);
+    mg::Json cases = fisher["cases"];
+    mg::Json first = cases.asArray()[0];
+    std::string key;
+    double want = 0.0;
+    for (const auto& [k, v] : first["expect"].asObject())
+        if (key.empty() && v.isNumber()) {
+            key = k;
+            want = v.asDouble() + 1e-4;
+        }
+    mg::Json ex = first["expect"];
+    ex[key] = want;
+    first["expect"] = ex;
+    mg::JsonArray arr = cases.asArray();
+    arr[0] = first;
+    fisher["cases"] = mg::Json(arr);
+    {
+        std::ofstream out(work / "fisher_exact.json", std::ios::binary | std::ios::trunc);
+        out << fisher.dump();
+    }
+    fs::remove(work / "holm.json", ec);
+    const mg::Json planted = validatedMethodsDocument(work.string(), record);
+    const mg::Json pf = planted["methods"]["fisher_exact"];
+    const std::string prefix = first["name"].asString() + ": " + key + " = ";
+    const double tol = first.contains("tolerance") ? first["tolerance"].asDouble() : kToleranceClosed;
+    const std::string suffix = ", expected " + pyRepr(want) + " (tolerance " + pyFormatG(tol) + ")";
+    const std::string text = pf["failures"].size() ? pf["failures"].asArray()[0].asString() : "";
+    expect(pf["status"].asString() == "failed" && pf["failures"].size() == 1 && text.rfind(prefix, 0) == 0 && text.size() > suffix.size() &&
+               text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0,
+           "planted fisher_exact + 1e-4 fails: " + text);
+    const mg::Json ph = planted["methods"]["holm"];
+    expect(ph["status"].asString() == "failed" && ph["cases"].asInt() == 0 && ph["failures"].size() == 1 &&
+               ph["failures"].asArray()[0].asString() == "reference file unreadable: FileNotFoundError",
+           "missing holm.json is unreadable");
+    int stillValid = 0;
+    for (const auto& [id, row] : planted["methods"].asObject()) stillValid += row["status"].asString() == "validated";
+    expect(stillValid == 18, "the other 18 ids stay validated");
+    fs::remove_all(work, ec);
+    // 4. the full coverage simulation equals the committed record byte for byte
+    const mg::Json sim = runSimulation();
+    const std::string bytes = pyJsonDumps(sim, 1) + "\n";
+    expect(bytes == readAll(recordPath), "simulated record equals " + fs::path(recordPath).filename().string() + " byte for byte");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_validate: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_validate: OK (20/20 ids validated, planted failures detected, simulation record identical, %d checks)\n", checked);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
@@ -702,6 +723,8 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return powerChecks(argv[2], argv[3]);
         if (mode == "multiverse" && argc >= 5)  // MG-904: <pins dir> <multiverse_reference.json> <data dir>
             return multiverseChecks(argv[2], argv[3], argv[4]);
+        if (mode == "validate" && argc >= 5)  // MG-905: <reference dir> <coverage record> <work dir>
+            return validateChecks(argv[2], argv[3], argv[4]);
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");

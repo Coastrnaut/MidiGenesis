@@ -929,6 +929,7 @@ void addStatsCommands(Registry& r) {
     r.add(std::move(bs));
     addStatsPowerCommand(r);       // MG-903 (studio_stats_power.cpp)
     addStatsMultiverseCommand(r);  // MG-904 (studio_stats_multiverse.cpp)
+    addStatsValidateCommand(r);    // MG-905 (studio_stats_validate.cpp)
 }
 
 }  // namespace mg::studio

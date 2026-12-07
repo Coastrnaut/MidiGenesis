@@ -834,6 +834,11 @@ set_tests_properties(core.r7_stats_power PROPERTIES PASS_REGULAR_EXPRESSION "r7_
 add_test(NAME core.r7_stats_multiverse COMMAND mg_core_tests r7_stats_check multiverse "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/multiverse_reference.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/data")
 set_tests_properties(core.r7_stats_multiverse PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_multiverse: OK" TIMEOUT 600)
+# MG-905: the 20 method ids against their reference files with the C++ functions, planted failures in a copy of the
+# reference folder, and the full coverage simulation equal to tests/r6/stats/cluster_bootstrap_coverage.json
+add_test(NAME core.r7_stats_validate COMMAND mg_core_tests r7_stats_check validate "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/cluster_bootstrap_coverage.json" "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(core.r7_stats_validate PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_validate: OK" TIMEOUT 900)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
