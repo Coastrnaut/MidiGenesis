@@ -37,6 +37,10 @@
 
 namespace mg::studio {
 
+// MG-891: defined in studio_analyze_seams.cpp, the one analysis-only source that names the seam report (external
+// linkage, so it is declared outside the anonymous namespace below).
+Json analyzeSeamsBlock(const Composition& score);
+
 namespace fs = std::filesystem;
 
 namespace {
@@ -310,6 +314,7 @@ Result<Analysed> analysed(Invocation& inv) {
         auto realise = [&](std::uint64_t index) -> Result<analysis::SeedRealisation> {
             mgl::CompileOptions o;
             o.seed = seeds[static_cast<std::size_t>(index - 1)];
+            o.engineMode = inv.engineMode;  // MG-891: every listed seed is realised in the given mode
             auto compiled = mgl::compile(plan, o);
             if (!compiled.ok()) {
                 std::string m;
@@ -359,6 +364,8 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["report"] = analysis::registryReportToJson(report);
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
+    if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv, score);
     return j;
 }
 
@@ -725,11 +732,17 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
         "all": {"type": "boolean", "description": "every registered metric (default: the baseline set)"},
         "seeds": {"type": "string", "minLength": 1, "maxLength": 2200, "pattern": "^[0-9]+(,[0-9]+)*$",
                   "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
-        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"}}})js";
+        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"}@REALISE@}})js";
+
+// MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
+const char* kRealiseProps =
+    R"js(, "engine_mode": {"type": "string", "enum": ["default", "boundary-aware"], "description": "realise the MGL plan in this engine mode (MGL plan inputs only)"},
+       "humanize": {"type": "string", "enum": ["off"], "description": "assert the unhumanised realisation (MGL plan inputs only)"},
+       "groove": {"type": "string", "enum": ["0"], "description": "assert no groove (MGL plan inputs only)"})js";
 
 CatalogInfo analyzeCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}}).c_str());
+    c.params = schemaOf(fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}, {"@REALISE@", kRealiseProps}}).c_str());
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "scope", "source", "report", "unknown_count"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.analyze/1"]},
         "interpretation": {"type": "string", "enum": ["diagnostic, not quality"]},
@@ -741,7 +754,9 @@ CatalogInfo analyzeCatalog() {
             "registry_size": {"type": "integer", "minimum": 0}, "metrics": {"type": "array", "items": {"type": "object"}}},
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
-        "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"}}})js");
+        "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
+        "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
+        "realisation": {"type": "object", "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"}}})js");
     c.sideEffect = "read";
     c.examples = {{{"studio", "analyze", "--all", "--input", "{song}", "--json"}, 0,
                    "every registered metric of the head (diagnostic, not quality; unknown values null)"},
@@ -753,7 +768,7 @@ CatalogInfo analyzeCatalog() {
 
 CatalogInfo metricsCatalog() {
     CatalogInfo c;
-    std::string params = fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}});
+    std::string params = fill(kAnalyzeParams, {{"@ADDR@", kAddressProps}, {"@REALISE@", ""}});  // no realisation options
     // metrics has no --all (it always covers the whole registry)
     const auto pos = params.find("\"all\"");
     const auto end = params.find("\"seeds\"");

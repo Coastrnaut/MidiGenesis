@@ -271,6 +271,43 @@ function(_gate_known_flaky run_dir)
     file(WRITE "${run_dir}/known-flaky.txt" "${body}")
 endfunction()
 
+# Test steps run ctest through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
+# boxes as its first statement and ctest plus every test inherit it, so a test that fails to start under load
+# (0xC0000142) ends with its status instead of an "Application Error" dialog; the runner also ends leftovers (chore
+# C6). The gate takes no build token: the runner runs from a copy job-run-gate.exe in the token folder (or in place
+# when the copy fails). Lookup: GATE_JOB_RUNNER (OFF: run ctest directly), MG_JOB_RUNNER, then the Release build trees
+# of the executing checkout and of the main checkout. The recorded step command is unchanged.
+function(_gate_job_runner out)
+    set(r "")
+    if(GATE_JOB_RUNNER STREQUAL "OFF" OR NOT CMAKE_HOST_WIN32)
+        set(${out} "" PARENT_SCOPE)
+        return()
+    endif()
+    if(NOT "${GATE_JOB_RUNNER}" STREQUAL "")
+        set(r "${GATE_JOB_RUNNER}")
+    elseif(NOT "$ENV{MG_JOB_RUNNER}" STREQUAL "")
+        set(r "$ENV{MG_JOB_RUNNER}")
+    else()
+        foreach(root IN ITEMS "${GATE_EXEC_REPO}" "${GATE_MAIN_REPO}")
+            foreach(tree windows-msvc/Release windows-msvc-ninja/Release)
+                if(r STREQUAL "" AND NOT root STREQUAL "" AND EXISTS "${root}/build/${tree}/mg_job_run.exe")
+                    set(r "${root}/build/${tree}/mg_job_run.exe")
+                endif()
+            endforeach()
+        endforeach()
+    endif()
+    if(NOT r STREQUAL "" AND NOT EXISTS "${r}")
+        set(r "")
+    endif()
+    if(NOT r STREQUAL "" AND DEFINED _gate_tokdir AND NOT "${_gate_tokdir}" STREQUAL "")
+        file(COPY_FILE "${r}" "${_gate_tokdir}/job-run-gate.exe" ONLY_IF_DIFFERENT RESULT crc)
+        if(crc STREQUAL "0")
+            set(r "${_gate_tokdir}/job-run-gate.exe")
+        endif()
+    endif()
+    set(${out} "${r}" PARENT_SCOPE)
+endfunction()
+
 function(_gate_step_command step repo out_display out_argv)
     _gate_jobs(jobs)
     get_filename_component(_bin "${CMAKE_COMMAND}" DIRECTORY)
@@ -696,6 +733,13 @@ macro(_gate_do_step _step)
         _gate_step_command("${_step}" "${GATE_EXEC_REPO}" _gate_disp _gate_argv)
         set(_gate_log "${GATE_RUN_DIR}/${_step}.log")
         message("[run ] ${_gate_disp}")
+        if("${_step}" MATCHES "${_GATE_TEST_STEPS_RX}")
+            _gate_job_runner(_gate_runner)
+            if(NOT _gate_runner STREQUAL "")
+                list(PREPEND _gate_argv "${_gate_runner}")
+                message("[run ] (through ${_gate_runner}: no modal error boxes, no leftovers)")
+            endif()
+        endif()
         _gate_now(_gate_s0 _gate_u0 _gate_iso)
         file(REMOVE "${_gate_log}")
         execute_process(COMMAND ${_gate_argv} WORKING_DIRECTORY "${GATE_EXEC_REPO}"
@@ -994,6 +1038,37 @@ if(NOT DEFINED GATE_ACTION)
 endif()
 if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+endif()
+
+# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 5 build tokens (cmake/build_token.cmake
+# probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
+# workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
+# already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
+# MG_BUILD_TOKEN_DIR, else .claude/worktrees/build-tokens beside the main checkout of GATE_REPO (the same shared
+# folder build_token.cmake uses); -DGATE_TOKEN_DIR=OFF skips the lock.
+if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "OFF")
+    set(_gate_tokdir "${GATE_TOKEN_DIR}")
+    if(_gate_tokdir STREQUAL "")
+        set(_gate_tokdir "$ENV{MG_BUILD_TOKEN_DIR}")
+    endif()
+    if(_gate_tokdir STREQUAL "")
+        execute_process(COMMAND git -C "${GATE_REPO}" rev-parse --path-format=absolute --git-common-dir
+                        OUTPUT_VARIABLE _gate_common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _gate_crc
+                        ERROR_QUIET)
+        if(_gate_crc EQUAL 0 AND NOT _gate_common STREQUAL "")
+            get_filename_component(_gate_mainroot "${_gate_common}/.." ABSOLUTE)
+            set(_gate_tokdir "${_gate_mainroot}/.claude/worktrees/build-tokens")
+        endif()
+    endif()
+    if(NOT _gate_tokdir STREQUAL "")
+        file(MAKE_DIRECTORY "${_gate_tokdir}")
+        file(LOCK "${_gate_tokdir}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE _gate_lockrc)
+        if(_gate_lockrc STREQUAL "0")
+            message(STATUS "[gate] holding ${_gate_tokdir}/gate.lock: agents limited to the gate share of build tokens")
+        else()
+            message(STATUS "[gate] gate.lock already held (another gate); continuing")
+        endif()
+    endif()
 endif()
 
 if(GATE_ACTION STREQUAL "probe")

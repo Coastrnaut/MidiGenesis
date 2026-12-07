@@ -3,7 +3,7 @@
 # Up to 7 agents may run at once, but at most SLOTS (default 5) of them may run a `cmake --build` or a full `ctest`
 # at the same time. An agent runs those commands through this wrapper:
 #
-#   cmake [-DSLOTS=5] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DSLOTS=5] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -12,6 +12,10 @@
 # MODE=wait (default) retries every 15 s for at most MAX_WAIT seconds and exits 3 if no token came free.
 # MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
 # Gates do not take a token: they keep priority (owner 2026-12-03/05).
+# Gate share (chore C12): a running gate holds <TOKEN_DIR>/gate.lock (cmake/gate.cmake). While it does, agents may take
+# only tokens 1..GATE_SLOTS (-DGATE_SLOTS, else MG_BUILD_TOKEN_GATE_SLOTS, default 3); the wait and try messages say
+# "gate running: agents limited to N tokens". The gate never waits, and a holder of a higher token keeps it until its
+# command ends (no preemption); once the gate ends all SLOTS tokens are open again.
 #
 # Below-normal priority (agents, CLAUDE.md slot rules) and batch files (lead chore 2026-12-06): the token is held until
 # the wrapped command's process ends. `start /b <file>.cmd` hands a batch file to a new command interpreter that does
@@ -23,6 +27,14 @@
 # (from Git Bash; `//c` is bash's escape for `/c`). The wrapper refuses, with exit 4 and before taking a token, a command
 # whose text starts a bare .cmd or .bat file with `start` (no `cmd /c` between them). Commands without `start`, and
 # `start` of a program such as cmake or ctest, run unchanged.
+#
+# Orphans (chore C6): CMake starts the command in a job object that lets grandchildren break away, so when `timeout` or
+# a stopped agent killed this wrapper, a ctest or cmake started through `cmd /c start /b` kept running and collided with
+# the next run. On Windows the wrapper therefore runs the command through mg_job_run (tools/job_run), which keeps the
+# whole tree in a kill-on-close job: killing the wrapper (or any process above it) ends the tree. The runner is taken
+# from -DJOB_RUNNER=<exe>, else MG_JOB_RUNNER, else build/windows-msvc-ninja/Release or build/windows-msvc/Release of
+# this checkout and then of the main checkout; it runs from a copy <TOKEN_DIR>/job-run-<token>.exe. -DJOB_RUNNER=OFF,
+# or no runner built yet, runs the command directly as before (with a status line).
 #
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
@@ -63,6 +75,15 @@ endif()
 if(NOT SLOTS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR "build_token: SLOTS must be a positive integer, got '${SLOTS}'")
 endif()
+if(NOT DEFINED GATE_SLOTS OR GATE_SLOTS STREQUAL "")
+    set(GATE_SLOTS "$ENV{MG_BUILD_TOKEN_GATE_SLOTS}")
+endif()
+if(GATE_SLOTS STREQUAL "")
+    set(GATE_SLOTS 3)
+endif()
+if(NOT GATE_SLOTS MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "build_token: GATE_SLOTS must be a positive integer, got '${GATE_SLOTS}'")
+endif()
 if(NOT DEFINED MODE OR MODE STREQUAL "")
     set(MODE wait)
 endif()
@@ -91,7 +112,16 @@ file(MAKE_DIRECTORY "${TOKEN_DIR}")
 set(_token "")
 set(_waited 0)
 while(TRUE)
-    foreach(i RANGE 1 ${SLOTS})
+    # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe takes the lock
+    # and releases it at once; holders of a higher token keep it until their command ends (no preemption).
+    set(_limit ${SLOTS})
+    file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS RESULT_VARIABLE _g TIMEOUT 0)
+    if(_g STREQUAL "0")
+        file(LOCK "${TOKEN_DIR}/gate.lock" RELEASE)
+    elseif(GATE_SLOTS LESS SLOTS)
+        set(_limit ${GATE_SLOTS})
+    endif()
+    foreach(i RANGE 1 ${_limit})
         file(LOCK "${TOKEN_DIR}/token-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
         if(_r STREQUAL "0")
             set(_token ${i})
@@ -101,8 +131,13 @@ while(TRUE)
     if(NOT _token STREQUAL "")
         break()
     endif()
+    if(_limit LESS SLOTS)
+        set(_busy "gate running: agents limited to ${_limit} tokens; all ${_limit} are taken")
+    else()
+        set(_busy "all ${SLOTS} tokens are taken")
+    endif()
     if(MODE STREQUAL "try")
-        message(STATUS "build_token: all ${SLOTS} tokens are taken (try mode)")
+        message(STATUS "build_token: ${_busy} (try mode)")
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
@@ -111,14 +146,53 @@ while(TRUE)
     endif()
     math(EXPR _report "${_waited} % 300")
     if(_report EQUAL 0)
-        message(STATUS "build_token: all ${SLOTS} tokens are taken; waiting (${_waited} s so far)")
+        message(STATUS "build_token: ${_busy}; waiting (${_waited} s so far)")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 15)
     math(EXPR _waited "${_waited} + 15")
 endwhile()
 
 message(STATUS "build_token: token ${_token}/${SLOTS} taken")
-execute_process(COMMAND ${_args} RESULT_VARIABLE _rc)
+
+# Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
+# runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
+set(_run ${_args})
+if(CMAKE_HOST_WIN32 AND NOT JOB_RUNNER STREQUAL "OFF")
+    set(_runner "${JOB_RUNNER}")
+    if(_runner STREQUAL "")
+        set(_runner "$ENV{MG_JOB_RUNNER}")
+    endif()
+    if(_runner STREQUAL "")
+        get_filename_component(_src "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+        set(_roots "${_src}")
+        execute_process(COMMAND git -C "${_src}" rev-parse --path-format=absolute --git-common-dir
+                        OUTPUT_VARIABLE _common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _grc ERROR_QUIET)
+        if(_grc EQUAL 0 AND NOT _common STREQUAL "")
+            get_filename_component(_mainroot "${_common}/.." ABSOLUTE)
+            list(APPEND _roots "${_mainroot}")
+        endif()
+        foreach(_root IN LISTS _roots)
+            foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
+                if(_runner STREQUAL "" AND EXISTS "${_root}/build/${_tree}/mg_job_run.exe")
+                    set(_runner "${_root}/build/${_tree}/mg_job_run.exe")
+                endif()
+            endforeach()
+        endforeach()
+    endif()
+    if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
+        set(_copy "${TOKEN_DIR}/job-run-${_token}.exe")
+        file(COPY_FILE "${_runner}" "${_copy}" ONLY_IF_DIFFERENT RESULT _crc)
+        if(_crc STREQUAL "0")
+            set(_run "${_copy}" ${_args})
+        else()
+            message(STATUS "build_token: could not copy the job runner (${_crc}); running without it")
+        endif()
+    else()
+        message(STATUS "build_token: no mg_job_run found (build it, or set JOB_RUNNER); a kill may leave orphans")
+    endif()
+endif()
+
+execute_process(COMMAND ${_run} RESULT_VARIABLE _rc)
 message(STATUS "build_token: token ${_token}/${SLOTS} released (exit ${_rc})")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "build_token: command did not run: ${_rc}")

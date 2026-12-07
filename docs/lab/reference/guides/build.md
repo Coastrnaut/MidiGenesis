@@ -245,7 +245,14 @@ The engineering runners are CMake scripts: the batch gate `cmake --workflow --pr
 `cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 at once; exit 2 when all
 tokens are taken). From PowerShell: `cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b
 cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (MSYS rewrites `cmd /c` into a path,
-so nothing runs and the token step exits 0).
+so nothing runs and the token step exits 0). On Windows the wrapper runs the command through `mg_job_run`
+(tools/job_run) in a kill-on-close job, so killing the wrapper (for example with `timeout`) also ends the ctest or cmake
+it started, and when the command ends any process it left behind (such as a `start /b` child) is ended too, except
+the shared compiler servers sccache and mspdbsrv; until `mg_job_run` is built the command runs directly and the wrapper prints a status line.
+The runner also turns off modal error boxes before it starts the command (the tree inherits the mode), so a test that
+fails to start under load (0xc0000142) ends with its status instead of an "Application Error" dialog; the gate runs its
+test steps through the runner too, without a token. While a gate runs, agents get only 3 of the 5 tokens
+(`MG_BUILD_TOKEN_GATE_SLOTS` changes the 3).
 
 ## 7. Research binary drop
 

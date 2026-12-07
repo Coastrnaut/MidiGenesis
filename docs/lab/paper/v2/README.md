@@ -17,6 +17,8 @@ pre-build.
 | `redteam-brief.md` | Blind red team (four lenses) on the filled sections. |
 | `factcheck-brief.md` | Two independent fact checks of every number and branch against the pack. |
 | `deviation-log.md` | Empty log for departures from the rules (D-1). |
+| `limitations-prerun.md` | Limitations known before the runs of record (design, named entries, run-dependent placeholders), for section 7.3 at fill time. |
+| `rp031-protocol.md` | RP-031 exploratory paid pilot protocol (draft; frozen by a deviation-log row after MG-769 and the route items). |
 
 Mapping (from the 42 frozen entries): 16 reasons are the family of a contrast entry and can be strengthened (C13-R1
 has two members, E43 and E59); 49 reasons are listed by some entry but are the family of none and can only be weakened
