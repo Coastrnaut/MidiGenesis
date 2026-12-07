@@ -309,7 +309,12 @@ Deferred, with the reason and the earliest safe time:
   - the cache-folder path in the source views, which came from the scratch location.
 
   `build_sources.py` reported 0 network requests. The views stay tracked, because documents and checks name them, and they can be rebuilt from the records at any time.
-- Taken next: CLEAN-09 (licence and privacy review of the derived records).
+- **Licence and privacy (CLEAN-09): no fixes needed.** Scan at 45e8b3f1d over `paper/lit`, `audit`, `review2`, `peer-review`, `evidence-register.json` and `sources.json`:
+  - quotation fields: 453, at most 14 words each (median 10);
+  - `context` and `full_text` fields: the reviewers' own paraphrases and locators (at most 71 words);
+  - no tracked PDF, `.txt` extract or other full-text file under `docs/lab` (`docs/lab/pdf` holds only its `.gitignore`);
+  - no personal email address, local user path or credential (the one `@` match is a DOI-style file name);
+  - sources carry DOI, arXiv or official URLs; 360 of the register's sources record a licence.
 - Not taken before the freeze:
   - `round6/`, which is frozen;
   - a `paper/v2/` reorganisation, because it holds the pre-run rows and the paid-supplement registration;
