@@ -141,7 +141,7 @@ pins taken before any part 1 source changed.
 - **SC-001**: `ctest --preset windows-msvc-release -R "^(core\.r7_linux_build_part1)$"` passes.
 - **SC-002**: The scan reports 0 findings over part 1 and catches 6 of 6 planted rule cases plus leaves the
   comment/literal case unreported.
-- **SC-003**: Every pinned dev-fixture hash (at least one SMF and one canonical-MGL output per fixture group) matches
+- **SC-003**: All 4 pinned dev-fixture hashes (2 SMF, 2 canonical MGL) match
   on Windows after the fixes; the full Windows Release ctest passes.
 - **SC-004**: The fix diff in part 1 sources consists of added `#include` lines only (0 other changed lines).
 - **SC-005**: The spec, plan and report state the Linux build and its warning state as unverified until MG-993
@@ -158,6 +158,14 @@ Autonomous run: each answer is a reversible lead default.
   helpers, `<exception>`, `<sstream>`, `<iomanip>`, `<cmath>`, `<numeric>`, `<limits>`, containers, `<optional>`,
   `<variant>`, `<memory>` and others); `std::size_t` and `std::initializer_list` are left out because the standard
   makes them available through the container and C-library headers every such file already includes.
+- Q: Which dev fixtures are pinned? → A: `tests/fixtures/mgl/compile/exact.mgl` and `reference.mgl` (compiled to
+  canonical MIDI, SMF SHA-256 each) and `tests/fixtures/mgl/format/extended.loose.mgl` and `extended.canonical.mgl`
+  (formatted to canonical MGL text, SHA-256 each): 4 pins, all existing dev fixtures, no registered evaluation input
+  and nothing from out/r6-holdout (FR-010).
+- Q: How does the test find the sources it scans? → A: CTest passes the repository root as an argument; the scan
+  walks the part 1 directories under it in sorted order, and a missing directory is a failure, not a pass (FR-009).
+- Q: How is a quoted include that does not resolve to a repository file treated? → A: It is ignored for the closure
+  (it cannot supply a standard header); angle-bracket includes are standard headers and are not expanded (FR-006).
 
 ## Assumptions
 
