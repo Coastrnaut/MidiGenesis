@@ -240,8 +240,11 @@ bool CommandPalette::runSelected() {
     const int row = list_->currentRow();
     if (row < 0 || row >= static_cast<int>(matches_.size())) return false;
     const mg::shell::PaletteEntry e = entries_[matches_[static_cast<std::size_t>(row)].index];
-    QAction* a = e.kind == mg::shell::PaletteKind::Panel ? nullptr : w_->findChild<QAction*>(q(e.id));
-    const bool commandEntry = !e.commandIds.empty() && e.kind != mg::shell::PaletteKind::Panel;
+    // docs/lab/macos.md MAC-RUN-012: only Command entries run a window action. Panel and Setting entries go to their own
+    // route even when they carry commandIds (for example "AI setup (Models)" and "Provider studio"), so no QAction
+    // named after the setting id is looked up for them.
+    const bool commandEntry = e.kind == mg::shell::PaletteKind::Command && !e.commandIds.empty();
+    QAction* a = commandEntry ? w_->findChild<QAction*>(q(e.id)) : nullptr;
     if (!e.available || (commandEntry && (!a || !a->isEnabled()))) {
         status_->setText(tr("%1 is unavailable: %2").arg(q(e.label), q(e.reason.empty() ? std::string("not available now") : e.reason)));
         return false;
