@@ -14,6 +14,23 @@ rules in frozen.json, add-only, and regenerates the multiplicity registry. This 
 mg_evidence tool, so MG-963 can make freeze.py a thin wrapper. Predecessors: MG-906 (mg_evidence skeleton, on main) and
 MG-903 (the C++ entry-sizing power code, group G7b).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: recommended defaults, nothing asked.
+
+- Q: Which exit code does a failed check give? → A: 7 (refused), as freeze.py; the result still carries the problem
+  list and text mode prints freeze.py's lines (FR-003).
+- Q: Does `freeze write` print the result or the messages? → A: Text mode prints freeze.py's message lines (nothing
+  when nothing changed); `--json` gives the envelope with the messages in result.messages (FR-004, FR-007).
+- Q: Is a dry-run write offered? → A: No; freeze.py has none. Tests run write on a copy of the repository files in the
+  test's work folder (FR-009).
+- Q: How is the power gate's verdict text obtained before MG-903 is on main? → A: It is not: implementation of the
+  write power gate waits for MG-903; the parity test compares texts with stats.py's freeze_problem (Assumptions).
+- Q: What does `governance.r7_freeze_parity` need when Python is absent? → A: It is registered only when Python 3 is
+  found (as the other parity tests); `evidence.r7_freeze` needs no Python (pinned expected outputs) (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check the freeze (Priority: P1)
@@ -95,8 +112,8 @@ result_p_problems, including the exemption of `catalog:<command>` arm labels.
 
 ### Functional Requirements
 
-- **FR-001**: mg_evidence MUST offer `freeze check` and `freeze write` with `--root DIR` (default: the repository
-  containing the current directory, as G1 commands resolve it), the mg.evidence.cli/1 envelope and the R6-061 exits.
+- **FR-001**: mg_evidence MUST offer `freeze check` and `freeze write` with `--root DIR` (default: the current
+  directory, as the G1 commands resolve it; freeze.py defaulted to its own repository), the mg.evidence.cli/1 envelope and the R6-061 exits.
 - **FR-002**: The entry parser MUST equal freeze.py: `## Exx` sections up to the next `## ` line with trailing newlines
   removed, Index rows, field lines `- **Name**: value`, weight, claim family (first word, `none`/`-` as none), moves,
   methods, fallback, support predicate, build configurations (default release), paper branches and margin.
