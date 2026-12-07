@@ -265,7 +265,7 @@ Json enginesJson(int warmup, int iterations) {
 
 // ---------------- host and build ----------------
 
-std::string trim(std::string s) {
+[[maybe_unused]] std::string trim(std::string s) {
     while (!s.empty() && (s.back() == ' ' || s.back() == '\0')) s.pop_back();
     std::size_t a = 0;
     while (a < s.size() && s[a] == ' ') ++a;

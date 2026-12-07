@@ -21,11 +21,14 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
     # MG-934: E59 step list and `mg_evidence entry analyze --entry E59` against the oracle: S equivalence on development
     # songs and seeds, I controls of the R6-004 references byte for byte, planted failure paths, refusals, describe,
     # overrides and the source check. Offline only, never registered, never the holdout.
-    add_test(NAME research.r7_equiv_e59
-             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e59/test_e59_entry.py"
-                     --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
-    set_tests_properties(research.r7_equiv_e59 PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
-                         FIXTURES_REQUIRED r7_oracle_e59
-                         ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_E59};QT_QPA_PLATFORM=offscreen"
-                         PASS_REGULAR_EXPRESSION "r7_equiv_e59: OK")
+    # It starts midigenesis_ws (Qt) and mg_evidence from the build folder, so the Qt-free core build skips it.
+    if(TARGET midigenesis_ws AND TARGET mg_evidence)
+        add_test(NAME research.r7_equiv_e59
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e59/test_e59_entry.py"
+                         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+        set_tests_properties(research.r7_equiv_e59 PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
+                             FIXTURES_REQUIRED r7_oracle_e59
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_E59};QT_QPA_PLATFORM=offscreen"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e59: OK")
+    endif()
 endif()

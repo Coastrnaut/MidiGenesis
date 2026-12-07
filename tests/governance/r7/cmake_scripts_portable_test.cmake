@@ -71,10 +71,10 @@ if(CMAKE_HOST_WIN32)
     string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
     set(_want "configure: cmake --preset windows-msvc
 build-release: cmake --build --preset windows-msvc-release -j N
-test-release: ctest --preset windows-msvc-release --repeat until-pass:2
+test-release: ctest --preset windows-msvc-release --repeat until-pass:2 -j N
 core-configure: cmake --preset windows-msvc-core
 core-build-release: cmake --build --preset windows-msvc-core-release -j N
-core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2
+core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j N
 ")
     set(ok OFF)
     if(rc EQUAL 0 AND txt STREQUAL _want)
@@ -144,10 +144,10 @@ _run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DGATE_PRESET_FAMILY=windo
 string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
 set(_want "configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja
 build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j N
-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2
+test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j N
 core-configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja-core
 core-build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-core-release -j N
-core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2
+core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2 -j N
 ")
 set(ok OFF)
 if(rc EQUAL 0 AND txt STREQUAL _want)

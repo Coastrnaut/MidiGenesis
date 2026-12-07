@@ -10,7 +10,11 @@
 #include <string>
 #include <utility>
 
+#if defined(_WIN32)
 #define MGFAKE_API extern "C" __declspec(dllexport)
+#else
+#define MGFAKE_API extern "C" __attribute__((visibility("default")))
+#endif
 
 namespace {
 struct Settings { std::map<std::string, double> num; };
@@ -47,7 +51,12 @@ MGFAKE_API void delete_fluid_synth(void* s) { delete static_cast<Synth*>(s); }
 MGFAKE_API int fluid_synth_sfload(void* s, const char* path, int) {
     if (!s || !path) return -1;
     std::FILE* f = nullptr;
+#if defined(_WIN32)
     if (fopen_s(&f, path, "rb") != 0 || !f) return -1;
+#else
+    f = std::fopen(path, "rb");
+    if (!f) return -1;
+#endif
     std::string data;
     char buf[4096];
     std::size_t n;

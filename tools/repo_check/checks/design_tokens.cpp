@@ -150,7 +150,7 @@ Paths paths(const fs::path& root) {
     return {d / "tokens.json", d / "design-system.md", d / "icons"};
 }
 
-const Value& colors(const Value& tok, const std::string& theme) { return tok["themes"][theme]["colors"]; }
+[[maybe_unused]] const Value& colors(const Value& tok, const std::string& theme) { return tok["themes"][theme]["colors"]; }
 
 struct Row {
     std::string theme, fg, bg, kind;
