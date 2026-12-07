@@ -156,10 +156,11 @@ const std::vector<Entry>& realAllowlist() {
                               "tests/scripts/pianoroll_drums_oracle.py", "tests/scripts/pianoroll_keyboard_oracle.py",
                               "tests/scripts/r6_export_report_check.py", "tests/scripts/r6_version_json_check.py",
                               "tests/scripts/round5_cli_journey.py", "tests/scripts/round5_journey_oracles.py",
-                              "tests/scripts/test_baseline_tool.py", "tests/scripts/test_reconcile_no_side_effects.py",
-                              "tests/scripts/test_workspace_envelope.py", "tests/scripts/test_workspace_fault_oracle.py",
-                              "tests/scripts/test_workspace_schema.py", "tests/scripts/test_workspace_sqlite_oracle.py",
-                              "tests/scripts/ws_cli_check.py",
+                              "tests/scripts/test_reconcile_no_side_effects.py",
+                              "tests/scripts/test_workspace_envelope.py",
+                              "tests/scripts/test_workspace_fault_oracle.py",
+                              "tests/scripts/test_workspace_schema.py",
+                              "tests/scripts/test_workspace_sqlite_oracle.py", "tests/scripts/ws_cli_check.py",
                               "tests/r6/process/planted.py", "tests/r6/process/test_test_lists_per_area.py"})
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
         return l;
