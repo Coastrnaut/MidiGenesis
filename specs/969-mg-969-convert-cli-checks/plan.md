@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Convert the CLI checks and helpers to C++/CTest
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-966-969-harness-base` (group HA) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Eight Python files under tests/scripts/ become product-free C++ programs beside them on `mg_core_tests`, registered
+through `mg_r7_converted_test` in their current CMake files with the same `add_test` names and properties; the ninth,
+`mg_unittest_parallel.py`, has no caller and is removed with a proof. Each conversion lands in one commit with its
+evidence in `specs/969-mg-969-convert-cli-checks/evidence/`, the deletion, its pending-list line in
+tools/repo_check/checks/no_python_tooling.cpp and its program key in tests/r6/end_user_paths/honesty-reasons.json.
+
+| Old | New source (program on mg_core_tests) | Registered in | CTest names | Subject (SUBJECT_HEADERS / SUBJECT_LIBS) |
+|---|---|---|---|---|
+| adherence_cli_check.py | tests/scripts/adherence_cli_check.cpp | tests/brief_adherence.cmake | cli.adherence | midigenesis (subprocess); include/midigenesis/adherence*, mg_mcp, mg_core |
+| album_cli_check.py | tests/scripts/album_cli_check.cpp | tests/workspace_cli.cmake | workspace.album_cli | midigenesis_ws (subprocess); src/workspace album headers, mg_workspace_qt, mg_ws_cli |
+| analyze_all_check.py | tests/scripts/analyze_all_check.cpp | tests/cli/CMakeLists.txt | cli.analyze_all_metrics | midigenesis analyze; metric registry headers, mg_core |
+| cli_option_check.py | tests/scripts/cli_option_check.cpp | tests/cli/CMakeLists.txt and tests/workspace_cli.cmake | cli.option_needs_value, cli.unknown_option, workspace.cli_option_needs_value, workspace.cli_option_unknown | option tables of both programs; mg_ws_cli, mg_core |
+| compose_cli_check.py | tests/scripts/compose_cli_check.cpp | tests/revision_route.cmake | workspace.ws_compose_cli | midigenesis_ws compose; mg_workspace_qt, mg_ws_cli, mg_mcp |
+| r6_export_report_check.py | tests/scripts/r6_export_report_check.cpp | tests/cli/CMakeLists.txt | cli.r6_export_report | midigenesis export; export report headers, mg_core |
+| r6_version_json_check.py | tests/scripts/r6_version_json_check.cpp | tests/playback/CMakeLists.txt | cli.r6_version_json | three programs' `--version --json`, cmake/MidiGenesisBuildProvenance.cmake; build provenance headers |
+| midi_info.py | tests/scripts/midi_info.cpp | tests/cli/CMakeLists.txt | cli.generate_profile_metre_{jazz_waltz,celtic_jig,synthwave}_check | generated SMF; include/midigenesis/midi/*, mg_core (smf code never used) |
+| mg_unittest_parallel.py | none (removed with evidence/mg_unittest_parallel.removal-proof.txt) | none | none | none |
+
+ALLOW_LINKS is empty for all eight; every program links only `mg_test_harness`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; CMake >= 3.25 script mode
+**Primary Dependencies**: MG-966 tests/harness (subprocess with environment and timeout, files and sha256, json_canon,
+report); no product code
+**Storage**: work folders under the tests build folder; committed fixtures read only
+**Testing**: 13 existing CTest names converted; mutation runs; property comparison; `governance.r6_test_honesty`
+**Target Platform**: Windows x64 (record); portable sources
+**Project Type**: test conversion
+**Performance Goals**: within current TIMEOUTs (300, 600, unset)
+**Constraints**: T1, T2, OK-line rule, fixtures byte-unchanged, no network, git only on a local temporary repository
+**Scale/Scope**: ~1,300 lines of C++ replacing 951 Python lines (+ 100 removed)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Result |
+|---|---|
+| I Native Windows toolchain, CMake | pass |
+| II Offline (local processes only; compose check requires zero provider calls) | pass |
+| V Evidence (maps, mutation logs, removal proof, property comparison) | pass |
+| VI Honest quality (OK only on success; honesty reasons kept current; counts unchanged) | pass |
+| VII Privacy (version JSON check keeps its no-path, no-user-name rule) | pass |
+| C++/CMake tooling (Python removed) | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/969-mg-969-convert-cli-checks/ (plan, research, data-model, quickstart, contracts/conversions.md, evidence/ at implement)
+tests/scripts/*.cpp (eight programs), tests/scripts/standins/cli_mutant.cpp (mutation stand-in)
+tests/brief_adherence.cmake, tests/workspace_cli.cmake, tests/cli/CMakeLists.txt, tests/revision_route.cmake,
+tests/playback/CMakeLists.txt (registration lines); tests/CMakeLists.txt and tests/journeys/r6/journeys.cmake (comment lines)
+tools/repo_check/checks/no_python_tooling.cpp, tests/r6/end_user_paths/honesty-reasons.json (serialized with MG-967/968)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Ordering
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+After MG-966 T003-T018. Order: midi_info (smallest, proves the honesty-entry change), analyze_all, r6_export_report,
+adherence, cli_option (four names), r6_version_json, compose, album; mg_unittest_parallel removal any time (no build
+needed for the proof's source search; the test-list search uses the configured build).
