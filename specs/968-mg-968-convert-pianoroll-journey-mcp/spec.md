@@ -142,14 +142,14 @@ byte for byte.
   bytes, printing `adversarial fixture fresh: OK lines=<n>` only on equality (registered in tests/mcp/CMakeLists.txt, TIMEOUT 60) (with a planted one-byte change detected).
 - **FR-007**: The pinned fixtures (tests/fixtures/round5_journeys/oracles/*, tests/fixtures/mcp/fuzz/adversarial.jsonl,
   tests/fixtures/pianoroll/*) MUST stay byte-unchanged.
-- **FR-011**: The piano-roll oracles MUST accept a test-only `--dump-file <path>` input for planted dumps, and the process
-  journey MUST keep its `--write-oracles DIR` developer mode; neither is used by the CTest command lines.
 - **FR-008**: Every converted test MUST print its pass line only after a successful verdict, with a planted failing case
   in its mutation set.
 - **FR-009**: Each old harness MUST be deleted only in the commit that adds its replacement and evidence, with its line
   removed from the pending list of `governance.r6_no_python_tooling`.
 - **FR-010**: No provider call, network connection (the MCP server runs over stdio only), registered input or holdout
   access; mg_core stays Qt-free.
+- **FR-011**: The piano-roll oracles MUST accept a test-only `--dump-file <path>` input for planted dumps, and the process
+  journey MUST keep its `--write-oracles DIR` developer mode; neither is used by the CTest command lines.
 
 ### Key Entities
 
@@ -170,7 +170,7 @@ byte for byte.
 
 ## Assumptions
 
-- MG-966's harness (including the interactive Session helper) and mutation driver are on the branch before T005 of this
-  feature's tasks.
+- MG-966's harness (including the interactive Session helper) and mutation driver are on the branch before T004 of this
+  feature's tasks (T001-T003 need nothing from MG-966).
 - Property snapshots come from main after the group's last `git merge main` (chore C31 baseline).
 - Python stays available for the old side of each mutation run until that file's removal commit.

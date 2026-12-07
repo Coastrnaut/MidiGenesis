@@ -12,8 +12,8 @@ registration + evidence + deletion of the old .py + its pending-list line in too
 ## Phase 1: Setup (no MG-966 dependency)
 
 - [ ] T001 [P] Write evidence/<stem>.assertion-map.md for the six test files and the generator (exact count by reading each file; floors from spec FR-001: drums 8, keyboard 7, journey checker 12, process journey 8, end-to-end 6, interactive 4; `guard:` lines: old `Python3_EXECUTABLE`/`Python3_FOUND`/`MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_ws`, new without the Python part)
-- [ ] T002 [P] Write evidence/<stem>.mutation-cases.txt designs: planted dumps (one wrong lane label, one wrong gm name, one wrong channel flag; one wrong keyboard label, one wrong black flag per convention), every defect class of the journey self-test, a changed oracle byte for the process journey, the buffering stand-in for the interactive check, a failing step and a missing `MThd` for the end-to-end check, a one-byte fixture change for the freshness test
-- [ ] T003 `git merge main` and commit at once; record the base sha in evidence/README-base.txt
+- [ ] T002 [P] Write evidence/<stem>.mutation-cases.txt designs: planted dumps (one wrong lane label, one wrong gm name, one wrong channel flag; one wrong keyboard label, one wrong black flag per convention), every defect class of the journey self-test, a changed oracle byte for the process journey, the buffering stand-in for the interactive check, a failing step and a missing `MThd` for the end-to-end check, a one-byte fixture change for the freshness test; plus one `<group>-inv-<n>` case per assertion group of each map (inverted condition, FR-004)
+- [ ] T003 `git merge main` and commit at once; record the base sha in evidence/README-base.txt and the sha256 of every pinned fixture (tests/fixtures/round5_journeys/oracles/*, tests/fixtures/mcp/fuzz/adversarial.jsonl, tests/fixtures/pianoroll/*) in evidence/fixture-pins.txt (FR-003, FR-007)
 
 ## Phase 2: Foundational (needs MG-966 T003-T018 and a Release build)
 
@@ -38,7 +38,7 @@ registration + evidence + deletion of the old .py + its pending-list line in too
 
 ## Phase 6: Polish
 
-- [ ] T013 `props-snapshot` of the branch and `props-compare` with ADDED=`mcp.adversarial_fixture_fresh`; commit both snapshots
+- [ ] T013 `props-snapshot` of the branch and `props-compare` with ADDED=`mcp.adversarial_fixture_fresh`; commit both snapshots; recompute the pinned-fixture hashes and require them equal to evidence/fixture-pins.txt (FR-007)
 - [ ] T014 Run quickstart step 4 plus `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level)
 - [ ] T015 Update quickstart.md / contracts/conversions.md where implemented command lines differ (before the gate only)
 
