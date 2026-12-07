@@ -141,8 +141,8 @@ registered mode.
   kernel 2, threshold 0.0 SD, minimum 2 bars, same-label cosine 0.95) and equal the old score, boundaries and labels
   for every realisation compared; this move has its own path-map row and its own section in the equivalence report.
 - **FR-004**: The red-team swap (RT-C17-1) MUST come from `studio lab perturb` (section swap of the first equal-length
-  pair of different types) and the realised key check from the studio result, replacing swap_notes, the SMF writer and
-  the Python key match; RT-C15-1 keeps its threshold 0.6 and RT-C17-1 its threshold 0.1.
+  pair of different types) and the realised key match from the recorded `adherence` result under the MG-923 key-met rule,
+  replacing swap_notes, the SMF writer and the Python key match; RT-C15-1 keeps its threshold 0.6 and RT-C17-1 its threshold 0.1.
 - **FR-005**: Every studio call MUST go through the runner's recording step (MG-909): each result recorded to a file,
   listed with run id, path, sha256, argv and exit code. The old calls (`metrics card --all` once; per unit and arm
   `reproduce` compile check, per seed `snapshot` and `adherence`, per arm `metrics --seeds`; per S3 unit the RT-C17-1

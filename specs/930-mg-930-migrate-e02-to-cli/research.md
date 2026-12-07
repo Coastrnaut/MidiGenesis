@@ -46,7 +46,7 @@ Each is a reversible lead decision of 2026-12-07.
 
 - Decision: each eNN.cpp holds its registered constants in one table; `describe` prints them as canonical JSON
   (`mg.entry.describe/1`). `--test-overrides FILE` (JSON object of constant name to value) applies only names the
-  table marks overridable, writes `overrides` into result.json and `entry-overrides.json` beside the manifest, and is
+  table marks overridable, writes `overrides` into result.json and an `overrides` block into the run folder's manifest.json (test mode only), and is
   refused (exit 7, `entry.refused.overrides_registered`) when the run folder's manifest says registered mode; `mg_evidence
   result check` rejection of a result with `overrides` is added where that command lives (MG-915, G6) or, if absent at
   implementation, as `mg_evidence entry check-result` with a divergence note.

@@ -39,4 +39,4 @@ entry, constants (name -> value, overridable flag), methods (R6-127 ids), deviat
 ## Run files written by `entry analyze`
 
 ablations.json, realisations.json, the C13 raw table, pairs.json, offtarget.json, redteam.json, result.json (the
-result is also printed in the envelope); with test overrides, `overrides` in result.json and entry-overrides.json.
+result is also printed in the envelope); with test overrides, `overrides` in result.json and an `overrides` block in manifest.json.
