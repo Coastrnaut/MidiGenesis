@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-transcript.schema.json",
+  "title": "mg_evidence transcript verify verdict (MG-908, Round 7)",
+  "description": "The result of `studio.py op verify` (MG-737) reproduced by `mg_evidence transcript verify`: verified (records, head for a chained transcript), chain_broken (reason op.chain.*) or schema_invalid (reason op.schema.<keyword>, field).",
+  "type": "object",
+  "required": ["outcome", "step"],
+  "additionalProperties": false,
+  "properties": {
+    "outcome": {"enum": ["verified", "chain_broken", "schema_invalid"]},
+    "step": {"type": ["integer", "null"], "minimum": 1},
+    "records": {"type": "integer", "minimum": 0},
+    "head": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reason": {"type": "string", "pattern": "^op\.(chain|schema)\.[A-Za-z_]+$"},
+    "field": {"type": "string"}
+  }
+}

@@ -128,8 +128,8 @@ def main():
         # no home-directory path in any output
         hv = home_variants()
         for folder in (d, ev):
-            for p in folder.iterdir():
-                t = p.read_text(encoding="utf-8")
+            for p in (q for q in folder.rglob("*") if q.is_file()):
+                t = p.read_bytes().decode("utf-8", "replace")
                 if any(h in t for h in hv):
                     f.append(f"home-directory path in {p.name}")
         # kept songs (owner 2026-12-05: every experiment song stays importable into a DAW)
