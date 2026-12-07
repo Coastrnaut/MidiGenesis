@@ -33,7 +33,7 @@ using VN = std::vector<cx::VoiceNote>;
 
 Tick barT(const StrategyInput& in, int k) { return in.ctx.barTick(in.startBar + k); }
 int pitchAt(const VN& v, Tick t) { for (const auto& n : v) if (n.start <= t && t < n.start + n.duration) return n.pitch; return -1000; }
-const cx::VoiceNote* noteAt(const VN& v, Tick t) { for (const auto& n : v) if (n.start <= t && t < n.start + n.duration) return &n; return nullptr; }
+[[maybe_unused]] const cx::VoiceNote* noteAt(const VN& v, Tick t) { for (const auto& n : v) if (n.start <= t && t < n.start + n.duration) return &n; return nullptr; }
 std::vector<Tick> onsetsIn(const VN& v, Tick a, Tick b) { std::vector<Tick> o; for (const auto& n : v) if (n.start >= a && n.start < b) o.push_back(n.start - a); return o; }
 
 std::vector<int> scalePitchesOf(const StrategyInput& in) {

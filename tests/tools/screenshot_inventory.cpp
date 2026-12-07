@@ -1240,7 +1240,7 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
     const QDateTime started = QDateTime::currentDateTimeUtc();
     QJsonArray errors;
     if (!round4Only) {
-        for (const QString shell : {QStringLiteral("studio2"), QStringLiteral("classic")}) {
+        for (const QString& shell : {QStringLiteral("studio2"), QStringLiteral("classic")}) {
             const RunResult r = runShell(cap, shell, tmp);
             if (!r.ok) errors.append(QStringLiteral("%1: %2").arg(shell, r.error));
         }

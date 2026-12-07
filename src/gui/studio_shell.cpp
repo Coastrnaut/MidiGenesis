@@ -116,7 +116,7 @@ using shell::CommandSource;
 using shell::Workspace;
 
 namespace {
-QString wsLabel(Workspace w) { return QString::fromUtf8(shell::workspaceLabel(w).data(), int(shell::workspaceLabel(w).size())); }
+[[maybe_unused]] QString wsLabel(Workspace w) { return QString::fromUtf8(shell::workspaceLabel(w).data(), int(shell::workspaceLabel(w).size())); }
 QString wsAction(Workspace w) { return QString::fromStdString(shell::workspaceActionId(w)); }
 QString pgLabel(shell::StudioPage p) { return QString::fromUtf8(shell::pageLabel(p).data(), int(shell::pageLabel(p).size())); }
 QString pgId(shell::StudioPage p) { return QString::fromUtf8(shell::pageId(p).data(), int(shell::pageId(p).size())); }

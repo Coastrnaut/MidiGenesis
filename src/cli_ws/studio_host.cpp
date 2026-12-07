@@ -160,7 +160,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
 }
 
 // ---------------- MG-872 key ring ----------------
-constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
+[[maybe_unused]] constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
 constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
 
 // MG-991: through the platform seam (MG-986); empty when unset, as before. Values are UTF-8 on both platforms, which
@@ -169,7 +169,7 @@ std::string envText(const char* name) { return mg::platform::getEnv(name).value_
 
 // The isolated test prefix, only when it starts with MidiGenesis/test/ and ends with '/' (it can never point at the
 // production ring prefix or another program's credentials).
-std::string testPrefix() {
+[[maybe_unused]] std::string testPrefix() {
     const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
     if (p.size() > std::string_view(kTestPrefixStart).size() && p.rfind(kTestPrefixStart, 0) == 0 && p.back() == '/') return p;
     return {};
