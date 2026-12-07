@@ -12,7 +12,7 @@ The run_experiment.py runner path moves into the evidence tool. The analysis sta
   - the seven checks, through the MG-915 preflight library;
   - `analyze` (start of the analysis step);
   - `check_cluster_counts` and `validate`, through the MG-915 result check library;
-  - `manifest`, and the `finish` core (result.json, manifest.json, the outcome line).
+  - `manifest` (the document), and the `finish` core (result.json and the exit code).
   MG-952 completes the finish (rendering, manifest.json write, evidence-dir copy, outcome line).
 - **`mg_evidence run step <kind>`**. It ports the Context methods the analysis calls: studio, workspace_import, mcp,
   legacy, keep_song, song_path, exclude, log and recorded, together with `_record`, `_keep_outputs`, read_recorded and
