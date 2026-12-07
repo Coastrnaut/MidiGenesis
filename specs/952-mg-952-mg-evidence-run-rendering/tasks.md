@@ -37,7 +37,7 @@ description: "Task list for MG-952: mg_evidence run rendering (result.md, wordin
 - [ ] T009 [US1] Condition 5 mappings in tools/evidence/run_render.cpp: unwritable output or evidence folder gives io exit 3 naming the path relative to the root (partial evidence-dir copy left, declared); a non-finite number gives exit 5 naming the field (declared allow_nan difference)
 - [ ] T010 [US1] Call the finish from tools/evidence/run.cpp (MG-951) right after result.json and the manifest document are built
 - [ ] T011 [US1] Write tests/evidence/run/run_rendering.cmake part 1: planted result documents for all 5 outcome branches, both coverage forms, a census result without primary, CRLF input, float edge values; compare result.md and deviations.md with render_oracle.py through `mg_evidence equiv` (0 differences); planted run folders (attempts, manifest, declared.json, an existing generated section) for the deviation report; a planted missing required key (expects exit 5 naming the key) and a planted unwritable evidence dir (expects exit 3)
-- [ ] T012 [US1] Extend tests/evidence/run/run_rendering.cmake part 2: MG-951 dry runs of the wave 1 entries on the planted root with synthetic songs, both runners; compare result.md and deviations.md byte for byte and manifest.json and runner-run.json with only runner-run.json `command` declared; scan every written file for home-directory paths
+- [ ] T012 [US1] Extend tests/evidence/run/run_rendering.cmake part 2: MG-951 dry runs of the wave 1 entries on the planted root with synthetic songs, both runners; compare result.md and deviations.md byte for byte and manifest.json and runner-run.json with only runner-run.json `command` declared; scan every written file for home-directory paths; log the finish time per run against the plan's under-1-s goal
 
 **Checkpoint**: US1 comparisons identical.
 
@@ -52,7 +52,7 @@ description: "Task list for MG-952: mg_evidence run rendering (result.md, wordin
 
 ## Phase 5: Polish & Cross-Cutting
 
-- [ ] T016 Add the OK-line rule to tests/evidence/run/run_rendering.cmake: print `r7_run_rendering: OK` only when every comparison is identical and each planted failing verdict (a deliberately altered result.md byte expected to fail the equiv verdict) failed as expected; register with FAIL_REGULAR_EXPRESSION for `FAIL` too
+- [ ] T016 Add the OK-line rule to tests/evidence/run/run_rendering.cmake: print `r7_run_rendering: OK` only when every comparison is identical and each planted failing verdict (a deliberately altered result.md byte expected to fail the equiv verdict) failed as expected; set PASS_REGULAR_EXPRESSION `r7_run_rendering: OK` and FAIL_REGULAR_EXPRESSION `r7_run_rendering: FAIL` on the test
 - [ ] T017 Register `evidence.r7_run_rendering` in tests/evidence/CMakeLists.txt inside `if(Python3_EXECUTABLE AND TARGET midigenesis_ws)` (the core build lacks the studio CLI)
 - [ ] T018 [P] Add the path-map rows (render_md, wording guard call, finish, manifest write, evidence-dir copy) in docs/lab/round6/experiments-path-map.md, with the declared 5.3 field runner-run.json `command`
 - [ ] T019 [P] Write specs/952-mg-952-mg-evidence-run-rendering/equivalence.md and the rendering part of docs/lab/engineering/rounds/round7/equivalence/orchestration.md: inputs used (D/S/P only), comparison commands and logs, every old silent default with its class, the condition 5 mappings and the declared differences
