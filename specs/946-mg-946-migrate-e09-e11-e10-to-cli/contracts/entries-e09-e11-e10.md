@@ -1,0 +1,59 @@
+# Contract: `mg_evidence entry` for E09, E11 and E10 (MG-946)
+
+Command shape, envelope and exits as the shared M1 contract (specs/930-mg-930-migrate-e02-to-cli/contracts/entry-e02.md):
+MG-906 envelope (`--json`, schema `mg.evidence.cli/1`); exits 0 done, 2 usage, 3 io, 5 validation, 7 refused.
+
+| command | arguments | result | exits |
+|---|---|---|---|
+| `entry describe` | `--entry E09\|E11\|E10` | mg.entry.describe/1 | 0, 2 |
+| `entry analyze` | `--entry Exx --run DIR [--test-overrides FILE]` | the entry's result object (as result.json) plus its run files | 0 (any outcome), 2, 3, 5 (malformed steps.json, unknown override, missing required key incl. the C29 `objectives` key, E11 unknown sense), 7 (recorded-input refusal, overrides in registered mode) |
+| `entry step` | `--entry E11 --step pools --run DIR [--test-overrides FILE]` | `<run>/pools-plan.json` [{id, song, seeds}] | as analyze |
+| `entry step` | `--entry E10 --step campaigns --root DIR --run DIR [--test-overrides FILE]` | `<run>/campaigns/<arm>.json` for start, random, unguarded, guarded; sidecar sha256 list | as analyze; 5 on a sidecar missing a read field (old KeyError, condition 5) |
+
+Refusal codes: `recorded.no_manifest`, `recorded.unlisted`, `recorded.other_run`, `recorded.missing`,
+`recorded.hash_mismatch` (in that order), `entry.refused.overrides_registered`. A missing required key gives exit 5
+with `entry.validation.missing_key` naming the key and the recorded file.
+
+## Run files written (byte-identical to the old scripts)
+
+| entry | files |
+|---|---|
+| E09 | result.json, per-metric.json |
+| E11 | result.json |
+| E10 | campaigns/*.json (from `step campaigns`), cells.json, raw.json (mg.multiverse.raw/1), result.json |
+
+## steps.json additions (schema mg.entry.steps/1)
+
+- E09: `pool` [{brief, sha256}], `rank` [{seed, call}], `metrics` [{brief, seed, call}].
+- E11: `inputs.pools_plan_sha256`, `pools` [{id, adherence_call, rank: [{ranker, call}]}], `figures` (object or null).
+- E10: `inputs.sidecars` [{song, sha256}], `help_call`, `catalog_call`, `arms` [{arm, call}], `jobs` [{arm, song, seed,
+  result_path, result_sha256 or null, best_mid: bool, adherence_call or null}].
+
+## Keys read from tool output (condition 9 list; condition 10 class from the emitter)
+
+The implementing agent confirms each src file:line at the merge-base (E11 at the C28/C29 revision) and fills the census
+in the report. R = required (exit 5 when missing), O = optional (old default kept).
+
+| entry | call | keys | class |
+|---|---|---|---|
+| all | `--help` | `result.commands[].id` | R (src/cli/studio_catalog.cpp:172) |
+| E09, E11 | `lab rank` | `result.objectives`, `result.ranking`, `result.missing_objectives` | R (src/evolution/lab_commands.cpp:466-473); E11 `objectives` R per C29, empty list kept |
+| E09, E11 | `lab rank` | `ranking.order[].id`, `.score`, `.values` | R per candidate (src/analysis/ranking.cpp:557-571); null `score` or value entries kept as unknown |
+| E11 | `lab rank` | `ranking.order[].candidate`, `.seed` | O: present only if C28 adds them (cite the C28 emitter line at the oracle); old default: fall back to `seed`, then `id` (`cand_id`) |
+| E09 | `metrics` | `result.values` | R (src/cli/studio_album_export.cpp:434); null values kept |
+| E11, E10 | `adherence` | `result.outcome`, `result.score_vs_plan` | R (output schema src/cli/studio_adherence.cpp:85-93; src/analysis/brief_adherence.cpp:813, 843) |
+| E10 | `adherence` | `score_vs_plan.<field>.pass` | O: null when the verdict is unknown (brief_adherence.cpp:378); old rule: only booleans count |
+| E10 | legacy job result.json | `bestScore`, `generationsRun`, `flagged` | R (src/evolution/campaign.cpp:48-50) |
+| E10 | legacy `--help` | help text | R (src/cli/main.cpp:97 usage line); substring test as today |
+
+## Describe output
+
+- E09 `constants`: BRIEFS main-01..24 (overridable), SEEDS 20261203..20261222 (overridable), SONGS, RELATED_DROP
+  [main-03, main-15], THRESHOLD 0.5; `methods`: icc1 (cluster bootstrap at stats.py defaults).
+- E11 `constants`: RANKERS (4, in order), SONGS main-01..24 (overridable), BLOCKS {a: 1, b: 33}, POOL_SIZE 32
+  (overridable), SEED_BASE 20261203 (overridable), SENSE_DIRECTION; `methods`: kendall_tau_b; `rules`: the C29
+  missing-objectives rule text and the C28 pool form.
+- E10 `constants`: SONG_IDS main-01..24 (overridable), SEEDS [20261203, 20261204, 20261205] (overridable), SONGS,
+  SIDECARS, GENRE_PRESET, TONIC, CAMPAIGN, ARMS with expected evaluations and generations, SEARCH_ARMS, MDE_D 0.55,
+  MDE_N 24, DEVIATIONS (verbatim); `methods`: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci,
+  exact_mcnemar.
