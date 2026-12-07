@@ -38,7 +38,7 @@ Goal: every studio call recorded and listed. Independent test: `research.r7_reco
 
 ## Phase 5: Polish
 
-- [ ] T017 Run `ctest -R r7_` (both new tests plus the MG-906..908 tests), the r6 runner and pipeline tests that read manifests (`ctest -R "r6_(runner|pipeline|deviation|e35)"` as a simple `-R` per name) and governance/docs through the build token; fix findings (honesty reasons, temp leaks)
+- [X] T017 Run `ctest -R r7_` (both new tests plus the MG-906..908 tests), the r6 runner and pipeline tests that read manifests (`ctest -R "r6_(runner|pipeline|deviation|e35)"` as a simple `-R` per name) and governance/docs through the build token; fix findings (honesty reasons, temp leaks)
 - [X] T018 Record the results (counts, verdict, baseline revision) in specs/909-mg-909-experiment-helpers-over-studio-stats/quickstart.md evidence notes and in the implement commit message
 
 ## Dependencies
