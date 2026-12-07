@@ -193,6 +193,9 @@ repository root is refused before any process starts.
   records (missing record, preset not found) on a planted root with a synthetic record, stopping before any build.
   The comparison MUST be mechanical (`mg_evidence equiv`, MG-907). Only the volatile fields (the run-id timestamp in
   `worktree` and the report folder name) and the code-identity fields declared in the path map before merge may differ.
+  The feature delivers the path-map rows (docs/lab/round6/experiments-path-map.md),
+  specs/953-mg-953-mg-evidence-cleanroom/equivalence.md and the clean-room part of the orchestration section of the
+  equivalence report (docs/lab/engineering/rounds/round7/equivalence/orchestration.md; MG-960 consolidates).
 - **FR-015**: Verdict tests MUST print their OK line only on a full pass (or use FAIL_REGULAR_EXPRESSION), and each
   verdict test MUST include one planted failing-verdict case that it expects to fail. Tests that start the studio CLI
   (midigenesis_ws) MUST be registered only `if(TARGET midigenesis_ws)`, because the Qt-free core build lacks it.
@@ -237,4 +240,8 @@ repository root is refused before any process starts.
   by the two planted failure records only (reversible lead decision: a real Release build of a commit inside a test
   would take tens of minutes and is what the freeze itself exercises).
 - The run id uses the wall clock, as evidence.py; it is a volatile field and is declared so.
-- Estimate: 2.0 h (plan value); no split needed.
+- Estimate: 2.0 h (plan value: about 350 lines of C++, one CMake test, one schema, a harness switch); under the 3 h
+  split limit, so no split.
+- When it can be implemented: after MG-910 (bundle compare, group G2) and MG-950 (run-all, with MG-951 and MG-952,
+  group OA) are merged to main; the plan schedules it in slot S3 on Tue Dec 8 from 10:36 EST. Specify..analyze are done
+  ahead (pipelined Spec Kit, schedule rule 2).
