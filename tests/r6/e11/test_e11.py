@@ -27,8 +27,9 @@ def load():
 class Sim:
     """A simulated studio CLI: catalog, adherence and `lab rank` with planted gaps."""
 
-    def __init__(self, tmp, rank=True, missing=None, crash=None, hole=False, plan_pass="pass"):
+    def __init__(self, tmp, rank=True, missing=None, crash=None, hole=False, plan_pass="pass", objectives=None):
         self.root, self.out_dir = tmp, tmp / "out"
+        self.objectives = objectives  # chore C29: "drop" removes the key from main-05-a|composite, a list replaces it
         self.bin_dirs = {"release": tmp}
         self.rank, self.missing, self.crash, self.hole, self.plan_pass = rank, missing, crash, hole, plan_pass
         self.calls, self.excluded = [], []
@@ -61,10 +62,15 @@ class Sim:
         if ranker == "composite":
             order.reverse()
         objs = [{"metric": "a", "sense": "more", "weight": 1}, {"metric": "b", "sense": "less", "weight": 1}]
-        return 0, {"ok": True, "result": {"ranker": ranker, "objectives": objs, "candidates": [c["id"] for c in order],
-                                          "ranking": {"objectives": objs, "order": order},
-                                          "missing_objectives": [{"id": "cand-00.mgl", "objectives": ["b"]}]
-                                          if self.hole else []}}
+        res = {"ranker": ranker, "objectives": objs, "candidates": [c["id"] for c in order],
+               "ranking": {"objectives": objs, "order": order},
+               "missing_objectives": [{"id": "cand-00.mgl", "objectives": ["b"]}] if self.hole else []}
+        if self.objectives is not None and cell == "main-05-a|composite":
+            if self.objectives == "drop":
+                del res["objectives"]
+            else:
+                res["objectives"] = self.objectives
+        return 0, {"ok": True, "result": res}
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -104,6 +110,32 @@ def real_fixture(c, mod):
     c.expect(got == want and row["missingness"] is not None and len(row["kendall"]) == len(names) * (len(names) - 1) // 2
              and set(row["top_pass"].values()) == {True},
              f"chore C21: non-dominated set from the printed values equals the product's first front: {got} vs {want}")
+
+
+def pool_fixture(c, mod):
+    """Chore C28, research condition 9: `studio lab rank --pool DIR` on a pool.json {plan, seeds} pool (the runner's own
+    pool form) captured from real output of the slot's Release build on a development pool (tests/fixtures/mgl/genres/
+    pop.mgl at seeds 1..32). Every key the runner reads is present for all four rankers, 32 candidates are ranked, and
+    the cells are observed by rank_cell; a fixture that lost a key fails here."""
+    for r in mod.RANKERS:
+        env = json.loads((FIXTURES / f"lab-rank-pool-dev-{r}.json").read_text(encoding="utf-8"))
+        res = env["result"]
+        order = (res.get("ranking") or {}).get("order") or []
+        pool = res.get("pool") or {}
+        c.expect(len(order) == 32 and all("id" in x and "values" in x for x in order) and len(res.get("candidates") or []) == 32
+                 and all({"metric", "sense"} <= set(o) for o in res.get("objectives") or [{}])
+                 and pool.get("mode") == "plan_seeds" and pool.get("source") == "pool.json" and pool.get("compiled") == 32
+                 and pool.get("excluded") == [] and isinstance(res.get("missing_objectives"), list),
+                 f"chore C28 condition 9: real lab rank pool ({r}) keys present, 32 candidates: {sorted(res)} {sorted(pool)}")
+
+        class Ctx:
+            def studio(self, config, program, args, request=None, timeout=300):
+                return 0, env
+
+            def exclude(self, *a):
+                raise AssertionError(a)
+        status, got = mod.rank_cell(Ctx(), {"id": "dev-pool"}, r, "pool")
+        c.expect(status == "observed" and got is not None, f"chore C28: the real {r} pool ranking is observed: {status}")
 
 
 def has_rank(dev_bin) -> bool:
@@ -162,6 +194,17 @@ def main(argv=None) -> int:
     c.expect(res["outcome"] == "not_estimable" and len(res["coverage"]) == 192 and len(sim.calls) == 1
              and {x["status"] for x in res["coverage"]} == {"no_rank_command"}, "US1-3 no lab rank -> 192 rows")
 
+    try:  # chore C29 item 4: a missing objectives key is a runner failure naming the key and the cell
+        run(objectives="drop")
+        c.expect(False, "chore C29: a lab rank output without objectives must raise, not read as no objectives")
+    except KeyError as ex:
+        c.expect("objectives" in str(ex) and "main-05-a|composite" in str(ex),
+                 f"chore C29: the missing objectives key is named with its cell: {ex}")
+    res, _ = run(objectives=[])  # an emitted empty list is reported as it is
+    row = next(r for r in res["secondary"]["by_pool"] if r["pool"] == "main-05-a")
+    c.expect(res["outcome"] == "support" and row["missingness"] is None and row["kendall"] == {}
+             and row["random_expected"] == 0.0, f"chore C29: an empty objectives list is reported as it is: {row}")
+
     mod.FIGURES = {"discordant_pools": 3}  # US1-4
     res, _ = run()
     c.expect(res["outcome"] == "contrary" and res["secondary"]["paper_comparison"]["differences"],
@@ -169,6 +212,7 @@ def main(argv=None) -> int:
     mod.FIGURES = None
 
     real_fixture(c, mod)
+    pool_fixture(c, mod)
 
     tree = ast.parse(ANALYSIS.read_text(encoding="utf-8"))
     names = {n.names[0].name for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.names} | \

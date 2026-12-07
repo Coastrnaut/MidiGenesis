@@ -355,6 +355,7 @@ struct Parsed {
     std::vector<std::string> words;
     std::map<std::string, std::string> opts;
     std::set<std::string> repeated;  // MG-891: options given more than once (the last value is kept in opts)
+    std::map<std::string, std::vector<std::string>> all;  // chore C28: every value of an option, in order
     std::optional<Error> error;
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k) const {
@@ -374,6 +375,7 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
+                p.all[k].push_back(p.opts[k]);
             } else {
                 p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
             }
@@ -417,6 +419,7 @@ void addKeyOptions(const std::map<std::string, std::string>& opts, Json& params)
     };
     if (const auto* v = get("key-from")) params["key_from"] = *v;
     if (const auto* v = get("ledger")) params["ledger"] = *v;
+    if (const auto* v = get("label-prefix")) params["label_prefix"] = *v;  // chore C34: keys import
     for (const char* k : {"cap-usd", "combined-usd"}) {
         const auto* v = get(k);
         if (!v) continue;
@@ -655,6 +658,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                                            {"labels-out", "labels_out"}, {"motif-track", "motif_track"}, {"motif-bar", "motif_bar"},
                                            {"motif-bars", "motif_bars"}})
                 if (p.has(opt)) params[key] = p.get(opt);
+            if (row->name == "lab rank" && p.all["compile-seed"].size() > 1) {  // chore C28: one compile seed per candidate
+                Json seeds = Json::array();
+                for (const auto& v : p.all["compile-seed"]) seeds.push(v);
+                params["compile_seeds"] = seeds;
+            }
             if (p.has("key-report")) params["key_report"] = true;  // MG-889: lab arm, opt-in
             for (const char* k : {"rules", "mode", "profile"})  // MG-757: theory commands
                 if (p.has(k)) params[k] = p.get(k);

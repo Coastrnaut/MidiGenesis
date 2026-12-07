@@ -8,6 +8,16 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/e11/fixtures/lab-rank-pool-dev-*.json",
+      "class": "input",
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "glob": "tests/evidence/entries/e59/real/*.json",
+      "class": "input",
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
       "glob": "tests/r6/stats/r7/captures/multiverse-*.json",
       "class": "behaviour",
       "why": "MG-904 real-studio captures of `studio stats multiverse` on the planted robust table (condition 9): the curve's declaration_sha256, svg_sha256 and raw_sha256 are outputs; cli.r7_stats_multiverse regenerates them on both hosts and compares",
@@ -1016,6 +1026,30 @@
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/analyze_composite.json",
+      "class": "input",
+      "count": 18,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/lab_control.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/snapshot.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
     },
     {
       "path": "tests/evidence/equiv/compare.cmake",
@@ -3890,6 +3924,30 @@
         "f98c9c51fc02e9b2467174569090b59138e7d97c6c50b48c54f1010d1cbbef5d"
       ],
       "why": "MG-701 (R6-211): frozen critique validation set: captured facts (fixture sha256 per R6-004 song) and the manifest (sha256 of the facts, template list, statements and README, and the set) checked byte for byte by governance.r6_critique_validation_set; frozen before any critique checker code, a change is a new set"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-chebyshev.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-composite.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-pareto.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
+    },
+    {
+      "path": "tests/r6/e11/fixtures/lab-rank-pool-dev-sweep.json",
+      "class": "input",
+      "count": 32,
+      "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
     },
     {
       "path": "tests/r6/e14/fixtures/provider-send-mock-malformed_output.json",

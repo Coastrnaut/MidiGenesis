@@ -99,3 +99,6 @@ if(Python3_EXECUTABLE)
                          PASS_REGULAR_EXPRESSION "r7_claims: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_claims: FAILED")
 endif()
+
+# Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
+include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")

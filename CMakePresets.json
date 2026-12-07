@@ -89,9 +89,19 @@
       }
     },
     {
+      "name": "windows-msvc-ninja-core",
+      "inherits": "windows-msvc-ninja",
+      "displayName": "Windows x64 MSVC core only (no Qt; Ninja Multi-Config, gates)",
+      "description": "The windows-msvc-core build with the Ninja Multi-Config generator, for gates run with -DGATE_PRESET_FAMILY=windows-msvc-ninja (chore C38). Needs the MSVC x64 developer environment: run it through cmake -P cmake/msvc_env.cmake -- <command>.",
+      "binaryDir": "${sourceDir}/build/windows-msvc-ninja-core",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "OFF"
+      }
+    },
+    {
       "name": "gate",
       "displayName": "Gate driver (MG-841)",
-      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX; build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
+      "description": "Driver for `cmake --workflow --preset gate`: runs the gate steps (default configure, build-release, test-release, core-configure, core-build-release, core-test-release) as CTest tests through cmake/gate.cmake and writes .autonomy/evidence/<feature>/<run id>/. Inputs: MG_GATE_FEATURE (required), MG_GATE_STEPS, MG_GATE_RESUME, MG_GATE_COMMIT, MG_GATE_WORKTREE (ON or a path), MG_GATE_TEST_REGEX, MG_GATE_PRESET_FAMILY (empty: the host family; windows-msvc-ninja: the Ninja presets inside msvc_env, chore C38); build jobs from CMAKE_BUILD_PARALLEL_LEVEL (default 24).",
       "binaryDir": "${sourceDir}/build/gate",
       "cacheVariables": {
         "MIDIGENESIS_GATE_DRIVER": "ON",
@@ -100,7 +110,8 @@
         "MG_GATE_RESUME": "$env{MG_GATE_RESUME}",
         "MG_GATE_COMMIT": "$env{MG_GATE_COMMIT}",
         "MG_GATE_WORKTREE": "$env{MG_GATE_WORKTREE}",
-        "MG_GATE_TEST_REGEX": "$env{MG_GATE_TEST_REGEX}"
+        "MG_GATE_TEST_REGEX": "$env{MG_GATE_TEST_REGEX}",
+        "MG_GATE_PRESET_FAMILY": "$env{MG_GATE_PRESET_FAMILY}"
       }
     },
     {
@@ -240,6 +251,16 @@
     {
       "name": "windows-msvc-ninja-release",
       "configurePreset": "windows-msvc-ninja",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-msvc-ninja-core-debug",
+      "configurePreset": "windows-msvc-ninja-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-ninja-core-release",
+      "configurePreset": "windows-msvc-ninja-core",
       "configuration": "Release"
     },
     {
@@ -424,6 +445,42 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-core-debug",
+      "configurePreset": "windows-msvc-ninja-core",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ninja-core-release",
+      "configurePreset": "windows-msvc-ninja-core",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
       },
       "execution": {
         "noTestsAction": "error",
