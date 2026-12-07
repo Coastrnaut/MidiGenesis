@@ -765,7 +765,7 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
                   "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
         "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"},
         "composite": {"type": "boolean", "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)"},
-        "weights": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)"@REALISE@}})js";
+        "weights": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)"}@REALISE@}})js";
 
 // MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
 const char* kRealiseProps =

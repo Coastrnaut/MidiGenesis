@@ -1363,7 +1363,9 @@ class api:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod
-    def analyze(client, *words, **host) -> Result:
+    def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
+                groove: str = None, humanize: str = None, mgl: str = None, revision: str = None, seeds: str = None,
+                weights: str = None, **host) -> Result:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
@@ -1593,7 +1595,8 @@ class api:
         return client.call("lock remove", *words, **given(locals()))
 
     @staticmethod
-    def metrics(client, *words, **host) -> Result:
+    def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
+                seeds: str = None, weights: str = None, **host) -> Result:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
