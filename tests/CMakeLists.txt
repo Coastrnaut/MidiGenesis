@@ -177,6 +177,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
+# Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
+include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.

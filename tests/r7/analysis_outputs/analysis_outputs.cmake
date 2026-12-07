@@ -1,0 +1,20 @@
+# Round 7 G4 (MG-920..MG-923): tests of the analysis-output commands that replace experiment Python. Included once from
+# tests/CMakeLists.txt. Core checks are Qt-free (mg_core_tests); CLI checks run the real studio hosts on development
+# fixtures and synthetic files only (never an R6-004 song or brief, a registered input or out/r6-holdout).
+set(_r7g4_dir "${CMAKE_CURRENT_LIST_DIR}")
+
+# ---- MG-920: studio analyze form-score ----
+mg_test_program(mg_core_tests r7_form_score_check "${_r7g4_dir}/form_score_check.cpp")
+target_link_libraries(r7_form_score_check PRIVATE mg_core)
+mg_apply_flags(r7_form_score_check)
+add_test(NAME core.r7_form_score COMMAND mg_core_tests r7_form_score_check)
+set_tests_properties(core.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_check: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_form_score
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_form_score"
+                -P "${_r7g4_dir}/form_score_cli.cmake")
+    set_tests_properties(cli.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
