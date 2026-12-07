@@ -51,6 +51,7 @@ tools/evidence/
 ├── main.cpp              # argv -> cli::run
 ├── cli.h / cli.cpp       # command table, envelope, exit table, option parsing, help
 ├── pyjson.h / pyjson.cpp # Python-compatible writer (three forms, float repr)
+├── canon.cpp             # the sample command `canon`
 ├── files.h / files.cpp   # bytes, sha256 (raw, LF), atomic write, relative paths
 └── process.h / process.cpp  # git and program runs through mgledger::runGit/runProgram
 docs/cli/schema/
