@@ -196,7 +196,9 @@ same exits (0, 7 freeze_mismatch, 7 fixture_mismatch) and the same results/run.j
   as ctx.last_poll.
 - **FR-009**: The recorded step MUST apply MG-909's read_recorded rules in their order (no manifest, unlisted, other
   run, missing, hash mismatch). On refusal it returns nothing to the analysis and appends the technical-failure line
-  (kind technical_failure, source recorded_input, path, reason).
+  (kind technical_failure, source recorded_input, path, reason). The call-log check of MG-909
+  (call_log_difference: an extra, missing or reordered call against an expected list) MUST report the same position,
+  kind, expected and actual values.
 - **FR-010**: After the analysis step the tool MUST apply the cluster-count gate and the result rules through the
   MG-915 `result check` library, in run_experiment.py's order (analysis error, cluster gate, invalid result). It MUST
   then write result.json (the entry fields added as `finish` adds them) and manifest.json (the run_experiment.py
