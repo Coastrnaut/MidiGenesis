@@ -236,7 +236,7 @@ Source: `git ls-files '*.py'` and `wc -l` on main at 68ff31f9f (this never walks
 | `tests/r6/runner/test_wrong_build.py` | 51 | eng | MG-666 governance.r6_runner_wrong_build. | converted by MG-972 |
 | `tests/r6/runner/tmpclean.py` | 44 | eng | Removal of test temporary folders (chore C11, 2026-12-06). | converted by MG-972 |
 | `tests/r6/stats/power_reference.py` | 166 | eng | Reference values for the power calculator of scripts/experiments/stats.py (MG-705, R6-121). | retained: stats parity oracle test or independent reference |
-| `tests/r6/stats/r7/make_pins.py` | 212 | eng | MG-898 oracle pins for the stats.py C++ port (core.r7_stats_portable_math, core.r7_stats_python_rng, core.r7_stats_draw_order). | retained: Python side of the MG-898 parity pins |
+| `tests/r6/stats/r7/make_pins.py` | 212 | eng | MG-898 oracle pins for the stats.py C++ port (core.r7_stats_python_math, core.r7_stats_python_rng, core.r7_stats_draw_order). | retained: Python side of the MG-898 parity pins |
 | `tests/r6/stats/stats_reference.py` | 479 | eng | Reference values for the 20 validated statistics methods (MG-721, R6-127). | retained: stats parity oracle test or independent reference |
 | `tests/r6/stats/test_construct_stats.py` | 199 | eng | governance.r6_construct_stats and governance.r6_mtmm_stats (MG-718, R6-146). | retained: stats parity oracle test or independent reference |
 | `tests/r6/stats/test_effects.py` | 233 | eng | governance.r6_stats_effects (MG-710, R6-124). | retained: stats parity oracle test or independent reference |

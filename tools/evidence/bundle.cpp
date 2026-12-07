@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <set>
+#include <vector>
 
 namespace mgevidence {
 
@@ -208,6 +209,42 @@ std::string hostName() {
     if (auto h = mg::platform::getEnv("HOSTNAME"); h && !h->empty()) return *h;
     return "";
 }
+
+// Chore C30(b): the runtime block of environment.json, as evidence.py runtime_record() writes it for a bundle (no
+// build tree): crt_mode, ucrtbase, math_runtime, job_desktop and the record-only note. Recorded, never a gate.
+std::string jobDesktop(const std::vector<std::string>& texts) {
+    static const std::string fallback = "mg_job_run: no private desktop (";
+    for (const auto& t : texts) {
+        for (auto at = t.find(fallback); at != std::string::npos; at = t.find(fallback, at + 1)) {
+            const auto from = at + fallback.size();
+            const auto end = t.find_first_of(")\n", from);
+            if (end != std::string::npos && t[end] == ')') return "fallback:" + t.substr(from, end - from);
+        }
+    }
+    for (const auto& t : texts)
+        for (const char* p : {"mg_job_run: private desktop", "mg_job_run: using a private desktop", "mg_job_run: on a private desktop"})
+            if (t.find(p) != std::string::npos) return "private";
+    return "none";
+}
+
+Json runtimeRecord(const std::vector<std::string>& texts) {
+    const std::string rt = mg::platform::mathRuntime();
+    Json r = Json::object();
+#if defined(_WIN32) && defined(_DLL)
+    r["crt_mode"] = Json("dynamic (MultiThreadedDLL, the CMake default)");
+#elif defined(_WIN32)
+    r["crt_mode"] = Json("static (/MT)");
+#else
+    r["crt_mode"] = Json("shared libc");
+#endif
+    r["ucrtbase"] = rt.rfind("ucrtbase ", 0) == 0 ? Json(rt.substr(9)) : Json();
+    r["math_runtime"] = Json(rt);
+    r["job_desktop"] = Json(jobDesktop(texts));
+    r["note"] = Json("recorded only (chore C30b); no compiler or runtime pin");
+    return r;
+}
+
+bool logLike(const std::string& rel) { return endsWith(rel, ".log") || endsWith(rel, ".jsonl") || endsWith(rel, ".txt"); }
 
 std::string readOrIo(const fs::path& p, const std::string& what) {
     auto b = readBytes(p);
@@ -493,8 +530,10 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     if (files.empty()) throw EvidenceError(kExitIo, "evidence.io.run", "run folder " + runName + " is empty");
     std::map<std::string, std::string> entries;
     Json whole = Json::array(), kept = Json::array();
+    std::vector<std::string> logs;
     for (const auto& rel : files) {
         const std::string raw = readOrIo(run / pathFromUtf8(rel), rel);
+        if (logLike(rel)) logs.push_back(raw);
         if (envFile(rel)) {
             entries["environment/raw/" + rel] = raw;
             whole.push(Json(rel));
@@ -512,6 +551,7 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     env["python"] = Json();  // record identity: no Python takes part (MG-910 decision)
     env["whole"] = whole;
     env["raw_kept"] = kept;
+    env["runtime"] = runtimeRecord(logs);
     entries["environment/environment.json"] = dumps(env, Form::Pretty);
     const Json rows = rowsOf(entries);
     Json man = Json::object();
