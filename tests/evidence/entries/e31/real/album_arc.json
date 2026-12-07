@@ -1,0 +1,9 @@
+{
+ "command": "album arc",
+ "ok": true,
+ "result": {
+  "arc": {
+   "percentile": 57.083333333333336
+  }
+ }
+}

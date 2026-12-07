@@ -1,0 +1,48 @@
+{
+ "command": "album relations",
+ "ok": true,
+ "result": {
+  "pairs": [
+   {
+    "key": {
+     "outcome": "measured"
+    },
+    "tempo": {
+     "outcome": "measured"
+    }
+   },
+   {
+    "key": {
+     "outcome": "measured"
+    },
+    "tempo": {
+     "outcome": "measured"
+    }
+   },
+   {
+    "key": {
+     "outcome": "measured"
+    },
+    "tempo": {
+     "outcome": "measured"
+    }
+   },
+   {
+    "key": {
+     "outcome": "measured"
+    },
+    "tempo": {
+     "outcome": "measured"
+    }
+   },
+   {
+    "key": {
+     "outcome": "measured"
+    },
+    "tempo": {
+     "outcome": "measured"
+    }
+   }
+  ]
+ }
+}

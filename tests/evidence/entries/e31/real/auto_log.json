@@ -1,0 +1,9 @@
+{
+ "command": "auto log",
+ "error": {
+  "code": "orch.auto.run_unknown",
+  "message": "no autonomous run 1 in this workspace"
+ },
+ "ok": false,
+ "schema": "mg.studio.cli/1"
+}
