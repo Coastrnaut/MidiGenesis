@@ -140,9 +140,11 @@ std::vector<PathRepin> recordedRepins(const Value& led, const std::vector<std::s
     std::vector<PathRepin> out;
     const Value* r = led.isObject() ? led.find("path_repins") : nullptr;
     if (!r || !r->isArray()) return out;
+    std::set<std::pair<std::string, std::string>> seen;
     for (const Value& e : r->arr) {
         const std::string *from = strField(e, "from"), *to = strField(e, "to"), *note = strField(e, "note");
         if (!from || !to || !note || note->empty() || *from == *to) continue;
+        if (!seen.insert({*from, *to}).second) continue;  // the same pair from two ledgers counts once
         if (!repathRefusal(*from, registration).empty() || !repathRefusal(*to, registration).empty()) continue;
         out.push_back({*from, *to});
     }

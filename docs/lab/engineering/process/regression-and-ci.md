@@ -164,6 +164,8 @@ when replacing every recorded NEW by its OLD gives back the gated blob byte for 
   `frozen.json`, `deviation-log`, `deviations.md`, `experiments-r6.md`, `multiplicity_registry` or
   `claim-table-rules`. A registration file never matches through a repath, and `validate` reports a recorded pair
   that breaks these rules.
+- `premerge check` takes the pairs from the base ledger and from the branch's own ledger, so the move branch records
+  its pairs together with the move; `premerge frozen`, `lint` and `validate` read the ledger they check.
 - Only these spec-folder checks read `path_repins`. Other governed files (the plan documents, `ledger-append.json`,
   the ledger's own text, style-band sources) are not frozen by these checks; their own governance tests still apply
   and must pass with the moved paths.
