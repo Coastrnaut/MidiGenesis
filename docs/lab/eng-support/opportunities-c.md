@@ -7,7 +7,7 @@ Literature queries: arXiv API; all:"musical expectation" AND all:surprisal; 2026
 Literature queries: arXiv API; all:"anytime-valid" AND all:"e-values"; 2026-12-04; 39 hits, 0 kept (applied papers; the tutorial below kept instead)
 Literature queries: arXiv API; all:"always valid" AND all:"A/B"; 2026-12-04; 13 hits, 1 kept (arxiv:1512.04922)
 Literature queries: arXiv API; ti:"safe anytime-valid inference"; 2026-12-04; 1 hit, 1 kept (arxiv:2210.01948)
-Open PDFs saved (gitignored): C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2607.25787.pdf, arxiv-1512.04922.pdf, arxiv-2210.01948.pdf
+Open PDFs saved (gitignored): C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2607.25787.pdf, arxiv-1512.04922.pdf, arxiv-2210.01948.pdf
 Corpus and red-team PDFs read (cached, hash-verified via docs/lab/paper/audit/manifest.json or docs/lab/pdf): arXiv 2010.07518, 2209.00182,
 2103.03098, 2606.20536, 2610.34477, 2510.20270, 1511.01844, 1306.1461, 2509.13658, 2610.03589 (red-team C13), 2511.07268 (red-team C13);
 yang-lerch2020.pdf, raffel2014.pdf (mir_eval), 2003.08505.pdf (Musgrave et al.), yin2022-originality-report.pdf.
@@ -26,7 +26,7 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   studio, next to the existing metric vector) was not found in the read works.
 - Sources:
   - arxiv:2209.00182 | Sec. 3.1.3 (song-specific foreground model beats background), Sec. 3.3 and Fig. 7 right, Sec. 4.1.3 (Music Transformer below 1 bit for the last 30% of songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted | "repetition is not random but follows a plan in which novelty is revealed"
-  - arxiv:2607.25787 | Sec. 2 (LTM vs STM, PPM over orders, IC and entropy, Eq. 1); Sec. 1 (querying predictions while a sequence is built) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2607.25787.pdf | open | "short-term model (STM), updated as the current sequence unfolds"
+  - arxiv:2607.25787 | Sec. 2 (LTM vs STM, PPM over orders, IC and entropy, Eq. 1); Sec. 1 (querying predictions while a sequence is built) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2607.25787.pdf | open | "short-term model (STM), updated as the current sequence unfolds"
 - Code gap: `src/analysis/analysis.cpp:354` (8bd65cb9) - melody.pitch_entropy is an order-0, position-free histogram entropy; `absent: grep -rniE "surpris|information content|ppm|variable.order|cross.entropy" src/analysis src/evolution include/midigenesis/analysis` (no hit)
 - Change: add an expectancy family in mg_core (`src/analysis/metric_expectancy.cpp`): a count-based variable-order model (PPM with a
   fixed escape method, orders 0..5) over the melody line's pitch, interval and inter-onset viewpoints, fitted online on the analysed song
@@ -124,8 +124,8 @@ round6-plan.md and experiments-r6.md entries; best matches read in full.
   stopping time. Round 6 has no sequential method (0 hits for sequential, e-value, optional stopping). E-processes are standard in
   statistics and web A/B platforms but were not found in the read music-generation or LLM-evaluation works.
 - Sources:
-  - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
-  - arxiv:2210.01948 | Abstract; Sec. 2.5-2.6 (Ville's inequality, sequential tests from e-processes) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/c/arxiv-2210.01948.pdf | open | "remain valid at all stopping times"
+  - arxiv:1512.04922 | Abstract; Sec. 1 and Fig. 1 (A/A test crosses the 95% line under continuous monitoring) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1512.04922.pdf | open | "wholly unreliable if users endogenously choose samples sizes by continuously monitoring"
+  - arxiv:2210.01948 | Abstract; Sec. 2.5-2.6 (Ville's inequality, sequential tests from e-processes) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2210.01948.pdf | open | "remain valid at all stopping times"
 - Code gap: `include/midigenesis/analysis/paired_stats.h:31` (8bd65cb9) - only fixed-n tests (Wilcoxon signed-rank, Holm, bootstrap); `specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md:65` - the A/B stop rule is a budget stop (80% of the cap), not an evidence stop
 - Change: add a paired sign e-process (betting on per-brief win/loss with a fixed grid mixture of bets) and a confidence sequence for the
   win probability to the one statistics package (R6-002's package; a mirror in paired_stats only if a product caller needs it); let a

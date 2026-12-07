@@ -76,7 +76,7 @@ def sha256_file(path):
 
 
 def target_name(w):
-    cf = w.get("cache_file") or ""
+    cf = os.path.basename((w.get("cache_file") or "").replace("\\", "/"))  # docs/lab/pdf is flat: no subfolders
     if cf.lower().endswith(".pdf"):
         return cf
     if w.get("arxiv") and "arxiv.org/" in (w.get("pdf_url") or ""):
