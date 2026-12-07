@@ -13440,6 +13440,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "target (canonical integer order), count_ok, order_ok (booleans) and score ((count_ok + order_ok) / 2: 0, 0.5 or 1) are always present besides the typed fields, each null without --target",
   "properties": {
     "bars": {
       "minimum": 0,
@@ -13451,12 +13452,6 @@ Output schema (`result`):
         "type": "integer"
       },
       "type": "array"
-    },
-    "count_ok": {
-      "type": [
-        "boolean",
-        "null"
-      ]
     },
     "input": {
       "description": "file (last path component) and sha256",
@@ -13472,12 +13467,6 @@ Output schema (`result`):
     "labels_text": {
       "type": "string"
     },
-    "order_ok": {
-      "type": [
-        "boolean",
-        "null"
-      ]
-    },
     "parameters": {
       "type": "object"
     },
@@ -13486,23 +13475,6 @@ Output schema (`result`):
         "mg.form_score/1"
       ],
       "type": "string"
-    },
-    "score": {
-      "description": "(count_ok + order_ok) / 2: 0, 0.5 or 1",
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "target": {
-      "description": "canonical target order; null without --target",
-      "items": {
-        "type": "integer"
-      },
-      "type": [
-        "array",
-        "null"
-      ]
     }
   },
   "required": [
@@ -13512,11 +13484,7 @@ Output schema (`result`):
     "labels",
     "labels_text",
     "parameters",
-    "input",
-    "target",
-    "count_ok",
-    "order_ok",
-    "score"
+    "input"
   ],
   "type": "object"
 }
@@ -13580,6 +13548,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "key_met (corpus.key_met of the notes-only realised key), tempo_pass, metre_pass (booleans), share (met share of the stated attributes: e57 share, e63 score) and prompt_id (string) are always present besides the typed fields, each null when it does not apply; declared_key_met (boolean or null) comes with declared",
   "properties": {
     "all_met": {
       "description": "every stated attribute met (e56 passes)",
@@ -13587,48 +13556,21 @@ Output schema (`result`):
     },
     "attributes": {
       "items": {
-        "required": [
-          "name",
-          "stated",
-          "realised",
-          "met"
-        ],
+        "description": "name, stated, realised and met per stated attribute",
         "type": "object"
       },
       "type": "array"
     },
     "declared": {
       "description": "e56 only: verdicts with the declared key",
+      "items": {
+        "type": "object"
+      },
       "type": "array"
-    },
-    "declared_key_met": {
-      "type": [
-        "boolean",
-        "null"
-      ]
     },
     "inputs": {
       "description": "brief and plan {file, sha256} (plan neutral when not given), score file name",
       "type": "object"
-    },
-    "key_met": {
-      "description": "corpus.key_met of the notes-only realised key",
-      "type": [
-        "boolean",
-        "null"
-      ]
-    },
-    "metre_pass": {
-      "type": [
-        "boolean",
-        "null"
-      ]
-    },
-    "prompt_id": {
-      "type": [
-        "string",
-        "null"
-      ]
     },
     "realised": {
       "description": "notes-only key, score tempo and metre",
@@ -13647,32 +13589,14 @@ Output schema (`result`):
         "mg.lab_attributes/1"
       ],
       "type": "string"
-    },
-    "share": {
-      "description": "met share of the stated attributes (e57 share, e63 score)",
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "tempo_pass": {
-      "type": [
-        "boolean",
-        "null"
-      ]
     }
   },
   "required": [
     "schema",
     "rule",
     "attributes",
-    "key_met",
-    "tempo_pass",
-    "metre_pass",
-    "share",
     "all_met",
     "realised",
-    "prompt_id",
     "inputs"
   ],
   "type": "object"
@@ -13682,6 +13606,8 @@ Output schema (`result`):
 ## studio lab seam-table
 
 experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default|boundary-aware)
+
+**Incomplete catalog record**: missing or invalid output_schema
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -13730,67 +13656,7 @@ Parameter schema:
 Output schema (`result`):
 
 ```json
-{
-  "properties": {
-    "mg766_check": {
-      "description": "C14: no transition-off mode and no transition_counts, so mg766_differs is null",
-      "type": "object"
-    },
-    "mode": {
-      "enum": [
-        "default",
-        "boundary-aware"
-      ],
-      "type": "string"
-    },
-    "plan": {
-      "description": "file (last path component) and sha256",
-      "type": "object"
-    },
-    "records": {
-      "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary",
-      "items": {
-        "required": [
-          "seed",
-          "realisation",
-          "smf_sha256",
-          "assert_ok",
-          "smf_notes_match",
-          "identity_same",
-          "identity_check",
-          "boundaries",
-          "transition_counts",
-          "mg766_differs",
-          "mg766_reason",
-          "summary"
-        ],
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.seam_table/1"
-      ],
-      "type": "string"
-    },
-    "seeds": {
-      "items": {
-        "type": "integer"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "schema",
-    "plan",
-    "mode",
-    "seeds",
-    "records",
-    "mg766_check"
-  ],
-  "type": "object"
-}
+null
 ```
 
 ## studio lab lock-cases
