@@ -86,7 +86,7 @@ All builds are native arm64 (`CMAKE_OSX_ARCHITECTURES=arm64`), Ninja (Multi-Conf
 | Qt-free core, unmodified (`build/macos-baseline-core`) | pass, warnings | **fail**: 1812 errors, 257 failed steps | not reachable |
 | Full Qt, unmodified (`build/macos-baseline-qt`) | pass, warnings | **fail**: 1860 errors, 261 failed steps | not reachable |
 | Qt-free core, branch (`macos-appleclang-core` preset) | pass | **pass** | 855/868 pass (governance/docs excluded by the preset); the 13 failures are all known classes (T03) |
-| Full Qt, branch (`macos-appleclang` preset) | pass | running at this revision; the earlier branch build (A14) failed only on the 20 MAC-CC-010 programs | pending (T04); earlier T02: 1215/1823 pass |
+| Full Qt, branch (`macos-appleclang` preset) | pass | **partial**: 20 failed steps, all MAC-CC-010 `<windows.h>` programs (A20) | 1216/1823 pass; 101 fail, 506 Not Run (T04) |
 
 Products that build and link on the branch: `midigenesis`, `midigenesis_mcp`, `midigenesis_studio`, `midigenesis_studio_core`, `midigenesis_ws`, `midigenesis_ws_mcp`, `midigenesis_visualhost`, `mg_core_tests`, `mg_evidence`, `mg_ledger`, `mg_repo_check`, `mg_job_run`, `mg_musicxml_xsd` and the independent oracles. Each is a thin arm64 Mach-O (`lipo -archs`), `LC_BUILD_VERSION` platform 1 (macOS), minos 27.2, one `LC_RPATH` to `/opt/homebrew/opt/qt/lib` for the Qt tools.
 
@@ -115,7 +115,8 @@ Every attempt was logged by a wrapper that records the commit, dirty count, comm
 | A18 | core preset build, empty build folder | branch | 0 | 115 s | Clean build, no warnings |
 | T03 | `ctest --preset macos-appleclang-core-release` | branch | 8 | 113 s | 855/868 pass. Failures: `build.compiler_cache`, `build.sccache_optin` (MAC-TEST-005); `r6_theory_voice_checkers`, `r6_theory_v2_checkers`, `unit.r6_mcp_validate_matches_cli`, `perf.ceiling` (MAC-TEST-001); `r7_stats_python_rng`, `r7_stats_power`, `r7_stats_multiverse`, `metric_baseline` (MAC-TEST-007); `research.r6_e15` (MAC-TEST-009); `cli.r6_audit_export` (MAC-TEST-011); `workspace_backup_schedule_standalone` (MAC-TEST-006). The MAC-DET fixes cleared the catalog and oracle failures |
 | A19 | Qt preset configure, empty build folder | branch | 0 | 4 s | |
-| A20, T04 | Qt preset build and ctest | branch | | | pending; added in the next revision |
+| A20 | Qt preset build `-k 0`, empty build folder | branch `f6fd264` | 1 | 241 s | 20 failed steps, exactly the MAC-CC-010 programs; everything else builds and links |
+| T04 | `ctest --preset macos-appleclang-release` | branch | 8 | 240 s | 1216/1823 pass, 101 fail, 506 Not Run (runners missing). Against T02, `cli.r6_studio_core` now passes (MAC-RUN-006); `cli.r6_studio_keys` still crashes (MAC-RUN-003, C46b-1); the remaining failures are the Test register classes. The run again wrote the real `~/Library` settings (MAC-RUN-001); removed afterwards |
 
 ## Compiler error register
 
@@ -281,12 +282,13 @@ Windows machine (owner's request): check that the three commits now on main do n
 
 ## Final acceptance status
 
-**Not accepted yet.** The Qt-free core builds and links natively on arm64 with `-Werror`; 855/868 core tests pass, and every failure is a known class with an owner. The full Qt tree compiles and all product executables link, but the Qt test runners cannot build until MAC-CC-010 is fixed. Windows confirmation of MAC-DET-001 is outstanding. macOS is not an authorized platform.
+**Not accepted yet.** The Qt-free core builds and links natively on arm64 with `-Werror`; 855/868 core tests pass, and every failure is a known class with an owner. The full Qt tree compiles and all product executables link, 1216/1823 Qt-tree tests pass, and 506 are Not Run because the Qt test runners cannot build until MAC-CC-010 is fixed. Windows confirmation of MAC-DET-001 is outstanding. macOS is not an authorized platform.
 
 ## Revision history
 
 | Date | Change |
 |---|---|
+| 2026-12-07 | Clean Qt preset build and tests (A20, T04) added |
 | 2026-12-07 | First record: inventory, baselines A01-A05, compatibility fixes, determinism fixes, test triage, presets, clean preset runs |
 
 ## Instructions from the PM (Windows machine)
