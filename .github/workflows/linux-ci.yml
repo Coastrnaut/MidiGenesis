@@ -70,7 +70,9 @@ jobs:
         run: |
           set -o pipefail
           cmake --preset linux-gcc "$MG_CACHE_ARG" 2>&1 | tee "$RUNNER_TEMP/configure.log"
-          ! grep -q "Generate step failed" "$RUNNER_TEMP/configure.log"
+          if grep -q "Generate step failed" "$RUNNER_TEMP/configure.log"; then
+            echo "::error::cmake --preset linux-gcc: the generate step failed"; exit 1
+          fi
           test -f build/linux-gcc/build-Release.ninja
       - name: Build Release
         run: cmake --build --preset linux-gcc-release -j 4
