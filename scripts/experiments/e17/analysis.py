@@ -118,9 +118,10 @@ def transition_engines(root):
 
 
 def plan_engines(text):
-    """Every engine id an MGL plan names (`ENGINE <id>`), comments removed."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", "", text)
+    """Every engine id an MGL plan names (`ENGINE <id>`), comments removed. Chore C21: string-aware, so a `//` or `/*`
+    inside a quoted string is text, not a comment (`TITLE "a//b"; TRACK T { ENGINE tr_dropout }` names tr_dropout)."""
+    text = re.sub(r'"(?:[^"\\\n]|\\.)*"|/\*.*?\*/|//[^\n]*',
+                  lambda m: m.group(0) if m.group(0).startswith('"') else " ", text, flags=re.S)
     return set(re.findall(r"\bENGINE\s+([a-z0-9_]+)", text))
 
 
@@ -262,13 +263,15 @@ def realise(ctx, plan, song, seed, mode, plan_set, melody_only=None):
         "overlap_rewrites": (find(envs[0], "output") or {}).get("overlap_rewrites"),
         "identity_check": "holds by construction" if by_construction and identity else "computed",
         "scope": seams.get("cadence_scope"), "default_scope": seams_default.get("cadence_scope"),
-        "sep1": seams.get("voice_separation") == "sep/1" or "sep/1" in (seams.get("cadence_scope_flags") or []),
+        # chore C21: studio analyze --all prints cadence_voice_separation (metric_seam.cpp); voice_separation kept too
+        "sep1": "sep/1" in (seams.get("cadence_voice_separation"), seams.get("voice_separation"))
+        or "sep/1" in (seams.get("cadence_scope_flags") or []),
         "boundaries": boundary_rows(seams, smf_bytes, problems),
         "metrics": {k: v.get("normalised") for k, v in metric_values(envs[1]).items()
                     if not k.startswith("seam.") and isinstance(v, dict)
                     and isinstance(v.get("normalised"), (int, float)) and not isinstance(v.get("normalised"), bool)},
-        # None when the envelope has no transition_counts (never read as zero)
-        "transition_counts": tc if isinstance(tc := find(envs[1], "transition_counts"), dict) else None,
+        # None when the envelope has no transition_counts or an empty {} (chore C21): never read as zero
+        "transition_counts": tc if isinstance(tc := find(envs[1], "transition_counts"), dict) and tc else None,
         "track_notes": {str(t.get("name")): t.get("notes_sha256") for t in scored.get("tracks") or []},
         "transition_fallback": any(fallback_warning(w) for w in find(envs[1], "warnings") or []),
         "density_problems": problems, "mg766_differs": None, "mg766_reason": None,
