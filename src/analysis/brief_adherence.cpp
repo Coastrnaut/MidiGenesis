@@ -1006,7 +1006,7 @@ Json optBool(const std::optional<bool>& b) { return b ? Json(*b) : Json(); }
 }  // namespace
 
 Result<std::optional<bool>> attributeKeyMet(const Json& realisedKey, const Json& attrs) {
-    using R = Result<std::optional<bool>>;
+    using KR = Result<std::optional<bool>>;
     const Json& tonic = attrs["key_tonic"];
     // fullmatch ([A-G])([#b]?)\s+(major|minor) on the stripped text
     const std::string text = pyStrip(realisedKey.isString() ? realisedKey.asString() : std::string());
@@ -1028,7 +1028,7 @@ Result<std::optional<bool>> attributeKeyMet(const Json& realisedKey, const Json&
         return std::optional<bool>{pc == tonicPc && (family.empty() || family == fam)};
     }
     const int steps = modeSteps(mode);
-    if (steps < 0) return R::fail("lab.attributes.mode", "the stated mode '" + mode + "' is not one of the nine modes");
+    if (steps < 0) return KR::fail("lab.attributes.mode", "the stated mode '" + mode + "' is not one of the nine modes");
     return std::optional<bool>{scaleSet(pc, modeSteps(fam)) == scaleSet(tonicPc, steps)};
 }
 
