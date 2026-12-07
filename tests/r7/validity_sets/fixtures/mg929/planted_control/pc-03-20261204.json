@@ -1,0 +1,112 @@
+{
+ "ok": true,
+ "result": {
+  "levels": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "pieces": [
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "1a8bce92519c818f2c447e8752eef0ac05a80d040aa84fcb110c7fc43e838178",
+     "planted": 0
+    },
+    "level": 0,
+    "piece_sha256": "5b8aac682c3e0cf1c9f1e426f40e50c7f4a2ecc85b886dafff1c0f4bbf2d0a2e",
+    "status": "ok"
+   },
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "d1fe89ba9a72b723bebc02397636652d4b866f49439f9be3105ad5f56b816327",
+     "planted": 2
+    },
+    "level": 1,
+    "piece_sha256": "7e4563d460985a20851687242884f9bb48c1ecd34afae223b3408121fcce6a59",
+    "status": "ok"
+   },
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "cede30690b1a1f188cdda7d24e14c4e4dab8dfbfb97d5b29c982cfaefb3ec25c",
+     "planted": 4
+    },
+    "level": 2,
+    "piece_sha256": "f45fe4faa491318e216f8f23800496f40196a9c4edebb969fee0c4532b5852f1",
+    "status": "ok"
+   },
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "6dec0b0574093af98c60fb7194116a96122402f6fd3dec5608b25f44b33c3a47",
+     "planted": 6
+    },
+    "level": 3,
+    "piece_sha256": "829ca4ad322d736b2a6e02f7f4dba294bc436dabb5c4c05893276de219148d59",
+    "status": "ok"
+   },
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "d8a6c0c7b8fafc9e9e55942507b20b2b06072295c607efae0229e3f462bdbc8a",
+     "planted": 8
+    },
+    "level": 4,
+    "piece_sha256": "ac4e982af35f8d65a4826a31f141f0a57021b7ecd18d9ad6d7478094e97aeb3c",
+    "status": "ok"
+   },
+   {
+    "construct": "dynamics",
+    "label": {
+     "eligible": 10,
+     "output_sha256": "edf065027933a98145bde8f4ec860f7179f819084db180a5ef17ff66d2be9020",
+     "planted": 10
+    },
+    "level": 5,
+    "piece_sha256": "e7b1b50dced6ba3dc8d1f0f59edd34e6f4691b9b4e54494d84566e5d60bacb49",
+    "status": "ok"
+   }
+  ],
+  "schema": "midigenesis.r6.validity_levels.v1",
+  "seed": "20261204",
+  "song": {
+   "dynamics": {
+    "control.constant": [
+     0.0,
+     1.0,
+     2.0,
+     3.0,
+     4.0,
+     5.0
+    ],
+    "expression.velocity_range": [
+     0.61997,
+     0.147356,
+     0.354085,
+     0.871179,
+     0.40065,
+     0.21369
+    ],
+    "expressive.dynamic_range": [
+     0.571824,
+     0.839228,
+     0.352185,
+     0.727584,
+     0.01668,
+     0.635371
+    ]
+   }
+  }
+ },
+ "schema": "mg.studio.cli/1"
+}

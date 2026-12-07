@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 113
+Catalog version: mg.studio.catalog/1 minor 125
 
-Commands: 113. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 125. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -10346,13 +10346,15 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `defined`, `undefined`
+- Outcomes (`result.outcome`): `defined`, `undefined`, `scored`
 
 Examples:
 
 - `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
 - `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
 - `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
+- `studio theory key --batch --inputs {outdir}/list.json --estimator as --json` -> exit 2: the batch refuses the as estimator with key.unknown_option before reading the list
+- `studio theory key --batch --inputs {outdir}/list.json --estimator kk --json` -> exit 3: a batch input list that does not exist is studio.io.key_batch
 
 Parameter schema:
 
@@ -10366,9 +10368,25 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "batch": {
+      "description": "MG-928: estimate every file of --inputs (no --input or --project)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is read (--project)",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "estimator": {
+      "description": "with --batch: kk | temperley (as is refused until MG-876)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "inputs": {
+      "description": "with --batch: {inputs: [{id, file (relative to the list), acceptable?: [{tonic_pc, mode}]}]}",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
@@ -10394,6 +10412,14 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "counts": {
+      "description": "with --batch: inputs, defined, undefined, error, hits, misses",
+      "type": "object"
+    },
+    "estimator": {
+      "description": "with --batch",
+      "type": "string"
+    },
     "key": {
       "description": "the key module's canonical result (MG-736)",
       "type": "object"
@@ -10405,9 +10431,17 @@ Output schema (`result`):
     "outcome": {
       "enum": [
         "defined",
-        "undefined"
+        "undefined",
+        "scored"
       ],
       "type": "string"
+    },
+    "rows": {
+      "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "schema": {
       "enum": [
@@ -10418,8 +10452,6 @@ Output schema (`result`):
   },
   "required": [
     "schema",
-    "options",
-    "key",
     "outcome"
   ],
   "type": "object"
@@ -11855,12 +11887,13 @@ construct planting levels 0..5 of the song with metric values per piece and per 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
-- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`
+- Outcomes (`result.outcome`): `pass`, `violations`, `incomplete`, `summarised`, `void`
 
 Examples:
 
 - `studio validity levels --input {song} --construct repetition --json` -> exit 0: the six repetition levels of the song with every non-audio metric value per piece
 - `studio validity levels --input {song} --levels 6 --json` -> exit 2: a level outside 0..5 is refused with studio.usage.level
+- `studio validity levels --summary rho --recorded {outdir}/none.json --json` -> exit 3: MG-929: a recorded list that does not exist is studio.io.levels_summary
 
 Parameter schema:
 
@@ -11899,6 +11932,31 @@ Parameter schema:
       "maxLength": 65536,
       "minLength": 1,
       "type": "string"
+    },
+    "min_clusters": {
+      "description": "MG-929: validated minimum number of song clusters for intervals, integer >= 2 (default 12)",
+      "maxLength": 6,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "MG-929: list of recorded validity levels results {stratum, results [{song, seed, file, status}]}",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "stratum": {
+      "description": "MG-929: stratum label of the summary rows (default the list's, else main)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "description": "MG-929: summarise recorded results (E43 song and metric rows) instead of planting; needs --recorded, no song",
+      "enum": [
+        "rho"
+      ],
+      "type": "string"
     }
   },
   "type": "object"
@@ -11909,10 +11967,17 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "the planting result, or with --summary rho the mg.studio.levels_summary/1 block (stratum, threshold, min_clusters, songs, metrics, controls, verdicts, void)",
   "properties": {
     "columns": {
       "items": {
         "type": "string"
+      },
+      "type": "array"
+    },
+    "controls": {
+      "items": {
+        "type": "object"
       },
       "type": "array"
     },
@@ -11959,11 +12024,23 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "metrics": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "min_clusters": {
+      "minimum": 2,
+      "type": "integer"
+    },
     "outcome": {
       "enum": [
         "pass",
         "violations",
-        "incomplete"
+        "incomplete",
+        "summarised",
+        "void"
       ],
       "type": "string"
     },
@@ -12006,7 +12083,8 @@ Output schema (`result`):
     },
     "schema": {
       "enum": [
-        "midigenesis.r6.validity_levels.v1"
+        "midigenesis.r6.validity_levels.v1",
+        "mg.studio.levels_summary/1"
       ],
       "type": "string"
     },
@@ -12036,20 +12114,32 @@ Output schema (`result`):
     },
     "song_id": {
       "type": "string"
+    },
+    "songs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stratum": {
+      "type": "string"
+    },
+    "threshold": {
+      "type": "number"
+    },
+    "verdicts": {
+      "type": "object"
+    },
+    "void": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
     "schema",
-    "outcome",
-    "seed",
-    "song_id",
-    "input_sha256",
-    "columns",
-    "levels",
-    "pieces",
-    "song",
-    "skipped",
-    "manifest"
+    "outcome"
   ],
   "type": "object"
 }
@@ -12302,6 +12392,698 @@ Output schema (`result`):
     "unknown",
     "skipped",
     "manifest"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity critique-set write
+
+regenerate the MG-701 critique validation set (statements.jsonl, README.md, manifest.json) from facts.json and the frozen template list
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `written`
+
+Examples:
+
+- `studio validity critique-set write --facts {outdir}/facts.json --templates {outdir}/templates.json --out {outdir} --json` -> exit 3: a facts file that does not exist is studio.io.critique_set
+- `studio validity critique-set write --facts {outdir}/facts.json --json` -> exit 2: write without --templates and --out is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "facts": {
+      "description": "the MG-701 facts.json (midigenesis.r6.critique_facts.v1)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder for statements.jsonl, README.md and manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace files that exist in the output folder",
+      "type": "boolean"
+    },
+    "templates": {
+      "description": "the frozen template list (scripts/experiments/critique_templates.json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "facts",
+    "templates",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "write"
+      ],
+      "type": "string"
+    },
+    "counts": {
+      "description": "{by_label, by_class} of the regenerated statements",
+      "type": "object"
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "written": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "format",
+          "bytes",
+          "sha256",
+          "written"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "written"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.critique_set/1"
+      ],
+      "type": "string"
+    },
+    "set_sha256": {
+      "type": "string"
+    },
+    "statements": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "statements",
+    "counts",
+    "set_sha256",
+    "manifest_sha256",
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity critique-set check
+
+check a critique validation set folder against a fresh regeneration, its manifest hashes and the construction-label rules; outcome matches | differs
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `matches`, `differs`
+
+Examples:
+
+- `studio validity critique-set check --set {outdir} --templates {outdir}/templates.json --json` -> exit 3: a set folder without its files is studio.io.critique_set
+- `studio validity critique-set check --json` -> exit 2: check without --set and --templates is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "set": {
+      "description": "a critique set folder holding facts.json, statements.jsonl, README.md and manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "templates": {
+      "description": "the frozen template list",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "set",
+    "templates"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "statements, counts and set_sha256 are always present and null when the set could not be regenerated",
+  "properties": {
+    "action": {
+      "enum": [
+        "check"
+      ],
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "matches",
+        "differs"
+      ],
+      "type": "string"
+    },
+    "problems": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.critique_set/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "manifest_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity paraphrase-audit
+
+audit the frozen MG-713 brief paraphrase set: explicit mentions, targets and the manifest set sha256; outcome clean | problems
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `clean`, `problems`
+
+Examples:
+
+- `studio validity paraphrase-audit --briefs {outdir} --sidecars {outdir} --paraphrases {outdir}/none --json` -> exit 3: a paraphrase folder that does not exist is studio.io.paraphrase_audit
+- `studio validity paraphrase-audit --json` -> exit 2: the audit without its folders is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "briefs": {
+      "description": "folder of the brief .md files (tests/fixtures/r6/main/briefs)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "paraphrases": {
+      "description": "the frozen paraphrase set folder with manifest.json (tests/r6/metamorphic/briefs)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sidecars": {
+      "description": "folder of the brief target sidecars (tests/fixtures/r6/main/sidecars)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "briefs",
+    "sidecars",
+    "paraphrases"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "briefs": {
+      "items": {
+        "properties": {
+          "brief_id": {
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "brief_id",
+          "problems"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "clean",
+        "problems"
+      ],
+      "type": "string"
+    },
+    "paraphrases": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "every problem in the order of the Python para_target_problems",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rows": {
+      "items": {
+        "properties": {
+          "brief_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "brief_id",
+          "problems"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.paraphrase_audit/1"
+      ],
+      "type": "string"
+    },
+    "set": {
+      "properties": {
+        "files": {
+          "type": "object"
+        },
+        "manifest_set_sha256": {
+          "type": "string"
+        },
+        "problems": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "set_matches": {
+          "type": "boolean"
+        },
+        "set_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "files",
+        "set_sha256",
+        "manifest_set_sha256",
+        "set_matches",
+        "problems"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "paraphrases",
+    "rows",
+    "briefs",
+    "problems",
+    "problem_count",
+    "set"
+  ],
+  "type": "object"
+}
+```
+
+## studio validity plan-fields
+
+the MG-716 fields of two generation plans and their same/flip verdicts, with target checks given --targets and --text
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): `agree`, `differ`
+
+Examples:
+
+- `studio validity plan-fields --a {outdir}/a.mgl --b {outdir}/b.mgl --json` -> exit 3: a plan file that does not exist is studio.io.plan_fields
+- `studio validity plan-fields --a {outdir}/a.mgl --json` -> exit 2: plan-fields without --b is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "description": "plan MGL of the original brief",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "announced": {
+      "description": "comma list of fields whose fallback was announced",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "b": {
+      "description": "plan MGL of the paraphrase",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_a": {
+      "description": "genre used for plan a (result.genre.used)",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_b": {
+      "description": "genre used for plan b",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "genre_probe": {
+      "description": "genre used for the probe",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "probe": {
+      "description": "plan MGL of the neutral probe (defaults)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "targets": {
+      "description": "brief target sidecar JSON (with --text)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "text": {
+      "description": "file holding the paraphrase text (with --targets)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "a",
+    "b"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "defaults (an object, or null without --defaults) is always present",
+  "properties": {
+    "a": {
+      "type": "object"
+    },
+    "b": {
+      "type": "object"
+    },
+    "fields": {
+      "description": "per field {original, paraphrase, verdict} plus target, stated and target_check with --targets",
+      "type": "object"
+    },
+    "flips": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "agree",
+        "differ"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.plan_fields/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "a",
+    "b",
+    "fields",
+    "flips"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab check-set
+
+check a frozen set against its regeneration (E06/E60 cases, the MG-717 level set from recorded results or a songs folder); outcome matches | differs | level_set_mismatch | manifest_not_frozen
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `matches`, `differs`, `level_set_mismatch`, `manifest_not_frozen`
+
+Examples:
+
+- `studio lab check-set --manifest {outdir}/none.json --regenerate-from e60-cases --json` -> exit 3: a frozen case set that does not exist is studio.io.check_set
+- `studio lab check-set --regenerate-from e06-cases --json` -> exit 2: check-set without --manifest is studio.usage.params
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "frozen": {
+      "description": "frozen record of a level manifest (default frozen.json beside it)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "manifest": {
+      "description": "the frozen set: a cases.json (E06, E60) or the MG-717 level manifest",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "recorded": {
+      "description": "list of recorded validity levels results {stratum, results [{song, seed, file, status}]} (level sets)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "regenerate_from": {
+      "description": "e06-cases, e60-cases or levels:DIR (plant every .mgl of DIR in process)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "differing (a count, or null when the frozen record cannot be compared entry by entry) is always present",
+  "properties": {
+    "actual_sha256": {
+      "description": "the manifest file bytes, or the canonical dump of the regenerated cases",
+      "type": "string"
+    },
+    "compared": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "differing_entries": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "expected_sha256": {
+      "description": "frozen record: frozen.json manifest_sha256, or the canonical dump of the frozen cases",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "levels",
+        "e06-cases",
+        "e60-cases"
+      ],
+      "type": "string"
+    },
+    "matches": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "matches",
+        "differs",
+        "level_set_mismatch",
+        "manifest_not_frozen"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "regenerated_entries": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "regenerated_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.check_set/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "outcome",
+    "matches",
+    "expected_sha256",
+    "actual_sha256",
+    "regenerated_sha256",
+    "compared",
+    "differing_entries"
   ],
   "type": "object"
 }
@@ -13956,6 +14738,1008 @@ Output schema (`result`):
     "run",
     "stopped",
     "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio smf dump
+
+the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --notes, --maps for notes and tempo/metre maps)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio smf dump --json` -> exit 2: --input is required
+- `studio smf dump --input {outdir}/missing.mid --json` -> exit 3: a file that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "input": {
+      "description": "Standard MIDI File (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "maps": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "format": {
+      "type": "integer"
+    },
+    "input": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "metre_map": {
+      "items": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "ppq": {
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.smf.dump/1"
+      ],
+      "type": "string"
+    },
+    "tempo_map": {
+      "items": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "items": {
+        "description": "events is the track's list of event lists [tick, kind, fields] in file order",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "input",
+    "format",
+    "ppq",
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+## studio smf diff
+
+compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `identical`, `different`
+
+Examples:
+
+- `studio smf diff --a {outdir}/a.mid --json` -> exit 2: --b is required
+- `studio smf diff --a {outdir}/a.mid --b {outdir}/b.mid --json` -> exit 3: files that do not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "description": "first SMF",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "b": {
+      "description": "second SMF (its ticks are scaled to the first file's ppq for notes and maps)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "drop_report": {
+      "description": "export drop report (JSON with items) for --what notes: which differences it covers",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "what": {
+      "description": "what to compare (default events)",
+      "enum": [
+        "events",
+        "notes",
+        "maps"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "a",
+    "b"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "first_difference (events) is an object, or null when the files are identical",
+  "properties": {
+    "added": {
+      "type": "integer"
+    },
+    "diffs": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "drop_items": {
+      "type": "integer"
+    },
+    "exact": {
+      "type": "integer"
+    },
+    "f1": {
+      "type": "object"
+    },
+    "identical": {
+      "type": "boolean"
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "lost": {
+      "type": "integer"
+    },
+    "metre_identical": {
+      "type": "boolean"
+    },
+    "notes_a": {
+      "type": "integer"
+    },
+    "notes_b": {
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "identical",
+        "different"
+      ],
+      "type": "string"
+    },
+    "reported": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.smf.diff/1"
+      ],
+      "type": "string"
+    },
+    "tempo_identical": {
+      "type": "boolean"
+    },
+    "unreported": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "what": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "what",
+    "inputs",
+    "identical",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio smf write
+
+write a Standard MIDI File from JSON: a dumped song (events layout), notes rebuilt into --like SONG, validity voices (voices) or an E59 control (control)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio smf write --out {outdir}/x.mid --json` -> exit 2: --from is required
+- `studio smf write --from {outdir}/missing.json --out {outdir}/x.mid --json` -> exit 3: a --from file that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "JSON input of the layout",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "layout": {
+      "description": "input layout (default events)",
+      "enum": [
+        "events",
+        "voices",
+        "control"
+      ],
+      "type": "string"
+    },
+    "like": {
+      "description": "SMF whose non-note events are kept; --from is then {notes: [[track, onset, pitch, duration, velocity, channel]]}",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "SMF output (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "from",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "like is {name, sha256} of --like, or null without it",
+  "properties": {
+    "bytes": {
+      "type": "integer"
+    },
+    "from": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "out": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.smf.write/1"
+      ],
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "tracks": {
+      "type": "integer"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "layout",
+    "from",
+    "out",
+    "sha256",
+    "bytes",
+    "written",
+    "tracks",
+    "notes"
+  ],
+  "type": "object"
+}
+```
+
+## studio mgl ablate
+
+the E02 ablation of an MGL plan as text (full, flat, looped, no-theme, no-register; FOLLOW HARMONY kept): status ablated or not_applicable
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `ablated`, `not_applicable`
+
+Examples:
+
+- `studio mgl ablate --kind flat --out {outdir}/x.mgl --json` -> exit 2: --input is required
+- `studio mgl ablate --input {outdir}/missing.mgl --kind flat --out {outdir}/x.mgl --json` -> exit 3: a plan that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "input": {
+      "description": "MGL plan (.mgl), read as UTF-8 text and never compiled",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "the ablation (E02 arms full, flat, looped, theme, register)",
+      "enum": [
+        "full",
+        "flat",
+        "looped",
+        "no-theme",
+        "no-register"
+      ],
+      "type": "string"
+    },
+    "out": {
+      "description": "ablated plan output (.mgl)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "kind",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "out and sha256 are strings, or null when not_applicable, when nothing is written",
+  "properties": {
+    "bytes": {
+      "type": "integer"
+    },
+    "input": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "ablated",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.mgl.ablate/1"
+      ],
+      "type": "string"
+    },
+    "sections_after": {
+      "type": "integer"
+    },
+    "sections_before": {
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "ablated",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "status",
+    "outcome",
+    "input",
+    "sections_before",
+    "sections_after",
+    "bytes",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio plan set
+
+set one parameter of an MGL plan as text, as E03 edit_plan does (density, energy, tension, velocity, swing; --probe adds the E03 probe track)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan set --param energy --value 0.5 --out {outdir}/x.mgl --json` -> exit 2: --input is required
+- `studio plan set --input {outdir}/missing.mgl --param energy --value 0.5 --out {outdir}/x.mgl --json` -> exit 3: a plan that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "energy": {
+      "description": "also set ENERGY on the SECTION lines (0..1; E03 interaction arm)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "input": {
+      "description": "MGL plan (.mgl), read as UTF-8 text and never compiled",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "edited plan output (.mgl)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "param": {
+      "description": "the parameter",
+      "enum": [
+        "density",
+        "energy",
+        "tension",
+        "velocity",
+        "swing"
+      ],
+      "type": "string"
+    },
+    "probe": {
+      "type": "boolean"
+    },
+    "section": {
+      "description": "edit only SECTION lines of this name",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "value": {
+      "description": "the level: 0..1 (velocity 0..2)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "param",
+    "value",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "energy (number), section (string) and probe_track (string) are null when not given or not added",
+  "properties": {
+    "bytes": {
+      "type": "integer"
+    },
+    "changed": {
+      "items": {
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "input": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "out": {
+      "type": "string"
+    },
+    "param": {
+      "type": "string"
+    },
+    "probe": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.plan.set/1"
+      ],
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "param",
+    "value",
+    "probe",
+    "changed",
+    "input",
+    "out",
+    "sha256",
+    "bytes",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab control
+
+write an E59 trivial-generator control shaped like a realised song (constant chord, arpeggio loop or random notes; seeded, byte-identical to E59)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab control --kind constant --seed 1 --out {outdir}/c.mid --json` -> exit 2: --like is required
+- `studio lab control --kind constant --like {outdir}/missing.mid --seed 1 --out {outdir}/c.mid --json` -> exit 3: a song that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "the control (constant is E59's chord)",
+      "enum": [
+        "constant",
+        "arpeggio",
+        "random"
+      ],
+      "type": "string"
+    },
+    "like": {
+      "description": "realised song (.mid) whose length, first tempo and first metre the control copies",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "control output (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "like",
+    "kind",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bytes": {
+      "type": "integer"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "like": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "out": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.lab.control/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "shape": {
+      "properties": {
+        "bars": {
+          "type": "number"
+        },
+        "metre": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "quarters": {
+          "type": "number"
+        },
+        "tempo_usec": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tempo_usec",
+        "metre",
+        "quarters",
+        "bars"
+      ],
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "seed",
+    "like",
+    "shape",
+    "notes",
+    "out",
+    "sha256",
+    "bytes",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab perturb
+
+write an E64 graded perturbation of a song (displace, transpose-top, jitter at strength 1-3 with Python random.Random(seed)) or the E02 section swap (swap --plan)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `perturbed`, `not_applicable`
+
+Examples:
+
+- `studio lab perturb --kind jitter --strength 1 --seed 1 --out {outdir}/p.mid --json` -> exit 2: --input is required
+- `studio lab perturb --input {outdir}/missing.mid --kind jitter --strength 1 --seed 1 --out {outdir}/p.mid --json` -> exit 3: a song that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "input": {
+      "description": "song (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "the perturbation",
+      "enum": [
+        "displace",
+        "transpose-top",
+        "jitter",
+        "swap"
+      ],
+      "type": "string"
+    },
+    "out": {
+      "description": "perturbed song output (.mid)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "plan": {
+      "description": "MGL plan whose sections define the swap pair (swap only)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "strength": {
+      "description": "the E64 strength level (not for swap)",
+      "enum": [
+        "1",
+        "2",
+        "3"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "plan ({name, sha256}) and pair (swap), level, strength and seed (graded kinds), out and sha256 (written) are null when they do not apply",
+  "properties": {
+    "bytes": {
+      "type": "integer"
+    },
+    "input": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "moved": {
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "perturbed",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.lab.perturb/1"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "perturbed",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "status",
+    "outcome",
+    "input",
+    "moved",
+    "bytes",
+    "written"
   ],
   "type": "object"
 }

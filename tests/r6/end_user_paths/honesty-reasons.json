@@ -47,6 +47,12 @@
       "id": "cmake-scripts",
       "programs": [
         "authored_replay.cmake",
+        "check_set_cli.cmake",
+        "critique_set_cli.cmake",
+        "key_batch_cli.cmake",
+        "levels_summary_cli.cmake",
+        "paraphrase_audit_cli.cmake",
+        "r7_generator_independence.cmake",
         "auto_album_cli.cmake",
         "auto_cli.cmake",
         "autogen_guard_test.cmake",
@@ -318,6 +324,15 @@
         "ws_cli_check.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
+    },
+    {
+      "id": "r7-music-input-cli",
+      "programs": [
+        "smf_cli.cmake",
+        "plan_cli.cmake",
+        "lab_cli.cmake"
+      ],
+      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     }
   ]
 }

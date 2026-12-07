@@ -1,0 +1,414 @@
+{
+ "cases": [
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--kind",
+    "full"
+   ],
+   "result": {
+    "bytes": 595,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "kind": "full",
+    "out": "out.mgl",
+    "outcome": "ablated",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 2,
+    "sections_before": 2,
+    "sha256": "15ff70e3f14f1fc1a1ca6fb007dee96aaafbea1494653c7f23cc70ae147645ec",
+    "status": "ablated",
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--kind",
+    "flat"
+   ],
+   "result": {
+    "bytes": 467,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "kind": "flat",
+    "out": "out.mgl",
+    "outcome": "ablated",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 1,
+    "sections_before": 2,
+    "sha256": "a541fa1f89c471decd8b16454009d8bd3176b71d55fd8f1804ceed1edf3ea0dd",
+    "status": "ablated",
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--kind",
+    "looped"
+   ],
+   "result": {
+    "bytes": 604,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "kind": "looped",
+    "out": "out.mgl",
+    "outcome": "ablated",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 3,
+    "sections_before": 2,
+    "sha256": "97a73504b1db41dfc2a0017d8da068021c59df0ca58e1807083bbc4fd02d1747",
+    "status": "ablated",
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--kind",
+    "no-theme"
+   ],
+   "result": {
+    "bytes": 502,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "kind": "no-theme",
+    "out": "out.mgl",
+    "outcome": "ablated",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 2,
+    "sections_before": 2,
+    "sha256": "f8b33981ac76ce083f91e8881c5c986a967a869ff17d3ac8495f1dfe99fd407b",
+    "status": "ablated",
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--kind",
+    "no-register"
+   ],
+   "result": {
+    "bytes": 578,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "kind": "no-register",
+    "out": "out.mgl",
+    "outcome": "ablated",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 2,
+    "sections_before": 2,
+    "sha256": "e71f5f954a1ecd25b9895f2ccae3b349a056251174f3a9355fd7587eee45ab78",
+    "status": "ablated",
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "mgl",
+    "ablate",
+    "--input",
+    "tests/fixtures/mgl/harmony/mixed_meter.mgl",
+    "--kind",
+    "no-theme"
+   ],
+   "result": {
+    "bytes": 0,
+    "input": {
+     "name": "mixed_meter.mgl",
+     "sha256": "e7fe2c6d9b059603b8e4f92d231776c189dfde179853b765f9cf4282fe8a325c"
+    },
+    "kind": "no-theme",
+    "out": null,
+    "outcome": "not_applicable",
+    "schema": "mg.mgl.ablate/1",
+    "sections_after": 1,
+    "sections_before": 1,
+    "sha256": null,
+    "status": "not_applicable",
+    "written": false
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--param",
+    "energy",
+    "--value",
+    "0.3",
+    "--probe"
+   ],
+   "result": {
+    "bytes": 710,
+    "changed": [
+     {
+      "after": "SECTION INTRO 8 BARS { TYPE intro; TENSION 0.2; ENERGY 0.3 }",
+      "before": "SECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }",
+      "line": 7
+     },
+     {
+      "after": "SECTION THEME 16 BARS { TYPE chorus; ENERGY 0.3 }",
+      "before": "SECTION THEME 16 BARS { TYPE chorus; ENERGY 0.8 }",
+      "line": 8
+     }
+    ],
+    "energy": null,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "out": "out.mgl",
+    "param": "energy",
+    "probe": true,
+    "probe_track": null,
+    "schema": "mg.plan.set/1",
+    "section": null,
+    "sha256": "5f2ac3e9d28cfadb4b1e17accf600f86868954461b10e32d368a9cd96d531ac9",
+    "value": 0.3,
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--param",
+    "velocity",
+    "--value",
+    "0.375",
+    "--probe"
+   ],
+   "result": {
+    "bytes": 784,
+    "changed": [],
+    "energy": null,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "out": "out.mgl",
+    "param": "velocity",
+    "probe": true,
+    "probe_track": "E03_DRUMS",
+    "schema": "mg.plan.set/1",
+    "section": null,
+    "sha256": "2379b50e684a678b3ddd421109c9f8db185db5d2ac8f8dda33f4c9f6411e87e2",
+    "value": 0.375,
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--param",
+    "swing",
+    "--value",
+    "1.0",
+    "--probe"
+   ],
+   "result": {
+    "bytes": 783,
+    "changed": [],
+    "energy": null,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "out": "out.mgl",
+    "param": "swing",
+    "probe": true,
+    "probe_track": "E03_SWING",
+    "schema": "mg.plan.set/1",
+    "section": null,
+    "sha256": "321bec67f836323cf39542ac358d354b9dd1a35775f9109c0f8342c8845b06a4",
+    "value": 1.0,
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--param",
+    "density",
+    "--value",
+    "0.7",
+    "--probe"
+   ],
+   "result": {
+    "bytes": 736,
+    "changed": [
+     {
+      "after": "TRACK BASS { DENSITY 0.7; ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }",
+      "before": "TRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }",
+      "line": 11
+     },
+     {
+      "after": "TRACK LEAD { DENSITY 0.7; ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }",
+      "before": "TRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }",
+      "line": 12
+     }
+    ],
+    "energy": null,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "out": "out.mgl",
+    "param": "density",
+    "probe": true,
+    "probe_track": null,
+    "schema": "mg.plan.set/1",
+    "section": null,
+    "sha256": "7ac98b9a170846b9864d8a324567db3371068e7c3798545a2fa65560a64a5f51",
+    "value": 0.7,
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/arrangement/five_minute.mgl",
+    "--param",
+    "tension",
+    "--value",
+    "0.5",
+    "--energy",
+    "1.0"
+   ],
+   "result": {
+    "bytes": 1619,
+    "changed": [
+     {
+      "after": "SECTION INTRO 8 BARS { TYPE intro; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION INTRO 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }",
+      "line": 9
+     },
+     {
+      "after": "SECTION VERSE_A 32 BARS { TYPE verse; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION VERSE_A 32 BARS { TYPE verse; ENERGY 0.5; TENSION 0.4 }",
+      "line": 10
+     },
+     {
+      "after": "SECTION CHORUS_A 24 BARS { TYPE chorus; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION CHORUS_A 24 BARS { TYPE chorus; ENERGY 0.8; TENSION 0.6 }",
+      "line": 11
+     },
+     {
+      "after": "SECTION BRIDGE 16 BARS { TYPE bridge; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION BRIDGE 16 BARS { TYPE bridge; ENERGY 0.4 TO 0.9; TENSION 0.8 }",
+      "line": 12
+     },
+     {
+      "after": "SECTION VERSE_B 32 BARS { TYPE verse; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION VERSE_B 32 BARS { TYPE verse; ENERGY 0.6 }",
+      "line": 13
+     },
+     {
+      "after": "SECTION CHORUS_B 24 BARS { TYPE chorus; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION CHORUS_B 24 BARS { TYPE chorus; ENERGY 0.9 }",
+      "line": 14
+     },
+     {
+      "after": "SECTION OUTRO 14 BARS { TYPE outro; TENSION 0.5; ENERGY 1 }",
+      "before": "SECTION OUTRO 14 BARS { TYPE outro; ENERGY 0.5 TO 0.1 }",
+      "line": 15
+     }
+    ],
+    "energy": 1.0,
+    "input": {
+     "name": "five_minute.mgl",
+     "sha256": "ba3f95059c08a49cb9ec4552b6fd899f8dead0616a7bc93b3ba47905d09c633f"
+    },
+    "out": "out.mgl",
+    "param": "tension",
+    "probe": false,
+    "probe_track": null,
+    "schema": "mg.plan.set/1",
+    "section": null,
+    "sha256": "617ad5130c2c6f315b216a1c7838c2ed04b347ee4a5efe74df784db0913aebf3",
+    "value": 0.5,
+    "written": true
+   }
+  },
+  {
+   "args": [
+    "plan",
+    "set",
+    "--input",
+    "tests/fixtures/mgl/compile/reference.mgl",
+    "--param",
+    "energy",
+    "--value",
+    "0.6",
+    "--section",
+    "INTRO"
+   ],
+   "result": {
+    "bytes": 710,
+    "changed": [
+     {
+      "after": "SECTION INTRO 8 BARS { TYPE intro; TENSION 0.2; ENERGY 0.6 }",
+      "before": "SECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }",
+      "line": 7
+     }
+    ],
+    "energy": null,
+    "input": {
+     "name": "reference.mgl",
+     "sha256": "ee32469e39677c23fc9e8c11503c6b3e4a9dbab013c34e16921fc720ce44b96f"
+    },
+    "out": "out.mgl",
+    "param": "energy",
+    "probe": false,
+    "probe_track": null,
+    "schema": "mg.plan.set/1",
+    "section": "INTRO",
+    "sha256": "3483fd6c4878bf305f1c687f837acfb7a7dedcbced190dc9153ba3d12db0b750",
+    "value": 0.6,
+    "written": true
+   }
+  }
+ ],
+ "note": "MG-918 condition-9 fixture: results of the real studio (midigenesis_studio_core) on development plans, regenerated by cli.r7_mgl_ablate and cli.r7_plan_set; the output file is named out.mgl.",
+ "schema": "mg.r7.real_outputs/1"
+}
