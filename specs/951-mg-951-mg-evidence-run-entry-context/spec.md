@@ -14,6 +14,16 @@ Python script, given a thin context object (the studio client and `write`) that 
 Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5: rows O3 and O10, inputs 5.1, record
 identity 5.3, no-peek 5.5.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does each forwarded studio call start its own short `mg_evidence run step` process, or does one long-lived helper serve all calls? → A: One short step process per call; it reads and appends the run folder's state files and exits. There is no daemon to hang or orphan, the studio call is itself a process, and the per-call cost is small next to a studio run.
+- Q: Is the call file the analysis hands to a step scanned by the secret-like refusal? → A: No. The refusal (MG-908) applies to the command line, which holds only the run folder and the call-file path. The call file holds the same product arguments and request the Python Context passes today, and the request still reaches the studio on stdin, never in argv.
+- Q: What happens to the transient RUN_OUT/.mg-run/ folder when a run is killed? → A: It stays until the next run into the same output folder, which removes it together with the earlier run files before starting. run-all's resume removes the whole entry folder before re-running it (MG-950). A finished run never leaves it behind.
+- Q: Do entries that are not yet migrated also run through the forwarding context? → A: Yes. Every one of the 42 analyses runs through `analysis-step`. The forwarding context offers every attribute and method analyses use today: root, entry, mode, mock, seeds, out_dir, bin_dirs, fixture_manifest, songs_dir, run_id, fallback_active, methods_refused, notes, last_poll, calls, exclusions, seq, rel, short, song_path, keep_song, studio, workspace_import, mcp, legacy, recorded, exclude, log and check.
+- Q: Does the analysis step import the statistics package the way the old runner did, so its call log and cluster counts are still collected? → A: Yes. The step clears stats.CALLS and stats.CLUSTER_BOOTSTRAPS before loading the module, as Run.analyze does, and reports them afterwards. The tool writes one `stats` attempt line per call and applies the cluster-count gate to the reported counts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run one entry through the evidence tool (Priority: P1)
@@ -175,12 +185,16 @@ same exits (0, 7 freeze_mismatch, 7 fixture_mismatch) and the same results/run.j
   scripts/experiments/run_experiment.py analysis-step --state RUN_OUT/.mg-run/state.json`. The interpreter is
   `--python`, else MG_EVIDENCE_PYTHON, else `python` on PATH. The step loads the entry's analysis module, gives it a
   forwarding context with the Python Context's attributes and methods, and reports the result, the exception (type
-  name and last line), RAW_TABLE_NOT_REPRESENTABLE, the statistics calls and the cluster counts to the tool.
+  name and last line), RAW_TABLE_NOT_REPRESENTABLE, the statistics calls (stats.CALLS, cleared before loading) and the cluster counts
+  (stats.CLUSTER_BOOTSTRAPS, cleared before loading) to the tool, which writes one `stats` attempt line per call.
+  Every one of the 42 analyses, migrated or not, runs through this step.
 - **FR-005**: The forwarding context's methods MUST forward to `mg_evidence run step <kind> --run RUN_OUT --call
   FILE`. The kinds are studio, setup (workspace import), mcp, legacy, keep-song, song-path, exclude, note and
   recorded. Each kind writes the same attempt line, recorded file, listing line and kept songs as the Python Context
   method of the same name. Call details travel in a JSON file, never in argv. Step state (seq, call count, kept songs,
-  notes, exclusions) is kept in the run folder, so steps run one at a time in the analysis's order.
+  notes, exclusions) is kept in the run folder, so steps run one at a time in the analysis's order. Each call is one
+  short step process, and the call file is not scanned by the command-line secret refusal (the request still goes to the
+  studio on stdin).
 - **FR-006**: The studio step MUST reproduce Context.studio: program allow-list (ValueError otherwise), configuration
   folder (RuntimeError otherwise), `studio <args> --json`, `--request -` with the sorted-key JSON request on stdin,
   the Qt path environment plus any perturbation env and cwd (the attempt line records only the label, the variable
