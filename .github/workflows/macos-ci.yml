@@ -1,19 +1,27 @@
 name: macos-ci
 
-# macOS arm64 compatibility CI (MAC-CI-001, docs/lab/macos.md). Development builds and dev fixtures only: macOS is not
-# a platform of record, nothing here signs, notarizes, packages or publishes, and no secret or provider is used.
-# Two parallel jobs on the standard (free for public repositories) Apple Silicon runner with Xcode 27.2 selected:
-#   core: the Qt-free core tree (macos-appleclang-core presets), its build and its ctest suite.
-#   qt:   the full tree with Homebrew Qt 6 (macos-appleclang presets), its build and the full ctest suite offscreen.
-# Each job keeps to a 30 minute budget: compiles go through the repository's opt-in sccache hook
-# (cmake/MidiGenesisCompilerCache.cmake), with the cache restored and saved by actions/cache.
+# macOS arm64 compatibility CI (MAC-CI-001, docs/lab/macos.md). Development builds and dev fixtures only: macOS is a
+# development platform, Windows stays the only platform for runs of record. Nothing here signs, notarizes, packages or
+# publishes, and no secret or provider is used. Standard Apple Silicon runners (free for public repositories), Xcode 27.2
+# selected, Qt 6.8.3 pinned (the windows-ci and linux-ci version).
+#
+# Budget: the whole workflow in under 30 minutes, also with a cold compiler cache. A cold full-tree build takes about
+# 44 minutes on one 3-core runner, so the compile is split:
+#   compile (5 parallel shards): each shard compiles every fifth object file of the full tree (macos-appleclang) and
+#            saves its sccache cache. Failures here are ignored; the build jobs below are the check.
+#   core:    restores all shard caches, builds the Qt-free core tree (macos-appleclang-core) with cache hits and runs its
+#            ctest suite (governance/docs excluded as in the core test preset).
+#   qt:      restores all shard caches, builds the full tree with cache hits and runs the full-tree tests that the core
+#            job does not already run (governance, docs, Qt, studio, workspace and tool tests), offscreen.
+# Every job builds in the same folder (build/ci), so core objects of both trees have identical command lines and share
+# cache entries. Compiles go through the repository's opt-in sccache hook (cmake/MidiGenesisCompilerCache.cmake); the
+# build itself downloads nothing (sccache and Qt are installed by the job before configure).
 # Known macOS gaps are listed with their docs/lab/macos.md register ids in .github/macos/*.txt. A listed build target
-# may fail and a listed test is not run; any other build failure or test failure fails the job, so a new regression
-# shows up at once. When a listed item is fixed, remove its line.
+# may fail and a listed test is not run; any other build failure or test failure fails the job.
 
 on:
   push:
-    branches: [main, platform/macos-arm64]
+    branches: [main, platform/macos-arm64, integ/platforms]
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
@@ -38,86 +46,187 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: '1'
   HOMEBREW_NO_ANALYTICS: '1'
   MIDIGENESIS_SCCACHE: 'ON'
-  SCCACHE_CACHE_SIZE: 3G
+  SCCACHE_DIR: ${{ github.workspace }}/.sccache
+  SCCACHE_CACHE_SIZE: 4G
+  # Part of every cache key: a change of Xcode, Qt or preset starts a fresh cache.
+  MG_CACHE_TAG: xcode27.2-qt6.8.3-macos-appleclang
+  MG_SHARDS: '5'
 
 jobs:
-  core:
-    name: macOS arm64 Qt-free core (AppleClang)
+  compile:
+    name: compile shard ${{ matrix.shard }}/5
     runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 27.2 and install sccache
         run: |
           sudo xcode-select -s /Applications/Xcode_27.2.app
           clang++ --version
-          cmake --version
-          ninja --version
           brew install sccache
-      - name: Restore compiler cache
+      - name: Install Qt 6.8.3 (macOS, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: mac
+          target: desktop
+          arch: clang_64
+          modules: qtmultimedia
+          cache: true
+      - name: Restore compiler cache (newest merged cache)
         uses: actions/cache/restore@v4
         with:
           path: .sccache
-          key: macos-core-sccache-${{ github.sha }}
-          restore-keys: macos-core-sccache-
-      - name: Configure (macos-appleclang-core)
-        run: cmake --preset macos-appleclang-core
-      - name: Build Release
-        run: cmake --build --preset macos-appleclang-core-release
+          key: macos-${{ env.MG_CACHE_TAG }}-all-${{ github.sha }}
+          restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
+      - name: Configure (macos-appleclang into build/ci)
+        run: cmake --preset macos-appleclang -B build/ci
+      - name: Compile this shard's object files
+        run: |
+          ninja -C build/ci -f build-Release.ninja -t targets all | sed -nE 's/^(.*\.o): .*/\1/p' \
+            | awk -v n="$MG_SHARDS" -v s="${{ matrix.shard }}" 'NR % n == s' > "$RUNNER_TEMP/objects.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/objects.txt" | tr -d ' ') object files in this shard"
+          xargs ninja -C build/ci -f build-Release.ninja -k 0 < "$RUNNER_TEMP/objects.txt" > "$RUNNER_TEMP/compile.log" 2>&1 \
+            || echo "some objects failed (checked by the build jobs): $(grep -c '^FAILED: ' "$RUNNER_TEMP/compile.log")"
       - name: Compiler cache statistics
         if: always()
         run: sccache --show-stats || true
-      - name: Save compiler cache
+      - name: Save this shard's cache
         if: always()
         uses: actions/cache/save@v4
         with:
           path: .sccache
-          key: macos-core-sccache-${{ github.sha }}
-      - name: Test Release (known macOS gaps not run)
+          key: macos-${{ env.MG_CACHE_TAG }}-s${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
+
+  core:
+    name: macOS arm64 Qt-free core (AppleClang)
+    needs: compile
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # evidence tests resolve recorded revisions
+      - name: Select Xcode 27.2 and install sccache
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          brew install sccache
+      - name: Restore shard cache 0
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s0
+          key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 1
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s1
+          key: macos-${{ env.MG_CACHE_TAG }}-s1-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 2
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s2
+          key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 3
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s3
+          key: macos-${{ env.MG_CACHE_TAG }}-s3-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 4
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s4
+          key: macos-${{ env.MG_CACHE_TAG }}-s4-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Merge the shard caches
+        run: |
+          mkdir -p .sccache
+          for d in .sccache-s*; do [ -d "$d" ] && rsync -a "$d/" .sccache/ && rm -rf "$d"; done
+          du -sh .sccache
+      - name: Configure (macos-appleclang-core into build/ci)
+        run: cmake --preset macos-appleclang-core -B build/ci
+      - name: Build Release
+        run: cmake --build build/ci --config Release
+      - name: Compiler cache statistics
+        if: always()
+        run: sccache --show-stats || true
+      - name: Test Release (governance/docs as in the core preset; known macOS gaps not run)
         run: |
           grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-core.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/exclude.txt"
-          echo "Not run here ($(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps, .github/macos/known-test-failures-core.txt)"
-          ctest --preset macos-appleclang-core-release -j 4 --timeout 600 --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+          echo "Not run here: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps (.github/macos/known-test-failures-core.txt)"
+          ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
+            -E '^(governance|docs)\.' --exclude-from-file "$RUNNER_TEMP/exclude.txt"
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: macos-core-test-logs
-          path: build/macos-appleclang-core/Testing/Temporary/
+          path: build/ci/Testing/Temporary/
           if-no-files-found: ignore
 
   qt:
-    name: macOS arm64 full tree with Qt 6 (AppleClang)
+    name: macOS arm64 full tree with Qt 6.8.3 (AppleClang)
+    needs: compile
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
-      SCCACHE_DIR: ${{ github.workspace }}/.sccache
       QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode 27.2, install sccache and Qt 6 (Homebrew qtbase, qtmultimedia)
+        with:
+          fetch-depth: 0  # evidence tests resolve recorded revisions
+      - name: Select Xcode 27.2 and install sccache
         run: |
           sudo xcode-select -s /Applications/Xcode_27.2.app
-          clang++ --version
-          cmake --version
-          ninja --version
-          brew install sccache qtbase qtmultimedia
-          brew list --versions qtbase qtmultimedia
-      - name: Restore compiler cache
+          brew install sccache
+      - name: Install Qt 6.8.3 (macOS, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: mac
+          target: desktop
+          arch: clang_64
+          modules: qtmultimedia
+          cache: true
+      - name: Restore shard cache 0
         uses: actions/cache/restore@v4
         with:
-          path: .sccache
-          key: macos-qt-sccache-${{ github.sha }}
-          restore-keys: macos-qt-sccache-
-      - name: Configure (macos-appleclang)
-        run: cmake --preset macos-appleclang
+          path: .sccache-s0
+          key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 1
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s1
+          key: macos-${{ env.MG_CACHE_TAG }}-s1-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 2
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s2
+          key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 3
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s3
+          key: macos-${{ env.MG_CACHE_TAG }}-s3-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Restore shard cache 4
+        uses: actions/cache/restore@v4
+        with:
+          path: .sccache-s4
+          key: macos-${{ env.MG_CACHE_TAG }}-s4-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Merge the shard caches
+        run: |
+          mkdir -p .sccache
+          for d in .sccache-s*; do [ -d "$d" ] && rsync -a "$d/" .sccache/ && rm -rf "$d"; done
+          du -sh .sccache
+      - name: Configure (macos-appleclang into build/ci)
+        run: cmake --preset macos-appleclang -B build/ci
       # Every target is built (-k 0); only the targets listed in .github/macos/known-build-failures.txt may fail.
       - name: Build Release (known macOS gaps may fail, nothing else)
         run: |
           set +e
-          cmake --build --preset macos-appleclang-release -- -k 0 > "$RUNNER_TEMP/build.log" 2>&1
+          cmake --build build/ci --config Release -- -k 0 > "$RUNNER_TEMP/build.log" 2>&1
           status=$?
           set -e
           grep -E '^FAILED: |error:' "$RUNNER_TEMP/build.log" | head -200 || true
@@ -142,17 +251,22 @@ jobs:
       - name: Compiler cache statistics
         if: always()
         run: sccache --show-stats || true
-      - name: Save compiler cache
+      - name: Save the merged cache for the next run's shards
         if: always()
         uses: actions/cache/save@v4
         with:
           path: .sccache
-          key: macos-qt-sccache-${{ github.sha }}
-      - name: Test Release offscreen (known macOS gaps not run)
+          key: macos-${{ env.MG_CACHE_TAG }}-all-${{ github.sha }}-${{ github.run_attempt }}
+      # The core job runs the core tree's tests (minus governance/docs); here they are not run a second time.
+      - name: Test Release offscreen (tests the core job does not run; known macOS gaps not run)
         run: |
-          grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-qt.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/exclude.txt"
-          echo "Not run here ($(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps, .github/macos/known-test-failures-qt.txt)"
-          ctest --preset macos-appleclang-release -j 4 --timeout 600 --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+          cmake --preset macos-appleclang-core -B build/core-names > /dev/null
+          ctest --test-dir build/core-names -N | sed -nE 's/^ *Test +#[0-9]+: (.*)$/\1/p' | grep -vE '^(governance|docs)\.' > "$RUNNER_TEMP/exclude.txt"
+          echo "In the core job: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') tests"
+          grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-qt.txt | sed 's/[[:space:]]*#.*//' >> "$RUNNER_TEMP/exclude.txt"
+          ctest --test-dir build/ci -C Release -N --exclude-from-file "$RUNNER_TEMP/exclude.txt" | tail -1
+          ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
+            --exclude-from-file "$RUNNER_TEMP/exclude.txt"
       - name: Upload build and test logs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -160,5 +274,5 @@ jobs:
           name: macos-qt-logs
           path: |
             ${{ runner.temp }}/build.log
-            build/macos-appleclang/Testing/Temporary/
+            build/ci/Testing/Temporary/
           if-no-files-found: ignore
