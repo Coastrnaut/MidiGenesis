@@ -178,6 +178,7 @@ void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.c
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio_lab.cpp).
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
+void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)

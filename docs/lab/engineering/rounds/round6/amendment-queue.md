@@ -288,3 +288,74 @@ key disappears. No registered input, holdout or backup was read.
    The stop at `no_policy_parameter` is unchanged. Real fixtures: tests/r6/e14/fixtures/provider-send-mock-<fault>.json
    for all 7 faults (scratch project with consent and a budget session, policy none). Each gives exit 10,
    `failed:<fault>`, 1 call, mock, settled. Test: `research.r6_e14` (59 checks).
+
+## Chores C23 and C24 (slot-4 agent, branch chore/c23-c24-sccache-job-budget, 2026-12-07; lead chores, reversible)
+
+### (m) C23: a compiler server started inside a build-token job lost its console host (0xC0000142 on every compile)
+
+- **Finding** (lead, 2026-12-06): for hours every compile through the shared sccache server (port 4226) failed at once
+  with cl.exe exit 0xC0000142 (STATUS_DLL_INIT_FAILED), until the server was restarted. A server the lead started from
+  its own shell worked (22:30, and again from 22:56 with SCCACHE_IDLE_TIMEOUT=0: 2300+ compiles, 0 errors); the server
+  a client started inside an agent build after the first one hit sccache's 600 s idle timeout failed 629 compiles.
+- **Root cause**: sccache starts its server with a new hidden console of its own, and that console's host
+  (conhost.exe) is created in the same job as the server. When the server is started from inside a build, that job is
+  mg_job_run's (tools/job_run, chore C6). When the build command ends, mg_job_run ended every leftover process in its
+  job except sccache.exe and mspdbsrv.exe, so it ended the server's conhost.exe. The server lived on attached to a dead
+  console, and every cl.exe it started from then on inherited that console and failed during loader init with
+  0xC0000142. A restart from a shell outside any runner gave the server a console host nobody ends, which is why
+  restarts helped. The idle timeout was the trigger (it made the next build start the server inside its job), not the
+  cause; the job itself, the inherited handles and the error mode are not the cause either (a server started inside a
+  job whose conhost survives works).
+- **Evidence** (private port and cache only; the shared server on 4226 was never stopped, restarted or reconfigured):
+  - `sccache --start-server` with SCCACHE_SERVER_PORT=4291, run plainly: 3 of 3 compiles of fresh sources OK; the
+    server has its own conhost.exe child.
+  - The same through the old `mg_job_run sccache --start-server` (ports 4292, 4293): the runner printed
+    `mg_job_run: ended leftover process 74220 (conhost.exe)`, the server had no conhost child left, 3 of 3 compiles
+    failed (`Compiler not supported: ""`), and the server's debug log shows `compiler status: exit code: 0xc0000142`
+    for every compiler probe.
+  - The live shared server (pid 77180, started by the lead at 22:56) has its own conhost.exe child, as the theory needs.
+  - After the fix, the same through the new runner (port 4294): no conhost ended, the server keeps its own conhost.exe
+    child, 3 of 3 compiles OK and no 0xc0000142 in its log. With no server on port 4295, a runner call started one
+    there through the pre-start (about 0.1 s per call, also when a server already listens). The private servers on
+    4291..4295 were stopped afterwards; the shared server on 4226 (pid 77180) was left as it was.
+  - Observation (d), the opposite case: a server started by a client inside a build works for the rest of that build
+    and breaks only when that build's runner ends; a server started from an agent shell whose command ran through the
+    token wrapper (and so through mg_job_run) breaks when that command ends. Observation (e), private servers failing
+    only at -j 8 with about 22 processes, matches neither the job nor the console and is the separate machine-wide
+    process-start failure under load already handled by the start retries (chore C16) and the error mode (chore C17);
+    not changed here.
+- **Change** (tools/job_run/main.cpp; code only, no Windows setting touched):
+  - The runner never ends a conhost.exe at the end of a command; a console host ends by itself once no process uses
+    its console, so the leftovers it hosted still go away.
+  - Before it creates its job, the runner pre-starts the shared server: when SCCACHE_DIR is set (cmake/msvc_env.cmake
+    sets it) and sccache.exe is on PATH, it runs `sccache --start-server` with SCCACHE_IDLE_TIMEOUT=0, no inherited
+    handles, its own hidden console and CREATE_BREAKAWAY_FROM_JOB (plain creation where a job above forbids breakaway),
+    bounded to 30 s. A server already listening makes it exit at once (about 0.1 s, "Address in use"); otherwise the
+    server starts outside the runner's job, so neither the end of the build nor a killed runner takes it down, and it
+    no longer idles out. MG_JOB_RUN_SCCACHE=0 turns the pre-start off.
+- **Tests**: governance.job_run now has 12 cases (regex in tests/governance/CMakeLists.txt). The test sets
+  MG_JOB_RUN_SCCACHE=0 so no case touches the real server.
+  - Case 10 `server_console_kept`: mg_error_mode_probe copied to sccache.exe starts itself as a server with its own
+    hidden console (as sccache does) under the runner; after the runner returns, the server starts a console child,
+    which must exit 0. Against the old runner the case fails with child exit c0000142 and
+    `ended leftover process ... (conhost.exe)`, the planted reproduction of the incident.
+  - Case 11 `prestart`: with a stand-in sccache.exe first on PATH and SCCACHE_DIR set, the stand-in records one
+    `--start-server` with SCCACHE_IDLE_TIMEOUT=0 before the command runs.
+  - Case 12 `prestart_off`: MG_JOB_RUN_SCCACHE=0 starts nothing.
+
+### (n) C24: mix_texture_reviewer context summary over its 8192-byte default budget
+
+- **Finding** (lead): the smallest mix_texture_reviewer summary of the 20-minute test plan was 8207 bytes, 15 over the
+  8192-byte default (MG-220 budget, bytes; tokens are estimated as bytes / 4), so compressContext refused it with
+  orch.ctx.budget_too_small.
+- **Why the suite stayed green**: the merge of MG-894 (section ENERGY scales velocities, so loud sections carry
+  three-digit mean velocities) added an exception for this one role in TestOrchContext::defaultsFitLongComposition
+  (tests/unit/test_orch_context.cpp): it accepted the refusal and checked the role only at twice the budget.
+- **Change** (src/orchestration/context_compression.cpp, mg_core, Qt-free): one more last-resort attempt after every
+  droppable class the role does not need is gone. Per-section features then leave out their `section` label, which the
+  sections list already holds in the same order with the same start bar as the feature's `from` (or `bar`), so no
+  information is lost and every needed class (velocities and bar registers for this role) stays. Every summary that
+  fit before is unchanged byte for byte, since the new attempt runs only where the old code refused.
+- **Tests**: the exception is gone. defaultsFitLongComposition now requires every built-in role to fit 8192 bytes
+  (and 2048 estimated tokens) with none of its needed classes omitted, and for a per-section summary checks that the
+  features map one to one, in order, onto the sections by start bar (and by label where present).

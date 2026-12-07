@@ -379,6 +379,8 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# Round 7 G5a (MG-924..MG-926): studio theory fixtures generate|check|write-manifest|check-definitions.
+include("${PROJECT_SOURCE_DIR}/tests/r7/theory_fixtures/cli_tests.cmake")
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 109
+Catalog version: mg.studio.catalog/1 minor 107
 
-Commands: 109. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 107. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -10602,6 +10602,470 @@ Output schema (`result`):
 }
 ```
 
+## studio theory fixtures generate
+
+the MG-725 theory fixture split (--split dev|test) or the version 2 set (--version 2 --root REPO) from C++, byte-identical to validity.py
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `generated`
+
+Examples:
+
+- `studio theory fixtures generate --split dev --out {outdir} --json` -> exit 0: the MG-725 version 1 development split, byte-identical to tests/r6/theory/fixtures/dev
+- `studio theory fixtures generate --split train --out {outdir} --json` -> exit 2: an unknown split is refused with studio.usage.params
+- `studio theory fixtures generate --split dev --out {outdir}/missing --json` -> exit 3: a missing output folder is studio.io.output
+- `studio theory fixtures generate --version 2 --split test --out {outdir} --json` -> exit 2: version 2 has only the development set
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "definitions": {
+      "description": "frozen definitions file whose sha256 the labels carry (default: the frozen version 1 sha256)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing folder; the files are written under <out>/<split>/",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "write into a non-empty <out>/<split>/ (same-named files are replaced, others left alone)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "version 2: the repository root holding the committed inputs (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "split": {
+      "description": "the MG-725 split: dev (1,605 files, committed) or test (36,264 files, pinned by group hashes)",
+      "enum": [
+        "dev",
+        "test"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "description": "1 (default): the MG-725 split; 2: the MG-874/882/887 version 2 set (dev only) under <out>/fixtures-v2/",
+      "enum": [
+        1,
+        2
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "split",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "groups": {
+      "description": "plan group -> {files, sha256 (set hash of the group's files)}",
+      "type": "object"
+    },
+    "manifest_sha256": {
+      "description": "version 2: sha256 of the regenerated manifest.json",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "generated"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "description": "{written, files}; written is false in a dry run",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_generate/1"
+      ],
+      "type": "string"
+    },
+    "set_sha256": {
+      "description": "set hash of every file, as the MG-725 manifest records it (dev paths prefixed dev/)",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "test"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "enum": [
+        1,
+        2
+      ],
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "split",
+    "definitions_sha256",
+    "files",
+    "groups",
+    "set_sha256",
+    "output",
+    "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures check
+
+the MG-725 fixture manifest check from C++ (validity.py `theory check` problems; --no-regenerate, --self-test)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio theory fixtures check --root {outdir}/missing --json` -> exit 3: a root without the committed fixtures is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "no_regenerate": {
+      "description": "check the committed files only (no regeneration of the dev and test splits)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "repository root holding tests/r6/theory/fixtures and the frozen definitions (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "self_test": {
+      "description": "also plant validity.py's seven defects in memory copies and require each to be reported",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures check-definitions
+
+the frozen theory definitions check from C++ (validity.py `theory check-definitions`; --self-test)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io)
+- Outcomes (`result.outcome`): `pass`, `fail`
+
+Examples:
+
+- `studio theory fixtures check-definitions --root {outdir}/missing --json` -> exit 3: a root without the frozen definitions is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "root": {
+      "description": "repository root holding the frozen definitions and the version 1 manifest (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "self_test": {
+      "description": "also check validity.py's three planted definitions defects",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio theory fixtures write-manifest
+
+the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `theory write-manifest`)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `written`
+
+Examples:
+
+- `studio theory fixtures write-manifest --root {outdir}/missing --out {outdir} --json` -> exit 3: a root without the existing manifest is studio.io.inputs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "out": {
+      "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)",
+      "type": "boolean"
+    },
+    "root": {
+      "description": "repository root holding the existing manifest and the frozen definitions (default: the working directory)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "action": {
+      "enum": [
+        "check",
+        "check-definitions",
+        "write-manifest"
+      ],
+      "type": "string"
+    },
+    "definitions_sha256": {
+      "type": "string"
+    },
+    "files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "written"
+      ],
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "problem_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "problems": {
+      "description": "validity.py problem strings, in its order",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "regenerated": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.theory_fixtures_check/1"
+      ],
+      "type": "string"
+    },
+    "self_test": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "outcome",
+    "problems",
+    "problem_count",
+    "definitions_sha256"
+  ],
+  "type": "object"
+}
+```
+
 ## studio run
 
 run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds
@@ -13492,991 +13956,6 @@ Output schema (`result`):
     "run",
     "stopped",
     "outcome"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats describe
-
-registered constants and validated method ids of the experiment statistics module (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats describe --json` -> exit 0: registered constants and validated method ids of the statistics module
-- `studio stats describe extra --json` -> exit 2: an extra word is a usage error
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {},
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "constants": {
-      "description": "every registered constant of the statistics module under its stats.py name (one source, research B1)",
-      "type": "object"
-    },
-    "generators": {
-      "properties": {
-        "bootstrap": {
-          "type": "string"
-        },
-        "power_permutation_multiverse": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "bootstrap",
-        "power_permutation_multiverse"
-      ],
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.describe/1"
-      ],
-      "type": "string"
-    },
-    "source": {
-      "type": "string"
-    },
-    "tolerance": {
-      "properties": {
-        "closed": {
-          "type": "number"
-        },
-        "resampled": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "closed",
-        "resampled"
-      ],
-      "type": "object"
-    },
-    "validated_methods": {
-      "description": "validated method id -> stats.py function (VALIDATED_METHODS)",
-      "type": "object"
-    }
-  },
-  "required": [
-    "schema",
-    "source",
-    "constants",
-    "validated_methods",
-    "tolerance",
-    "generators"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats paired
-
-paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats paired --params {"diffs": [0.4, -0.1, 0.7, 0.2, 0.0, 0.5]} --json` -> exit 0: Wilcoxon signed-rank test of paired differences
-- `studio stats paired --params {"diffs": [0.4, -0.1, 0.7], "test": "ttest"} --json` -> exit 2: an unknown test is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "alpha": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "alternative": {
-      "enum": [
-        "two-sided",
-        "greater",
-        "less"
-      ],
-      "type": "string"
-    },
-    "clusters": {
-      "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "items": {
-          "type": "number"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "diffs": {
-      "description": "paired differences (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    },
-    "hl": {
-      "type": "boolean"
-    },
-    "level": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "mde_power": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "reps": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "resamples": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "seed": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "test": {
-      "enum": [
-        "wilcoxon",
-        "sign",
-        "permutation"
-      ],
-      "type": "string"
-    },
-    "tost_margin": {
-      "description": "a positive number (0 is refused)",
-      "minimum": 0,
-      "type": "number"
-    },
-    "zero_method": {
-      "enum": [
-        "wilcox",
-        "pratt",
-        "drop"
-      ],
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
-  "properties": {
-    "alternative": {
-      "type": "string"
-    },
-    "estimable": {
-      "type": "boolean"
-    },
-    "hl": {
-      "description": "stats.py hodges_lehmann row",
-      "type": "object"
-    },
-    "mde": {
-      "description": "MDE of the one-sided Wilcoxon test (value, reached, note, n, target, alpha, reps, seed, bound, tol)",
-      "type": "object"
-    },
-    "method": {
-      "description": "validated method id (wilcoxon_signed_rank_exact, sign_test, permutation_test)",
-      "type": "string"
-    },
-    "n": {
-      "type": "integer"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "pairs": {
-      "type": "integer"
-    },
-    "reason": {
-      "description": "why the input is not estimable (no units; no non-zero differences)",
-      "type": "string"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.paired/1"
-      ],
-      "type": "string"
-    },
-    "test": {
-      "enum": [
-        "wilcoxon",
-        "sign",
-        "permutation"
-      ],
-      "type": "string"
-    },
-    "test_result": {
-      "description": "the full stats.py output of the test",
-      "type": "object"
-    },
-    "tost": {
-      "description": "stats.py tost_paired row",
-      "type": "object"
-    },
-    "zero_method": {
-      "type": "string"
-    },
-    "zeros": {
-      "type": "integer"
-    }
-  },
-  "required": [
-    "schema",
-    "test",
-    "method",
-    "alternative",
-    "n",
-    "pairs",
-    "zeros",
-    "test_result",
-    "estimable"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats proportion
-
-Wilson, Clopper-Pearson, exact binomial, rule of three, McNemar, Fisher, Newcombe and binomial MDE equal to stats.py (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats proportion --params {"k": 3, "n": 20} --json` -> exit 0: Wilson and Clopper-Pearson intervals, exact binomial test and rule of three of 3 in 20
-- `studio stats proportion --params {"k": 3} --json` -> exit 2: a count form needs all its counts
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "a": {
-      "description": "paired table: both arms succeed",
-      "minimum": 0,
-      "type": "integer"
-    },
-    "alpha": {
-      "description": "open interval (0, 1); single form: MDE level (default 0.05)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "alternative": {
-      "enum": [
-        "two-sided",
-        "greater",
-        "less"
-      ],
-      "type": "string"
-    },
-    "b": {
-      "description": "paired table: arm 1 only",
-      "minimum": 0,
-      "type": "integer"
-    },
-    "c": {
-      "description": "paired table: arm 2 only",
-      "minimum": 0,
-      "type": "integer"
-    },
-    "d": {
-      "description": "paired table: neither",
-      "minimum": 0,
-      "type": "integer"
-    },
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "k": {
-      "description": "single form: successes",
-      "maximum": 10000,
-      "minimum": 0,
-      "type": "integer"
-    },
-    "k1": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "k2": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "level": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "mde_power": {
-      "description": "open interval (0, 1); single form: binomial MDE at this power",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "n": {
-      "description": "single form: trials",
-      "maximum": 10000,
-      "minimum": 0,
-      "type": "integer"
-    },
-    "n1": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "n2": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "p0": {
-      "description": "single form: null rate of the binomial test (default 0.5)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "Keys outside the schema subset: p, reason (always present), estimate, wilson, clopper_pearson (single form). p is the p of the chosen alternative from the form's test (binomial, McNemar, Fisher), or null; reason is null, or why the input is not estimable (no trials; no pairs; an arm is empty); estimate is k / n or null; wilson and clopper_pearson are the stats.py [low, high] intervals, [null, null] with no trials.",
-  "properties": {
-    "a": {
-      "type": "integer"
-    },
-    "alternative": {
-      "type": "string"
-    },
-    "b": {
-      "type": "integer"
-    },
-    "binomial": {
-      "description": "stats.py binomial_exact output",
-      "type": "object"
-    },
-    "c": {
-      "type": "integer"
-    },
-    "d": {
-      "type": "integer"
-    },
-    "estimable": {
-      "type": "boolean"
-    },
-    "fisher": {
-      "description": "stats.py fisher_exact output",
-      "type": "object"
-    },
-    "form": {
-      "enum": [
-        "single",
-        "paired",
-        "independent"
-      ],
-      "type": "string"
-    },
-    "k": {
-      "type": "integer"
-    },
-    "k1": {
-      "type": "integer"
-    },
-    "k2": {
-      "type": "integer"
-    },
-    "level": {
-      "type": "number"
-    },
-    "mcnemar": {
-      "description": "stats.py mcnemar_exact {p, p_two_sided, p_greater, p_less, b, c, n_discordant}",
-      "type": "object"
-    },
-    "mde": {
-      "description": "binomial MDE {value, power, alpha, p0, n, note}",
-      "type": "object"
-    },
-    "n": {
-      "type": "integer"
-    },
-    "n1": {
-      "type": "integer"
-    },
-    "n2": {
-      "type": "integer"
-    },
-    "odds_ratio": {
-      "description": "stats.py mcnemar_odds_ratio row",
-      "type": "object"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "p0": {
-      "type": "number"
-    },
-    "risk_difference": {
-      "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row",
-      "type": "object"
-    },
-    "rule_of_three": {
-      "description": "stats.py rule_of_three output",
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.proportion/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "form",
-    "alternative",
-    "level",
-    "estimable",
-    "overrides"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats association
-
-Spearman, Kendall, ICC(1), AUC, Cliff's delta, kappa, cluster mean t, correlation matrix, effective number and MTMM equal to stats.py (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats association --params {"method": "spearman", "x": [1, 2, 3, 4], "y": [2, 1, 4, 3]} --json` -> exit 0: Spearman rho of four pairs
-- `studio stats association --params {"method": "pearsonish"} --json` -> exit 2: an unknown method is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ci": {
-      "type": "boolean"
-    },
-    "clusters": {
-      "description": "cluster_mean_t: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "items": {
-          "type": "number"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "effective_number": {
-      "type": "boolean"
-    },
-    "groups": {
-      "description": "icc: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "items": {
-          "type": "number"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "high": {
-      "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    },
-    "interval": {
-      "description": "spearman/kendall: bootstrap row",
-      "type": "boolean"
-    },
-    "level": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "low": {
-      "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    },
-    "max_unknown": {
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "method": {
-      "enum": [
-        "spearman",
-        "kendall",
-        "icc",
-        "auc",
-        "cliff",
-        "kappa",
-        "cluster_mean_t",
-        "matrix",
-        "mtmm"
-      ],
-      "type": "string"
-    },
-    "methods": {
-      "type": "object"
-    },
-    "min_abs_rho": {
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "mu": {
-      "type": "number"
-    },
-    "pair_clusters": {
-      "description": "spearman/kendall: per cluster, a list of [x, y] pairs (stats.py clusters=)",
-      "items": {
-        "items": {
-          "items": {
-            "type": "number"
-          },
-          "type": "array"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "pearson": {
-      "type": "boolean"
-    },
-    "rater1": {
-      "description": "kappa labels; integer labels are given in a --data file (all strings or all integers)",
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "rater2": {
-      "description": "kappa labels, as rater1",
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "records": {
-      "description": "[{song, metric, value}] averaged per song (stats.py song_means)",
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "resamples": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "seed": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "songs": {
-      "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)",
-      "items": {
-        "items": {
-          "items": {
-            "type": "number"
-          },
-          "type": "array"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "table": {
-      "description": "{metric: {song: number or null}}",
-      "type": "object"
-    },
-    "traits": {
-      "type": "object"
-    },
-    "x": {
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    },
-    "y": {
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "Keys outside the schema subset: estimate (spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value; a number, or null when undefined), linkage (stats.py average_linkage merges [members_a, members_b, height]).",
-  "properties": {
-    "clusters": {
-      "description": "stats.py clusters_at",
-      "items": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "effective_number": {
-      "description": "stats.py effective_number",
-      "type": "object"
-    },
-    "effective_number_ci": {
-      "description": "stats.py effective_number_ci row",
-      "type": "object"
-    },
-    "kappa": {
-      "description": "stats.py cohen_kappa",
-      "type": "object"
-    },
-    "known_groups": {
-      "description": "stats.py known_groups",
-      "type": "object"
-    },
-    "matrix": {
-      "description": "stats.py correlation_matrix",
-      "type": "object"
-    },
-    "method": {
-      "type": "string"
-    },
-    "mtmm": {
-      "description": "stats.py mtmm",
-      "type": "object"
-    },
-    "n": {
-      "description": "number of (x, y) pairs",
-      "type": "integer"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "row": {
-      "description": "stats.py spearman_row, kendall_row or icc1 row",
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.association/1"
-      ],
-      "type": "string"
-    },
-    "test": {
-      "description": "stats.py cluster_mean_t",
-      "type": "object"
-    }
-  },
-  "required": [
-    "schema",
-    "method",
-    "overrides"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats adjust
-
-Holm per confirmatory family and BH per exploratory family of a multiplicity registry, or Holm/BH over a p list, equal to stats.py (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats adjust --params {"correction": "holm", "p": [0.01, 0.04, 0.03]} --json` -> exit 0: Holm over three p values
-- `studio stats adjust --params {"correction": "bonferroni", "p": [0.1]} --json` -> exit 2: an unknown correction is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "alpha": {
-      "description": "open interval (0, 1); holm, default 0.05",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "correction": {
-      "description": "list form",
-      "enum": [
-        "holm",
-        "bh"
-      ],
-      "type": "string"
-    },
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "ids": {
-      "description": "list form row ids (default: integer index)",
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    },
-    "p": {
-      "description": "list form: raw p values (null marks a test not run; give null entries in a --data file)",
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    },
-    "p_file": {
-      "description": "registry form: JSON file {key: number or null} of raw p values (read only)",
-      "type": "string"
-    },
-    "p_map": {
-      "description": "registry form: raw p values inline {key: number or null}",
-      "type": "object"
-    },
-    "q": {
-      "description": "open interval (0, 1); bh, default 0.05",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "registry": {
-      "description": "multiplicity registry file (read, never written); registry form",
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "families": {
-      "description": "stats.py adjust_families: {family: {kind, correction, rows}}",
-      "type": "object"
-    },
-    "form": {
-      "enum": [
-        "registry",
-        "list"
-      ],
-      "type": "string"
-    },
-    "rows": {
-      "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}",
-      "items": {
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.adjust/1"
-      ],
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "form"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats bootstrap
-
-Percentile, cluster and BCa bootstrap intervals of the mean or median equal to stats.py (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats bootstrap --params {"method": "percentile", "units": [1, 2, 3, 4]} --resamples 200 --json` -> exit 0: percentile interval of the mean over 200 resamples
-- `studio stats bootstrap --params {"method": "percentile", "clusters": [[1]]} --json` -> exit 2: percentile takes units
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "clusters": {
-      "description": "cluster, bca",
-      "items": {
-        "items": {
-          "type": "number"
-        },
-        "type": "array"
-      },
-      "type": "array"
-    },
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "effect": {
-      "description": "row label, default statistic",
-      "type": "string"
-    },
-    "level": {
-      "description": "open interval (0, 1)",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
-    },
-    "method": {
-      "enum": [
-        "percentile",
-        "cluster",
-        "bca"
-      ],
-      "type": "string"
-    },
-    "resamples": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "seed": {
-      "minimum": 0,
-      "type": "integer"
-    },
-    "statistic": {
-      "enum": [
-        "mean",
-        "median"
-      ],
-      "type": "string"
-    },
-    "units": {
-      "description": "percentile, bca",
-      "items": {
-        "type": "number"
-      },
-      "type": "array"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "method": {
-      "type": "string"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "row": {
-      "description": "stats.py percentile_bootstrap_ci, cluster_bootstrap_ci or bca_ci row",
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.bootstrap/1"
-      ],
-      "type": "string"
-    },
-    "statistic": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "method",
-    "statistic",
-    "row",
-    "overrides"
   ],
   "type": "object"
 }

@@ -13,7 +13,10 @@
 //   (g) empty and flat inputs: key null with reason, both profiles and inputs;
 //   (h) structure adherence: a flat section against a requested C major fails with "flat pitch-class distribution";
 //   (i) source scan of src/ and include/: the profile vectors and the 24-key rotation occur only in
-//       src/analysis/key_estimate.cpp; a planted copy in a temporary directory is detected.
+//       src/analysis/key_estimate.cpp (the product estimator) and src/theory/fixtures_v1.cpp (MG-926: the frozen
+//       theory-definitions section 12 procedure of the independent fixture generator, which must not use the product
+//       estimator, research review I1; it only recomputes the definitions' printed worked-example values); a planted
+//       copy in a temporary directory is detected.
 // Qt-free, offline; every preset.
 #include "mg_test_main.h"
 
@@ -336,12 +339,13 @@ MG_TEST_MAIN_ARGS(r6_key_modes_check, int argc, char** argv) {
         if (!found) fail("flat section: no section.key_estimate item");
     }
 
-    // (i) one estimator: profile vectors and the rotation only in src/analysis/key_estimate.cpp.
+    // (i) one product estimator: profile vectors and the rotation only in src/analysis/key_estimate.cpp, plus the
+    // independent fixture generator's frozen reference copy (MG-926, I1).
     const std::vector<std::string> needles = {firstFive(kKkMajor), firstFive(kKkMinor), firstFive(kTMajor), firstFive(kTMinor),
                                               "(i-k+12)%12"};
     {
         const auto hits = scan(root, {"src", "include"}, needles);
-        if (hits != std::set<std::string>{"src/analysis/key_estimate.cpp"}) {
+        if (hits != std::set<std::string>{"src/analysis/key_estimate.cpp", "src/theory/fixtures_v1.cpp"}) {
             std::string list;
             for (const auto& h : hits) list += " " + h;
             fail("profile tables or the 24-key rotation found in:" + list);
