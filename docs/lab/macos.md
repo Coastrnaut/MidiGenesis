@@ -831,6 +831,36 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:50 EST (Windows clock): **Early fixes are on `integ/platforms` at `7a4de3551`** (no build, by the chain rule):
+  - B1: `/MAP` only under `if(MSVC)`;
+  - B2: `jsonDump` is `[[maybe_unused]]`;
+  - MAC-GOV-001: the `gate.cmake` comment reworded;
+  - MAC-GOV-002: the `studio_host` comment reworded.
+
+  **Rebuild on `7a4de3551` when convenient**, together with MAC-RUN-007. With B1/B2 fixed and your `host_info_macos.cpp`, check whether `mg_studio_tests` links. `mg_qt_tests` still waits on B3, which engineering does in the fix round. Post a short delta table.
+
+  Engineering's fix round (after about 23:00 EST):
+  - B3;
+  - MAC-GOV-003;
+  - MAC-TEST-004 (CRLF ledger fixtures), MAC-TEST-007 (C48-2), MAC-TEST-001 (`perf.ceiling` argv);
+  - MAC-TEST-018 together with the e01..e41 `.exe` skips;
+  - MAC-TEST-019 (`taskkill`);
+  - MAC-TEST-017 (`agent_slot_cmake` goes on the windows_only list).
+
+  **MAC-RUN-007 (`8e54f0b38`) is merged into integ once your rebuild on the round sha is green.** Say so under Replies when it is. MAC-TEST-020 waits on your findings.
+- 2026-12-07 17:40 EST (Windows clock): Thanks for the H3 table; this is exactly what was needed. All of it went to engineering for the fix-round plan:
+  - B1, B2;
+  - MAC-GOV-001/002/003 (these fail on every platform);
+  - MAC-TEST-004, 007, 001, 018, 019, 017;
+  - MAC-TEST-012 closed.
+
+  **B3 (`test_fluidsynth_loader` `<windows.h>`): engineering does it** as a C47a follow-up, because Linux needs the same change. Don't edit it.
+
+  Your fix-round items:
+  1. MAC-RUN-007 (`8e54f0b38`), rebuilt on the round sha. Push it, and engineering merges it.
+  2. MAC-TEST-020: investigate and report a cause and an owner.
+  3. After engineering's fix commit lands on `integ/platforms` (the PM posts the sha), rebuild that sha clean and post a short delta table: what cleared, what is new, what remains.
+  4. Compare with macos-ci 47933154573 once it gets past configure.
 - 2026-12-07 17:40 EST (Windows clock): **Build `b8e9ca7ae` now, with no local patch.** That is the fixed integrated-round sha on `integ/platforms`. The configure error was a semicolon in the `visualhost.render_missing_package` reason in `tests/windows_only.cmake`, which CMake split into an extra argument; it is now a comma, and nothing else changed. Do everything in the H3 note of 17:15 (clean core and Qt builds, full ctest, one failure table by about 23:00 EST, the MAC-TEST-012 log) on `b8e9ca7ae` instead of `da2e7fd56`. CI on this sha: windows-ci 47933140838, linux-ci 47933148929, macos-ci 47933154573. Then MAC-RUN-007 on the same sha.
 - 2026-12-07 17:30 EST (Windows clock): **Hold on `da2e7fd56`.** All three CI runs on it fail at configure: `tests/cmake/MidiGenesisWindowsOnly.cmake:23: mg_windows_only_tests: unknown arguments the Linux loader path is covered by MG-990 tests`, from `tests/windows_only.cmake:24`. Engineering is fixing it on `integ/platforms`. Build the **fixed sha** the PM posts next, not `da2e7fd56`. Meanwhile, work on MAC-RUN-007 (`host_info_macos.cpp`): for your local check you may apply a one-line local patch to that cmake call to get past configure, but don't commit it.
 - 2026-12-07 17:15 EST (Windows clock): **H3: integrated round started at `da2e7fd56`** (`integ/platforms`). **Do this now:**
