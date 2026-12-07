@@ -23,6 +23,15 @@ public:
     std::vector<JValue> arr;
     std::vector<std::pair<std::string, JValue>> obj;  // insertion order kept
 
+    // Special members declared here and defaulted after the class: left implicit, clang with libstdc++ 13 defines them
+    // while std::pair<std::string, JValue> is still being instantiated and rejects the incomplete pair (fix round F1).
+    JValue();
+    JValue(const JValue&);
+    JValue(JValue&&) noexcept;
+    JValue& operator=(const JValue&);
+    JValue& operator=(JValue&&) noexcept;
+    ~JValue();
+
     bool isNull() const { return kind == Kind::Null; }
     bool has(const std::string& key) const;
     // Member access; throws std::runtime_error naming the key when missing.
@@ -35,8 +44,12 @@ public:
     const std::string& s() const;    // string
 };
 
-// Defined after the class: an in-class body that uses obj would instantiate std::pair<std::string, JValue> while JValue
-// is still incomplete, which clang with libstdc++ 13 rejects (fix round F1).
+inline JValue::JValue() = default;
+inline JValue::JValue(const JValue&) = default;
+inline JValue::JValue(JValue&&) noexcept = default;
+inline JValue& JValue::operator=(const JValue&) = default;
+inline JValue& JValue::operator=(JValue&&) noexcept = default;
+inline JValue::~JValue() = default;
 inline std::size_t JValue::size() const { return kind == Kind::Array ? arr.size() : obj.size(); }
 
 // Parses a whole JSON document; throws std::runtime_error with the byte offset on malformed input.

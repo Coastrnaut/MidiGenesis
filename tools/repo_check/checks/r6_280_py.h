@@ -28,6 +28,15 @@ struct V {
     std::vector<V> items;                         // List, Tuple
     std::vector<std::pair<std::string, V>> dict;  // Dict (string keys; dumped with sorted keys)
 
+    // Special members declared here and defaulted after the class: left implicit, clang with libstdc++ 13 defines them
+    // while std::pair<std::string, V> is still being instantiated and rejects the incomplete pair (fix round F1).
+    V();
+    V(const V&);
+    V(V&&) noexcept;
+    V& operator=(const V&);
+    V& operator=(V&&) noexcept;
+    ~V();
+
     bool isNone() const { return k == K::None; }
     bool isNumber() const { return k == K::Bool || k == K::Int || k == K::Float; }
     bool isSeq() const { return k == K::List || k == K::Tuple; }
@@ -38,8 +47,12 @@ struct V {
     void set(const std::string& key, V v);
 };
 
-// Defined after the struct: in-class bodies that use dict would instantiate std::pair<std::string, V> while V is still
-// incomplete, which clang with libstdc++ 13 rejects (fix round F1).
+inline V::V() = default;
+inline V::V(const V&) = default;
+inline V::V(V&&) noexcept = default;
+inline V& V::operator=(const V&) = default;
+inline V& V::operator=(V&&) noexcept = default;
+inline V::~V() = default;
 inline const V& V::get(std::string_view key) const {
     static const V none;
     if (k != K::Dict) return none;
