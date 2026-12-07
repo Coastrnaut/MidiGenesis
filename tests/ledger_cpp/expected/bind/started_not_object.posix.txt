@@ -1,0 +1,15 @@
+exit 0
+--- stdout
+setup_tasks.py exit 0
+started_utc 2026-04-04T04:04:04+00:00
+bound specs/907-mg-907-not-object
+--- stderr
+--- files
+.autonomy/ledger.json=caca0568434e97e497b463e2b69cc164397f4f3a1ecc418e9856ab87bbd4a103
+docs/lab/engineering/autocreator.md=e973309e4b4815fbbda80d6469eac2926e132317960d10683af502be3726a7ef
+docs/lab/engineering/rounds/archive/autocreator-round4.md=1d67c304b54d50854144e40938c835c7fcfb85fbb354175dbf7ce0db58ef5cdb
+docs/lab/engineering/rounds/round10/round10-plan.md=31872d027fbbbaae216313c36fb929771af649fd333e857ddf63511a2d829ec7
+docs/lab/engineering/rounds/round7/round7-plan.md=84c77b073bed68bdbb4101a028a0035a4165d454a0711fd7e8e02eeabd927d8f
+specs/907-mg-907-not-object/plan.md=name
+specs/907-mg-907-not-object/spec.md=name
+specs/907-mg-907-not-object/started.json=26534abccaaf63a0e98d621910265ae11dac5c905a784004b936c00c31f99114
