@@ -46,6 +46,15 @@ struct CompileOptions {
     gen::EngineFamily engineFamily = gen::EngineFamily::Declared;
 };
 
+// Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).
+struct FamilyFallback {
+    std::string track, section;
+    std::string requested;      // the engine that refused (the family's pick, or the declared engine when kept)
+    std::string used;           // the fallback engine that wrote the section; empty = left silent
+    std::string code;           // the refusing engine's diagnostic code
+    bool familyPick = false;    // the refusing engine was the family's own engine (a substitute, or any Declared cell)
+};
+
 // MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).
 struct FamilyCounts {
     std::size_t engineCells = 0;     // ENGINE cells
@@ -53,6 +62,8 @@ struct FamilyCounts {
     std::size_t keptDeclared = 0;    // stayed declared (pick equals the declared engine, short chain, no candidate)
     std::size_t fallback = 0;        // the realising engine failed in the section and the MG-636 fallback wrote it
     std::size_t authoredCells = 0;   // THEME and PHRASE cells (identical across families)
+    std::size_t ownEngine = 0;       // chore C19: realised by the family's own engine (Declared: the plan's), no fallback
+    std::vector<FamilyFallback> fallbacks;  // chore C19: one row per fallback cell, in compile order
 };
 
 enum class SourceKind { Track, Section, Chord, Notes };

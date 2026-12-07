@@ -344,7 +344,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                       "originality-screen",  // MG-893: export --originality-screen
-                                      "composite"};      // MG-895: studio analyze --composite
+                                      "composite",       // MG-895: studio analyze --composite
+                                      "no-regenerate", "self-test"};  // MG-926: theory fixtures check
 
 struct Parsed {
     std::vector<std::string> words;
@@ -701,6 +702,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
             for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
                 if (p.has(k)) params[k] = p.get(k);
+            // MG-924..926: theory fixtures generate | check | check-definitions | write-manifest.
+            for (const char* k : {"split", "definitions", "root"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (row->name.rfind("theory fixtures", 0) == 0 && p.has("version")) {
+                auto j = Json::parse(p.get("version"));
+                params["version"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("version"));
+            }
+            if (p.has("no-regenerate")) params["no_regenerate"] = true;
+            if (p.has("self-test")) params["self_test"] = true;
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
