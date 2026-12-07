@@ -1,7 +1,7 @@
 # MG-903 `studio stats power`: hand-built entries (data/power-entries.md), units texts and designs only. Fields: capture | exit | words.
 power-entry | 0 | stats power --entry e-2 --experiments {here}/data/power-entries.md --params '{"searches": false}' --reps 2000
 power-entry-census | 0 | stats power --entry E7 --experiments {here}/data/power-entries.md
-power-units | 0 | stats power --params '{"units_text": "n = 12 pairs; sign test, d 0.5", "searches": false, "reps": 1000, "seed": 5}'
+power-units | 0 | stats power --params '{"units_text": "n = 12 pairs, sign test, d 0.5", "searches": false, "reps": 1000, "seed": 5}'
 power-units-precision | 0 | stats power --params '{"units_text": "precision-only, half-width <= 0.08, n = 40"}'
 power-design-retrodesign | 0 | stats power --params '{"design": {"test": "retrodesign", "true_effect": 0, "se": 0.3}}'
 power-design-wilcoxon-search | 0 | stats power --params '{"design": {"test": "wilcoxon", "n": 10, "effect": 0.9, "search": true}}' --reps 1000

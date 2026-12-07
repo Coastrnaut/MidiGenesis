@@ -409,7 +409,7 @@ bool sameJson(const mg::Json& got, const mg::Json& want, std::string& where, con
     }
     bool ok;
     if (want.isInt()) ok = got.isInt() && got.asInt() == want.asInt();
-    else if (want.isDouble()) ok = got.isDouble() && bitsOf(got.asDouble()) == bitsOf(want.asDouble());
+    else if (want.type() == mg::Json::Type::Double) ok = got.type() == mg::Json::Type::Double && bitsOf(got.asDouble()) == bitsOf(want.asDouble());
     else ok = got.dump() == want.dump();
     if (!ok) where = path + ": C++ " + got.dump() + " vs stats.py " + want.dump();
     return ok;
@@ -420,7 +420,12 @@ mg::Json powerCall(const std::string& fn, const mg::Json& a) {
     const auto& v = a.asArray();
     auto d = [&](std::size_t i, double def) { return i < v.size() ? pyNumber(v[i]) : def; };
     auto value = [](double x) { return mg::Json(x); };
-    if (fn == "retrodesign") return retrodesign(d(0, 0), d(1, 0), d(2, 0.05));
+    if (fn == "retrodesign") {  // the row echoes its inputs with their Python types (an int stays an int), as the command does
+        mg::Json r = retrodesign(d(0, 0), d(1, 0), d(2, 0.05));
+        const char* keys[] = {"true_effect", "se", "alpha"};
+        for (std::size_t i = 0; i < v.size() && i < 3; ++i) r[keys[i]] = v[i];
+        return r;
+    }
     if (fn == "power_tost") return powerTost(v[0].asInt(), d(1, 0), d(2, 0.0), d(3, 1.0), d(4, 0.05));
     if (fn == "wilson_halfwidth") return value(wilsonHalfwidth(v[0].asInt(), d(1, 0), d(2, kWilsonZ)));
     if (fn == "newcombe_halfwidth") return value(newcombeHalfwidth(v[0].asInt(), d(1, 0), v[2].asInt(), d(3, 0), d(4, kWilsonZ)));
@@ -466,6 +471,8 @@ int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
             const mg::Json got = powerCall(fn, c["args"]);
             std::string where;
             expect(!c.contains("error") && sameJson(got, c["result"], where), what + (c.contains("error") ? ": expected " + c["error"].asString() : where));
+        } catch (const std::domain_error& e) {  // pyDiv: Python's ZeroDivisionError
+            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
         } catch (const std::logic_error& e) {
             expect(false, what + ": " + e.what());
         } catch (const std::exception& e) {
@@ -569,7 +576,7 @@ int multiverseChecks(const std::string& pinsDir, const std::string& referencePat
         for (const auto& sp : curve["specifications"].asArray())
             if (sp["preregistered"].asBool()) {
                 ++prereg;
-                expect(sp["estimate"].isDouble() && sp["estimate"].asDouble() == doc["declaration"]["frozen_estimate"].asDouble(),
+                expect(sp["estimate"].type() == mg::Json::Type::Double && sp["estimate"].asDouble() == doc["declaration"]["frozen_estimate"].asDouble(),
                        std::string(file) + ": preregistered estimate " + sp["estimate"].dump() + " != frozen " + doc["declaration"]["frozen_estimate"].dump());
             }
         expect(prereg == 1, std::string(file) + ": one preregistered specification");
