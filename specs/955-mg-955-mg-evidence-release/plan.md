@@ -55,24 +55,24 @@ only on the planted root.
 
 | key | file / stream | class | emitter citation | old default kept |
 |---|---|---|---|---|
-| summary.json as a whole | run folder | required | evidence.py:970-976 (`run_all`); new emitter MG-950 | absent or not an object: outcome run_failed "the pipeline run left no summary.json" (evidence.py:2795-2799), kept: a record, not a silent default |
+| summary.json as a whole | run folder | required | evidence.py:970-976 (`run_all`); new emitter MG-950 | absent or not an object: outcome run_failed "the pipeline run left no summary.json" (evidence.py:2802-2806), kept: a record, not a silent default |
 | `outcome` | summary.json | required | evidence.py:970 | missing: exit 5 naming `outcome` and summary.json (declared difference: evidence.py wrote null) |
 | `mode` | summary.json | required | evidence.py:971 | missing: exit 5 (declared difference: evidence.py read None, so of_record false) |
 | `counts` | summary.json | optional (absent on stale_journal, evidence.py:863) | evidence.py:974 | null |
 | `entries[].id`, `.status` | summary.json | required in each row | evidence.py:401-418 (`summarize_status`) | missing: exit 5 naming `entries[].status` |
-| `entries[].rerun_because`, `.reason`, `.blocked_by` | summary.json | optional | evidence.py:401-418 (written only on their paths) | `""` / the status / "not in the run" (evidence.py:2752-2754) |
+| `entries[].rerun_because`, `.reason`, `.blocked_by` | summary.json | optional | evidence.py:401-418 (written only on their paths) | `""` / the status / "not in the run" (evidence.py:2735-2737) |
 | `checks[].check`, `.status`, `outcome` | selfcheck.json | optional (absent before the self-check runs) | evidence.py:728-730 (`selfcheck_doc`) | outcome "missing", failed [] (evidence.py:2873-2874) |
-| `content_root`, `environment_root` | bundle-manifest.json (run folder and in the zip) | optional in the run folder, compared only when present in the zip | evidence.py:532, 545-546 (bundle write); MG-910 census | null; check compares only keys present (evidence.py:2949-2951) |
-| `outcome`, `mismatches` | verify result | required | evidence.py:578-579 (`verify`); MG-910 | verify raising: `unreadable` with the text (evidence.py:2942-2945), kept |
-| `families[].family`, `.m`, `.members[].id`, `.adjusted_p`, `.p1_named[].id`, `round_level.m`, `round_level.members[]` | family-table.json | required when the file exists | evidence.py:1868-1879 (`family_table`); MG-911 census | file absent: `{}` (evidence.py:2865), every list empty |
+| `content_root`, `environment_root` | bundle-manifest.json (run folder and in the zip) | optional in the run folder, compared only when present in the zip | evidence.py:532, 545-546 (bundle write); MG-910 census | null; check compares only keys present (evidence.py:2927-2929) |
+| `outcome`, `mismatches` | verify result | required | evidence.py:578-579 (`verify`); MG-910 | verify raising: `unreadable` with the text (evidence.py:2915-2924), kept |
+| `families[].family`, `.m`, `.members[].id`, `.adjusted_p`, `.p1_named[].id`, `round_level.m`, `round_level.members[]` | family-table.json | required when the file exists | evidence.py:1868-1879 (`family_table`); MG-911 census | file absent: `{}` (evidence.py:2858), every list empty |
 | `reasons[].id`, `.after`, `round_level.count`, `.threshold`, `.met` | claim-table.json | required when the file exists | evidence.py:1917-1947 (`claim_table`); MG-911 census | file absent: `{}`; round_level keys null |
-| `id`, `outcome`, `p_raw`, `reason` | results registry rows | required (`p_raw`, `reason` may be null) | evidence.py:1072-1078 (`results_build`); new emitter MG-912 | an entry absent from the registry: `{}` (evidence.py:2744) |
-| `outcome`, `reason` | results/E-26/result.json | optional (absent before E26 runs) | evidence.py:3326 (entry runner result) | outcome "not_run", reason null (evidence.py:2883) |
-| `source_commit`, `configurations.release.preset`, `.compiler` | evidence-build.json | optional (absent until MG-769) | evidence.py:3683-3689, 3702, 3710 (`config_record`, `freeze_record`); new emitter MG-916 | null (evidence.py:2867-2868) |
-| `outcome`, integer keys | drift document | required when the step printed JSON | evidence.py:2435-2437 (`drift`); MG-911 census | no JSON: not_run with the error and exit (evidence.py:2839-2840) |
+| `id`, `outcome`, `p_raw`, `reason` | results registry rows | required (`p_raw`, `reason` may be null) | evidence.py:1072-1078 (`results_build`); new emitter MG-912 | an entry absent from the registry: `{}` (evidence.py:2726) |
+| `outcome`, `reason` | results/E-26/result.json | optional (absent before E26 runs) | evidence.py:3326 (entry runner result) | outcome "not_run", reason null (evidence.py:2881) |
+| `source_commit`, `configurations.release.preset`, `.compiler` | evidence-build.json | optional (absent until MG-769) | evidence.py:3683-3689, 3702, 3710 (`config_record`, `freeze_record`); new emitter MG-916 | null (evidence.py:2862-2867) |
+| `outcome`, integer keys | drift document | required when the step printed JSON | evidence.py:2435-2437 (`drift`); MG-911 census | no JSON: not_run with the error and exit (evidence.py:2840-2841) |
 | `outcome`, `first_difference` | reproduce report | optional | evidence.py:2269, 2314 (`reproduce`); MG-954 | outcome "not_run", reason the step error or null (evidence.py:2830-2831) |
-| `ok`, `result.outcome` | citation report on stdout | optional | scripts/experiments/citations.py:422-423 | no JSON: not_run with the error and exit (evidence.py:2857-2859) |
-| `primary` / top-level field names | bundle result.json (table list) | not keys: field presence decides `field` | evidence.py:2722-2724 | `primary` |
+| `ok`, `result.outcome` | citation report on stdout | optional | scripts/experiments/citations.py:422-423 | no JSON: not_run with the error and exit (evidence.py:2854-2855) |
+| `primary` / top-level field names | bundle result.json (table list) | not keys: field presence decides `field` | evidence.py:2717-2719 | `primary` |
 | registry `schema`, `entries[].id` | the results registry file | required | MG-908 census | malformed: exit 5 (MG-908's text) |
 
 A missing required key exits 5 naming the key and the file (spec FR-008); in a run of record that means fix and rerun.
@@ -83,17 +83,17 @@ class.
 
 | old raise or failure (evidence.py) | line | new record |
 |---|---|---|
-| argparse error (unknown option, bad action) | 2972-2976 | exit 2 (cli usage text; declared: text differs, code equal) |
+| argparse error (unknown option, bad action) | 2973-2976 | exit 2 (cli usage text; declared: text differs, code equal) |
 | `Fail(EXIT_USAGE, "assemble needs exactly one of --bin-root, --dev-bin, --run")` | 2982-2983 | exit 2, same text |
-| `Fail(EXIT_USAGE, "release never writes under docs/lab/paper/")` | 2767-2768 | exit 2, same text |
-| `Fail(EXIT_IO, "run folder <name> missing")` | 2787-2788 | exit 3, same text |
-| registry load failure | 2769 (`load_registry`) | exit 3 / 5 with MG-908's text |
-| a step's `Fail` (any ported command) | 2672-2674 (`captured`) | that step's record: exit = the code, error = `error: <text>` scrubbed |
-| citations `ValueError` / `TimeoutExpired` / `OSError` | 2851-2852 | citations step exit null, error the text; citations block not_run |
-| an unexpected exception inside a step (traceback, exit 1, assemble ends) | 2668-2674 | that step's record with exit 3 and `internal: <what>`; the remaining steps run (declared difference) |
-| `Fail(EXIT_IO, "<name>/release-manifest.json missing or unreadable")` (check) | 2920-2921 | exit 3, same text |
-| `Fail(EXIT_IO, "bundle <name> missing")` (check) | 2935-2936 | exit 3, same text |
-| `OSError` writing manifest or README (traceback) | 2894-2895 | exit 3 `error: cannot write <name>` (declared difference) |
+| `Fail(EXIT_USAGE, "release never writes under docs/lab/paper/")` | 2775-2776 | exit 2, same text |
+| `Fail(EXIT_IO, "run folder <name> missing")` | 2795-2796 | exit 3, same text |
+| registry load failure | 2777 (`load_registry`) | exit 3 / 5 with MG-908's text |
+| a step's `Fail` (any ported command) | 2678-2681 (`captured`) | that step's record: exit = the code, error = `error: <text>` scrubbed |
+| citations `ValueError` / `TimeoutExpired` / `OSError` | 2850-2851 | citations step exit null, error the text; citations block not_run |
+| an unexpected exception inside a step (traceback, exit 1, assemble ends) | 2673-2687 | that step's record with exit 3 and `internal: <what>`; the remaining steps run (declared difference) |
+| `Fail(EXIT_IO, "<name>/release-manifest.json missing or unreadable")` (check) | 2899-2900 | exit 3, same text |
+| `Fail(EXIT_IO, "bundle <name> missing")` (check) | 2913-2914 | exit 3, same text |
+| `OSError` writing manifest or README (traceback) | 2890-2891 | exit 3 `error: cannot write <name>` (declared difference) |
 
 ## Record identity (rule 5.3), declared before merge in the path map
 

@@ -3,7 +3,7 @@
 ## R1 In-process steps vs child processes
 - Decision: run-all as a child `mg_evidence run-all`; the other steps as library calls inside a `captured` scope that
   records the exit code, the first JSON document on the captured stdout and the last stderr line.
-- Rationale: evidence.py:2665-2679 calls each command in-process; the step records (exit, outcome, error) depend on that
+- Rationale: evidence.py:2673-2687 calls each command in-process; the step records (exit, outcome, error) depend on that
   capture. run-all stays a child because MG-950 isolates the driver.
 - Alternatives: every step a child (rejected: error texts and timing change, more processes under load).
 
