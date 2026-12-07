@@ -1180,3 +1180,13 @@ target_link_libraries(r7_linux_build_check PRIVATE mg_core)
 mg_apply_flags(r7_linux_build_check)
 add_test(NAME core.r7_linux_build_part1 COMMAND mg_core_tests r7_linux_build_check part1 "${PROJECT_SOURCE_DIR}" "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r7_linux_build_part1 PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+# MG-985 (Round 7 L1): the same scan over mg_core part 2 (generators, analysis, evolution, composer; empty allowlist),
+# and the cross-platform note identity: notes and identity hashes of the 5 genre dev fixtures x 2 seeds x 2 engine arms
+# pinned from the Windows Release build before any part 2 edit, compared on every platform (Linux first by MG-993).
+add_test(NAME core.r7_linux_build_part2 COMMAND mg_core_tests r7_linux_build_check part2 "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_linux_build_part2 PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests r7_note_identity_check core_standalone/r7_note_identity_check.cpp)
+target_link_libraries(r7_note_identity_check PRIVATE mg_core)
+mg_apply_flags(r7_note_identity_check)
+add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
