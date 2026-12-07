@@ -128,3 +128,11 @@ MG-942..944.
   contract expects ("a declaration in E32's own manifest takes precedence once it runs"). The fix (E32 declaring
   RAW_TABLE_NOT_REPRESENTABLE with the pending reason text) changes E32's manifest and needs its own id (a reserved
   freeze-critical MG-994..999 or a chore) before E32's run of record; this migration keeps old behaviour exactly.
+
+## R12. Registered seeds in the equivalence run
+
+- Decision: E39's stratified-sample seed 20261203 (MG-714) and E32's FOLD_SEED, PLANT_SEEDS and ALBUM_SEEDS are method
+  constants of the frozen entries. They stay unchanged on both sides of the comparison; if `mg_evidence equiv` refuses
+  a run for `registered_seed`, only input seeds are overridden on both sides (as M1's H7 does for E59) and the report
+  lists the case; a method constant is never overridden to satisfy the comparator.
+- Source: /speckit-analyze finding F2 (MG-942).

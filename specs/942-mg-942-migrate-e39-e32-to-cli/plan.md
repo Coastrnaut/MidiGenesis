@@ -78,6 +78,7 @@ tools/evidence/entries/e39.cpp        # new: E39 constants and analysis
 tools/evidence/entries/e32.cpp        # new: E32 constants, route stage and analysis
 tools/evidence/entries/entry.h/.cpp   # M1 shared: two declarations, two allEntries() lines; --root and --stage (R1)
 tools/evidence/CMakeLists.txt         # two source lines
+scripts/experiments/run_experiment.py # ctx.evidence passes --root; analysis_error record (R1, R8), small shared edits
 scripts/experiments/e39/analysis.py   # step list (50-120 lines)
 scripts/experiments/e32/analysis.py   # step list (50-120 lines)
 tests/evidence/entries/e39/, e32/     # fixtures (planted sources, controls copies, D9 captures, planted P recordings)

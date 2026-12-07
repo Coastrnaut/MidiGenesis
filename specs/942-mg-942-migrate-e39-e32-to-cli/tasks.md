@@ -90,6 +90,9 @@ planted root produces the old run files.
 - [ ] T016 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E39 (S) and E32 (D, P): old export vs
   new via `mg_evidence equiv run --dev-bin`, per-field verdicts; the step prints its OK line only when the comparator
   verdict is ok, and FAIL_REGULAR_EXPRESSION catches a different verdict; one planted differing case must fail
+  (E39's sample seed 20261203 and E32's FOLD_SEED/PLANT_SEEDS/ALBUM_SEEDS are registered method constants, not input
+  seeds: if the comparator's registered_seed refusal fires, handle it as M1's H7 does, overriding only input seeds and
+  listing the case in the report, never changing a method constant)
 - [ ] T017 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
   records and unit class; E32 planted McNemar overflow (or test-mode throw hook) gives "analysis_error: OverflowError"
 - [ ] T018 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e39.md and e32.md: inputs and classes, per-field
