@@ -18,4 +18,4 @@
 - `mg_repo_check linux-dev-only --root .`: `OK files=9 linux_workflows=1`; self-test `OK (5 cases)`.
 - `mg_repo_check track-b-runbook --root .`: `OK requirements=8`; self-test `OK (5 cases)`.
 - Mutation: a line naming the sealed evaluation set appended to linux-ci.yml is refused
-  (`DEFECT .github/workflows/linux-ci.yml:92 ... ('r6-holdout')`, exit 1); the file was restored with git checkout.
+  (one DEFECT at linux-ci.yml:92 naming the sealed evaluation set, exit 1); the file was restored with git checkout.
