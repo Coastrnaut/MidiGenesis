@@ -308,11 +308,23 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
         for (QAbstractButton* b : t->findChildren<QAbstractButton*>(QString(), Qt::FindDirectChildrenOnly))
             if (b->inherits("QTableCornerButton")) QVERIFY(!b->accessibleName().isEmpty());
     // Every action button names its keyboard shortcut (label and accessible description) and takes Tab focus.
+#ifndef Q_OS_MACOS
     for (const char* name : {"generatorPreview", "generatorKeepA", "generatorKeepB", "generatorApply", "generatorExport", "generatorResetParams"}) {
         auto* b = p.findChild<QAbstractButton*>(name);
         QVERIFY2(b && b->text().contains("Alt+") && b->accessibleDescription().contains("Alt+"), name);
         QVERIFY2(b->focusPolicy() & Qt::TabFocus, name);
     }
+#else
+    // MAC-TEST-022: the description uses native key text, which on macOS is the symbol form (for example ⌥P).
+    const std::pair<const char*, Qt::Key> buttonKeys[] = {{"generatorPreview", Qt::Key_P}, {"generatorKeepA", Qt::Key_K},
+                                                          {"generatorKeepB", Qt::Key_B},   {"generatorApply", Qt::Key_A},
+                                                          {"generatorExport", Qt::Key_X},  {"generatorResetParams", Qt::Key_R}};
+    for (const auto& [name, key] : buttonKeys) {
+        auto* b = p.findChild<QAbstractButton*>(name);
+        QVERIFY2(b && b->accessibleDescription().contains(QKeySequence(Qt::ALT | key).toString(QKeySequence::NativeText)), name);
+        QVERIFY2(b->focusPolicy() & Qt::TabFocus, name);
+    }
+#endif
     QTemporaryDir d2;
     MainWindow w(opts(d2));
     auto* dock = w.findChild<QDockWidget*>("dockGenerators");
