@@ -1,4 +1,4 @@
-﻿# Round 7 design inventory: moving experiment logic from Python to C++ and the CLI
+# Round 7 design inventory: moving experiment logic from Python to C++ and the CLI
 
 Engineering design note, docs only. It creates no MG ids and changes no Round 6 registration, pre-run note, runner or
 result. Proposals stay backlog until the owner starts Round 7.
