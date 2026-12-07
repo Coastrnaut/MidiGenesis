@@ -136,7 +136,7 @@ def _in(rank, t, n):
 
 def studio(exe, *words):
     """Run one studio command with --json and return its envelope."""
-    proc = subprocess.run([str(Path(exe).resolve()), "studio", *words, "--json"], capture_output=True, text=True, timeout=240,
+    proc = subprocess.run([str(Path(exe).resolve()), "studio", *words, "--json"], capture_output=True, text=True, encoding="utf-8", timeout=240,
                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     try:
         return proc.returncode, json.loads(proc.stdout)
