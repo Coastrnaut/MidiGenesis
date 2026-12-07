@@ -12,6 +12,15 @@ rendering, the null-result wording guard, deviations.md and manifest writing fro
 docs/lab/paper/v2/equivalence-checklist.md section 5: rows O2 (run manifests) and O5 (wording lint), inputs 5.1, record
 identity 5.3.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does this feature also run the wording guard as a lint over every committed result.md? → A: No. The repository-wide lint is MG-915's `result wording` command. This feature calls the same guard library inside the run's finish. Its test also runs the in-run guard and the lint over the repository's result.md files once and requires the same findings in the same order (row O5).
+- Q: How are Python's text forms of objects and lists in result.md reproduced, given that their key order matters? → A: The analysis step writes its result into the analysis report without sorting keys, and the tool reads it keeping document order. The renderer then writes Python's repr: single-quoted strings, None, True, False, shortest float repr, and objects in insertion order. The result.json write keeps write_json's own form.
+- Q: What happens when copying to `--evidence-dir` fails partway? → A: The run files in the output folder are already complete. The command stops with io exit 3, naming the folder relative to the root, and leaves whatever was copied, as an OSError ends the Python runner (declared, condition 5).
+- Q: Is the `outcome:` line printed to stdout exactly as before? → A: Yes. It is `outcome: <outcome>`, followed by `: <reason>` only for not_run and not_estimable with a reason, then a newline, on stdout. Invalid-result diagnostics go to stderr before it, as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same result page and deviation file for every run (Priority: P1)
@@ -92,7 +101,8 @@ clean text, give the same findings (line, rule, text) and the same deviation lin
 ### Functional Requirements
 
 - **FR-001**: The finish MUST render result.md from the finished result with render_md's exact lines and texts for each
-  outcome branch, using Python's number and value text forms (`fmt`).
+  outcome branch, using Python's number and value text forms (`fmt`: `.6g` for floats, otherwise Python's str or
+  repr, with object keys in the analysis's insertion order, carried through the analysis report unsorted).
 - **FR-002**: The finish MUST run the wording guard of the MG-915 wording library over the rendered text and add one
   deviation `wording guard: result.md line N rule (text)` per finding, never changing the outcome or the exit code. The
   four rules, the paragraph scope and the quoted-consequence exemption are wording_problems'.
