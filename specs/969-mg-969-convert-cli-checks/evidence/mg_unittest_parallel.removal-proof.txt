@@ -1,0 +1,56 @@
+# MG-969 removal proof: tests/scripts/mg_unittest_parallel.py (research R5, FR-006). Removed without a replacement: it has
+# no caller in any CMake file or test command.
+
+## (a) Source search (written 2026-12-07 on slot-8 HEAD 40eb2787ed71599528b4f2f28832be95d2251942; the slot agent re-runs
+##     it after its last `git merge main` and before the removal commit)
+command: git grep -n mg_unittest_parallel -- tests cmake tools scripts CMakeLists.txt CMakePresets.json
+hits: 6
+tests/CMakeLists.txt:192:# Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
+    class: comment (no command). The five tests it describes (governance.quality_gate_negative, round2_audit,
+    ledger_extend_negative, ledger_extend_round5_negative, ledger_extend_round6) are registered in tests/ledger_cpp/ as
+    mg_ledger case runs since MG-870; the comment is stale. Reworded below.
+tests/journeys/r6/journeys.cmake:77:# is started again, at most 3 starts in all (as tests/scripts/mg_unittest_parallel.py does). cli.r6_journeys failed
+    class: comment (no command; a cross-reference for the start-failure retry rule). Reworded below to point at the
+    MG-966 subprocess helper, which applies the same rule.
+tests/scripts/mg_unittest_parallel.py:3:Usage: python -I mg_unittest_parallel.py <test_module.py> [--workers N]
+tests/scripts/mg_unittest_parallel.py:68:        print(f"mg_unittest_parallel: no test cases in {path.name}")
+tests/scripts/mg_unittest_parallel.py:95:    print(f"mg_unittest_parallel: {path.name}: {len(ids)} cases in {workers} workers, {elapsed:.1f} s: {verdict}")
+    class: the file itself (deleted).
+tools/repo_check/checks/no_python_tooling.cpp:155:                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/midi_info.py",
+    class: the pending list of governance.r6_no_python_tooling (temporary entry MG-869c (port)); the entry is removed in
+    the removal commit (not a caller).
+callers: 0 (no add_test, execute_process, COMMAND, Python import or script argument names it).
+
+Outside the searched scope (reported, not edited):
+- docs/lab/eng-support/tools/rp172_run.py (lines 6, 15, 33, 36) and docs/lab/eng-support/tools/rp172_trace.py (line 10):
+  research-owned profiling tools; rp172_run.py already carries research's dated note that MG-969 removes the helper.
+  To research (T019): the PAR constant and the "wrapped" column of rp172_run.py name a file that no longer exists.
+- docs/lab/eng-support/rp173-data.json:1049, docs/lab/engineering/rounds/round8/round8-inventory-draft.md:260,
+  specs/rp-172-python-check-profile/*: research records and the Round 8 inventory draft (historical; no command).
+- specs/966-mg-966-harness-conversion-base/research.md:28: a gated spec's background sentence (not edited; history).
+- .autonomy/ledger.json, docs/lab/engineering/autocreator.md, rounds/round6/ledger-amend-round7pre1206.json,
+  rounds/round7/round7-plan.md: the MG-969 scope text itself.
+
+Proposed comment rewordings (the slot agent applies them in the removal commit):
+
+tests/CMakeLists.txt lines 192-193, old:
+# Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
+# same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
+new:
+# Build/test speed-up: these ledger case-set tests (tests/ledger_cpp, run by mg_ledger since MG-870) keep PROCESSORS 4,
+# which reserves 4 slots for each in the ctest -j budget.
+(Observation, not part of MG-969: the surrounding `if(Python3_EXECUTABLE)` guard no longer guards any Python; whether
+PROCESSORS 4 is still wanted for the C++ case runs is for the lead to decide separately.)
+
+tests/journeys/r6/journeys.cmake line 77, old:
+# is started again, at most 3 starts in all (as tests/scripts/mg_unittest_parallel.py does). cli.r6_journeys failed
+new:
+# is started again, at most 3 starts in all (as the MG-966 subprocess helper tests/harness/subprocess.cpp does).
+# cli.r6_journeys failed
+(keep the rest of the sentence on the following line: "under parallel ctest and build load and passed alone. ...")
+
+## (b) Configured test list (T009, slot agent, after the Release configure)
+command: ctest --preset agent-ninja-release --show-only=json-v1 > <scratch>/tests.json; then search tests.json for
+         mg_unittest_parallel (cmake -E cat / findstr, or a string(FIND) in a cmake -P script)
+expected hits: 0
+result: (to be recorded by the slot agent)
