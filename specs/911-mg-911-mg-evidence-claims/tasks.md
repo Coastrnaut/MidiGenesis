@@ -53,7 +53,7 @@ MVP: US1 (claim tables). Then fragments, then drift.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add an entry without a result (unrun member) to the claims scenario of tests/evidence/claims/oracle.py so the families cover all five member outcomes and a missing result per SC-001 (partial)
-- [ ] T016 Add the FR-004 refusals to tests/evidence/claims/oracle.py: experiments file missing, rules file missing, frozen.json missing, a results-registry problem, and a family table made under other rules per FR-004 (missing)
-- [ ] T017 Add a third table spec with every field and places 0..6 (a half tie included) to the tables scenario of tests/evidence/claims/oracle.py per SC-002 (partial)
-- [ ] T018 Add render refusals to tests/evidence/claims/oracle.py so at least 9 kinds are compared (unknown entry, schema, no places, no spec folder, mock result, registry problem, plus the existing ones) per SC-002 (partial)
+- [x] T015 Add an entry without a result (unrun member) to the claims scenario of tests/evidence/claims/oracle.py so the families cover all five member outcomes and a missing result per SC-001 (partial)
+- [x] T016 Add the FR-004 refusals to tests/evidence/claims/oracle.py: experiments file missing, rules file missing, frozen.json missing, a results-registry problem, and a family table made under other rules per FR-004 (missing)
+- [x] T017 Add a third table spec with every field and places 0..6 (a half tie included) to the tables scenario of tests/evidence/claims/oracle.py per SC-002 (partial)
+- [x] T018 Add render refusals to tests/evidence/claims/oracle.py so at least 9 kinds are compared (unknown entry, schema, no places, no spec folder, mock result, registry problem, plus the existing ones) per SC-002 (partial)

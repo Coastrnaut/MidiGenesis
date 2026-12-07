@@ -67,6 +67,36 @@ for side in ("py", "cpp"):
     doc = json.loads(res.read_text(encoding="utf-8"))
     doc["primary"]["p_raw"] = 0.3
     res.write_text(json.dumps(doc), encoding="utf-8")
+    with (WORK / f"rules-{side}" / C.freeze.EXPERIMENTS).open("a", encoding="utf-8", newline="\n") as f:  # unrun member
+        f.write(f"\n## E11\n\n**Planted entry 11**\n\n- **Evidence weight**: contrast\n- **Claim family (Holm)**: C02-R1\n"
+                f"- **Claim reasons it may move**: C02-R1\n- **Support predicate**: {C.RULE}\n")
+    cols = [{"heading": f"{f} {k}", "field": f, "places": k} for k in range(7) for f in EV.NUMERIC_FIELDS]
+    (WORK / f"tab-{side}" / T.SPECS / "places.json").write_text(json.dumps(  # every field, places 0..6, half ties
+        {"schema": EV.TABLE_SPEC_SCHEMA, "id": "places", "title": "Places", "entries": "all", "numbers": [],
+         "columns": [{"heading": f, "field": f} for f in EV.TABLE_FIELDS if f not in EV.NUMERIC_FIELDS] + cols}),
+        encoding="utf-8")
+
+
+def variant(base, label, change):
+    """Copies of the clean <base>-py/-cpp roots changed by change(root); the argument template of the copy."""
+    for side in ("py", "cpp"):
+        d = WORK / f"v-{label}-{side}"
+        shutil.copytree(WORK / f"{base}-{side}", d)
+        change(d)
+    return W + f"/v-{label}" + "-{side}"
+
+
+def spec_edit(name, edit):
+    def change(root):
+        p = root / T.SPECS / f"{name}.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        edit(d)
+        p.write_text(json.dumps(d), encoding="utf-8")
+    return change
+
+
+def manifest_mismatch(root):
+    (root / C.RESULTS / "E-01" / "manifest.json").write_text(json.dumps({"outcome": "null"}), encoding="utf-8")
 
 
 
@@ -85,6 +115,22 @@ step("holm", "claims", ["holm", "--root", R, "--out", W + "/ct-{side}"], outs=[W
 step("table", "claims", ["table", "--root", R, "--out", W + "/ct-{side}"], outs=[W + "/ct-{side}"], expect="claim_table_written")
 step("holm default out", "claims", ["holm", "--root", R], outs=[R + "/" + EV.EVIDENCE_RELEASE])
 step("table default out", "claims", ["table", "--root", R], outs=[R + "/" + EV.EVIDENCE_RELEASE])
+
+
+def other_rules(root):
+    p = root / C.RULES
+    p.write_text(p.read_text(encoding="utf-8") + "\nother rules\n", encoding="utf-8")
+    C.freeze_rules(root)
+
+
+for label, change in (("experiments missing", lambda r: (r / C.freeze.EXPERIMENTS).unlink()),
+                      ("rules missing", lambda r: (r / C.RULES).unlink()),
+                      ("frozen missing", lambda r: (r / "scripts/experiments/frozen.json").unlink()),
+                      ("registry problem", manifest_mismatch)):
+    V = variant("rules", label.replace(" ", "-"), change)
+    step(f"holm {label}", "claims", ["holm", "--root", V, "--out", V + "/o"], outs=[V + "/o"])
+step("table under other rules", "claims", ["table", "--root", variant("rules", "other", other_rules), "--out",
+                                           W + "/ct-{side}"], outs=[W + "/ct-{side}"])
 for side in ("py", "cpp"):  # a changed rules file no longer matches frozen.json
     p = WORK / f"rules-{side}" / C.RULES
     p.write_text(p.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
@@ -105,6 +151,26 @@ step("render unknown field", "tables", ["--root", W + "/unk-{side}", "--out", W 
                                         FT + "/family-table.json"], outs=[W + "/x-{side}"], err_prefix=True)  # dict repr order
 step("render stale family table", "tables", ["--root", W + "/stale-{side}", "--out", W + "/x-{side}", "--family-table",
                                              FT + "/family-table.json"], outs=[W + "/x-{side}"])
+
+
+def mock_result(root):
+    d = root / C.RESULTS / "E-99"
+    d.mkdir()
+    (d / "result.json").write_text(json.dumps({"entry": "E99", "outcome": "support", "mock": True}), encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps({"outcome": "support"}), encoding="utf-8")
+
+
+for label, change in (("unknown entry", spec_edit("topic", lambda d: d.update(entries=["E99"]))),
+                      ("spec schema", spec_edit("topic", lambda d: d.update(schema="midigenesis.r6.table_spec.v0"))),
+                      ("no places", spec_edit("topic", lambda d: d["columns"][2].pop("places"))),
+                      ("id not file name", spec_edit("topic", lambda d: d.update(id="other"))),
+                      ("number not a column", spec_edit("topic", lambda d: d.update(numbers=["mde"]))),
+                      ("no spec folder", lambda r: shutil.rmtree(r / T.SPECS)),
+                      ("empty spec folder", lambda r: [p.unlink() for p in (r / T.SPECS).glob("*.json")]),
+                      ("registry problem", manifest_mismatch), ("mock result", mock_result)):
+    V = variant("tab", "t-" + label.replace(" ", "-"), change)
+    step(f"render {label}", "tables", ["--root", V, "--out", V + "/o", "--family-table", FT + "/family-table.json"],
+         outs=[V + "/o"])
 
 # drift: a manuscript holding the rendered fragments and one sentence per number
 frags, nums = EV.drift_fragments(WORK / "out-py")
