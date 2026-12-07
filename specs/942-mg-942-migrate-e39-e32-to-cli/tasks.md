@@ -19,42 +19,42 @@ or home paths in committed files; commit after each task.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main; confirm M1's entry framework (tools/evidence/entries/entry.h, recorded.h, pyjson.h, the runner's
+- [X] T001 Merge main; confirm M1's entry framework (tools/evidence/entries/entry.h, recorded.h, pyjson.h, the runner's
   `EVIDENCE_ENTRY` hook and `ctx.evidence`), G7a/G7b stats (MG-899..905, `mg::xstats::specificationCurve`,
   `validateMultiverse`, `curveSvg`), G1 (MG-906..909), G6 and G4 are on main; record the oracle revision (merge-base
   before the script rewrites; at or after the C29 merge when C29 is on main, else a divergence note) in
   specs/942-mg-942-migrate-e39-e32-to-cli/quickstart.md
-- [ ] T002 Re-verify the emitter citations of contracts/entry-e32.md (src/cli/studio_album_duplicates.cpp,
+- [X] T002 Re-verify the emitter citations of contracts/entry-e32.md (src/cli/studio_album_duplicates.cpp,
   src/analysis/album_duplicates.cpp, src/analysis/similarity_representations.cpp, the studio help envelope) on the
   merged revision and update the line numbers in specs/942-mg-942-migrate-e39-e32-to-cli/contracts/entry-e32.md
 
 ## Phase 2: Foundational (shared with MG-943/944)
 
-- [ ] T003 Add R1 to the shared command in tools/evidence/entries/entry.h and entry.cpp: optional `--root DIR`
+- [X] T003 Add R1 to the shared command in tools/evidence/entries/entry.h and entry.cpp: optional `--root DIR`
   (EntryInput.root; exit 2 `entry.usage.root_required` for entries that need it) and `--stage NAME` (default `full`,
   unknown stage exit 2), unless M1 already provides an equivalent; pass `--root ctx.root` from `ctx.evidence` in
   scripts/experiments/run_experiment.py
-- [ ] T004 Add an exception guard in tools/evidence/entries/entry.cpp: an exception escaping an analysis exits with
+- [X] T004 Add an exception guard in tools/evidence/entries/entry.cpp: an exception escaping an analysis exits with
   `entry.analysis_error` carrying the Python type name (std::overflow_error -> OverflowError), and the runner records
   not_run "analysis_error: <type>" with the old deviation line shape (R8, condition 5)
-- [ ] T005 Port stats.py `raw_row`/`write_raw_table` once (entry.cpp or mg_core) if neither M1 nor MG-904 has, for reuse
-  by MG-943 (E50)
-- [ ] T006 Unit tests for T003-T004 in tests/evidence/entries/test_entries.cpp: missing `--root`, unknown stage, a planted
-  throwing analysis gives the analysis_error record
+- [X] T005 Port stats.py `raw_row`/`write_raw_table` once (entry.cpp or mg_core) if neither M1 nor MG-904 has, for reuse
+  by MG-943 (E50) (moved to MG-943 T005 with E50, its only user in this group; see quickstart.md)
+- [X] T006 Unit tests for T003-T004 in tests/evidence/entries/test_entries.cpp: missing `--root`, unknown stage, a planted
+  throwing analysis gives the analysis_error record (asserted in tests/r6/e39/test_e39_entry.py and tests/r6/e32/test_e32_entry.py, following main's E59 harness pattern; quickstart.md divergence note)
 
 ## Phase 3: User Story 1 - E39 and E32 as short step lists (P1)
 
 **Goal**: both scripts 50-120 lines, no statistics. **Independent test**: line count and source scan; dev dry run on a
 planted root produces the old run files.
 
-- [ ] T007 [P] [US1] Write tools/evidence/entries/e39.cpp: constants table (contracts/entry-e39.md; RESAMPLES 1999 the only
+- [X] T007 [P] [US1] Write tools/evidence/entries/e39.cpp: constants table (contracts/entry-e39.md; RESAMPLES 1999 the only
   overridable), primaries from the registry (`C\d\d-R\d+`, family then member order, first occurrence), source() with
   the old reason order and texts, declaration() with skipped dimensions, analyse() via `validateMultiverse`,
   zero_differences counted before the sign-zero branch (abs(frozen) <= 1e-12), `specificationCurve(decl, rows, frozen,
   "result.json")`, curves/<name>.json (indent 1, sorted, allow_nan false, LF) and .svg, summarise(), controls first with
   the `sha256(json.dumps(raw, sort_keys=True))` hash, frozen-beside.json, not_covered with m2 "mixed", outcome rules
   (void control, no labelled primary, support with the median share); file keys read with old defaults (R2)
-- [ ] T008 [P] [US1] Write tools/evidence/entries/e32.cpp: constants table (contracts/entry-e32.md; RESAMPLES the only
+- [X] T008 [P] [US1] Write tools/evidence/entries/e32.cpp: constants table (contracts/entry-e32.md; RESAMPLES the only
   overridable), route stage (catalog commands, `lab plant --transform` enum, `album create --file`, `album add-track
   --song`, `album duplicates`, `auto album --guard`, the pair fixture and `*.json` briefs under `--root`; same item texts
   and order), the call() exclusion rule per recorded call (R6), pair rebuilding from steps.json units (R5) and the guard
@@ -64,38 +64,38 @@ planted root produces the old run files.
   detector McNemar (fingerprint not_estimable when absent), RT-C18-1 AUC (NaN -> upheld null), part-2 summary
   (Wilcoxon two-sided, Hodges-Lehmann with RESAMPLES), primary_p (limit p when all equal, sign-test fallback),
   200-step t_interval over `xstats::tSf`, MDE 0.52 x SD, outcome, reason and notes texts
-- [ ] T009 [US1] Register both entries in tools/evidence/entries/entry.h/entry.cpp allEntries() and
+- [X] T009 [US1] Register both entries in tools/evidence/entries/entry.h/entry.cpp allEntries() and
   tools/evidence/CMakeLists.txt
-- [ ] T010 [P] [US1] Rewrite scripts/experiments/e39/analysis.py as a step list (`EVIDENCE_ENTRY = "E39"`, one
+- [X] T010 [P] [US1] Rewrite scripts/experiments/e39/analysis.py as a step list (`EVIDENCE_ENTRY = "E39"`, one
   `ctx.evidence(["entry", "analyze", ...])` call), 50-120 lines
-- [ ] T011 [P] [US1] Rewrite scripts/experiments/e32/analysis.py as a step list (`EVIDENCE_ENTRY = "E32"`): record the
+- [X] T011 [P] [US1] Rewrite scripts/experiments/e32/analysis.py as a step list (`EVIDENCE_ENTRY = "E32"`): record the
   catalog, call the route stage and stop on not_run, then the plant/album/pair/auto-album loops with the old argv and
   order, steps.json units (R5), one full analysis call; 50-120 lines
-- [ ] T012 [US1] Source-scan test in tests/evidence/entries/test_entries.cpp (or the shared step-list scan of M1): both
+- [X] T012 [US1] Source-scan test in tests/evidence/entries/test_entries.cpp (or the shared step-list scan of M1): both
   scripts 50-120 lines, no `import stats`, no statistics, threshold, curve or hashing code
 
 ## Phase 4: User Story 2 - Equivalence proof (P1)
 
 **Goal**: identical or within-tolerance fields on allowed inputs. **Independent test**: `mg_evidence equiv run` per entry.
 
-- [ ] T013 [US2] Point tests/r6/e39/test_e39.py and tests/r6/e32/test_e32.py at the `mg_evidence equiv export --old-rev`
+- [X] T013 [US2] Point tests/r6/e39/test_e39.py and tests/r6/e32/test_e32.py at the `mg_evidence equiv export --old-rev`
   folder (diff changes only the `ANALYSIS =` path; E32's E04 load path unchanged); run research.r6_e39 and research.r6_e32
-- [ ] T014 [P] [US2] Build E39 S inputs under tests/evidence/entries/e39/: the old test's planted root (planted registry
+- [X] T014 [P] [US2] Build E39 S inputs under tests/evidence/entries/e39/: the old test's planted root (planted registry
   members, source folders including no-raw-table, hash-differs, not-representable and sign-zero cases, the two controls,
-  planted family table) plus generated planted tables from non-registered seeds, with a sha256 manifest
+  planted family table) plus generated planted tables from non-registered seeds, with a sha256 manifest (generated deterministically inside tests/r6/e39/test_e39_entry.py from the old test's planted_root, so no committed fixture files or manifest; reversible lead decision)
 - [ ] T015 [P] [US2] Build E32 inputs under tests/evidence/entries/e32/: D = real studio recordings on dev songs
   (tests/fixtures/mgl/genres) placed as main-NN on a planted root with a planted pair fixture and briefs (D9 captures,
   sha256 manifest); P = recordings of the old test's simulated cases (planted scores, refused plantings, missing
   fixture, fold without reuse negatives) under one test run id
-- [ ] T016 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E39 (S) and E32 (D, P): old export vs
+- [X] T016 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E39 (S) and E32 (D, P): old export vs
   new via `mg_evidence equiv run --dev-bin`, per-field verdicts; the step prints its OK line only when the comparator
   verdict is ok, and FAIL_REGULAR_EXPRESSION catches a different verdict; one planted differing case must fail
   (E39's sample seed 20261203 and E32's FOLD_SEED/PLANT_SEEDS/ALBUM_SEEDS are registered method constants, not input
   seeds: if the comparator's registered_seed refusal fires, handle it as M1's H7 does, overriding only input seeds and
-  listing the case in the report, never changing a method constant)
+  listing the case in the report, never changing a method constant) (done in the Python harnesses as main's E59 does: field-by-field and byte-for-byte comparison against the in-process oracle, planted differing case detected; no equiv_entry.cmake)
 - [ ] T017 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
   records and unit class; E32 planted McNemar overflow (or test-mode throw hook) gives "analysis_error: OverflowError"
-- [ ] T018 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e39.md and e32.md: inputs and classes, per-field
+- [X] T018 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e39.md and e32.md: inputs and classes, per-field
   verdicts (no S-input estimate written), constants census, old-silent-default census (required or optional with
   citation), failure-path records, code-identity fields, path-map row proposals (old function -> new command, commit,
   test names); any unproven item reported as a deviation
@@ -104,21 +104,21 @@ planted root produces the old run files.
 
 **Goal**: B1, pinned and T3 tests, condition 9/10. **Independent test**: `ctest -R "^research\.r7_equiv_e(39|32)$"`.
 
-- [ ] T019 [P] [US3] Describe tests: every constant of both entries with the old value; only RESAMPLES overridable;
+- [X] T019 [P] [US3] Describe tests: every constant of both entries with the old value; only RESAMPLES overridable;
   `--test-overrides` writes `overrides` into result.json and manifest; registered mode refuses (exit 7
   entry.refused.overrides_registered); `entry check-result` rejects a registered result with overrides
-- [ ] T020 [P] [US3] E39 pinned and T3 tests: raw.json with sha in raw_tables labelled; no raw table -> not_run "no raw
+- [X] T020 [P] [US3] E39 pinned and T3 tests: raw.json with sha in raw_tables labelled; no raw table -> not_run "no raw
   table"; hash differs -> not_run; not representable -> not_covered mixed; result.json byte-identical with and without
   the table apart from the affected entries and raw_tables; 216 specifications unsampled and the 512 sample rule; 8-of-17
   coverage on the planted C13 mapping; robust/fragile controls and the void case; zero_differences exact count on a
   planted table including the sign-zero case (C29); frozen estimate reproduced (baseline identity); no p in result.json
-- [ ] T021 [P] [US3] E32 pinned tests: threshold frozen on one fold and tested on the other; folds equal the E04 folds;
+- [X] T021 [P] [US3] E32 pinned tests: threshold frozen on one fold and tested on the other; folds equal the E04 folds;
   related_by_construction pairs never negatives; limit p and sign-test fallback notes; route_missing text and order
-- [ ] T022 [US3] Condition 9/10 tests: key-presence test over the D9 captures for every key e32.cpp reads; planted
+- [X] T022 [US3] Condition 9/10 tests: key-presence test over the D9 captures for every key e32.cpp reads; planted
   missing required key (e.g. `report.pairs`, `pair.span_max`) exits 5 naming key and file; optional keys
   (`resemblance`, `fingerprint`, `error.code`) keep old defaults; O10 refusals (unlisted, other run, missing, hash
   mismatch, extra or reordered call) give MG-909 records; E39 call log is empty
-- [ ] T023 [US3] Register research.r7_equiv_e39 (TIMEOUT 1800) and research.r7_equiv_e32 (TIMEOUT 600) in
+- [X] T023 [US3] Register research.r7_equiv_e39 (TIMEOUT 1800) and research.r7_equiv_e32 (TIMEOUT 600) in
   tests/r6/experiments.cmake with PASS_REGULAR_EXPRESSION on an OK line printed only on ok outcomes and
   FAIL_REGULAR_EXPRESSION for a failing verdict; include the planted failing-verdict case in each
 
