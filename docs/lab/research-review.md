@@ -686,7 +686,9 @@ This follow-up narrows outstanding work into concrete, auditable items and provi
   - All 392 counted links were read at the cited source, one AI auditor per claim, plus one lead spot-check per claim (all 20 agreed).
   - Results: 357 findings accurate and 35 overstated, none inaccurate. 134 support their reason and 258 only in narrower wording; none fails to. 30 locators are partly wrong, 2 numbers are wrong, and 50 directness ratings change.
   - Reviewer section-3 objections: 85 confirmed, 17 partly, 4 not.
-  - Next: the register corrections, then the reason wording (REV-05/08/09), the engineering handoffs, and REV-17.
+  - Register corrections applied the same day, with the review round `paper/lit/review-round17-rev02.json`. The counted set is unchanged (392 links), and indirect counted links rose from 179 to 196. Eight reasons now have no direct counted link.
+  - No engineering tasks resulted: C12-R3 was already fixed at 185e8261b, C10-R1 is covered by E15 (MG-779), and C03-R4 is a wording fix.
+  - Next: the reason wording (REV-05/08/09), then REV-17.
 
 ## 11. One-shot for the current research session — complete the full-text adversarial audit
 
