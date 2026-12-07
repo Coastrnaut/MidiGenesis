@@ -604,3 +604,4 @@ test_layered_roll_navigation_scale125
 test_layered_roll_navigation_scale150
 test_layered_roll_navigation_scale200
 ux.studio2_first_song
+core.r7_platform_seam  # see known-test-failures-core.txt

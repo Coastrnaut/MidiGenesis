@@ -14,3 +14,4 @@ core.metric_baseline
 cli.r6_audit_export
 perf.ceiling
 core.workspace_backup_schedule_standalone
+core.r7_platform_seam  # shared, fix proposed to P1: the check expects source "procfs" off Windows; macOS reports "task_info" (MAC-RUN-007)
