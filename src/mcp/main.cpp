@@ -68,6 +68,13 @@ std::string selfPath(const char* argv0) {
         const auto u8 = std::filesystem::path(std::wstring(buf, n)).u8string();
         return std::string(u8.begin(), u8.end());
     }
+#elif defined(__linux__)
+    {
+        // MG-991: the kernel's record of the running image; argv[0] may be relative or a PATH lookup.
+        std::error_code linkEc;
+        const auto exe = std::filesystem::read_symlink("/proc/self/exe", linkEc);
+        if (!linkEc && exe.is_absolute()) return exe.string();
+    }
 #endif
     std::error_code ec;
     const auto abs = std::filesystem::absolute(std::filesystem::path(argv0 ? argv0 : ""), ec);

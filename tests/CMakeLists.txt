@@ -179,6 +179,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
+# Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
