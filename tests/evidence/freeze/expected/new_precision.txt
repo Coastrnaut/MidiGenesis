@@ -1,0 +1,5 @@
+exit=0
+added E03
+recorded the multiplicity registry with the new entries
+frozen=a9d93ae2178c6a5c9d0a61050e26edf57de363598adb2d7c34962fd8b6871f9d
+registry=938e49a9a464d8ddf2a13800d905f7168923b0cbaf526a4e1f9c09582e33d942

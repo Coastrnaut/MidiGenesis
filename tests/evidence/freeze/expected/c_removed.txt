@@ -1,0 +1,4 @@
+exit=7
+error: E02: in the Index but no entry text
+error: scripts/experiments/multiplicity_registry.json: differs from the registry regenerated from the entries (never hand-edited)
+error: scripts/experiments/multiplicity_registry.json: sha256 6ee09f814e9b3e7a56f9b9c8e92e18fb455dbe6f46fbd56d80b1584a44f92b92 != frozen d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c and no deviation entry names it

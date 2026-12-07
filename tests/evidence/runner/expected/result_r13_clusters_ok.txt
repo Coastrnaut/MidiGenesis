@@ -1,0 +1,8 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E02",
+  "outcome": "valid",
+  "problems": [],
+  "schema": "mg.evidence.result_check/1"
+}

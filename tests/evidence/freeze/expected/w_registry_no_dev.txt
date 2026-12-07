@@ -1,0 +1,4 @@
+exit=7
+scripts/experiments/multiplicity_registry.json: regenerated sha256 d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c != frozen 0000000000000000000000000000000000000000000000000000000000000000; a post-freeze test addition or move needs a deviation entry; refused
+frozen=unchanged
+registry=unchanged

@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "record_incomplete",
+  "problems": [
+    "record is not a JSON object"
+  ]
+}

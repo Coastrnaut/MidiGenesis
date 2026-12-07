@@ -1,0 +1,4 @@
+exit=7
+error: holm_p: adjusted value is not recorded by the runner (raw p only; adjustment runs in R6-090)
+error: primary.q_value: adjusted value is not recorded by the runner (raw p only; adjustment runs in R6-090)
+error: secondaries.0.p_adjusted: adjusted value is not recorded by the runner (raw p only; adjustment runs in R6-090)

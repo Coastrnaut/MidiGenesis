@@ -12,7 +12,7 @@
 # tests/cmake/mcp_stdio_test.cmake in write mode from the built midigenesis_mcp), regression (`regression_tool check`;
 # only when it fails `regression_tool repin` writes a new library version with the reason), journeys
 # (`round5_journeys_check --write-oracles`), catalogs (C7: the studio catalogs from the built mg_core_tests, midigenesis
-# and midigenesis_ws: docs/lab/reference/cli/command-catalog.md, studio-action-audit.json/.md and the generated api block
+# and midigenesis_ws: docs/lab/reference/cli/command-catalog.md, the evidence-release cli.md, studio-action-audit.json/.md and the generated api block
 # of scripts/experiments/studio.py; PYTHON or python on PATH), pins (tests/fixtures/pins-manifest.json). Refusals exit 2 and write
 # nothing: missing or empty REASON, an unknown class, a dirty tree, a missing or stale binary. MCP_SERVER replaces the
 # command that serves MCP (planted tests); staleness is still judged on the build folder's midigenesis_mcp. The JSON
@@ -234,7 +234,8 @@ foreach(_cls IN LISTS _gu_classes)
         endforeach()
     elseif(_cls STREQUAL "catalogs")
         # C7: every studio catalog from the built programs in one go: the command catalog page, the studio action
-        # audit and the Python client's generated api block (studio.py client-api write).
+        # audit, the evidence pack's CLI reference (MG-916) and the Python client's generated api block (studio.py
+        # client-api write).
         if(NOT DEFINED PYTHON OR PYTHON STREQUAL "")
             find_program(PYTHON NAMES python3 python)
         endif()
@@ -246,6 +247,7 @@ foreach(_cls IN LISTS _gu_classes)
         get_filename_component(_ws_dir "${_gu_p_ws_exe}" DIRECTORY)
         set(_steps
             "command catalog|${_gu_p_tests_exe}|r6_studio_catalog_check|docs|${ROOT}/docs/lab/reference/cli/command-catalog.md|--write"
+            "cli reference|${_gu_p_tests_exe}|r6_studio_catalog_check|cli_reference|${ROOT}/docs/lab/engineering/rounds/round6/evidence-release/cli.md|--write"
             "studio action audit|${CMAKE_COMMAND}|-DMG_EXE=${_gu_p_mg_exe}|-DMG_WS_EXE=${_gu_p_ws_exe}|-DRC_EXE=${REPO_CHECK}|-DROOT=${ROOT}|-DWORK=${_gu_work}/audit|-DMODE=write|-P|${ROOT}/tests/cli/studio/audit/studio_action_audit.cmake"
             "client api|${CMAKE_COMMAND}|-E|env|QT_QPA_PLATFORM=offscreen|${PYTHON}|-I|${ROOT}/scripts/experiments/studio.py|client-api|write|--bin|${_ws_dir}")
         foreach(_step IN LISTS _steps)
@@ -260,7 +262,8 @@ ${out}${err}")
                 return()
             endif()
         endforeach()
-        foreach(_f docs/lab/reference/cli/command-catalog.md docs/lab/reference/cli/studio-action-audit.json
+        foreach(_f docs/lab/reference/cli/command-catalog.md docs/lab/engineering/rounds/round6/evidence-release/cli.md
+                   docs/lab/reference/cli/studio-action-audit.json
                    docs/lab/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
             file(APPEND "${_gu_written}" "${_f}
 ")

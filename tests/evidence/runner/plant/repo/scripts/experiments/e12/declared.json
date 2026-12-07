@@ -1,0 +1,64 @@
+{
+  "arms": {
+    "a": 10,
+    "b": 4,
+    "c": 3
+  },
+  "exclusion_rules": [
+    "timeout",
+    "crash"
+  ],
+  "fault_classes": {
+    "f1": {
+      "field": "x",
+      "op": "<",
+      "value": 5
+    },
+    "f2": {
+      "field": "x",
+      "op": ">",
+      "value": 1
+    }
+  },
+  "intervals": [
+    "primary",
+    "s1",
+    "s2"
+  ],
+  "invariances": {
+    "m": [
+      "seed"
+    ]
+  },
+  "max_units": 5,
+  "parameters": {
+    "k": 1,
+    "missing": "v",
+    "same": 1
+  },
+  "predictions": [
+    {
+      "direction": "increase",
+      "manipulation": "seed",
+      "metric": "m"
+    },
+    {
+      "direction": "none",
+      "manipulation": "seed",
+      "metric": "m"
+    }
+  ],
+  "primary_metric": "m",
+  "registration": {
+    "kind": "osf"
+  },
+  "secondary_metrics": [
+    "s1",
+    "s9"
+  ],
+  "seeds": [
+    1,
+    2
+  ],
+  "unit": "cluster:brief"
+}

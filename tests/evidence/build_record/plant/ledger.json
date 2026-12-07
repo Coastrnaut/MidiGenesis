@@ -1,0 +1,29 @@
+{
+  "features": [
+    {
+      "id": "MG-001",
+      "source_revision": "@A@",
+      "state": "pass"
+    },
+    {
+      "id": "MG-002",
+      "source_revision": null,
+      "state": "not_applicable"
+    },
+    {
+      "id": "MG-003",
+      "source_revision": "@A@",
+      "state": "pass"
+    },
+    {
+      "id": "MG-769",
+      "predecessors": [
+        "MG-001",
+        "MG-002"
+      ],
+      "source_revision": null,
+      "state": "in_progress"
+    }
+  ],
+  "schema": "planted ledger (MG-916 tests)"
+}
