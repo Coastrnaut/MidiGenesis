@@ -139,3 +139,44 @@ another gated revision does not count.
 A feature that is `pass` is never moved back to another state: `mg_ledger set MG-XXX <state>` is refused and points
 to a new MG ID or the next round. Only the owner can override it with `--reopen-owner "<reason>"`; the reason is kept
 as a note and appears in the owner review.
+
+## 7. Load-robust tests and temporary folders
+
+Batch gates run ctest with `--repeat until-pass:2` while up to five agent builds and other test runs share the
+machine. A test that fails twice blocks the whole batch, so a test must not fail just because the machine is busy
+(chores C8 to C11, 2026-12-06). Keep what a test checks; change how it measures.
+
+- **No bare wall-clock limits.** Bound the CPU time of the work instead (`mg::test::threadCpuMs()` in
+  `tests/support/mg_test_timing.h`), or scale the limit by a load probe measured in the same run (the pre-merge hook
+  limit in `tests/r6/process/planted.cmake`: 10 s times the slowdown of 10 git starts, never below 10 s).
+- **Latency and responsiveness checks measure again.** A wall-clock latency (a heartbeat gap, a submit time, a
+  polling interval) is a best of three: the check fails only when every try misses the bound. A real block misses it
+  every time.
+- **Wait for an eventual state, do not sample once.** In Qt tests use `QTRY_VERIFY_WITH_TIMEOUT` /
+  `QTRY_COMPARE_WITH_TIMEOUT` for "becomes true" checks, never `qWait(n)` followed by one `QVERIFY`. Remove races with
+  debounced timers from the setup (for example a window large enough that automatic panel folding never runs).
+- **Deadlines in the code under test.** A tool call with a 10 s deadline (`ToolContext::deadline`) can stop early on a
+  busy machine; a test that compares seeded results raises the budget (`McpWorkspaceFixture::setToolBudget`).
+- **Process start failures.** A child that ends with 0xC0000142 or 0xC000012D and printed nothing never ran; drivers
+  start it again, at most three starts (`tests/journeys/r6/journeys.cmake`, `mg_ledger bind`).
+- **TIMEOUT.** Set a test's `TIMEOUT` to several times its time under gate load (the gate logs show it), and say so
+  in a comment. Subprocess bounds inside a test stay below the ctest `TIMEOUT`.
+- **RUN_SERIAL** is for tests that share files or a single resource with other tests of the same ctest run (the
+  studio window and its transport, a fixed scratch folder, the leak count). It does not protect against other slots or
+  gates on the machine, so it never replaces the measures above. Prefer **RESOURCE_LOCK `<name>`** when only a few
+  tests share one resource, so the rest of the suite keeps running in parallel, and **PROCESSORS `<n>`** for a test
+  that starts several busy processes.
+
+Temporary folders (chore C11): every test, driver and harness removes the temporary folders it makes when it ends,
+pass or fail, read-only files included.
+
+- C++: `mgtest::ScopedTempDir` or `mgtest::cleanupTemp()` (`tests/support/mg_temp_dir.h`); `mg_repo_check` checks
+  use `TempTree`, or the job driver's `<work>/scratch` when they exit between job rounds (`std::exit` runs no
+  destructors).
+- Python: `cleanup_temp()` from `tests/r6/runner/tmpclean.py`; never `shutil.rmtree(path, ignore_errors=True)` on a
+  temporary folder (it silently leaves folders holding read-only git objects). `tempfile.TemporaryDirectory` is fine.
+- CMake drivers: put scratch folders under the build tree, or `file(REMOVE_RECURSE)` what they made in `$ENV{TEMP}`.
+- `MG_KEEP_TEMP=1` keeps the folders for debugging a failure (and skips the leak count).
+- CTest `governance.temp_cleanup` (`mg_repo_check temp-cleanup`) flags new temporary folders without a removal path;
+  `governance.temp_leak` runs formerly leaking tests against a private temporary folder and fails when anything is
+  left in it.

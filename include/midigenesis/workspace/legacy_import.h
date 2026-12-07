@@ -14,6 +14,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
@@ -49,9 +50,11 @@ struct LegacyRead {
 
 // Errors: ws.import.format, ws.import.read (legacy reader error passed through), ws.import.plan (MGL errors, with the
 // diagnostics), ws.import.journal (no complete snapshot), ws.envelope.* (score fails workspace validation).
+// MG-891: `engineMode` is the realisation mode of an MGL plan (the --engine-mode of mgl compile); other formats ignore it.
 // MG-897: `family` is the engine family an MGL plan is realised with (ignored for other formats); Declared (the default)
 // leaves the import byte-identical to the import before MG-897.
 Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed = 1,
+                              gen::EngineMode engineMode = gen::EngineMode::Default,
                               gen::EngineFamily family = gen::EngineFamily::Declared);
 
 // JSON Pointer paths of object keys present in `original` but absent from `kept` (arrays compared index-wise).

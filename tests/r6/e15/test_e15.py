@@ -16,19 +16,26 @@ import entry_plant as EP  # noqa: E402
 import run_experiment as RX  # noqa: E402  (entry_plant put scripts/experiments on sys.path)
 
 DEV_SONGS, DEV_BRIEFS = 4, 4  # fixed dev-run subset (main()); the run of record uses all 24 of each
-RUN_TIMEOUT = 2400  # the runner subprocess; inside ctest's TIMEOUT 2700 with margin (747 s seen under load)
+RUN_TIMEOUT = 3300  # the runner subprocess; inside ctest's TIMEOUT 3600 with margin (about 1085 s alone, C8)
 ANALYSIS = EP.REPO / "scripts" / "experiments" / "e15" / "analysis.py"
+# Load-robust (chore C8, 2026-12-06): research.r6_e15 failed under parallel ctest and build load and passed alone. The
+# planted child slept a fixed 3 s and the cmdlet comparison ran 0.5 s after its start, so a slow PowerShell start
+# could miss a child that had already ended. The child now keeps its sockets until its stdin closes (after the cmdlets
+# ran) and then lives {hold} s more for the poller; the timing checks (100 ms polling, two Bound sweeps) are measured
+# again on a fresh child with a longer hold, up to three tries, and fail only when every try misses them.
 CHILD = """import socket, sys, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0)); t.listen(1)
 u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.bind(("127.0.0.1", 0))
 print(t.getsockname()[1], u.getsockname()[1], flush=True)
-time.sleep(3.0)
+sys.stdin.read()
+time.sleep({hold})
 """
 BOUND_CHILD = """import socket, time
 t = socket.socket(socket.AF_INET, socket.SOCK_STREAM); t.bind(("127.0.0.1", 0))
 print(t.getsockname()[1], flush=True)
-time.sleep(3.0)
+time.sleep({hold})
 """
+HOLDS = (3.0, 8.0, 20.0)
 PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')"
       " + ';' + (@(Get-NetUDPEndpoint -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')")
 
@@ -44,14 +51,23 @@ def poller_checks(c):
     """US2: the poller sees the planted child's endpoints; the cmdlets agree; a quiet child shows none."""
     cmdlets = {}
 
-    def on_start(pid):  # the cmdlets, once, while the child is alive (its sockets are bound within 0.5 s)
+    def on_start(pid):  # the cmdlets while the child is alive (it waits on stdin): until both lists show, at most 20 tries
         import time
-        time.sleep(0.5)
-        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
-                           capture_output=True, text=True, timeout=60)
-        cmdlets["out"] = r.stdout.strip()
+        for _ in range(20):
+            time.sleep(0.5)
+            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
+                               capture_output=True, text=True, timeout=120)
+            cmdlets["out"] = r.stdout.strip()
+            tcp, _, udp = cmdlets["out"].partition(";")
+            if tcp and udp:
+                return
 
-    code, out, poll = RX.poll_process([sys.executable, "-I", "-c", CHILD], None, 60, None, on_start=on_start)
+    for hold in HOLDS:
+        code, out, poll = RX.poll_process([sys.executable, "-I", "-c", CHILD.format(hold=hold)], b"", 120, None,
+                                          on_start=on_start)
+        if poll["samples"] >= 5 and (poll["achieved_interval_ms"] or 0) < 250:
+            break
+        print(f"[timing] poller: samples {poll['samples']}, achieved {poll['achieved_interval_ms']} ms; measuring again")
     tcp_port, udp_port = (int(x) for x in out.decode().split())
     eps = {(e["proto"], e["local"]) for e in poll["endpoints"]}
     c.expect(code == 0 and ("tcp", f"127.0.0.1:{tcp_port}") in eps and ("udp", f"127.0.0.1:{udp_port}") in eps,
@@ -64,7 +80,11 @@ def poller_checks(c):
              f"the cmdlets list the same ports: {cmdlets.get('out')!r} vs {tcp_port} {udp_port}")
     # MG-779 research review (option i): a bound-only TCP socket (bound, never listening or connecting) is not in the
     # owner-pid tables; the 1 s Get-NetTCPConnection -State Bound sweep must report it like any other endpoint.
-    code, out, poll = RX.poll_process([sys.executable, "-I", "-c", BOUND_CHILD], None, 60, None)
+    for hold in HOLDS:
+        code, out, poll = RX.poll_process([sys.executable, "-I", "-c", BOUND_CHILD.format(hold=hold)], None, 120, None)
+        if poll["bound_sweeps"] >= 2:
+            break
+        print(f"[timing] Bound sweep: {poll['bound_sweeps']} sweeps in a {hold} s child; measuring again")
     port = int(out.decode().split()[0])
     bound = [e for e in poll["endpoints"] if e.get("state") == "bound"]
     c.expect(code == 0 and any(e["local"] == f"127.0.0.1:{port}" for e in bound) and poll["bound_sweeps"] >= 2

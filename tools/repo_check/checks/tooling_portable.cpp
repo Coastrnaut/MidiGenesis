@@ -49,12 +49,12 @@ const std::vector<AllowEntry>& realAllowlist() {
          "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os.cpp only"},
         {"tools/ledger/process.cpp", {"shell-launch"}, Kind::Permanent, "",
          "C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837)"},
+        {"tools/job_run/main.cpp", {"win-header", "win32-call", "shell-launch"}, Kind::Permanent, "",
+         "chore C6: mg_job_run keeps a killed build token wrapper's process tree in one kill-on-close job object, which "
+         "has no portable equivalent; the Win32 calls are confined to this file and other systems exec the command"},
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
-        {"tests/ledger_cpp/bind_start_failure.cmake", {"shell-command"}, Kind::Permanent, "",
-         "the planted interpreter must end with the Windows start-failure status 0xC0000142, which only a Windows "
-         "script can return (a CMake script exits 0 or 1); the case tests mg_ledger bind's retry of that status"},
     };
     return list;
 }
@@ -857,7 +857,10 @@ void selfTest(Cases& c, const Context&) {
             for (const auto& r : e.rules) ok = ok && known.count(r) > 0;
             if (e.kind == Kind::Permanent) ++permanent;
         }
-        c.expect("allowlist-well-formed", ok && permanent <= 5, "allowlist entries must be whole guarded files with reasons (<= 5 permanent)");
+        // The cap is a ratchet: raising it is a deliberate, reviewed change. MG-868 SC-002 held the tree to 5; chore C6
+        // (lead brief 2026-12-06: a kill-on-close job object in C++) adds tools/job_run/main.cpp, which has no portable
+        // equivalent, so the cap is 6 (lead decision, reversible).
+        c.expect("allowlist-well-formed", ok && permanent <= 6, "allowlist entries must be whole guarded files with reasons (<= 6 permanent)");
     }
     // End to end through the real run function on a scratch tree (file reading and the walk without a list).
     {

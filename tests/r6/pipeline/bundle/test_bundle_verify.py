@@ -11,6 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 NAME = "r6_bundle_verify"
 
@@ -98,7 +100,7 @@ def main():
                     if not info.flag_bits & 0x800:
                         f.append("non-ASCII name stored without the UTF-8 flag")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
     return PP.report(NAME, f, "verified, changed/removed/added entry and edited root named, exit 3/3/5/2")
 
 

@@ -73,7 +73,19 @@ std::optional<fs::path> diskCachePath(const fs::path& root, const std::string& h
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     fs::path dir = fs::temp_directory_path(ec);
     if (ec) return std::nullopt;
-    return dir / ("mg-ledger-cpp-git-" + sha256Hex(s).substr(0, 16) + ".json");
+    // Chore C11 (2026-12-06): a repository inside the temporary folder is a planted test tree with a random name that
+    // is never opened again; a cache file for it only piled up in %TEMP% (governance.temp_leak). No disk cache there.
+    std::string tmp = pathToUtf8(fs::weakly_canonical(dir, ec));
+    if (!ec) {
+        for (char& c : tmp)
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        while (!tmp.empty() && (tmp.back() == '/' || tmp.back() == '\\')) tmp.pop_back();
+        if (!tmp.empty() && s.size() > tmp.size() && s.compare(0, tmp.size(), tmp) == 0 &&
+            (s[tmp.size()] == '/' || s[tmp.size()] == '\\'))
+            return std::nullopt;
+    }
+    ec.clear();
+    return dir /("mg-ledger-cpp-git-" + sha256Hex(s).substr(0, 16) + ".json");
 }
 
 std::map<std::string, GitAnswer> loadDiskCache(const fs::path& root, const std::string& head) {

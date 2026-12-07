@@ -783,6 +783,7 @@
   "cadence_scope": "",
   "cadence_scope_flags": [],
   "cadence_theory": "v1",
+  "cadence_voice_separation": "sep/1",
   "consumer_rule": "boundaries whose cadence scope is diagnostic_polyphonic or diagnostic_unquantised are excluded from primaries or reported separately with their counts, never pooled (MG-753 FR-023)",
   "key": null,
   "schema": "mg.seam_report/2",

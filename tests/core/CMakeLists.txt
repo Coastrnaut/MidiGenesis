@@ -173,7 +173,8 @@ add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voic
          "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
 set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
 # MG-753 (R6-217): located cadence checker (realised_notes and chord_map modes) and the notes-to-chord labeller.
-foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller)
+# MG-890 (seam deviation 3): core.r6_theory_cadence_sep1, the realised_notes outer-voice separation sep/1 (V7).
+foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller r6_theory_cadence_sep1)
     string(REPLACE "r6_theory_" "" _mg753_src "${_mg753}")
     mg_test_program(mg_core_tests ${_mg753}_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/${_mg753_src}_check.cpp)
     target_link_libraries(${_mg753}_check PRIVATE mg_core)
@@ -182,6 +183,17 @@ foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
     set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
 endforeach()
+# MG-877: core.r6_theory_v2_checkers: the located voice-leading checkers and the cadence entry point on theory definitions
+# version 2 (V5-V8, V11, V13): the twelve acceptance fixtures, every version 2 dev passage against the MG-728 reference
+# `check --definitions 2` as a black box (required: without Python the test prints oracle=skipped and fails), performed
+# passages with pre/1, version 1 identity, micro-cases.
+mg_test_program(mg_core_tests r6_theory_v2_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/v2/v2_checkers_check.cpp)
+target_link_libraries(r6_theory_v2_checkers_check PRIVATE mg_core)
+mg_apply_flags(r6_theory_v2_checkers_check)
+add_test(NAME core.r6_theory_v2_checkers COMMAND mg_core_tests r6_theory_v2_checkers_check
+         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2" "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence" ${_mg742_oracle_args})
+set_tests_properties(core.r6_theory_v2_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_v2_checkers_check: OK .* oracle=ran" TIMEOUT 600)
 # MG-756 (R6-014): seam metrics of the frozen contract (worked example, unknown cases, the 24 R6-004 songs, registry).
 mg_test_program(mg_core_tests r6_seam_metrics_check ${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_metrics_check.cpp)
 target_link_libraries(r6_seam_metrics_check PRIVATE mg_core)

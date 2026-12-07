@@ -910,3 +910,62 @@ acknowledged it, and gates keep running.
   - MG-894 (E03).
   - MG-895 (E59).
   - RP-031 dry run (pilot only).
+
+## C13 / amendment (h): E39 raw-table mapping review (816099b9c, research lead, 2026-12-06 evening EST)
+
+Contract: `docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md` on branch chore/c13-e39-raw-tables.
+**Verdict: approved, with the disclosures below.** The pre-run row is 4e940a10c.
+
+**Coverage.** 8 primaries are representable: E02 E10 E17 E29 E31 E43 E47 E50. 9 are not: E03 E04 E05 E06 E08 E52 E59 E63, and E32, which has no runner yet. The 9 are binomial, one-sample, two-sample or intersection-union primaries with no paired units. The schema is not widened for them.
+
+**Lead decision 1: frozen zeros level `pratt`. Accepted.**
+- E39's baseline identity and its label rest on the estimate, and the sources keep zeros in the Hodges-Lehmann estimate.
+- MG-714 couples zeros for the estimate and the test, while the sources drop zeros in the test (E10's entry says so). The baseline specification's p can therefore differ from the frozen p.
+- E39 reports the frozen p and estimate from `result.json` only, and per primary the number of zero differences.
+
+**Lead decision 2: test level follows the estimator. Accepted.**
+- Wilcoxon reproduces the Hodges-Lehmann estimate, and stays at that level under the sign fallback.
+- E50: the frozen paired t on code means is not an E39 test level, so permutation of the mean is its stand-in. That reproduces the estimand (the mean of the code means). It is disclosed as a substitute level, and the label (sign share) depends only on the estimate.
+
+**Lead decision 3: baseline identity at 1e-12 instead of "exactly". Accepted.**
+- The only difference is floating-point order: arm means then a difference, versus per-seed differences.
+- Where |frozen estimate| <= 1e-12, the sign is treated as zero and reported; no sign is assigned by rounding.
+
+**Lead decisions 4-5. Accepted.**
+- Registered population exclusions give no row: E17 voids and out-of-scope songs under the frozen seam scope rule (deviation-log rows 24 and 37), and E31 albums with a related-by-construction pair.
+- Unobserved or failed units are kept as `technical_failure` rows. E10's complete-case drop is the runner's handling of unobserved cells, not a registered population rule, so its rows are correct. Under `exclusions = as_registered` they are excluded, which reproduces the source.
+- Not-representable primaries carry `raw_tables: {"not_representable": reason}`. No deviations.md is touched.
+
+**Holdout.** The C13 change on the branch touches only the contract, `scripts/experiments/*/analysis.py`, `run_experiment.py` and `stats.py`; no test or fixture references the holdout. E43's raw table is written only by the E43 run of record after MG-769 and the R6-235 unseal. It is never written from development material, and nothing in C13 reads `out/r6-holdout`.
+
+**Grading consequence (frozen rule M-2, applied as written).** The 9 uncovered primaries count as `mixed`, which gives an indirect link. The paper must say this is the rule's default for a primary E39 cannot cover, not evidence of fragility. It names the 9 and why each is not representable, and it never calls them `mixed` in the robustness sense.
+
+## MG-890 sep/1 census on the merge 1b5be5fbc (research lead, 2026-12-06 late evening EST)
+
+**Method.** Read-only. The 24 R6-004 development plans (`main-01..24.mgl`, the same files as the c885 census) are compiled with `midigenesis mgl compile --seed 20261203` and analysed with `midigenesis analyze --all`, then compared with the earlier census (c885, built before MG-890). Outputs are in `out/research-tools/c890` (not committed). No registered entry was run, and no holdout was read.
+
+**Binary provenance.**
+- The slot-8 Ninja Release `midigenesis.exe` (19:05 local) was built from the feature tip e37f2d5f3. Between that tip and the merge 1b5be5fbc, only src/cli studio sources, src/mcp and the workspace legacy import changed (11 files; `git diff --stat e37f2d5f3 1b5be5fbc -- src include`). Nothing changed in src/analysis, src/generators, src/mgl or src/midi, the code that `mgl compile` and `analyze` use. So the binary is equivalent for this census.
+- A parallel run with the gate's VS binary was discarded: the gate rebuilt that binary during the run (10 songs failed and the file disappeared).
+
+**Results.**
+
+| Check | Expected (slot-8 counts) | Observed |
+|---|---|---|
+| Songs polyphonic before separation | 14 | 14: 01, 02, 04, 05, 06, 07, 09, 13, 14, 15, 17, 18, 19, 21. Same set as the lead's list (KEYS 01/02/19/21, GUITAR 04/05/06, PIANO 07/09, PAD 13/14/15, CHORDS 17/18) |
+| Polyphonic after sep/1 | 0 | 0; all 24 report `cadence_scope: monophonic_tracks` and `cadence_voice_separation: "sep/1"` |
+| 10 monophonic songs | byte-identical apart from the sep/1 fields | Identical apart from one new field, `seams.cadence_voice_separation`. The lead reported two sep/1 fields; only one differs here, which is not material |
+| 14 separated songs | scope changes only | `cadence_scope`, `cadence_scope_flags` and the new field change. Outside `seams`, only the scope wording in six `metrics/seam.*/explanation` strings changes. No metric value changes |
+| Realised MIDI | unchanged (separation is analysis-only) | all 24 SMF byte-identical |
+| Cadence at boundary | count reported | 93 boundaries, 25 defined, in 10 songs: identical per boundary before and after. Subtypes: none 14, HC 10, PC 1. Undefined: unknown_phrase_end 32, unlabelled_span 26, unknown_chord 10 |
+| 31 dev passages byte-identical | yes (slot-8) | not re-run here; covered by the MG-890 tests in gate BL4 |
+
+**Verdict.** The census matches slot-8's counts. MG-890's E17 run blocker is cleared for research, subject to gate BL4 passing on 1b5be5fbc. Under sep/1 the 14 formerly diagnostic songs now enter E17's cadence secondary as monophonic tracks, with the same 25 defined values. No pre-run row changes. Under the Round 7 timing, these counts are re-verified at the new candidate SHA (ruling (d)).
+
+**MG-887 amendment A2 (inner-voice exception).** It is not needed before the freeze. The two development passages stay listed as known label defects under FR-018 (limitations-prerun L14). If Round 7 capacity allows it before the freeze, it may land under a new id, on these conditions:
+- the rule is written from the A2 text before any code;
+- it is tested on the development split only;
+- the registered E51 inputs are untouched;
+- a pre-run deviation-log row records it.
+
+L14 is then withdrawn by a dated row. Otherwise it is Round 7 or later work after the runs. This is the lead's capacity call.

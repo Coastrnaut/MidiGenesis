@@ -266,6 +266,27 @@ const Registry& builtinRegistry() {
 }
 
 // ---------------- invocation helpers ----------------
+Json realisationJson(const Invocation& inv, const Composition& score) {
+    std::string all;
+    for (const auto& t : score.tracks) {
+        std::vector<Note> notes = t.notes;
+        std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        std::string lines;
+        for (const auto& n : notes)
+            lines += std::to_string(n.start) + ":" + std::to_string(n.duration) + ":" + std::to_string(n.pitch) + ":" +
+                     std::to_string(n.velocity) + "\n";
+        all += sha256Hex(lines) + "\n";
+    }
+    Json r = Json::object();
+    r["notes_sha256"] = sha256Hex(all);
+    r["source"] = "mgl_plan";
+    r["seed"] = Json(static_cast<std::uint64_t>(inv.seed.value_or(1)));
+    r["engine_mode"] = gen::engineModeName(inv.engineMode);
+    r["humanize"] = "off";
+    r["groove"] = Json(static_cast<std::int64_t>(0));
+    return r;
+}
+
 std::string Invocation::branch() const {
     const Json& b = params["branch"];
     return b.isString() && !b.asString().empty() ? b.asString() : std::string("main");
@@ -327,6 +348,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
 struct Parsed {
     std::vector<std::string> words;
     std::map<std::string, std::string> opts;
+    std::set<std::string> repeated;  // MG-891: options given more than once (the last value is kept in opts)
     std::optional<Error> error;
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k) const {
@@ -341,6 +363,7 @@ Parsed parse(const std::vector<std::string>& args) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
+            if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k)) {
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
@@ -622,6 +645,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("bass-weight")) params["bass_weight"] = p.get("bass-weight");
             if (p.has("passage-id")) params["passage_id"] = p.get("passage-id");
             if (p.has("humanize")) params["humanize"] = p.get("humanize");  // MG-757 red-team M1
+            if (p.has("groove")) params["groove"] = p.get("groove");  // MG-891: analyze and snapshot
             for (const char* k : {"script", "transcript"})  // MG-697: studio run / replay
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("atomic")) params["atomic"] = true;
@@ -670,6 +694,37 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));
+            }
+        }
+
+        // ---- MG-891: realisation options of analyze and snapshot; MGL plan inputs only, checked before the schema ----
+        const bool realises = row->name == "analyze" || row->name == "snapshot";
+        gen::EngineMode engineMode = gen::EngineMode::Default;
+        if (realises) {
+            for (const auto& [opt, code] : {std::pair<const char*, const char*>{"engine-mode", "studio.usage.engine_mode"},
+                                            {"humanize", "studio.usage.humanize"}, {"groove", "studio.usage.groove"}})
+                if (p.repeated.count(opt)) return fail(code, std::string("--") + opt + " was given more than once");
+            if (p.has("engine-mode")) {
+                auto m = gen::engineModeFromName(p.get("engine-mode"));
+                if (!m) return fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
+                engineMode = *m;
+            }
+            if (p.has("humanize") && p.get("humanize") != "off")
+                return fail("studio.usage.humanize", "--humanize takes only off: an MGL plan realisation never humanises");
+            if (p.has("groove") && p.get("groove") != "0")
+                return fail("studio.usage.groove", "--groove takes only 0: an MGL plan realisation applies no groove");
+            const char* songOpt = p.has("project") ? nullptr
+                                  : p.has("input") ? "input"
+                                  : p.has("score") ? "score"
+                                  : p.has("spec")  ? "spec"
+                                  : p.has("mgl")   ? "mgl"
+                                                   : nullptr;
+            const auto songFmt = songOpt ? legacyFormatForPath(p.get(songOpt)) : std::nullopt;
+            if (!(songFmt && *songFmt == LegacyFormat::Mgl)) {
+                const std::string why = " applies only to realising an MGL plan (--input PLAN.mgl, --mgl or --spec)";
+                if (p.has("engine-mode")) return fail("studio.usage.engine_mode", "--engine-mode" + why);
+                if (p.has("humanize")) return fail("studio.usage.humanize", "--humanize" + why);
+                if (p.has("groove")) return fail("studio.usage.groove", "--groove" + why);
             }
         }
 
@@ -743,6 +798,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         mgl::FamilyCounts inputFamilyCounts;
         std::optional<WorkspaceService> svc;
         std::string projectDir;
+        bool mglSong = false;  // MG-891: the song is the realisation of an MGL plan
         if (hasProject) {
             projectDir = p.get("project");
             auto a = host.openProject(projectDir, write, o.dryRun);
@@ -770,6 +826,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             const std::string input = scoreAsInput ? p.get("score") : specAsInput ? p.get("spec") : mglAsInput ? p.get("mgl") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
+            mglSong = *fmt == LegacyFormat::Mgl;
             // MG-897: --engine-family realises an MGL plan with the named engine family (absent: as before).
             gen::EngineFamily family = gen::EngineFamily::Declared;
             if (p.has("engine-family")) {
@@ -777,7 +834,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (!f) return fail("studio.usage.engine_family", std::string("--engine-family must be one of ") + gen::kEngineFamilyValues);
                 family = *f;
             }
-            auto read = readLegacy(input, *fmt, seed.value_or(1), family);
+            auto read = readLegacy(input, *fmt, seed.value_or(1), engineMode, family);  // MG-891: the mode reaches the realisation only
             if (!read.ok()) return fail(read.error().code, read.error().message);
             if (p.has("engine-family") && *fmt == LegacyFormat::Mgl) {
                 inputFamily = gen::engineFamilyName(family);
@@ -798,6 +855,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.inputFamilyCounts = inputFamilyCounts;
         inv.baseRevision = baseRevision;
         inv.seed = seed;  // MG-686
+        inv.engineMode = engineMode;  // MG-891
+        inv.mglRealisation = mglSong;
         inv.ids = &ids;
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
         inv.allowLockOverride = p.has("allow-lock-override");

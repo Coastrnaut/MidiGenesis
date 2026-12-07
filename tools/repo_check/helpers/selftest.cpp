@@ -1,10 +1,13 @@
 // Self-test support and the helper self-test cases of mg_repo_check (MG-836). Planted trees live in temporary
 // directories, so no planted defect is ever committed to the repository.
 #include <algorithm>
+#include <chrono>
+#include <cstdlib>
 #include <iostream>
 #include <random>
 #include <sstream>
 #include <system_error>
+#include <thread>
 
 #include "repo_check.h"
 
@@ -28,9 +31,27 @@ TempTree::TempTree(std::string_view tag) {
     fs::create_directories(root_, ec);
 }
 
+// Chore C11 (2026-12-06): read-only files (planted git objects) and brief holds by an ending child or a scanner made
+// remove_all leave folders in %TEMP%; clear read-only attributes and try again for up to 2 s. MG_KEEP_TEMP=1 keeps
+// the folder for debugging a failure.
 TempTree::~TempTree() {
+    const char* keep = std::getenv("MG_KEEP_TEMP");  // NOLINT(concurrency-mt-unsafe): read-only test setting
+    if (keep && std::string(keep) == "1") {
+        std::cerr << "MG_KEEP_TEMP=1: kept " << utf8(root_) << "\n";
+        return;
+    }
     std::error_code ec;
-    fs::remove_all(root_, ec);
+    for (int attempt = 0; attempt < 10; ++attempt) {
+        fs::remove_all(root_, ec);
+        if (!fs::exists(root_, ec)) return;
+        for (auto it = fs::recursive_directory_iterator(root_, fs::directory_options::skip_permission_denied, ec);
+             !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+            fs::permissions(it->path(), fs::perms::owner_write, fs::perm_options::add, ec);
+        ec.clear();
+        fs::remove_all(root_, ec);
+        if (!fs::exists(root_, ec)) return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    }
 }
 
 void TempTree::write(std::string_view rel, std::string_view text) const { writeText(root_ / pathFromUtf8(rel), text); }

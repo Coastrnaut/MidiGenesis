@@ -1,0 +1,59 @@
+# Tasks: `--engine-mode` on studio analyze and snapshot, and a seams block in studio analyze --all (MG-891)
+
+**Input**: specs/891-mg-891-engine-mode-on-studio-analyze-and-snapshot/ (spec.md, plan.md, research.md, data-model.md,
+contracts/studio-analyze-seams.md, quickstart.md)
+
+**Tests**: requested by the spec (SC-001..SC-005 name CTest tests).
+
+## Phase 1: Setup
+
+- [X] T001 Confirm MG-760's contract on this branch (gen::EngineMode, gen::engineModeFromName, gen::kEngineModeValues in include/midigenesis/generators/math.h; mgl::CompileOptions::engineMode in include/midigenesis/mgl/compiler.h) and note the merge sha in the spec divergence note
+
+## Phase 2: Foundational
+
+- [X] T002 Add an engine-mode argument (default gen::EngineMode::Default) to readLegacy in include/midigenesis/workspace/legacy_import.h and src/workspace/legacy_import.cpp; it is set only on the MGL compile options (FR-002 "realisation only"); default output unchanged
+
+## Phase 3: User Story 1 - Seams block in studio analyze --all (P1)
+
+**Goal**: `studio analyze --all` reports `seams` equal to legacy `midigenesis analyze --all`.
+**Independent test**: cli.r6_studio_analyze_seams_block.
+
+- [X] T003 [US1] Create src/cli/studio_analyze_seams.cpp: one function in namespace mg::studio returning `analysis::seamReportToJson(analysis::seamReport(score))` (the only studio source that includes seam_metrics.h); no header (the guard scans src/cli/*.h)
+- [X] T004 [US1] In cmdAnalyze (src/cli/studio_album_export.cpp) add `j["seams"]` only when `--all` is given; document `seams` (mg.seam_report/2, --all only) in analyzeCatalog's output schema
+- [X] T005 [US1] Add two `_cli_allow` entries for src/cli/studio_analyze_seams.cpp in tests/r6/seams/seam_contract_frozen.cmake (`seam_metrics\.h` count 1, `seamReport` count 2, reason naming MG-891 and "analysis only"), plus self-tests: a planted extra `seamReport` use in that file is refused and the real file is accepted; update the printed self-test count in tests/governance/CMakeLists.txt
+- [X] T006 [US1] Create tests/r6/seams/studio_seams_block.cmake and register cli.r6_studio_analyze_seams_block in tests/cli/CMakeLists.txt: for each of the 24 tests/fixtures/r6/main/songs/*.mgl, `midigenesis mgl compile SONG --out W/song.mid --seed 1` (default mode); compare `seams` of `midigenesis analyze W/song.mid --all` and `midigenesis_ws studio analyze --all --input W/song.mid --json` after one CMake string(JSON GET) serialisation; check that `studio analyze` without --all has no seams; log every input path; print `r6_studio_analyze_seams_block: OK (24 songs)`
+- [X] T007 [US1] Commit the allow-list change and send the branch and sha to the lead for research review
+
+## Phase 4: User Story 2 - `--engine-mode`, `--humanize off`, `--groove 0` (P1)
+
+**Goal**: the mode reaches only the .mgl realisation; the realisation assertions match the E17 runner.
+**Independent test**: cli.r6_studio_analyze_engine_mode (hand-built plan only).
+
+- [X] T008 [US2] In src/cli/studio_core.cpp: for analyze*, metrics and snapshot, parse `--engine-mode` with gen::engineModeFromName (bad value or non-MGL input: `studio.usage.engine_mode`, exit 2), check `--humanize` (only "off"; else or non-MGL: `studio.usage.humanize`, exit 2) and `--groove` (only 0; else or non-MGL: `studio.usage.groove`, exit 2), pass the mode to readLegacy; map humanize/groove/engine_mode params; record the mode on the Invocation
+- [X] T009 [US2] Use the mode in the `--seeds` re-realisation (src/cli/studio_album_export.cpp `analysed`) and add `realisation` {source "mgl_plan", seed, engine_mode, humanize "off", groove 0} to analyze --all and snapshot output for MGL inputs only (src/cli/studio_album_export.cpp, src/cli/studio_commands.cpp); add `engine_mode` (enum default|boundary-aware), `humanize` (enum off) and `groove` (number, const 0) to both params schemas and `realisation` to both output schemas; snapshot gains no seam pattern (FR-004)
+- [X] T010 [US2] Create tests/r6/seams/studio_engine_mode.cmake and register cli.r6_studio_analyze_engine_mode: a hand-built plan written by the script into its work dir; snapshot --out in default mode equals `midigenesis mgl compile` (default) and boundary-aware equals `mgl compile --engine-mode boundary-aware`; default output unchanged with and without `--engine-mode default`; refusals for a bad mode, a .mid input with a mode, `--humanize on`, `--groove 1` (exit 2 and their codes); `--humanize off --groove 0` accepted and `realisation` asserted; log every input; print `r6_studio_analyze_engine_mode: OK`
+
+## Phase 5: User Story 3 - The seam measures stay held out (P1)
+
+- [X] T011 [US3] Run governance.r6_seam_contract_frozen and cli.r6_seam_metrics_in_analyze; confirm no seam pattern in src/cli/studio_commands.cpp, src/cli/studio_album_export.cpp or src/cli/mgl_cli.cpp
+
+## Phase 6: Polish
+
+- [X] T012 Regenerate the studio catalog docs and CLI reference if the catalog/doc checks require it (docs generated by mg_core_tests r6_studio_catalog_check ... --write); run `ctest -R "^(governance|docs)\."` and the studio catalog/parity tests
+- [x] T013 `git merge main`, then one full Release ctest through the build token (--timeout 900); report results per feature
+
+## Dependencies
+
+T001 → T002 → (T003..T007 US1) and (T008..T010 US2); US1 does not depend on US2 apart from T002 (shared build). T011 after T005/T009. T012..T013 last.
+
+## Parallel examples
+
+T003 and T006 touch different files ([P]-able in principle); one agent runs them in sequence.
+
+## Implementation strategy
+
+MVP = US1 (seams block + guard entries), committed first and sent to research; then US2; then polish.
+
+## Phase 7: Convergence
+
+- [X] T014 Refuse `--engine-mode`, `--humanize` or `--groove` given twice on analyze and snapshot with that option's usage code (exit 2) in src/cli/studio_core.cpp, and cover it in tests/r6/seams/studio_engine_mode.cmake per Spec Edge Cases ("--engine-mode given twice or empty: usage error") (partial: today the last value wins)

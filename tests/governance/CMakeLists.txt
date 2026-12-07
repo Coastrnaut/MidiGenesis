@@ -421,14 +421,27 @@ add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]12 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]15 cases[)]")
+# Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
+if(TARGET mg_job_run)
+    # The error-mode probe prints the error mode it inherited (cases 8-9: no modal boxes under the runner).
+    add_executable(mg_error_mode_probe "${CMAKE_CURRENT_LIST_DIR}/error_mode_probe.cpp")
+    if(COMMAND mg_apply_flags)
+        mg_apply_flags(mg_error_mode_probe)
+    endif()
+    add_test(NAME governance.job_run
+             COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
+                     "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]9 cases[)]")
+endif()
 # MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
 # CLI generation source refers to the seam metrics, the cadence checker or the registry (cmake -P, planted self-tests).
 add_test(NAME governance.r6_seam_contract_frozen
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/r6/seams/seam_contract_frozen.cmake")
 set_tests_properties(governance.r6_seam_contract_frozen PROPERTIES TIMEOUT 120 LABELS governance
-                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]53 self-test cases[)]")
+                     PASS_REGULAR_EXPRESSION "r6_seam_contract_frozen: OK [(]59 self-test cases[)]")
 # MG-760 (R6-200): the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
 add_test(NAME governance.r6_boundary_engine_heldout
@@ -463,3 +476,17 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
 endif()
+# Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
+# the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). RUN_SERIAL: it starts about ten tests
+# itself; with -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count.
+set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
+    governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
+string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
+add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
+         "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
+set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
+                     PASS_REGULAR_EXPRESSION "temp_leak: OK")

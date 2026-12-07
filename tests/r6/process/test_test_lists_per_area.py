@@ -6,7 +6,6 @@ name of tests/r6/process/test-names-before-split.txt must still be listed by `ct
 snapshot was recorded with (the Release configuration of the windows-msvc preset)."""
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,6 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import planted as P  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 TESTS = P.ROOT / "tests"
 SNAPSHOT = Path(__file__).resolve().parent / "test-names-before-split.txt"
@@ -68,7 +69,7 @@ class Layout(unittest.TestCase):
             self.assertIn("per-area list not included: tests/orphan/CMakeLists.txt", got)
             self.assertEqual(len(got), 3)
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
 
 
 class Names(unittest.TestCase):

@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tests" / "r6" / "runner"))
 sys.path.insert(0, str(HERE))
 import freeze  # noqa: E402
 import plant as P  # noqa: E402
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 import stats  # noqa: E402
 from run_experiment import render_md, wording_problems  # noqa: E402
 from test_multiplicity import add_entry  # noqa: E402
@@ -92,6 +93,7 @@ def runner_and_cli():
             check(c.returncode == want, f"evidence.py wording ({label}) exit {c.returncode}, want {want}: {c.stdout}")
             if label == "violation":
                 check("bad.md:" in c.stdout and "overclaim" in c.stdout, "violation output names file, line and rule")
+        cleanup_temp(tmp)
         notes["cli_exit_codes"] = codes
 
 

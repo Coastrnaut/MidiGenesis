@@ -2298,10 +2298,15 @@ void selfTest(Cases& c, const Context& ctx) {
 
     // CLI cases (CliTest): files in a temporary folder, validators off
     {
-        TempTree tmp("r6m-cli");
+        // Chore C11 (2026-12-06): under the job driver the check exits (std::exit, no destructors) to let the driver run
+        // its jobs and is called again, so a TempTree here was left in %TEMP% on every round (hundreds of
+        // mg_repo_check_r6m-cli_* folders). With the driver the files live in its <work>/scratch, which it empties.
+        std::optional<TempTree> owned;
+        if (!jobs.enabled()) owned.emplace("r6m-cli");
+        const fs::path tmpRoot = jobs.enabled() ? jobs.scratch("r6m-cli") : owned->root();
         auto write = [&](const string& n, const Value& v) {
-            r277::writeBytes(tmp.root() / n, mgledger::dumpIndent2(v));
-            return utf8(tmp.root() / n);
+            r277::writeBytes(tmpRoot / n, mgledger::dumpIndent2(v));
+            return utf8(tmpRoot / n);
         };
         struct Cli {
             string name;
@@ -2316,12 +2321,12 @@ void selfTest(Cases& c, const Context& ctx) {
             {"cli_extended_ok_with_baseline_file",
              {"--ledger", write("post.json", F.extended), "--baseline-ledger", write("base.json", F.pre)}, 0,
              "round6 migration: OK (extended)"},
-            {"cli_amended_ok", {"--ledger", write("amended.json", F.amended), "--baseline-ledger", utf8(tmp.root() / "base.json")},
+            {"cli_amended_ok", {"--ledger", write("amended.json", F.amended), "--baseline-ledger", utf8(tmpRoot / "base.json")},
              0, "round6 migration: OK (amended)"},
             {"cli_tampered_exits_1",
-             {"--ledger", write("tampered.json", tampered), "--baseline-ledger", utf8(tmp.root() / "base.json")}, 1,
+             {"--ledger", write("tampered.json", tampered), "--baseline-ledger", utf8(tmpRoot / "base.json")}, 1,
              "FAIL: MG-020"},
-            {"cli_unreadable_exits_2", {"--ledger", utf8(tmp.root() / "missing.json")}, 2, "round6 migration: FAILED (1 problem)"},
+            {"cli_unreadable_exits_2", {"--ledger", utf8(tmpRoot / "missing.json")}, 2, "round6 migration: FAILED (1 problem)"},
             {"cli_bad_source_revision_exits_2", {"--round5-source-rev", string(40, '0')}, 2, "round6 migration: FAILED (1 problem)"},
         };
         for (const auto& k : clis) {

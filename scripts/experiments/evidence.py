@@ -56,6 +56,19 @@ family-table.json; claims table writes claim-table.md and .json: every inventory
 round-level count against six. Both refuse (exit 5) when the rules differ from frozen.json. Default folder:
 docs/lab/engineering/rounds/round6/evidence-release/. Contract: specs/820-*/contracts/claims.md.
 
+  python -I scripts/experiments/evidence.py build-freeze [--commit REV] [--check-only] [--rebuild] [--root DIR] (MG-769)
+  python -I scripts/experiments/evidence.py build-check record|after-products|configurations [--root DIR]
+
+build-freeze checks the freeze preconditions at the freeze commit (every ledger predecessor of MG-769 and every id of
+evidence-build-preconditions.json passed with a gated revision that is an ancestor; both prompt-parser branches merged
+or excluded; the commit is main or an ancestor), then builds release, core-release and fp-fast-probe (CXXFLAGS=/fp:fast)
+once from a detached worktree into out/r6-evidence/<commit>/ of the main checkout and writes the evidence-build record
+(outcome frozen; refusals refused_preconditions, refused_parser_inputs, refused_commit_not_on_main, already_frozen,
+build_failed, build_inconsistent). --rebuild rebuilds release into <commit>-rebuild-<n> and compares the version fields
+only (rebuild_matches, rebuild_differs). build-check runs the three governance checks (pre_freeze without a record):
+no build-input change after the freeze commit, every predecessor an ancestor, and the configuration fields.
+Contract: specs/769-*/contracts/evidence-build-cli.md.
+
   python -I scripts/experiments/evidence.py tables [--root DIR] [--out DIR] [--family-table FILE]          (MG-821)
 
 tables renders the Results v2 tables from the result files, the experiments file and family-table.json, one marked
@@ -3464,6 +3477,500 @@ def validity_main(args) -> int:
         return f.code
 
 
+# ------------------------------------------------------------------------------- evidence build freeze (MG-769)
+BUILD_SCHEMA = "midigenesis.r6.evidence_build.v1"
+PRECONDITIONS = "docs/lab/engineering/rounds/round6/evidence-build-preconditions.json"
+PRECONDITIONS_SCHEMA = "midigenesis.r6.evidence_build_preconditions.v1"
+PARSER_INPUTS = "docs/lab/engineering/rounds/round6/parser-inputs.json"
+PARSER_KEYS = ("prompt_key_parser_fix", "prompt_tempo_parser_fix")
+LEDGER = ".autonomy/ledger.json"
+HOLDOUT_HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"   # the committed hash file only, never the sealed set
+EVIDENCE_ROOT = "out/r6-evidence"
+FREEZE_ID = "MG-769"
+SHA_NOTE = ("binary sha256 values are informational only: MSVC binaries embed paths and link timestamps; builds are "
+            "matched on source commit, build type, /fp mode, Qt flag and compiler")
+STEP_LIMIT = 3 * 3600   # seconds per configure or build step
+# name -> (configure preset, named as, extra environment flags, CLIs)
+FREEZE_CONFIGS = {
+    "release": ("windows-msvc", "windows-msvc-release", "",
+                ("midigenesis", "midigenesis_ws", "midigenesis_ws_mcp", "midigenesis_studio_core")),
+    "core-release": ("windows-msvc-core", "windows-msvc-core-release", "", ("midigenesis", "midigenesis_studio_core")),
+    "fp-fast-probe": ("windows-msvc", "windows-msvc-release with /fp:fast", "CXXFLAGS=/fp:fast",
+                      ("midigenesis", "midigenesis_ws", "midigenesis_ws_mcp", "midigenesis_studio_core")),
+}
+CONFIG_FIELDS = ("preset", "named_as", "configure_command", "build_command", "extra_flags", "compile_flags",
+                 "build_type", "fp_mode", "qt", "compiler", "engine_version", "clis", "bin_dir", "build_tree",
+                 "binary_sha256")
+RECORD_FIELDS = ("schema", "feature", "source_commit", "recorded_utc", "bin_root", "source_worktree", "fixture_set",
+                 "fixture_set_sha256", "holdout_hash_file", "parser_inputs", "checked", "supersedes",
+                 "binary_sha256_note", "configurations")
+SLASH_PATH = re.compile(r"(?:^|\s)/[^/\s]+/")   # a leading-slash path (/x/y), not a compiler flag (/O2, /fp:fast)
+HEX40 = re.compile(r"[0-9a-f]{40}")
+
+
+def build_input(path: str) -> bool:
+    """A file the evidence binaries are built from (ledger acceptance): src/, include/, cmake/, CMakePresets.json and
+    any CMakeLists.txt outside tests/."""
+    return (path.startswith(("src/", "include/", "cmake/")) or path == "CMakePresets.json"
+            or (path.rsplit("/", 1)[-1] == "CMakeLists.txt" and not path.startswith("tests/")))
+
+
+def git_run(root: Path, *args, timeout=120):
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise Fail(EXIT_IO, f"git {args[0]} could not run: {type(e).__name__}")
+
+
+def resolve(root: Path, rev: str):
+    p = git_run(root, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
+    return p.stdout.decode().strip() if p.returncode == 0 else None
+
+
+def is_ancestor(root: Path, a: str, b: str) -> bool:
+    return git_run(root, "merge-base", "--is-ancestor", a, b).returncode == 0
+
+
+def show(root: Path, commit: str, rel: str):
+    """Bytes of a file at a commit, or None."""
+    p = git_run(root, "show", f"{commit}:{rel}")
+    return p.stdout if p.returncode == 0 else None
+
+
+def show_json(root: Path, commit: str, rel: str):
+    raw = show(root, commit, rel)
+    if raw is None:
+        return None
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except ValueError:
+        raise Fail(EXIT_VALIDATION, f"{rel} at {commit[:12]} is not valid JSON")
+
+
+def main_checkout(root: Path) -> Path:
+    """The main checkout of the repository `root` belongs to (the parent of the common git dir)."""
+    p = git_run(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if p.returncode != 0:
+        raise Fail(EXIT_IO, "not a git checkout")
+    return Path(p.stdout.decode().strip()).parent
+
+
+def required_ids(ledger, preconditions) -> list:
+    """The full MG-769 predecessor list of the ledger plus the later freeze-precondition ids."""
+    if not isinstance(ledger, dict) or not isinstance(ledger.get("features"), list):
+        raise Fail(EXIT_VALIDATION, "ledger without a features list")
+    me = next((f for f in ledger["features"] if isinstance(f, dict) and f.get("id") == FREEZE_ID), None)
+    if me is None or not isinstance(me.get("predecessors"), list):
+        raise Fail(EXIT_VALIDATION, f"ledger has no {FREEZE_ID} entry with predecessors")
+    later = [i.get("id") for i in (preconditions or {}).get("ids") or [] if isinstance(i, dict)]
+    return sorted(set(me["predecessors"]) | set(later))
+
+
+def check_ids(root: Path, ledger, ids, commit: str):
+    """(checked rows, problems): each id passed (or not_applicable without a revision) with a gated revision that is an
+    ancestor of `commit`."""
+    feats = {f.get("id"): f for f in ledger["features"] if isinstance(f, dict)}
+    rows, problems, seen = [], [], {}
+
+    def verdict(rev):   # (known, ancestor), once per revision: many features share one gated revision
+        if rev not in seen:
+            known = bool(resolve(root, rev))
+            seen[rev] = (known, known and is_ancestor(root, rev, commit))
+        return seen[rev]
+
+    for fid in ids:
+        f = feats.get(fid)
+        if f is None:
+            problems.append(f"{fid}: not in the ledger (open)")
+            continue
+        state, rev = f.get("state"), f.get("source_revision")
+        if state == "not_applicable" and not rev:
+            rows.append({"id": fid, "state": state, "revision": None})
+        elif state not in ("pass", "not_applicable"):
+            problems.append(f"{fid}: state {state}")
+        elif not rev:
+            problems.append(f"{fid}: {state} without a source_revision")
+        elif not verdict(rev)[0]:
+            problems.append(f"{fid}: source_revision {rev} not in the history")
+        elif not verdict(rev)[1]:
+            problems.append(f"{fid}: source_revision {rev[:12]} is not an ancestor of {commit[:12]}")
+        else:
+            rows.append({"id": fid, "state": state, "revision": rev})
+    return rows, problems
+
+
+def parser_problems(root: Path, doc, commit: str) -> list:
+    if not isinstance(doc, dict):
+        return [f"{PARSER_INPUTS} missing"]
+    out = []
+    for key in PARSER_KEYS:
+        d = doc.get(key) if isinstance(doc.get(key), dict) else {}
+        branch = d.get("branch") or key
+        if d.get("decision") == "merged":
+            mc = d.get("merge_commit")
+            if not mc or not resolve(root, mc) or not is_ancestor(root, mc, commit):
+                out.append(f"{key} ({branch}): merged but merge_commit {mc} is not an ancestor of {commit[:12]}")
+        elif d.get("decision") == "excluded":
+            if not d.get("commit_checked"):
+                out.append(f"{key} ({branch}): excluded without commit_checked")
+        else:
+            out.append(f"{key} ({branch}): decision {d.get('decision')!r} is neither merged nor excluded")
+    return out
+
+
+def parser_record(doc) -> dict:
+    return {k: {f: doc[k].get(f) for f in ("decision", "merge_commit", "commit_checked")} for k in PARSER_KEYS}
+
+
+def freeze_preconditions(root: Path, commit: str) -> dict:
+    """The freeze verdict before anything is built (plan Design 1); everything is read at the freeze commit."""
+    if not is_ancestor(root, commit, "main"):
+        return {"outcome": "refused_commit_not_on_main", "problems": [f"{commit} is neither main nor an ancestor of it"]}
+    ledger = show_json(root, commit, LEDGER)
+    if ledger is None:
+        raise Fail(EXIT_IO, f"{LEDGER} missing at {commit[:12]}")
+    pre = show_json(root, commit, PRECONDITIONS)
+    problems = [] if isinstance(pre, dict) and pre.get("schema") == PRECONDITIONS_SCHEMA else \
+        [f"{PRECONDITIONS} missing or not {PRECONDITIONS_SCHEMA} at {commit[:12]}"]
+    rows, open_ids = check_ids(root, ledger, required_ids(ledger, pre), commit)
+    if problems or open_ids:
+        return {"outcome": "refused_preconditions", "problems": problems + open_ids}
+    parser = show_json(root, commit, PARSER_INPUTS)
+    bad = parser_problems(root, parser, commit)
+    if bad:
+        return {"outcome": "refused_parser_inputs", "problems": bad}
+    return {"outcome": "preconditions_ok", "problems": [], "checked": rows, "parser_inputs": parser_record(parser)}
+
+
+def cache_flags(tree: Path) -> str:
+    vals = {}
+    try:
+        for ln in (tree / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace").splitlines():
+            for key in ("CMAKE_CXX_FLAGS", "CMAKE_CXX_FLAGS_RELEASE"):
+                if ln.startswith(key + ":"):
+                    vals[key] = ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return " ".join(v for v in (vals.get("CMAKE_CXX_FLAGS"), vals.get("CMAKE_CXX_FLAGS_RELEASE")) if v)
+
+
+def config_record(name: str, bin_root: Path, commit: str, tree: Path = None):
+    """(configuration entry, problems) from the binaries in bin_root/<name> (their own --version --json) and the
+    tree's CMakeCache.txt; all paths relative to the main checkout."""
+    preset, named_as, extra, clis = FREEZE_CONFIGS[name]
+    folder, tree = bin_root / name, tree or bin_root / "trees" / name
+    rel = f"{EVIDENCE_ROOT}/{commit}"
+    docs, sums, problems = {}, {}, []
+    for cli in clis:
+        p = RX.exe(folder, cli)
+        doc, detail = RX.version_json(p) if p.is_file() else (None, "missing")
+        if doc is None:
+            problems.append(f"{name}: {cli} --version --json {detail}")
+            continue
+        docs[cli], sums[cli] = doc, sha256(p.read_bytes())
+    fields = ("sourceCommit", "buildType", "fpMode", "qt", "compiler", "engineVersion")
+    seen = {tuple(d.get(k) for k in fields) for d in docs.values()}
+    if len(seen) > 1:
+        problems.append(f"{name}: the CLIs disagree on {', '.join(fields)}")
+    first = next(iter(docs.values()), {})
+    if docs and first.get("sourceCommit") != commit:
+        problems.append(f"{name}: sourceCommit {first.get('sourceCommit')!r} != freeze commit {commit}")
+    entry = {"preset": preset, "named_as": named_as,
+             "configure_command": f"cmake -S src --preset {preset} -B trees/{name}",
+             "build_command": f"cmake --build trees/{name} --config Release -j 8 --target {' '.join(clis)}",
+             "extra_flags": extra, "compile_flags": cache_flags(tree), "build_type": first.get("buildType"),
+             "fp_mode": first.get("fpMode"), "qt": first.get("qt"), "compiler": first.get("compiler"),
+             "engine_version": first.get("engineVersion"), "clis": list(clis), "bin_dir": f"{rel}/{name}",
+             "build_tree": f"{rel}/trees/{name}", "binary_sha256": sums}
+    return entry, problems
+
+
+def freeze_record(root: Path, commit: str, pre: dict, configs: dict) -> dict:
+    fm_raw = show(root, commit, FIXTURE_MANIFEST) or b""
+    try:
+        set_sha = json.loads(fm_raw.decode("utf-8")).get("set_sha256")
+    except ValueError:
+        set_sha = None
+    hold = show(root, commit, HOLDOUT_HASH_FILE)
+    prev = read_json(root / EVIDENCE_BUILD)
+    rel = f"{EVIDENCE_ROOT}/{commit}"
+    return {"schema": BUILD_SCHEMA, "feature": FREEZE_ID, "source_commit": commit,
+            "recorded_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "bin_root": rel, "source_worktree": f"{rel}/src",
+            "fixture_set": {"path": FIXTURE_MANIFEST, "sha256": sha256(fm_raw), "set_sha256": set_sha},
+            "fixture_set_sha256": set_sha,
+            "holdout_hash_file": {"path": HOLDOUT_HASH_FILE, "sha256": sha256(hold) if hold is not None else None},
+            "parser_inputs": pre["parser_inputs"], "checked": pre["checked"],
+            "supersedes": prev.get("source_commit") if isinstance(prev, dict) else None,
+            "binary_sha256_note": SHA_NOTE, "configurations": configs}
+
+
+def freeze_step(base: Path, logs: Path, label: str, cmd, env=None) -> bool:
+    """One configure or build step with its output in logs/<label>.log; below-normal priority for builds."""
+    logs.mkdir(parents=True, exist_ok=True)
+    with open(logs / f"{label}.log", "wb") as log:
+        try:
+            p = subprocess.run(cmd, cwd=str(base), stdout=log, stderr=subprocess.STDOUT, env=env, timeout=STEP_LIMIT)
+            return p.returncode == 0
+        except (OSError, subprocess.TimeoutExpired) as e:
+            log.write(f"\nstep stopped: {type(e).__name__}\n".encode())
+            return False
+
+
+def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
+    """Configure, build and copy each configuration from a detached worktree at base/src; outcome build_failed names
+    the configuration and step."""
+    src, logs = base / "src", base / "logs"
+    if not src.is_dir():
+        p = git_run(main, "worktree", "add", "--detach", str(src), commit, timeout=1800)
+        if p.returncode != 0:
+            return {"outcome": "build_failed", "problems": ["worktree: git worktree add failed"]}
+    try:
+        for name in names:
+            preset, _, extra, clis = FREEZE_CONFIGS[name]
+            env = {k: v for k, v in os.environ.items() if k.upper() != "CXXFLAGS"}
+            if extra:
+                k, v = extra.split("=", 1)
+                env[k] = v
+            tree = base / "trees" / name
+            if tree.exists():
+                shutil.rmtree(tree)   # always a fresh tree (CXXFLAGS act only at the first configure)
+            if not freeze_step(base, logs, f"{name}-configure",
+                               ["cmake", "-S", "src", "--preset", preset, "-B", f"trees/{name}"], env):
+                return {"outcome": "build_failed", "problems": [f"{name}: configure (logs/{name}-configure.log)"]}
+            build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "
+                     f"{' '.join(clis)} & call exit %^errorlevel%")
+            if not freeze_step(base, logs, f"{name}-build", ["cmd", "/c", build], env):
+                return {"outcome": "build_failed", "problems": [f"{name}: build (logs/{name}-build.log)"]}
+            out = tree / "Release"
+            if not RX.exe(out, clis[0]).is_file():
+                found = next((p.parent for p in sorted(tree.rglob(RX.exe(Path(), clis[0]).name))
+                              if p.parent.name == "Release"), None)
+                if found is None:
+                    return {"outcome": "build_failed", "problems": [f"{name}: copy ({clis[0]} not found in the tree)"]}
+                out = found
+            if (base / name).exists():
+                shutil.rmtree(base / name)
+            shutil.copytree(out, base / name)
+    finally:
+        git_run(main, "worktree", "remove", "--force", str(src), timeout=1800)
+        git_run(main, "worktree", "prune")
+    return {"outcome": "built", "problems": []}
+
+
+def build_freeze(root: Path, a) -> dict:
+    commit = resolve(root, a.commit)
+    if commit is None:
+        raise Fail(EXIT_USAGE, f"--commit {a.commit}: not a commit")
+    pre = freeze_preconditions(root, commit)
+    doc = {"schema": "midigenesis.r6.evidence_build_freeze.v1", "commit": commit, **pre}
+    if pre["outcome"] != "preconditions_ok" or a.check_only:
+        return doc
+    main = main_checkout(root)
+    base = main / EVIDENCE_ROOT / commit
+    record = read_json(root / EVIDENCE_BUILD)
+    if a.rebuild:
+        if not isinstance(record, dict) or record.get("source_commit") != commit:
+            raise Fail(EXIT_USAGE, "--rebuild needs a committed record for the same commit")
+        n = 1
+        while (main / EVIDENCE_ROOT / f"{commit}-rebuild-{n}").exists():
+            n += 1
+        rb = main / EVIDENCE_ROOT / f"{commit}-rebuild-{n}"
+        built = freeze_build(main, commit, rb, ["release"])
+        if built["outcome"] != "built":
+            return dict(doc, **built)
+        entry, problems = config_record("release", rb, commit)
+        want = record["configurations"]["release"]
+        keys = ("build_type", "fp_mode", "qt", "compiler", "engine_version")
+        differs = [f"release {k}: {entry.get(k)!r} != {want.get(k)!r}" for k in keys if entry.get(k) != want.get(k)]
+        sha_differs = sorted(c for c, s in entry["binary_sha256"].items() if want.get("binary_sha256", {}).get(c) != s)
+        return dict(doc, outcome="rebuild_differs" if differs or problems else "rebuild_matches",
+                    problems=problems + differs, rebuild_root=f"{EVIDENCE_ROOT}/{commit}-rebuild-{n}",
+                    binary_sha256_differs=sha_differs, binary_sha256=entry["binary_sha256"])
+    if (base / "record.json").is_file():
+        return dict(doc, outcome="already_frozen", problems=[f"{EVIDENCE_ROOT}/{commit} already holds a freeze"])
+    built = freeze_build(main, commit, base, list(FREEZE_CONFIGS))
+    if built["outcome"] != "built":
+        return dict(doc, **built)
+    configs, problems = {}, []
+    for name in FREEZE_CONFIGS:
+        configs[name], bad = config_record(name, base, commit)
+        problems += bad
+    if problems:
+        return dict(doc, outcome="build_inconsistent", problems=problems)
+    rec = freeze_record(root, commit, pre, configs)
+    text = dumps(rec)
+    (root / EVIDENCE_BUILD).write_bytes(text.encode("utf-8"))
+    (base / "record.json").write_bytes(text.encode("utf-8"))
+    return dict(doc, outcome="frozen", record=EVIDENCE_BUILD, bin_root=rec["bin_root"])
+
+
+def absolute_paths(v, at="") -> list:
+    if isinstance(v, dict):
+        return [p for k, x in v.items() for p in absolute_paths(x, f"{at}.{k}" if at else k)]
+    if isinstance(v, list):
+        return [p for i, x in enumerate(v) for p in absolute_paths(x, f"{at}[{i}]")]
+    if isinstance(v, str) and (ABS.search(v) or SLASH_PATH.search(v)):
+        return [at]
+    return []
+
+
+def record_problems(rec) -> list:
+    """Missing or malformed fields of an evidence-build record (data-model.md)."""
+    if not isinstance(rec, dict):
+        return ["record is not a JSON object"]
+    out = [f"field {k} missing" for k in RECORD_FIELDS if k not in rec]
+    if rec.get("schema") != BUILD_SCHEMA:
+        out.append(f"schema is not {BUILD_SCHEMA}")
+    if not HEX40.fullmatch(str(rec.get("source_commit"))):
+        out.append("source_commit is not a full commit id")
+    for k, sub in (("fixture_set", ("path", "sha256", "set_sha256")), ("holdout_hash_file", ("path", "sha256"))):
+        out += [f"{k}.{s} missing" for s in sub if not isinstance(rec.get(k), dict) or not rec[k].get(s)]
+    if not isinstance(rec.get("parser_inputs"), dict) or any(k not in rec["parser_inputs"] for k in PARSER_KEYS):
+        out.append("parser_inputs incomplete")
+    if not isinstance(rec.get("checked"), list) or not rec.get("checked"):
+        out.append("checked list missing or empty")
+    cfgs = rec.get("configurations")
+    if not isinstance(cfgs, dict) or sorted(cfgs) != sorted(FREEZE_CONFIGS):
+        out.append(f"configurations are not exactly {', '.join(FREEZE_CONFIGS)}")
+        cfgs = cfgs if isinstance(cfgs, dict) else {}
+    for name, c in sorted(cfgs.items()):
+        for k in CONFIG_FIELDS:
+            if not isinstance(c, dict) or k not in c or c[k] is None or (k != "extra_flags" and c[k] in ("", [], {})):
+                out.append(f"{name}.{k} missing")
+    return out
+
+
+def check_record(root: Path, rec) -> tuple:
+    bad = record_problems(rec)
+    if bad:
+        return "record_incomplete", bad
+    sc = rec["source_commit"]
+    if not resolve(root, sc):
+        return "history_missing", [f"source_commit {sc} is not in the history (shallow clone or unknown commit)"]
+    p = git_run(root, "log", "--format=%H", "--name-only", f"{sc}..HEAD", timeout=300)
+    if p.returncode != 0:
+        return "history_missing", [f"git log {sc[:12]}..HEAD failed"]
+    hits, commit = [], None
+    for ln in p.stdout.decode("utf-8", "replace").splitlines():
+        if HEX40.fullmatch(ln):
+            commit = ln
+        elif ln and build_input(ln):
+            hits.append(f"{commit[:12]} changes build input {ln}")
+    return ("build_input_after_freeze", hits) if hits else ("ok", [])
+
+
+def check_after_products(root: Path, rec) -> tuple:
+    bad = record_problems(rec)
+    if bad:
+        return "record_incomplete", bad
+    sc = rec["source_commit"]
+    if not resolve(root, sc):
+        return "history_missing", [f"source_commit {sc} is not in the history"]
+    ledger, pre = read_json(root / LEDGER), read_json(root / PRECONDITIONS)
+    if ledger is None:
+        raise Fail(EXIT_IO, f"{LEDGER} missing or not JSON")
+    ids = required_ids(ledger, pre)
+    _, open_ids = check_ids(root, ledger, ids, sc)
+    if open_ids:
+        return "predecessor_open", open_ids
+    got = sorted(r.get("id") for r in rec["checked"] if isinstance(r, dict))
+    if got != ids:
+        return "checked_list_differs", [f"record checks {len(got)} ids, ledger plus preconditions name {len(ids)}: "
+                                        f"missing {sorted(set(ids) - set(got))}, extra {sorted(set(got) - set(ids))}"]
+    return "ok", []
+
+
+def check_configurations(root: Path, rec, bin_root: Path = None) -> tuple:
+    bad = record_problems(rec)
+    if bad:
+        return "record_incomplete", bad
+    paths = absolute_paths(rec)
+    if paths:
+        return "absolute_path_in_record", [f"absolute path in {p}" for p in paths]
+    cfgs, sc = rec["configurations"], rec["source_commit"]
+    base = f"{EVIDENCE_ROOT}/{sc}"
+    fp = [n for n, c in cfgs.items() if (("/fp:fast" in c["compile_flags"] or c["fp_mode"] != "precise")
+                                          if n != "fp-fast-probe" else
+                                          ("/fp:fast" not in c["compile_flags"] or c["fp_mode"] != "fast"))]
+    if fp:
+        return "fp_split_wrong", [f"{n}: compile_flags {cfgs[n]['compile_flags']!r}, fp_mode {cfgs[n]['fp_mode']!r}"
+                                  for n in fp]
+    qt = [n for n, c in cfgs.items() if c["qt"] is not (n != "core-release")]
+    if qt:
+        return "qt_split_wrong", [f"{n}: qt {cfgs[n]['qt']!r}" for n in qt]
+    if len({c["compiler"] for c in cfgs.values()}) != 1:
+        return "compiler_differs", [f"{n}: {c['compiler']}" for n, c in sorted(cfgs.items())]
+    where = ([] if rec["bin_root"] == base else [f"bin_root {rec['bin_root']}"]) + \
+            ([] if rec["source_worktree"] == f"{base}/src" else [f"source_worktree {rec['source_worktree']}"])
+    where += [f"{n}: {k} {c[k]}" for n, c in sorted(cfgs.items())
+              for k, want in (("bin_dir", f"{base}/{n}"), ("build_tree", f"{base}/trees/{n}")) if c[k] != want]
+    if where:
+        return "built_outside_bin_root", where
+    pi = rec["parser_inputs"]
+    undecided = [k for k in PARSER_KEYS if not isinstance(pi.get(k), dict) or
+                 pi[k].get("decision") not in ("merged", "excluded")
+                 or (pi[k].get("decision") == "merged" and not pi[k].get("merge_commit"))
+                 or not pi[k].get("commit_checked")]
+    if pi.get("prompt_key_parser_fix", {}).get("decision") != "merged" and "prompt_key_parser_fix" not in undecided:
+        undecided.append("prompt_key_parser_fix (must be merged)")
+    if undecided:
+        return "parser_inputs_undecided", undecided
+    if bin_root is not None and bin_root.is_dir():
+        ok, why, _ = RX.check_evidence_build(rec, bin_root, list(FREEZE_CONFIGS))
+        if not ok:
+            return "runner_check_failed", [why]
+    return "ok", []
+
+
+def build_check(root: Path, which: str) -> dict:
+    rec = read_json(root / EVIDENCE_BUILD)
+    if rec is None:
+        if (root / EVIDENCE_BUILD).exists():
+            raise Fail(EXIT_VALIDATION, f"{EVIDENCE_BUILD} is not valid JSON")
+        return {"check": which, "outcome": "pre_freeze", "problems": []}
+    if which == "record":
+        outcome, problems = check_record(root, rec)
+    elif which == "after-products":
+        outcome, problems = check_after_products(root, rec)
+    else:
+        sc = rec.get("source_commit") if isinstance(rec, dict) else None
+        local = main_checkout(root) / EVIDENCE_ROOT / str(sc) if sc else None
+        outcome, problems = check_configurations(root, rec, local)
+    return {"check": which, "outcome": outcome, "problems": problems}
+
+
+def build_main(argv) -> int:
+    """build-freeze and build-check (MG-769): R6-061 exit classes, verdict in the JSON outcome."""
+    ap = argparse.ArgumentParser(prog="evidence.py " + argv[0] if argv else "evidence.py")
+    if argv and argv[0] == "build-check":
+        ap.add_argument("check", choices=("record", "after-products", "configurations"))
+    else:
+        ap.add_argument("--commit", default="main")
+        ap.add_argument("--check-only", action="store_true")
+        ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--root")
+    try:
+        a = ap.parse_args(argv[1:])
+    except SystemExit as e:
+        return EXIT_OK if e.code == 0 else EXIT_USAGE
+    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
+    try:
+        if argv[0] == "build-check":
+            doc = build_check(root, a.check)
+            print(dumps(doc), end="")
+            if doc["outcome"] in ("ok", "pre_freeze"):
+                print(f"evidence build {a.check}: OK")
+            return EXIT_OK
+        if a.check_only and a.rebuild:
+            raise Fail(EXIT_USAGE, "--check-only and --rebuild exclude each other")
+        print(dumps(build_freeze(root, a)), end="")
+        return EXIT_OK
+    except Fail as f:
+        print(f"error: {f}", file=sys.stderr)
+        return f.code
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "results":  # MG-679
@@ -3476,6 +3983,8 @@ def main(argv=None) -> int:
         return lineage_main(argv[1:])
     if argv and argv[0] == "claims":  # MG-820
         return claims_main(argv[1:])
+    if argv and argv[0] in ("build-freeze", "build-check"):  # MG-769
+        return build_main(argv)
     if argv and argv[0] == "tables":  # MG-821
         return tables_main(argv[1:])
     if argv and argv[0] == "reproduce":  # MG-823
