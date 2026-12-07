@@ -10,7 +10,7 @@ Sources: `decision-rules.md` (frozen by sha256 in the RP-184 status record), `na
 |---|---|---|---|
 | L1 | Model evidence comes only from recorded LLM output (recorded versions, prompts and dates). Offline engine results are mechanism results, not model results. | 7.3 draft text; entries' arm definitions | Already in 7.3. |
 | L2 | No listening, ratings or participants. Metrics are diagnostics, not quality judgements. | Constitution; owner decision on participant studies | Already in 7.3. |
-| L3 | One machine and one evidence build. | 7.3 draft text; `reproduction-plan.md` | Already in 7.3. Add: "Reproduction on a second host (Track A) and on Linux (Track B) is reported separately under `reproduction-rules.md`, in the scope observed." |
+| L3 | One machine and one evidence build. | 7.3 draft text; `reproduction-plan.md` | Already in 7.3. Add: "The run of record is on Windows. Reproduction on a second Windows host (Track A) and on Linux at the same commit (Track B) is reported separately under `reproduction-rules.md`, in the scope observed." |
 | L4 | The independent unit is the song or brief. Seeds, retries and repairs are nested within it. | Every entry's unit field | "Effective sample sizes count songs or briefs, not seeds or attempts." |
 | L5 | Under the v2 rules only contrast entries with a claim family can strengthen a reason, and only C04 can rise as a claim. | `decision-rules.md` G-1, O-1..O-6; 7.1 | Already in 7.1. |
 

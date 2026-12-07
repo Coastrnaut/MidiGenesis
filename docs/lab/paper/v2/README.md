@@ -18,6 +18,7 @@ pre-build.
 | `factcheck-brief.md` | Two independent fact checks of every number and branch against the pack. |
 | `deviation-log.md` | Empty log for departures from the rules (D-1). |
 | `limitations-prerun.md` | Limitations known before the runs of record (design, named entries, run-dependent placeholders), for section 7.3 at fill time. |
+| `equivalence-checklist.md` | Per-entry acceptance for the Round 7 experiment-code migration before the freeze: allowed inputs (no-peek), required matches, methods to port, pinned behaviours. |
 | `rp031-protocol.md` | RP-031 exploratory paid pilot protocol (draft; frozen by a deviation-log row after MG-769 and the route items). |
 
 Mapping (from the 42 frozen entries): 16 reasons are the family of a contrast entry and can be strengthened (C13-R1
