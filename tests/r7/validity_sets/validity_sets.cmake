@@ -48,3 +48,23 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+
+# MG-929: lab check-set and validity levels --summary rho (Qt-free core checks; Python goldens in fixtures/mg929).
+mg_test_program(mg_core_tests r7_mg929_check "${_g5b_dir}/check_set_check.cpp")
+target_link_libraries(r7_mg929_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r7_mg929_check)
+add_test(NAME core.r7_check_set COMMAND mg_core_tests r7_mg929_check check-set "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_check_set PROPERTIES PASS_REGULAR_EXPRESSION "r7_mg929_check: OK check-set" TIMEOUT 900)
+add_test(NAME core.r7_check_set_level_mismatch COMMAND mg_core_tests r7_mg929_check level-mismatch "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_check_set_level_mismatch PROPERTIES PASS_REGULAR_EXPRESSION "r7_mg929_check: OK level-mismatch" TIMEOUT 300)
+add_test(NAME core.r7_levels_summary COMMAND mg_core_tests r7_mg929_check summary "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_levels_summary PROPERTIES PASS_REGULAR_EXPRESSION "r7_mg929_check: OK summary" TIMEOUT 600)
+if(TARGET midigenesis_ws)
+    foreach(_t check_set levels_summary)
+        add_test(NAME cli.r7_${_t}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_t}_cli" -P "${_g5b_dir}/${_t}_cli.cmake")
+        set_tests_properties(cli.r7_${_t} PROPERTIES PASS_REGULAR_EXPRESSION "cli.r7_${_t}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
