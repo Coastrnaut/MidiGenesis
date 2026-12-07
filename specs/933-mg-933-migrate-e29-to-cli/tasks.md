@@ -45,6 +45,12 @@ MG-930 (its T003-T006), then `git merge main` and reconfigure `cmake --preset wi
 
 - [ ] T021 `freeze --check` OK with entry text, claim-table rules, multiplicity registry, decision-rules.md and pre-run rows byte-unchanged; final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
+## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
+
+- [ ] T022 Research ruling (E29 ties, approach accepted): result.json stays byte-identical; `mg_evidence` computes the tie count from the raw table into numbers.md and names the source path; L9 is a separate later change (not touched here)
+- [ ] T023 Condition 9/10: classify every studio key E29 reads from its emitter (src file:line) as required or optional; required missing -> exit 5 plus technical-failure record, optional keeps the old default exactly; one planted missing-key case; old silent defaults listed in docs/lab/engineering/rounds/round7/equivalence/e29.md
+- [ ] T024 Condition 5 where E29's old script raised: the new exit 5 technical-failure record gives the same unit class (planted case, if E29 has a raise path)
+
 ## Dependencies
 
 Setup -> T003/T004 -> T005 -> T006/T007/T008/T009 -> T010 -> US2; US3 after T005-T009. T012 runs beside T005-T009.

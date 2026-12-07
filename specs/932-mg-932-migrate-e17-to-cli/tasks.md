@@ -45,6 +45,10 @@ mode of MG-930/MG-931 (T003-T006 of MG-930, T003 of MG-931), then `git merge mai
 
 - [ ] T020 `freeze --check` OK with entry text, claim-table rules, multiplicity registry, decision-rules.md, pre-run rows, the variant folder and its manifest byte-unchanged; final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
+## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
+
+- [ ] T021 Condition 9/10: classify every studio key the entry reads from its emitter (src file:line) as required or optional; required missing -> exit 5 plus technical-failure record, optional keeps the old default exactly; one planted missing-key case; old silent defaults listed in the entry's equivalence report
+
 ## Dependencies
 
 Setup -> T003/T004 -> T005 -> T006/T007/T008 -> T009 -> US2; US3 after T005-T008. T011 runs beside T005-T008.

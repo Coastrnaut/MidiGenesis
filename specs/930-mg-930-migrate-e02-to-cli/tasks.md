@@ -43,6 +43,10 @@ then `git merge main` and reconfigure `cmake --preset windows-msvc-ninja` in the
 - [ ] T018 Regenerate generated catalogs/docs touched by the new command (`mg_evidence --help` listing, docs/cli schema) and check `freeze --check` OK with the frozen text byte-unchanged
 - [ ] T019 Final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
+## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
+
+- [ ] T020 Condition 9/10: classify every studio key the entry reads from its emitter (src file:line) as required or optional; required missing -> exit 5 plus technical-failure record, optional keeps the old default exactly; one planted missing-key case; old silent defaults listed in the entry's equivalence report; condition 5 for E02: one planted case where the old script raised, same unit class (exit 5 technical-failure record)
+
 ## Dependencies
 
 - Phase 1 -> Phase 2 -> US1 (T007 before T008) -> US2 (needs US1) ; US3 needs Phase 2 and T007.

@@ -44,6 +44,13 @@ MG-930 (its T003-T006), then `git merge main` and reconfigure `cmake --preset wi
 
 - [ ] T020 `freeze --check` OK with entry text, claim-table rules, multiplicity registry, decision-rules.md and pre-run rows byte-unchanged; final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
+## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
+
+- [ ] T021 Research ruling (E59 --composite, a runner fix): the step list calls `studio analyze --all --composite --input`; deviation D9 in `entry describe`; (a) cite MG-895 `cli.r6_studio_analyze_composite` and add the SMF check (studio composite = legacy `midigenesis analyze` composite on the S references) to research.r7_equiv_e59; (b) a missing composite key fails the analysis (exit 5, runner not_run with a technical-failure record), planted case; an emitted null stays not_estimable (D2); (c) the composite is read only from `result.composite.score` of the real-shaped capture, no fallback
+- [ ] T022 Condition 9/10 (lead rule, research condition 10 at 19c917bfd): every studio key E59 reads is classified from its emitter (src file:line) as required or optional; required keys missing fail with exit 5 (`entry.validation.missing_key` / `key_type`) and the runner's technical-failure record; optional keys keep the old default exactly; planted missing-key cases; the old silent defaults listed in docs/lab/engineering/rounds/round7/equivalence/e59.md and contracts/entry-e59.md
+- [ ] T023 Condition 5: one planted case per class showing the oracle and the new analysis give the same unit class where the old script raised (not_run) and where it excluded a unit (crash), in research.r7_equiv_e59 and e59.md
+- [ ] T024 S equivalence against the oracle copy with the same `--composite` argv (declared difference against the pristine oracle) and real-shaped captures in tests/evidence/entries/e59/real/ (sha256 manifest)
+
 ## Dependencies
 
 Setup -> T003/T004 -> T005 -> T006/T007/T008/T009 -> T010 -> US2; US3 after T005-T009. T012 runs beside T005-T009.

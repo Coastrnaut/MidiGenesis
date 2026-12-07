@@ -39,6 +39,10 @@ contracts/entry-e06.md, quickstart.md); shared design specs/930-mg-930-migrate-e
 
 - [ ] T016 `freeze --check` OK, frozen text byte-unchanged; final merge main, full Release ctest through the token, governance/docs ctest, checklists 0 unchecked; evidence notes in quickstart.md
 
+## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
+
+- [ ] T017 Condition 9/10: classify every studio key the entry reads from its emitter (src file:line) as required or optional; required missing -> exit 5 plus technical-failure record, optional keeps the old default exactly; one planted missing-key case; old silent defaults listed in the entry's equivalence report
+
 ## Dependencies
 
 Setup -> T002 -> T003 -> T004 -> T005 -> T006 -> US2; US3 after T005. T008 parallel to T003-T005.
