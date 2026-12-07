@@ -11,6 +11,18 @@
 Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, MG-967 entry and acceptance item (h); research
 acceptance: `docs/lab/paper/v2/equivalence-checklist.md` section 6. Base: MG-966 (same branch).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: Where are the converted tests registered? → A: In the same CMake file and guard block as today, so the working directory (the tests build folder, all these files are include()d) and the surrounding properties stay; only the schema oracle moves from tests/governance/CMakeLists.txt to tests/qt/CMakeLists.txt beside the SQLite oracle, because it needs the Qt test runner (D1).
+- Q: What happens to the two adapter oracles if research rules on D2 during or after this feature? → A: Accepted before MG-967's gate: they convert inside MG-967 (the optional phase of tasks.md). Accepted after the gate: they convert under a new id (cycle-time rule 8), never by reopening MG-967. Not accepted: they stay Python as declared T1 exceptions.
+- Q: Which runner does ws_cli_check's replacement use? → A: mg_core_tests: it only starts executables and reads their output, so it needs no Qt; its registration stays in tests/workspace_cli.cmake inside the Qt block with the same RUN_SERIAL and ENVIRONMENT.
+- Q: How does the timeline check keep its self-test? → A: The cmake -P script carries the same 8 forbidden and 3 allowed sample lines as planted strings and requires each verdict before scanning, and reads MG_CORE_MODULES from src/CMakeLists.txt as the old script does.
+- Q: How does the reconcile replacement find git? → A: As today, `git` from PATH; no new ENVIRONMENT key is added (T2), and MG_REPO_CHECK_EXE stays the only one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: the engineers who run and maintain the workspace tests, the lead who gates batches with the same regexes, and
@@ -125,10 +137,13 @@ property comparison, and its line is dropped from the pending list of `governanc
 - **FR-007**: The SQLite and fault oracles MUST read the database only with their own hand-written queries, never
   src/workspace code or mg_workspace_qt. Because the only SQLite build available to C++ tests is the Qt driver's build
   that the adapter itself writes with, these two files MUST be converted with that reader only if research accepts the
-  shared engine build at merge review (deviation D2); until then they stay Python as declared T1 exceptions, listed with their
+  shared engine build at merge review (deviation D2; accepted before this feature's gate: converted here; after it: a
+  new id, never a reopen); until then they stay Python as declared T1 exceptions, listed with their
   reason in `evidence/retained.md`, keep their CTest names and pass, and the rest of the group is not held back.
 - **FR-008**: The old Python harness MUST be deleted only in the commit that adds its replacement and evidence, and its
   line removed from the pending list in tools/repo_check/checks/no_python_tooling.cpp in the same commit.
+- **FR-011**: Converted tests MUST stay in their current CMake file and guard block (only the schema oracle moves to
+  tests/qt/CMakeLists.txt, D1) and MUST add no ENVIRONMENT key.
 - **FR-009**: Child processes started by a converted test MUST be stopped on every exit path (lock holder, MCP host).
 - **FR-010**: Nothing in this feature MAY make a provider call, link Qt into mg_core, read registered evaluation inputs
   or touch out/r6-holdout or its backup.
