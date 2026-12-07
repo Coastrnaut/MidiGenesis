@@ -3,8 +3,9 @@
 // system's connection tables (TCP and UDP rows with their owning process) and its process tree, start the watched
 // program with captured output, and run a loopback proxy sink. Standard C++ offers none of that, so this interface is
 // the one place where the tooling depends on the operating system (reversible lead decision, plan A1): the Windows
-// implementation in offline_probe_os.cpp uses the same system calls the former scripts/offline_probe.py made through
-// ctypes; on other hosts every call reports the observer unavailable (exit 2), as the Python tool did off Windows.
+// implementation in offline_probe_os_windows.cpp uses the same system calls the former scripts/offline_probe.py made
+// through ctypes; the POSIX implementation in offline_probe_os_posix.cpp (MG-988) reads /proc on Linux, and reports the
+// observer unavailable (exit 2) when the /proc tables cannot be read.
 #include <filesystem>
 #include <memory>
 #include <optional>

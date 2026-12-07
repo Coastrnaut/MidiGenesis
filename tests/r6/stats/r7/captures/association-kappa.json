@@ -1,0 +1,12 @@
+{
+  "kappa" : 
+  {
+    "kappa" : 0.6875,
+    "n" : 10,
+    "pe" : 0.3600000000000001,
+    "po" : 0.80000000000000004
+  },
+  "method" : "kappa",
+  "overrides" : {},
+  "schema" : "mg.stats.association/1"
+}

@@ -1,0 +1,48 @@
+{
+  "a" : 0,
+  "alternative" : "two-sided",
+  "b" : 0,
+  "c" : 0,
+  "d" : 0,
+  "estimable" : false,
+  "form" : "paired",
+  "level" : 0.94999999999999996,
+  "mcnemar" : 
+  {
+    "b" : 0,
+    "c" : 0,
+    "n_discordant" : 0,
+    "p" : 1.0,
+    "p_greater" : 1.0,
+    "p_less" : 1.0,
+    "p_two_sided" : 1.0
+  },
+  "odds_ratio" : 
+  {
+    "effect" : "mcnemar_odds_ratio",
+    "estimate" : null,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "clopper_pearson_exact (conditional on b + c)",
+    "n_clusters" : 0,
+    "n_units" : 0,
+    "reason" : "no discordant pairs (b = c = 0)",
+    "zeros" : 0
+  },
+  "overrides" : {},
+  "p" : 1.0,
+  "reason" : "no pairs",
+  "risk_difference" : 
+  {
+    "effect" : "paired_risk_difference",
+    "estimate" : null,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "newcombe_paired_score",
+    "n_clusters" : 0,
+    "n_units" : 0,
+    "reason" : "no pairs",
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.proportion/1"
+}

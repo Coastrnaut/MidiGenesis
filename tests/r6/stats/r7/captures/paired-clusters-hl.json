@@ -1,0 +1,51 @@
+{
+  "alternative" : "two-sided",
+  "estimable" : true,
+  "hl" : 
+  {
+    "effect" : "hodges_lehmann_shift",
+    "estimate" : 0.34999999999999998,
+    "interval" : [ 0.050000000000000003, 0.69999999999999996 ],
+    "level" : 0.90000000000000002,
+    "method" : "cluster_bootstrap_ci",
+    "n_clusters" : 3,
+    "n_units" : 9,
+    "resamples" : 500,
+    "seed" : 20261203,
+    "undefined" : 0,
+    "zeros" : 1
+  },
+  "method" : "wilcoxon_signed_rank_exact",
+  "n" : 8,
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 500,
+      "registered" : 10000
+    }
+  },
+  "p" : 0.046875,
+  "p_greater" : 0.0234375,
+  "p_less" : 0.984375,
+  "p_two_sided" : 0.046875,
+  "pairs" : 9,
+  "schema" : "mg.stats.paired/1",
+  "test" : "wilcoxon",
+  "test_result" : 
+  {
+    "exact" : true,
+    "min_attainable_p" : 0.0078125,
+    "n" : 8,
+    "p_greater" : 0.0234375,
+    "p_less" : 0.984375,
+    "p_two_sided" : 0.046875,
+    "pairs" : 9,
+    "ties" : true,
+    "w_minus" : 3.5,
+    "w_plus" : 32.5,
+    "zeros" : 1
+  },
+  "zero_method" : "wilcox",
+  "zeros" : 1
+}
