@@ -61,14 +61,16 @@ def registry(args):
 
 
 def normalized(doc):
-    """The document with the outbound probe's failure detail replaced: the Python poller and the repository observer
-    word an endpoint differently (MG-908 FR-006); everything else must be equal."""
+    """The document with the outbound probe's failure detail and violation count reduced: the Python poller and the
+    repository observer word and count endpoints differently (MG-908 FR-006); everything else must be equal."""
     if not isinstance(doc, dict):
         return doc
     doc = json.loads(json.dumps(doc))
     for c in doc.get("checks", []):
         if c.get("check") == "outbound_probe" and c.get("status") == "fail":
             c["detail"] = c["detail"].split(":", 1)[0]
+            # the two samplers see a different number of the child's sockets; at least one violation either way
+            c["observed"]["violations"] = min(1, c["observed"].get("violations", 0))
     return doc
 
 

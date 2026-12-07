@@ -100,18 +100,18 @@ ev(cd canon "${SRC}/input/values.json")
 expect("cd_SHA STREQUAL want" "canon without --form prints the pretty form")
 
 # --- failures: exit code, error code, channel ----------------------------------------------------------------------
-# label, expected exit, expected error code, arguments
+# label, expected exit, expected error code, arguments (separated by "!": a ";" would split the list item)
 set(cases
     "unknown command|2|evidence.usage.command|nope"
-    "unknown option|2|evidence.usage.option|canon;${SRC}/input/values.json;--bogus"
+    "unknown option|2|evidence.usage.option|canon!${SRC}/input/values.json!--bogus"
     "missing argument|2|evidence.usage.argument|canon"
-    "extra argument|2|evidence.usage.argument|canon;a;b"
-    "option without value|2|evidence.usage.argument|canon;${SRC}/input/values.json;--form"
-    "unknown form|2|evidence.usage.form|canon;${SRC}/input/values.json;--form;yaml"
-    "missing file|3|evidence.io.read|canon;${WORK}/absent.json"
-    "not JSON|5|evidence.validation.json|canon;${SRC}/input/notjson.txt"
-    "integer outside 64-bit|5|evidence.validation.json|canon;${SRC}/input/bigint.json"
-    "duplicate key|5|evidence.validation.json|canon;${SRC}/input/dup.json")
+    "extra argument|2|evidence.usage.argument|canon!a!b"
+    "option without value|2|evidence.usage.argument|canon!${SRC}/input/values.json!--form"
+    "unknown form|2|evidence.usage.form|canon!${SRC}/input/values.json!--form!yaml"
+    "missing file|3|evidence.io.read|canon!${WORK}/absent.json"
+    "not JSON|5|evidence.validation.json|canon!${SRC}/input/notjson.txt"
+    "integer outside 64-bit|5|evidence.validation.json|canon!${SRC}/input/bigint.json"
+    "duplicate key|5|evidence.validation.json|canon!${SRC}/input/dup.json")
 set(k 0)
 foreach(case IN LISTS cases)
     string(REPLACE "|" ";" parts "${case}")
@@ -119,6 +119,7 @@ foreach(case IN LISTS cases)
     list(GET parts 1 want_rc)
     list(GET parts 2 want_code)
     list(SUBLIST parts 3 -1 args)
+    string(REPLACE "!" ";" args "${args}")
     ev(fj ${args} --json)
     string(JSON fok ERROR_VARIABLE e GET "${fj_OUT}" ok)
     string(JSON fcode ERROR_VARIABLE e GET "${fj_OUT}" error code)
