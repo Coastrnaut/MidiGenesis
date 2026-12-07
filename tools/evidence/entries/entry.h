@@ -16,8 +16,11 @@
 #include "recorded.h"
 
 #include <functional>
+#include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace mgevidence::entries {
@@ -50,6 +53,7 @@ struct EntryOutput {
     mg::Json technicalFailures = mg::Json::array();  // technicalFailure() records
     mg::Json clusterBootstraps = mg::Json::array();  // cluster count of each two-stage cluster bootstrap
     mg::Json written = mg::Json::object();           // run file -> sha256
+    mg::Json statsCalls = mg::Json::array();         // [{function, method}] the stats.CALLS lines of the old script (MG-706 X3)
 };
 
 struct EntryDef {
@@ -61,6 +65,8 @@ struct EntryDef {
     std::function<EntryOutput(const EntryInput&)> analyze;
 };
 
+EntryDef e02Entry();  // MG-930
+EntryDef e29Entry();  // MG-933
 EntryDef e59Entry();  // MG-934
 
 const std::vector<EntryDef>& allEntries();
@@ -74,6 +80,15 @@ const mg::Json& need(const mg::Json& obj, const std::string& key, const std::str
 const mg::Json& needObject(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
 const mg::Json& needArray(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
 const mg::Json& needString(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
+
+// The C13 raw table (mg.multiverse.raw/1) as stats.raw_row, raw_arm_rows and write_raw_table wrote it (E02, E29).
+// SeedValues: the seeds where one arm ran, in run order, with the value (nullopt = ran, value unknown).
+using SeedValues = std::vector<std::pair<std::int64_t, std::optional<double>>>;
+mg::Json rawRow(const std::string& unit, const std::string& reference, std::optional<double> value, const mg::Json& seed,
+                bool ok);
+std::vector<mg::Json> rawArmRows(const std::string& unit, const std::string& reference,
+                                 const std::vector<std::int64_t>& seeds, const SeedValues& a, const SeedValues& b);
+void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<mg::Json>& rows, const std::string& reference);
 
 // Writes a run file with Python's json.dumps(indent=1, sort_keys=True) and write_text, and lists it in `out.written`.
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);

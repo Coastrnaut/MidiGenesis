@@ -4,7 +4,14 @@
 #include "canonjson.h"
 #include "pyjson.h"
 
+#include "midigenesis/analysis/experiment_stats.h"
+
+#include <algorithm>
+#include <cmath>
+
 namespace mgevidence::entries {
+
+using mg::Json;
 
 namespace {
 
@@ -133,6 +140,7 @@ Command analyzeCommand() {
         r["technical_failures"] = out.technicalFailures;
         r["cluster_bootstraps"] = out.clusterBootstraps;
         r["written"] = out.written;
+        r["stats_calls"] = out.statsCalls;
         r["overrides"] = in.overrides;
         return Outcome::ok(r);
     };
@@ -178,6 +186,8 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
+        e02Entry(),
+        e29Entry(),
         e59Entry(),
     };
     return all;
@@ -227,6 +237,76 @@ void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& nam
     if (!writeText(in.runDir / pathFromUtf8(name), text))
         throw EvidenceError(kExitIo, "entry.io.write", "cannot write " + name);
     out.written[name] = mg::Json(*fileSha256(in.runDir / pathFromUtf8(name)));
+}
+
+Json rawRow(const std::string& unit, const std::string& reference, std::optional<double> value, const Json& seed, bool ok) {
+    Json row = Json::object();
+    row["unit"] = Json(unit);
+    row["status"] = Json(ok ? "ok" : "technical_failure");
+    Json vals = Json::object();
+    vals[reference] = ok && value && std::isfinite(*value) ? Json(*value) : Json();
+    row["values"] = vals;
+    if (!seed.isNull()) row["seed"] = seed;
+    return row;
+}
+
+std::vector<Json> rawArmRows(const std::string& unit, const std::string& reference, const std::vector<std::int64_t>& seeds,
+                             const SeedValues& a, const SeedValues& b) {
+    auto has = [](const SeedValues& s, std::int64_t k) {
+        return std::any_of(s.begin(), s.end(), [&](const auto& x) { return x.first == k; });
+    };
+    std::map<std::int64_t, double> va, vb;
+    std::vector<double> la, lb;  // dict values in insertion order (the seeds in run order)
+    for (const auto& [s, v] : a)
+        if (v) {
+            if (!va.count(s)) la.push_back(*v);
+            va[s] = *v;
+        }
+    for (const auto& [s, v] : b)
+        if (v) {
+            if (!vb.count(s)) lb.push_back(*v);
+            vb[s] = *v;
+        }
+    std::optional<double> unitValue;
+    if (!va.empty() && !vb.empty()) unitValue = mg::xstats::mean(la) - mg::xstats::mean(lb);
+    std::vector<std::int64_t> carry;
+    for (auto s : seeds)
+        if (va.count(s) && vb.count(s) && std::find(carry.begin(), carry.end(), s) == carry.end()) carry.push_back(s);
+    if (carry.empty() && unitValue)
+        for (auto s : seeds)
+            if (va.count(s) || vb.count(s)) {
+                carry.push_back(s);
+                break;
+            }
+    bool same = va.size() == vb.size();
+    for (const auto& kv : va) same = same && vb.count(kv.first);
+    std::vector<Json> rows;
+    for (auto s : seeds) {
+        if (std::find(carry.begin(), carry.end(), s) != carry.end())
+            rows.push_back(rawRow(unit, reference, same ? std::optional<double>(va[s] - vb[s]) : unitValue, Json(s), true));
+        else
+            rows.push_back(rawRow(unit, reference, std::nullopt, Json(s), has(a, s) && has(b, s)));
+    }
+    return rows;
+}
+
+void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<Json>& rows, const std::string& reference) {
+    Json doc = Json::object();
+    doc["schema"] = Json("mg.multiverse.raw/1");
+    Json pre = Json::object();  // stats.RAW_LEVELS_HL
+    for (const auto& [k, v] : std::vector<std::pair<const char*, const char*>>{
+             {"aggregation", "seed_mean"}, {"zeros", "pratt"}, {"exclusions", "as_registered"}, {"unknown", "exclude"},
+             {"test", "wilcoxon"}, {"interval", "percentile"}})
+        pre[k] = Json(v);
+    doc["preregistered"] = pre;
+    doc["skipped"] = Json::array();
+    doc["reference"] = Json(reference);
+    Json rr = Json::array();
+    for (const auto& r : rows) rr.push(r);
+    doc["rows"] = rr;
+    if (!writeBytes(in.runDir / "raw.json", pyDumps(doc, 1) + "\n"))  // write_bytes: LF kept on every platform
+        throw EvidenceError(kExitIo, "entry.io.write", "cannot write raw.json");
+    out.written["raw.json"] = Json(*fileSha256(in.runDir / "raw.json"));
 }
 
 std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), checkResultCommand()}; }

@@ -13,9 +13,9 @@
       "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
     },
     {
-      "glob": "tests/evidence/entries/e59/real/*.json",
+      "glob": "tests/evidence/entries/*/real/*.json",
       "class": "input",
-      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
       "glob": "tests/r6/stats/r7/captures/multiverse-*.json",
