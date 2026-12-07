@@ -204,7 +204,8 @@ Json foldE44(const Json& side) {
     for (auto& r : rho)
         if (r.size() < n) r.resize(n, kNaN);
     Json out = Json::object();
-    for (const auto& c : mg::xstats::clustersAt(names, rho).asArray()) {
+    const Json clusters = mg::xstats::clustersAt(names, rho);  // kept alive for the loop
+    for (const auto& c : clusters.asArray()) {
         const auto& members = c.asArray();
         for (const auto& mj : members) {
             const std::string m = mj.asString();
@@ -673,7 +674,8 @@ Json validityCheck(const fs::path& root, const fs::path& studio) {
         throw EvidenceError(kExitIo, "evidence.io.index",
                             kValidityDir + "/index.json missing or not " + kValidityIndexSchema);
     std::map<std::string, Json> reg;
-    for (const auto& r : resultsBuild(root)["entries"].asArray()) reg[r["id"].asString()] = r;
+    const Json built = resultsBuild(root);  // kept alive for the loop
+    for (const auto& r : built["entries"].asArray()) reg[r["id"].asString()] = r;
     std::vector<std::string> order;
     std::map<std::string, Json> files;
     const Json& list = (*index)["files"];

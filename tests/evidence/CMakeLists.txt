@@ -84,3 +84,12 @@ if(Python3_EXECUTABLE)
     set_tests_properties(evidence.r7_bundle PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_bundle: OK")
 endif()
+
+# MG-911: claims holm/table and tables render/drift against evidence.py (claims/oracle.py).
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_claims
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_claims" -P "${CMAKE_CURRENT_LIST_DIR}/claims/claims.cmake")
+    set_tests_properties(evidence.r7_claims PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_claims: OK")
+endif()
