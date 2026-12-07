@@ -430,7 +430,9 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
-foreach(_r7t repo_check_portable cmake_scripts_portable)
+# MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
+# contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")

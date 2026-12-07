@@ -46,7 +46,10 @@ function(mg_apply_flags target)
             set_property(TARGET ${target} APPEND PROPERTY STATIC_LIBRARY_OPTIONS /Brepro)
         endif()
     else()
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+        # MG-983 (Round 7 L1, determinism criteria): GCC and Clang compile every target without fused multiply-add
+        # contraction, so seeded floating-point results (and the notes made from them) round as on MSVC /fp:precise.
+        # No fast-math, -Ofast or host-specific code generation anywhere (CTest governance.r7_fp_flags).
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
         if(MIDIGENESIS_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
