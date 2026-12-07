@@ -55,8 +55,8 @@ specs/911-mg-911-mg-evidence-claims/
 
 ```text
 tools/evidence/
-├── entries.h / entries.cpp          # freeze.load, rules_sha256, read_frozen, _list (shared with MG-912)
-├── pyfmt.h / pyfmt.cpp              # Python %.Ng, Decimal(repr) half-even quantize, _cell, render_value helpers
+├── entries.h / entries.cpp          # from MG-912 (T005): freeze.load, rules_sha256, read_frozen, _list
+├── pyfmt.h / pyfmt.cpp              # from MG-912 (T006), extended here: %.6g, Decimal(repr) half-even, render_value
 ├── claims.h / claims.cpp            # family_table, inventory_reasons, status_after, claim_table, claim_table_md
 ├── claims_commands.cpp              # claims holm|table
 ├── tables.h / tables.cpp            # table_specs, table_rows, fragments, numbers, drift

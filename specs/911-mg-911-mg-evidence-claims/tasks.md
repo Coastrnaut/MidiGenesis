@@ -13,7 +13,7 @@
 ## Phase 2: Foundational
 
 - [ ] T004 Extend tools/evidence/pyfmt.h/.cpp with `%.6g` (Python exponent form), the half-even quantize of the shortest repr at 0..6 places (sign kept, `format(q, "f")`), and `render_value` rules: None or [] -> `-`; interval as `[a, b]`; p_raw/adjusted_p below 0.001 -> `< 0.001`; text whitespace collapsed and `|` escaped (research D3)
-- [ ] T005 [P] Add hand scanners in tools/evidence/claims.cpp and tools/evidence/tables.cpp for HOLM_BOUND, the inventory heading and unescaped-pipe row split, DRIFT_OPEN, DRIFT_NUM, DRIFT_TOKEN, DRIFT_NUMERAL (lookbehind `[\w.\-]`), DRIFT_COMMENT and DRIFT_HEADING (research D4)
+- [ ] T005 [P] Add hand scanners in tools/evidence/claims.cpp and tools/evidence/tables.cpp for HOLM_BOUND, the inventory heading and unescaped-pipe row split, DRIFT_OPEN, DRIFT_NUM, DRIFT_TOKEN, DRIFT_NUMERAL (lookbehind `[\w.\-]`), DRIFT_COMMENT and DRIFT_HEADING, using the Unicode `d`/`w`/`s` class helper of MG-910 T005 (research D4)
 
 ## Phase 3: User Story 1 - family and claim tables (P1)
 
@@ -34,7 +34,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Run `ctest -R "^(evidence\.r7_claims|evidence\.r7_tables)$"` and the full Release suite through the build token (SC-005)
+- [ ] T014 Run `ctest -R "^(evidence\.r7_claims|evidence\.r7_tables)$"` and the full Release suite through the build token (SC-005); confirm the claims and tables commands start no process and link no Qt or network library (FR-011)
 
 ## Dependencies
 
