@@ -119,7 +119,8 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
 - **FR-002**: spearman and kendall MUST return `estimate` (stats.py spearman or kendall_tau_b of x and y) and `n`
   (min(len(x), len(y))); with
   `interval: true` or `clusters` (lists of [x, y] pairs) also `row` (stats.py spearman_row or kendall_row at
-  `resamples`, `seed`, `level`).
+  `resamples` (default BOOTSTRAP_RESAMPLES), `seed` (default BOOTSTRAP_SEED) and `level` (default 0.95), which icc,
+  known groups and effective_number_ci use too).
 - **FR-003**: icc MUST return `row` (stats.py icc1 of `groups`).
 - **FR-004**: auc and cliff MUST return `estimate` (stats.py auc_mann_whitney or cliffs_delta of `high` and `low`);
   given `songs` instead, `known_groups` (stats.py known_groups, both AUC and Cliff's delta rows).
@@ -140,9 +141,10 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
   number, linkage ties, MTMM with 3 traits and 2 methods), field by field, with a planted perturbation.
 - **FR-012**: Unknown methods or params, params of another method, x or y with a non-numeric or non-finite entry,
   ratings that are not all strings or all integers, two input shapes for one method (table and records, high/low and
-  songs, x/y and clusters), a table that is not {metric: {song: number or null}},
+  songs, x/y and clusters), a table that is not {metric: {song: number or null}} (booleans count as 1 and 0, as Python `float(True)`),
   resamples below 1, a negative seed and level, max_unknown or min_abs_rho outside their ranges MUST exit 2
-  `studio.usage.params`; an unreadable data file exits 2 `studio.usage.data`.
+  `studio.usage.params`; an unreadable data file exits 2 `studio.usage.data`; an error stats.py would raise during the computation exits 1
+  `studio.stats.oracle_error` with its message, never an invented value.
 - **FR-013**: A registered constant given another value (BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, MAX_UNKNOWN_SHARE,
   REDUNDANT_RHO) MUST be listed in `overrides` (MG-898 FR-011).
 - **FR-014**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema
