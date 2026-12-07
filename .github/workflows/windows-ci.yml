@@ -12,7 +12,7 @@ name: windows-ci
 # item 3): ledger/record-only pushes (.autonomy/**; the regenerated reports already sit under docs/lab/**) are skipped too.
 on:
   push:
-    branches: [main]
+    branches: [main, integ/platforms]
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'

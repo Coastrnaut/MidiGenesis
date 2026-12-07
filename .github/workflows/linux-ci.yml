@@ -9,7 +9,7 @@ name: linux-ci
 # Same triggers and docs-only filters as windows-ci (owner 2026-12-04, speed-up B).
 on:
   push:
-    branches: [main]
+    branches: [main, integ/platforms]
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
@@ -24,7 +24,7 @@ permissions:
   contents: read
 concurrency:
   group: linux-ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true  # C54: a newer push supersedes a running one, as in windows-ci and macos-ci
 jobs:
   build-test-linux-gcc:
     runs-on: ubuntu-latest
