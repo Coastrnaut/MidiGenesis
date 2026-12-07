@@ -14,6 +14,28 @@ C++ port of stats.py `clusters_at` (on main) for the E44 fold. Equivalence on pl
 synthetic inputs, docs/lab/paper/v2/equivalence-checklist.md section 1.3 and 5.1). The Python stays the oracle until
 the removal features; this feature adds no caller switch.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: Which root do the commands use? → A: `--root DIR`, default the current directory (G1 convention); the results
+  folder is `<root>/docs/lab/engineering/rounds/round6/results/`, the cards `<root>/docs/lab/engineering/rounds/round6/metric-cards/`,
+  the summary `<root>/docs/lab/engineering/rounds/round6/validity-summary.md` (FR-001, FR-004).
+- Q: How does the studio program get QT_QPA_PLATFORM=offscreen, and what about Python's 600-second renderer timeout?
+  → A: mg_evidence sets QT_QPA_PLATFORM=offscreen in its own environment (the child inherits it) through mg_core's
+  platform seam before the call; the tooling launch helper has no timeout, so the bound is the CTest timeout and the
+  caller's; a renderer that exits non-zero or prints no JSON is exit 3 as Python's failure path (FR-004, FR-007).
+- Q: What does `results check` print without `--json`, and what does `results write` report for problems? → A: The
+  result object in the pretty form (G1 rule): `{schema, outcome, failures}` for check and `{schema, outcome, problems,
+  written}` for write; the failure and problem strings are Python's exactly (FR-001, FR-002).
+- Q: Where does the temporary render folder of `cards check` live? → A: `<root>/out/validity-check-<pid>` with the
+  mg_evidence process id, removed on every path (success, refusal, exception), as Python (FR-005).
+- Q: Is the fold's cluster label and partner rounding the C++ `clusters_at` plus Python's `round(x, 6)`? → A: Yes:
+  `clusters_at` from MG-901 and Python's round-half-even to 6 decimals on the double (the same result as Python's
+  `round`), NaN cells skipped (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Results registry (Priority: P1)
@@ -82,7 +104,7 @@ two copies; compare every written file and the results.
 ### Functional Requirements
 
 - **FR-001**: `mg_evidence results write [--root DIR]` MUST write registry.json and registry.md under
-  docs/lab/engineering/rounds/round6/results/ byte-identical to evidence.py `results write`; the result lists the
+  `<root>/docs/lab/engineering/rounds/round6/results/` (root default the current directory) byte-identical to evidence.py `results write`; the result lists the
   problems; outcome `written` or `written_with_problems` (Python's exit 1 becomes this outcome, exit 0).
 - **FR-002**: `mg_evidence results check [--root DIR]` MUST return the failures of evidence.py `results check` in the
   same order and wording, outcome `ok` or `failed` (exit 0, verdict in the outcome); it writes nothing.
