@@ -131,7 +131,22 @@ Windows it checks that the native port API name is unchanged (`winmm`) and the s
 
 ### Session 2026-12-07
 
-(Recorded by `/speckit-clarify`.)
+Resolved by the group agent with documented, reversible defaults (autonomous run rule; no question asked):
+
+- Q: Should the Linux worker sandbox be built now (namespaces plus resource limits) or keep refusing? → A: Keep
+  refusing with `sandbox.unavailable` (FR-008). Running an untrusted worker without proven network isolation would break
+  the offline rule; a Linux sandbox is a follow-up with its own fault tests.
+- Q: Which Linux lock primitive gives one writer when two opens happen in the same process? → A: Open-file-description
+  locks on the lock byte (they belong to each open of the file, unlike per-process record locks), released by the
+  kernel when the file closes or the process ends (FR-002).
+- Q: Which Linux library names are accepted? → A: `*.so` and `*.so.<digits>[.<digits>...]` (FR-005, Edge Cases); the
+  dynamic loader resolves the library's own dependencies by its normal rules, the library itself only by the absolute
+  path given.
+- Q: Does a Windows DLL on Linux (or a Linux library on Windows) count as missing or as not loadable? → A: Not loadable:
+  `fluidsynth.load_failed` / `projectm.not_a_library` (User Story 2 scenario 3); a missing file stays
+  `fluidsynth.library_missing` / `projectm.not_found`.
+- Q: Should Linux get native MIDI ports (ALSA) here? → A: No; native ports list nothing and refuse (`midi.device_missing`),
+  as the existing non-Windows ports already do; ALSA support is a follow-up (FR-008).
 
 ## Assumptions
 
