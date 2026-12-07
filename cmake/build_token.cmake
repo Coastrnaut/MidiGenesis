@@ -1,9 +1,9 @@
 # Machine-wide build token (owner 2026-12-05, throughput approval C).
 #
-# Up to 7 agents may run at once, but at most SLOTS (default 5) of them may run a `cmake --build` or a full `ctest`
-# at the same time. An agent runs those commands through this wrapper:
+# Up to 7 agents may run at once, but at most SLOTS (default 4) of them may run a `cmake --build` at the same time, and
+# at most 3 a `ctest` run (POOL=test, below). An agent runs those commands through this wrapper:
 #
-#   cmake [-DSLOTS=5] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#   cmake [-DPOOL=build|test] [-DSLOTS=4] [-DGATE_SLOTS=3] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
 #
 # The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
 # passed through, and exits with the command's exit code. The operating system releases the lock when this process
@@ -35,6 +35,13 @@
 # from -DJOB_RUNNER=<exe>, else MG_JOB_RUNNER, else build/windows-msvc-ninja/Release or build/windows-msvc/Release of
 # this checkout and then of the main checkout; it runs from a copy <TOKEN_DIR>/job-run-<token>.exe. -DJOB_RUNNER=OFF,
 # or no runner built yet, runs the command directly as before (with a status line).
+#
+# Pools (owner approval 2026-12-07, CLAUDE.md slot rule C: 4 build tokens plus 3 test tokens in place of 5 combined):
+# -DPOOL=build (the default) is the pool described above with SLOTS default 4: token-N.lock, gate share GATE_SLOTS
+# default 3 from MG_BUILD_TOKEN_GATE_SLOTS. -DPOOL=test is a separate pool for `ctest` runs: test-N.lock, SLOTS default 3, gate share
+# default 2 from MG_TEST_TOKEN_GATE_SLOTS, job runner copy job-run-test-N.exe. The pools never block each other, so a
+# long test tail no longer keeps builds waiting (measured 2026-12-07: four test runs held the tokens at 28% CPU while
+# four builds waited). gate.lock limits both pools; the gate takes neither and never waits.
 #
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
@@ -81,17 +88,37 @@ foreach(_a IN LISTS _args)
     endif()
 endforeach()
 
+if(NOT DEFINED POOL OR POOL STREQUAL "")
+    set(POOL build)
+endif()
+if(POOL STREQUAL "build")
+    set(_file_prefix "token")
+    set(_runner_prefix "job-run")
+    set(_noun "token")
+    set(_default_slots 4)
+    set(_gate_env MG_BUILD_TOKEN_GATE_SLOTS)
+    set(_default_gate_slots 3)
+elseif(POOL STREQUAL "test")
+    set(_file_prefix "test")
+    set(_runner_prefix "job-run-test")
+    set(_noun "test token")
+    set(_default_slots 3)
+    set(_gate_env MG_TEST_TOKEN_GATE_SLOTS)
+    set(_default_gate_slots 2)
+else()
+    message(FATAL_ERROR "build_token: POOL must be build or test, got '${POOL}'")
+endif()
 if(NOT DEFINED SLOTS OR SLOTS STREQUAL "")
-    set(SLOTS 5)
+    set(SLOTS ${_default_slots})
 endif()
 if(NOT SLOTS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR "build_token: SLOTS must be a positive integer, got '${SLOTS}'")
 endif()
 if(NOT DEFINED GATE_SLOTS OR GATE_SLOTS STREQUAL "")
-    set(GATE_SLOTS "$ENV{MG_BUILD_TOKEN_GATE_SLOTS}")
+    set(GATE_SLOTS "$ENV{${_gate_env}}")
 endif()
 if(GATE_SLOTS STREQUAL "")
-    set(GATE_SLOTS 3)
+    set(GATE_SLOTS ${_default_gate_slots})
 endif()
 if(NOT GATE_SLOTS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR "build_token: GATE_SLOTS must be a positive integer, got '${GATE_SLOTS}'")
@@ -134,7 +161,7 @@ while(TRUE)
         set(_limit ${GATE_SLOTS})
     endif()
     foreach(i RANGE 1 ${_limit})
-        file(LOCK "${TOKEN_DIR}/token-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
+        file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
         if(_r STREQUAL "0")
             set(_token ${i})
             break()
@@ -144,16 +171,21 @@ while(TRUE)
         break()
     endif()
     if(_limit LESS SLOTS)
-        set(_busy "gate running: agents limited to ${_limit} tokens; all ${_limit} are taken")
+        set(_busy "gate running: agents limited to ${_limit} ${_noun}s; all ${_limit} are taken")
+        # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
+        if(EXISTS "${TOKEN_DIR}/gate.owner")
+            file(STRINGS "${TOKEN_DIR}/gate.owner" _owner LIMIT_COUNT 1)
+            set(_busy "${_busy} (gate: ${_owner})")
+        endif()
     else()
-        set(_busy "all ${SLOTS} tokens are taken")
+        set(_busy "all ${SLOTS} ${_noun}s are taken")
     endif()
     if(MODE STREQUAL "try")
         message(STATUS "build_token: ${_busy} (try mode)")
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
-        message(STATUS "build_token: no token came free in ${MAX_WAIT} s")
+        message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s")
         cmake_language(EXIT 3)
     endif()
     math(EXPR _report "${_waited} % 300")
@@ -164,7 +196,7 @@ while(TRUE)
     math(EXPR _waited "${_waited} + 15")
 endwhile()
 
-message(STATUS "build_token: token ${_token}/${SLOTS} taken")
+message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} taken")
 
 # Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
 # runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
@@ -194,7 +226,7 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         endforeach()
     endif()
     if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
-        set(_copy "${TOKEN_DIR}/job-run-${_token}.exe")
+        set(_copy "${TOKEN_DIR}/${_runner_prefix}-${_token}.exe")
         file(COPY_FILE "${_runner}" "${_copy}" ONLY_IF_DIFFERENT RESULT _crc)
         if(_crc STREQUAL "0")
             set(_run "${_copy}" ${_args})
@@ -211,7 +243,7 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
 endif()
 
 execute_process(COMMAND ${_run} RESULT_VARIABLE _rc)
-message(STATUS "build_token: token ${_token}/${SLOTS} released (exit ${_rc})")
+message(STATUS "build_token: ${_noun} ${_token}/${SLOTS} released (exit ${_rc})")
 if(NOT _rc MATCHES "^[0-9]+$")
     message(STATUS "build_token: command did not run: ${_rc}")
     cmake_language(EXIT 1)

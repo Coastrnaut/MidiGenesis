@@ -59,3 +59,10 @@ The lead merges them between gates.
 
 Read the memory note and the ROSTER, take a two-minute load sample, check the cache hit rate and the token state,
 and report to the owner what changed since the last speed-up round before proposing anything new.
+
+## Build and test token pools (2026-12-07)
+
+`cmake/build_token.cmake` takes `-DPOOL=build|test`. The owner approved 4 build tokens plus 3 test tokens in place of 5
+combined (CLAUDE.md slot rule C). Without `-DPOOL` a command takes a build token (`token-1..4.lock`, 3 while a gate
+runs). `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
+`MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
