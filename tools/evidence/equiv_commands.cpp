@@ -14,6 +14,17 @@ fs::path rootOf(const Args& a) {
     return fs::absolute(pathFromUtf8(a.value("root").value_or("."))).lexically_normal();
 }
 
+// FR-011: a folder as written in results: relative to the current folder when below it, else its last component.
+std::string folderLabel(const std::string& given) {
+    std::error_code ec;
+    const fs::path abs = fs::absolute(pathFromUtf8(given), ec).lexically_normal();
+    const fs::path rel = abs.lexically_relative(fs::current_path(ec));
+    const std::string r = pathToUtf8(rel);
+    if (!r.empty() && r.rfind("..", 0) != 0) return r;
+    std::string name = pathToUtf8(abs.filename());
+    return name.empty() ? std::string("<folder>") : name;
+}
+
 Command compareCommand() {
     Command c;
     c.name = "equiv compare";
@@ -33,7 +44,7 @@ Command compareCommand() {
         if (auto o = a.value("out"))
             if (auto r = refusedPath(pathFromUtf8(*o), opt.root, "--out")) throw EvidenceError(kExitRefused, r->code, r->message);
         mg::Json result = compareRunFolders(pathFromUtf8(a.positional[0]), pathFromUtf8(a.positional[1]),
-                                            a.positional[0], a.positional[1], opt);
+                                            folderLabel(a.positional[0]), folderLabel(a.positional[1]), opt);
         if (auto o = a.value("out"))
             if (!atomicWrite(pathFromUtf8(*o), dumps(result, Form::Pretty)))
                 throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + *o);

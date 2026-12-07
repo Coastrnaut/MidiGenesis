@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-equiv-compare.schema.json",
+  "title": "mg_evidence equiv compare result (MG-907, Round 7)",
+  "description": "mg.evidence.equiv.compare/1: the Track C comparison of two run folders per file and per field. Tolerances from docs/lab/paper/v2/reproduction-rules.md section 2; the worst verdict wins (different > not_reproduced > within_tolerance > identical).",
+  "type": "object",
+  "required": ["schema", "class", "folders", "verdict", "counts", "files", "first_difference", "excluded", "tolerances"],
+  "additionalProperties": false,
+  "$defs": {
+    "verdict": {"enum": ["identical", "within_tolerance", "different", "not_reproduced"]},
+    "difference": {
+      "type": "object",
+      "required": ["file", "path", "old", "new", "cause"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string"},
+        "path": {"type": "string", "pattern": "^\\$"},
+        "old": {},
+        "new": {},
+        "cause": {"enum": ["float_order", "library_unspecified", "toolchain_version", "input_drift", "unexplained", "missing", "type", "parse"]}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "mg.evidence.equiv.compare/1"},
+    "class": {"enum": ["D", "S", "P", "I"]},
+    "folders": {"type": "object", "required": ["old", "new"], "additionalProperties": false,
+                "properties": {"old": {"type": "string"}, "new": {"type": "string"}}},
+    "verdict": {"$ref": "#/$defs/verdict"},
+    "counts": {"type": "object", "required": ["identical", "within_tolerance", "different", "not_reproduced"],
+               "additionalProperties": false,
+               "properties": {"identical": {"type": "integer"}, "within_tolerance": {"type": "integer"},
+                              "different": {"type": "integer"}, "not_reproduced": {"type": "integer"}}},
+    "files": {"type": "array", "items": {
+      "type": "object", "required": ["path", "verdict", "fields_compared", "first_difference"], "additionalProperties": false,
+      "properties": {"path": {"type": "string"}, "verdict": {"$ref": "#/$defs/verdict"},
+                     "fields_compared": {"type": "integer"},
+                     "first_difference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/difference"}]}}}},
+    "first_difference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/difference"}]},
+    "excluded": {"type": "array", "items": {"type": "string"}},
+    "tolerances": {"type": "object", "required": ["ratio", "log_exp", "statistic_factor"], "additionalProperties": false,
+                   "properties": {"ratio": {"const": 1e-09}, "log_exp": {"const": 1e-07}, "statistic_factor": {"const": 10}}}
+  }
+}

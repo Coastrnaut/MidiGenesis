@@ -34,6 +34,9 @@ constexpr double kStatisticFactor = 10.0;
 
 const std::set<std::string> kStatisticKeys = {"estimate", "interval", "lo", "hi", "p", "p_raw", "hl", "mde"};
 const std::set<std::string> kClassIForbidden = {"p", "p_raw", "interval", "estimate", "outcome", "holm_p"};
+// manifest.json keys compared besides every top-level `*_sha256` (the runner's manifest(): inputs and identity of the
+// run, condition 9: names taken from real run folders, tests/evidence/equiv/real/).
+const std::set<std::string> kManifestKeys = {"seeds", "outcome", "exit_code", "raw_tables"};
 const std::set<std::string> kAllowedCauses = {"library_unspecified", "toolchain_version", "input_drift"};
 
 std::string lower(std::string s) {
@@ -378,7 +381,7 @@ mg::Json compareRunFolders(const fs::path& oldDir, const fs::path& newDir, const
                 if (!m.isObject()) return mg::Json(std::move(o));
                 for (const auto& [k, v] : m.asObject()) {
                     const bool hash = k.size() > 7 && k.compare(k.size() - 7, 7, "_sha256") == 0;
-                    if (k == "inputs" || hash) o[k] = v;
+                    if (hash || kManifestKeys.count(k)) o[k] = v;
                 }
                 return mg::Json(std::move(o));
             };

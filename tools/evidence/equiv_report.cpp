@@ -1,6 +1,7 @@
 // `mg_evidence equiv report COMPARISON [--out FILE]` (MG-907 FR-010): the per-entry equivalence log in Markdown.
-// Values of a field whose last key is estimate, interval, p, p_raw, hl, mde, outcome or holm_p are written
-// `<withheld>` (no-peek, equivalence-checklist 5.5): research reads verdicts and paths, never an S-run estimate.
+// Values of a field whose last key is estimate, interval, p, p_raw, hl, mde, outcome or holm_p, and every value
+// under result.json's primary and secondary blocks, are written `<withheld>` (no-peek, equivalence-checklist 5.5):
+// research reads verdicts and paths, never an S-run estimate.
 #include "equiv.h"
 
 #include "canonjson.h"
@@ -40,8 +41,13 @@ std::string cell(std::string s) {
     return out;
 }
 
+// Withheld: a field named in kWithheld anywhere, and every value under result.json's primary and secondary blocks
+// (estimates of the analysis, whatever their key).
 std::string value(const mg::Json& d, const char* side) {
-    if (kWithheld.count(lastKey(d["path"].asString()))) return "<withheld>";
+    const std::string path = d["path"].asString();
+    const bool block = d["file"].asString() == "result.json" &&
+                       (path.rfind("$.primary", 0) == 0 || path.rfind("$.secondary", 0) == 0);
+    if (block || kWithheld.count(lastKey(path))) return "<withheld>";
     return dumps(d[side], Form::Compact);
 }
 

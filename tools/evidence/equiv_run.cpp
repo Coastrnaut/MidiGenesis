@@ -172,7 +172,7 @@ Command equivRunCommand() {
                 const auto r = runGit(root, {"worktree", "add", "--detach", pathToUtf8(trees[s].path), newCommit});
                 trees[s].added = r.rc == 0;
                 if (!trees[s].added)
-                    throw EvidenceError(kExitInternal, "evidence.internal.worktree", "git worktree add failed (" + names[s] + std::string(")"));
+                    throw EvidenceError(kExitInternal, "evidence.internal.worktree", std::string("git worktree add failed (") + names[s] + ")");
             }
             step = "old tree";
             fs::remove_all(trees[0].path / "scripts" / "experiments", ec);
