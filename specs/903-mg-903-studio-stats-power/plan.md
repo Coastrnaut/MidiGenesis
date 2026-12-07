@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio stats power` (MG-903)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-903-905-stats-parity-2` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Ports the power section of scripts/experiments/stats.py (MG-705) and `size_entry` / `freeze_problem` to the Qt-free
+core in the MG-898 port namespace, beside the `powerWilcoxon` and `mde` that MG-899 already ported. Adds
+`studio stats power` (entry, units-text and design forms) on both studio hosts; `core.r7_stats_power` (the
+power_reference.json cases within their tolerance plus pinned hand values); `cli.r7_stats_power` (real captures, key
+presence, refusals); grows `governance.r6_stats_parity` with every design kind and `size_entry` over every entry of the
+experiments file. Pipelined start: specify..tasks run on G7a's contracts (read through git); implement waits for G7a on
+main.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC x64 primary); Python 3.12 standard library for the parity oracle only (`python -I`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-898 base (pymath, PyRandom with gauss, pyRepr, PyInt); MG-899 (wilcoxonSignedRank,
+signedRanks, powerWilcoxon, mde, phi, phiInv, binomCdf); MG-900 (wilson, mcnemarExact, powerBinomialLess,
+binomialMde); mg::Json; studio registry (CommandRow, CatalogInfo, the stats input helpers of studio_stats.cpp)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; captures under tests/r6/stats/r7/captures/, cases in tests/r6/stats/r7/cases/power.txt
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `core.r7_stats_power`, `cli.r7_stats_power`, `governance.r6_stats_power` (unchanged, stats.py),
+`governance.r6_stats_parity`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 dynamic C runtime (bit equality); other platforms under the Track B tolerance
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: core library + studio command + tests
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one entry sized with searches under 30 s (SC-003)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: stats.py operation order (`_wilcoxon_critical` greedy sign vector and bisection, `rng.gauss` per
+difference in order, `sum(1 for ...)` integer counts, `hits / reps` true division, `math.comb(n, d) * pd ** d *
+(1 - pd) ** (n - d)` as PyInt to float with the overflow error, `max(0.0, ...)` and `min(1.0, total)` argument order,
+`math.floor(effective_n + 1e-9)`); text matching equal to Python `re.search` on the patterns of size_entry; no std::
+distribution (governance.r7_stats_no_std_distributions)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 350 lines library, 250 lines command, 120 lines check, 120 lines parity growth
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: C++/CMake; Python only as the parity oracle |
+| II Offline, deterministic core | pass: Qt-free, no network, seeded MT19937 draws only, no clock or path in output |
+| III Modular engines | pass: no engine touched |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: reference cases, parity on every design kind and every entry, planted perturbation |
+| VI Honest quality claims | pass: not_sized, problem and label_problem kept; overflow reported, not hidden |
+| VII Provenance, privacy | pass: synthetic designs and entry text only |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/903-mg-903-studio-stats-power/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/stats-power.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/experiment_stats.h   # + power section declarations (MG-903 block)
+src/analysis/experiment_stats_power.cpp           # new: powerSign, powerMcnemar, powerTost, halfwidths, retrodesign,
+                                                  #      designEffect, effectiveN, nForPower, sizeEntry, freezeProblem,
+                                                  #      entry-text reader (entry_texts + field pattern)
+src/cli/studio_stats_power.cpp                    # new: `stats power` command and catalog record
+src/cli/studio_stats.cpp                          # addStatsCommands calls the G7b registration functions (one line each)
+src/cli/studio_core.cpp                           # --entry, --experiments option mapping
+src/CMakeLists.txt (mg_core / studio sources)     # the new files
+tests/r6/stats/r7/r7_stats_check.cpp              # + mode power (power_reference.json, pinned values)
+tests/core/CMakeLists.txt                         # core.r7_stats_power
+tests/r6/stats/r7/cases/power.txt, data/power-*.md, captures/power-*.json
+tests/cli/CMakeLists.txt                          # power in the cli.r7_stats_ foreach
+tests/r6/runner/test_stats_parity.py              # power designs and size_entry over every entry vs stats.py
+docs/lab/reference/cli/command-catalog.md, scripts/experiments/studio.py   # regenerated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: library in its own file per the round plan (src/analysis/experiment_stats_power*); the command
+in its own studio file so that G7a's studio_stats.cpp changes only by one registration line.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
