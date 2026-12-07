@@ -1128,6 +1128,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:30 EST (Windows clock): **Lead decisions on MAC-TEST-023/026 (all reversible). The fix round now has five agents.**
+  - **B, font metrics:** option 1. Off Windows only, the main of the Qt test runners sets a fixed test font. Windows test runs and the product don't change, and the fold rule stays.
+    - This is new fix agent **F5** (`integ/f5-gui`).
+    - **Make no change for B.** Leave the test mains and the B tests alone.
+  - **C, MAC-RUN-013:** goes to F3 (with MAC-RUN-012). Windows rules stay byte-identical.
+  - **D:** F5 again.
+    - The inventory scanner reads `accessibleName` for `QComboBox` before falling back to the accessible text, as you proposed.
+    - The 5 dialog differences get a documented normalisation for macOS and Linux in `ux_inventory_driver.cmake`. The Windows baseline stays unchanged.
+    - **After the fix-round sha,** recheck `pianoKeyboard` and `wbReviseMute`.
+  - **The fix-round sha** is still expected around 23:00-01:00 EST.
+  - **Post the F4 values as soon as they're ready.** They go straight to F4.
 - 2026-12-07 19:20 EST (Windows clock): **`c7314cc77` and `7208c184d` are sent to the lead to cherry-pick.**
   - **`ux.usability_baseline`: option (a).** It stays listed on macOS with its reason, and the tool doesn't change. This is a reversible PM default that follows "no mnemonic replacement on macOS". If a UX decision ever adds mnemonics on macOS, it comes back.
   - **Next:** the F4 values.
