@@ -1792,7 +1792,7 @@
   {
    "id": "C13-R4",
    "text": "Because uncertainty and missingness change interpretation.",
-   "revised_text": "Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation of about 1-2%, benchmark seed SDs up to about 2 points on small benchmarks, mostly under 1), so gaps of a few percent can be seed artefacts, and distribution metrics at typical sample sizes miss some real differences (shown on symbolic music embeddings with default kernel settings), so values must be reported with intervals and sample budgets; missing values can bias complete-case comparisons (shown outside music).",
+   "revised_text": "Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation of about 1-2%, benchmark seed SDs up to about 2 points on small benchmarks, mostly under 1), so gaps of about 1-2% can be seed artefacts, and distribution metrics at typical sample sizes miss some real differences (shown on symbolic music embeddings with default kernel settings), so values must be reported with intervals and sample budgets; missing values can bias complete-case comparisons (shown outside music).",
    "status": "narrowed",
    "links": [
     {
@@ -2380,7 +2380,8 @@
   "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 304): reasons[C13-R1] arxiv:2510.05881 cache_sha256 was: 'None'; now: '548e30b3ac651ddabaf5420ee14efd4fe794caf143246a817b9785d42f03ab23' (MG-doc pdf/arxiv-2510.05881.pdf); cache_file now: 'docs/lab/pdf/arxiv-2510.05881.pdf'",
   "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 306): reasons[C13-R1] arxiv:2509.00051 cache_sha256 was: 'None'; now: 'd6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852' (MG-doc pdf/arxiv-2509.00051.pdf); cache_file now: 'docs/lab/pdf/arxiv-2509.00051.pdf'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 324: 1-2 points is the maximum; seed SD under 1 point on 12 of 14 benchmarks (finding)): reasons[C13-R4] revised_text was: 'benchmark seed SDs of 1-2 points'; now: 'benchmark seed SDs up to about 2 points on small benchmarks, mostly under 1'",
-  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 325: narrower kernels restore sensitivity, so the failure is of the default configurations): reasons[C13-R4] revised_text was: 'miss some real differences (shown on symbolic music embeddings)'; now: 'miss some real differences (shown on symbolic music embeddings with default kernel settings)'"
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 325: narrower kernels restore sensitivity, so the failure is of the default configurations): reasons[C13-R4] revised_text was: 'miss some real differences (shown on symbolic music embeddings)'; now: 'miss some real differences (shown on symbolic music embeddings with default kernel settings)'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 327: authors treat gaps below about 1.3% as inconclusive): reasons[C13-R4] revised_text was: 'so gaps of a few percent can be seed artefacts,'; now: 'so gaps of about 1-2% can be seed artefacts,'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",
