@@ -1,12 +1,8 @@
-# Build targets that fail on macOS today (docs/lab/macos.md). macos-ci.yml lets only these fail; remove a line when it
-# builds.
-# MAC-CC-010: test programs that still include <windows.h> after the C47a seams (Mac 2026-12-07, A32).
-mg_real_validation
-r6_studio_script_kill_census
-test_credentials
-test_credentials_multikey
-test_fault_disk_access
-test_fluidsynth_loader
-test_projectm_loader
-# Shared, engineering fix pending: tests/usability.cmake:20 passes the MSVC linker option /MAP on every platform.
+# Build targets that fail on macOS today (docs/lab/macos.md, H3 failure table). macos-ci.yml lets only these fail;
+# remove a line when it builds.
+# B1 MAC-LINK-001, shared: tests/usability.cmake:20 passes the MSVC linker option /MAP on every platform.
 mg_studio_tests
+# B2 MAC-WARN-004, shared: tests/tools/real_validation.cpp jsonDump unused off Windows (-Werror,-Wunused-function).
+mg_real_validation
+# B3 MAC-CC-010: still includes <windows.h> (not in the C47a brief).
+test_fluidsynth_loader
