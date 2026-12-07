@@ -474,7 +474,10 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
   "test splits are generated from the frozen definitions with a fixed seed and hashed in a manifest before any "
   "checker is written. The governance test regenerates both splits and checks the manifest hashes.")
 
-F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176"], "T29", "build",
+# R6-178 (recorded as MG-728) keeps its recorded predecessors R6-249/R6-250: they were added by finalize_goldens while
+# its files were under tests/, and recorded predecessors are frozen; the 2026-12-06 move to scripts/experiments/ does
+# not remove them (lead request after governance.round6_migration failed on main).
+F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176", R + "249", R + "250"], "T29", "build",
   "offline", ["C13-R1", "C15-R4", "C20-R2"], [],
   ["scripts/experiments/theory_reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
   "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party "
