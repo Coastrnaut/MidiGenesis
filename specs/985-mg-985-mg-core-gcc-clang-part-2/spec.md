@@ -98,7 +98,8 @@ hashes and compares them with the pins; a planted one-note change fails.
   base build, and the change is reported to the lead as a byte-identity regression of the merged feature.
 - A song that fails to parse or compile: a failure naming the song, never a skipped cell.
 - A result that depends on library behaviour (for example the order of equal keys under an unstable sort) and differs
-  between platforms: reported library_unspecified for that cell (not reproduced), never a pass.
+  between platforms: the test fails naming the cell (it cannot tell the cause itself); the fix feature (MG-994..MG-999)
+  classifies the cell library_unspecified (not reproduced) until the comparator is fixed, never a pass.
 - Violations inside comments or string literals: not reported (MG-984's scan).
 
 ## Requirements *(mandatory)*
@@ -119,13 +120,16 @@ hashes and compares them with the pins; a planted one-note change fails.
   the part 2 scan; it reports OK only when both pass.
 - **FR-007**: CTest `core.r7_note_identity` (Qt-free, core test runner) MUST, for each song in
   `tests/fixtures/mgl/genres` (lofi_hiphop, pop, rnb, rock, trap), each seed (1 and 20261203) and each engine arm
-  (default and boundary-aware), compile the song and compute the seam's notes hash and identity hash (the scored-notes
-  rule of the metric seam), giving 20 cells and 40 hashes.
+  (default and boundary-aware), compile the song with the declared engine family and the default engine fallback, and
+  compute the seam's notes hash and identity hash (the scored-notes rule of the metric seam), giving 20 cells and 40
+  hashes. The engine family is not an arm.
 - **FR-008**: The 40 pins MUST be taken from the Windows Release build of this branch before any part 2 source edit,
   recorded in the test source with that revision, registered in `tests/fixtures/pins-manifest.json` as determinism
   pins, and compared on every platform with no tolerance.
-- **FR-009**: The note identity test MUST run a planted case first: one realised note's velocity changed by one in one
-  cell must make that cell's comparison fail; the test reports OK only when the planted case fails and all 40 pins
+- **FR-009**: The note identity test MUST run a planted case first: in memory, on the first cell (lofi_hiphop, seed 1,
+  default arm), the first note of the first track that has notes gets its velocity changed by one (down when it is 127,
+  else up), and that cell's notes-hash comparison must fail while its identity hash (pitch only) still matches; no
+  fixture file is changed; the test reports OK only when the planted case fails and all 40 pins
   match.
 - **FR-010**: A mismatch MUST be reported with the cell (song, seed, arm), the hash kind (notes or identity), the
   computed and the pinned value; the fix belongs to its own scoped feature (MG-994..MG-999), never a pin change.
@@ -151,6 +155,21 @@ hashes and compares them with the pins; a planted one-note change fails.
   fails; the full Windows Release ctest passes.
 - **SC-004**: The fix diff in part 2 sources consists of added `#include` lines only (0 other changed lines).
 - **SC-005**: 0 claims of Linux build, warning or note-identity results; each is named unverified until MG-993.
+
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: Does the note identity test itself report library_unspecified when a platform's hash differs? → A: No; it fails
+  naming the cell, and the fix feature (MG-994..MG-999) classifies it library_unspecified until the comparator is fixed.
+- Q: Is the engine family an arm of the note identity grid? → A: No; the arms are the two engine modes, with the
+  declared engine family and the default engine fallback (FR-007).
+- Q: How is the planted one-note change made? → A: In memory on the first cell, first note of the first non-empty
+  track, velocity changed by one; the notes hash must differ and the identity hash must still match (FR-009).
+- Q: Which revision are the 40 pins taken from? → A: This branch after the MG-984 part 1 fixes and before any part 2
+  edit, built Windows x64 MSVC Release; MG-984's 4 pins passing on that build shows part 1 left outputs unchanged.
 
 ## Assumptions
 
