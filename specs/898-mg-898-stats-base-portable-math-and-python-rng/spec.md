@@ -199,7 +199,7 @@ standard-library distribution whose output is implementation-defined.
   first 1,000 draws.
 - **SC-004**: Every pinned summation and float-printing case matches Python (0 differences).
 - **SC-005**: `ctest -R "^(core\.r7_stats_portable_math|core\.r7_stats_python_rng|core\.r7_stats_draw_order|governance\.r7_stats_no_std_distributions)$"`
-  passes, the Qt-free link check passes and the full Release suite stays green.
+  (the round7-plan acceptance set) and `cli.r7_stats_describe` and `governance.r6_stats_parity` pass, the Qt-free link check passes and the full Release suite stays green.
 
 ## Assumptions
 
