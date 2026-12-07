@@ -9,7 +9,7 @@ MG-941 (research W8).
 **Rules for every task**: dev, synthetic and planted inputs only; never run a registered entry on registered inputs or
 in registered mode; never read out/r6-holdout or its backup (prune out/r6-holdout before any find/grep under out/ or
 the repository root); no provider or paid call; mg_core stays Qt-free; no attribution lines or home paths in committed
-files; builds and ctest only through the build token at below-normal priority with `-j 8` and `--timeout 900`.
+files; the E48 mock arms stay labelled mock and never count as a model result (FR-023); builds and ctest only through the build token at below-normal priority with `-j 8` and `--timeout 900`.
 
 ## Phase 1: Setup
 
@@ -19,7 +19,7 @@ files; builds and ctest only through the build token at below-normal priority wi
 
 ## Phase 2: Foundational
 
-- [ ] T004 Add e51.cpp, e48.cpp and e49.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp
+- [ ] T004 Add e51.cpp, e48.cpp and e49.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp; declare each entry's expected call plan for the MG-909 call-log check (old calls plus E51's `theory fixtures generate`, FR-010); add the registered-result rejection of `overrides` where the result check lives (MG-915 `mg_evidence result check`) or, if absent, use M1's `entry check-result` (shared design D5), with one planted case per entry (FR-013)
 - [ ] T005 Confirm each src file:line of the contract's key table at the merge-base (studio_core.cpp catalog, studio_theory_fixtures.cpp, studio_theory.cpp theory check and export-notes, critique check and run emitters, studio_critique_consistency.cpp, studio_mgl.cpp fuzz and roundtrip) and update contracts/entries-e51-e48-e49.md only if a line moved (wording note, no FR change)
 - [ ] T006 Capture real studio outputs on D/S inputs for condition 9 with a sha256 manifest in tests/evidence/entries/m4/fixtures/captures/: `theory fixtures generate --split dev`, `theory check --notes` (voice) and `--input --rules cad.type` on dev passages, `theory export-notes` on a dev song, `critique check` (statement, flagged and not-checkable parts), `critique run`, `critique consistency`, `mgl fuzz` in grammar, bytes and uniform modes, `mgl roundtrip`
 - [ ] T007 Implement the Python `str(tuple)` renderer for match keys (strings single-quoted unless they hold a quote, None, ints, nested tuples with one-element trailing comma) in tools/evidence/entries/e51.cpp (research W3)
@@ -39,7 +39,7 @@ files; builds and ctest only through the build token at below-normal priority wi
 
 **Independent test**: `research.r7_equiv_e48`.
 
-- [ ] T014 [US2] Implement E48 constants and `describe` (SET_DIR, STORED_DIR, FACT_MAP, SONG_DIR, SONGS, SEEDS, RECALL_BAR, FALSE_FLAG_BAR, MOCK_FACTS, MOCK_SHIFT, LIMIT, FLAGGED; overridable SONGS, LIMIT) in tools/evidence/entries/e48.cpp
+- [ ] T014 [US2] Implement E48 constants and `describe` (SET_DIR, STORED_DIR, FACT_MAP, SONG_DIR, SONGS, SEEDS, RECALL_BAR, FALSE_FLAG_BAR, MOCK_FACTS, MOCK_SHIFT, LIMIT, FLAGGED; overridable LIMIT only; SONGS is not overridable because the old rule `SONGS if LIMIT is None else SONGS[:2]` is kept) in tools/evidence/entries/e48.cpp
 - [ ] T015 [US2] Implement E48 analysis and the `step --step stage1` part: set verification result from steps.json, verdicts (flagged, not checkable, parts), tallies and proportions, pass rule, statement-verdicts.json, stage 2 arm counts (stored with models, facts left out, splitter recall; mock faithful and planted labelled mock; critic with refused songs and the not-run reason), consistency totals and repeat identity, coverage, outcome and reason texts (`{:.4f}`), in tools/evidence/entries/e48.cpp
 - [ ] T016 [US2] Rewrite scripts/experiments/e48/analysis.py as a step list: catalog check, set verification, stage 1 calls, `entry step --step stage1` and branch on `passes`, the unchanged corpus loader and text assembly for stored, mock and critic calls, consistency calls, steps.json, `entry analyze --entry E48`; 50-120 lines (else move text assembly to `entry step --step stored-inputs` with a byte-identity test, research W5)
 - [ ] T017 [US2] Point tests/r6/e48/test_e48.py at the exported oracle (load path only)

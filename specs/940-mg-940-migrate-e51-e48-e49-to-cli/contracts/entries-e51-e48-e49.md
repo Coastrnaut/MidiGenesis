@@ -55,7 +55,7 @@ The implementing agent confirms each src file:line at the merge-base and fills t
 - E51 `constants`: RULES (9), VOICE_RULES (8), SPLIT "test" (overridable), PASS 0.90 (overridable), SONGS main-01..24
   (overridable), SONG_DIR, SONG_SEEDS [20261203, 20261204, 20261205] (overridable), RESAMPLES 10000 (overridable),
   BOOT_SEED 20261203, LIMIT null (overridable); `methods`: wilson, cluster_bootstrap_ci (cohen_kappa, local formula).
-- E48 `constants`: SET_DIR, STORED_DIR, FACT_MAP, SONG_DIR, SONGS (overridable), SEEDS (5), RECALL_BAR 0.9,
+- E48 `constants`: SET_DIR, STORED_DIR, FACT_MAP, SONG_DIR, SONGS (not overridable: a set LIMIT selects SONGS[:2], as the old script), SEEDS (5), RECALL_BAR 0.9,
   FALSE_FLAG_BAR 0.02, MOCK_FACTS 5, MOCK_SHIFT 0.25, LIMIT null (overridable), FLAGGED; `methods`: none (proportions).
 - E49 `constants`: TARGET 20000 (overridable), SEED0 20261203, MAX_CASES_PER_CALL 5000 (overridable), MAX_CALLS 2000,
   TIMEOUT 3600, SONGS, ROUND5, CLASS, FAILING, PREDICATE, UNMEASURED; `methods`: rule_of_three; `deviations`: the four
