@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 103
+Catalog version: mg.studio.catalog/1 minor 104
 
-Commands: 103. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 104. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -13369,6 +13369,95 @@ Output schema (`result`):
     "run",
     "stopped",
     "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio stats describe
+
+registered constants and validated method ids of the experiment statistics module (no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio stats describe --json` -> exit 0: registered constants and validated method ids of the statistics module
+- `studio stats describe extra --json` -> exit 2: an extra word is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "constants": {
+      "description": "every registered constant of the statistics module under its stats.py name (one source, research B1)",
+      "type": "object"
+    },
+    "generators": {
+      "properties": {
+        "bootstrap": {
+          "type": "string"
+        },
+        "power_permutation_multiverse": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bootstrap",
+        "power_permutation_multiverse"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.stats.describe/1"
+      ],
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "tolerance": {
+      "properties": {
+        "closed": {
+          "type": "number"
+        },
+        "resampled": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "closed",
+        "resampled"
+      ],
+      "type": "object"
+    },
+    "validated_methods": {
+      "description": "validated method id -> stats.py function (VALIDATED_METHODS)",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "constants",
+    "validated_methods",
+    "tolerance",
+    "generators"
   ],
   "type": "object"
 }

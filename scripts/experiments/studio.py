@@ -1735,6 +1735,10 @@ class api:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod
+    def stats_describe(client, *words, **host) -> Result:
+        return client.call("stats describe", *words, **given(locals()))
+
+    @staticmethod
     def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
                      **host) -> Result:
         return client.call("theory check", *words, **given(locals()))

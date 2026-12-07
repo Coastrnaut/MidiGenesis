@@ -2,10 +2,15 @@
 (include/midigenesis/analysis/paired_stats.h, run through `mg_core_tests r6_stats_parity write`) on the shared parity
 vectors, reproduces the published worked examples, and a planted perturbation is reported.
 
-Usage: python -I test_stats_parity.py --core-tests <mg_core_tests executable>"""
+Round 7 (MG-898..MG-902, the stats.py port to C++ in include/midigenesis/analysis/experiment_stats.h): with
+--studio-core, the `studio stats ...` commands are compared with stats.py too (registered constants, validated method ids,
+tolerances), and the oracle pins under tests/r6/stats/r7/pins must still equal stats.py (make_pins.py check mode).
+
+Usage: python -I test_stats_parity.py --core-tests <mg_core_tests executable> [--studio-core <midigenesis_studio_core>]"""
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -129,9 +134,48 @@ def _in(rank, t, n):
     return rank in chosen
 
 
+def studio(exe, *words):
+    """Run one studio command with --json and return its envelope."""
+    proc = subprocess.run([str(Path(exe).resolve()), "studio", *words, "--json"], capture_output=True, text=True, timeout=240,
+                          env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+    try:
+        return proc.returncode, json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return proc.returncode, {"stdout": proc.stdout, "stderr": proc.stderr}
+
+
+def r7_checks(exe):
+    """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
+    bad, n = [], 0
+    pins = subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")],
+                          capture_output=True, text=True, timeout=600)
+    if pins.returncode != 0:
+        bad.append("pins: " + (pins.stdout + pins.stderr).strip())
+    code, env = studio(exe, "stats", "describe")
+    res = env.get("result") or {}
+    if code != 0 or not env.get("ok"):
+        return bad + [f"stats describe exited {code}: {env}"], n
+    def constant_bad(constants):
+        return [f"constant {k}: C++ {v!r} != stats.py {getattr(S, k, None)!r}" for k, v in constants.items()
+                if not hasattr(S, k) or getattr(S, k) != v or type(getattr(S, k)) is not type(v)]
+
+    constants = res.get("constants", {})
+    n += len(constants)
+    bad += constant_bad(constants)
+    if len(constants) < 21 or len(constant_bad({**constants, "BOOTSTRAP_SEED": S.BOOTSTRAP_SEED + 1})) != 1:
+        bad.append("planted constant change not reported exactly once (or fewer than 21 constants)")
+    n += 2
+    if res.get("validated_methods") != dict(S.VALIDATED_METHODS):
+        bad.append("validated_methods differ from stats.VALIDATED_METHODS")
+    if res.get("tolerance") != S.TOLERANCE:
+        bad.append(f"tolerance {res.get('tolerance')} != {S.TOLERANCE}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
+    ap.add_argument("--studio-core")
     a = ap.parse_args()
     vectors = json.loads((FIX / "parity_vectors.json").read_text(encoding="utf-8"))
     failures = []
@@ -160,12 +204,17 @@ def main():
         failures.append(f"planted perturbation not reported exactly twice: {caught}")
     pub_bad, pub_n = published_checks()
     failures += [f"published {b}" for b in pub_bad]
+    r7_note = ""
+    if a.studio_core:
+        r7_bad, r7_n = r7_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad]
+        r7_note = f", {r7_n} studio stats values equal to stats.py"
     for f in failures:
         print("error:", f)
     if failures:
         return 1
     print(f"r6_stats_parity: OK ({values} values equal to paired_stats.h, {pub_n} published values, planted "
-          f"perturbations reported)")
+          f"perturbations reported{r7_note})")
     return 0
 
 

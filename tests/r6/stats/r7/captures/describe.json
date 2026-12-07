@@ -1,0 +1,61 @@
+{
+  "constants" : 
+  {
+    "ALPHA_TOST" : 0.050000000000000003,
+    "BOOTSTRAP_RESAMPLES" : 10000,
+    "BOOTSTRAP_SEED" : 20261203,
+    "COVERAGE_TARGET" : 0.93000000000000005,
+    "DEAD_ZONE_TOL" : 9.9999999999999998e-13,
+    "DEFAULT_ICC" : 0.29999999999999999,
+    "EXACT_LIMIT" : 300,
+    "MAX_UNKNOWN_SHARE" : 0.20000000000000001,
+    "MULTIVERSE_LIMIT" : 512,
+    "MULTIVERSE_RESAMPLES" : 1999,
+    "MULTIVERSE_SEED" : 20261203,
+    "PERMUTATION_EXACT_MAX" : 16,
+    "PERMUTATION_FLIPS" : 9999,
+    "POWER_REPS" : 10000,
+    "POWER_SEED" : 20261203,
+    "POWER_TARGET" : 0.80000000000000004,
+    "REDUNDANT_RHO" : 0.80000000000000004,
+    "SIM_CLUSTER_SIZE" : 10,
+    "SIM_REPS" : 1000,
+    "SIM_RESAMPLES" : 999,
+    "SIM_SEED" : 20261203
+  },
+  "generators" : 
+  {
+    "bootstrap" : "xoshiro256** RandomStream (splitmix64 seeding), stats.py _draw",
+    "power_permutation_multiverse" : "MT19937 random.Random port (CPython 3.12)"
+  },
+  "schema" : "mg.stats.describe/1",
+  "source" : "scripts/experiments/stats.py",
+  "tolerance" : 
+  {
+    "closed" : 9.9999999999999995e-07,
+    "resampled" : 0.01
+  },
+  "validated_methods" : 
+  {
+    "bh_fdr" : "bh",
+    "cluster_bootstrap_ci" : "cluster_bootstrap_ci",
+    "cluster_mean_t" : "cluster_mean_t",
+    "cohen_kappa" : "cohen_kappa",
+    "exact_binomial" : "binomial_exact",
+    "exact_mcnemar" : "mcnemar_exact",
+    "fisher_exact" : "fisher_exact",
+    "hodges_lehmann" : "hodges_lehmann",
+    "holm" : "holm",
+    "icc_oneway" : "icc1",
+    "kendall_tau_b" : "kendall_tau_b",
+    "mann_whitney_auc" : "auc_mann_whitney",
+    "percentile_bootstrap_ci" : "percentile_bootstrap_ci",
+    "permutation_test" : "permutation_test",
+    "rule_of_three" : "rule_of_three",
+    "sign_test" : "sign_test",
+    "spearman" : "spearman",
+    "tost" : "tost_paired",
+    "wilcoxon_signed_rank_exact" : "wilcoxon_signed_rank",
+    "wilson_ci" : "wilson"
+  }
+}
