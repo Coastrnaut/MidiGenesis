@@ -189,6 +189,15 @@ def main(argv=None) -> int:
     c.expect(res["outcome"] == "support" and len(res["secondary"]["excluded"]) == 1 and len(sim.excluded) == 1 and
              res["primary"]["n_items"] == 749 and res["secondary"]["new_error_rate"]["A"] == 25 / 750,
              f"excluded attempt leaves the pairing; planted worse is a new error: {res['primary'].get('n_items')}")
+    def with_raw(**kw):
+        with tempfile.TemporaryDirectory() as td:
+            sim = Sim(Path(td), **kw)
+            res = mod.analyze(sim)
+            raw = sim.out_dir / "raw.json"
+            return res, (json.loads(raw.read_text(encoding="utf-8")) if raw.is_file() else None)
+    EP.raw_table_checks(c, "E50", lambda: with_raw(
+        succeed=lambda k, o, info: info in ("hint", "fix") if (k + len(o)) % 3 else info == "fix",
+        crash=("c.k05", "main-02", "hint")), failed=["c.k05"])
     res, _, _ = run(succeed=lambda k, o, info: info in ("hint", "fix") if (k + len(o)) % 3 else info == "fix",
                     fallback=True)
     c.expect(res["primary"]["test"] == "sign_test" and res["secondary"]["fallback_reason"] == "method gate",
