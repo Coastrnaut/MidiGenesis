@@ -7,7 +7,7 @@ Family mg.studio.cli/1, both hosts, side effect `read`, base revision `none`, no
 |---|---|---|
 | 0 | the case set | |
 | 1 | internal failure | |
-| 2 | no `--mode` or a mode other than e06/e60 | `studio.usage.mode` (or the schema refusal) |
+| 2 | no `--mode` or a mode other than e06/e60 | `studio.usage.mode` |
 
 Result: data-model.md "Lock-case result". Examples: `--mode e60` (0), `--mode e99` (2).
 

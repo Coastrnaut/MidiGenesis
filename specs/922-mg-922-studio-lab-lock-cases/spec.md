@@ -78,7 +78,7 @@ fires, instead of rebuilding them in Python from the decision records.
 
 ### User Story 3 - Refusals (Priority: P2)
 
-1. **Given** `lab lock-cases` without `--mode` or with a mode other than e06 and e60, **Then** exit 2.
+1. **Given** `lab lock-cases` without `--mode` or with a mode other than e06 and e60, **Then** exit 2 (`studio.usage.mode`).
 2. **Given** `--trace-budget` outside 1..64 or `--trace-budget`/`--census-runs` without `--trace`, **Then** exit 2
    (`studio.usage.trace_budget`, `studio.usage.trace`).
 3. **Given** a `--census-runs` list that is not 1 to 64 run numbers, **Then** exit 2 (`studio.usage.census_runs`); a run
@@ -103,7 +103,7 @@ fires, instead of rebuilding them in Python from the decision records.
 - **FR-002**: The result MUST carry schema mg.lock_cases/1, mode, source (the make_cases it replaces), count and
   cases_sha256 (sha256 of the canonical compact dump of `cases`).
 - **FR-003**: `lab lock-cases` MUST be registered for both studio hosts with the mg.studio.cli/1 envelope, exit codes
-  (0, 1, 2), a closed parameter schema (mode required), an output schema, side effect `read`, base revision `none` and
+  (0, 1, 2), a closed parameter schema (mode checked by the command, so both refusals give `studio.usage.mode`), an output schema, side effect `read`, base revision `none` and
   catalog examples.
 - **FR-004**: `studio auto log` MUST accept `--trace`, `--trace-budget N` (1..64, default 12) and `--census-runs
   N1,N2,...` and add `trace` (and `census`) to its result without changing the existing fields.
