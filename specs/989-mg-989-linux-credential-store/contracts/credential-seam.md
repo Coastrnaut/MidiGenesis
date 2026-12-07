@@ -12,7 +12,7 @@ Error codes and messages of the Secret Service store:
 | Code | Message |
 |---|---|
 | `cred.secret_service_unavailable` | no desktop keyring (freedesktop Secret Service, for example GNOME Keyring or KWallet) is reachable; the key was not saved. Start or install a keyring and try again. |
-| `cred.secret_service_locked` | the desktop keyring is locked; unlock it (for example by signing in to the desktop) and try again. The key was not saved. |
+| `cred.secret_service_locked` | the desktop keyring is locked; unlock it (for example by signing in to the desktop) and try again. The key was not saved. (on remove: "... and try again. Nothing was deleted.") |
 | `cred.write_failed` | the desktop keyring refused to store the key (<redacted detail>) |
 | `cred.delete_failed` | the desktop keyring could not delete the key (<redacted detail>) |
 
