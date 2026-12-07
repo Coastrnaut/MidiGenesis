@@ -13,6 +13,18 @@ and metre pass, in src/analysis/brief_adherence.cpp, porting corpus.key_met (cor
 and replacing the e56, e57 and e63 attribute verdicts. Acceptance (round7-plan.md G4): verdicts equal e56, e57 and e63
 on dev sidecars; key_met equals corpus.key_met; `core.r7_lab_attributes` and `cli.r7_lab_attributes` pass.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md: never stop to ask); each answer is the documented default, a reversible lead decision.
+
+- Q: Which verdict rule does the command apply when the three entries differ? -> A: The caller names it with `--mode e56|e57|e63`; there is no default rule, so a result never silently mixes rules (FR-004..FR-006).
+- Q: Does the command realise an MGL plan into a song itself? -> A: No; `--score` names the realised song (as the entries score what `studio snapshot` wrote); `--plan` is only the plan the adherence check compares against (FR-001, FR-002).
+- Q: Is the held-out (P031..P040) attribute sidecar used for equivalence? -> A: No; only the tuning sidecar and synthetic rows (FR-012, FR-013, Assumptions).
+- Q: What does e56 report as the realised value of tempo and metre? -> A: The plan-vs-brief field's `actual` (the plan value the check compared), since e56 judges plan against brief; e57/e63 report the score's realised tempo and metre (FR-006).
+- Q: How large a brief or plan file is accepted? -> A: A brief up to 1 MiB and a plan up to the adherence instrument's MGL limit; larger files are refused with exit 3 (`studio.io.brief`, `studio.io.plan`) (User Story 3).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Judge one realised song against a prompt's stated attributes (Priority: P1)
