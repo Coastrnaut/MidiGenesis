@@ -421,7 +421,7 @@ add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]15 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 if(TARGET mg_job_run)
     # The error-mode probe prints the error mode it inherited (cases 8-9: no modal boxes under the runner).
