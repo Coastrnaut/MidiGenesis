@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-993: a GitHub Actions Linux job (GCC, Release, ctest on the linux-gcc preset) beside windows-ci on GitHub-hosted ubuntu-latest only, sccache only if already installed, build dependencies installed inside the job only, windows-ci unchanged, a note-hash comparison step and a windows_only skip report step; `governance.r7_linux_dev_only` refuses a Linux job or test that names registered evaluation inputs, out/r6-holdout or a registered entry run before the Windows record exists, with a planted case; docs/guides/build.md Linux section and the Track B runbook (frozen commit unchanged, after the Windows run of record, `mg_evidence bundle compare` and `equiv compare`, outputs to the private MidiGenesis-out repository, reproduction-rules.md as the comparison rules, run of record Windows only), checked by `docs.r7_track_b_runbook`. The Linux job's first green run on main is confirmed by the lead after merge."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md: no blocking questions); each answer is the recommended option, a reversible lead decision.
+
+- Q: Which part of the presets file does the guard scan, only the Linux presets or the whole file? → A: The whole CMakePresets.json (stricter and simpler; no preset names any forbidden input today).
+- Q: How does the guard decide that a workflow is a Linux workflow? → A: A workflow file with any `runs-on:` value containing `ubuntu` or `linux`, or a file name starting with `linux`; such a file is scanned whole, comments included.
+- Q: Should the Linux job also build the Qt-free core presets? → A: No, only `linux-gcc` Release with tests, as the plan entry says; the core and Clang variants stay for a later change.
+- Q: Should Linux test failures be allowed to pass the job while Linux is new (continue-on-error)? → A: No; a failing test makes the job red, so the first run reports Linux defects honestly; the lead confirms the first green run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every push to main is also built and tested on Linux (Priority: P1)
@@ -102,7 +113,8 @@ comparison rules or the Windows-only statement; the docs link checks pass.
 ### Functional Requirements
 
 - **FR-001**: A new workflow `.github/workflows/linux-ci.yml` MUST define one job on GitHub-hosted `ubuntu-latest` with
-  GCC, configuring with preset `linux-gcc`, building `linux-gcc-release` and running `ctest --preset linux-gcc-release`.
+  GCC, configuring with preset `linux-gcc`, building `linux-gcc-release` and running `ctest --preset linux-gcc-release`; test failures fail the job (no continue-on-error); no other preset
+  is built.
 - **FR-002**: The Linux workflow MUST use the same triggers and docs-only path filters as windows-ci, read-only
   repository permissions, no secrets, one run per ref at a time, and a job time limit (180 minutes).
 - **FR-003**: Build dependencies MUST be installed inside the job only (Ubuntu packages through apt, Qt 6.8.3 for
@@ -113,8 +125,9 @@ comparison rules or the Windows-only statement; the docs link checks pass.
 - **FR-005**: The job MUST run `core.r7_note_identity` (and the two portable-source scans) as a separate step before
   the full suite, and MUST print the `windows_only` tests with their reasons as a separate step.
 - **FR-006**: `.github/workflows/windows-ci.yml` MUST stay byte-unchanged.
-- **FR-007**: `governance.r7_linux_dev_only` MUST refuse, in every Linux workflow, in the Linux presets and in the Linux
-  test folders (tests/r7/linux*), any mention of: out/r6-holdout or its backup folder, the holdout fixtures
+- **FR-007**: `governance.r7_linux_dev_only` MUST refuse, in every Linux workflow (a `runs-on:` value containing `ubuntu`
+  or `linux`, or a file name starting with `linux`), in the whole CMakePresets.json and in the Linux test folders
+  (tests/r7/linux*), any mention of: out/r6-holdout or its backup folder, the holdout fixtures
   (tests/fixtures/r6/holdout), the holdout prompts (protocol/prompts/holdout.json), a registered-mode run (`--bin-root`,
   `--mode registered`), or the private results repository (MidiGenesis-out). Each refusal names file, line and pattern.
 - **FR-008**: The guard MUST refuse at least three planted cases (holdout path in a Linux workflow, registered run in a
