@@ -29,7 +29,7 @@ Autonomous run: each answer is a reversible lead default.
 
 ### User Story 1 - The ledger tool has no operating-system branches of its own (Priority: P1)
 
-The owner's execution ledger tool (`mg_ledger`) is used by every agent and gate. Its six `_WIN32` branches (program
+The owner's execution ledger tool (`mg_ledger`) is used by every agent and gate. Its `_WIN32` branches (program
 start in process.cpp; text line ends in reports.cpp; Windows path sort order in reports.cpp; native separators and
 platform newlines in text.cpp; case-insensitive checklist order in validate.cpp; the Windows flag in bind.cpp; the
 console encoding in text.cpp) move onto the seam, so a Linux build needs no patch and the Windows output stays
@@ -100,7 +100,7 @@ Windows; the source scan of US1 covers tools/job_run.
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 occurrences of `_WIN32` in tools/ledger (was 11 lines in 5 files).
+- **SC-001**: 0 occurrences of `_WIN32` in tools/ledger (was 14 lines in 5 files: process.cpp 7, reports.cpp 3, text.cpp 2, validate.cpp 1, bind.cpp 1).
 - **SC-002**: 100% of the ledger_cpp case sets pass with no expected file changed.
 - **SC-003**: old and new `mg_ledger validate` on the repository ledger: identical stdout, stderr and exit code.
 - **SC-004**: `ctest -R "^ledger_cpp\.r7_portable$"` passes, and its planted defect is detected.
