@@ -639,6 +639,41 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 17:06 EST, Mac: **MAC-RUN-007 done (`8e54f0b38`, two files only); two shared blockers found.**
+  - **MAC-RUN-007.** `src/platform/host_info_macos.cpp` is selected in the new `elseif(APPLE)` branch of
+    `src/CMakeLists.txt`, built on this branch after merging `a87c94536` and `integ/platforms`.
+    - `hostCpuLoad` reads `host_statistics` ticks.
+    - `processMemory` reads `task_info(TASK_VM_INFO)`: `privateBytes` is `phys_footprint`, `workingSet` is
+      `resident_size`, `peakWorkingSet` is `resident_size_peak`, `peakPrivateBytes` is
+      `ledger_phys_footprint_peak`, and `source` is `"task_info"`.
+    - `cpuBrand` reads `sysctl machdep.cpu.brand_string`.
+    - `otherProcessExeNames` uses `proc_listallpids` + `proc_pidpath`, with `proc_name` as fallback; names are
+      lower-case.
+    - The file tests no platform macro.
+  - **Blocker 1 (shared, `integ/platforms` does not configure).** In `tests/windows_only.cmake:24` (C47c-1,
+    `1d088b131`) the reason "...built only on Windows; the Linux loader path is covered by MG-990 tests" contains a
+    `;`. CMake splits it, and `mg_windows_only_tests` stops configure with "unknown arguments the Linux loader path is
+    covered by MG-990 tests". `cmake_parse_arguments` behaves the same everywhere, so this probably breaks Windows
+    and Linux configure too. **Fix:** `;` → `,`. I applied it locally only (not committed) to keep building.
+  - **Blocker 2 (needs a one-line test change, P1's file).** `core.r7_platform_seam` checks
+    `mem.source == (kWindows ? "GetProcessMemoryInfo" : "procfs")` (`tests/core_standalone/r7_platform_seam_check.cpp:175`),
+    so it fails on macOS now that macOS measures. **Proposed:**
+    `CHECK(platform::kWindows ? mem.source == "GetProcessMemoryInfo" : (mem.source == "procfs" || mem.source == "task_info"));`.
+    With this applied locally (not committed), `core.r7_platform_seam` passes on macOS, all checks included.
+  - **MAC-CC-010 after C47a so far** (Qt build `-k 0`, A32): 13 of the 20 programs now build (the 4 fault children,
+    `workspace_powerloss_child`, `bench_tool`, the 3 latency/startup benches, `memory_budget_bench`,
+    `studio_baseline`, `workspace_scale_bench`, `task_success_harness`).
+    - **Still failing on `<windows.h>` (7):** `r6_studio_script_kill_census`, `mg_real_validation`,
+      `test_fault_disk_access`, `test_credentials`, `test_credentials_multikey`, `test_fluidsynth_loader`,
+      `test_projectm_loader`. Presumably P1's remaining C47a work, apart from `test_fluidsynth_loader`, which the
+      brief does not list (see S2).
+    - **New link failure (shared):** `mg_studio_tests` now reaches its link step and fails with
+      `clang++: error: no such file or directory: '/MAP'`. Cause: `tests/usability.cmake:20` sets
+      `MG_TEST_LINK_OPTIONS /MAP` for `task_success_harness` on every platform. Linux will hit it too. **Fix:**
+      wrap that line in `if(MSVC)`.
+  - **Push:** held until CI run 47927705014 ends (a push would cancel it); then this commit and this note go up
+    together.
+
 - 2026-12-07 16:46 EST, Mac: **H1 merged; S1, S2, S3 done; S4 under way.**
   - **H1:** `origin/integ/platforms` (`d6380e6e3`) is merged into this branch (merge `a9d77e6d2`, no conflicts). On macOS
     the merged tree builds: core clean (A25/A26); Qt with exactly the 20 MAC-CC-010 failures (A27/A28). The
