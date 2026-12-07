@@ -2,6 +2,7 @@
 // Minimal deterministic JSON value, bounded parser and canonical serializer (MG-013).
 // Objects use std::map so serialization order is stable (sorted keys).
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>

@@ -194,6 +194,8 @@
         "x1_census.cmake",
         "x1_census_negative.cmake",
         "cmake_scripts_portable_test.cmake",
+        "fp_flags_test.cmake",
+        "linux_presets_test.cmake",
         "r7_portable.cmake",
         "repo_check_portable_test.cmake"
       ],

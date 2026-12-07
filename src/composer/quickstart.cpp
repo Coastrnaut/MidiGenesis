@@ -1,6 +1,7 @@
 // Quick-start flow (MG-448). Contract: specs/448-mg-448-quick-start-flow/contracts/quickstart.md.
 #include "midigenesis/composer/quickstart.h"
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <set>
