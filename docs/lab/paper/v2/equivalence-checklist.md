@@ -163,7 +163,16 @@ The other entry tests (`tests/r6/eNN/test_eNN.py`, 19-39 assertions each) follow
 
 ### 6.4 Which subject a test checks (T4)
 
-Most `tests/r6/eNN` files drive the entry's `analysis.py` with a simulated studio. After the migration that script stays Python as the short step list. So under the lead's rule a test of it stays Python. Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ test. The old Python test keeps checking the thin script end to end, so that both sides are covered. A file is converted only if its whole subject moved to C++, and the group's spec says which subject each converted file checks.
+Lead decision (relayed by the PM, 2026-12-07): a harness that drives retained Python as a black-box subprocess converts to C++/CTest and calls the script as a subprocess. Tests that import retained Python in-process stay Python.
+
+Fact check on main at caac7aaba: 41 of the 42 `tests/r6/eNN/test_eNN.py` files are not black-box. Each loads `analysis.py` in-process (`importlib.util.spec_from_file_location`), calls `mod.analyze(sim)` with an in-process fake studio context, and plants faults as Python callables (for example `plant_route=lambda ...` in E17). Most also set module attributes or call internal functions (for example `mod.VARIANT_SET_SHA256 = None` in E17). Only `test_e13.py` runs the entry through the repository runner on a planted root.
+
+So, under the lead's own rule, the 41 in-process files stay Python. A file of them converts only if all of these hold:
+1. A subprocess seam exists for the fake studio: the analysis runs through the runner in `--mock`/`--dry-run` mode against a fake studio executable whose responses come from fixture files. Adding that seam to the runner is itself a runner change, under section 5 rows O2, O3 and O9.
+2. Every planted callable is re-expressed as a response fixture, and the mutation run (6.2 item 5) shows each old planted case failing in both.
+3. No assertion depends on a module attribute override or an internal function call. Any assertion that does stays in a Python test (T3 rule), so the file splits or stays Python.
+
+Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ tests in every case.
 
 ### 6.5 Inputs and timing
 
