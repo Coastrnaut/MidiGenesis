@@ -148,9 +148,8 @@ const std::vector<Entry>& realAllowlist() {
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };
-        for (const char* f : {"tests/scripts/album_cli_check.py", "tests/scripts/compose_cli_check.py",
-                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/round5_cli_journey.py",
-                              "tests/scripts/test_workspace_fault_oracle.py",
+        for (const char* f : {"tests/scripts/album_cli_check.py", "tests/scripts/mg_unittest_parallel.py",
+                              "tests/scripts/round5_cli_journey.py", "tests/scripts/test_workspace_fault_oracle.py",
                               "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py",
                               "tests/r6/process/test_test_lists_per_area.py"})
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});

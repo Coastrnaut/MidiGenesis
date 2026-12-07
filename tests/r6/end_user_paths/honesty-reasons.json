@@ -214,7 +214,6 @@
       "id": "python-checks",
       "programs": [
         "album_cli_check.py",
-        "compose_cli_check.py",
         "evidence.py",
         "round5_cli_journey.py",
         "test_bin_root.py",
