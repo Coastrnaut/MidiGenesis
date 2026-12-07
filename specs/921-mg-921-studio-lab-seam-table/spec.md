@@ -17,6 +17,18 @@ transition_counts gives mg766_differs null with the reason (pinned test); a real
 check is voided as e17 does; humanize false and groove 0 are asserted; `core.r7_seam_table`, `cli.r7_seam_table` and
 `core.r7_seam_table_mg766_null` pass.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md: never stop to ask); each answer is the documented default, a reversible lead decision.
+
+- Q: Does the command write the realised SMF files E17 keeps? -> A: No; it is read-only and reports the SMF sha256 the snapshot route would write; keeping songs stays a `studio snapshot` call of the step list (FR-001, FR-009).
+- Q: How is the default user realisation obtained? -> A: A second independent realisation of the same plan, seed and mode (the MGL route never humanises), compared by per-track identity hashes (FR-003).
+- Q: Which voice-separation key decides sep1? -> A: `cadence_voice_separation` (or the scope flags), as chore C21 fixes in e17; the difference from pre-C21 e17 is reported, not hidden (Edge Cases, FR-012).
+- Q: Does the command compute a transition-off comparison when it cannot? -> A: No; with no transition-off mode and no transition_counts, mg766_differs is null with the C14 reason (FR-005).
+- Q: How many seeds per call? -> A: 1 to 64 unique positive seeds; more are refused with exit 2 (User Story 2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Seam rows and checks of one plan per seed (Priority: P1)
@@ -61,7 +73,8 @@ every field with the command's record.
 - A subtype other than PAC, IAC, HC (for example PC or DC): hit 0, defined true (ruling B3).
 - The seam report's density step disagrees with the step recomputed from the SMF by more than 1e-9: the row keeps null
   density steps and the problem text is listed in density_problems (as e17 does).
-- A bar with no notes on both sides of a boundary: relative step undefined; the signed and absolute steps are 0.
+- No notes in either bar around a boundary: the relative step is undefined; when the seam report also gives no step,
+  the signed and absolute steps are 0, otherwise the disagreement is a density problem.
 - sep1: true when the seam report's `cadence_voice_separation` is "sep/1" or its scope flags hold "sep/1" (chore C21:
   pre-C21 e17 reads a `voice_separation` key the report never emits).
 
