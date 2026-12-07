@@ -384,6 +384,12 @@ add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<
 add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
          "-DREPO=${PROJECT_SOURCE_DIR}"
          "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
+# Chore C39 (2026-12-07): `mg_ledger repath` path substitutions accepted by the frozen-spec checks, the registration
+# refusal (owner: the experiment registration is never touched) and `mg_ledger registration-unchanged`, on planted repos.
+add_test(NAME governance.r6_ledger_repath COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/repath" -P "${_mg652}/repath.cmake")
+set_tests_properties(governance.r6_ledger_repath PROPERTIES TIMEOUT 300)
 set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
@@ -461,7 +467,7 @@ add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]25 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).

@@ -671,6 +671,25 @@ The inspected public passages confirm numeric details of these four link entries
 
 This follow-up narrows outstanding work into concrete, auditable items and provides new primary-source evidence. It does **not** satisfy the owner's request to independently read all 548 paper files and every PDF in full. The complete review remains an unresolved deliverable, not a future result already performed. Use the existing one-shot below for local execution if the research session has authorized access. The GitHub-only review did not start or control that session.
 
+## 10B. Progress record (research lead)
+
+- **2026-12-07, REV-01 (archive reconciliation), done except three follow-ups:** [research-review-audit/rev01-archive-reconciliation.md](research-review-audit/rev01-archive-reconciliation.md), with the per-link ledger [rev01-link-ledger.csv](research-review-audit/rev01-link-ledger.csv). The pins are research/paper 6fb973372 and MG-doc 78819abaa.
+  - All 868 archive PDFs match `index.csv` on the actual bytes: 807 distinct contents and one empty file.
+  - All 392 counted links are located, and none is unavailable. The review's 29 unmatched or candidate-only links resolve: 18 by exact hash, to non-PDF full texts or working-folder copies outside MG-doc, and 11 to a single local edition.
+  - Follow-ups:
+    - back up 22 works to MG-doc (owner);
+    - record the 11 missing hashes after the folder move merges;
+    - rerun the stale `sources.json` cache summary.
+  - No source has been read in full yet. That is REV-02.
+  - Update: the 22 works are now in MG-doc (MG-doc 329ddc9), and the source folder is a junction to MG-doc (owner decision, 2026-12-07).
+- **2026-12-07, REV-02 (source-level audit), audit done; corrections pending:** [research-review-audit/rev02-source-audit.md](research-review-audit/rev02-source-audit.md), with one row per link in [rev02-link-verdicts.csv](research-review-audit/rev02-link-verdicts.csv).
+  - All 392 counted links were read at the cited source, one AI auditor per claim, plus one lead spot-check per claim (all 20 agreed).
+  - Results: 357 findings accurate and 35 overstated, none inaccurate. 134 support their reason and 258 only in narrower wording; none fails to. 30 locators are partly wrong, 2 numbers are wrong, and 50 directness ratings change.
+  - Reviewer section-3 objections: 85 confirmed, 17 partly, 4 not.
+  - Register corrections applied the same day, with the review round `paper/lit/review-round17-rev02.json`. The counted set is unchanged (392 links), and indirect counted links rose from 179 to 196. Eight reasons now have no direct counted link.
+  - No engineering tasks resulted: C12-R3 was already fixed at 185e8261b, C10-R1 is covered by E15 (MG-779), and C03-R4 is a wording fix.
+  - Next: the reason wording (REV-05/08/09), then REV-17.
+
 ## 11. One-shot for the current research session — complete the full-text adversarial audit
 
 Paste this into the existing research lead session, not a new engineering session:

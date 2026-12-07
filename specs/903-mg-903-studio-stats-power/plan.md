@@ -25,7 +25,7 @@ binomialMde); mg::Json; studio registry (CommandRow, CatalogInfo, the stats inpu
 **Testing**: `core.r7_stats_power`, `cli.r7_stats_power`, `governance.r6_stats_power` (unchanged, stats.py),
 `governance.r6_stats_parity`
 
-**Target Platform**: Windows x64 dynamic C runtime (bit equality); other platforms under the Track B tolerance
+**Target Platform**: Windows x64 dynamic C runtime (bit-exact against the pins on the machine of record); elsewhere under docs/lab/paper/v2/reproduction-rules.md rule 2a (C++ vs live Python bit-equal on the same machine; vs the pins at most 4 ULP for erfc/exp/log/lgamma, 1e-12 relative for derived values; every decision identical)
 
 **Project Type**: core library + studio command + tests
 

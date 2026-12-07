@@ -26,7 +26,7 @@ and hand-built files under tests/r6/stats/r7/data/multiverse-*
 **Testing**: `core.r7_stats_multiverse`, `cli.r7_stats_multiverse`, `governance.r6_stats_parity`; the stats.py test
 `governance.r6_multiverse` stays unchanged
 
-**Target Platform**: Windows x64 dynamic C runtime (bit equality); other platforms under the Track B tolerance
+**Target Platform**: Windows x64 dynamic C runtime (bit-exact against the pins on the machine of record); elsewhere under docs/lab/paper/v2/reproduction-rules.md rule 2a (C++ vs live Python bit-equal on the same machine; vs the pins at most 4 ULP for erfc/exp/log/lgamma, 1e-12 relative for derived values; every decision identical)
 
 **Project Type**: core library + studio command + tests
 

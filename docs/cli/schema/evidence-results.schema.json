@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-results.schema.json",
+  "title": "mg_evidence results write|check results (MG-912, Round 7)",
+  "description": "Results of `mg_evidence results write|check`. write writes results/registry.json (mg.r6.results_registry/1) and registry.md byte-identical to `evidence.py results write`; check lists the failures of `evidence.py results check` in its order. Verdicts are outcomes with exit 0.",
+  "oneOf": [{"$ref": "#/$defs/write"}, {"$ref": "#/$defs/check"}],
+  "$defs": {
+    "write": {
+      "type": "object", "required": ["outcome", "problems", "written", "entries"], "additionalProperties": false,
+      "properties": {
+        "outcome": {"enum": ["written", "written_with_problems"]},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "written": {"type": "array", "items": {"type": "string"}},
+        "entries": {"type": "integer", "minimum": 0}
+      }
+    },
+    "check": {
+      "type": "object", "required": ["outcome", "failures"], "additionalProperties": false,
+      "properties": {
+        "outcome": {"enum": ["ok", "failed"]},
+        "failures": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

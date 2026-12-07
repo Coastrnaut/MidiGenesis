@@ -60,3 +60,45 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis 
     set_tests_properties(evidence.r7_transcript PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_transcript: OK")
 endif()
+
+# MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_results
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_results" -P "${CMAKE_CURRENT_LIST_DIR}/results/results.cmake")
+    set_tests_properties(evidence.r7_results PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_results: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_results: FAILED")
+endif()
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws)
+    add_test(NAME evidence.r7_cards
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTUDIO=$<TARGET_FILE:midigenesis_ws>"
+                     "-DPYTHON=${Python3_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_cards"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/cards/cards.cmake")
+    set_tests_properties(evidence.r7_cards PROPERTIES LABELS evidence TIMEOUT 3600
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cards: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_cards: FAILED")
+endif()
+
+# MG-910: bundle write/verify/compare and lineage write/query/check against evidence.py (bundle/oracle.py).
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_bundle
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_bundle" -P "${CMAKE_CURRENT_LIST_DIR}/bundle/bundle.cmake")
+    set_tests_properties(evidence.r7_bundle PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_bundle: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_bundle: FAILED")
+endif()
+
+# MG-911: claims holm/table and tables render/drift against evidence.py (claims/oracle.py).
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_claims
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_claims" -P "${CMAKE_CURRENT_LIST_DIR}/claims/claims.cmake")
+    set_tests_properties(evidence.r7_claims PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_claims: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_claims: FAILED")
+endif()
+
+# Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
+include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")

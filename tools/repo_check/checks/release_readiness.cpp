@@ -220,7 +220,7 @@ std::string cell(const Value& s) {
     t = py::replaceAll(t, "|", "/");
     return py::replaceAll(t, "\n", " ");
 }
-std::string cell(const std::string& s) { return cell(Value::string(s)); }
+[[maybe_unused]] std::string cell(const std::string& s) { return cell(Value::string(s)); }
 
 // pathlib Path(path).parts (Windows flavour: both separators).
 std::vector<std::string> pathParts(const std::string& p) {

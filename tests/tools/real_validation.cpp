@@ -34,12 +34,16 @@
 // cross-process lock so that concurrent runs cannot both pass the check.
 // Round 6 (chore C15): a real Claude run needs --share research|engineering (exit 3 without it; the Round 5 route is
 // closed) and then charges the MG-871 key ring: the studio's key-ring ledger and Credential Manager keys (labels only;
-// --key-file is not read), the combined cap 491.711733 USD including the recorded opening balance, the share's sub-cap
-// (research 40, engineering 160; --cap is clamped to it; the 200 USD reserve is owner-only and never selectable) and an
+// --key-file is not read), the combined cap 1000 USD over the ring's spent + reserved amounts (the recorded opening
+// balance is outside it; owner 2026-12-07, chore C32), the hard stop 2026-12-12 23:59 EST, the share's sub-cap
+// (research 500, engineering 400; --cap is clamped to it; the 100 USD reserve is owner-only and never selectable) and an
 // announced rollover (a key_ring line in the wire log and on stdout before the first call on the next key). A request
 // whose worst case does not fit the share or the combined cap is refused before sending. `spend-total` prints the
 // opening balance, each share and the combined totals, read-only and without key material. --mock yes runs may give
 // --key-ring-ledger FILE (mock keys only); real runs always use the studio's ledger.
+// --preflight yes (chore C27, any command with --share): the no-send real-path probe. It opens the key-ring ledger, seeds
+// the opening balance, checks the hard stop, the caps and the active key's credential (loaded, shown masked to the last 4
+// characters), writes result.json and STOPS before any chain or dispatch exists (exit 0 ready, 3 blocked).
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QDateTime>
@@ -195,6 +199,27 @@ double spendTotal(const QString& path) {
         auto it = actual.find(id);
         t += it != actual.end() ? it->second : w;
     }
+    return t;
+}
+
+// Part of spendTotal() still held at the worst case: dispatched requests without a result line (chore C27/C32).
+double spendPending(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return 0;
+    std::map<std::string, double> worst;
+    std::set<std::string> resulted;
+    while (!f.atEnd()) {
+        const QByteArray line = f.readLine().trimmed();
+        if (line.isEmpty()) continue;
+        auto j = Json::parse(line.toStdString());
+        if (!j.ok() || !j.value().isObject()) continue;
+        const auto& o = j.value();
+        if (o["event"].asString() == "dispatch") worst[o["id"].asString()] = o["worst_usd"].asDouble();
+        else if (o["event"].asString() == "result") resulted.insert(o["id"].asString());
+    }
+    double t = 0;
+    for (const auto& [id, w] : worst)
+        if (!resulted.count(id)) t += w;
     return t;
 }
 
@@ -390,11 +415,12 @@ public:
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.cap",
                                                                      "the worst case would exceed the total Claude spend cap; nothing was sent"));
                 }
-                // Key-ring route: the opening balance plus the ring's spent and reserved amounts (this request's worst case
-                // was reserved by the key_ring layer just outside) must stay within the combined cap.
+                // Key-ring route: the ring's spent and reserved amounts (this request's worst case was reserved by the
+                // key_ring layer just outside) must stay within the combined cap. The opening balance is outside it
+                // (owner 2026-12-07, chore C32).
                 if (g_share.ring && g_ring) {
                     const ai::KeyRingLedger l = g_ring->snapshot();
-                    const double combined = g_openingUsd + static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
+                    const double combined = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
                     const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
                     if (combined > combinedCap + 1e-9) {
                         s_->halted = true;
@@ -409,7 +435,7 @@ public:
                         r["utc"] = nowUtc();
                         appendLine(s_->wireLog, r);
                         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.combined_cap",
-                                                                         "the worst case would exceed the combined Round 6 cap (opening balance included); nothing was sent"));
+                                                                         "the worst case would exceed the combined key-ring cap; nothing was sent"));
                     }
                 }
                 s_->inflight += worst;
@@ -4073,7 +4099,7 @@ int resolveShare(const Args& a) {
     const std::string share = a.get("share").toStdString();
     if (share.empty()) return 0;
     if (share == "reserve") {
-        std::fprintf(stderr, "usage: the 200 USD reserve is owner-only and is never selected by a flag; give --share research|engineering\n");
+        std::fprintf(stderr, "usage: the 100 USD reserve is owner-only and is never selected by a flag; give --share research|engineering\n");
         return 2;
     }
     if (share != "research" && share != "engineering") {
@@ -4161,11 +4187,12 @@ int cmdSpendTotal(const Args& a) {
     ob["note"] = b.note;
     ob["entries"] = b.entries;
     ob["recorded"] = b.recorded;
+    ob["counts_against_combined_cap"] = false;  // owner 2026-12-07 (chore C32)
     if (!b.error.empty()) ob["error"] = b.error;
     out["opening_balance"] = ob;
     line("opening balance: " + ai::formatMicrosUsd(usdMicros(b.amountUsd)) + " (" + b.source + (b.date.empty() ? "" : ", " + b.date) +
          (b.recorded ? ", recorded in " + std::to_string(b.entries) + " entr" + (b.entries == 1 ? "y" : "ies") : ", not yet recorded: seeded on the first key-ring run") +
-         (b.error.empty() ? "" : "; ERROR: " + b.error) + ")");
+         (b.error.empty() ? "" : "; ERROR: " + b.error) + "; outside the combined cap)");
     Json shares = Json::object();
     double sharesSpent = 0;
     for (const std::string share : {"research", "engineering"}) {
@@ -4175,6 +4202,7 @@ int cmdSpendTotal(const Args& a) {
         Json sj = Json::object();
         sj["cap_usd"] = cap;
         sj["spent_usd"] = spent;
+        sj["reserved_usd"] = spendPending(shareFileFor(ledger, share));  // dispatched without a result; included in spent_usd
         sj["remaining_usd"] = std::max(0.0, cap - spent);
         shares[share] = sj;
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
@@ -4189,7 +4217,7 @@ int cmdSpendTotal(const Args& a) {
     const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
     Json cj = Json::object();
     cj["cap_usd"] = combinedCap;
-    cj["opening_usd"] = b.amountUsd;
+    cj["opening_balance_included"] = false;  // owner 2026-12-07 (chore C32): the opening balance is outside the cap
     if (l.ok()) {
         const double spent = static_cast<double>(l.value().combinedSpentMicros()) / 1e6;
         const double reserved = static_cast<double>(l.value().combinedReservedMicros()) / 1e6;
@@ -4202,22 +4230,124 @@ int cmdSpendTotal(const Args& a) {
         out["key_ring"] = kj;
         line("key ring: " + std::to_string(l.value().liveKeys()) + " live key(s), active '" + l.value().active + "', spent " +
              ai::formatMicrosUsd(usdMicros(spent)) + ", reserved " + ai::formatMicrosUsd(usdMicros(reserved)));
-        const double total = b.amountUsd + spent + reserved;
+        const double total = spent + reserved;
         cj["ring_spent_usd"] = spent;
         cj["ring_reserved_usd"] = reserved;
         cj["total_usd"] = total;
         cj["remaining_usd"] = std::max(0.0, combinedCap - total);
         line("combined: " + ai::formatMicrosUsd(usdMicros(total)) + " of " + ai::formatMicrosUsd(usdMicros(combinedCap)) +
-             " (opening balance + key ring), remaining " + ai::formatMicrosUsd(usdMicros(std::max(0.0, combinedCap - total))));
+             " (key ring spent + reserved; the opening balance is outside this cap), remaining " +
+             ai::formatMicrosUsd(usdMicros(std::max(0.0, combinedCap - total))));
     } else {
         cj["error"] = l.error().code;
         line("key ring: unreadable (" + l.error().code + ")");
     }
+    cj["hard_stop"] = std::string(ai::kKeyRingHardStopText);
+    cj["hard_stop_utc"] = std::string(ai::kKeyRingHardStopUtc);
+    line(std::string("hard stop: ") + ai::kKeyRingHardStopText + " (every key-ring dispatch is refused from then on)");
     cj["shares_spent_usd"] = sharesSpent;
     out["combined"] = cj;
     out["lines"] = lines;
     if (!a.get("out").isEmpty()) writeFile(a.get("out"), out.dump());
     return b.error.empty() && l.ok() ? 0 : 3;
+}
+
+// ---------------- chore C27: the no-send real-path probe (--preflight yes) ----------------
+// Everything a real key-ring run does before its first dispatch, then STOP: resolve the share, open the key-ring ledger,
+// seed the opening balance when missing, check the hard stop, the combined cap and the share's room, and load the active
+// key from the secure store (Windows Credential Manager, production prefix). No provider chain is built, nothing is
+// dispatched and no adapter is called. The key is held only to prove it loads: the output names the active label and at
+// most a masked last 4 characters. Tests pass --mock yes with their own --key-ring-ledger, a planted test vault prefix
+// (--vault-prefix MidiGenesis/test/.../, never the production prefix) and, optionally, --now-utc to move the clock.
+// Exit 0 ready, 3 blocked (see result.json `blocked`), 2 usage.
+int cmdPreflightProbe(const Args& a) {
+    const QString outDir = a.get("out");
+    if (outDir.isEmpty()) {
+        std::fprintf(stderr, "usage: --preflight yes needs --out DIR\n");
+        return 2;
+    }
+    if (!g_share.ring) {
+        std::fprintf(stderr, "usage: --preflight yes probes the key-ring route; give --share research|engineering\n");
+        return 2;
+    }
+    QString prefix = QString::fromLatin1(qt::kKeyRingCredentialPrefix);
+    const QString testPrefix = a.get("vault-prefix");
+    if (g_share.mock) {
+        if (!testPrefix.startsWith("MidiGenesis/test/") || !testPrefix.endsWith('/') || testPrefix.size() <= 17) {
+            std::fprintf(stderr, "usage: a mock preflight reads only a planted test vault: give --vault-prefix MidiGenesis/test/<name>/\n");
+            return 2;
+        }
+        prefix = testPrefix;
+    } else if (!testPrefix.isEmpty() || !a.get("now-utc").isEmpty()) {
+        std::fprintf(stderr, "usage: --vault-prefix and --now-utc are for --mock yes probes only\n");
+        return 2;
+    }
+    QDir().mkpath(outDir);
+    const std::string now = g_share.mock && !a.get("now-utc").isEmpty() ? a.get("now-utc").toStdString() : nowUtc();
+    Json r = Json::object();
+    r["schema"] = "mg.real.preflight_probe/1";
+    r["mock"] = g_share.mock;
+    r["share"] = g_share.share;
+    r["share_cap_usd"] = g_share.shareCapUsd;
+    r["cap_usd"] = g_share.cap;
+    Json blocked = Json::array();
+    std::string error;
+    const bool ringOk = ensureRing(error);  // opens the ledger and seeds the opening balance when missing
+    r["ledger_ok"] = ringOk;
+    if (!ringOk) blocked.push(Json("ledger: " + error));
+    r["opening_usd"] = g_openingUsd;
+    r["opening_balance_in_combined_cap"] = false;
+    const bool stopped = ai::keyRingHardStopReached(now);
+    r["hard_stop"] = std::string(ai::kKeyRingHardStopText);
+    r["hard_stop_reached"] = stopped;
+    if (stopped) blocked.push(Json(std::string("keyring.hard_stop: the hard stop of ") + ai::kKeyRingHardStopText + " has passed"));
+    const double shareSpent = spendTotal(g_share.spendFile);
+    r["share_spent_usd"] = shareSpent;
+    if (shareSpent >= g_share.cap) blocked.push(Json("the share has no room left under its cap"));
+    std::string active;
+    bool present = false, loaded = false;
+    std::string masked;
+    if (ringOk) {
+        auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>(), prefix);
+        g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+        const ai::KeyRingLedger l = g_ring->snapshot();
+        const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
+        r["combined_cap_usd"] = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
+        r["combined_used_usd"] = used;
+        if (used >= static_cast<double>(ai::kCombinedCapMicros) / 1e6) blocked.push(Json("keyring.combined_cap: the combined cap is used up"));
+        // The key a dispatch would use: the active key, else the first usable one (a rollover from none is not recorded).
+        const auto d = ai::decideRollover(l, ai::RolloverTrigger::Preflight, 0, [vault](const std::string& label) { return vault->has(label); });
+        active = d.action == ai::RolloverDecision::Action::Rollover ? d.to : d.action == ai::RolloverDecision::Action::Stay ? l.active : std::string();
+        if (active.empty()) blocked.push(Json("keyring." + ai::rolloverReasonName(d.reason) + ": no key in the ring can be used"));
+        if (!active.empty()) {
+            present = vault->has(active);
+            if (auto key = vault->read(active)) {
+                loaded = true;
+                std::string k = key->toStdString();
+                masked = k.size() >= 4 ? "..." + k.substr(k.size() - 4) : "...";
+                ai::wipeString(k);
+                key->fill(QChar(u'x'));
+            } else {
+                blocked.push(Json("the credential of the key to use is missing from secure storage"));
+            }
+        }
+    }
+    r["active_label"] = active;
+    r["credential_present"] = present;
+    r["key_loaded"] = loaded;
+    r["key_masked"] = masked;
+    r["blocked"] = blocked;
+    r["verdict"] = blocked.asArray().empty() ? "ready" : "blocked";
+    r["stopped_before_dispatch"] = true;
+    r["mock_adapter_calls"] = std::int64_t(0);
+    r["wire_log_totals"] = wireLogTotals(QDir(outDir).filePath("wire.jsonl"));  // no wire log is written by the probe
+    r["utc"] = now;
+    writeFile(QDir(outDir).filePath("result.json"), r.dump());
+    std::printf("real_validation preflight (%s, share %s): %s; active key '%s'%s; stopped before dispatch, nothing sent\n",
+                g_share.mock ? "mock" : "real", g_share.share.c_str(), r["verdict"].asString().c_str(), active.c_str(),
+                loaded ? (" loaded (" + masked + ")").c_str() : " not loaded");
+    for (const auto& b : blocked.asArray()) std::printf("  blocked: %s\n", b.asString().c_str());
+    return blocked.asArray().empty() ? 0 : 3;
 }
 
 }  // namespace
@@ -4241,6 +4371,7 @@ int run(const QStringList& args) {
         std::fprintf(stderr, "blocked: another key-ring run of real_validation is active (one at a time); nothing was sent\n");
         return 3;
     }
+    if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
     g_songs.begin(a, cmd);
     if (cmd == "resume") return cmdResume(a);
     if (cmd == "resolve") return cmdResolve(a);

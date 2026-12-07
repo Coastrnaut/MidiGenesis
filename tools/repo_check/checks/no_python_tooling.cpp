@@ -123,6 +123,16 @@ const std::vector<Entry>& realAllowlist() {
             // imports evidence.py and studio.py and goes with them in the Python removal (MG-962..965).
             {"tests/evidence/registry/oracle.py", Kind::Temporary, "MG-962",
              "Python oracle of the mg_evidence registry/selfcheck/transcript ports (removed with that Python)"},
+            // MG-910..912: the Python oracles of the mg_evidence evidence-pack ports (bundle, lineage, claims, tables,
+            // results, cards, bundle, claims); they import evidence.py and go with it in the Python removal (MG-962).
+            {"tests/evidence/results/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence results port (removed with evidence.py)"},
+            {"tests/evidence/cards/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence cards port (removed with evidence.py)"},
+            {"tests/evidence/bundle/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence bundle and lineage port (removed with evidence.py)"},
+            {"tests/evidence/claims/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence claims and tables port (removed with evidence.py)"},
             // MG-909: tests of the shared helpers and the recording step in scripts/experiments/run_experiment.py.
             {"tests/r6/r7/", Kind::Permanent, "", "tests of the Round 7 runner helpers in scripts/experiments/"},
             {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},

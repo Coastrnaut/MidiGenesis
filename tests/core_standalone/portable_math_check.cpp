@@ -127,7 +127,7 @@ void specialValues() {
 }
 
 void goldens() {
-    Fnv s, c, l, g, s2, c2;
+    Fnv s, c, l, g;
     for (int k = 0; k < 32768; ++k) {
         const double x = -64.0 + k / 256.0;
         s.add(pmath::sin(x));

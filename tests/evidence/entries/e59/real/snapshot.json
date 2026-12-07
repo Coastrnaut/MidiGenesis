@@ -1,0 +1,33 @@
+{
+ "command": "snapshot",
+ "content_hash": "cf0ad1bded96c3af72739f5791f34ac7eec63ede7881f49868f36a15a1b45496",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "branch": "main",
+  "content_hash": "cf0ad1bded96c3af72739f5791f34ac7eec63ede7881f49868f36a15a1b45496",
+  "notes": 1848,
+  "output": {
+   "bytes": 16337,
+   "format": "mid",
+   "overlap_rewrites": 0,
+   "sha256": "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a",
+   "written": true
+  },
+  "realisation": {
+   "engine_mode": "default",
+   "groove": 0,
+   "humanize": "off",
+   "notes_sha256": "826d45df89ee0e21219c7eed701e222070d7344cfebb226b40128533206eb8fc",
+   "seed": 11,
+   "source": "mgl_plan"
+  },
+  "revision": "rev_01a250ae-359d-7102-b4cc-a15cdcabf24f",
+  "score_hash": "627a2561d3694f0df028b0404765e31a76db8c70a873c1ef85a4f749211c40ad",
+  "sequence": 2,
+  "tracks": 6
+ },
+ "revision": "rev_01a250ae-359d-7102-b4cc-a15cdcabf24f",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

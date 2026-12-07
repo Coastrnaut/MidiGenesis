@@ -4,6 +4,7 @@
 
 #include <QStandardPaths>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 
 namespace mg::qt {
@@ -32,6 +33,19 @@ mg::Result<bool> CredentialKeyVault::remove(const std::string& label) {
 }
 
 bool CredentialKeyVault::has(const std::string& label) const { return read(label).has_value(); }
+
+bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string& secret) const {
+    auto k = read(label);
+    if (!k) return false;
+    std::string stored = k->toStdString();
+    k->fill(QChar(u'x'));
+    bool same = stored.size() == secret.size();
+    unsigned char diff = 0;
+    for (std::size_t i = 0; same && i < stored.size(); ++i) diff |= static_cast<unsigned char>(stored[i] ^ secret[i]);
+    same = same && diff == 0;
+    mg::ai::wipeString(stored);
+    return same;
+}
 
 std::optional<QString> CredentialKeyVault::read(const std::string& label) const {
     if (!store_ || !mg::ai::validateKeyLabel(label).ok()) return std::nullopt;
