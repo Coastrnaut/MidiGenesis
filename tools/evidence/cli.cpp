@@ -1,6 +1,8 @@
 // See cli.h.
 #include "cli.h"
 
+#include "secret.h"
+
 #include "canonjson.h"
 
 #include <algorithm>
@@ -125,6 +127,11 @@ int runCli(const std::vector<std::string>& argvIn, std::string& out, std::string
         else err = "error: " + msg + "\n";
         return code;
     };
+    // MG-908 FR-008: a secret-like word is refused before anything else (position only, never the value).
+    if (const auto pos = secretLike(argvIn))
+        return fail("rejected", kExitValidation, "evidence.validation.secret_like",  // never echo a word: it may be the secret
+                    "argument " + std::to_string(*pos + 1) +
+                        " looks like a credential; it was not used, recorded or echoed (pass secrets only through the provider's own settings)");
     if (argv.empty() || argv[0] == "--help" || argv[0] == "-h") {
         if (argv.size() > 1) return fail("help", kExitUsage, "evidence.usage.argument", "--help takes no argument");
         out = json ? envelope("help", true, helpResult(cmds)) : usageText(cmds);

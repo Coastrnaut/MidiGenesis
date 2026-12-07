@@ -12,6 +12,8 @@ add_library(mg_evidence_lib STATIC
     commands.cpp
     canon.cpp
     refusals.cpp
+    secret.cpp
+    experiments.cpp
     equiv_compare.cpp
     equiv_export.cpp
     equiv_run.cpp
