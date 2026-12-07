@@ -123,17 +123,17 @@ test_responsive_layout_200  # MAC-TEST-026, Mac investigates: GUI state check fa
 test_role_task_cards_panel  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 test_start_screen  # MAC-TEST-026, Mac investigates: GUI state check fails under the macOS offscreen platform
 perf.workspace_scale_smoke  # MAC-TEST-018 class, engineering fix round: workspace_scale_bench not found where the script looks; recheck after the fix round
-test_accessibility_gate  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_accessibility_review  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_accessible_naming  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_brief_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_composer_accessibility  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_harmony_lane_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_midi_recording  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_plan_editor_panel  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_quick_start_wizard  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_round4_accessibility_gate  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_studio  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
+test_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_accessibility_review  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_accessible_naming  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_brief_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_composer_accessibility  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_harmony_lane_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_midi_recording  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_plan_editor_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_quick_start_wizard  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_round4_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
+test_studio  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
 test_crash_after_candidate  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_crash_after_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_crash_before_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built

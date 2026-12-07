@@ -639,6 +639,25 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:21 EST, Mac: **MAC-TEST-023 (accessibility scan, 11 tests): cause found; probably shared with Linux.**
+  - **Cause:** Qt's `QAccessibleComboBox::text(Name)` returns the combo's *current text* on `Q_OS_UNIX` builds, and
+    macOS is one. Windows returns the widget's accessible name or buddy label.
+  - **Probe** (Homebrew Qt 6.12.1, offscreen, a 20-line program outside the repo):
+    - a combo with a form-layout buddy label "Key tonic:" reports Name `'C'`;
+    - a combo with an explicit `setAccessibleName("Key tonic")` *also* reports Name `'C'`.
+  - **Effect:** `src/gui/accessible_naming.cpp:106-109` (`spokenName`) reads `QAccessible::Name`, so every
+    non-editable combo is named after its value. All 11 failures are this:
+    - `harmonyKeyTonic` 'C', `briefMeterDenominator` '4', `takeQuantizeGrid`, the composition wizard's key combo;
+    - `test_accessibility_review`'s "expected ComboBox Style, live ComboBox From the description".
+  - **Linux:** it is very likely the same (same `Q_OS_UNIX` branch). linux-ci on main currently stops at Build, so there
+    is no Linux result to compare with.
+  - **Owner:** engineering, since it is shared and `accessible_naming.cpp` is product code.
+  - **Proposal:** on `Q_OS_UNIX`, the scanner takes a `QComboBox`'s name from `accessibleName()` or else its buddy
+    label, which is what Windows' Name already gives. The scan then checks the same naming on every platform, and
+    Windows is unchanged.
+  - **Human check needed:** whether VoiceOver really announces "C" instead of "Key tonic" depends on the Cocoa bridge
+    and needs a person with VoiceOver; this is a human-only check (not claimed either way).
+
 - 2026-12-07 18:20 EST, Mac: **MAC-TEST-022 (keyboard and shortcut text): causes. One is a real macOS product gap.**
   - **Product text is right; three tests expect Windows text.** The product shows keys with
     `QKeySequence::NativeText`, which on macOS gives ⌘/⌥/⌃ symbols, untranslated. The tests hard-code Windows
