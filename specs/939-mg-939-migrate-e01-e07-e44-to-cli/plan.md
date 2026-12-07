@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E01, E07 and E44 to the CLI with equivalence proofs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-938-939-migration-wave3` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/939-mg-939-migrate-e01-e07-e44-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E01 (216 lines), E07 (242) and E44 (378) become Python step lists over the old studio calls, plus declared `smf diff`
+calls for E01 (events, per compared pair) and E07 (notes with the drop report, per observed unit); each writes
+steps.json and calls `mg_evidence entry analyze --entry Exx`. The C++ analyses (e01.cpp, e07.cpp, e44.cpp in
+tools/evidence/entries) rebuild every run file byte for byte; E44 uses mg_core's correlation matrix, effective number,
+cluster bootstrap and RandomStream. Recorded-plan selection stays the existing loader call in the step lists until G6
+moves it (research K5). Equivalence on D/P planted roots and class I hashes; reports equivalence/e01.md, e07.md,
+e44.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset); Python 3.12 step lists
+**Primary Dependencies**: M1 entry common code, mg_core experiment_stats and core/random.h, MG-909 recording step,
+studio `smf diff` (MG-917), `validity matrix --engine-family` (MG-897)
+**Storage**: run-folder files
+**Testing**: CTest `research.r7_equiv_e01|e07|e44` (shared M3 test program); `research.r6_e01|e07|e44` (old tests,
+load path only)
+**Target Platform**: Windows x64 runs of record; portable C++
+**Project Type**: CLI tooling plus experiment scripts
+**Performance Goals**: each bounded run within 900 s; the E44 480-row pinned run on dev songs within its timeout
+**Constraints**: byte-identical files; Qt-free; offline; no registered inputs beyond class I hashes; never the holdout
+**Scale/Scope**: three step lists of about 80-110 lines; e01.cpp ~300, e07.cpp ~300, e44.cpp ~550 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: seeded generators, no network |
+| III Modular, safe integrations | pass: Qt-free mg_evidence |
+| IV Verified MIDI correctness | pass: SMF comparison stays in src/midi (`studio smf diff`) |
+| V Test-first, evidence-backed | pass: pinned, T3, refusal, key-presence, equivalence tests |
+| VI Honest quality | pass: class I compares hashes only |
+| VII Provenance/licence | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/939-mg-939-migrate-e01-e07-e44-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entries-e01-e07-e44.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e01.cpp, e07.cpp, e44.cpp   # new
+tools/evidence/entries/entry.cpp                   # one registration line each
+tools/evidence/CMakeLists.txt                      # adds the sources
+scripts/experiments/e01/analysis.py, e07/analysis.py, e44/analysis.py   # step lists
+tests/evidence/entries/m3/                         # shared M3 tests (MG-938 J7)
+tests/r6/e01, e07, e44 test files                  # load path only
+docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md, e44.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: as MG-938 J7.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
