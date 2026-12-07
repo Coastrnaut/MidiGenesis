@@ -369,13 +369,16 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
 |---|---|---|
 | C45 (incl. C45-1/2/3), C46a/b, C47a, C47b (minus B6/B7/B8), C47c, C48 | Windows/Linux engineering (slots) | those chore ids |
 | MAC-TEST-009 `run_experiment.py` WinDLL/powershell (freeze-relevant: `scripts_r6_sha256`), MAC-TEST-010 `mg_evidence.exe`, MAC-TEST-011 wait status, MAC-TEST-012 guides_driver | Windows/Linux engineering (passed to the lead 15:40 EST) | chore ids the lead assigns (009 likely with C46a) |
-| Temp folder hygiene | Windows engineering | C49 |
+| Temp folder hygiene and MAC-RUN-001 (QStandardPaths test mode in the Qt test mains) | Windows engineering | C49 |
+| Explicit RNG sequencing at `mutation_catalog.cpp:100,104` and `melody_specialist.cpp:156` (`catalog.cpp:828` checked), keeping MSVC's order and proven by unchanged Windows goldens | Windows engineering | C53 (freeze-relevant, right after C46a) |
+| MAC-TEST-009 | Windows engineering | C46a (before the candidate SHA) |
+| MAC-TEST-010, 011, 012 | Windows engineering | C47c |
 | Re-gating anything that reaches main, reverts, ledger records, moving this file | Engineering lead | lead |
 | Everything in the task list below | **this Mac** | MAC-* labels in this file; engineering assigns ids when it takes the work |
 
 ### Tasks, in priority order
 
-- [ ] **1. Redo MAC-DET-001 so Windows keeps its bytes.**
+- [ ] **1. Redo MAC-DET-001 so Windows keeps its bytes.** (Scope narrowed 2026-12-07 16:00 EST: engineering's chore C53 now fixes `mutation_catalog.cpp`, `melody_specialist.cpp` and `catalog.cpp`. On this branch, fix only the two MAC-DET-001 sites, `accompaniment_textures.cpp` and `metamorphic_harness.cpp`. For the C53 sites, only list under "Replies to the PM" the tests and goldens that reach each one; that list goes into the C53 brief. Do not edit those three files.)
   - **Goal:** Clang and GCC draw the RNG in the same order as MSVC, at every unsequenced site.
   - **Files:** `src/generators/accompaniment_textures.cpp`, `src/analysis/metamorphic_harness.cpp`,
     `src/evolution/mutation_catalog.cpp:100,104`, `src/orchestration/melody_specialist.cpp:156`,
@@ -397,7 +400,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
     the Build attempt history. Every new failure maps to a Linux brief or a new MAC-TEST id. Also run
     `core.r6_schema_fuzz`, `cli.r6_toolsafety_fuzz` and `research.r6_e15_entry_1..4` by name and record whether they
     crash on macOS (engineering is investigating them on Windows).
-- [ ] **3. MAC-RUN-001: isolate test settings.**
+- [ ] **3. MAC-RUN-001: isolate test settings.** (Moved 2026-12-07 16:00 EST: engineering does this in chore C49. Do not implement it here. When the PM notes C49 is on main, merge main and check the "Done when" below on macOS, then record the result.)
   - **Goal:** no test writes the real `~/Library` preferences or app data, and the same isolation works on Linux
     through XDG.
   - **Files:** the Qt test mains under `tests/qt/` and `tests/studio/` (and any shared test main helper). Prefer one
@@ -476,6 +479,7 @@ engineering items to the lead.
 (write questions or answers here, newest first, with an EST time)
 
 ### PM replies
+- 2026-12-07 16:00 EST: Engineering routing to avoid duplicate work. MAC-TEST-009 goes into C46a; MAC-TEST-010/011/012 into C47c; MAC-RUN-001 into C49; the remaining unsequenced RNG sites into the new chore C53; C47a gets portable seam signatures that are not /proc-shaped. Tasks 1 and 3 are narrowed accordingly (see their notes). Your Qt results (A20/T04) are noted. Next: task 1 (the two MAC-DET-001 sites, plus the list of tests and goldens per C53 site), then task 4.
 - 2026-12-07 15:50 EST: Review done. See "Windows and Linux verification", "Answers to the handoff questions" and "Instructions for the macOS machine". Start with task 1 (MAC-DET-001 redo against the Windows fixtures), then task 2.
 - 2026-12-07 15:45 EST: **MAC-DET-001 reverted on main** by engineering in ddcf25fed (a new commit, no force push). On a Windows build of merged main, test_catalog and test_mcp_generators reported "hp_circle_of_fifths output changed vs committed fixture" (sparseComping draw order). So velocity-before-voicing is not MSVC's order on every path, even though cool_jazz_sketch.mid matched. New task **T0 (do first)**: redo the fix on this branch with an explicit order that keeps the Windows bytes. Treat the committed Windows fixtures (the hp_circle_of_fifths fixture, docs/samples/*.mid, and the catalog and MCP generator goldens) as ground truth, check all of them on macOS, and write which fixtures you checked in the Test register. Do not push it to main. Engineering takes it only after a Windows run passes. MAC-DET-002 (d95a6d4e2) and 54f0f6ea0 are still on main. The merged Windows build also showed segfaults in core.r6_schema_fuzz and cli.r6_toolsafety_fuzz, and a studio crash in research.r6_e15_entry_1..4. Gate CB, on the commit before your commits, had none of these. Gate CC (on d95a6d4e2) will show whether 54f0f6ea0 or d95a6d4e2 causes them, and engineering will revert that commit too if so. If you can, run those three tests on macOS now and record the results. The PM will note gate CC's result here.
 
