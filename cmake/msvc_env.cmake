@@ -19,7 +19,9 @@
 # downloads or installs it.
 #
 # Exit code: the command's exit code; 1 when the developer environment cannot be found or loaded.
-# Portability: Windows-only by nature (MSVC). Allowlisted in tools/repo_check/checks/tooling_portable.cpp.
+# Portability: the developer environment is Windows-only by nature (MSVC; allowlisted in
+# tools/repo_check/checks/tooling_portable.cpp). On any other host (cmake/host_platform.cmake; MG-988) this wrapper is
+# a pass-through: it runs the command unchanged with the same exit code and never looks for Visual Studio.
 
 cmake_minimum_required(VERSION 3.29)
 
@@ -37,6 +39,20 @@ if(NOT _args)
     message(FATAL_ERROR "msvc_env: no command given (usage: cmake -P cmake/msvc_env.cmake -- <command> [args...])")
 endif()
 
+include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
+if(NOT _mg_host_rule)
+    # Copied without its sibling host_platform.cmake (test fixtures copy single scripts): the real host's values.
+    if(CMAKE_HOST_WIN32)
+        set(MG_HOST_WINDOWS ON)
+        set(MG_HOST_EXE ".exe")
+        set(MG_HOST_PRESET_FAMILY "windows-msvc")
+    else()
+        set(MG_HOST_WINDOWS OFF)
+        set(MG_HOST_EXE "")
+        set(MG_HOST_PRESET_FAMILY "linux-gcc")
+    endif()
+endif()
+
 # --- shared compiler cache directory ---------------------------------------------------------------------------------
 if("$ENV{SCCACHE_DIR}" STREQUAL "")
     get_filename_component(_here "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
@@ -48,8 +64,8 @@ if("$ENV{SCCACHE_DIR}" STREQUAL "")
     endif()
 endif()
 
-# --- developer environment ---------------------------------------------------------------------------------------------
-if(NOT "$ENV{VSCMD_ARG_TGT_ARCH}" STREQUAL "x64")
+# --- developer environment (Windows hosts only) ------------------------------------------------------------------------
+if(MG_HOST_WINDOWS AND NOT "$ENV{VSCMD_ARG_TGT_ARCH}" STREQUAL "x64")
     set(_pf86_name "ProgramFiles(x86)")
     set(_pf86 "$ENV{${_pf86_name}}")
     if(_pf86 STREQUAL "")
@@ -101,7 +117,7 @@ endif()
 # Visual Studio's own ninja.exe goes first on PATH: vcvars does not always put it ahead of another ninja.exe already on
 # PATH (one host has AMD Vivado's), and the Ninja generator takes the first one it finds.
 set(_vsninja "$ENV{VSINSTALLDIR}/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja")
-if(NOT "$ENV{VSINSTALLDIR}" STREQUAL "" AND EXISTS "${_vsninja}/ninja.exe")
+if(MG_HOST_WINDOWS AND NOT "$ENV{VSINSTALLDIR}" STREQUAL "" AND EXISTS "${_vsninja}/ninja.exe")
     file(TO_NATIVE_PATH "${_vsninja}" _vsninja_native)
     set(ENV{PATH} "${_vsninja_native};$ENV{PATH}")
 endif()

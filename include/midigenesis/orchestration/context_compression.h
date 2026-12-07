@@ -8,6 +8,9 @@
 // every detail level. Exact notes are retrieved on demand by track and bar range or by note id (bounded). The summary
 // holds no title, no file paths and no secrets (MG-179 minimization); constraint values are cut and redacted. Token
 // counts are estimated as bytes / 4 (a stated approximation, not a tokenizer). Part of mg_core (ADR 0003).
+// Last resort (chore C24): when even the per-section summary without every droppable class the role does not need is
+// over budget, the per-section features leave out their section label (the sections list holds it, in the same order
+// and with the same start bar as the feature's `from`); summaries that fit before are unchanged.
 #include <cstddef>
 #include <optional>
 #include <string>

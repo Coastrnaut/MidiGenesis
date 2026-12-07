@@ -393,6 +393,12 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio plan set` | set one parameter of an MGL plan as text, as E03 edit_plan does (--param, --value [--energy] [--section] [--probe]) | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-set) |
 | `studio lab control` | an E59 control song shaped like --like SONG (constant, arpeggio or random; seeded, byte-identical to E59) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-control) |
 | `studio lab perturb` | an E64 graded perturbation of a song (displace, transpose-top, jitter at --strength 1-3) or the E02 section swap (swap --plan) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-perturb) |
+| `studio stats describe` | registered constants, validated method ids and tolerances of the statistics module (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-describe) |
+| `studio stats paired` | paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (--params or --data FILE; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-paired) |
+| `studio stats proportion` | single, paired and independent proportions (Wilson, Clopper-Pearson, binomial, McNemar, Fisher) equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-proportion) |
+| `studio stats association` | rank correlations, ICC, AUC, Cliff's delta, kappa, cluster t, correlation matrix and MTMM equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-association) |
+| `studio stats adjust` | Holm and BH adjustment of a p list, or of every family of a multiplicity registry (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-adjust) |
+| `studio stats bootstrap` | percentile, cluster and BCa bootstrap intervals with the registered seed and draw order | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-bootstrap) |
 
 ## Campaigns
 

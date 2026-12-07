@@ -1,0 +1,28 @@
+{
+  "estimate" : 0.7142857142857143,
+  "method" : "kendall",
+  "n" : 8,
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 200,
+      "registered" : 10000
+    }
+  },
+  "row" : 
+  {
+    "effect" : "kendall_tau_b",
+    "estimate" : 0.7142857142857143,
+    "interval" : [ -0.14285714285714285, 1.0 ],
+    "level" : 0.94999999999999996,
+    "method" : "cluster_bootstrap_ci",
+    "n_clusters" : 4,
+    "n_units" : 8,
+    "resamples" : 200,
+    "seed" : 20261203,
+    "undefined" : 3,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.association/1"
+}

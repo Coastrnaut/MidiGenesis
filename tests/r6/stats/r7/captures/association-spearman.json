@@ -1,0 +1,7 @@
+{
+  "estimate" : 0.90476190476190477,
+  "method" : "spearman",
+  "n" : 8,
+  "overrides" : {},
+  "schema" : "mg.stats.association/1"
+}

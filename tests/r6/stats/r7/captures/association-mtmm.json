@@ -1,0 +1,41 @@
+{
+  "method" : "mtmm",
+  "mtmm" : 
+  {
+    "convergent_mean" : 0.85714285714285721,
+    "counts" : 
+    {
+      "convergent" : 2,
+      "hthm" : 2,
+      "htmm" : 2
+    },
+    "criteria" : 
+    {
+      "c1" : 
+      {
+        "passed" : 2,
+        "total" : 2
+      },
+      "c2" : 
+      {
+        "passed" : 4,
+        "total" : 4
+      },
+      "c3" : 
+      {
+        "passed" : 4,
+        "total" : 4
+      },
+      "c4" : 
+      {
+        "not_estimable" : "needs at least 3 traits and 2 complete blocks"
+      }
+    },
+    "excluded" : [],
+    "hthm_mean" : -0.59999999999999998,
+    "htmm_mean" : -0.65714285714285714,
+    "metrics" : [ "a_m1", "a_m2", "b_m1", "b_m2" ]
+  },
+  "overrides" : {},
+  "schema" : "mg.stats.association/1"
+}

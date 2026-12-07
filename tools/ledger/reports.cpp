@@ -5,6 +5,8 @@
 #include "pyfmt.h"
 #include "text.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
 #include <cstdio>
 #include <map>
@@ -111,13 +113,13 @@ std::vector<std::string> testTokens(const Value& feature) {
 }
 
 std::string pathSortKey(const fs::path& p) {
-#if defined(_WIN32)
-    // PureWindowsPath orders by str(path).lower()
-    std::string s = pathToUtf8(fs::path(p).make_preferred());
-    return u32ToWtf8(pyLower(wtf8ToU32(s)));
-#else
-    return pathToUtf8(p);
-#endif
+    if constexpr (mg::platform::kCaseInsensitiveFileNames) {
+        // PureWindowsPath orders by str(path).lower()
+        std::string s = pathToUtf8(fs::path(p).make_preferred());
+        return u32ToWtf8(pyLower(wtf8ToU32(s)));
+    } else {
+        return pathToUtf8(p);
+    }
 }
 
 // _script_tests(): CTest names whose command runs a script under tests/ (tests/CMakeLists.txt and tests/*/CMakeLists.txt)
@@ -439,11 +441,8 @@ size_t pySplitlinesCount(const std::string& utf8) {
 }
 
 std::string nativeRel(const std::string& posixRel) {
-#if defined(_WIN32)
-    return replaceAllUtf8(posixRel, "/", "\\");
-#else
-    return posixRel;
-#endif
+    if constexpr (mg::platform::kWindows) return replaceAllUtf8(posixRel, "/", "\\");
+    else return posixRel;
 }
 
 std::optional<std::string> readTextUtf8(const fs::path& p) {
@@ -461,11 +460,8 @@ bool pyWrite(const std::string& utf8) {
 }
 
 std::string platformNewlines(const std::string& text) {
-#if defined(_WIN32)
-    return replaceAllUtf8(text, "\n", "\r\n");
-#else
-    return text;
-#endif
+    if constexpr (mg::platform::kWindows) return replaceAllUtf8(text, "\n", "\r\n");
+    else return text;
 }
 
 std::string renderFeatureEvidence(const Value& ledger, const fs::path& root) {

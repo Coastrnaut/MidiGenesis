@@ -5,6 +5,7 @@
 // core.r6_studio_catalog_schema (the cli layer may not include midigenesis/mcp/ headers: rule cli-core-only, ADR 0006).
 #include "studio_catalog.h"
 
+#include <cctype>
 #include <set>
 #include <sstream>
 
@@ -59,10 +60,19 @@ const std::vector<Placeholder>& placeholders() {
     return p;
 }
 
+// A placeholder is {identifier} (lower-case letters, digits, '_'); any other brace is literal text, such as the JSON
+// object of a --params example (MG-899..902: `studio stats` examples carry inline JSON params).
+bool placeholderAt(const std::string& arg, std::size_t a) {
+    std::size_t i = a + 1;
+    while (i < arg.size() && (std::islower(static_cast<unsigned char>(arg[i])) || std::isdigit(static_cast<unsigned char>(arg[i])) || arg[i] == '_'))
+        ++i;
+    return i > a + 1 && i < arg.size() && arg[i] == '}';
+}
+
 bool knownPlaceholders(const std::string& arg) {
     for (std::size_t a = arg.find('{'); a != std::string::npos; a = arg.find('{', a + 1)) {
+        if (!placeholderAt(arg, a)) continue;
         const auto b = arg.find('}', a);
-        if (b == std::string::npos) return false;
         const std::string name = arg.substr(a, b - a + 1);
         bool ok = false;
         for (const auto& p : placeholders()) ok = ok || name == p.name;

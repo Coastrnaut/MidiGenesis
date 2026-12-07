@@ -1,0 +1,18 @@
+{
+  "method" : "bca",
+  "overrides" : {},
+  "row" : 
+  {
+    "effect" : "statistic",
+    "estimate" : 4.0,
+    "interval" : [ null, null ],
+    "level" : 0.94999999999999996,
+    "method" : "bca_ci (sensitivity only)",
+    "n_clusters" : 1,
+    "n_units" : 1,
+    "reason" : "fewer than 2 units or clusters",
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.bootstrap/1",
+  "statistic" : "mean"
+}

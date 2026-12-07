@@ -59,6 +59,7 @@ LEVEL = 0.05  # Holm alpha of the confirmatory families and BH q of the explorat
 FAMILY_ID = re.compile(r"^C\d\d-R\d+$")
 P_WORD = re.compile(r"\b(?:p|p_\w+|\w+_p)\b")  # a p-value name: p, p_raw, p_value, holm_p, ...
 ADJUSTED = re.compile(r"holm|adjust|fdr|q_value", re.I)  # a key naming an adjusted value
+CATALOG_ARM = re.compile(r"^catalog:[a-z][a-z0-9 -]*$")  # an arm label naming a studio command (E15), not a value
 REGISTERED_P = re.compile(r"^(?:primary\.p_raw|secondaries\.\d+\.p_raw)$")
 # MG-708: the equivalence margin is the first positive number within 12 characters after the word "margin" in the
 # null branch, in the unit of the primary estimate
@@ -256,7 +257,7 @@ def result_p_problems(res, entry, reg) -> list:
                 yield from walk(v, f"{path}{i}.")
 
     for path, k, v in walk(res, ""):
-        if ADJUSTED.search(k):
+        if ADJUSTED.search(k) and not CATALOG_ARM.match(k):
             out.append(f"{path}: adjusted value is not recorded by the runner (raw p only; adjustment runs in R6-090)")
         elif P_WORD.fullmatch(k) and isinstance(v, (int, float)) and not isinstance(v, bool):
             if path.startswith("primary."):

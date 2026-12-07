@@ -1,0 +1,50 @@
+{
+  "a" : 4,
+  "alternative" : "greater",
+  "b" : 5,
+  "c" : 0,
+  "d" : 3,
+  "estimable" : true,
+  "form" : "paired",
+  "level" : 0.90000000000000002,
+  "mcnemar" : 
+  {
+    "b" : 5,
+    "c" : 0,
+    "n_discordant" : 5,
+    "p" : 0.03125,
+    "p_greater" : 0.03125,
+    "p_less" : 1.0,
+    "p_two_sided" : 0.0625
+  },
+  "odds_ratio" : 
+  {
+    "b" : 5,
+    "c" : 0,
+    "effect" : "mcnemar_odds_ratio",
+    "estimate" : null,
+    "interval" : [ 1.2186736836827663, null ],
+    "level" : 0.90000000000000002,
+    "method" : "clopper_pearson_exact (conditional on b + c)",
+    "n_clusters" : 5,
+    "n_units" : 5,
+    "zeros" : 0
+  },
+  "overrides" : {},
+  "p" : 0.03125,
+  "reason" : null,
+  "risk_difference" : 
+  {
+    "discordant" : 5,
+    "effect" : "paired_risk_difference",
+    "estimate" : 0.41666666666666669,
+    "interval" : [ 0.15963926206539958, 0.59193067027616508 ],
+    "level" : 0.90000000000000002,
+    "method" : "newcombe_paired_score",
+    "n_clusters" : 12,
+    "n_units" : 12,
+    "phi" : 0.40824829046386302,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.proportion/1"
+}

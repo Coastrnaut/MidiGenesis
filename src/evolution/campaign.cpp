@@ -11,20 +11,11 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
-
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
 
 namespace mg::evo {
 
@@ -44,13 +35,7 @@ bool safeId(const std::string& id) {
 }
 
 std::string utcNow() {
-    std::time_t t = std::time(nullptr);
-    std::tm tm{};
-#ifdef _WIN32
-    gmtime_s(&tm, &t);
-#else
-    gmtime_r(&t, &tm);
-#endif
+    const std::tm tm = platform::utcCalendar(std::time(nullptr));
     char buf[32];
     std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
     return buf;
@@ -335,24 +320,12 @@ std::string campaignConfigSha256(const CampaignConfig& cfg) { return sha256Hex(c
 
 // ---------------- measurement ----------------
 ProcessTimes sampleProcessTimes() {
+    const platform::CpuTimes c = platform::processCpuTimes();
     ProcessTimes t;
-#ifdef _WIN32
-    FILETIME created, exited, kernel, user;
-    if (GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user)) {
-        auto toSec = [](const FILETIME& f) { return static_cast<double>((static_cast<std::uint64_t>(f.dwHighDateTime) << 32) | f.dwLowDateTime) * 1e-7; };
-        t.userSeconds = toSec(user);
-        t.kernelSeconds = toSec(kernel);
-        t.source = "GetProcessTimes";
-        return t;
-    }
-    t.source = "GetProcessTimes failed";
+    t.userSeconds = c.userSeconds;
+    t.kernelSeconds = c.kernelSeconds;
+    t.source = c.source;
     return t;
-#else
-    t.userSeconds = static_cast<double>(std::clock()) / CLOCKS_PER_SEC;  // user+system combined
-    t.kernelSeconds = 0.0;
-    t.source = "std::clock (user+system combined; kernel not separated)";
-    return t;
-#endif
 }
 
 // ---------------- checkpoint ----------------
