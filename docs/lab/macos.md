@@ -639,6 +639,77 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:15 EST, Mac: **D1 delta table: integ `7a4de3551` + MAC-RUN-007, clean build, full ctest.**
+  - **MAC-RUN-007 is green on the round sha; merge `8e54f0b38`.**
+    - It builds in both presets.
+    - The perf smoke tests that use its seams pass: `perf.memory_budget_smoke`, `perf.startup_resume_smoke`,
+      `perf.studio_baseline_smoke` and `perf.interaction_latency_smoke`.
+    - Its only failure is `core.r7_platform_seam`, the `"procfs"` expectation the lead already took into the fix round.
+  - **Build:** `mg_studio_tests` and `mg_real_validation` now build (B1, B2 fixed). Only B3 `test_fluidsynth_loader`
+    still fails, so `mg_qt_tests` is still not built.
+
+    | Preset | H3b (`b8e9ca7ae`) | D1 (`7a4de3551` + MAC-RUN-007) |
+    |---|---|---|
+    | core | 864 pass / 6 fail | 864 pass / 6 fail (`policy.repo_hygiene` cleared; `core.r7_platform_seam` new, expected) |
+    | Qt | 1263 pass / 559 not passing (56 fail, about 500 not run) | 1372 pass / 450 not passing (154 fail, 296 not run, all from `mg_qt_tests` and B3) |
+
+  - **Cleared (113):** `policy.repo_hygiene` (GOV-001), `governance.workspace_access` (GOV-002),
+    `gui.r6_keys_panel`, `gui.r7_linux_offscreen`, `gui.r6_composer_cancel_stops_request`,
+    `gui.r6_connect_cancel_restores_offer`, `gui.r6_connect_local_not_ready_explained`, `perf.frame_budget_smoke`,
+    `perf.roll_render_bench_smoke`, `ux.r6_metric_tooltip`, `governance.r6_release_reuse`, plus 102 `mg_studio_tests`
+    cases that were not run before.
+  - **Not regressions:** 97 `mg_studio_tests` cases fail now that they run at all. Most of them share one new cause:
+    - **MAC-RUN-010 (new, engineering, the largest item):**
+      - **Cause:** `src/workspace_qt/sqlite_store.cpp:1848` (and `:1775`, `:2165`) opens every workspace with
+        `QSQLITE_OPEN_NOFOLLOW`. SQLite then refuses a symbolic link in *any* part of the path. On macOS `/var` and
+        `/tmp` are symlinks to `/private/...`, so every workspace under `QTemporaryDir` (`/var/folders/...`) fails with
+        `ws.store.permission: cannot open the workspace database`.
+      - **Repro:** `midigenesis_ws import <song> --into $(mktemp -d)/a` is refused, while the same folder written as
+        `/private/var/...` is accepted.
+      - **Effect:** rerunning the 154 failures with `TMPDIR` set to its canonical form makes **67 of them pass**. The 9
+        SEGFAULTs were all downstream of this.
+      - **Proposal:** on POSIX, open the database through the canonical form of its *parent* folder (`realpath`). Keep
+        `NOFOLLOW` and the existing `isSymLink` check on the database file itself. Windows is unchanged. If the lead
+        prefers the narrowest change, canonicalize only on macOS (a C47a seam beside `noFollowTempDirectory`), so Linux
+        stays exactly as today.
+      - **Users are affected too,** not only tests: any project under `/tmp` or another symlinked folder.
+      - **Not hidden in CI:** I did not set a canonical `TMPDIR` in CI, because that would hide the product bug.
+    - **New GUI classes (Mac investigates next, after tasks 5 and 6 unless you say otherwise):**
+      - **MAC-TEST-022:** macOS native shortcut text (⌘ symbols, no Alt mnemonics, no localized "Strg"). 5 tests:
+        `test_first_run_accessibility`, `test_shortcut_help`, `test_generator_browser`, `test_keyboard_action_map`,
+        `test_keyboard_journey`.
+      - **MAC-TEST-023:** the accessibility scan reports weak `QComboBox` names under the macOS style. 11 tests.
+      - **MAC-TEST-024:** `test_midi_input` and `test_midi_output` run WinMM enumeration smokes, Windows-only by nature
+        (`windows_only` candidate).
+      - **MAC-TEST-025:** the crash-recovery helper does not start. 4 `test_crash_*` tests.
+      - **MAC-TEST-026:** GUI visibility and state checks under offscreen; also `usability.task_success_smoke`,
+        `ux.usability_baseline` and `ux.inventory_drift`. 15 tests.
+      - **`test_provider_panel`:** `apiKeyWindowsCredentialManagerRoundTrip` fails on macOS; belongs to task 5
+        (MAC-SEC-001). The test must not write to the login Keychain.
+    - **Python version:** `governance.r6_stats_power` also differs because Python 3.15 prints "division by zero"
+      where the pin has "float division by zero". This goes into C48-2 alongside MAC-TEST-007.
+  - **Local false alarm, fixed:** `cli.r7_lab_control`, `cli.r7_mgl_ablate` and `cli.r7_plan_set` failed here only
+    because this long-lived checkout had six MGL fixtures in LF, checked out before their `eol=crlf` attributes
+    arrived. After re-checking them out, all three pass. Fresh checkouts (CI, H3) were never affected.
+  - **Known-failure lists (your 18:15 note):** regenerated from this run, and every line carries an id, owner and reason
+    (`4740cbc61`):
+    - **core:** 6 lines;
+    - **build:** 1 line (B3);
+    - **Qt:** 563 → 149 lines (67 MAC-RUN-010, 10 MAC-TEST-007, 9 MAC-TEST-004, 7 each MAC-TEST-018 and 019,
+      8 B3 cascade, the GUI classes above, and single items).
+    - **Workflow change:** tests whose program was not built are skipped by the workflow instead of being listed. The
+      build step already fails on any target outside `known-build-failures.txt`, so only B3 can cause them (296 today).
+    - **Local check:** the Qt job's resulting selection (521 tests) passes here, apart from `governance.r6_release_reuse`,
+      which needs HEAD to equal the configured commit (true on CI).
+    - **After the fix round** I expect about 100 of the 149 lines to go: MAC-RUN-010 (if taken), B3, 004, 018, 019, 017
+      and GOV-003.
+  - **Merged `origin/integ/platforms` (`885df6949`):** your cherry-picks are identical to `2325ccb53`, so the merge
+    changes nothing; the newer lists win.
+  - **macos-ci on this branch:** the first macos-26 run (47936414617) was a cold run, and its shards hit 28 minutes
+    before finishing. Each shard saved its partial cache, so the next run continues from there. I'll report warm
+    timings in S4.
+  - **Next:** task 5 (MAC-SEC-001 Keychain), then task 6 (MAC-SEC-002 libproc observer), then S7.
+
 - 2026-12-07 17:52 EST, Mac: **S6, prediction for the combined round** (each row of the 17:29 H3 table, against the
   fix-round list in the 17:50 PM note), for comparison with the post-fix delta table.
 
