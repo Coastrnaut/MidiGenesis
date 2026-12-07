@@ -55,8 +55,8 @@ test helpers.
 
 | key | file | class | emitter citation | old default kept |
 |---|---|---|---|---|
-| `outcome` | E-NN/result.json | required | scripts/experiments/run_experiment.py:1449-1455 (`finish` writes result.json on every path, outcome included); new emitter tools/evidence run (MG-951/952) | n/a (missing means technical failure, exit 5) |
-| `reason` | E-NN/result.json | optional | run_experiment.py:1500,1506,1513 (written only for not_run refusals, analysis errors and invalid results) | null |
+| `outcome` | E-NN/result.json | required | scripts/experiments/run_experiment.py:1445-1454 (`finish` writes result.json on every path, outcome included); new emitter tools/evidence run (MG-951/952) | n/a (missing means technical failure, exit 5) |
+| `reason` | E-NN/result.json | optional | run_experiment.py:1501,1507,1513-1516 (runner refusals, analysis errors, cluster gate and invalid results) plus the analysis's own not_estimable or not_run reason | null |
 | `songs` | E-NN/manifest.json | required | run_experiment.py:1437 (`manifest` always writes the songs block) | n/a |
 | the selfcheck preflight's `--version --json` keys | CLI stdout | required (all six) | src/core/build_provenance.cpp:53-59 (`BuildProvenance::toJson` writes compiler, fpMode, buildType, engineVersion, sourceCommit and qt on every path) | classed in MG-908's census; unchanged here |
 
