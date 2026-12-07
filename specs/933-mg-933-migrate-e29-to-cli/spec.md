@@ -78,8 +78,10 @@ describe.
 
 1. **Given** fewer than 5 seed-sensitive briefs (census k < 5), **Then** the primary is not_estimable "not testable on
    this fixture set" with k reported, whatever the arm values are (census decides before the arm contrast).
-2. **Given** brief differences with zeros and tied magnitudes, **Then** the result reports the tie count and the
-   effective n beside the estimate exactly as the Wilcoxon method of MG-899 returns them, and p equals the old p.
+2. **Given** brief differences with zeros and tied magnitudes, **Then** zeros are dropped and tied magnitudes get
+   mid-ranks exactly as the old Wilcoxon did (p, estimate and interval equal the old values), and the tie count and the
+   effective n can be read from the written run files (the raw table lists every brief difference) without changing
+   result.json, which the migration must keep byte-identical (see Clarifications).
 3. **Given** a run that stops early, **Then** its anytime AUC trace keeps the last best-so-far value up to the budget,
    the trace equals `auto log --trace` for that run, and the AUC is the mean of the 12 values.
 
@@ -120,6 +122,11 @@ describe.
   seeds are development seeds; only the new result's `overrides` block may differ and it is listed in the report.
 - Q: Which revision is the oracle? -> A: The last group-branch commit before the E29 script is rewritten (the
   merge-base with main at implementation time), named in the report; the old test loads its export.
+- Q: The E29 row pins "ties reported", but the frozen analysis writes no tie count into result.json, and the
+  migration must keep result.json byte-identical. What does the pin test? -> A: The new code keeps the old tie
+  handling (zeros dropped, mid-ranks) with equal p, and the raw table keeps every brief difference so the tie count and
+  effective n are countable for the paper (limitations L9); no field is added. The gap between the row's wording and
+  the frozen output is reported to research in e29.md as a proposal, not changed here (reversible lead decision).
 - Q: What is E29's not_run case? -> A: The runner's own not_run record (a dry run whose preflight stops the entry
   before analysis), the same old and new.
 
