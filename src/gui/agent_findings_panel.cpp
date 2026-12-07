@@ -10,6 +10,9 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -63,6 +66,9 @@ AgentFindingsPanel::AgentFindingsPanel(ws::WorkspaceService& song, orch::Session
     root->addWidget(status_);
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row, int, int, int) { showCaveats(row); });
     // Enter/Return on the current row and double-click both arrive as activated (one signal per gesture).
+#ifdef Q_OS_MACOS
+    enterActivates(table_);  // MAC-RUN-011
+#endif
     connect(table_, &QAbstractItemView::activated, this, [this](const QModelIndex& index) { activateRow(index.row()); });
     exposeLabelTextTree(this);
     status_->setText(tr("No session selected."));

@@ -23,6 +23,9 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -203,6 +206,9 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(text_, &QPlainTextEdit::textChanged, this, [this] {
         if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
     });
+#ifdef Q_OS_MACOS
+    enterActivates(list_);  // MAC-RUN-011
+#endif
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     applyBtn_->setEnabled(false);
