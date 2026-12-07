@@ -55,6 +55,8 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "no_std_distributions.cmake",
+        "stats_cli.cmake",
         "job_run_test.cmake",
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",
@@ -170,6 +172,8 @@
         "temp_leak.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
+        "theory_fixtures_check_cli.cmake",
+        "theory_fixtures_cli.cmake",
         "theory_key_cli.cmake",
         "transcript_chain.cmake",
         "transcript_dirty.cmake",
@@ -182,7 +186,10 @@
         "wrapper_smoke.cmake",
         "wrapper_table.cmake",
         "x1_census.cmake",
-        "x1_census_negative.cmake"
+        "x1_census_negative.cmake",
+        "cmake_scripts_portable_test.cmake",
+        "r7_portable.cmake",
+        "repo_check_portable_test.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },

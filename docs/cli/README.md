@@ -369,6 +369,10 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-check) |
 | `studio theory key` | key estimate with a chosen mode, profile and bass weight (MG-736 key module) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-key) |
 | `studio theory export-notes` | the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-export-notes) |
+| `studio theory fixtures check` | the MG-725 fixture manifest check (validity.py `theory check` problems; --root, --no-regenerate, --self-test) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-fixtures-check) |
+| `studio theory fixtures check-definitions` | the frozen theory definitions check (validity.py `theory check-definitions`; --self-test) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-fixtures-check-definitions) |
+| `studio theory fixtures generate` | the MG-725 fixture split (--split dev/test --out DIR) or the version 2 set (--version 2 --root REPO), byte-identical to validity.py | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-fixtures-generate) |
+| `studio theory fixtures write-manifest` | the MG-725 version 1 dev files and manifest under --out (validity.py `theory write-manifest`) | [catalog](../lab/reference/cli/command-catalog.md#studio-theory-fixtures-write-manifest) |
 | `studio mgl grammar` | the MGL grammar bundle as EBNF or grammar JSON, byte-identical to docs/mgl/grammar, with its sha256 (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-grammar) |
 | `studio mgl diagnostics` | the diagnostic registry: --list every code, or --explain CODE (entry and whether a fix is offered) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-diagnostics) |
 | `studio mgl fuzz` | grammar-coverage, uniform or byte fuzzing (--mode, --seed, --cases 1..5000; bytes on --mgl FILE, as legacy mgl fuzz) | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-fuzz) |
@@ -382,6 +386,12 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio validity metamorphic` | metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-metamorphic) |
 | `studio validity levels` | construct planting levels 0..5 of the song with metric values per piece and per song | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-levels) |
 | `studio validity matrix` | registered metric values of the song head (per piece and per song) | [catalog](../lab/reference/cli/command-catalog.md#studio-validity-matrix) |
+| `studio stats describe` | registered constants, validated method ids and tolerances of the statistics module (no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-describe) |
+| `studio stats paired` | paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (--params or --data FILE; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-paired) |
+| `studio stats proportion` | single, paired and independent proportions (Wilson, Clopper-Pearson, binomial, McNemar, Fisher) equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-proportion) |
+| `studio stats association` | rank correlations, ICC, AUC, Cliff's delta, kappa, cluster t, correlation matrix and MTMM equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-association) |
+| `studio stats adjust` | Holm and BH adjustment of a p list, or of every family of a multiplicity registry (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-adjust) |
+| `studio stats bootstrap` | percentile, cluster and BCa bootstrap intervals with the registered seed and draw order | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-bootstrap) |
 
 ## Campaigns
 

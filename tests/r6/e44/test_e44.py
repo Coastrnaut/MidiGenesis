@@ -59,8 +59,19 @@ def reply(stem, seed, columns, family=None):
     if family:  # MG-897: 5 engine cells and 1 authored cell; one cell keeps its engine outside declared
         sub = 0 if family == "declared" else 4
         out["engine_family"] = {"name": family, "engine_cells": 5, "substituted": sub,
-                                "kept_declared": 0 if family == "declared" else 1, "fallback": 0, "authored_cells": 1}
+                                "kept_declared": 0 if family == "declared" else 1, "fallback": 0, "authored_cells": 1,
+                                "own_engine": 5 if family == "declared" else 4, "fallbacks": [],
+                                "notes_sha256": hashlib.sha256(f"notes|{stem}|{seed}|{family}".encode()).hexdigest()}
+        if family == COLLAPSE:  # chore C19: every family cell refused, so the song sounds like the primary family
+            out["engine_family"].update(own_engine=0, fallback=4, fallbacks=[
+                {"track": "BASS", "section": f"S{i}", "refusing_engine": "af_ground_bass", "fallback_engine": "x",
+                 "diagnostic": "form.infeasible", "family_pick": True} for i in range(4)],
+                notes_sha256=hashlib.sha256(f"notes|{stem}|{seed}|primary".encode()).hexdigest())
+            out["pieces"][0]["values"] = reply(stem, seed, columns, "primary")["pieces"][0]["values"]
     return out
+
+
+COLLAPSE = None  # chore C19: the family planted as collapsed to fallback (None = none)
 
 
 PLAN = "MGL 1\nTEMPO 90\nSECTION A 2 BARS { TYPE verse }\n"
@@ -150,6 +161,40 @@ def fast_equals_toolkit(c, mod):
                  f"fast ratio equals the toolkit ({case}): {mod.fast_ratio(rs, ms)} vs {tk}")
 
 
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def real_fixture_census(c, mod):
+    """Chore C19, research condition 9: `studio validity matrix --engine-family F` captured from real output on the
+    development song 01_ignition (seed 20261203); every key the census reads must be there, and the census on these
+    four replies shows 5 of 33 contrast cells collapsed to fallback, with the refusing engines and diagnostics."""
+    envs = {f: json.loads((FIXTURES / f"validity-matrix-01_ignition-{f}.json").read_text(encoding="utf-8"))
+            for f in mod.FAMILIES}
+    for f, env in envs.items():
+        fam = env["result"].get("engine_family") or {}
+        missing = [k for k in mod.FAMILY_COUNTS + ("fallbacks", "notes_sha256", "name") if k not in fam]
+        c.expect(not missing and all(k in env["result"] for k in ("columns", "pieces")) and
+                 all(set(fb) >= {"refusing_engine", "diagnostic", "fallback_engine", "track", "section"}
+                     for fb in fam.get("fallbacks", [])),
+                 f"condition 9: real validity matrix ({f}) carries every key the census reads: missing {missing}")
+
+    class Ctx:
+        def studio(self, config, program, args, request=None, timeout=300):
+            return 0, envs[args[args.index("--engine-family") + 1]]
+
+        def exclude(self, *a):
+            raise AssertionError(a)
+    rows = [mod.realise(Ctx(), "01_ignition.mgl", 20261203, "main-01", f) for f in mod.FAMILIES]
+    cen = mod.census(rows)
+    con = cen["per_family"]["contrast"]
+    c.expect(rows[3]["counts"]["engine_cells"] == 33 and con["fallback_cells"] == 5 and con["own_engine"] == 28 and
+             con["per_song"]["main-01"]["refusals"] == {"af_ground_bass [form.infeasible]": 2,
+                                                        "at_broken_contrary [accompaniment.infeasible]": 3} and
+             cen["per_family"]["declared"]["own_engine"] == 33 and cen["collapsed"] == [] and cen["distinct"] == 4,
+             f"chore C19 acceptance: 01_ignition contrast has 5 of 33 fallback cells with refusing engine and diagnostic: "
+             f"{con['fallback_cells']} {con['per_song']}")
+
+
 def bounded_dry_run(c, dev_bin):
     text = ANALYSIS.read_text(encoding="utf-8")
     bounds = [("SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)", "SEEDS = (20261203, 20261204)"),
@@ -182,6 +227,12 @@ def bounded_dry_run(c, dev_bin):
                  per["declared"]["substituted"] == 0 and
                  all(per[f]["substituted"] > 0 for f in ("primary", "alternate", "contrast")),
                  f"dry run (MG-897): four families, 6 distinct realisations each, declared untouched: {summary}")
+        cen = fam["census"]
+        c.expect(cen["per_family"]["contrast"]["per_song"]["main-01"]["fallback_cells"] == 10 and
+                 cen["hashed"] == 24 and cen["distinct"] <= 24 and
+                 sec["dedup_sensitivity"]["label"].startswith("exploratory"),
+                 f"dry run (chore C19): census on the real binary, 01_ignition contrast 5 fallback cells per seed: "
+                 f"{cen['per_family']['contrast']['per_song'].get('main-01')}")
         c.expect(1.0 <= pr["estimate"] <= pr["n_metrics"] and sec["control"]["holds"] and
                  abs(sec["fast_minus_toolkit"]) <= 1e-9, f"dry run: ratio in range, control holds: {sec['control']}")
         c.expect(sec["recorded_plans"]["status"] == "not_estimable" and sec["recorded_plans"].get("missing_sources"),
@@ -270,6 +321,31 @@ def main(argv=None) -> int:
     plan_calls = [x for x in sim.calls if len(x) > 3 and Path(x[3]).parent.name == "mgl"]
     c.expect(len(plan_calls) == 5 and all(x[x.index("--seed") + 1] == "20261203" for x in plan_calls),
              f"US3 each accepted plan realised once at seed 20261203: {len(plan_calls)}")
+
+    cen, dd = res["secondary"]["families"]["census"], res["secondary"]["dedup_sensitivity"]
+    c.expect(cen["distinct"] == 480 and cen["collapsed"] == [] and cen["duplicate_groups"] == [] and
+             cen["per_family"]["contrast"]["own_engine"] == 480 and dd["removed"] == 0 and
+             abs(dd["estimate"] - res["primary"]["estimate"]) <= 1e-12 and "exploratory" in dd["label"] and
+             res["primary"]["n_distinct"] == 480,
+             f"chore C19: no duplicates -> 480 distinct, nothing collapsed, dedup equals the primary: {dd}")
+    global COLLAPSE
+    COLLAPSE = "contrast"
+    try:
+        res, _, _, probs = run()
+    finally:
+        COLLAPSE = None
+    cen, dd = res["secondary"]["families"]["census"], res["secondary"]["dedup_sensitivity"]
+    pc = cen["per_family"]["contrast"]
+    c.expect(res["outcome"] == "support" and res["primary"]["n_realisations"] == 480 and probs == [] and
+             cen["collapsed"] == ["contrast"] and pc["status"] == "collapsed to fallback" and
+             pc["duplicate_realisations"] == 120 and cen["per_family"]["primary"]["duplicate_realisations"] == 120 and
+             cen["distinct"] == 360 and len(cen["duplicate_groups"]) == 120 and pc["fallback_cells"] == 480 and
+             pc["per_song"]["main-01"]["refusals"] == {"af_ground_bass [form.infeasible]": 20} and
+             len(pc["no_contrast_songs"]) == 24 and dd["removed"] == 120 and dd["n_realisations"] == 360 and
+             dd["resamples"] == mod.RESAMPLES and dd["seed"] == 20261203,
+             f"chore C19: a planted collapsed family: duplicates, 'collapsed to fallback', 360 of 480 distinct, kept in "
+             f"the primary, dedup sensitivity on 360: {cen['collapsed']} {cen['distinct']} {dd.get('removed')}")
+    real_fixture_census(c, mod)
 
     orig = mod.control_column
     mod.control_column = lambda v: {k: v.get((k + 1) % len(v)) for k in v}  # US1-3: a broken control path

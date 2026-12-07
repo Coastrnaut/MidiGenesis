@@ -17,6 +17,7 @@
 #include <fstream>
 
 #include "perf_report.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::repo_check {
 namespace {
@@ -123,19 +124,7 @@ bool regression(const Value& kind, const Value& value, const Value& baseline) {
     return value.real() > baseline.real() * 1.5 + 5.0;
 }
 
-std::string textNewlines(const std::string& text) {
-#ifdef _WIN32
-    std::string out;
-    out.reserve(text.size() + text.size() / 32);
-    for (char ch : text) {
-        if (ch == '\n') out += '\r';
-        out += ch;
-    }
-    return out;
-#else
-    return text;
-#endif
-}
+std::string textNewlines(const std::string& text) { return mg::platform::toTextNewlines(text); }
 
 bool writeBytes(const fs::path& p, const std::string& bytes) {
     std::ofstream out(p, std::ios::binary | std::ios::trunc);

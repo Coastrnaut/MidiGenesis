@@ -1,0 +1,32 @@
+{
+  "method" : "percentile",
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 300,
+      "registered" : 10000
+    },
+    "BOOTSTRAP_SEED" : 
+    {
+      "given" : 11,
+      "registered" : 20261203
+    }
+  },
+  "row" : 
+  {
+    "effect" : "statistic",
+    "estimate" : 2.4499999999999997,
+    "interval" : [ 1.3325000000000005, 3.734166666666666 ],
+    "level" : 0.94999999999999996,
+    "method" : "percentile_bootstrap_ci",
+    "n_clusters" : 6,
+    "n_units" : 6,
+    "resamples" : 300,
+    "seed" : 11,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.bootstrap/1",
+  "statistic" : "mean"
+}

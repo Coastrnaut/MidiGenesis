@@ -389,6 +389,8 @@ def check_value(name, value, spec):
     if t == "string":
         if value is True:
             return "expects a value"
+        if not isinstance(value, str):  # a value from a --params JSON object
+            return "expects a string"
         if "enum" in spec and value not in spec["enum"]:
             return f"expects one of {', '.join(spec['enum'])}"
         if "pattern" in spec and not re.search(spec["pattern"], value):
@@ -511,7 +513,15 @@ def studio_request(catalog, rest, opts):
             raise OpError("usage", "op.usage.positional", f"unexpected word {t} after the options")
         name = t[2:]
         value = rest[i + 1] if i + 1 < len(rest) and not rest[i + 1].startswith("--") else True
-        if name not in HOST_OPTIONS and name != "json":
+        if name == "params":  # the host's generic --params JSON object: its keys are checked as the named params
+            try:
+                given = json.loads(value) if isinstance(value, str) else None
+            except ValueError:
+                given = None
+            if not isinstance(given, dict):
+                raise OpError("validation", "op.validation.params", "field params: expects a JSON object")
+            params.update(given)
+        elif name not in HOST_OPTIONS and name != "json":
             params[name] = value
         i += 1 if value is True else 2
     place_words(entry, extra_words, params)
@@ -1736,6 +1746,46 @@ class api:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod
+    def stats_adjust(client, *words, alpha: float = None, correction: str = None, data: str = None, ids: list = None,
+                     p: list = None, p_file: str = None, p_map: dict = None, q: float = None, registry: str = None,
+                     **host) -> Result:
+        return client.call("stats adjust", *words, **given(locals()))
+
+    @staticmethod
+    def stats_association(client, *words, ci: bool = None, clusters: list = None, data: str = None,
+                          effective_number: bool = None, groups: list = None, high: list = None, interval: bool = None,
+                          level: float = None, low: list = None, max_unknown: float = None, method: str = None,
+                          methods: dict = None, min_abs_rho: float = None, mu: float = None, pair_clusters: list = None,
+                          pearson: bool = None, rater1: list = None, rater2: list = None, records: list = None,
+                          resamples: int = None, seed: int = None, songs: list = None, table: dict = None,
+                          traits: dict = None, x: list = None, y: list = None, **host) -> Result:
+        return client.call("stats association", *words, **given(locals()))
+
+    @staticmethod
+    def stats_bootstrap(client, *words, clusters: list = None, data: str = None, effect: str = None,
+                        level: float = None, method: str = None, resamples: int = None, seed: int = None,
+                        statistic: str = None, units: list = None, **host) -> Result:
+        return client.call("stats bootstrap", *words, **given(locals()))
+
+    @staticmethod
+    def stats_describe(client, *words, **host) -> Result:
+        return client.call("stats describe", *words, **given(locals()))
+
+    @staticmethod
+    def stats_paired(client, *words, alpha: float = None, alternative: str = None, clusters: list = None,
+                     data: str = None, diffs: list = None, hl: bool = None, level: float = None,
+                     mde_power: float = None, reps: int = None, resamples: int = None, seed: int = None,
+                     test: str = None, tost_margin: float = None, zero_method: str = None, **host) -> Result:
+        return client.call("stats paired", *words, **given(locals()))
+
+    @staticmethod
+    def stats_proportion(client, *words, a: int = None, alpha: float = None, alternative: str = None, b: int = None,
+                         c: int = None, d: int = None, data: str = None, k: int = None, k1: int = None, k2: int = None,
+                         level: float = None, mde_power: float = None, n: int = None, n1: int = None, n2: int = None,
+                         p0: float = None, **host) -> Result:
+        return client.call("stats proportion", *words, **given(locals()))
+
+    @staticmethod
     def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
                      **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
@@ -1744,6 +1794,25 @@ class api:
     def theory_export_notes(client, *words, branch: str = None, humanize: str = None, out: str = None,
                             overwrite: bool = None, passage_id: str = None, **host) -> Result:
         return client.call("theory export-notes", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_check(client, *words, no_regenerate: bool = None, root: str = None, self_test: bool = None,
+                              **host) -> Result:
+        return client.call("theory fixtures check", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_check_definitions(client, *words, root: str = None, self_test: bool = None, **host) -> Result:
+        return client.call("theory fixtures check-definitions", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_generate(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
+                                 root: str = None, split: str = None, version: int = None, **host) -> Result:
+        return client.call("theory fixtures generate", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_write_manifest(client, *words, out: str = None, overwrite: bool = None, root: str = None,
+                                       **host) -> Result:
+        return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
     def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,

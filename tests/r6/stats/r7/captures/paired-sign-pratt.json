@@ -1,0 +1,25 @@
+{
+  "alternative" : "less",
+  "estimable" : true,
+  "method" : "sign_test",
+  "n" : 12,
+  "p" : 0.92700195312499845,
+  "p_greater" : 0.19384765625000167,
+  "p_less" : 0.92700195312499845,
+  "p_two_sided" : 0.38769531250000333,
+  "pairs" : 12,
+  "schema" : "mg.stats.paired/1",
+  "test" : "sign",
+  "test_result" : 
+  {
+    "n" : 12,
+    "negative" : 4,
+    "p_greater" : 0.19384765625000167,
+    "p_less" : 0.92700195312499845,
+    "p_two_sided" : 0.38769531250000333,
+    "positive" : 8,
+    "zeros" : 2
+  },
+  "zero_method" : "pratt",
+  "zeros" : 2
+}

@@ -232,6 +232,7 @@ void addBuiltinCommands(Registry& r) {
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
+    addTheoryFixturesCommands(r);  // MG-924..926
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696
     addValidityCommands(r);  // MG-722
@@ -241,6 +242,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
+    addStatsCommands(r);     // MG-898..MG-902
 }
 
 }  // namespace mg::studio

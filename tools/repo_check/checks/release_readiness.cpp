@@ -24,6 +24,7 @@
 #include "../../../tests/oracles/fileformat/sha256.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::repo_check {
 namespace {
@@ -442,11 +443,8 @@ bool runIdOk(const std::string& s) {
 }
 
 bool verifyName(const std::string& name) {
-#ifdef _WIN32
-    const std::string n = asciiLower(name);  // Path.rglob is case-insensitive on Windows
-#else
-    const std::string& n = name;
-#endif
+    // Path.rglob is case-insensitive on Windows
+    const std::string n = mg::platform::kCaseInsensitiveFileNames ? asciiLower(name) : name;
     return n.size() >= 12 && n.rfind("verify-", 0) == 0 && n.compare(n.size() - 5, 5, ".json") == 0;
 }
 
@@ -506,9 +504,7 @@ std::vector<std::string> Gate::workflowQt() {
     for (fs::directory_iterator it(base, ec), end; !ec && it != end; it.increment(ec)) {
         if (!it->is_regular_file(ec)) continue;
         std::string name = utf8(it->path().filename());
-#ifdef _WIN32
-        name = asciiLower(name);
-#endif
+        if constexpr (mg::platform::kCaseInsensitiveFileNames) name = asciiLower(name);
         if (!py::endsWith(name, ".yml")) continue;
         const std::string text = py::readText(it->path()).value_or("");
         for (std::sregex_iterator m(text.begin(), text.end(), re), e; m != e; ++m) vers.insert((*m)[1].str());

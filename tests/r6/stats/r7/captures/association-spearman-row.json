@@ -1,0 +1,33 @@
+{
+  "estimate" : 0.84054847518179154,
+  "method" : "spearman",
+  "n" : 9,
+  "overrides" : 
+  {
+    "BOOTSTRAP_RESAMPLES" : 
+    {
+      "given" : 200,
+      "registered" : 10000
+    },
+    "BOOTSTRAP_SEED" : 
+    {
+      "given" : 7,
+      "registered" : 20261203
+    }
+  },
+  "row" : 
+  {
+    "effect" : "spearman_rho",
+    "estimate" : 0.84054847518179154,
+    "interval" : [ 0.54082364959744711, 0.98611111111111116 ],
+    "level" : 0.94999999999999996,
+    "method" : "percentile_bootstrap_ci",
+    "n_clusters" : 9,
+    "n_units" : 9,
+    "resamples" : 200,
+    "seed" : 7,
+    "undefined" : 0,
+    "zeros" : 0
+  },
+  "schema" : "mg.stats.association/1"
+}
