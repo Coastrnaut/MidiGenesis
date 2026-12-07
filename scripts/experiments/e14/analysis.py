@@ -27,6 +27,15 @@ FAULTS = {  # one schedule entry on call 1 per fault, parameters per the MG-656 
 POLICIES = ("none", "rate_limit_only", "resilient")
 REPEATS = 10
 STATE_KEY, LABEL_KEY, CALLS_KEY = "terminal_state", "provider_class", "provider_calls"
+# Chore C21: the product prints no terminal_state, budget_reserved or form_check. The provider run manifest
+# (studio_provider.cpp dispatchProvider: outcome, error_code, attempt.state, provider_class, provider_calls) gives the
+# terminal state: "ok" when the reply was sent, else "failed:<fault>" from the error code each fault produces
+# (fault_injection_provider.cpp via providerErrorCode). budget_reserved = 1 while the attempt is still held (reserved or
+# dispatched), 0 once settled. form_check is not printed (read if a later build adds it).
+FAULT_OF_CODE = {"studio.provider.timeout": "timeout", "studio.provider.rate_limited": "rate_limited",
+                 "studio.provider.server_error": "server_error", "studio.provider.malformed_reply": "malformed_output",
+                 "studio.provider.refusal": "refusal", "studio.provider.malformed_response": "truncated_stream",
+                 "studio.provider.uncertain_delivery": "uncertain_delivery"}
 # Research review of MG-777 (major, 2026-12-05): under the owner rule a rate limit is the only auto-resendable fault;
 # timeout, server_error and truncated_stream are uncertain too. An automatic resend is more than 1 provider call in any
 # cell whose fault is not auto-resendable (every row except rate_limited).
@@ -80,7 +89,7 @@ def discover(catalog):
             continue
         args = (with_provider or examples or [["studio", *cmd["id"].split()]])[0]
         policy = "--retry-policy" if "--retry-policy" in args or "retry_policy" in props else None
-        return {"command": cmd["id"], "args": args, "policy_option": policy}
+        return {"command": cmd["id"], "args": args, "policy_option": policy, "out_option": "--out" if "out" in props else None}
     return None
 
 
@@ -99,19 +108,43 @@ def cell_args(adapter, sched_path, policy, song, outdir) -> list:
     return out + ["--provider", f"mock:{sched_path}", adapter["policy_option"], policy]
 
 
-def observe(code, env) -> dict:
+def run_manifest(obj):
+    """The first provider run manifest (an object with provider_calls and delivery) in the envelope, or None."""
+    if isinstance(obj, dict) and "provider_calls" in obj and "delivery" in obj:
+        return obj
+    for v in (obj.values() if isinstance(obj, dict) else obj if isinstance(obj, list) else []):
+        m = run_manifest(v)
+        if m is not None:
+            return m
+    return None
+
+
+def terminal_state(m):
+    if m.get("outcome") == "sent":
+        return "ok"
+    code = m.get("error_code")
+    return f"failed:{FAULT_OF_CODE.get(code, code)}" if code else None
+
+
+def mock_script(fault) -> dict:
+    """Chore C21: `--provider mock:` reads an mg.mock_script (one authored reply) that carries the R6-032 schedule."""
+    return {"format": "mg.mock_script", "version": 1, "name": f"e14-{fault}", "faults": schedule(fault),
+            "replies": {"format": "mg.authored_replies", "version": 1, "replies": [{"text": "{\"answer\": \"ok\"}"}]}}
+
+
+def observe(code, env, manifest=None) -> dict:
+    """A failed call's envelope carries only error.code; the run manifest (provider_class, provider_calls, attempt) is
+    in the result on success and in the --out file always (chore C21, real `studio provider send` output)."""
     obs = {"exit": code, "missing": []}
-    for name, key in (("state", STATE_KEY), ("label", LABEL_KEY), ("calls", CALLS_KEY)):
-        try:
-            obs[name] = find(env, key)
-        except KeyError:
-            obs[name] = None
-            obs["missing"].append(key)
-    for name in ("budget_reserved", "form_check"):
-        try:
-            obs[name] = find(env, name)
-        except KeyError:
-            obs[name] = None
+    m = run_manifest(env) or manifest or {}
+    if m.get("outcome") != "sent" and not m.get("error_code") and isinstance(env, dict) and env.get("error"):
+        m = dict(m, error_code=env["error"].get("code"))
+    attempt = m.get("attempt")
+    obs.update(state=terminal_state(m), label=m.get(LABEL_KEY), calls=m.get(CALLS_KEY), form_check=m.get("form_check"),
+               budget_reserved=None if not isinstance(attempt, dict) else int(attempt.get("state") in
+                                                                             ("reserved", "dispatched")))
+    obs["missing"] = [k for k, v in ((STATE_KEY, obs["state"]), (LABEL_KEY, obs["label"]), (CALLS_KEY, obs["calls"]))
+                      if v is None]
     return obs
 
 
@@ -187,7 +220,7 @@ def analyze(ctx):
         sched_dir.mkdir(parents=True, exist_ok=True)
         for fault in FAULTS:
             path = sched_dir / f"e14-{fault}.json"
-            path.write_text(json.dumps(schedule(fault), indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(mock_script(fault), indent=1, sort_keys=True) + "\n", encoding="utf-8")
             for policy in POLICIES:
                 cell = f"{fault}|{policy}"
                 outdir = ctx.out_dir / "cells" / f"{fault}-{policy}"
@@ -195,13 +228,15 @@ def analyze(ctx):
                 args = cell_args(adapter, path, policy, song, str(outdir))
                 runs = []
                 for i in range(1 + REPEATS):
-                    code, env = ctx.studio("release", "midigenesis_ws", args)
+                    out = outdir / f"run-{i}.json"
+                    extra = [adapter["out_option"], str(out)] if adapter.get("out_option") else []
+                    code, env = ctx.studio("release", "midigenesis_ws", args + extra)
                     if code is None or env is None:  # pre-declared technical failure: timeout or crash
                         exclusions += 1
                         ctx.exclude(f"{cell}#{i}", "timeout" if code is None else f"crash exit {code}")
                         runs = None
                         break
-                    runs.append(observe(code, env))
+                    runs.append(observe(code, env, json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None))
                 if runs is None:
                     observations[cell] = {"status": "excluded:technical_failure"}
                 else:
