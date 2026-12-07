@@ -11,6 +11,18 @@
 Plan of record: `docs/lab/engineering/rounds/round7/round7-plan.md`, MG-969 entry and acceptance item (h); research
 acceptance: `docs/lab/paper/v2/equivalence-checklist.md` section 6. Base: MG-966 (same branch).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is a reversible lead default.
+
+- Q: Is `mg_unittest_parallel.py`, which nothing runs today, converted or removed? → A: Removed with a proof file (zero callers in the configured test list and in tests/, cmake/, tools/ and scripts/); converting a helper with no caller would add untested code, and T4 covers only harnesses that run retained Python.
+- Q: What does the converted metre reader print, and when? → A: The same two lines as today (`timesig=<metre>` first, then the information line), both written only after every track was read; a file that cannot be read prints an `error:` line and exits 1.
+- Q: How is the honesty reason of the metre tests kept once the program key becomes the test runner? → A: The `midi-info` entry of honesty-reasons.json changes from a `programs` key to a `match` on the test names `cli\.generate_profile_metre_.*_check`, keeping its reason text with the file name updated.
+- Q: Which guard do the metre tests get without Python? → A: The whole metre block (three generate tests and three checks) loses the `Python3_EXECUTABLE` guard; old guard `Python3_EXECUTABLE`, new guard `none`, recorded on the map's `guard:` line.
+- Q: How does `cli.r6_export_report` keep its self-check that a removed golden item is detected? → A: The converted check removes each golden item in memory on its own reading of the golden file and requires the comparison to fail naming it; no modified copy is committed, and `--write-golden` stays a developer mode CTest never runs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Users: maintainers of the command lines (`midigenesis`, `midigenesis_ws`), the gating lead (unchanged test names and
@@ -126,7 +138,8 @@ or test command today; it is removed with a proof that nothing runs it, and the 
   export, the planted export project), never from product code; every hash the checks compute uses the test-only
   sha256 and every JSON comparison the test-only JSON reader of MG-966.
 - **FR-004**: The metre reader MUST read the whole file with its own test-only SMF reader (never the product SMF code)
-  and print `timesig=` only after every track was read.
+  and print `timesig=<metre>` and then the information line only after every track was read; an unreadable file
+  prints `error: <reason>` and exits 1.
 - **FR-005**: Each converted file MUST have an exact assertion map and a mutation case file (baseline, every planted
   case of the old check, such as the golden-item removal self-check, one planted output defect per check, one inverted
   condition per assertion group) with a mutation log where old and new both fail every mutation case.
@@ -140,7 +153,7 @@ or test command today; it is removed with a proof that nothing runs it, and the 
 - **FR-009**: Each old file MUST be deleted only in the commit that adds its replacement (or its removal proof) and
   evidence, with its line removed from the pending list of `governance.r6_no_python_tooling` and its program name
   removed from tests/r6/end_user_paths/honesty-reasons.json, so `governance.r6_test_honesty` stays green; the metre
-  tests get a reason entry by test name that keeps the old reason's meaning.
+  tests' `midi-info` entry becomes a `match` on `cli\.generate_profile_metre_.*_check` with the same reason.
 - **FR-010**: `cli.r6_export_report_every_path` and `cli.r6_journeys` MUST keep passing unchanged (only a comment line in
   journeys.cmake changes).
 - **FR-011**: No provider call, network connection, registered input or holdout access; mg_core stays Qt-free.
