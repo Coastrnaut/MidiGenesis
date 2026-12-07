@@ -142,6 +142,8 @@ merge.
   replicate is counted, not dropped silently.
 - A recorded studio result that lacks a required key: technical failure (exit 5) naming the key and the recorded file
   (no default, no dropped row); an optional key (per the emitter citation) keeps the old default; an empty value the product emitted (empty list, null, empty string) is kept as is.
+- E07: a malformed SMF that smf.py accepted with lost notes but the strict studio reader refuses (exit 5): the unit
+  keeps its counted loss, or the difference is declared with research sign-off (FR-020); never silently unobserved.
 - No registered entry runs on registered inputs in this feature; the holdout, its backup and the sealed briefs are
   never read.
 
@@ -227,6 +229,13 @@ merge.
   real-shaped inputs that carry every required key. Each entry gets one planted missing-key case on a required key.
 - **FR-019**: E44's census and labels MUST port the behaviour fixed by chore C29 once C29 is on main (implementation
   waits for it; the report says so).
+- **FR-020**: E07 reader parity (research acceptance, 2026-12-07): the old smf.py reader and the studio SMF reader
+  (`studio smf dump`, and `studio smf diff`, which reads the same way) MUST be run on studio exports of D/S inputs and on
+  planted malformed files. Every file the old reader accepted with lost notes MUST give the same lost-note count on the
+  new path, or equivalence/e07.md declares it a rule-driven difference with research sign-off. The strict reader's
+  exit 5 MUST NOT turn a unit whose loss the old script counted into an unobserved one. Where an old entry raised, the
+  technical_failure record produced by exit 5 MUST match what the old raise produced: a crash never becomes an excluded
+  unit and an excluded unit never becomes a crash (condition 5).
 
 ### Key Entities
 

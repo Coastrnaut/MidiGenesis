@@ -87,3 +87,11 @@
   `or None`); class each key from the product emitter (required: written on every path; optional: src file:line of the
   omitting path and condition); add optional keys with citations to the contract and list every default with its class
   in the equivalence reports (condition 10, FR-018)
+- [ ] T030 [US2] Reader parity for E07 (FR-020): run old smf.py and `studio smf dump` / `smf diff --what notes` on studio
+  exports of D/S inputs and on planted malformed files (truncated track, bad running status, unmatched note-off, wrong
+  chunk length) in tests/evidence/entries/m3/; table per file: old accepted?, old lost notes, new exit, new lost notes;
+  equal counts required, any exit-5 refusal of an old-accepted file listed in equivalence/e07.md as a rule-driven
+  difference awaiting research sign-off; a test fails if a counted-loss unit becomes unobserved without that listing
+- [ ] T031 Raise parity (FR-020, condition 5): for each old raise path of E07 (and E01/E44 where the old code raised),
+  plant the input and compare the old record with the new exit-5 technical_failure record (crash stays crash, excluded
+  stays excluded) in tests/evidence/entries/m3/; list the cases in the equivalence reports

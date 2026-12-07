@@ -92,3 +92,12 @@ B1/B2
 - Recheck notes: the earlier optional-key items were met only by judgement (E64's `unknown` was wrongly called optional;
   registry_report.cpp:51 emits it on every path). Fixed: FR-018 restated per condition 10, contracts corrected and
   cited, task T029 inventories every old default with emitter citations. All items met.
+
+## E07 reader parity recheck (2026-12-07)
+
+- [x] CHK036 Are the E07 reader-parity inputs (D/S exports plus planted malformed files), the equal lost-note criterion,
+  the sign-off route for differences and the no-silent-unobserved rule specified? [Completeness, Spec §FR-020, §Edge Cases]
+- [x] CHK037 Is the old-raise vs exit-5 record equivalence (crash vs excluded preserved) specified? [Consistency, Spec §FR-020]
+
+- Recheck notes: before FR-020 neither the reader parity nor the raise parity was required (CHK021 E07 edge cases and
+  CHK019 failure paths were incomplete for them); FR-020, an edge case and tasks T030/T031 added. All items met.
