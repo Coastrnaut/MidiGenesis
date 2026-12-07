@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E50 diagnostic fix effectiveness and E04 detector calibration to the CLI with their equivalence proofs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-942-944-migration-wave5` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/943-mg-943-migrate-e50-e04-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Both entries use M1's entry framework (tools/evidence/entries) and MG-942's shared R1 (`--root`, `--stage`), R8
+(analysis_error record) and T005 (raw-table writer). Each script sets `EVIDENCE_ENTRY` and keeps only the step list.
+
+- **E50**: steps = `--help` (recorded), `mgl diagnostics --list`, then per error code (registry order): `mgl diagnostics
+  --explain C`, `entry analyze --entry E50 --stage seed --code C` (writes items/<code>--example.mgl and the song
+  candidates, says whether the explain gave a plan example), `mgl validate --mgl EXAMPLE --fixes`, `entry analyze
+  --stage reachable --code C` (first error equals C?), and when reachable `mgl validate` per song candidate; then per
+  item and arm `mgl repair --mgl F --provider mock --info code|locator|hint|fix`; then one full analysis. e50.cpp
+  reproduces build_items, the repairer pin, items.json, raw.json, contrasts, McNemar rows, per-code.json, rates and
+  the outcome; cluster counts go to the runner's MG-721 gate.
+- **E04**: steps = `--help`, `studio corpus census` and `corpus read --kind cell` (declared calls replacing corpus.py),
+  `entry analyze --entry E04 --stage plan` (case grid, seeds, negative targets with files, MG-286 list or reason), then
+  per case `lab plant ... --labels-out --overwrite`, the occurrence check, `lab detect` motif and development, the screen
+  reference preparation and `screen`, and per (song, transform) the negatives for sources a, b, c; then one full
+  analysis. e04.cpp reproduces positive_result, the negative flags, cases.json, recall, recall by transform, false
+  positives, AUC, calibration, primary test, outcome.
+
+Equivalence via `mg_evidence equiv run` (E50: S; E04: D, P); reports equivalence/e50.md and e04.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset), Python 3.12 step lists (`python -I` in tests)
+**Primary Dependencies**: M1 entry framework; MG-942 R1/R8/T005; mg_core statistics (`mg::xstats`: clusterMeanT,
+signTest, clusterBootstrapCi, bootClusterIndexed, limits, wilson, mcnemarExact); MG-909 recording; MG-913 `studio
+corpus census|read`; studio `mgl diagnostics|validate|repair`, `lab plant|detect`, `screen`
+**Storage**: run folder files; repository files read-only via `--root`
+**Testing**: CTest `research.r7_equiv_e50`, `research.r7_equiv_e04` (shared C++ program, cmake -P equivalence step);
+existing `research.r6_e50` (1800 s) and `research.r6_e04` (600 s), load path only changed
+**Target Platform**: Windows x64 for runs of record; portable C++
+**Project Type**: CLI tooling plus experiment step scripts
+**Performance Goals**: tests within the existing timeouts (E50 1800 s, E04 600 s)
+**Constraints**: byte-identical run files; Qt-free; offline; mock provider only (0 USD, never resent); never registered
+inputs or the holdout; seeded draws only through the stats port generators
+**Scale/Scope**: two entries; about 110 + 115 lines of Python, about 500 (e50.cpp) + 550 (e04.cpp) lines of C++
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: mock provider in process, 0 USD, no network |
+| III Modular, safe integrations | pass: no provider path; mg_evidence Qt-free |
+| IV Verified MIDI correctness | pass: no MIDI handling in the entry code |
+| V Test-first, evidence-backed | pass: pinned, refusal, failing-verdict, equivalence tests |
+| VI Honest, measurable quality | pass: S estimates never reported; E04 pre-run-row gap disclosed, not hidden |
+| VII Provenance, privacy, license | pass: items.json paths shortened; no home paths; holdout never read |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/943-mg-943-migrate-e50-e04-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entry-e50.md, contracts/entry-e04.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e50.cpp, e04.cpp   # new
+tools/evidence/entries/entry.h/.cpp       # two declarations, two allEntries() lines
+tools/evidence/CMakeLists.txt             # two source lines
+scripts/experiments/e50/analysis.py, e04/analysis.py   # step lists
+tests/evidence/entries/e50/, e04/         # S/D/P fixtures, D9 captures
+tests/evidence/entries/test_entries.cpp   # E50/E04 cases (shared program)
+tests/r6/e50/test_e50.py, tests/r6/e04/test_e04.py     # load path only
+tests/r6/experiments.cmake                # research.r7_equiv_e50/e04
+docs/lab/engineering/rounds/round7/equivalence/e50.md, e04.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: new files only, plus registration lines in the shared M1 files.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
 | Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+|---|---|---|
+| E50 `seed`/`reachable` stages (two analysis calls per code) | later validate calls depend on the example's first error | a Python check would read studio output and hold the seeding text rules |
+| E04 `plan` stage plus two declared corpus calls | case/negative selection and the MG-286 list are logic; corpus.py is replaced by MG-913 | keeping selection in Python breaks the 120-line limit and the no-logic rule |
+| E04 occurrence check stays in Python (one line) | the detect calls exist only when labels hold an occurrence | 672 extra analysis calls for a one-line control check |
+| E04 mid-rank AUC kept in e04.cpp | oracle code used inside the bootstrap; byte-identical draws and values | substituting auc_mann_whitney could change the float result |
