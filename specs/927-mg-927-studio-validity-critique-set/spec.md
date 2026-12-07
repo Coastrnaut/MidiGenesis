@@ -1,131 +1,149 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `studio validity critique-set write|check` (MG-701 set in C++)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-927-929-validity-sets` (spec directory `927-mg-927-studio-validity-critique-set`)
 
-**Created**: [DATE]
+**Created**: 2026-12-07
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-927, Round 7 group G5b "Validity sets" (docs/lab/engineering/rounds/round7/round7-plan.md section G5b,
+binding conditions (a), (b), (e), (f) I3). Port the MG-701 critique validation set generator and its check
+(`scripts/experiments/validity.py` critique part, about 508 lines) into the Qt-free core behind a studio command,
+proven equivalent to the Python on the committed set and planted inputs, with the generator independent of the
+critique checker (research inventory review I3), checked by the new list-driven CTest
+`governance.r7_generator_independence`.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Regenerate the frozen critique validation set (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The research lead (or a later migrated E48 script) regenerates the MG-701 critique validation set from its stored
+facts and the frozen template list with one studio command and gets exactly the committed files.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: E48 (critique checker validity) scores against this set; the set must regenerate byte for byte
+from C++ before the Python generator can be removed (Round 7 removal group).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run `studio validity critique-set write` with the committed `facts.json` and template list into
+an empty folder and compare the three written files with `tests/r6/critique/validation_set` byte for byte.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the committed `facts.json` and `critique_templates.json`, **When** `critique-set write --facts F
+   --templates T --out DIR` runs, **Then** `statements.jsonl`, `README.md` and `manifest.json` in DIR are
+   byte-identical to the committed MG-701 files, and the result reports 600 statements, the counts per label and per
+   class, the set sha256 and each written file's sha256 and size.
+2. **Given** an output folder that already holds the files, **When** write runs without `--overwrite`, **Then** it is
+   refused with `studio.output.exists` (exit 7) and nothing is written.
+3. **Given** a template list whose pools cannot produce a statement class (no facts of a kind), **When** write runs,
+   **Then** it fails with `studio.validation.critique_set` (exit 5) naming the empty pool, and nothing is written.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Check a set folder against a fresh regeneration (Priority: P1)
 
-[Describe this user journey in plain language]
+The research lead checks that a critique set folder is intact: every file equals a fresh regeneration, the manifest
+hashes match and each statement obeys its construction-label rule.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: A silent edit of the set would invalidate E48; the check is the guard (today
+`governance.r6_critique_validation_set`).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Run `critique-set check` on the committed folder (outcome `matches`), then on planted copies
+(each planted defect reported).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the committed folder, **When** `critique-set check --set DIR --templates T` runs, **Then** the outcome is
+   `matches` with zero problems (exit 0).
+2. **Given** a copy with one changed label, an edited text, a removed statement, an altered number inside its
+   precision, a wrong_bar at the true section, a wrong_direction equal to the fact, an invented name that is a registry
+   id, one form family in a class, or a changed listed file, **When** check runs, **Then** the outcome is `differs`
+   (exit 0) and the problems list holds the same problem text the Python check gives for that planted case.
+3. **Given** a folder missing a listed file, **When** check runs, **Then** it fails with `studio.io.critique_set`
+   (exit 3) naming the file.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The generator never depends on the critique checker (Priority: P1)
 
-[Describe this user journey in plain language]
+Research needs proof that labels come only from templates and stored facts, never from the critique checker or the
+critique fault code it uses (inventory review I3).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: A dependency would make E48 circular (the checker would validate itself).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `governance.r7_generator_independence` walks the include graph of the generator sources and the
+symbols they name, fails on a planted dependency, and lists each generator in one line so G5a can add MG-924.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the generator sources, **When** the CTest runs, **Then** no header reached from them (transitively, inside
+   the repository) is a forbidden checker header and no forbidden checker symbol is named; it prints OK.
+2. **Given** a planted copy of a generator source that includes the critique fault header, and one that names a
+   checker function without the header, **When** the CTest's self-test runs, **Then** each is reported.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `facts.json` or the template list is not valid JSON: `studio.parse.critique_set` (exit 4).
+- A template slot that a statement cannot fill (unknown placeholder): `studio.validation.critique_set` (exit 5).
+- 1,000 draws without a new statement text for a template: `studio.validation.critique_set` naming the template.
+- CRLF line endings in inputs are read as LF (as the Python `read_lf`).
+- Paths never appear in the result; the manifest names files by their fixed repository-relative names.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio validity critique-set write` MUST regenerate `statements.jsonl`, `README.md` and
+  `manifest.json` from a facts file and a template list with exactly the MG-701 rules: the seeded stream
+  (xoshiro256** seed 20261203), pools, plan order, round-robin templates, up to 1,000 redraws per statement, surface
+  forms, number formats, the Fisher-Yates shuffle and ids S-0001.., and the Python JSON layout of each file.
+- **FR-002**: Labels MUST come only from the template list's class-to-label table; the generator MUST NOT read,
+  include or call any critique checker, critique fault, matcher or splitter code.
+- **FR-003**: `studio validity critique-set check` MUST report, as a list of problem strings in the Python wording: each
+  file that differs from a fresh regeneration (first differing line and statement id), each listed file whose sha256
+  differs from the manifest, and the statement rule problems of `crit_statement_problems` (counts, labels, source
+  facts, stated numbers and precision, sections, directions, invented names, surface-form families and the 25%
+  template share).
+- **FR-004**: check outcome MUST be `matches` when there is no problem and `differs` otherwise, exit 0 in both cases.
+- **FR-005**: The Python AST import scan and the git freeze-order check of the Python check MUST be replaced by
+  `governance.r7_generator_independence` (FR-007) and stay out of the command (the studio launches no process).
+- **FR-006**: Both commands MUST be registered once in the studio command table (both hosts) with the mg.studio.cli/1
+  envelope, the exit-code table, a closed parameter schema, an output schema, catalog examples, the regenerated catalog
+  page and the generated client wrapper; side effect `read` for check and `write` for write (files only, never the
+  workspace); no song needed.
+- **FR-007**: CTest `governance.r7_generator_independence` MUST check, for every generator in its list (one line per
+  generator: name, source files, forbidden header patterns, forbidden symbols), the transitive repository include graph
+  and the symbols named by the sources, fail on any hit, and run self-test cases with a planted include and a planted
+  symbol that must each be reported.
+- **FR-008**: The result MUST be canonical JSON (sorted keys, LF, shortest round-trip floats) and hold no clock, host
+  name or absolute path.
+- **FR-009**: Tests MUST use only the committed MG-701 set, hand-built and planted inputs; never registered evaluation
+  inputs, never out/r6-holdout or its backup.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Facts file**: `midigenesis.r6.critique_facts.v1`, per song its sections and metric, located and direction facts.
+- **Template list**: `midigenesis.r6.critique_templates.v1`: labels per class, counts, hedges, aliases, invented
+  metric names, templates (id, class, kind, number format, forms, pattern), checker paths.
+- **Statement**: id, song, text, class, label, forms, template, source_fact, stated number (number, precision, text),
+  stated section, stated direction, stated metric.
+- **Manifest**: `midigenesis.r6.critique_validation_manifest.v1`: files (path, sha256, size), counts, set sha256.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: write reproduces all three committed files byte for byte (3 of 3 sha256 equal, set sha256 equal to the
+  committed manifest).
+- **SC-002**: check reports 0 problems on the committed set and reports each of the 9 planted data defects of the
+  Python self-test (9 of 9).
+- **SC-003**: The independence check passes on the real sources and reports 2 of 2 planted dependencies.
+- **SC-004**: `ctest -R "^(core\.r7_critique_set|cli\.r7_critique_set|governance\.r7_generator_independence)$"` passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The committed MG-701 files and the template list stay byte-unchanged (frozen; this feature only reads them).
+- The two Python self-test cases about imports and path literals belong to the AST scan, which the independence CTest
+  replaces (FR-005); they are covered by its planted cases.
+- `critique capture` (one-time authoring from a binary) is not ported: it is not on any run path and needs a process
+  launch; it stays in Python until the removal group decides.
+- The Python remains until the removal group (MG-963..965); this feature does not edit it.
