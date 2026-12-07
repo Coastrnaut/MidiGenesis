@@ -117,7 +117,14 @@ def rng_pins():
     samples = []
     for seed, n, k in ((7, 10, 3), (7, 100, 30), (8, 1000, 512), (9, 50, 50), (10, 4096, 6)):
         samples.append({"seed": seed, "n": n, "k": k, "result": random.Random(seed).sample(range(n), k)})
-    return {"schema": "mg.stats.r7.pins.rng/1", "seeds": SEEDS, "draws": DRAWS, "sequences": seqs, "sample": samples}
+    # MG-905: betavariate (both gammavariate branches) for the coverage simulation's beta-binomial rates
+    beta = []
+    for a, b in ((2.7, 6.3), (0.7, 1.6333333333333333), (1.0, 2.0)):
+        r = random.Random(20261203)
+        lines = [repr(r.betavariate(a, b)) for _ in range(1000)]
+        beta.append({"seed": 20261203, "alpha": a, "beta": b, "draws": 1000, "sha256": digest(lines), "first": lines[:5]})
+    return {"schema": "mg.stats.r7.pins.rng/1", "seeds": SEEDS, "draws": DRAWS, "sequences": seqs, "sample": samples,
+            "betavariate": beta}
 
 
 class _Recording(S.RandomStream):

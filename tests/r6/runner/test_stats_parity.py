@@ -825,6 +825,93 @@ def power_checks(exe):
     return bad, n
 
 
+# ---- MG-904: `studio stats multiverse` against stats.py, field by field, SVG bytes included ----
+def multiverse_checks(exe):
+    """Every planted case of multiverse_reference.json and the make_pins edge tables (first_seed, cluster_percentile
+    with min_clusters below and above, no usable unit, all-equal estimates, invalid names), written as files; the
+    refusals of multiverse_main and E39; a planted perturbation."""
+    import hashlib
+    sys.path.insert(0, str(ROOT / "tests" / "r6" / "stats" / "r7"))
+    import make_pins  # noqa: E402  (the oracle side of the pins; imports only stats.py)
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "multiverse_reference.json").read_text(encoding="utf-8"))["cases"]
+    tables = [(n, c["declaration"], c["raw"]["rows"], c["frozen_estimate"]) for n, c in ref.items()]
+    tables += make_pins.multiverse_synthetic()
+    bad, n = [], 0
+    with tempfile.TemporaryDirectory(prefix="mg904-parity-") as tmp:
+        t = Path(tmp)
+
+        def files(name, decl, rows, sha=None, **extra):
+            raw = (json.dumps({"schema": "mg.multiverse.raw/1", "rows": rows}, indent=1) + "\n").encode("utf-8")
+            (t / f"{name}-raw.json").write_bytes(raw)
+            d = dict(decl, raw_sha256=sha or hashlib.sha256(raw).hexdigest(), **extra)
+            (t / f"{name}-decl.json").write_text(json.dumps(d), encoding="utf-8")
+            return d, ["--declaration", str(t / f"{name}-decl.json"), "--raw", str(t / f"{name}-raw.json")]
+
+        def expected(decl, rows, frozen, source="declaration"):
+            curve = S.specification_curve(decl, rows, frozen, source)
+            svg = S.curve_svg(curve)
+            raw_sha = decl["raw_sha256"]
+            over = {}
+            if decl.get("resamples", S.MULTIVERSE_RESAMPLES) != S.MULTIVERSE_RESAMPLES:
+                over["MULTIVERSE_RESAMPLES"] = {"registered": S.MULTIVERSE_RESAMPLES, "given": decl["resamples"]}
+            return clean({"schema": "mg.stats.multiverse/1", "curve": curve, "svg": svg,
+                          "svg_sha256": hashlib.sha256(svg.encode("utf-8")).hexdigest(), "raw_sha256": raw_sha, "overrides": over})
+
+        for name, decl, rows, frozen in tables:
+            d, args = files(name, decl, rows, frozen_estimate=frozen)
+            problems = S.validate_multiverse(d, rows)
+            code, env = studio(exe, "stats", "multiverse", *args)
+            n += 1
+            if problems:
+                msg = (env.get("error") or {}).get("message", "")
+                if code != 2 or msg != "; ".join(problems):
+                    bad.append(f"multiverse {name}: stats.py refuses {problems}; command exit {code} {msg!r}")
+                continue
+            if code != 0 or not env.get("ok"):
+                bad.append(f"multiverse {name}: exit {code} {env.get('error')}")
+                continue
+            want, diffs = expected(d, rows, frozen), []
+            exact_diff(f"multiverse/{name}", env["result"], want, diffs)
+            bad += diffs
+            n += sum(1 for _ in _leaves(want))
+        # result.json and manifest paths, and the refusals (stats.py multiverse_main and E39 texts)
+        case = ref["robust"]
+        d, args = files("robust", case["declaration"], case["raw"]["rows"])
+        (t / "result.json").write_text(json.dumps({"primary": {"estimate": case["frozen_estimate"]}}), encoding="utf-8")
+        (t / "manifest.json").write_text(json.dumps({"raw_tables": {"raw.json": d["raw_sha256"]}}), encoding="utf-8")
+        code, env = studio(exe, "stats", "multiverse", *args, "--result", str(t / "result.json"), "--manifest", str(t / "manifest.json"))
+        diffs = []
+        exact_diff("multiverse/robust-result", env.get("result", {}), expected(d, case["raw"]["rows"], case["frozen_estimate"], "result.json"), diffs)
+        bad += diffs if code == 0 else [f"multiverse robust with result.json: exit {code} {env.get('error')}"]
+        (t / "other.json").write_text(json.dumps({"raw_tables": {"raw.json": "f" * 64}}), encoding="utf-8")
+        (t / "missing.json").write_text(json.dumps({"raw_tables": {"not_representable": "planted"}}), encoding="utf-8")
+        (t / "result-other.json").write_text(json.dumps({"primary": {"estimate": -1.0}}), encoding="utf-8")
+        _, sha_args = files("sha", case["declaration"], case["raw"]["rows"], sha="0" * 64, frozen_estimate=1.0)
+        _, fz_args = files("fz", case["declaration"], case["raw"]["rows"], frozen_estimate=2.75)
+        refusals = [
+            (sha_args, "raw table sha256 differs from the declaration (copied from the run's manifest)"),
+            (args + ["--manifest", str(t / "missing.json"), "--params", '{"frozen_estimate": 1}'], "raw table not listed in the source manifest (raw_tables)"),
+            (args + ["--manifest", str(t / "other.json"), "--params", '{"frozen_estimate": 1}'],
+             f"raw table sha256 {d['raw_sha256']} differs from the source manifest {'f' * 64}"),
+            (args, "no frozen estimate: no result.json and no frozen_estimate in the declaration"),
+            (fz_args + ["--result", str(t / "result-other.json")], "frozen_estimate in the declaration differs from result.json"),
+            (fz_args + ["--params", '{"frozen_estimate": 1.0}'], "frozen_estimate param differs from the declaration"),
+        ]
+        for words, why in refusals:
+            code, env = studio(exe, "stats", "multiverse", *words)
+            n += 1
+            if code != 2 or (env.get("error") or {}).get("message") != why:
+                bad.append(f"multiverse refusal {why!r}: exit {code} {env.get('error')}")
+        # planted perturbation: one changed stats.py value must be reported
+        code, env = studio(exe, "stats", "multiverse", *fz_args)
+        planted, caught = expected(dict(d, frozen_estimate=2.75), case["raw"]["rows"], 2.75), []
+        planted["curve"]["summary"]["same_sign_share"] -= 1e-12
+        exact_diff("planted", env.get("result", {}), planted, caught)
+        if len(caught) != 1:
+            bad.append(f"planted multiverse perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -865,9 +952,10 @@ def main():
         s_bad, s_n = association_checks(a.studio_core)
         b_bad, b_n = adjust_bootstrap_checks(a.studio_core)
         w_bad, w_n = power_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad + w_bad]
+        m_bad, m_n = multiverse_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad + w_bad + m_bad]
         r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
-                   f"{s_n} stats association values, {b_n} stats adjust/bootstrap values and {w_n} stats power values equal to stats.py; "
+                   f"{s_n} stats association values, {b_n} stats adjust/bootstrap values, {w_n} stats power values and {m_n} stats multiverse values equal to stats.py; "
                    f"{len(DATA_ROUTED)} cases outside the inline schema subset given as --data")
     for f in failures:
         print("error:", f)

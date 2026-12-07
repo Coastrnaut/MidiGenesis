@@ -73,6 +73,8 @@ public:
     std::uint64_t randbelow(std::uint64_t n);  // _randbelow_with_getrandbits, n > 0
     std::uint64_t randrange(std::uint64_t start, std::uint64_t stop);  // start + randbelow(stop - start)
     double gauss(double mu = 0.0, double sigma = 1.0);
+    double gammavariate(double alpha, double beta);  // MG-905: CPython 3.12 (Cheng; alpha == 1; Ahrens-Dieter GS)
+    double betavariate(double alpha, double beta);   // MG-905: CPython 3.12 (0.0 when the first gamma draw is 0)
     // random.sample(range(n), k): the chosen indices in draw order (k <= n).
     std::vector<std::size_t> sampleIndices(std::size_t n, std::size_t k);
 
@@ -310,5 +312,27 @@ std::vector<std::string> validateMultiverse(const Json& decl, const Json& rows);
 // stats.py `specification_curve(decl, rows, frozen_estimate, frozen_source)` (mg.multiverse.curve/1).
 Json specificationCurve(const Json& decl, const Json& rows, const Json& frozenEstimate, const std::string& frozenSource = "declaration");
 std::string curveSvg(const Json& curve);           // stats.py `curve_svg(curve)`, byte for byte
+
+// ---------------------------------------------------------------- method validation and re-binding (MG-905)
+// stats.py REFERENCE_CALLS, check_reference, the coverage simulation and validated_methods, with the method ids bound to
+// the C++ functions (Round 7 Q1 option A). stats.py stays the parity oracle.
+struct MethodBinding {
+    std::string id, oracle, cppFunction, command;
+};
+const std::vector<MethodBinding>& methodBindings();      // VALIDATED_METHODS order
+Json referenceCall(const std::string& id, const Json& args);  // REFERENCE_CALLS[id](args); null Json for an unknown id
+std::vector<std::string> checkReference(const Json& doc);     // `check_reference(doc)` failure texts
+struct SimCell {
+    int cell;
+    std::string statistic;
+    double icc;
+    int k;
+};
+std::vector<SimCell> simCells();                               // `sim_cells()`
+std::pair<bool, std::optional<bool>> simReplication(const SimCell& cell, int rep, int resamples = 999);
+Json runSimulation(int workers = 4, int reps = 1000);          // `run_simulation()`: the coverage record
+// `validated_methods(reference_dir, record)` re-bound: function = C++ name, plus command, oracle, deviations, notes.ported.
+// record: the parsed coverage record or null Json.
+Json validatedMethodsDocument(const std::string& referenceDir, const Json& record);
 
 }  // namespace mg::xstats
