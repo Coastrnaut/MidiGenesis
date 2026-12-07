@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-cards.schema.json",
+  "title": "mg_evidence cards fold|check results (MG-912, Round 7)",
+  "description": "Results of `mg_evidence cards fold|check [--summary-only]`, equal to the documents of `evidence.py validity write|check|summary-check` (mg.r6.validity/1). fold writes results/validity/E-*.json and index.json, the metric cards through `studio metrics card` and validity-summary.md. Verdicts are outcomes with exit 0.",
+  "oneOf": [{"$ref": "#/$defs/fold"}, {"$ref": "#/$defs/check"}, {"$ref": "#/$defs/summary"}],
+  "$defs": {
+    "counts": {
+      "type": "object", "required": ["failing", "redundant", "undetermined", "untested"], "additionalProperties": false,
+      "properties": {"failing": {"type": "integer"}, "redundant": {"type": "integer"},
+                     "undetermined": {"type": "integer"}, "untested": {"type": "integer"}}
+    },
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "fold": {
+      "type": "object", "required": ["schema", "outcome", "folded", "refused", "not_run", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "mg.r6.validity/1"}, "outcome": {"const": "complete"},
+        "folded": {"$ref": "#/$defs/strings"}, "not_run": {"$ref": "#/$defs/strings"},
+        "refused": {"type": "array", "items": {"type": "object", "required": ["entry", "reason"]}},
+        "counts": {"$ref": "#/$defs/counts"}
+      }
+    },
+    "check": {
+      "type": "object", "required": ["schema", "outcome", "broken", "stale", "counts"], "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "mg.r6.validity/1"}, "outcome": {"enum": ["ok", "stale", "broken"]},
+        "broken": {"$ref": "#/$defs/strings"}, "stale": {"$ref": "#/$defs/strings"}, "counts": {"$ref": "#/$defs/counts"}
+      }
+    },
+    "summary": {
+      "type": "object", "required": ["schema", "outcome", "counts", "findings"], "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "mg.r6.validity/1"}, "outcome": {"enum": ["ok", "stale"]},
+        "counts": {"$ref": "#/$defs/counts"}, "findings": {"$ref": "#/$defs/strings"}
+      }
+    }
+  }
+}
