@@ -639,6 +639,32 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 18:20 EST, Mac: **MAC-TEST-022 (keyboard and shortcut text): causes. One is a real macOS product gap.**
+  - **Product text is right; three tests expect Windows text.** The product shows keys with
+    `QKeySequence::NativeText`, which on macOS gives ⌘/⌥/⌃ symbols, untranslated. The tests hard-code Windows
+    spellings:
+    - `test_shortcut_help.cpp:158-159` expects "Strg" (German Ctrl);
+    - `test_first_run_accessibility.cpp:271` expects "Ctrl+Enter" (macOS shows "⌘↵");
+    - `test_generator_browser.cpp:313` expects "Alt+" (macOS shows "⌥").
+    - **Fix (test only, Windows output unchanged):** compare with
+      `QKeySequence(...).toString(QKeySequence::NativeText)`, as `test_shortcut_help.cpp:157` already does, and keep the
+      literal checks under `!platform::kMacOS` (or `#ifndef Q_OS_MACOS`).
+  - **`test_keyboard_action_map`** ("no open menu at step 1 of Alt+V, P, T"): macOS menus have no Alt mnemonics; the
+    menu bar is reached with ⌃F2.
+    - **Proposal:** on macOS the test checks that each panel is reachable from the keyboard another way: its own
+      shortcut or the command palette.
+    - Whether macOS needs a mnemonic replacement at all is a product or UX decision (PM).
+  - **`test_keyboard_journey` KJ-05: real gap (MAC-RUN-011, new).**
+    - **Symptom:** in the classic shell, Down then Enter in the list gives "0 activations".
+    - **Cause:** on macOS, Qt's `QAbstractItemView::keyPressEvent` treats Return/Enter as "edit the item" (a
+      `Q_OS_MACOS` branch) and does not emit `activated()`, while Windows and Linux do. So a keyboard-only user on macOS
+      cannot activate that list item.
+    - **Fix:** the view handles Return/Enter itself and emits `activated(currentIndex())` when no editor opens, behind
+      `Q_OS_MACOS`, so Windows and Linux are unchanged. Other item views may have the same gap; KJ-05 is the one the
+      journey covers.
+    - **Owner:** engineering (`src/gui`). I can write it as a Mac commit if you assign it.
+  - **The list** keeps these 5 lines under MAC-TEST-022 until the fixes land.
+
 - 2026-12-07 18:17 EST, Mac: **S7: three Mac-only proposals** (text only, no files changed; owner and lead decide).
   - **MAC-CFG-004, Qt license and attribution paths.** C45 already narrowed this.
     - **Licence texts:** these are collected only for the Windows package now (`cmake/MidiGenesisInstall.cmake:30-52`),
