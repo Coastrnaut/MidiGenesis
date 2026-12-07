@@ -148,10 +148,10 @@ const std::vector<Entry>& realAllowlist() {
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };
-        for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
-                              "tests/scripts/cli_option_check.py", "tests/scripts/compose_cli_check.py",
-                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/r6_version_json_check.py",
-                              "tests/scripts/round5_cli_journey.py", "tests/scripts/test_workspace_fault_oracle.py",
+        for (const char* f : {"tests/scripts/album_cli_check.py", "tests/scripts/cli_option_check.py",
+                              "tests/scripts/compose_cli_check.py", "tests/scripts/mg_unittest_parallel.py",
+                              "tests/scripts/r6_version_json_check.py", "tests/scripts/round5_cli_journey.py",
+                              "tests/scripts/test_workspace_fault_oracle.py",
                               "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py",
                               "tests/r6/process/test_test_lists_per_area.py"})
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
@@ -382,7 +382,7 @@ void selfTest(Cases& c, const Context&) {
         c.expect("no-873", !o.contains("MG-873"), "MG-873 left no temporary entry (its four scripts are deleted)");
         c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/test_workspace_fault_oracle.py (1 files)"),
                  "PENDING MG-869c (port) line");
-        c.expect("resolved", o.contains("RESOLVED tests/scripts/adherence_cli_check.py (MG-869c (port))"),
+        c.expect("resolved", o.contains("RESOLVED tests/scripts/test_workspace_sqlite_oracle.py (MG-869c (port))"),
                  "an empty temporary entry is RESOLVED");
     }
     // Stale permanent file entry.

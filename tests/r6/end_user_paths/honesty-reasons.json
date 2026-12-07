@@ -213,7 +213,6 @@
     {
       "id": "python-checks",
       "programs": [
-        "adherence_cli_check.py",
         "album_cli_check.py",
         "cli_option_check.py",
         "compose_cli_check.py",
