@@ -3826,23 +3826,26 @@ def rehearse(root: Path, commit: str, pre: dict, a) -> dict:
         prev = read_json(base / "rehearsal.json")
         want = ((prev or {}).get("configurations") or {}).get("release")
         if not isinstance(want, dict):
-            raise Fail(EXIT_USAGE, f"--rehearse --rebuild needs a finished rehearsal in {REHEARSAL_ROOT}/{commit}")
+            raise Fail(EXIT_USAGE, f"--rehearse --rebuild needs a rehearsal whose release configuration built, in {REHEARSAL_ROOT}/{commit}")
         res = rebuild_compare(main, commit, want, REHEARSAL_ROOT)
         return dict(doc, **res, against={k: want.get(k) for k in REBUILD_KEYS})
-    times, configs, problems, retried = {}, {}, [], []
+    times, configs, problems, retried, failed = {}, {}, [], [], None
     for name in FREEZE_CONFIGS:
         t0 = time.monotonic()
         built = freeze_build(main, commit, base, [name])
         times[name] = round(time.monotonic() - t0, 1)
         retried += built.get("retried") or []
         if built["outcome"] != "built":
-            return dict(doc, **dict(built, retried=retried), seconds=times)
+            failed = built["problems"]
+            break
         configs[name], bad = config_record(name, base, commit, rel_root=REHEARSAL_ROOT)
         problems += bad
-    if not problems:
+    if failed is None and not problems:
         problems = split_problems(configs)
-    doc = dict(doc, outcome="build_failed" if problems else "rehearsed", problems=problems, seconds=times, retried=retried,
-               configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}")
+    # Written on failure too, with the configurations that did build, so --rebuild can still compare release.
+    doc = dict(doc, outcome="build_failed" if failed or problems else "rehearsed", problems=(failed or []) + problems,
+               seconds=times, retried=retried, configurations=configs, bin_root=f"{REHEARSAL_ROOT}/{commit}")
+    base.mkdir(parents=True, exist_ok=True)
     (base / "rehearsal.json").write_bytes(dumps(doc).encode("utf-8"))
     return doc
 

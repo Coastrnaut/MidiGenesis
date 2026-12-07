@@ -119,10 +119,14 @@ def main(argv=None) -> int:
     c.expect((out / "r6-evidence-rehearsal" / r.head() / "logs" / "release-configure.log").is_file() and
              not (out / "r6-evidence-rehearsal" / r.head() / "src").exists(),
              "rehearsal keeps its logs and removes its worktree")
+    kept_file = out / "r6-evidence-rehearsal" / r.head() / "rehearsal.json"
+    kept = json.loads(kept_file.read_text(encoding="utf-8")) if kept_file.is_file() else {}
+    c.expect(kept.get("outcome") == "build_failed" and kept.get("configurations") == {},
+             "a failed rehearsal still writes rehearsal.json with the configurations that built", str(kept)[:300])
     code, _, _, err = r.run("build-freeze", "--rehearse", "--check-only")
     c.expect(code == 2, "--rehearse with --check-only is a usage error (exit 2)", f"exit {code} {err.strip()}")
     code, _, _, err = r.run("build-freeze", "--rehearse", "--rebuild")
-    c.expect(code == 2, "--rehearse --rebuild without a finished rehearsal is a usage error", f"exit {code} {err.strip()}")
+    c.expect(code == 2, "--rehearse --rebuild without a built release configuration is a usage error", f"exit {code} {err.strip()}")
     c.expect(not (r.root / P.RECORD).exists(), "no record after the refused runs either")
 
     # static scan: the freeze code and these tests never name the sealed holdout folder or its backup
