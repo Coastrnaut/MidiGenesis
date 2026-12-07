@@ -109,5 +109,14 @@ struct CompositeScore {
 };
 // With targets, a metric scores 1 - |value - target|; without, the raw value is used.
 CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile);
+// MG-634, MG-895: the composite's profile choice, shared by `midigenesis analyze` and `studio analyze --composite`:
+// explicit weights when given, else the profile of the preset recorded in the song, else the announced default
+// profile (note says why). source is "explicit", "project" or "default"; note is empty unless the default was used.
+struct CompositeChoice {
+    std::string profile;
+    std::string source;
+    std::string note;
+};
+CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional<std::string>& explicitWeights);
 
 }  // namespace mg::analysis

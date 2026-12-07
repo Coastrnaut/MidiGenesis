@@ -335,7 +335,32 @@ Result<Analysed> analysed(Invocation& inv) {
 
 bool known(const analysis::MetricValue& v) { return !v.unknown && std::isfinite(v.value); }
 
+// MG-895: the MG-086 composite of the addressed revision, profile chosen by the rule legacy `midigenesis analyze` uses.
+Json compositeJson(const Composition& score, const analysis::CompositeChoice& choice, const analysis::WeightProfile& profile) {
+    const auto s = analysis::compositeScore(analysis::computeMetrics(score), profile);
+    Json excluded = Json::array();
+    for (const auto& id : s.excluded) excluded.push(Json(id));
+    Json c = Json::object();
+    c["profile"] = choice.profile;
+    c["score"] = s.score;
+    c["coverage"] = s.coverage;
+    c["basis"] = profile.basis;
+    c["source"] = choice.source;
+    if (!choice.note.empty()) c["note"] = choice.note;
+    c["excluded"] = excluded;
+    c["interpretation"] = "explained estimate, not a judgement of quality";
+    return c;
+}
+
 Result<Json> cmdAnalyze(Invocation& inv) {
+    // MG-895: --weights only with --composite, and only a known profile; refused before anything is read or scored.
+    const bool composite = inv.params["composite"].asBool();
+    std::optional<std::string> weights;
+    if (inv.params["weights"].isString()) weights = inv.params["weights"].asString();
+    if (weights && !composite)
+        return Result<Json>::fail("studio.usage.weights", "--weights names the composite's profile; give it with --composite");
+    if (weights && !analysis::weightProfileFor(*weights))
+        return Result<Json>::fail("studio.usage.weights", "unknown weight profile '" + *weights + "'; nothing was scored");
     auto a = analysed(inv);
     if (!a.ok()) return Result<Json>(a.error());
     const Composition& score = a->snap.envelope.score;
@@ -366,6 +391,12 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all && inv.mglRealisation) j["realisation"] = realisationJson(inv, score);
+    if (composite) {
+        const auto choice = analysis::chooseCompositeProfile(score, weights);
+        auto profile = analysis::weightProfileFor(choice.profile);
+        if (!profile.ok()) return Result<Json>::fail("studio.usage.weights", profile.error().message);
+        j["composite"] = compositeJson(score, choice, profile.value());
+    }
     return j;
 }
 
@@ -732,7 +763,9 @@ const char* kAnalyzeParams = R"js({"type": "object", "additionalProperties": fal
         "all": {"type": "boolean", "description": "every registered metric (default: the baseline set)"},
         "seeds": {"type": "string", "minLength": 1, "maxLength": 2200, "pattern": "^[0-9]+(,[0-9]+)*$",
                   "description": "re-realise the attached plan with these seeds (1..100 unique, comma-separated)"},
-        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"}@REALISE@}})js";
+        "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "an MGL plan outside any workspace (opens like --input)"},
+        "composite": {"type": "boolean", "description": "add the MG-086 composite, as legacy midigenesis analyze (explained estimate, not a judgement of quality)"},
+        "weights": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)"}@REALISE@}})js";
 
 // MG-891: realisation options of analyze and snapshot (MGL plan inputs only; the mode reaches the realisation only).
 const char* kRealiseProps =
@@ -756,12 +789,22 @@ CatalogInfo analyzeCatalog() {
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
-        "realisation": {"type": "object", "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"}}})js");
+        "realisation": {"type": "object", "description": "--all with an MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"},
+        "composite": {"type": "object", "required": ["profile", "score", "coverage", "basis", "source", "excluded", "interpretation"], "properties": {
+            "profile": {"type": "string"}, "score": {"type": "number", "minimum": 0, "maximum": 1},
+            "coverage": {"type": "number", "minimum": 0, "maximum": 1}, "basis": {"type": "string", "enum": ["authored", "derived", "neutral"]},
+            "source": {"type": "string", "enum": ["explicit", "project", "default"]},
+            "note": {"type": "string", "description": "why the default profile was used (legacy profileNote)"},
+            "excluded": {"type": "array", "items": {"type": "string"}, "description": "unknown metrics left out, never scored as 0"},
+            "interpretation": {"type": "string", "enum": ["explained estimate, not a judgement of quality"]}},
+            "description": "with --composite: the MG-086 composite, equal to legacy midigenesis analyze"}}})js");
     c.sideEffect = "read";
     c.examples = {{{"studio", "analyze", "--all", "--input", "{song}", "--json"}, 0,
                    "every registered metric of the head (diagnostic, not quality; unknown values null)"},
                   {{"studio", "analyze", "--all", "--input", "{song}", "--seeds", "1,2", "--json"}, 0,
                    "seed statistics of every metric over seeds 1 and 2 of the attached plan"},
+                  {{"studio", "analyze", "--composite", "--input", "{song}", "--json"}, 0,
+                   "the baseline report plus the MG-086 composite of the head (explained estimate, not a judgement of quality)"},
                   {{"studio", "analyze", "--input", "{song}", "--seeds", "0", "--json"}, 2, "seed 0 is a usage error"}};
     return c;
 }
@@ -808,7 +851,7 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 void addAlbumExportCommands(Registry& r) {
     r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
-    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE); diagnostic, not quality",
+    r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
     r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,
               false, {0, 1, 2, 3, 4, 5, 7}, cmdMetrics, metricsCatalog()));

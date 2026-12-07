@@ -1,5 +1,5 @@
 # MG-717 (R6-145) governance.r6_construct_levels_frozen (cmake -P). Checks that
-#  1. the sha256 of tests/r6/metamorphic/levels/manifest.json equals frozen.json's manifest_sha256, or the `new` hash of
+#  1. the sha256 of tests/r6/metamorphic/levels/manifest.json (and of levels-v2/manifest.json, MG-894) equals frozen.json's manifest_sha256, or the `new` hash of
 #     the last deviation entry (date, reason, old, new, e43_reference) when the level set was changed after the freeze;
 #  2. the planting generator sources include no metric, evaluation or detector header and no analysis header other
 #     than the planting library's own (labels come from construction, never from a metric).
@@ -63,16 +63,20 @@ function(include_verdict out text)
 endfunction()
 
 # ---- the real files ----
-file(SHA256 "${_levels}/manifest.json" _sha)
-file(READ "${_levels}/frozen.json" _frozen_text)
-frozen_verdict(_why "${_sha}" "${_frozen_text}")
-if(_why)
-    message("FAIL ${_why}")
-    math(EXPR _failures "${_failures} + 1")
-else()
-    string(JSON _n LENGTH "${_frozen_text}" deviations)
-    message("level set sha256 ${_sha} accepted (deviation entries: ${_n})")
-endif()
+# Version 1 (levels) and version 2 (levels-v2, MG-894 velocity factor; record tests/r6/metamorphic/levels-v2.version.json)
+# are each frozen by their own frozen.json.
+foreach(_dir IN ITEMS "${_levels}" "${_levels}-v2")
+    file(SHA256 "${_dir}/manifest.json" _sha)
+    file(READ "${_dir}/frozen.json" _frozen_text)
+    frozen_verdict(_why "${_sha}" "${_frozen_text}")
+    if(_why)
+        message("FAIL ${_dir}: ${_why}")
+        math(EXPR _failures "${_failures} + 1")
+    else()
+        string(JSON _n LENGTH "${_frozen_text}" deviations)
+        message("level set ${_dir} sha256 ${_sha} accepted (deviation entries: ${_n})")
+    endif()
+endforeach()
 foreach(_src IN LISTS _sources)
     file(READ "${_src}" _text)
     include_verdict(_bad "${_text}")

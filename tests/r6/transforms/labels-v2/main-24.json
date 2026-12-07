@@ -1,0 +1,3463 @@
+{
+ "compile_seed": 20261203,
+ "generator_version": 1,
+ "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+ "plantings": [
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 30240,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 30720,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 31200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 61,
+       "role": "motif",
+       "start": 30240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 65,
+       "role": "motif",
+       "start": 30720,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 69,
+       "role": "motif",
+       "start": 31200,
+       "velocity": 90
+      }
+     ],
+     "section": "RETURN",
+     "start_tick": 30240,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "e7ec8427293ede20084f9bc287fa413e2d9f74560372491446462b68be9ffed3",
+   "params": {
+    "semitones": -2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262227,
+   "song": "main-24",
+   "source": {
+    "bar": 19,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 27360,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 25920,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 26400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 26880,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 25920,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 30240,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 30720,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 31200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 30240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 63,
+       "role": "motif",
+       "start": 30720,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 31200,
+       "velocity": 90
+      }
+     ],
+     "section": "RETURN",
+     "start_tick": 30240,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "ce5b21884f351a3e45c39a6b4dc7d879fb9eb4605668b9c450c26093d966d45b",
+   "params": {
+    "semitones": -4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262227,
+   "song": "main-24",
+   "source": {
+    "bar": 19,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 27360,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 25920,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 26400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 26880,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 25920,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 30240,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 30720,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 31200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 58,
+       "role": "motif",
+       "start": 30240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 62,
+       "role": "motif",
+       "start": 30720,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 66,
+       "role": "motif",
+       "start": 31200,
+       "velocity": 90
+      }
+     ],
+     "section": "RETURN",
+     "start_tick": 30240,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "92b4f9c5665be0ba9687f48bf9a857a40fbb28e88a5f64be20eb329a3f03e6ed",
+   "params": {
+    "semitones": -5
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262227,
+   "song": "main-24",
+   "source": {
+    "bar": 19,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 27360,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 25920,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 26400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 26880,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 25920,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 30240,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 30720,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 31200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 22,
+     "bar_last": 22,
+     "beat": 1,
+     "end_tick": 31680,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 56,
+       "role": "motif",
+       "start": 30240,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 60,
+       "role": "motif",
+       "start": 30720,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 31200,
+       "velocity": 90
+      }
+     ],
+     "section": "RETURN",
+     "start_tick": 30240,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "22b2b73973b5f897c2da2d954ce752514949180e2e2419df776a0bbf5ff27447",
+   "params": {
+    "semitones": -7
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262227,
+   "song": "main-24",
+   "source": {
+    "bar": 19,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 27360,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 25920,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 26400,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 26880,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 25920,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 16,
+     "beat": 1,
+     "end_tick": 21840,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 20640,
+       "velocity": 86
+      },
+      {
+       "duration": 720,
+       "pitch": 71,
+       "role": "motif",
+       "start": 21120,
+       "velocity": 85
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 20160,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "83fe1040dba4fbd37313b1154299d82cbe5ef82ff2a5cd1ab394b31cc607a53d",
+   "params": {
+    "changed": 1,
+    "fraction": "1/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 18720,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 17520,
+       "velocity": 86
+      },
+      {
+       "duration": 720,
+       "pitch": 71,
+       "role": "motif",
+       "start": 18000,
+       "velocity": 85
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 17280,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "98612d343de9d4efb3e2e13601ed15ea438bf67c4e8431f1514cb2accdd9834f",
+   "params": {
+    "changed": 2,
+    "fraction": "2/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 16,
+     "beat": 1,
+     "end_tick": 22080,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 20400,
+       "velocity": 86
+      },
+      {
+       "duration": 720,
+       "pitch": 71,
+       "role": "motif",
+       "start": 21360,
+       "velocity": 85
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 20160,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "736872e6b164f3b8f93ae3c5163a434c57593caa46bfb670bbb566470f1df871",
+   "params": {
+    "changed": 3,
+    "fraction": "3/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 16,
+     "beat": 1,
+     "end_tick": 22080,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 64,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 87
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 20400,
+       "velocity": 86
+      },
+      {
+       "duration": 720,
+       "pitch": 71,
+       "role": "motif",
+       "start": 21360,
+       "velocity": 85
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 20160,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "736872e6b164f3b8f93ae3c5163a434c57593caa46bfb670bbb566470f1df871",
+   "params": {
+    "changed": 3,
+    "fraction": "4/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 15840,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 66,
+       "role": "ornament",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 64,
+       "role": "motif",
+       "start": 14520,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 14880,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 14400,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "6d5257e4e217cd7df0ff74026af9b6eb962581365c9a1d6fe86f4ea5fae84b78",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264227,
+   "song": "main-24",
+   "source": {
+    "bar": 4,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 5760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 4320,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 4800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 5280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 4320,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 15840,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 66,
+       "role": "ornament",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 64,
+       "role": "motif",
+       "start": 14520,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 14880,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15000,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 14400,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "e44b77e46069663825df5d9fa9432801aeb83ba1ba332cae9fdbeb991a159000",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264227,
+   "song": "main-24",
+   "source": {
+    "bar": 4,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 5760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 4320,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 4800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 5280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 4320,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 11,
+     "bar_last": 11,
+     "beat": 1,
+     "end_tick": 15840,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 66,
+       "role": "ornament",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 64,
+       "role": "motif",
+       "start": 14520,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 14880,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15000,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 15360,
+       "velocity": 90
+      },
+      {
+       "duration": 360,
+       "pitch": 71,
+       "role": "motif",
+       "start": 15480,
+       "velocity": 90
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 14400,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "f675767586bfae15142096a33faa5c2a9d628af7bac9d52aa0777ad01928b395",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 3
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264227,
+   "song": "main-24",
+   "source": {
+    "bar": 4,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 5760,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 4320,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 4800,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 5280,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 4320,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 0,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 480,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 960,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 1440,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 1920,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 2400,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 2,
+     "beat": 1,
+     "end_tick": 2880,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 65,
+       "role": "ornament",
+       "start": 0,
+       "velocity": 84
+      },
+      {
+       "duration": 360,
+       "pitch": 63,
+       "role": "motif",
+       "start": 120,
+       "velocity": 84
+      },
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 480,
+       "velocity": 83
+      },
+      {
+       "duration": 360,
+       "pitch": 67,
+       "role": "motif",
+       "start": 600,
+       "velocity": 83
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 960,
+       "velocity": 83
+      },
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 1440,
+       "velocity": 82
+      },
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 1920,
+       "velocity": 81
+      },
+      {
+       "duration": 360,
+       "pitch": 67,
+       "role": "motif",
+       "start": 2040,
+       "velocity": 81
+      },
+      {
+       "duration": 120,
+       "pitch": 73,
+       "role": "ornament",
+       "start": 2400,
+       "velocity": 80
+      },
+      {
+       "duration": 360,
+       "pitch": 71,
+       "role": "motif",
+       "start": 2520,
+       "velocity": 80
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 0,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "85fbb689424d4ff9fe2920f652a83e23e5c51ff3b4bc087bf6ae4dfc1b5e15e1",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264227,
+   "song": "main-24",
+   "source": {
+    "bar": 27,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 40320,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 37440,
+      "velocity": 84
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 37920,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38400,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 38880,
+      "velocity": 82
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 39360,
+      "velocity": 81
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 39840,
+      "velocity": 80
+     }
+    ],
+    "start_tick": 37440,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10080,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 10320,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 10560,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10800,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 11040,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 11280,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 51,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 75
+      },
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 75
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11040,
+       "velocity": 75
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 10080,
+     "track": "PIANO",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "81ffce3294cbab6a2ed5b7bd9572c55406f53d250bc54532dba92d2c2adf4cd7",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265227,
+   "song": "main-24",
+   "source": {
+    "bar": 7,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 10080,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 9600,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 8640,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10080,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 10320,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 10560,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10800,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 11040,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 11280,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 51,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 65
+      },
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 65
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11040,
+       "velocity": 65
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 10080,
+     "track": "PIANO",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "cb8603a3c21bb59a5d5d3080211301f5980c8acf89f17038fa777876f3f380d2",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -10
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265227,
+   "song": "main-24",
+   "source": {
+    "bar": 7,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 10080,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 9600,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 8640,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10080,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 10320,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 10560,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10800,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 11040,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 11280,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 51,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 55
+      },
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 55
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11040,
+       "velocity": 55
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 10080,
+     "track": "PIANO",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "113bef6f0002fc816567c9799cde097b1f5dff99a6d04956917c67afff947b0c",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -20
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265227,
+   "song": "main-24",
+   "source": {
+    "bar": 7,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 10080,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 9600,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 8640,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10080,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 10320,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 10560,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 52,
+      "start": 10800,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 55,
+      "start": 11040,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     },
+     {
+      "duration": 230,
+      "pitch": 59,
+      "start": 11280,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 75
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 8,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 51,
+       "role": "motif",
+       "start": 10080,
+       "velocity": 45
+      },
+      {
+       "duration": 480,
+       "pitch": 55,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 45
+      },
+      {
+       "duration": 480,
+       "pitch": 59,
+       "role": "motif",
+       "start": 11040,
+       "velocity": 45
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 10080,
+     "track": "PIANO",
+     "track_id": 4,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "9979d486c3b66c73972e88b70adecf9f8a5affd121918de670ab4dac816fbac4",
+   "params": {
+    "octave_shift": -12,
+    "velocity_offset": -30
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265227,
+   "song": "main-24",
+   "source": {
+    "bar": 7,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 10080,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 9600,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 8640,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "B7",
+      "root_from": 11,
+      "root_to": 8,
+      "start": 37440,
+      "to": "G#7"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 700,
+      "pitch_from": 35,
+      "pitch_to": 36,
+      "start": 37440,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 94
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 56,
+      "start": 37680,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 59,
+      "pitch_to": 60,
+      "start": 37920,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 56,
+      "start": 38640,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 68
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 37440,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 84
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 37920,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38400,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 27,
+     "bar_last": 27,
+     "beat": 1,
+     "end_tick": 38880,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 37440,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 37920,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 85
+      }
+     ],
+     "section": "CODA",
+     "start_tick": 37440,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "20abe554772fdcbb2af715798c628a485506b45229debe60761d74c3f1d0bb40",
+   "params": {
+    "root_shift": 9,
+    "substitution": "relative"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "B7",
+      "root_from": 11,
+      "root_to": 3,
+      "start": 37440,
+      "to": "D#7"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 700,
+      "pitch_from": 35,
+      "pitch_to": 34,
+      "start": 37440,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 94
+     },
+     {
+      "duration": 700,
+      "pitch_from": 30,
+      "pitch_to": 31,
+      "start": 38160,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 83
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 55,
+      "start": 37440,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 58,
+      "start": 37680,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 59,
+      "pitch_to": 58,
+      "start": 37920,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 55,
+      "start": 38400,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 58,
+      "start": 38640,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 68
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 37440,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 84
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 37920,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38400,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 27,
+     "bar_last": 27,
+     "beat": 1,
+     "end_tick": 38880,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 37440,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 37920,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 85
+      }
+     ],
+     "section": "CODA",
+     "start_tick": 37440,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "30399310e5ddec9ee9cd4ff1675acd2ef6e08be49439116fc59163ade8933393",
+   "params": {
+    "root_shift": 4,
+    "substitution": "mediant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "B7",
+      "root_from": 11,
+      "root_to": 4,
+      "start": 37440,
+      "to": "E7"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 700,
+      "pitch_from": 30,
+      "pitch_to": 28,
+      "start": 38160,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 83
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 52,
+      "start": 37440,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 56,
+      "start": 37680,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 63,
+      "pitch_to": 62,
+      "start": 38160,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 52,
+      "start": 38400,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 69
+     },
+     {
+      "duration": 230,
+      "pitch_from": 57,
+      "pitch_to": 56,
+      "start": 38640,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 68
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 37440,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 84
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 37920,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38400,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 27,
+     "bar_last": 27,
+     "beat": 1,
+     "end_tick": 38880,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 37440,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 37920,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 85
+      }
+     ],
+     "section": "CODA",
+     "start_tick": 37440,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "d2e5c73ac6a9de195a0700e000c17e6cbdaa1aa5eb8f7c18eb3385ac508b3796",
+   "params": {
+    "root_shift": 5,
+    "substitution": "subdominant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1440,
+      "from": "B7",
+      "root_from": 11,
+      "root_to": 5,
+      "start": 37440,
+      "to": "F7"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 700,
+      "pitch_from": 35,
+      "pitch_to": 36,
+      "start": 37440,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 94
+     },
+     {
+      "duration": 700,
+      "pitch_from": 30,
+      "pitch_to": 29,
+      "start": 38160,
+      "track": "CELLO",
+      "track_id": 3,
+      "velocity": 83
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 53,
+      "start": 37440,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 59,
+      "pitch_to": 60,
+      "start": 37920,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 70
+     },
+     {
+      "duration": 230,
+      "pitch_from": 54,
+      "pitch_to": 53,
+      "start": 38400,
+      "track": "PIANO",
+      "track_id": 4,
+      "velocity": 69
+     }
+    ],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 37440,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 84
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 37920,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 38400,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 83
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 27,
+     "bar_last": 27,
+     "beat": 1,
+     "end_tick": 38880,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 64,
+       "role": "motif",
+       "start": 37440,
+       "velocity": 87
+      },
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 37920,
+       "velocity": 86
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 38400,
+       "velocity": 85
+      }
+     ],
+     "section": "CODA",
+     "start_tick": 37440,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "6e2dc571c031bee5987b97ba05845b2893e3bc2553457bbad3717d00a47e514b",
+   "params": {
+    "root_shift": 6,
+    "substitution": "tritone"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266227,
+   "song": "main-24",
+   "source": {
+    "bar": 26,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 37440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 36000,
+      "velocity": 87
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 36480,
+      "velocity": 86
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 36960,
+      "velocity": 85
+     }
+    ],
+    "start_tick": 36000,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 9600,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 9120,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 8640,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "90b156b1ed6a6f9266bc53a8bb3e397b9cceb8dc5e829aa9b541b35b69854c9b",
+   "params": {
+    "keep": "3/4",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267227,
+   "song": "main-24",
+   "source": {
+    "bar": 18,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 24480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 24960,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 25440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 24480,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 9600,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 9120,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 8640,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "90b156b1ed6a6f9266bc53a8bb3e397b9cceb8dc5e829aa9b541b35b69854c9b",
+   "params": {
+    "keep": "2/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267227,
+   "song": "main-24",
+   "source": {
+    "bar": 18,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 24480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 24960,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 25440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 24480,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 9600,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 9120,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 8640,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "90b156b1ed6a6f9266bc53a8bb3e397b9cceb8dc5e829aa9b541b35b69854c9b",
+   "params": {
+    "keep": "1/2",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267227,
+   "song": "main-24",
+   "source": {
+    "bar": 18,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 24480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 24960,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 25440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 24480,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 7,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 9600,
+     "notes": [
+      {
+       "duration": 480,
+       "pitch": 67,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 90
+      },
+      {
+       "duration": 480,
+       "pitch": 71,
+       "role": "motif",
+       "start": 9120,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 8640,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "90b156b1ed6a6f9266bc53a8bb3e397b9cceb8dc5e829aa9b541b35b69854c9b",
+   "params": {
+    "keep": "1/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267227,
+   "song": "main-24",
+   "source": {
+    "bar": 18,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 25920,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 24480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 24960,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 25440,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 24480,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 7200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 7680,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 8160,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 9360,
+     "notes": [
+      {
+       "duration": 720,
+       "pitch": 64,
+       "role": "motif",
+       "start": 7200,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 67,
+       "role": "motif",
+       "start": 7920,
+       "velocity": 90
+      },
+      {
+       "duration": 720,
+       "pitch": 71,
+       "role": "motif",
+       "start": 8640,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 7200,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "bde3072c4e9b331e5d035912c5f600d077f0223ea259b99408a804312c781985",
+   "params": {
+    "factor": "3/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268227,
+   "song": "main-24",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 960,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 0,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 7200,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 7680,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 8160,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 63,
+      "start": 8640,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 9120,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 9600,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 6,
+     "bar_last": 7,
+     "beat": 1,
+     "end_tick": 10080,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 64,
+       "role": "motif",
+       "start": 7200,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 8160,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 71,
+       "role": "motif",
+       "start": 9120,
+       "velocity": 90
+      }
+     ],
+     "section": "EXPOSITION",
+     "start_tick": 7200,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "81232c3772154224807863917ad84ea8c54728620f95e0f794c3e665cebbeef5",
+   "params": {
+    "factor": "2/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268227,
+   "song": "main-24",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 960,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 0,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 23040,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 23520,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 17,
+     "beat": 1,
+     "end_tick": 23760,
+     "notes": [
+      {
+       "duration": 1200,
+       "pitch": 64,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1200,
+       "pitch": 67,
+       "role": "motif",
+       "start": 21360,
+       "velocity": 90
+      },
+      {
+       "duration": 1200,
+       "pitch": 71,
+       "role": "motif",
+       "start": 22560,
+       "velocity": 90
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 20160,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "118deb618b63cd2fc69004b734f6b75a47c9155f6e31d2cd0c5fc3f4adc8c8cf",
+   "params": {
+    "factor": "5/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268227,
+   "song": "main-24",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 960,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 0,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 23040,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 23520,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 24000,
+      "track": "VIOLIN",
+      "track_id": 1,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "8acdc4d9264ea07a56e9a3f20f40c92155b9589bf06d341ba78bd629b5f16828",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 15,
+     "bar_last": 17,
+     "beat": 1,
+     "end_tick": 24480,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 67,
+       "role": "motif",
+       "start": 21600,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 71,
+       "role": "motif",
+       "start": 23040,
+       "velocity": 90
+      }
+     ],
+     "section": "EPISODE",
+     "start_tick": 20160,
+     "track": "VIOLIN",
+     "track_id": 1,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "36de7a0eef84a548f2b6044f3404c138c0bb2a58f27fb723b836cae7b8acf1d8",
+   "params": {
+    "factor": "3/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268227,
+   "song": "main-24",
+   "source": {
+    "bar": 1,
+    "bars": 1,
+    "beat": 1,
+    "end_tick": 1440,
+    "notes": [
+     {
+      "duration": 480,
+      "pitch": 64,
+      "start": 0,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 67,
+      "start": 480,
+      "velocity": 90
+     },
+     {
+      "duration": 480,
+      "pitch": 71,
+      "start": 960,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 0,
+    "track": "VIOLIN",
+    "track_id": 1
+   },
+   "transform": "augment"
+  }
+ ],
+ "schema": "midigenesis.r6.planted_set.v1",
+ "seed_list": "tests/fixtures/r6/main/planted-transform-seeds.json",
+ "song": "main-24",
+ "song_file": "tests/fixtures/r6/main/songs/main-24.mgl"
+}

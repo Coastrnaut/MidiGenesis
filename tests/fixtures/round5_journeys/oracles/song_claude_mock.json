@@ -102,7 +102,7 @@
       "name": "compile_session_candidate",
       "obs": {
         "notes": 317,
-        "revision": "r1-55ec3dbae58a9ba1db6691ca13eb07e04d48948aa4d223e5bacd8d9b068316bc",
+        "revision": "r1-89ee62bc4dd4eae244854857296d65b5840b10e448f0d566cbae1497efab7244",
         "target": "session"
       },
       "stage": "compile",
@@ -117,7 +117,7 @@
         "family": "song",
         "known": 7,
         "values": {
-          "song.energy_curve_fit": 0.253,
+          "song.energy_curve_fit": 0.8628,
           "song.hook_distinctiveness": 0.2857,
           "song.hook_recurrence": "unknown",
           "song.melody_chord_tone_time": 0.7374,
@@ -152,7 +152,7 @@
         "changes": 1,
         "diff_reasons": [],
         "diff_requested": true,
-        "findings": 24,
+        "findings": 25,
         "op": "replace",
         "provenance_source": "mock",
         "requests": 1,
@@ -199,7 +199,7 @@
       "name": "compile_revised_session_candidate",
       "obs": {
         "notes": 326,
-        "revision": "r1-8b41bc1f9474542998b078ad89c18eee9dd3a942623ed8569eab1446286c24cf",
+        "revision": "r1-7ad925c743fc362e22b472b54277a6b78d664aa615a0e51ce48fac381365f283",
         "target": "session"
       },
       "stage": "compile",
@@ -266,7 +266,7 @@
       "obs": {
         "mgl_sha256": "94ebb3a96348933adcfcfbcbfd70c77b8f771ef480104aca8de2257fe08221ab",
         "midi_bytes": 3030,
-        "midi_sha256": "6fcedea0d21263e5296362bed10b81f59472f01f01acd031dda5ea0ac5807a84",
+        "midi_sha256": "877baf1fca6eb1c7b732b9ce20e914ea6520f0c8eeacfed7161ca63c1b2fb579",
         "smf_parses": true,
         "smf_tracks": 4,
         "written_to_disk": false
