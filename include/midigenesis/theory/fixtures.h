@@ -61,4 +61,21 @@ struct V2Inputs {
 // relabelled label whose note list is missing).
 Result<FileMap> generateV2(const V2Inputs& inputs);
 
+// MG-926: validity.py `theory check`, `write-manifest` and `check-definitions`, with validity.py's problem strings in its
+// order. File maps hold the split's files by name (no "dev/" prefix). An empty list means pass.
+std::vector<std::string> labelProblems(const FileMap& files, int threads = 4);
+std::vector<std::string> countProblems(const FileMap& files, const std::string& split);
+// The manifest check of the committed dev files; regenerate adds both splits' regeneration (validity.py check()).
+std::vector<std::string> checkV1(const FileMap& committedDev, const Json& manifest, const std::string& definitionsSha256,
+                                 bool regenerate, int threads = 4);
+// The seven planted defects of validity.py self_test_check (in-memory copies); returns the cases not reported.
+std::vector<std::string> selfTestCheck(const FileMap& committedDev, const Json& manifest, const std::string& definitionsSha256);
+// "dev/<file>" and "manifest.json" of a new version 1 manifest; definitions, generator and test.regenerate are carried
+// from `oldManifest`. Errors: theory.fixtures.refused (definitions changed, or label or count problems).
+Result<FileMap> writeManifestV1(const Json& oldManifest, const std::string& definitionsSha256, int threads = 4);
+std::vector<std::string> definitionsProblems(const std::string& text, const std::string& manifestSha256,
+                                             const std::string& actualSha256);
+// The three planted cases of validity.py check_definitions --self-test; returns the cases not reported.
+std::vector<std::string> selfTestDefinitions(const std::string& definitionsBytes, const std::string& manifestSha256);
+
 }  // namespace mg::theory::fixtures

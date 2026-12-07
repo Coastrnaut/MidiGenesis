@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
@@ -3093,6 +3094,694 @@ Result<FileMap> generateV2(const V2Inputs& in) {
     } catch (const std::exception& e) {
         return Result<FileMap>::fail("theory.fixtures.input", e.what());
     }
+}
+
+// ================================================================ MG-926: check, write-manifest, check-definitions
+// validity.py label_problems, key_label_problems, count_problems, summary, check, self_test_check, write_manifest,
+// pearson_scores and definitions_problems / check_definitions, with the same problem strings in the same order.
+
+namespace {
+
+const std::vector<std::string> NAMED_NEAR_MISSES = {"hn.contrary_fifths",           "hn.fifths_across_rest",
+                                                    "hn.fifth_to_twelfth_contrary", "hn.static_doubled_octave",
+                                                    "hn.inner_lt_descends",         "hn.crossing_one_onset",
+                                                    "hn.spacing_exact_octave"};
+
+int i32(const Json& j) { return static_cast<int>(j.asInt()); }
+
+Doc docFromJson(const Json& j) {
+    Doc d;
+    d.passage_id = j["passage_id"].asString();
+    d.bars = i32(j["bars"]);
+    for (const auto& v : j["voices"].asArray()) {
+        Voice vo;
+        vo.name = v["name"].asString();
+        vo.rank = i32(v["rank"]);
+        vo.profile = v["profile"].asString();
+        vo.range = {i32(v["range"].asArray().at(0)), i32(v["range"].asArray().at(1))};
+        for (const auto& n : v["notes"].asArray()) vo.notes.push_back({i32(n["tick"]), i32(n["dur"]), i32(n["pitch"])});
+        d.voices.push_back(vo);
+    }
+    for (const auto& c : j["chords"].asArray()) {
+        Chord ch;
+        ch.roman = c["roman"].asString();
+        ch.root_pc = i32(c["root_pc"]);
+        for (const auto& p : c["pcs"].asArray()) ch.pcs.push_back(i32(p));
+        ch.bass_pc = i32(c["bass_pc"]);
+        ch.seventh_pc = c["seventh_pc"].isNull() ? -1 : i32(c["seventh_pc"]);
+        ch.symbol = c["symbol"].asString();
+        ch.tick = i32(c["tick"]);
+        ch.dur = i32(c["dur"]);
+        d.chords.push_back(ch);
+    }
+    for (const auto& p : j["phrase_ends"].asArray()) d.phrase_ends.push_back(i32(p));
+    if (j["key"].isObject()) d.key = Key{i32(j["key"]["tonic_pc"]), j["key"]["mode"].asString()};
+    return d;
+}
+
+// match_key of a finding in JSON form (the same string as matchKey of a detector finding)
+std::string jsonMatchKey(const Json& f) {
+    Finding g;
+    g.rule = f["rule_id"].asString();
+    if (f["subtype"].isString()) g.subtype = f["subtype"].asString();
+    for (const auto& v : f["voices"].asArray()) g.voices.push_back(v.asString());
+    g.tick = i32(f["tick"]);
+    g.evidence = f["evidence"];
+    return matchKey(g);
+}
+
+std::string notesPathOf(const std::string& labelPath) {
+    return labelPath.substr(0, labelPath.size() - std::string(".label.json").size()) + ".notes.json";
+}
+
+std::set<int> collectionOf(int tonic, const std::string& mode) {
+    std::set<int> s;
+    for (int dd : scaleOf(mode)) s.insert(pmod(tonic + dd, 12));
+    return s;
+}
+
+std::vector<std::string> keyLabelProblems(const Json& lab, const Json& doc) {
+    const std::string pid = lab["passage_id"].asString();
+    const Json& c = lab["construction"];
+    const Json& ev = lab["expected"].asArray().at(0)["evidence"];
+    std::array<std::int64_t, 12> durs{};
+    std::set<int> pcs;
+    for (const auto& v : doc["voices"].asArray())
+        for (const auto& nt : v["notes"].asArray()) {
+            const int pc = pmod(i32(nt["pitch"]), 12);
+            durs[static_cast<std::size_t>(pc)] += nt["dur"].asInt();
+            pcs.insert(pc);
+        }
+    const auto subset = [&](const std::set<int>& coll) {
+        for (int p : pcs)
+            if (!coll.count(p)) return false;
+        return true;
+    };
+    std::vector<std::string> bad;
+    const Json& k = ev["construction_key"];
+    const std::string cls_ = truthy(c["key_class"]) ? c["key_class"].asString() : std::string("K1");
+    if (lab["kind"].asString() == "contradiction") {
+        const Json& nk = c["notes_key"];
+        const Json& ck = c["chord_map_key"];
+        if (!(k == nk) || nk == ck) bad.push_back("contradiction keys");
+        const Key ckey{i32(ck["tonic_pc"]), ck["mode"].asString()};
+        std::vector<std::vector<int>> want, got;
+        for (const auto& r : c["progression"].asArray()) want.push_back(chord(ckey, toMajor(r.asString())).pcs);
+        for (const auto& ch : doc["chords"].asArray()) {
+            std::vector<int> p;
+            for (const auto& x : ch["pcs"].asArray()) p.push_back(i32(x));
+            got.push_back(p);
+        }
+        if (got != want) bad.push_back("chord map not in the chord-map key");
+    }
+    const int kt = i32(k["tonic_pc"]);
+    const std::string km = k["mode"].asString();
+    if (cls_ == "K1" || cls_ == "K2" || cls_ == "K3") {
+        std::set<int> coll = collectionOf(kt, km);
+        if (km == "minor") coll.insert(pmod(kt + 10, 12));
+        if (!subset(coll)) bad.push_back("pitch outside the key collection");
+        bool acc = false;
+        for (const auto& a : ev["acceptable"].asArray()) acc = acc || a == k;
+        if (!acc) bad.push_back("key not acceptable");
+    }
+    if (lab["kind"].asString() == "key" && (cls_ == "K1" || cls_ == "K3" || cls_ == "K4") &&
+        doc["chords"].asArray().back()["root_pc"].asInt() != kt)
+        bad.push_back("final chord not on the tonic");
+    if (cls_ == "K4" && !subset(collectionOf(kt, km))) bad.push_back("pitch outside the mode");
+    if (cls_ == "K5") {
+        const int a = i32(ev["acceptable"].asArray().at(0)["tonic_pc"]);
+        const int b = i32(ev["acceptable"].asArray().at(1)["tonic_pc"]);
+        if (durs[static_cast<std::size_t>(a)] != durs[static_cast<std::size_t>(b)] || !subset(collectionOf(a, "major")))
+            bad.push_back("relative pair durations or collection");
+    }
+    if (cls_ == "K6") {
+        std::vector<std::int64_t> used;
+        for (auto dd : durs)
+            if (dd) used.push_back(dd);
+        const std::set<std::int64_t> distinct(used.begin(), used.end());
+        const std::string control = c["control"].asString();
+        if (distinct.size() != 1 || (control == "chromatic" && used.size() != 12) ||
+            (control == "pentatonic" && used.size() != 5))
+            bad.push_back("control durations");
+    }
+    std::vector<std::string> out;
+    for (const auto& b : bad) out.push_back("key label disagrees with its notes (" + b + "): " + pid);
+    return out;
+}
+
+std::vector<std::string> labelProblemsSeq(const FileMap& files, const std::vector<std::string>& paths) {
+    std::vector<std::string> probs;
+    for (const auto& path : paths) {
+        auto lj = Json::parse(files.at(path));
+        if (!lj.ok()) {
+            probs.push_back("label does not parse: " + path);
+            continue;
+        }
+        const Json& lab = lj.value();
+        const std::string pid = lab["passage_id"].asString();
+        auto nit = files.find(notesPathOf(path));
+        if (nit == files.end()) {
+            probs.push_back("label without its note list: " + pid);
+            continue;
+        }
+        auto dj = Json::parse(nit->second);
+        if (!dj.ok()) {
+            probs.push_back("note list does not parse: " + pid);
+            continue;
+        }
+        const Json& doc = dj.value();
+        const Json& derived = lab["derived_from_existing_piece"];
+        if (!(derived.isBool() && !derived.asBool())) probs.push_back("label claims an existing piece: " + pid);
+        const std::string kind = lab["kind"].asString();
+        if (kind == "rule") {
+            const Json& plant = lab["construction"]["plant"];
+            const std::string prule = plant["rule"].asString();
+            for (const auto& f : lab["expected"].asArray()) {
+                const std::int64_t tick = f["tick"].asInt();
+                const bool barBeat = f["bar"].asInt() == tick / BAR + 1 &&
+                                     f["beat"].asDouble() == static_cast<double>(tick % BAR) / PPQ + 1.0;
+                if (f["rule_id"].asString() != prule || f["label_source"].asString() != "construction" || !barBeat)
+                    probs.push_back("label disagrees with its construction: " + pid);
+            }
+            const bool tendency = prule == LT || prule == S7;
+            if (plant["polarity"].asString() == "positive") {
+                const JsonArray& exp = lab["expected"].asArray();
+                bool ok = exp.size() == 1 &&
+                          (exp[0]["voices"] == plant["voices"] || prule == "vl.hidden_outer" || prule == "cad.type") &&
+                          (exp[0]["tick"].asInt() == plant["tick"].asInt() || tendency);
+                if (tendency && ok)
+                    ok = plant["tick"].asInt() - 2 * PPQ <= exp[0]["tick"].asInt() &&
+                         exp[0]["tick"].asInt() < plant["tick"].asInt();
+                if (!ok) probs.push_back("label disagrees with its construction: " + pid);
+            } else {
+                bool bad = !truthy(lab["hard_negative"]);
+                if (!bad)
+                    for (const auto& f : lab["expected"].asArray())
+                        if (f["rule_id"].asString() != "cad.type" || !(f["subtype"] == Json("none")) ||
+                            !(f["evidence"]["none_reason"] == plant["params"]["none_reason"]))
+                            bad = true;
+                if (bad) probs.push_back("label disagrees with its construction: " + pid);
+            }
+        }
+        if (kind == "rule" || kind == "worked_example") {
+            std::vector<std::string> a, b;
+            for (const auto& f : detect(docFromJson(doc))) a.push_back(matchKey(f));
+            for (const auto& f : lab["expected"].asArray()) b.push_back(jsonMatchKey(f));
+            std::sort(a.begin(), a.end());
+            std::sort(b.begin(), b.end());
+            if (a != b) probs.push_back("unplanted or missing instance (detector differs from the label): " + pid);
+        } else if (kind == "key" || kind == "contradiction") {
+            for (auto& p : keyLabelProblems(lab, doc)) probs.push_back(std::move(p));
+        }
+    }
+    return probs;
+}
+
+std::vector<Json> labelsOf(const FileMap& files) {
+    std::vector<Json> out;
+    for (const auto& [p, b] : files)
+        if (endsWith(p, ".label.json")) {
+            auto j = Json::parse(b);
+            if (j.ok()) out.push_back(j.value());
+        }
+    return out;
+}
+
+// Python repr of a str and of a list of str (the self-test messages quote validity.py's `got` lists)
+std::string pyRepr(const std::string& s) {
+    const char q = (s.find('\'') != std::string::npos && s.find('"') == std::string::npos) ? '"' : '\'';
+    std::string out(1, q);
+    for (char c : s) {
+        if (c == '\\' || c == q) out += '\\';
+        out += c;
+    }
+    return out + q;
+}
+
+std::string pyList(const std::vector<std::string>& v, std::size_t limit = SIZE_MAX) {
+    std::string out = "[";
+    for (std::size_t i = 0; i < v.size() && i < limit; ++i) out += (i ? ", " : "") + pyRepr(v[i]);
+    return out + "]";
+}
+
+Json summaryOf(const std::vector<Json>& labels) {
+    std::map<std::string, std::int64_t> out;
+    for (const auto& lab : labels) {
+        const std::string kind = lab["kind"].asString();
+        std::string key;
+        if (kind == "rule") {
+            const Json& plant = lab["construction"]["plant"];
+            key = "rule/" + plant["rule"].asString() + "/" + (plant["polarity"].asString() == "positive" ? "pos" : "neg") +
+                  "/" + plant["case"].asString();
+        } else if (kind == "key") {
+            key = "key/" + lab["construction"]["key_class"].asString() + "/" + std::to_string(lab["length_bars"].asInt());
+        } else {
+            key = kind + (kind == "contradiction" ? "/" + lab["construction"]["case"].asString() : std::string());
+        }
+        ++out[key];
+    }
+    Json j = Json::object();
+    for (const auto& [k, n] : out) j[k] = Json(n);
+    return j;
+}
+
+using Profile = std::array<double, 12>;
+
+const Profile& profileOf(bool temperley, int m) {
+    static const Profile kk[2] = {{6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88},
+                                  {6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17}};
+    static const Profile tp[2] = {{5.0, 2.0, 3.5, 2.0, 4.5, 4.0, 2.0, 4.5, 2.0, 3.5, 1.5, 4.0},
+                                  {5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0}};
+    return temperley ? tp[m] : kk[m];
+}
+
+struct Score {
+    double r;
+    int tonic;
+    std::string mode;
+};
+
+double pearsonR(const Profile& a, const Profile& b) {
+    double sa = 0, sb = 0;
+    for (double p : a) sa += p;
+    for (double q : b) sb += q;
+    const double ma = sa / 12, mb = sb / 12;
+    double va = 0, vb = 0, cov = 0;
+    for (double p : a) va += (p - ma) * (p - ma);
+    for (double q : b) vb += (q - mb) * (q - mb);
+    const double den = std::sqrt(va * vb);
+    for (std::size_t i = 0; i < 12; ++i) cov += (a[i] - ma) * (b[i] - mb);
+    return cov / den;
+}
+
+// pearson_scores (definitions section 12): the 24 keys, best first; ties within 1e-9 of the best ordered lowest tonic,
+// major first (decision D7). Used only to recompute the key worked example of the definitions text.
+std::vector<Score> pearsonScores(const Profile& x, bool temperley) {
+    std::vector<Score> out;
+    for (int t = 0; t < 12; ++t)
+        for (int m = 0; m < 2; ++m) {
+            const Profile& prof = profileOf(temperley, m);
+            Profile rot{};
+            for (int i = 0; i < 12; ++i) rot[static_cast<std::size_t>(i)] = prof[static_cast<std::size_t>(pmod(i - t, 12))];
+            out.push_back({pearsonR(x, rot), t, m == 0 ? "major" : "minor"});
+        }
+    double best = out[0].r;
+    for (const auto& s : out) best = std::max(best, s.r);
+    std::stable_sort(out.begin(), out.end(), [&](const Score& a, const Score& b) {
+        const bool la = a.r < best - 1e-9, lb = b.r < best - 1e-9;
+        if (la != lb) return !la;
+        const double ka = la ? -a.r : 0, kb = lb ? -b.r : 0;
+        if (ka != kb) return ka < kb;
+        if (a.tonic != b.tonic) return a.tonic < b.tonic;
+        return (a.mode != "major") < (b.mode != "major");
+    });
+    return out;
+}
+
+std::string f4(double v) {
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%.4f", v);
+    return buf;
+}
+
+std::vector<std::string> splitOn(const std::string& s, const std::string& sep) {
+    std::vector<std::string> out;
+    std::size_t start = 0;
+    for (;;) {
+        const auto at = s.find(sep, start);
+        if (at == std::string::npos) {
+            out.push_back(s.substr(start));
+            return out;
+        }
+        out.push_back(s.substr(start, at - start));
+        start = at + sep.size();
+    }
+}
+
+std::string firstLine(const std::string& s) { return s.substr(0, s.find('\n')); }
+
+Json copyJson(const Json& j) { return Json::parse(j.dump()).value(); }
+
+void append(std::vector<std::string>& to, std::vector<std::string> from) {
+    for (auto& p : from) to.push_back(std::move(p));
+}
+
+}  // namespace
+
+std::vector<std::string> labelProblems(const FileMap& files, int threads) {
+    std::vector<std::string> paths;
+    for (const auto& [p, b] : files)
+        if (endsWith(p, ".label.json")) paths.push_back(p);
+    threads = std::max(1, std::min(threads, 4));
+    std::vector<std::vector<std::string>> chunks;
+    for (std::size_t k = 0; k < paths.size(); k += 256)
+        chunks.emplace_back(paths.begin() + static_cast<std::ptrdiff_t>(k),
+                            paths.begin() + static_cast<std::ptrdiff_t>(std::min(paths.size(), k + 256)));
+    std::vector<std::vector<std::string>> results(chunks.size());
+    std::size_t next = 0;
+    std::mutex mu;
+    const auto worker = [&]() {
+        for (;;) {
+            std::size_t i = 0;
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                if (next >= chunks.size()) return;
+                i = next++;
+            }
+            results[i] = labelProblemsSeq(files, chunks[i]);
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int t = 1; t < threads; ++t) pool.emplace_back(worker);
+    worker();
+    for (auto& t : pool) t.join();
+    std::vector<std::string> out;
+    for (auto& r : results) append(out, std::move(r));
+    return out;
+}
+
+std::vector<std::string> countProblems(const FileMap& files, const std::string& split) {
+    std::vector<std::string> probs;
+    std::map<std::string, int> pos, neg;
+    for (const auto& r : RULES) pos[r] = neg[r] = 0;
+    std::set<std::string> named;
+    int keys = 0;
+    for (const auto& lab : labelsOf(files)) {
+        if (lab["kind"].asString() == "rule") {
+            const std::string rule = lab["construction"]["plant"]["rule"].asString();
+            if (truthy(lab["hard_negative"])) {
+                ++neg[rule];
+                named.insert(lab["hard_negative"].asString());
+            } else {
+                ++pos[rule];
+            }
+        } else if (lab["kind"].asString() == "key") {
+            ++keys;
+        }
+    }
+    const int minimum = split == "test" ? 200 : 1;
+    const std::string tail = " (" + split + " split, minimum " + std::to_string(minimum) + ")";
+    for (const auto& r : RULES) {
+        if (neg[r] == 0)
+            probs.push_back("rule without hard negatives: " + r + " (" + split + " split)");
+        else if (neg[r] < minimum)
+            probs.push_back("too few hard negatives: " + r + " has " + std::to_string(neg[r]) + tail);
+        if (pos[r] < minimum) probs.push_back("too few positives: " + r + " has " + std::to_string(pos[r]) + tail);
+    }
+    for (const auto& hn : NAMED_NEAR_MISSES)
+        if (!named.count(hn)) probs.push_back("named near miss missing: " + hn + " (" + split + " split)");
+    if (split == "test" && keys != 4320) probs.push_back("key passages: " + std::to_string(keys) + ", expected 4320");
+    return probs;
+}
+
+std::vector<std::string> checkV1(const FileMap& committed, const Json& manifest, const std::string& defs, bool regenerate,
+                                 int threads) {
+    std::vector<std::string> probs;
+    if (manifest["definitions"]["sha256"].asString() != defs)
+        probs.push_back("definitions sha256 differs from the manifest (the frozen spec changed)");
+    std::map<std::string, std::string> listed, devFiles;
+    for (const auto& [p, h] : manifest["dev"]["files"].asObject()) {
+        listed[p.substr(4)] = h.asString();
+        devFiles[p] = h.asString();
+    }
+    std::set<std::string> names;
+    for (const auto& [n, b] : committed) names.insert(n);
+    for (const auto& [n, h] : listed) names.insert(n);
+    for (const auto& name : names) {
+        auto c = committed.find(name);
+        auto l = listed.find(name);
+        if (l == listed.end()) probs.push_back("unlisted fixture file: dev/" + name);
+        else if (c == committed.end()) probs.push_back("missing fixture file: dev/" + name);
+        else if (sha256Hex(c->second) != l->second) probs.push_back("fixture file changed: dev/" + name);
+    }
+    if (setHash(devFiles) != manifest["dev"]["set_sha256"].asString()) probs.push_back("dev set hash differs from the manifest");
+    append(probs, labelProblems(committed, threads));
+    append(probs, countProblems(committed, "dev"));
+    if (!regenerate) return probs;
+    auto dev = generateV1("dev", defs, threads);
+    if (!dev.ok()) {
+        probs.push_back("dev split could not be regenerated: " + dev.error().message);
+        return probs;
+    }
+    const FileMap& df = dev.value().files;
+    std::set<std::string> all;  // set(dev) | set(committed)
+    for (const auto& [n, b] : df) all.insert(n);
+    for (const auto& [n, b] : committed) all.insert(n);
+    for (const auto& name : all) {
+        auto a = df.find(name);
+        auto b = committed.find(name);
+        if (a == df.end() || b == committed.end() || a->second != b->second)
+            probs.push_back("dev file differs from its regeneration: dev/" + name);
+    }
+    auto test = generateV1("test", defs, threads);
+    if (!test.ok()) {
+        probs.push_back("test split could not be regenerated: " + test.error().message);
+        return probs;
+    }
+    const Generated& g = test.value();
+    std::map<std::string, std::string> hashes;
+    for (const auto& [p, b] : g.files) hashes[p] = sha256Hex(b);
+    const Json& want = manifest["test"]["groups"];
+    for (const auto& [name, paths] : g.groups) {
+        std::map<std::string, std::string> h;
+        for (const auto& p : paths) h[p] = hashes.at(p);
+        const Json& w = want[name];
+        if (!w.isObject() || w["sha256"].asString() != setHash(h) || w["files"].asInt() != static_cast<std::int64_t>(paths.size()))
+            probs.push_back("test group differs from the manifest: " + name);
+    }
+    for (const auto& [name, w] : want.asObject())
+        if (!g.groups.count(name)) probs.push_back("test group missing: " + name);
+    if (setHash(hashes) != manifest["test"]["set_sha256"].asString()) probs.push_back("test set hash differs from the manifest");
+    append(probs, labelProblems(g.files, threads));
+    append(probs, countProblems(g.files, "test"));
+    return probs;
+}
+
+std::vector<std::string> selfTestCheck(const FileMap& src, const Json& manifest, const std::string& defs) {
+    std::vector<std::string> failures;
+    const auto first = [](const FileMap& d, const std::string& prefix, const std::string& suffix) {
+        for (const auto& [n, b] : d)
+            if (startsWith(n, prefix) && endsWith(n, suffix)) return n;
+        throw V2Error("self-test: no file " + prefix + "*" + suffix);
+    };
+    const auto expect = [&](const std::string& name, const std::function<void(FileMap&, Json&)>& mutate,
+                            const std::string& needle, const Json* man) {
+        FileMap d = src;
+        Json m = copyJson(man ? *man : manifest);
+        try {
+            mutate(d, m);
+        } catch (const std::exception& e) {
+            failures.push_back("self-test " + name + ": " + e.what());
+            return;
+        }
+        const auto got = checkV1(d, m, defs, false, 4);
+        for (const auto& gtxt : got)
+            if (gtxt.find(needle) != std::string::npos) return;
+        failures.push_back("self-test " + name + ": expected '" + needle + "', got " + pyList(got, 3));
+    };
+    // the first finding of a label, replaced through copies (Json values share nested storage)
+    const auto editFirstFinding = [](Json& lab, const std::function<void(Json&)>& edit) {
+        Json exp = copyJson(lab["expected"]);
+        Json f0 = copyJson(exp.asArray().at(0));
+        edit(f0);
+        exp.mutArray()[0] = f0;
+        lab["expected"] = exp;
+    };
+    expect("moved label", [&](FileMap& d, Json& m) {
+        const std::string p = first(d, "pf.step-", ".label.json");
+        Json lab = Json::parse(d[p]).value();
+        editFirstFinding(lab, [](Json& f) {
+            f["tick"] = Json(f["tick"].asInt() + 480);
+            f["beat"] = Json(f["beat"].asDouble() + 1);
+        });
+        d[p] = dumpsCompact(lab);
+        Json files = copyJson(m["dev"]["files"]);
+        files["dev/" + p] = sha256Hex(d[p]);
+        Json dev = copyJson(m["dev"]);
+        dev["files"] = files;
+        m["dev"] = dev;
+    }, "label disagrees with its construction", nullptr);
+    expect("rule without hard negatives", [&](FileMap& d, Json&) {
+        for (auto it = d.begin(); it != d.end();) {
+            bool drop = false;
+            if (endsWith(it->first, ".label.json")) {
+                const Json lab = Json::parse(it->second).value();
+                drop = lab["kind"].asString() == "rule" && lab["construction"]["plant"]["rule"].asString() == "vl.range" &&
+                       truthy(lab["hard_negative"]);
+            }
+            it = drop ? d.erase(it) : std::next(it);
+        }
+    }, "rule without hard negatives: vl.range", nullptr);
+    expect("changed fixture byte", [&](FileMap& d, Json&) {
+        std::string& b = d[first(d, "", ".mid")];
+        b[b.size() - 5] = static_cast<char>(b[b.size() - 5] ^ 1);
+    }, "fixture file changed: dev/", nullptr);
+    expect("unlisted file", [&](FileMap& d, Json&) { d["extra.label.json"] = d[first(d, "pf.step-", ".label.json")]; },
+           "unlisted fixture file: dev/extra.label.json", nullptr);
+    expect("key label in a wrong key", [&](FileMap& d, Json&) {
+        const std::string p = first(d, "key-k1-", ".label.json");
+        Json lab = Json::parse(d[p]).value();
+        editFirstFinding(lab, [](Json& f) {
+            Json ev = copyJson(f["evidence"]);
+            const Json ck = copyJson(ev["construction_key"]);
+            ev["construction_key"] =
+                Json(JsonObject{{"tonic_pc", Json(pmod(i32(ck["tonic_pc"]) + 1, 12))}, {"mode", ck["mode"]}});
+            f["evidence"] = ev;
+        });
+        d[p] = dumpsCompact(lab);
+    }, "key label disagrees with its notes", nullptr);
+    expect("unplanted instance", [&](FileMap& d, Json&) {
+        const std::string p = first(d, "hn.contrary_fifths-two_voice-", ".notes.json");
+        Json doc = Json::parse(d[p]).value();
+        Json voices = copyJson(doc["voices"]);
+        JsonArray notes;
+        for (const auto& nt : voices.asArray().at(0)["notes"].asArray()) {
+            Json n = copyJson(nt);
+            n["pitch"] = Json(n["pitch"].asInt() - 12);
+            notes.push_back(n);
+        }
+        voices.mutArray()[1]["notes"] = Json(std::move(notes));
+        doc["voices"] = voices;
+        d[p] = dumpsCompact(doc);
+    }, "unplanted or missing instance", nullptr);
+    Json changed = copyJson(manifest);
+    changed["definitions"] = Json(JsonObject{{"path", Json(DEFINITIONS)}, {"sha256", Json(std::string(64, '0'))}});
+    expect("definitions changed", [](FileMap&, Json&) {}, "definitions sha256 differs", &changed);
+    return failures;
+}
+
+Result<FileMap> writeManifestV1(const Json& old, const std::string& defs, int threads) {
+    if (old["definitions"]["sha256"].asString() != defs)
+        return Result<FileMap>::fail("theory.fixtures.refused",
+                                     "the definitions changed after the freeze; refusing to write the manifest");
+    auto dev = generateV1("dev", defs, threads);
+    if (!dev.ok()) return Result<FileMap>(dev.error());
+    auto test = generateV1("test", defs, threads);
+    if (!test.ok()) return Result<FileMap>(test.error());
+    const FileMap& df = dev.value().files;
+    const FileMap& tf = test.value().files;
+    std::vector<std::string> probs = labelProblems(df, threads);
+    append(probs, countProblems(df, "dev"));
+    append(probs, labelProblems(tf, threads));
+    append(probs, countProblems(tf, "test"));
+    if (!probs.empty()) {
+        std::string msg = "refusing to write the manifest: ";
+        for (std::size_t i = 0; i < probs.size() && i < 50; ++i) msg += (i ? "; " : "") + probs[i];
+        return Result<FileMap>::fail("theory.fixtures.refused", msg);
+    }
+    FileMap out;
+    Json devFiles = Json::object();
+    std::map<std::string, std::string> devHashes, testHashes;
+    for (const auto& [p, b] : df) {
+        out["dev/" + p] = b;
+        devHashes["dev/" + p] = sha256Hex(b);
+        devFiles["dev/" + p] = devHashes["dev/" + p];
+    }
+    for (const auto& [p, b] : tf) testHashes[p] = sha256Hex(b);
+    Json groups = Json::object();
+    for (const auto& [g, ps] : test.value().groups) {
+        std::map<std::string, std::string> h;
+        for (const auto& p : ps) h[p] = testHashes.at(p);
+        groups[g] = Json(JsonObject{{"files", Json(static_cast<std::int64_t>(ps.size()))}, {"sha256", Json(setHash(h))}});
+    }
+    const Json manifest(JsonObject{
+        {"schema", Json("mg.theory.fixture_manifest/1")},
+        {"definitions", old["definitions"]},
+        {"generator", old["generator"]},
+        {"seed_family", Json(static_cast<std::int64_t>(SEED_FAMILY))},
+        {"seed_offsets", Json(JsonObject{{"dev", Json(0)}, {"test", Json(500000)}})},
+        {"counts", Json(JsonObject{{"dev", summaryOf(labelsOf(df))}, {"test", summaryOf(labelsOf(tf))}})},
+        {"dev", Json(JsonObject{{"committed", Json(true)}, {"files", devFiles}, {"set_sha256", Json(setHash(devHashes))}})},
+        {"test", Json(JsonObject{{"committed", Json(false)},
+                                 {"regenerate", old["test"]["regenerate"]},
+                                 {"groups", groups},
+                                 {"set_sha256", Json(setHash(testHashes))}})}});
+    out["manifest.json"] = dumpsIndent1(manifest);
+    return out;
+}
+
+std::vector<std::string> definitionsProblems(const std::string& text, const std::string& manifestSha,
+                                             const std::string& actualSha) {
+    std::vector<std::string> probs;
+    if (actualSha != manifestSha)
+        probs.push_back("definitions sha256 " + actualSha + " differs from the manifest " + manifestSha +
+                        " (the frozen spec changed)");
+    const auto parts = splitOn(text, "\n## ");
+    std::vector<std::string> sections = RULES;
+    sections.push_back("key.estimate");
+    for (const auto& rid : sections) {
+        const std::string tag = "`" + rid + "`";
+        const std::string* sec = nullptr;
+        for (const auto& p : parts)
+            if (firstLine(p).find(tag) != std::string::npos) {
+                sec = &p;
+                break;
+            }
+        if (!sec) {
+            probs.push_back("rule section missing: " + rid);
+            continue;
+        }
+        std::string src;
+        for (const auto& ln : splitOn(*sec, "\n\n"))
+            if (startsWith(ln, "**Sources.**")) {
+                src = ln;
+                break;
+            }
+        if (src.find('[') == std::string::npos || src.find(']') == std::string::npos)
+            probs.push_back("rule without a cited source: " + rid);
+        if (sec->find("**Worked example") == std::string::npos) probs.push_back("rule without a worked example: " + rid);
+    }
+    const auto counts = [](std::initializer_list<int> pcsIn, int extraPc, int extra) {
+        Profile a{};
+        for (int pc : pcsIn) a[static_cast<std::size_t>(pc)] += 1;
+        if (extraPc >= 0) a[static_cast<std::size_t>(extraPc)] += extra;
+        return a;
+    };
+    const Profile x = {3, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1};
+    const auto kk = pearsonScores(x, false), tp = pearsonScores(x, true);
+    const auto tm = pearsonScores(counts({9, 11, 0, 2, 4, 5, 7}, 9, 2), true);
+    const auto tc = pearsonScores(counts({0}, -1, 0), true);              // 12c: only C
+    const auto tg = pearsonScores(counts({9, 11, 0, 2, 4, 6}, 7, 3), false);  // 12d: G major scale, final G for 2 beats
+    const std::vector<std::string> want = {f4(kk[0].r), f4(kk[1].r), f4(kk[0].r - kk[1].r), f4(tp[0].r), f4(tp[1].r),
+                                           f4(tm[0].r), f4(tm[1].r), f4(tc[0].r), f4(tg[0].r), f4(tg[1].r)};
+    const auto is = [](const Score& s, int t, const char* m) { return s.tonic == t && s.mode == m; };
+    if (!(is(kk[0], 0, "major") && is(kk[1], 9, "minor")) || std::abs(tm[1].r - tm[2].r) > 1e-9 ||
+        !is(tc[0], 0, "major") || !is(tc[1], 0, "minor") || std::abs(tc[0].r - tc[1].r) > 1e-9 ||
+        !(is(tg[0], 7, "major") && is(tg[1], 4, "minor")))
+        probs.push_back("key worked example: recomputed keys differ from the text");
+    std::string keySec;
+    for (const auto& p : parts)
+        if (firstLine(p).find("`key.estimate`") != std::string::npos) {
+            keySec = p;
+            break;
+        }
+    for (const auto& w : want)
+        if (keySec.find(w) == std::string::npos) probs.push_back("key worked example: value " + w + " not in the text");
+    return probs;
+}
+
+std::vector<std::string> selfTestDefinitions(const std::string& data, const std::string& manifestSha) {
+    std::vector<std::string> probs;
+    const auto replaced = [&](const std::string& from, const std::string& to) {
+        std::string s = data;
+        for (std::size_t at = 0; (at = s.find(from, at)) != std::string::npos; at += to.size()) s.replace(at, from.size(), to);
+        return s;
+    };
+    std::string flipped = data;
+    if (flipped.size() >= 2) flipped[flipped.size() - 2] = static_cast<char>(flipped[flipped.size() - 2] ^ 1);
+    const std::vector<std::tuple<std::string, std::string, std::string>> cases = {
+        {"one changed byte", flipped, "differs from the manifest"},
+        {"removed source", replaced("**Sources.** [Huron2001] Part I \"Chord Spacing Rule\"", "**Notes.** Chord Spacing Rule"),
+         "rule without a cited source: vl.spacing_upper"},
+        {"removed worked example", replaced("**Worked example 8a.**", "**Example 8a.**"),
+         "rule without a worked example: vl.range"}};
+    for (const auto& [name, mutated, needle] : cases) {
+        const auto got = definitionsProblems(mutated, manifestSha, sha256Hex(mutated));
+        bool hit = false;
+        for (const auto& gtxt : got) hit = hit || gtxt.find(needle) != std::string::npos;
+        if (!hit) probs.push_back("self-test " + name + ": expected '" + needle + "', got " + pyList(got));
+    }
+    return probs;
 }
 
 }  // namespace mg::theory::fixtures
