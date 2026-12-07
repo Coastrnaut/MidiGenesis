@@ -581,7 +581,7 @@ void addMusicInputCommands(Registry& r) {
            info("\"input\": " + file("MGL plan (.mgl), read as UTF-8 text and never compiled") + ", \"out\": " + file("ablated plan output (.mgl)") +
                     ", \"overwrite\": " + kBool + ", \"kind\": " + choice("\"full\", \"flat\", \"looped\", \"no-theme\", \"no-register\"", "the ablation (E02 arms full, flat, looped, theme, register)"),
                 "[\"kind\", \"out\"]",
-                R"({"type": "object", "description": "out and sha256 are strings, or null when not_applicable (nothing written)", "required": ["schema", "kind", "status", "outcome", "input", "sections_before", "sections_after", "bytes", "written"], "properties": {
+                R"({"type": "object", "description": "out and sha256 are strings, or null when not_applicable, when nothing is written", "required": ["schema", "kind", "status", "outcome", "input", "sections_before", "sections_after", "bytes", "written"], "properties": {
                     "schema": {"type": "string", "enum": ["mg.mgl.ablate/1"]}, "kind": {"type": "string"}, "status": {"type": "string", "enum": ["ablated", "not_applicable"]},
                     "outcome": {"type": "string", "enum": ["ablated", "not_applicable"]}, "input": )" + rec + R"(, "sections_before": {"type": "integer"}, "sections_after": {"type": "integer"},
                     "bytes": {"type": "integer"}, "written": {"type": "boolean"}}})",
