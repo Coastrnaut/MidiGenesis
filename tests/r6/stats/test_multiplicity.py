@@ -156,6 +156,10 @@ def part_unregistered():
                                         contrast, "secondaries.0.bh_adjusted: adjusted value"),
         "q value": (result(q_value=0.04), contrast, "primary.q_value: adjusted value"),
         "outcome from an adjusted p": (result(support_holm=True), contrast, "primary.support_holm: adjusted value"),
+        # an arm label naming the `studio stats adjust` command is a label, not an adjusted value; a key under it is checked
+        "catalog arm label": (result(by_arm={"catalog:stats adjust": {"units": 24}}), contrast, None),
+        "adjusted key under a catalog arm": (result(by_arm={"catalog:stats adjust": {"holm_p": 0.1}}), contrast,
+                                             "primary.by_arm.catalog:stats adjust.holm_p: adjusted value"),
     }
     seen = {}
     for what, (res, e, want) in cases.items():

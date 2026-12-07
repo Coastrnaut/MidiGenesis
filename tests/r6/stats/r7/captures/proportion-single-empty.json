@@ -1,0 +1,32 @@
+{
+  "alternative" : "two-sided",
+  "binomial" : 
+  {
+    "k" : 0,
+    "n" : 0,
+    "p0" : 0.5,
+    "p_greater" : null,
+    "p_less" : null,
+    "p_two_sided" : null,
+    "reason" : "no trials"
+  },
+  "clopper_pearson" : [ null, null ],
+  "estimable" : false,
+  "estimate" : null,
+  "form" : "single",
+  "k" : 0,
+  "level" : 0.94999999999999996,
+  "n" : 0,
+  "overrides" : {},
+  "p" : null,
+  "p0" : 0.5,
+  "reason" : "no trials",
+  "rule_of_three" : 
+  {
+    "n" : 0,
+    "reason" : "no units",
+    "upper" : null
+  },
+  "schema" : "mg.stats.proportion/1",
+  "wilson" : [ null, null ]
+}

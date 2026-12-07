@@ -1,0 +1,16 @@
+{
+  "method" : "cluster_mean_t",
+  "overrides" : {},
+  "schema" : "mg.stats.association/1",
+  "test" : 
+  {
+    "clusters" : 10,
+    "df" : 9,
+    "mean" : 1.5800000000000001,
+    "p_greater" : 0.01075924337838725,
+    "p_less" : 0.9892407566216127,
+    "p_two_sided" : 0.021518486756774501,
+    "sd" : 1.2299954832798732,
+    "t" : 2.7766442392737973
+  }
+}

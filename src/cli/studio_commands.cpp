@@ -242,6 +242,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
     addAutoCommands(r);      // MG-767
+    addStatsCommands(r);     // MG-898..MG-902
 }
 
 }  // namespace mg::studio
