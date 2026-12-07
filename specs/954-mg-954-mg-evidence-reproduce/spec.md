@@ -159,7 +159,7 @@ Part 2 (the reproduction-rules comparison):
   stored SMF, raw.json, result.json categories, result.json numbers, manifest input hashes) and value class of section 2
   (integer/categorical/boolean/id 0; ratio and share 1e-9; log or exp based 1e-7; correlation 1e-9; statistics 10x the
   largest input tolerance; audio not compared under Track B), through a committed, versioned class table
-  (docs/cli/schema/reproduce-classes.json) that names each metric family's class.
+  (its path named in the plan) that names each metric family's class.
 - **FR-011**: Each mismatch MUST get exactly one cause from the closed list. input_drift is set mechanically when a
   manifest input hash differs; float_order, library_unspecified and toolchain_version only from a `--causes FILE`
   entry with its evidence note (toolchain_version only under Track A, because a compiler that differs from the record
