@@ -165,7 +165,7 @@ std::string stripChars(const std::string& s, std::string_view chars) {
     return s.substr(b, e - b);
 }
 
-std::vector<std::string> rowCells(const std::string& line) { return a11y::cells(py::strip(line)); }
+[[maybe_unused]] std::vector<std::string> rowCells(const std::string& line) { return a11y::cells(py::strip(line)); }
 
 bool isSeparatorCell(const std::string& c) {
     static const std::regex re(":?-{3,}:?");

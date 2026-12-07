@@ -1566,6 +1566,11 @@ class api:
         return client.call("keys caps", *words, **given(locals()))
 
     @staticmethod
+    def keys_import(client, *words, cap_usd: float = None, file: str = None, label_prefix: str = None,
+                    ledger: str = None, owner_override: bool = None, **host) -> Result:
+        return client.call("keys import", *words, **given(locals()))
+
+    @staticmethod
     def keys_list(client, *words, ledger: str = None, **host) -> Result:
         return client.call("keys list", *words, **given(locals()))
 

@@ -176,8 +176,39 @@ void readTable(const char* path, const std::string& proto, bool tcp, bool v6, co
     }
 }
 
+// Close-on-exec descriptors. Linux has the atomic SOCK_CLOEXEC, pipe2 and accept4; macOS has none of them, so there
+// the flag is set right after creation (the probe starts its child only from this thread).
+int setCloexec(int fd) {
+    if (fd >= 0) fcntl(fd, F_SETFD, fcntl(fd, F_GETFD) | FD_CLOEXEC);
+    return fd;
+}
+int cloexecSocket(int domain, int type, int protocol) {
+#if defined(SOCK_CLOEXEC)
+    return socket(domain, type | SOCK_CLOEXEC, protocol);
+#else
+    return setCloexec(socket(domain, type, protocol));
+#endif
+}
+int cloexecPipe(int fds[2]) {
+#if defined(SOCK_CLOEXEC)
+    return pipe2(fds, O_CLOEXEC);
+#else
+    if (pipe(fds) != 0) return -1;
+    setCloexec(fds[0]);
+    setCloexec(fds[1]);
+    return 0;
+#endif
+}
+int cloexecAccept(int s) {
+#if defined(SOCK_CLOEXEC)
+    return accept4(s, nullptr, nullptr, SOCK_CLOEXEC);
+#else
+    return setCloexec(accept(s, nullptr, nullptr));
+#endif
+}
+
 int loopbackSocket() {
-    const int s = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_TCP);
+    const int s = cloexecSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (s < 0) throw Unavailable("cannot create a loopback socket");
     return s;
 }
@@ -326,13 +357,13 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
     const std::string dir = cwd.empty() ? std::string() : cwd.string();
 
     int outPipe[2], errPipe[2], failPipe[2];
-    if (pipe2(outPipe, O_CLOEXEC) != 0) throw std::runtime_error("cannot create pipes");
-    if (pipe2(errPipe, O_CLOEXEC) != 0) {
+    if (cloexecPipe(outPipe) != 0) throw std::runtime_error("cannot create pipes");
+    if (cloexecPipe(errPipe) != 0) {
         close(outPipe[0]);
         close(outPipe[1]);
         throw std::runtime_error("cannot create pipes");
     }
-    if (pipe2(failPipe, O_CLOEXEC) != 0) {
+    if (cloexecPipe(failPipe) != 0) {
         for (int fd : {outPipe[0], outPipe[1], errPipe[0], errPipe[1]}) close(fd);
         throw std::runtime_error("cannot create pipes");
     }
@@ -439,7 +470,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
         while (!p->stop) {
             pollfd pf{p->sock, POLLIN, 0};
             if (poll(&pf, 1, 100) <= 0) continue;
-            const int c = accept4(p->sock, nullptr, nullptr, SOCK_CLOEXEC);
+            const int c = cloexecAccept(p->sock);
             if (c < 0) continue;
             ++p->attempts;
             close(c);

@@ -1,0 +1,32 @@
+{
+ "command": "lab control",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 6447,
+  "kind": "constant",
+  "like": {
+   "name": "pop.mid",
+   "sha256": "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a"
+  },
+  "notes": 768,
+  "out": "ctl.mid",
+  "schema": "mg.lab.control/1",
+  "seed": 11,
+  "sha256": "186b4433c8a6ccd5804ba8b67a506da47db111540da57cb6aab4170641dbfebe",
+  "shape": {
+   "bars": 64.0,
+   "metre": [
+    4,
+    4
+   ],
+   "quarters": 256.0,
+   "tempo_usec": 535714
+  },
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

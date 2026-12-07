@@ -148,3 +148,5 @@ tests/fixtures/r7/corpus/** -text
 tests/evidence/freeze/** -text
 tests/evidence/runner/** -text
 tests/evidence/build_record/** -text
+# MG-934 real studio captures (condition 9): manifest.json pins the SHA-256 of the exact LF bytes
+tests/evidence/entries/e59/real/*.json -text

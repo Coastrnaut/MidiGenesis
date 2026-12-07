@@ -1407,7 +1407,7 @@ int writePlants(const fs::path& dir) {
                                                      {"local_shortcut_shadow", shadow}, {"url_status_tip", url}};
     const std::string profile = std::string("C:") + "\\" + "Users\\someone\\x";
     int n = 0;
-    for (const std::string leak : {profile, std::string("D:/tmp/x"), "/" + std::string("home/u/x"), std::string("\\\\server\\share")}) {
+    for (const std::string& leak : {profile, std::string("D:/tmp/x"), "/" + std::string("home/u/x"), std::string("\\\\server\\share")}) {
         PJ bad = liveFixture();
         bad.get("actions")->a[0].set("status_tip", PJ::string(leak));
         lives.emplace_back("leak" + std::to_string(n++), bad);
@@ -1540,7 +1540,7 @@ void selfTest(Cases& c, const Context&) {
         findPathLeaks(build(fine, t.root()), "$", found);
         ok = ok && found.empty();
         const std::string profile = std::string("C:") + "\\" + "Users\\someone\\x";
-        for (const std::string leak : {profile, std::string("D:/tmp/x"), "/" + std::string("home/u/x"), std::string("\\\\server\\share")}) {
+        for (const std::string& leak : {profile, std::string("D:/tmp/x"), "/" + std::string("home/u/x"), std::string("\\\\server\\share")}) {
             PJ bad = liveFixture();
             bad.get("actions")->a[0].set("status_tip", PJ::string(leak));
             std::vector<std::string> f2;

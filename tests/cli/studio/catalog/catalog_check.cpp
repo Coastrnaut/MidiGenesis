@@ -194,7 +194,7 @@ st::Registry builtinPlus(const std::vector<st::CommandRow>& extra) {
     return r;
 }
 
-bool contains(const std::vector<std::string>& v, const std::string& s) {
+[[maybe_unused]] bool contains(const std::vector<std::string>& v, const std::string& s) {
     for (const auto& x : v)
         if (x == s) return true;
     return false;
