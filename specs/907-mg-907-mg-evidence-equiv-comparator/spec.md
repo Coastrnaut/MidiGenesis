@@ -133,20 +133,24 @@ an estimate, interval or p field.
 - songs/index.csv rows are compared as text lines after CRLF normalisation; the run-folder-specific `file` column
   path prefix is excluded by name.
 - .mid files listed in songs/index.csv are compared by sha256.
+- A runner that exits non-zero on one side only makes the comparison `different` (file `<exit>`); both run folders are
+  still compared when present.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: `mg_evidence equiv compare A B [--class D|S|P|I] [--exclude FIELD]... [--causes FILE]` MUST compare the
+- **FR-001**: `mg_evidence equiv compare A B [--class D|S|P|I] [--exclude FIELD]... [--causes FILE] [--out FILE]` MUST
+  compare (and with `--out` also write atomically to FILE) the
   run folders A and B: result.json, raw.json, manifest.json input hashes (`inputs` and every key ending in `_sha256`
   except the excluded ones), songs/index.csv and the song files it lists; with `--class I` only intermediate artifacts
   (files other than result.json, raw.json and result.md; see FR-007).
 - **FR-002**: Comparison MUST be on parsed canonical JSON per field (JSON path), with these classes from
-  reproduction-rules.md section 2: integers, strings, booleans, null and ids exact (0); floats within 1e-9 for values in
-  [0, 1] and correlations, 1e-7 for fields whose name marks a log, exp, entropy, information, tension or fit value,
-  and exact otherwise; a statistic field (estimate, interval bounds, p, hl, mde) within 10x the largest tolerance of
-  its class. A float pair inside its tolerance is `within_tolerance` with cause `float_order`.
+  reproduction-rules.md section 2, decided by the last object key on the field's path: integers, strings, booleans,
+  null and ids exact (0); floats within 1e-7 when the key contains log, exp, entropy, information, tension or fit;
+  within 1e-9 when the key contains corr, rate or ratio or both values lie in [0, 1]; exact otherwise; a statistic
+  field (key estimate, interval, lo, hi, p, p_raw, hl or mde) within 10x the tolerance of its class (1e-8, or 1e-6
+  with a log/exp key). A float pair inside its tolerance is `within_tolerance` with cause `float_order`.
 - **FR-003**: Run-specific fields MUST be excluded by name and listed in the output: wall time, dates and times
   (`started_utc`, `ended_utc`, `utc`, `timestamp`, `duration_s`, `duration_ms`, `elapsed_s`, `elapsed_ms`), host
   (`host`, `hostname`), process id (`pid`), working directory (`cwd`), run ids (`run_id`, `run_utc`), absolute paths
@@ -161,26 +165,31 @@ an estimate, interval or p field.
   cause only when `--causes FILE` (`mg.evidence.equiv.causes/1`: causes [{file, path, cause, note}], cause one of
   library_unspecified, toolchain_version, input_drift; anything else exit 5) names the file and field; otherwise it is
   `different` (cause `unexplained`). `float_order` is assigned only by the tool.
-- **FR-006**: `mg_evidence equiv run --entry Exx --old-rev REV --inputs dev|synthetic|planted --bin DIR [--seeds
-  LIST] [--input PATH]... [--mock] [--python EXE] [--runner-arg ARG]... --out WORK` MUST: check the refusals of FR-008
-  first; export the old tree (FR-009); create two detached checkouts of the current commit under WORK (new and old,
+- **FR-006**: `mg_evidence equiv run --entry Exx --old-rev REV --inputs dev|synthetic|planted|intermediate --bin DIR [--seeds
+  LIST] [--input PATH]... [--mock] [--python EXE] [--runner-arg ARG]... [--exclude NAME]... [--root DIR] --out WORK`
+  MUST: check the refusals of FR-007 and FR-008 and refuse a non-empty WORK (exit 7) first; export the old tree (FR-009); create two detached checkouts of the current commit under WORK (new and old,
   the old one with scripts/experiments replaced by the export); run the repository runner of each checkout
   (`run_experiment.py Exx --dry-run` or `--mock`, `--dev-bin DIR`, `--out WORK/<side>/run`, `--root <checkout>`,
-  `--seeds` when given) with the same arguments, under `--python EXE` or `python` on PATH, always with `-I`; compare the two run folders; write WORK/comparison.json; remove both
-  checkouts. It never uses `--bin-root` (registered mode).
+  `--seeds` when given, the fixed `--clock 2000-01-01T00:00:00+00:00`) with the same arguments, under `--python EXE` or `python` on PATH, always with `-I`; copy each run's songs folder (the manifest's `songs` block) into
+  its run folder; compare the two run folders with the default code-identity exclusions `scripts_r6_sha256` and
+  `driving_clean` (the old side differs by design, rule 5.3) plus `--exclude`; write WORK/comparison.json and
+  WORK/run.json; remove both checkouts, also after a failing step (the record names the step). It never uses
+  `--bin-root` (registered mode).
 - **FR-007**: `--inputs intermediate` (class I) MUST be refused by `equiv run` (exit 7, `evidence.refused.class_i_run`);
   `equiv compare --class I` MUST refuse a folder that contains result.json, raw.json or any JSON field named `p`,
   `p_raw`, `interval`, `estimate`, `outcome` or `holm_p` (exit 7, `evidence.refused.class_i_statistic`).
 - **FR-008**: Before anything runs or is written, `equiv run` and `equiv compare` MUST refuse (exit 7) any input path,
   folder or `--input` that resolves under out/r6-holdout, C:/GIT/MidiGenesis-holdout-backup (or any folder named
   `MidiGenesis-holdout-backup`), tests/fixtures/r6/holdout/ or tests/fixtures/r6/main/ (the registered R6-004 set);
-  and for class S any `--seeds` value on the fixture manifest's `run_seeds` list. The refusal names the rule, never
-  lists or opens the refused location.
+  and for class S any `--seeds` value on the fixture manifest's `run_seeds` list; and a `--runner-arg` naming
+  `--bin-root` (registered mode, `evidence.refused.registered_mode`). The refusal names the rule and the argument
+  position, never lists or opens the refused location.
 - **FR-009**: `mg_evidence equiv export --old-rev REV --out DIR [--path P]...` MUST write the files of
   scripts/experiments (or the given subpaths, each under scripts/experiments) at REV byte for byte and
   DIR/export-manifest.json `{schema: mg.evidence.export/1, rev: <full commit>, paths, files: [{path, size, sha256}]}`
-  sorted by path; refuse a path outside scripts/experiments (exit 7) and an unknown revision (exit 5); refuse a
-  non-empty DIR (exit 7).
+  sorted by path, reading git objects (no checkout, no line-end or filter conversion); refuse a path outside
+  scripts/experiments (exit 7), an unknown revision or a symlink or submodule entry (exit 5) and a non-empty DIR
+  (exit 7).
 - **FR-010**: `mg_evidence equiv report COMPARISON [--out FILE]` MUST write the per-entry Markdown log of FR-004 data
   with every value of a field named estimate, interval, p, p_raw, hl, mde, outcome or holm_p replaced by `<withheld>`,
   to standard output (`--json`: result `{markdown, sha256}`) or atomically to FILE.
