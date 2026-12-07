@@ -56,7 +56,7 @@ below-normal priority with `-j 8` and `--timeout 900`.
 ## Phase 6: Polish
 
 - [ ] T022 `git merge main`, commit, one full Release ctest through the build token and the governance/docs subset (shared with MG-940 T029); report per feature
-- [ ] T023 Confirm 0 unchecked checklist items in specs/941-*/checklists and no attribution line, home path or out/r6-holdout reference in committed files
+- [ ] T023 Confirm 0 unchecked checklist items in specs/941-*/checklists and no attribution line or home path in committed files and no test, fixture or script naming out/r6-holdout or its backup
 
 ## Dependencies
 

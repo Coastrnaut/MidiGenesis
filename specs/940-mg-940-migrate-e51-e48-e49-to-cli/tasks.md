@@ -66,7 +66,7 @@ files; the E48 mock arms stay labelled mock and never count as a model result (F
 ## Phase 7: Polish
 
 - [ ] T029 `git merge main`, commit, then one full Release ctest through the build token (`ctest --preset agent-ninja-release --timeout 900`) and the governance/docs subset; report per feature
-- [ ] T030 Confirm `grep -c "\- \[ \]" specs/940-*/checklists/*.md` is 0 and that no committed file contains an attribution line, a home path or an out/r6-holdout reference
+- [ ] T030 Confirm `grep -c "\- \[ \]" specs/940-*/checklists/*.md` is 0 and that no committed file contains an attribution line or a home path, and no test, fixture or script names out/r6-holdout or its backup
 
 ## Dependencies
 
