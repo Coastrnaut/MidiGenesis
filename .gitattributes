@@ -152,3 +152,4 @@ tests/fixtures/mgl/compile/reference.mgl text eol=crlf
 tests/fixtures/mgl/format/extended.canonical.mgl text eol=crlf
 tests/fixtures/mgl/harmony/mixed_meter.mgl text eol=crlf
 tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf
+tests/evidence/entries/m3/real/*.json -text

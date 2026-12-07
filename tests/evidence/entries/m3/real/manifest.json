@@ -1,0 +1,15 @@
+{
+ "files": {
+  "analyze_all.json": "7e3a6b21422a7f09b65d22d4a823db15cd9f059c2ac21dfedfe9a11e20d53d33",
+  "export_mgproj.json": "71473b251ef11d2d8dbfa0b35cfb59d1a79315c81550e9fdc355ca398d5fba76",
+  "export_mid.json": "b97b7bc26ec21e546bcd43ebbb41ba7fe0195b598c00a15e3dfda04ef4fad026",
+  "help.json": "8b3dfb568668523b1ac3f3a3e6a0946cdc8f3dbba280041051413f807b8c5cc6",
+  "lab_perturb.json": "053b043a887eb9300da8885075aaeebfc78fcc8e503fe9392c06fa3593e457e1",
+  "metrics_card.json": "5749a51b801ce9ef1345b50d87db6fc0605f597df8d1514f4b134008da1e3a91",
+  "plan_set.json": "3e3e8d8af286344cea4255be07f6dcec3ccf1a3945409f54602f6631ae37e05a",
+  "plan_set_cross.json": "a121e2bfeb2fdf273d418f3890f82a694b6ac75bab45d201dab0e3faa53a0d21",
+  "smf_dump.json": "ae0bd037643e679ccdfda0009e204425892be25abf9dc10759fe3dac330b96ac",
+  "smf_write.json": "0b48f1da0bfd53195b567af89f383cfb0caef2d7f5dea048414e071546761232"
+ },
+ "source": "slot build of feat/mg-938-939-migration-wave3 on tests/fixtures/mgl/genres/rock.mgl (development song, seed 11); MG-938/939 condition 9"
+}

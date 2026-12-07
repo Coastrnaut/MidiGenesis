@@ -1,0 +1,138 @@
+{
+ "command": "help",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "command_count": 133,
+  "commands": [
+   {
+    "group": "snapshot",
+    "id": "snapshot"
+   },
+   {
+    "group": "export",
+    "id": "export"
+   },
+   {
+    "group": "analyze",
+    "id": "analyze"
+   },
+   {
+    "group": "metrics",
+    "id": "metrics card"
+   },
+   {
+    "group": "smf",
+    "id": "smf dump"
+   },
+   {
+    "group": "smf",
+    "id": "smf write"
+   },
+   {
+    "group": "plan",
+    "id": "plan set"
+   },
+   {
+    "group": "lab",
+    "id": "lab perturb"
+   }
+  ],
+  "exit_codes": [
+   {
+    "code": 0,
+    "key": "ok",
+    "meaning": "success; a check that ran reports its verdict in result.outcome"
+   },
+   {
+    "code": 1,
+    "key": "internal",
+    "meaning": "internal error (a bug, never a verdict)"
+   },
+   {
+    "code": 2,
+    "key": "usage",
+    "meaning": "usage error: unknown command, bad option or parameter"
+   },
+   {
+    "code": 3,
+    "key": "io",
+    "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+   },
+   {
+    "code": 4,
+    "key": "parse",
+    "meaning": "parse error: request or input document is not valid"
+   },
+   {
+    "code": 5,
+    "key": "validation",
+    "meaning": "validation error: content fails a workspace or plan check"
+   },
+   {
+    "code": 6,
+    "key": "export",
+    "meaning": "export error: an export or generation produced no usable output"
+   },
+   {
+    "code": 7,
+    "key": "refused",
+    "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+   },
+   {
+    "code": 8,
+    "key": "consent_required",
+    "meaning": "consent required before a provider may be contacted"
+   },
+   {
+    "code": 9,
+    "key": "budget",
+    "meaning": "budget limit reached; nothing further was sent"
+   },
+   {
+    "code": 10,
+    "key": "provider_failure",
+    "meaning": "provider failure without fallback (no silent switch, no automatic resend)"
+   }
+  ],
+  "host": {
+   "persistent_store": true,
+   "program": "midigenesis_ws"
+  },
+  "invalid_params": {
+   "code": "studio.usage.params",
+   "exit": 2
+  },
+  "placeholders": [
+   {
+    "meaning": "an existing song file: .mgl, MGL plan .json, .mid, .midi or .mgproj",
+    "name": "{song}"
+   },
+   {
+    "meaning": "an existing empty folder outside any song workspace (outputs are written there)",
+    "name": "{outdir}"
+   },
+   {
+    "meaning": "a song workspace folder; create it first with the setup arguments (midigenesis_ws only; hosts without a persistent store cannot run such examples)",
+    "name": "{project}",
+    "setup": [
+     "create",
+     "{project}",
+     "--title",
+     "catalog example"
+    ],
+    "setup_host": "midigenesis_ws"
+   }
+  ],
+  "schema": "mg.studio.catalog/1",
+  "trimmed": "real `studio --help` capture: 133 commands, the entries' commands kept with id and group (MG-938 condition 9)",
+  "version": {
+   "major": 1,
+   "minor": 133
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

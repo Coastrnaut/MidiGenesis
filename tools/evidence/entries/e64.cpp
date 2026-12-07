@@ -292,6 +292,9 @@ EntryOutput analyze(const EntryInput& in) {
         if (m2) st = sg.analyze(needCall(calls, "analyze_project", id), id + "-project", vp);
         if (truthy(vp)) st = sg.analyze(needCall(calls, "analyze_smf1", id), id + "-smf1", v1);
         if (truthy(v1)) st = sg.analyze(needCall(calls, "analyze_smf2", id), id + "-smf2", v2);
+        if (!v2 && st == "observed")  // an analysis with no metric stopped the chain; the old aggregation raised
+            throw EvidenceError(kExitValidation, "entry.validation.empty_metrics",
+                                "an analysis of " + id + " reports no metric (result.report.metrics is empty)");
         if (!v2) {
             cells[nullAt].row["status"] = Json(st);
             for (const auto& k : kinds)
