@@ -172,14 +172,15 @@ outcome `not_supported`.
   at the frozen 100 ms interval while a given command runs, plus the bound-socket sweep once a second, and report every
   endpoint seen with the method text, interval and sample count; on a platform without the tables it MUST report
   outcome `not_supported`; a table read failure MUST report `poller_unavailable`; it never reports an empty list as an
-  observation it did not make.
+  observation it did not make. It exits 0 when a report was made (including not_supported), 2 on usage and 3
+  when the command cannot start.
 - **FR-009**: All output MUST be canonical JSON in the mg.evidence.cli/1 envelope with a schema under docs/cli/schema/,
   repository-relative paths only, and no clock, host or random draw except the poller's sample timestamps.
 - **FR-010**: The evidence tool MUST stay Qt-free and network-free (the existing link guard); the poller is a separate
   executable and the only part that reads network state; neither opens a connection.
 - **FR-011**: run_experiment.py and evidence.py MUST stay unchanged (their wrappers are MG-951 and MG-964).
 - **FR-012**: Equivalence MUST be shown on planted and synthetic inputs only (dev entries, planted run folders and
-  results, planted result.md texts), recorded in the feature's equivalence log with the run_experiment.py and
+  results, planted result.md texts), recorded in the feature's equivalence log (specs/915-mg-915-mg-evidence-preflight-and-result-check/equivalence.md) with the run_experiment.py and
   evidence.py outputs and path-map row proposals; never registered mode on registered inputs, never the holdout, no
   provider call.
 
@@ -187,7 +188,8 @@ outcome `not_supported`.
 
 - **Preflight report**: entry id, mode, steps [{step, status, detail}], outcome pass|refused, refusal {code, reason},
   deviations (texts), provenance per configuration (dry: version reports of the present CLIs).
-- **Result check**: problems [text], wording [{line, rule, text}], outcome valid|invalid.
+- **Result check**: problems [text], cluster reason (or none), outcome valid|invalid.
+- **Wording report**: per file rows [{line, rule, text}], violation count, unreadable files.
 - **Deviation report**: schema midigenesis.r6.deviations.v1, entry, entry_sha256, outcome, findings [{id, name,
   severity, ...}], counts {major, minor}, not_declared, not_checked, registry.
 - **Poll report**: outcome observed|not_supported|poller_unavailable, interval_ms, method, samples, endpoints [{pid,
