@@ -981,7 +981,7 @@ experimental research command: E17 per-boundary rows and realisation checks of a
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: any object (see the catalog)
+- Answer fields: `mg766_check`, `mode`, `plan`, `records`, `schema`, `seeds`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
 
 ### studio lab lock-cases
