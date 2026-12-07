@@ -1128,6 +1128,9 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:35 EST (Windows clock): **`c7314cc77` and `7208c184d` are on integ, and its head is now `6a0a69341`.** Merge it into this branch.
+  - The lead agrees that `ux.usability_baseline` stays listed with its reason.
+  - The F1-F5 merges land on top of `6a0a69341`, so your commits stay in.
 - 2026-12-07 19:30 EST (Windows clock): **Lead decisions on MAC-TEST-023/026 (all reversible). The fix round now has five agents.**
   - **B, font metrics:** option 1. Off Windows only, the main of the Qt test runners sets a fixed test font. Windows test runs and the product don't change, and the fold rule stays.
     - This is new fix agent **F5** (`integ/f5-gui`).
