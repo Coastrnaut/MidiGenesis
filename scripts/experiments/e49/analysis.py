@@ -45,7 +45,7 @@ class Loop:
             k += 1
             if res is None:
                 return
-            if not res["cases"]:
+            if not res.get("cases"):  # a reply without cases ends the arm, as the old loop
                 break
             total += res["cases"]
         if total < self.k["TARGET"]:

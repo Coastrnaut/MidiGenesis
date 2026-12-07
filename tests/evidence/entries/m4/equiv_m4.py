@@ -184,6 +184,14 @@ def compare_scenario(c, eid, name, old_mod_loader, new_path, make_sim, overrides
     if plant and res_new is not None:
         res_new = dict(res_new, planted_difference=True)
     calls_new = [{"function": a["function"], "method": a["method"]} for a in rec.attempts if a.get("kind") == "stats"]
+    if name.startswith("missing-key-"):  # condition 10: a required key the old script defaulted fails the new run
+        c.expect(err_old is None and "entry.validation.missing_key" in (err_new or ""),
+                 f"{eid} {name}: old default, new exit 5 missing_key: old {err_old} new {err_new}")
+        return rec
+    if name.startswith("raise-"):  # FR-019: an old raise keeps its unit class (the run fails on the new side too)
+        c.expect(bool(err_old) and bool(err_new),
+                 f"{eid} {name}: the old analysis raises and the new one fails the run (exit 5): old {err_old} new {err_new}")
+        return rec
     if err_old or err_new:
         c.expect(bool(err_old) == bool(err_new), f"{eid} {name}: both sides raise or neither: old {err_old} new {err_new}")
         return rec
@@ -250,6 +258,10 @@ def refusals(c, eid, dev_bin, run_dir, work, ov=None):
         s["run_id"] = "another-run"
         (d / "steps.json").write_text(json.dumps(s), encoding="utf-8")
 
+    base = lines[:3]
+    c.expect(RX.call_log_difference(base, base + [base[0]])["kind"] == "extra" and
+             (len(base) < 2 or RX.call_log_difference(base, [base[1], base[0]] + base[2:])["kind"] == "reordered"),
+             f"{eid} R: planted extra and reordered calls give their call-log record")
     case("hash_mismatch", lambda d: (d / target).write_bytes(b'{"ok": true, "result": {"tampered": 1}}'))
     case("missing", lambda d: (d / target).unlink())
     case("unlisted", unlisted)
@@ -261,6 +273,7 @@ def refusals(c, eid, dev_bin, run_dir, work, ov=None):
     d = work / "missing-key"
     shutil.copytree(run_dir, d)
     data = b'{"ok": true, "result": {}}'
+    target = lines[0]["path"]  # the first call (catalog, or E42's probe): its keys are required in every entry
     (d / target).write_bytes(data)
     p = d / RX.RECORDED_INDEX
     rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -329,6 +342,18 @@ def scenarios(eid, t):
         mk = lambda **kw: (lambda d, m: t.Sim(d, **kw))  # noqa: E731
         ov = {"TARGET": 300, "MAX_CASES_PER_CALL": 100}
         first = Path(load(ORACLE / "scripts/experiments/e49/analysis.py", "e49_docs").seed_documents(REPO)[0]).name
+        class NoCases(t.Sim):
+            def studio(self, config, program, args, **kw):
+                code, env = t.Sim.studio(self, config, program, args, **kw)
+                if args[:2] == ["mgl", "fuzz"] and env and env.get("result"):
+                    env["result"].pop("cases", None)
+                return code, env
+        class ExtraProperty(t.Sim):
+            def studio(self, config, program, args, **kw):
+                code, env = t.Sim.studio(self, config, program, args, **kw)
+                if args[:2] == ["mgl", "roundtrip"] and env and env.get("result"):
+                    env["result"]["properties"].append({"id": "P9", "outcome": "held", "reason": ""})
+                return code, env
         out = [("clean", mk(), ov), ("clean-frozen-counts", mk(), {})]
         for kind in ("exception", "timeout", "unbounded", "disagreement", "roundtrip", "weird"):
             out.append((f"plant-{kind}", mk(plants={("grammar", 2): [f(kind, index=11)]}), ov))
@@ -339,7 +364,12 @@ def scenarios(eid, t):
                 ("bytes-crash", mk(plants={("bytes", 2): "crash"}), ov),
                 ("short-arm", mk(per_call={"grammar": 0}, plants={("grammar", 1): "zero"}), ov),
                 ("no-roundtrip-command", mk(catalog=("mgl fuzz",)), ov),
-                ("roundtrip-P2", mk(rt={first: "P2"}), ov), ("roundtrip-not-loadable", mk(rt={first: 4}), ov)]
+                ("roundtrip-P2", mk(rt={first: "P2"}), ov), ("roundtrip-not-loadable", mk(rt={first: 4}), ov),
+                # condition 10 (declared): `cases` is required by the fuzz schema; the old loop ended the arm short
+                ("missing-key-reply-without-cases", lambda d, m: NoCases(d), ov),
+                ("raise-unknown-roundtrip-property", lambda d, m: ExtraProperty(d), ov),
+                # condition 10 (declared): `kind` is required by the fuzz schema; the old script read it as None
+                ("missing-key-finding-kind", mk(plants={("grammar", 1): [{"stage": "parse", "index": 3}]}), ov)]
         return [(n, s, o, None) for n, s, o in out]
     if eid == "E47":
         mk = lambda mention, **kw: (lambda d, m: t.Sim(d, m, mention, **kw))  # noqa: E731
@@ -357,6 +387,12 @@ def scenarios(eid, t):
                     for p in env["result"]["pairs"]:
                         p["arms"][self.mod.PRIMARY]["status"] = "not_applicable"
                 return code, env
+        class NoClass(t.Sim):
+            def studio(self, config, program, args, request=None, timeout=300):
+                code, env = t.Sim.studio(self, config, program, args, request, timeout)
+                if args[:2] == ["critique", "counterfactual"]:
+                    env["result"]["pairs"][0].pop("class")
+                return code, env
         out = [("perfect", mk(lambda s, c_, z, a: True), ov),
                ("chance", mk(lambda s, c_, z, a: c_ in ("register_collision", "off_key_notes") and z == 2 or
                              c_ == "leap_insertion" and z == 8), ov),
@@ -368,17 +404,26 @@ def scenarios(eid, t):
                ("changed-mapping", mk(lambda s, c_, z, a: True, mapping="0" * 64), ov),
                ("class-missed-away", mk(lambda s, c_, z, a: c_ != "density_spike" and
                                         not (a == "mock" and c_ == "off_key_notes"), away=True), ov),
+               ("raise-pair-without-class", lambda d, m: NoClass(d, m, lambda s, c_, z, a: True), ov),
                ("two-songs-frozen-resamples", mk(lambda s, c_, z, a: (s + z) % 2 == 0),
                 {"SONGS": ["main-01", "main-02"]})]
         return [(n, s, o, None) for n, s, o in out]
     if eid == "E48":
         mk = lambda **kw: (lambda d, m: t.Sim(d, **kw))  # noqa: E731
         sup = sorted(i for i, s in t.STATEMENTS.items() if s["label"] == "supported")[:6]
+
+        class BadMatches(t.Sim):
+            def studio(self, config, program, args, request=None, timeout=300):
+                code, env = t.Sim.studio(self, config, program, args, request, timeout)
+                if args[:2] == ["critique", "check"]:
+                    env["result"]["matches"] = 5
+                return code, env
         out = [("perfect", mk(), {}),
                ("contradiction-blind", mk(judge=lambda st: "supported" if st["label"] == "contradicted" else st["label"]), {}),
                ("over-flagging", mk(judge=lambda st: "contradicted" if st["id"] in sup else st["label"]), {}),
                ("no-commands", mk(commands=False), {}),
-               ("limit-12", mk(), {"LIMIT": 12})]
+               ("limit-12", mk(), {"LIMIT": 12}),
+               ("raise-matches-not-a-list", lambda d, m: BadMatches(d), {"LIMIT": 12})]
         return [(n, s, o, None) for n, s, o in out]
     if eid == "E51":
         mk = lambda **kw: (lambda d, m: t.Sim(d, **kw))  # noqa: E731
@@ -388,6 +433,20 @@ def scenarios(eid, t):
             labs = sorted({lab["passage_id"] for lab in t.Sim(Path(td)).labels.values()})
         pid = "rg.above-chorale-k00maj-0001" if "rg.above-chorale-k00maj-0001" in labs else \
             [p for p in labs if p.startswith("rg.")][0]
+
+        def bad_label(d, m):
+            """A planted root whose first dev label lacks `expected_absent` (the old script raised KeyError)."""
+            sim = t.Sim(d)
+            root = d / "root"
+            dev = "tests/r6/theory/fixtures/dev"
+            shutil.copytree(REPO / dev, root / dev)
+            shutil.copyfile(REPO / "tests/r6/theory/fixtures/manifest.json", root / "tests/r6/theory/fixtures/manifest.json")
+            first = sorted((root / dev).glob("*.label.json"))[0]
+            lab = json.loads(first.read_text(encoding="utf-8"))
+            lab.pop("expected_absent")
+            first.write_text(json.dumps(lab), encoding="utf-8")
+            sim.root = root
+            return sim
 
         def blind(mod):
             real = mod.reference
@@ -401,7 +460,10 @@ def scenarios(eid, t):
         out = [("perfect", mk(), ov, None), ("missed-rule", mk(miss="vl.voice_crossing"), ov, None),
                ("control-inside", mk(), dict(ov, PASS=0.0), None), ("no-commands", mk(commands=False), ov, None),
                ("product-false-positive", mk(extra={pid: fake}), ov, None),
-               ("limit-2", mk(), dict(ov, LIMIT=2), None)]
+               ("limit-2", mk(), dict(ov, LIMIT=2), None),
+               ("extra-finding-without-rule-id", mk(extra={pid: {"subtype": "above", "voices": ["S"], "tick": 1,
+                                                                  "evidence": {}}}), ov, None),
+               ("raise-label-without-expected-absent", bad_label, ov, None)]
         # the reference miss: both sides use a reference blind to vl.range
         out.append(("reference-miss", mk(), ov, blind))
         return out
@@ -417,6 +479,15 @@ def scenarios(eid, t):
             f.write_bytes(f.read_bytes() + b"\n")
             return sim
         out.append(("changed-set", changed, {}))
+
+        class BadTempo(t.Sim):
+            def studio(self, config, program, args, **kw):
+                code, env = t.Sim.studio(self, config, program, args, **kw)
+                if "--plan-out" in args and code == 0:
+                    out = Path(args[args.index("--plan-out") + 1])
+                    out.write_text(out.read_text(encoding="utf-8").replace("TEMPO 120", "TEMPO fast"), encoding="utf-8")
+                return code, env
+        out.append(("raise-plan-tempo-not-a-number", lambda d, m: BadTempo(d), {"RESAMPLES": 200}))
         return [(n, s, o, None) for n, s, o in out]
     raise SystemExit(f"unknown entry {eid}")
 
@@ -483,6 +554,12 @@ def d_class(c, eid, dev_bin, work):
             shutil.copytree(p.out, work / f"d-{side}")
             runs[side] = res or {}
     old_dir, new_dir = work / "d-old", work / "d-new"
+    # FR-017 (live form): every required key the analysis reads was present in the real studio replies of this run;
+    # a missing one would be a studio_output technical failure (condition 10) and an exit-5 not_run
+    att = [json.loads(x) for x in (new_dir / "attempts.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()] \
+        if (new_dir / "attempts.jsonl").is_file() else []
+    missing = [a for a in att if a.get("kind") == "technical_failure" and a.get("source") == "studio_output"]
+    c.expect(att and not missing, f"{eid} D: every required key present in the real replies: {missing[:2]}")
     c.expect(runs["old"].get("outcome") == runs["new"].get("outcome"),
              f"{eid} D: same outcome category ({runs['old'].get('outcome')} vs {runs['new'].get('outcome')})")
     args = ["equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "overrides", "--exclude",

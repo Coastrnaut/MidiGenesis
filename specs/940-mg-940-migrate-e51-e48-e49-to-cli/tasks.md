@@ -90,3 +90,9 @@ files; the E48 mock arms stay labelled mock and never count as a model result (F
 ## Implementation strategy
 
 - MVP: US3 (E49, smallest analysis) proves the shared M4 test and equivalence plumbing; then US1 (largest) and US2.
+
+## Phase 8: Convergence
+
+- [ ] T031 Capture real studio outputs of the E51, E48 and E49 calls on D inputs into tests/evidence/entries/m4/fixtures/captures/ with a sha256 manifest, and add a key-presence check that fails when an analysis reads a key no capture contains per FR-017 (missing)
+- [ ] T032 Add one planted raise-class case per entry to research.r7_equiv_e51/e48/e49 (a malformed label file, statements line or reply shape that made the old script raise) showing the run fails with the old unit class per FR-019 and SC-003 (missing)
+- [ ] T033 Add the planted extra and reordered call cases (`call_log_difference` kinds `extra` and `reordered`) to the M4 harness per SC-003 (partial)
