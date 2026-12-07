@@ -61,6 +61,8 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "no_std_distributions.cmake",
+        "stats_cli.cmake",
         "job_run_test.cmake",
         "catalog_reachability.cmake",
         "check_operator_guide.cmake",
@@ -190,7 +192,10 @@
         "wrapper_smoke.cmake",
         "wrapper_table.cmake",
         "x1_census.cmake",
-        "x1_census_negative.cmake"
+        "x1_census_negative.cmake",
+        "cmake_scripts_portable_test.cmake",
+        "r7_portable.cmake",
+        "repo_check_portable_test.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -319,6 +324,15 @@
         "ws_cli_check.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
+    },
+    {
+      "id": "r7-music-input-cli",
+      "programs": [
+        "smf_cli.cmake",
+        "plan_cli.cmake",
+        "lab_cli.cmake"
+      ],
+      "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
     }
   ]
 }

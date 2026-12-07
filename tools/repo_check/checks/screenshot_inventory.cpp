@@ -28,6 +28,7 @@
 #include <set>
 
 #include "repo_check.h"
+#include "midigenesis/core/platform.h"
 #include "shot_util.h"
 #include "ux_json.h"
 
@@ -192,11 +193,8 @@ std::optional<PJ> loadJson(const fs::path& p) {
 }
 
 bool isPng(const std::string& name) {
-#ifdef _WIN32
-    return endsWith(pyLower(name), ".png");  // Path.glob("*.png") is case-insensitive on Windows
-#else
-    return endsWith(name, ".png");
-#endif
+    // Path.glob("*.png") is case-insensitive on Windows
+    return endsWith(mg::platform::kCaseInsensitiveFileNames ? pyLower(name) : name, ".png");
 }
 
 std::vector<std::string> pngNames(const fs::path& d) {
@@ -556,11 +554,7 @@ std::optional<fs::path> latestManifest(const fs::path& root, const std::string& 
         if (!startsWith(name, "native-")) continue;
         const fs::path m = it->path() / "manifest.json";
         if (fs::is_regular_file(m, ec))
-#ifdef _WIN32
-            found.emplace_back(pyLower(name), m);
-#else
-            found.emplace_back(name, m);
-#endif
+            found.emplace_back(mg::platform::kCaseInsensitiveFileNames ? pyLower(name) : name, m);
     }
     if (found.empty()) return std::nullopt;
     std::sort(found.begin(), found.end());

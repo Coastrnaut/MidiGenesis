@@ -1,5 +1,6 @@
 // Python-compatible JSON and text helpers of batch R6-268 (MG-844); see ux_json.h.
 #include "ux_json.h"
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <charconv>
@@ -622,11 +623,7 @@ std::vector<fs::path> listDir(const fs::path& dir, bool (*match)(const std::stri
         const auto u8 = it->path().filename().u8string();
         const std::string name(u8.begin(), u8.end());
         if (!match(name)) continue;
-#ifdef _WIN32
-        found.emplace_back(pyLower(name), it->path());
-#else
-        found.emplace_back(name, it->path());
-#endif
+        found.emplace_back(mg::platform::kCaseInsensitiveFileNames ? pyLower(name) : name, it->path());
     }
     std::sort(found.begin(), found.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
     std::vector<fs::path> out;

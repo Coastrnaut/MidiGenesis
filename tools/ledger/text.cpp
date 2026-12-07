@@ -1,6 +1,8 @@
 // Text helpers reproducing Python behaviour (MG-837, R6-261). See text.h.
 #include "text.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <fstream>
 #include <iterator>
 
@@ -182,37 +184,34 @@ std::string u32ToWtf8(std::u32string_view s) {
 std::optional<std::string> encodeStdout(std::u32string_view s) {
     std::string out;
     out.reserve(s.size());
-#if defined(_WIN32)
-    for (char32_t c : s) {
-        if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) {
-            out.push_back(static_cast<char>(static_cast<unsigned char>(c)));
-            continue;
-        }
-        bool found = false;
-        for (unsigned k = 0; k < 32; ++k) {
-            if (kCp1252[k] && kCp1252[k] == c) {
-                out.push_back(static_cast<char>(static_cast<unsigned char>(0x80 + k)));
-                found = true;
-                break;
+    if constexpr (mg::platform::kWindows) {  // Python's console encoding on Windows: cp1252
+        for (char32_t c : s) {
+            if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) {
+                out.push_back(static_cast<char>(static_cast<unsigned char>(c)));
+                continue;
             }
+            bool found = false;
+            for (unsigned k = 0; k < 32; ++k) {
+                if (kCp1252[k] && kCp1252[k] == c) {
+                    out.push_back(static_cast<char>(static_cast<unsigned char>(0x80 + k)));
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return std::nullopt;
         }
-        if (!found) return std::nullopt;
+    } else {
+        for (char32_t c : s) {
+            if (c >= 0xD800 && c <= 0xDFFF) return std::nullopt;
+            appendUtf8(out, c);
+        }
     }
-#else
-    for (char32_t c : s) {
-        if (c >= 0xD800 && c <= 0xDFFF) return std::nullopt;
-        appendUtf8(out, c);
-    }
-#endif
     return out;
 }
 
 std::optional<std::u32string> decodeLocale(std::string_view s) {
-#if defined(_WIN32)
-    return decodeCp1252(s);
-#else
-    return decodeUtf8Strict(s);
-#endif
+    if constexpr (mg::platform::kWindows) return decodeCp1252(s);
+    else return decodeUtf8Strict(s);
 }
 
 bool isPySpace(char32_t c) {

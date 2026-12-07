@@ -343,10 +343,11 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
-                                      "originality-screen",  // MG-893: export --originality-screen
-                                      "batch",           // MG-928: theory key --batch
-                                      "composite",       // MG-895: studio analyze --composite
-                                      "no-regenerate", "self-test"};  // MG-926: theory fixtures check
+                                       "hl",              // MG-899: stats paired --hl
+                                       "originality-screen",  // MG-893: export --originality-screen
+                                       "batch",           // MG-928: theory key --batch
+                                       "composite",       // MG-895: studio analyze --composite
+                                       "no-regenerate", "self-test"};  // MG-926: theory fixtures check
 
 struct Parsed {
     std::vector<std::string> words;
@@ -360,14 +361,14 @@ struct Parsed {
     }
 };
 
-Parsed parse(const std::vector<std::string>& args) {
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
         if (s.size() > 2 && s.rfind("--", 0) == 0) {
             const std::string k = s.substr(2);
             if (p.opts.count(k)) p.repeated.insert(k);
-            if (kFlags.count(k)) {
+            if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
                 p.opts[k] = "true";
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
@@ -502,7 +503,16 @@ void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
 int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
         const Registry& registry) {
     Outcome o;
-    const Parsed p = parse(args);
+    Parsed p = parse(args);
+    // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
+    std::optional<std::string> fileInput;
+    if (const CommandRow* pre = registry.match(p.words)) {
+        if (!pre->flags.empty()) p = parse(args, pre->flags);
+        if (pre->inputIsFile && p.has("input")) {
+            fileInput = p.get("input");
+            p.opts.erase("input");
+        }
+    }
     const bool json = p.has("json");
     o.dryRun = p.has("dry-run");
     auto fail = [&](std::string code, std::string message) {
@@ -715,10 +725,30 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("no-regenerate")) params["no_regenerate"] = true;
             if (p.has("self-test")) params["self_test"] = true;
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
+            if (row->name.rfind("stats ", 0) == 0)  // MG-899..MG-902: stats options (numbers and booleans parsed, else the string)
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"data", "data"}, {"test", "test"}, {"zero-method", "zero_method"},
+                                               {"alternative", "alternative"}, {"hl", "hl"}, {"resamples", "resamples"}, {"seed", "seed"},
+                                               {"level", "level"}, {"mde-power", "mde_power"}, {"alpha", "alpha"}, {"reps", "reps"},
+                                               {"tost-margin", "tost_margin"}, {"p0", "p0"},
+                                               {"registry", "registry"}, {"p-file", "p_file"}, {"correction", "correction"}, {"statistic", "statistic"}})
+                    if (p.has(opt)) {
+                        auto j = Json::parse(p.get(opt));
+                        params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));
+                    }
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
                 params["per_tool"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("per-tool"));
             }
+        }
+
+        if (!p.has("request")) {
+            // MG-917..919 (Round 7 G3): smf, mgl ablate, plan set and lab control|perturb options.
+            for (const char* k : {"a", "b", "what", "layout", "like", "param", "value", "energy", "strength"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (p.has("drop-report")) params["drop_report"] = p.get("drop-report");
+            if (fileInput) params["input"] = *fileInput;
+            for (const auto& f : row->flags)
+                if (p.has(f)) params[f] = true;
         }
 
         // ---- MG-891: realisation options of analyze and snapshot; MGL plan inputs only, checked before the schema ----

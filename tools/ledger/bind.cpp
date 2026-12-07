@@ -22,6 +22,8 @@
 #include "pyfmt.h"
 #include "text.h"
 
+#include "midigenesis/core/platform.h"
+
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -34,11 +36,7 @@ namespace mgledger {
 
 namespace {
 
-#if defined(_WIN32)
-constexpr bool kWindows = true;
-#else
-constexpr bool kWindows = false;
-#endif
+using mg::platform::kWindows;  // platform seam (MG-987)
 
 // Path.write_text(text, encoding="utf-8"): "\n" becomes the platform line end (os.linesep).
 void writeText(const fs::path& p, const std::string& text) {
@@ -233,7 +231,7 @@ Value writeStarted(const fs::path& specDir, const std::string& fid, const Value*
     return value;
 }
 
-// A status that means the child never ran its script: popen failed (-1) or Windows could not initialise the process
+// A status that means the child never ran its script: the pipe failed (-1) or Windows could not initialise the process
 // (STATUS_DLL_INIT_FAILED). Such a step is safe to start again: it has written nothing.
 bool startFailure(int rc) {
     return rc == -1 || static_cast<unsigned int>(rc) == 0xC0000142u;

@@ -389,6 +389,8 @@ def check_value(name, value, spec):
     if t == "string":
         if value is True:
             return "expects a value"
+        if not isinstance(value, str):  # a value from a --params JSON object
+            return "expects a string"
         if "enum" in spec and value not in spec["enum"]:
             return f"expects one of {', '.join(spec['enum'])}"
         if "pattern" in spec and not re.search(spec["pattern"], value):
@@ -511,7 +513,15 @@ def studio_request(catalog, rest, opts):
             raise OpError("usage", "op.usage.positional", f"unexpected word {t} after the options")
         name = t[2:]
         value = rest[i + 1] if i + 1 < len(rest) and not rest[i + 1].startswith("--") else True
-        if name not in HOST_OPTIONS and name != "json":
+        if name == "params":  # the host's generic --params JSON object: its keys are checked as the named params
+            try:
+                given = json.loads(value) if isinstance(value, str) else None
+            except ValueError:
+                given = None
+            if not isinstance(given, dict):
+                raise OpError("validation", "op.validation.params", "field params: expects a JSON object")
+            params.update(given)
+        elif name not in HOST_OPTIONS and name != "json":
             params[name] = value
         i += 1 if value is True else 2
     place_words(entry, extra_words, params)
@@ -1542,9 +1552,9 @@ class api:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
-    def lab_check_set(client, *words, frozen: str = None, manifest: str = None, recorded: str = None,
-                      regenerate_from: str = None, **host) -> Result:
-        return client.call("lab check-set", *words, **given(locals()))
+    def lab_control(client, *words, branch: str = None, kind: str = None, like: str = None, out: str = None,
+                    overwrite: bool = None, **host) -> Result:
+        return client.call("lab control", *words, **given(locals()))
 
     @staticmethod
     def lab_critic_ablation(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
@@ -1561,6 +1571,11 @@ class api:
                    labels: str = None, motif_bar: str = None, motif_bars: str = None, motif_track: str = None,
                    song: str = None, **host) -> Result:
         return client.call("lab detect", *words, **given(locals()))
+
+    @staticmethod
+    def lab_perturb(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
+                    overwrite: bool = None, plan: str = None, strength: str = None, **host) -> Result:
+        return client.call("lab perturb", *words, **given(locals()))
 
     @staticmethod
     def lab_plant(client, *words, branch: str = None, compile_seed: str = None, labels_out: str = None,
@@ -1610,6 +1625,11 @@ class api:
         return client.call("metrics card", *words, **given(locals()))
 
     @staticmethod
+    def mgl_ablate(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
+                   overwrite: bool = None, **host) -> Result:
+        return client.call("mgl ablate", *words, **given(locals()))
+
+    @staticmethod
     def mgl_diagnostics(client, *words, explain: str = None, list: bool = None, **host) -> Result:
         return client.call("mgl diagnostics", *words, **given(locals()))
 
@@ -1645,6 +1665,12 @@ class api:
     @staticmethod
     def plan_lint(client, *words, mgl: str = None, **host) -> Result:
         return client.call("plan lint", *words, **given(locals()))
+
+    @staticmethod
+    def plan_set(client, *words, branch: str = None, energy: str = None, input: str = None, out: str = None,
+                 overwrite: bool = None, param: str = None, probe: bool = None, section: str = None, value: str = None,
+                 **host) -> Result:
+        return client.call("plan set", *words, **given(locals()))
 
     @staticmethod
     def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
@@ -1725,6 +1751,21 @@ class api:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
+    def smf_diff(client, *words, a: str = None, b: str = None, branch: str = None, drop_report: str = None,
+                 what: str = None, **host) -> Result:
+        return client.call("smf diff", *words, **given(locals()))
+
+    @staticmethod
+    def smf_dump(client, *words, branch: str = None, input: str = None, maps: bool = None, notes: bool = None,
+                 **host) -> Result:
+        return client.call("smf dump", *words, **given(locals()))
+
+    @staticmethod
+    def smf_write(client, *words, branch: str = None, from_: str = None, layout: str = None, like: str = None,
+                  out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("smf write", *words, **given(locals()))
+
+    @staticmethod
     def snapshot(client, *words, branch: str = None, engine_mode: str = None, format: str = None, groove: str = None,
                  humanize: str = None, out: str = None, overwrite: bool = None, revision: str = None, **host) -> Result:
         return client.call("snapshot", *words, **given(locals()))
@@ -1739,6 +1780,46 @@ class api:
     @staticmethod
     def song_status(client, *words, branch: str = None, brief: str = None, **host) -> Result:
         return client.call("song status", *words, **given(locals()))
+
+    @staticmethod
+    def stats_adjust(client, *words, alpha: float = None, correction: str = None, data: str = None, ids: list = None,
+                     p: list = None, p_file: str = None, p_map: dict = None, q: float = None, registry: str = None,
+                     **host) -> Result:
+        return client.call("stats adjust", *words, **given(locals()))
+
+    @staticmethod
+    def stats_association(client, *words, ci: bool = None, clusters: list = None, data: str = None,
+                          effective_number: bool = None, groups: list = None, high: list = None, interval: bool = None,
+                          level: float = None, low: list = None, max_unknown: float = None, method: str = None,
+                          methods: dict = None, min_abs_rho: float = None, mu: float = None, pair_clusters: list = None,
+                          pearson: bool = None, rater1: list = None, rater2: list = None, records: list = None,
+                          resamples: int = None, seed: int = None, songs: list = None, table: dict = None,
+                          traits: dict = None, x: list = None, y: list = None, **host) -> Result:
+        return client.call("stats association", *words, **given(locals()))
+
+    @staticmethod
+    def stats_bootstrap(client, *words, clusters: list = None, data: str = None, effect: str = None,
+                        level: float = None, method: str = None, resamples: int = None, seed: int = None,
+                        statistic: str = None, units: list = None, **host) -> Result:
+        return client.call("stats bootstrap", *words, **given(locals()))
+
+    @staticmethod
+    def stats_describe(client, *words, **host) -> Result:
+        return client.call("stats describe", *words, **given(locals()))
+
+    @staticmethod
+    def stats_paired(client, *words, alpha: float = None, alternative: str = None, clusters: list = None,
+                     data: str = None, diffs: list = None, hl: bool = None, level: float = None,
+                     mde_power: float = None, reps: int = None, resamples: int = None, seed: int = None,
+                     test: str = None, tost_margin: float = None, zero_method: str = None, **host) -> Result:
+        return client.call("stats paired", *words, **given(locals()))
+
+    @staticmethod
+    def stats_proportion(client, *words, a: int = None, alpha: float = None, alternative: str = None, b: int = None,
+                         c: int = None, d: int = None, data: str = None, k: int = None, k1: int = None, k2: int = None,
+                         level: float = None, mde_power: float = None, n: int = None, n1: int = None, n2: int = None,
+                         p0: float = None, **host) -> Result:
+        return client.call("stats proportion", *words, **given(locals()))
 
     @staticmethod
     def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
@@ -1770,8 +1851,8 @@ class api:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
-    def theory_key(client, *words, bass_weight: str = None, batch: bool = None, branch: str = None,
-                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None, **host) -> Result:
+    def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,
+                   **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
 
     @staticmethod
@@ -1795,18 +1876,8 @@ class api:
         return client.call("toolsafety propose-only", *words, **given(locals()))
 
     @staticmethod
-    def validity_critique_set_check(client, *words, set: str = None, templates: str = None, **host) -> Result:
-        return client.call("validity critique-set check", *words, **given(locals()))
-
-    @staticmethod
-    def validity_critique_set_write(client, *words, facts: str = None, out: str = None, overwrite: bool = None,
-                                    templates: str = None, **host) -> Result:
-        return client.call("validity critique-set write", *words, **given(locals()))
-
-    @staticmethod
     def validity_levels(client, *words, branch: str = None, construct: str = None, levels: str = None,
-                        metrics: str = None, min_clusters: str = None, recorded: str = None, stratum: str = None,
-                        summary: str = None, **host) -> Result:
+                        metrics: str = None, **host) -> Result:
         return client.call("validity levels", *words, **given(locals()))
 
     @staticmethod
@@ -1819,17 +1890,6 @@ class api:
                              metrics: str = None, out: str = None, overwrite: bool = None, relation: str = None,
                              **host) -> Result:
         return client.call("validity metamorphic", *words, **given(locals()))
-
-    @staticmethod
-    def validity_paraphrase_audit(client, *words, briefs: str = None, paraphrases: str = None, sidecars: str = None,
-                                  **host) -> Result:
-        return client.call("validity paraphrase-audit", *words, **given(locals()))
-
-    @staticmethod
-    def validity_plan_fields(client, *words, a: str = None, announced: str = None, b: str = None, genre_a: str = None,
-                             genre_b: str = None, genre_probe: str = None, probe: str = None, targets: str = None,
-                             text: str = None, **host) -> Result:
-        return client.call("validity plan-fields", *words, **given(locals()))
 # END generated studio api
 
 

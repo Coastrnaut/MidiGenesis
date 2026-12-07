@@ -3,6 +3,13 @@
 # batch adds files and edits no shared list. Re-run `cmake --preset ...` after adding a check (glob; regeneration is
 # suppressed in the presets). Links mg_core only for its Qt-free JSON reader (include/midigenesis/core/json.h).
 file(GLOB MG_REPO_CHECK_CHECKS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/checks/*.cpp")
+# MG-988: the offline probe's platform layer is one file per host (offline_probe_os_windows.cpp or _posix.cpp).
+list(FILTER MG_REPO_CHECK_CHECKS EXCLUDE REGEX "/offline_probe_os_(windows|posix)\\.cpp$")
+if(WIN32)
+    list(APPEND MG_REPO_CHECK_CHECKS "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_windows.cpp")
+else()
+    list(APPEND MG_REPO_CHECK_CHECKS "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_posix.cpp")
+endif()
 list(SORT MG_REPO_CHECK_CHECKS)
 add_executable(mg_repo_check
     main.cpp
@@ -21,8 +28,8 @@ target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(mg_repo_check PRIVATE mg_core $<LINK_ONLY:mg_ledger_lib>)
 target_include_directories(mg_repo_check PRIVATE "${PROJECT_SOURCE_DIR}/tools")
 mg_apply_flags(mg_repo_check)
-# MG-857 (R6-282): the offline probe's platform layer (checks/offline_probe_os.cpp, the one allowlisted OS-specific file
-# of the tooling) reads the connection tables and runs a loopback proxy sink; elsewhere it reports "observer unavailable".
+# MG-857 (R6-282), MG-988: the offline probe's platform layer (checks/offline_probe_os_windows.cpp, allowlisted) reads
+# the Windows connection tables and runs a loopback proxy sink; off Windows checks/offline_probe_os_posix.cpp reads /proc.
 if(WIN32)
     target_link_libraries(mg_repo_check PRIVATE iphlpapi ws2_32)
 endif()
