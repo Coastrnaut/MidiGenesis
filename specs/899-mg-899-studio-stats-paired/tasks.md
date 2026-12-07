@@ -33,7 +33,7 @@
 ## Phase 6: Polish
 
 - [ ] T009 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T010 Build Release; run core.r7_stats_paired, cli.r7_stats_paired, governance.r6_stats_parity and the governance/docs suite through the build token; record results in the commit
+- [ ] T010 Build Release; run core.r7_stats_paired, cli.r7_stats_paired, governance.r6_stats_parity, governance.r7_stats_no_std_distributions (FR-013: the new file is in its scan) and the governance/docs suite through the build token; time one `stats paired` call with hl and mde on 50 synthetic differences (SC-004, under 30 s); record results in the commit
 
 ## Dependencies
 
@@ -47,3 +47,15 @@ T003 and T005 touch different files once T002 builds; T008's case file can be wr
 
 MVP: the library plus core.r7_stats_paired (US2) proves the port; then the command and the parity growth (US1); then
 the refusal cases and captures (US3).
+
+## Analysis (speckit-analyze 2026-12-07)
+
+| id | severity | finding | fix |
+|---|---|---|---|
+| E1 | MEDIUM | SC-004 (30 s bound) had no task measuring it | T010 times the 50-difference call |
+| E2 | LOW | FR-013 (no standard-library distributions) not named in a task | T010 runs governance.r7_stats_no_std_distributions |
+
+Coverage: FR-001..FR-013 and SC-001..SC-005 each map to at least one task (FR-001/002/003/004/005/009/010/011 T005-T006;
+FR-006 T002, T007; FR-007 T003-T004; FR-008 T007; FR-012 T008; FR-013 T002, T010; SC-001 T004; SC-002 T007; SC-003 T008;
+SC-004 T010; SC-005 T010). No constitution conflict, no duplication, no unresolved placeholder. 13 requirements,
+5 success criteria, 10 tasks, coverage 100%, critical issues 0.
