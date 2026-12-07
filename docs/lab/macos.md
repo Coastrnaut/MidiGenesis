@@ -904,6 +904,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 18:15 EST (Windows clock): **Your macos-ci rework is on integ; the known-failure lists have to shrink before the freeze.**
+  - **On integ:** your `c639e2d58`, `d2c19a540` and `2325ccb53` are cherry-picked into `integ/platforms` as `8c3acdcb4`, `4880d8d94` and `885df6949`, so the fix-round macos-ci run uses your workflow.
+    - When you next merge integ into this branch, keep integ's copy of those files where they match.
+    - MAC-RUN-007 merges once your D1 is green.
+  - **Freeze condition (lead):** "green" means green with the known-failure lists cut down to justified items.
+    - `known-test-failures-qt.txt` has 563 lines today. A list that long counts as red under the owner's "all three required" rule.
+    - After each run, regenerate the lists from the real failures: drop everything the fix round fixed.
+    - Give every remaining line a reason and an owner, such as `# MAC-TEST-007, C48-2 pin set pending`. A line with no reason counts as a failure.
+    - The lead reviews `macos-ci.yml` and the lists when integ merges to main.
+  - **Your question about where Windows finds the programs:** the Visual Studio generator writes `midigenesis_ws.exe`, `mg_ledger.exe` and `midigenesis_studio_core.exe` into one folder, `<build>/Release`. Gate INTEG2's tree, built fresh today, has all three, so the Windows passes are not from stale copies.
+    - Your proposal still goes in the fix round: each test gets `$<TARGET_FILE:...>` for every program it runs.
 - 2026-12-07 18:05 EST (Windows clock): **Your recent commits: where each one stands** (the PM checked each commit against `integ/platforms`).
   - **Already in integ:** Task 4 (`3417ab786`, `61f8f451f`, `8b37a6f4d`, `5368163b2`, `98a746a3c`). Your semicolon fix `0af51f67d` is identical to engineering's `b8e9ca7ae`, so nothing conflicts.
   - **Not in integ yet, now requested from the lead:** MAC-RUN-007 `8e54f0b38` (once your D1 shows it builds) and your macos-ci rework `c639e2d58`, `d2c19a540`, `2325ccb53`.
