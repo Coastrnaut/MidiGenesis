@@ -1,0 +1,23 @@
+# MG-901 `studio stats association`: synthetic values only (no registered input). Fields: capture | exit | words.
+association-spearman | 0 | stats association --params '{"method": "spearman", "x": [1, 2, 3, 4, 5, 6, 7, 8], "y": [2, 1, 4, 3, 6, 5, 8, 7]}'
+association-spearman-row | 0 | stats association --params '{"method": "spearman", "x": [1, 2, 2, 3, 4, 4, 4, 5, 6], "y": [1, 3, 2, 2, 5, 4, 6, 6, 5], "interval": true}' --resamples 200 --seed 7
+association-kendall-clusters | 0 | stats association --params '{"method": "kendall", "clusters": [[[1, 2], [2, 1]], [[3, 4], [4, 3], [5, 6]], [[6, 5], [7, 8]], [[8, 7]]]}' --resamples 200
+association-kendall-constant | 0 | stats association --params '{"method": "kendall", "x": [1, 1, 1], "y": [1, 2, 3]}'
+association-icc | 0 | stats association --params '{"method": "icc", "groups": [[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]]}' --resamples 200 --level 0.9
+association-auc | 0 | stats association --params '{"method": "auc", "high": [3, 5, 7, 9], "low": [1, 4, 5, 6, 2]}'
+association-cliff-songs | 0 | stats association --params '{"method": "cliff", "songs": [[[3, 5], [1, 2]], [[7], [4, 5]], [[9, 6], [6]]]}' --resamples 200
+association-kappa | 0 | stats association --params '{"method": "kappa", "rater1": ["a", "a", "b", "b", "c", "a", "b", "c", "a", "b"], "rater2": ["a", "b", "b", "b", "c", "a", "b", "c", "a", "a"]}'
+association-cluster-t | 0 | stats association --params '{"method": "cluster_mean_t", "clusters": [[1.2], [2.4], [1.3], [1.3], [0.0], [1.0], [1.8], [0.8], [4.6], [1.4]], "mu": 0.5}'
+association-matrix | 0 | stats association --data {here}/data/association-table.json --params '{"pearson": true, "effective_number": true, "ci": true}' --resamples 100
+association-matrix-records | 0 | stats association --data {here}/data/association-records.json --params '{"max_unknown": 0.5}'
+association-mtmm | 0 | stats association --data {here}/data/association-mtmm.json
+- | 2 | stats association
+- | 2 | stats association --params '{"method": "pearsonish"}'
+- | 2 | stats association --params '{"method": "spearman", "x": [1, 2], "y": [1, 2], "groups": [[1]]}'
+- | 2 | stats association --params '{"method": "spearman", "x": [1, true], "y": [1, 2]}'
+- | 2 | stats association --params '{"method": "spearman", "x": [1, 2]}'
+- | 2 | stats association --params '{"method": "kappa", "rater1": ["a", 1], "rater2": ["a", "b"]}'
+- | 2 | stats association --params '{"method": "matrix", "table": {"m": {"s1": "x"}}}'
+- | 2 | stats association --params '{"method": "matrix", "table": {"m": {"s1": 1}}, "records": []}'
+- | 2 | stats association --params '{"method": "icc", "groups": [[1, 2]]}' --resamples 0
+- | 2 | stats association --params '{"method": "auc", "high": [1], "low": [2]}' --level 1.5

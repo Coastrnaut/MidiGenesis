@@ -292,6 +292,28 @@ mg::Json referenceCall(const std::string& id, const mg::Json& a) {
         o["upper"] = ruleOfThree(a["events"].asInt(), a["n"].asInt())["upper"];
         return o;
     }
+    if (id == "spearman" || id == "kendall_tau_b" || id == "mann_whitney_auc") {
+        mg::Json o = mg::Json::object();
+        if (id == "spearman") o["rho"] = spearman(numbers(a["x"]), numbers(a["y"]));
+        if (id == "kendall_tau_b") o["tau_b"] = kendallTauB(numbers(a["x"]), numbers(a["y"]));
+        if (id == "mann_whitney_auc") o["auc"] = aucMannWhitney(numbers(a["high"]), numbers(a["low"]));
+        return o;
+    }
+    if (id == "icc_oneway" || id == "cluster_mean_t") {
+        std::vector<std::vector<double>> g;
+        for (const auto& c : a[id == "icc_oneway" ? "groups" : "clusters"].asArray()) g.push_back(numbers(c));
+        if (id == "cluster_mean_t") return fields(clusterMeanT(g, a.contains("mu") ? pyNumber(a["mu"]) : 0.0), {"t", "df", "p_two_sided", "p_greater", "p_less"});
+        mg::Json o = mg::Json::object();
+        o["icc"] = icc1(g, 1)["estimate"];
+        return o;
+    }
+    if (id == "cohen_kappa") {
+        const std::vector<mg::Json> r1(a["rater1"].asArray().begin(), a["rater1"].asArray().end());
+        const std::vector<mg::Json> r2(a["rater2"].asArray().begin(), a["rater2"].asArray().end());
+        mg::Json o = mg::Json::object();
+        o["kappa"] = cohenKappa(r1, r2)["kappa"];
+        return o;
+    }
     return mg::Json();
 }
 
@@ -387,7 +409,10 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             pyIntCases();
             return referenceFiles(argv[2], {"exact_mcnemar", "exact_binomial", "fisher_exact", "rule_of_three", "wilson_ci"}, "r7_stats_proportion");
         }
+        if (mode == "association")  // MG-901
+            return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
+                                  "r7_stats_association");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired <reference dir>\n");
+    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association <reference dir>\n");
     return 2;
 }

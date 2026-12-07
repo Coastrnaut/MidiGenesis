@@ -421,6 +421,117 @@ def proportion_checks(exe):
     return bad, n
 
 
+def association_expected(a):
+    """What `studio stats association` must return for params a, assembled from stats.py (contracts/stats-association.md)."""
+    m = a["method"]
+    boot = {"resamples": a.get("resamples", S.BOOTSTRAP_RESAMPLES), "seed": a.get("seed", S.BOOTSTRAP_SEED),
+            "level": a.get("level", 0.95)}
+    r = {"schema": "mg.stats.association/1", "method": m}
+    if m in ("spearman", "kendall"):
+        fn, row = (S.kendall_tau_b, S.kendall_row) if m == "kendall" else (S.spearman, S.spearman_row)
+        if "clusters" in a:
+            x = [float(p[0]) for c in a["clusters"] for p in c]
+            y = [float(p[1]) for c in a["clusters"] for p in c]
+            r.update(estimate=fn(x, y), n=len(x), row=row(clusters=[[tuple(p) for p in c] for c in a["clusters"]], **boot))
+        else:
+            x, y = [float(v) for v in a["x"]], [float(v) for v in a["y"]]
+            r.update(estimate=fn(x, y), n=min(len(x), len(y)))
+            if a.get("interval"):
+                r["row"] = row(x, y, **boot)
+    elif m == "icc":
+        r["row"] = S.icc1(a["groups"], **boot)
+    elif m in ("auc", "cliff"):
+        fn = S.auc_mann_whitney if m == "auc" else S.cliffs_delta
+        if "songs" in a:
+            r["known_groups"] = S.known_groups([(i, h, lo) for i, (h, lo) in enumerate(a["songs"])], **boot)
+        else:
+            r["estimate"] = fn(a["high"], a["low"])
+    elif m == "kappa":
+        r["kappa"] = S.cohen_kappa(a["rater1"], a["rater2"])
+    elif m == "cluster_mean_t":
+        r["test"] = S.cluster_mean_t(a["clusters"], float(a.get("mu", 0.0)))
+    else:
+        table = a["table"] if "table" in a else S.song_means(a["records"])
+        if m == "matrix":
+            mat = S.correlation_matrix(table, float(a.get("max_unknown", S.MAX_UNKNOWN_SHARE)), bool(a.get("pearson")))
+            r["matrix"] = mat
+            if a.get("effective_number"):
+                r["effective_number"] = S.effective_number(mat["metrics"], mat["rho"])
+                r["linkage"] = S.average_linkage(mat["metrics"], mat["rho"])
+                r["clusters"] = S.clusters_at(mat["metrics"], mat["rho"], float(a.get("min_abs_rho", S.REDUNDANT_RHO)))
+            if a.get("ci"):
+                r["effective_number_ci"] = S.effective_number_ci(table, **boot)
+        else:
+            r["mtmm"] = S.mtmm(table, a["traits"], a["methods"])
+    ov = {}
+    for name, key in (("BOOTSTRAP_RESAMPLES", "resamples"), ("BOOTSTRAP_SEED", "seed"), ("MAX_UNKNOWN_SHARE", "max_unknown"),
+                      ("REDUNDANT_RHO", "min_abs_rho")):
+        if key in a and a[key] != getattr(S, name):
+            ov[name] = {"registered": getattr(S, name), "given": a[key]}
+    r["overrides"] = ov
+    return clean(r)
+
+
+def association_cases():
+    """(name, params): every reference case of the six association methods plus synthetic cases of each method."""
+    ref = ROOT / "tests" / "r6" / "stats" / "reference"
+    method = {"spearman": "spearman", "kendall_tau_b": "kendall", "mann_whitney_auc": "auc", "icc_oneway": "icc",
+              "cohen_kappa": "kappa", "cluster_mean_t": "cluster_mean_t"}
+    out = []
+    for rid, m in method.items():
+        for c in json.loads((ref / f"{rid}.json").read_text(encoding="utf-8"))["cases"]:
+            a = {"method": m, **c["args"]}
+            if m == "icc":
+                a["resamples"] = 50
+            out.append((f"{rid}/{c['name']}", a))
+    data = HERE.parent / "stats" / "r7" / "data"
+    for f in ("association-table.json", "association-records.json", "association-mtmm.json"):
+        out.append((f, json.loads((data / f).read_text(encoding="utf-8"))))
+    out += [
+        ("spearman-row", {"method": "spearman", "x": [1, 2, 2, 3, 4, 4, 4, 5, 6], "y": [1, 3, 2, 2, 5, 4, 6, 6, 5],
+                          "interval": True, "resamples": 200, "seed": 7}),
+        ("kendall-row-level", {"method": "kendall", "x": [3, 1, 4, 1, 5, 9, 2, 6], "y": [2, 7, 1, 8, 2, 8, 1, 8],
+                               "interval": True, "resamples": 150, "level": 0.8}),
+        ("kendall-clusters", {"method": "kendall", "clusters": [[[1, 2], [2, 1]], [[3, 4], [4, 3], [5, 6]], [[6, 5], [7, 8]], [[8, 7]]],
+                              "resamples": 200}),
+        ("spearman-constant", {"method": "spearman", "x": [1, 1, 1], "y": [1, 2, 3]}),
+        ("icc-small", {"method": "icc", "groups": [[1, 2], [2, 3], [5, 4]], "resamples": 100, "seed": 3}),
+        ("icc-degenerate", {"method": "icc", "groups": [[1], [2]], "resamples": 20}),
+        ("cliff", {"method": "cliff", "high": [3, 5, 7, 9], "low": [1, 4, 5, 6, 2]}),
+        ("auc-songs", {"method": "auc", "songs": [[[3, 5], [1, 2]], [[7], [4, 5]], [[9, 6], [6]]], "resamples": 200}),
+        ("cliff-songs-empty", {"method": "cliff", "songs": [[[], []], [[1], [2]]], "resamples": 30}),
+        ("kappa-int", {"method": "kappa", "rater1": [1, 2, 2, 3, 1], "rater2": [1, 2, 3, 3, 2]}),
+        ("kappa-one-category", {"method": "kappa", "rater1": ["a", "a"], "rater2": ["a", "a"]}),
+        ("cluster-t-mu", {"method": "cluster_mean_t", "clusters": [[0.2, 0.5], [1.0], [0.1, 0.3, 0.4], [0.9]], "mu": 0.25}),
+        ("cluster-t-one", {"method": "cluster_mean_t", "clusters": [[1.0, 2.0]]}),
+        ("matrix-effective", {**json.loads((data / "association-table.json").read_text(encoding="utf-8")),
+                              "effective_number": True, "min_abs_rho": 0.5, "max_unknown": 0.25}),
+        ("matrix-ci", {**json.loads((data / "association-table.json").read_text(encoding="utf-8")), "ci": True, "resamples": 60}),
+    ]
+    return out
+
+
+def association_checks(exe):
+    bad, n = [], 0
+    for name, a in association_cases():
+        code, env = studio(exe, "stats", "association", "--params", json.dumps(a))
+        if code != 0 or not env.get("ok"):
+            bad.append(f"{name}: exit {code} {env.get('error')}")
+            continue
+        want, diffs = association_expected(a), []
+        exact_diff(name, env["result"], want, diffs)
+        bad += diffs
+        n += sum(1 for _ in _leaves(want))
+    a = {"method": "kendall", "x": [1, 2, 2, 3, 4, 4, 4, 5, 6], "y": [1, 3, 2, 2, 5, 4, 6, 6, 5]}
+    code, env = studio(exe, "stats", "association", "--params", json.dumps(a))
+    planted, caught = association_expected(a), []
+    planted["estimate"] += 1e-12
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted association perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -458,9 +569,10 @@ def main():
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)
         q_bad, q_n = proportion_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad]
-        r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values and {q_n} stats proportion values "
-                   "equal to stats.py")
+        s_bad, s_n = association_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad]
+        r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values and "
+                   f"{s_n} stats association values equal to stats.py")
     for f in failures:
         print("error:", f)
     if failures:
