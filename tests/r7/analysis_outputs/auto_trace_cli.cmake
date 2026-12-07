@@ -9,7 +9,7 @@
 #    best_trace, share, auc, first_full and stop_index on the same real logs, specs/922-mg-922-studio-lab-lock-cases/
 #    equivalence.md) equals the command's: note shares, plan_ok, anytime_auc, first_full, stop_at, trace shares;
 #  - --census-runs 2,3: three runs, labels and seed_sensitive as pinned;
-#  - midigenesis_studio_core gives the same trace; a second call gives the same trace;
+#  - a second call gives the same trace; midigenesis_studio_core refuses --project (exit 7, no persistent store);
 #  - refusals: --trace-budget 0 and --trace-budget without --trace (2), --census-runs x (2), an unknown census run (5).
 # Inputs: -DWS= -DCORE= -DFIXTURES=<tests/fixtures> -DWORK=
 cmake_minimum_required(VERSION 3.25)
@@ -153,18 +153,21 @@ foreach(_run 1 2 3)
         endforeach()
     endif()
     if(_run EQUAL 1)
+        # the core host has no persistent project store: auto log is refused there (exit 7), as for every --project command
         run("${CORE}" _ct _rc3 studio auto log --project "${_p}" --run 1 --trace ${_det})
+        string(JSON _cc ERROR_VARIABLE _e2 GET "${_ct}" error code)
+        if(NOT _rc3 EQUAL 7 OR NOT _cc STREQUAL "studio.host.no_persistent_store")
+            fail("core host: exit ${_rc3} code ${_cc}, expected 7 studio.host.no_persistent_store")
+        endif()
         run("${WS}" _t2 _rc4 studio auto log --project "${_p}" --run 1 --trace ${_det})
         string(JSON _x1 GET "${_tr}" result trace)
-        string(JSON _x2 ERROR_VARIABLE _e2 GET "${_ct}" result trace)
         string(JSON _x3 ERROR_VARIABLE _e3 GET "${_t2}" result trace)
-        if(_e2 OR _e3)
-            fail("core host or second call gave no trace (exits ${_rc3} ${_rc4})")
+        if(_e3)
+            fail("a second call gave no trace (exit ${_rc4})")
         else()
-            string(JSON _q1 EQUAL "${_x1}" "${_x2}")
             string(JSON _q2 EQUAL "${_x1}" "${_x3}")
-            if(NOT _q1 OR NOT _q2)
-                fail("the trace differs across hosts or calls")
+            if(NOT _q2)
+                fail("the trace differs across calls")
             endif()
         endif()
     endif()

@@ -116,7 +116,7 @@ MG_TEST_MAIN_ARGS(r7_lab_attributes_check, int argc, char** argv) {
             const Json& v = r.value();
             expect(metOf(v, "key_tonic") == 1 && metOf(v, "mode") == -1 && metOf(v, "tempo") == 1 && metOf(v, "metre") == 0,
                    "e63: hint mode not judged, tonic met, tempo met, metre missed");
-            expect(v["attributes"].size() == 4 && v["attributes"][0]["name"].asString() == "key_tonic", "e63: attribute order key_tonic, mode, tempo, metre");
+            expect(v["attributes"].size() == 4 && v["attributes"].asArray()[0]["name"].asString() == "key_tonic", "e63: attribute order key_tonic, mode, tempo, metre");
             expect(v["share"].asDouble() == 2.0 / 3.0, "e63: share 2/3");
         }
         // a text mode without its tonic is dropped; a church mode judges the tonic by scale set

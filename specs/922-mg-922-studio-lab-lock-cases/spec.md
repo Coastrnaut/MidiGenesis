@@ -92,6 +92,8 @@ fires, instead of rebuilding them in Python from the decision records.
   best so far.
 - Ties in the objective keep the first best.
 - A run with no brief.key or chord_fit check: note_share null, its share 0.0.
+- midigenesis_studio_core has no persistent project store: `auto log` (with or without `--trace`) is refused there
+  with exit 7 (`studio.host.no_persistent_store`), the existing behaviour of every `--project` command.
 
 ## Requirements *(mandatory)*
 

@@ -98,7 +98,7 @@ R cmdLabAttributes(Invocation& inv) {
     std::optional<analysis::AdherenceTargets> targets;
     if (rule == analysis::AttributeRule::E56) {
         auto t = analysis::adherenceTargetsFromText(analysis::briefTargetsFromAttributes(row.value()).dump());
-        if (!t) return R::fail("studio.validation.lab.brief", "[" + t.error().code + "] " + t.error().message);
+        if (!t) return R::fail("studio.parse.brief", "the row's brief targets are refused as studio adherence refuses them: [" + t.error().code + "] " + t.error().message);
         targets = t.value();
     }
     auto snap = inv.service.snapshot(inv.branch());
@@ -121,13 +121,13 @@ Json schemaOf(const char* text) {
 
 CatalogInfo labAttributesCatalog() {
     CatalogInfo c;
-    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["brief", "mode"], "properties": {
+    c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is judged (--project)"},
         "brief": {"type": "string", "minLength": 1, "maxLength": 4096,
                   "description": "R6-220 attribute sidecar (prompts list) or row, or a midigenesis.r6.brief_targets.v1 document"},
         "prompt_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the sidecar prompt to judge (needed when it holds several)"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan; required by e56, default the neutral plan"},
-        "mode": {"type": "string", "enum": ["e56", "e57", "e63"], "description": "verdict rule of the entry"}}})js");
+        "mode": {"type": "string", "minLength": 1, "maxLength": 16, "description": "verdict rule of the entry: e56, e57 or e63 (checked by the command)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "rule", "attributes", "key_met", "tempo_pass", "metre_pass", "share",
         "all_met", "realised", "prompt_id", "inputs"], "properties": {
         "schema": {"type": "string", "enum": ["mg.lab_attributes/1"]},

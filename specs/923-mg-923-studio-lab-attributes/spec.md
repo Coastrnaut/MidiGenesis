@@ -91,6 +91,8 @@ reads a sealed brief).
 - A church mode (dorian, phrygian, lydian, mixolydian, locrian): the key is met when the realised key's scale has the
   same pitch-class set as the stated tonic's mode; major/ionian and minor/aeolian compare tonic and family.
 - A stated mode outside the nine modes: exit 5 (`studio.validation.lab.attributes.mode`); Python raises there.
+- e56 with a row whose brief targets the adherence instrument refuses (for example nothing stated): exit 4
+  (`studio.parse.brief`), as `studio adherence --brief` refuses the same targets in e56's Python (no verdict).
 - A score tempo that is not a number: the realised tempo is null and a stated tempo is not met.
 - Nothing stated: `share` is null and `all_met` is false (e56 `passes` gives 0.0 for no stated field).
 
