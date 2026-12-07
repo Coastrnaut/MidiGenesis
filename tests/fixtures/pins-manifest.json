@@ -1023,6 +1023,30 @@
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
     {
+      "path": "tests/evidence/entries/e59/real/analyze_composite.json",
+      "class": "input",
+      "count": 18,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/lab_control.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e59/real/snapshot.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+    },
+    {
       "path": "tests/evidence/equiv/compare.cmake",
       "class": "input",
       "count": 4,
