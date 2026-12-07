@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-registry.schema.json",
+  "title": "mg_evidence registry results (MG-908, Round 7)",
+  "description": "Results of `mg_evidence registry check|write|order|reuse-key`. check reproduces evidence.py check (midigenesis.r6.evidence_check.v1) byte for byte; write writes the midigenesis.r6.evidence_registry.v1 file of `evidence.py registry --write`; reuse-key holds per entry the evidence.py current_key (REUSE_KEY fields) and reuse_check decision.",
+  "oneOf": [
+    {"$ref": "#/$defs/check"}, {"$ref": "#/$defs/write"}, {"$ref": "#/$defs/order"}, {"$ref": "#/$defs/reuse"}
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^E[0-9]+$"},
+    "check": {
+      "type": "object", "required": ["schema", "outcome", "entries", "preregistered", "problems", "entry_hash_mismatch"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "midigenesis.r6.evidence_check.v1"},
+        "outcome": {"enum": ["complete", "selfcheck_failed", "entry_hash_mismatch"]},
+        "entries": {"type": "integer", "minimum": 0},
+        "preregistered": {"type": "integer", "minimum": 0},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "entry_hash_mismatch": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "write": {
+      "type": "object", "required": ["written", "sha256", "entries"], "additionalProperties": false,
+      "properties": {"written": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                     "entries": {"type": "integer", "minimum": 0}}
+    },
+    "order": {
+      "type": "object", "required": ["order"], "additionalProperties": false,
+      "properties": {"order": {"type": "array", "items": {"$ref": "#/$defs/id"}}}
+    },
+    "reuse": {
+      "type": "object", "required": ["entries"], "additionalProperties": false,
+      "properties": {"entries": {"type": "array", "items": {
+        "type": "object", "required": ["id", "key", "why", "reusable", "detail"], "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "key": {"type": ["object", "null"], "description": "entry_sha256, evidence_source_commit, preset, compiler, seeds, fixture_set_sha256, scripts_r6_sha256, runner_version"},
+          "why": {"type": "string"},
+          "reusable": {"type": "boolean"},
+          "detail": {"type": "object", "properties": {"reason": {"type": "string"}, "field": {"type": "string"},
+                                                      "matched": {"type": "object"},
+                                                      "manifest_sha256": {"type": "string"}}}
+        }}}}
+    }
+  }
+}

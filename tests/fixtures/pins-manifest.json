@@ -550,6 +550,36 @@
       "why": "MG-734 round-trip counterexamples: input_sha256 identifies the original input document of each shrunk counterexample (provenance); core.r6_mgl_roundtrip_properties and core.r6_mgl_roundtrip_shrink regenerate the files, not output pins"
     },
     {
+      "glob": "tests/evidence/equiv/real/e35/a/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/real/e35/b/*",
+      "class": "input",
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "glob": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "glob": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
+    },
+    {
       "glob": "tests/fixtures/r7/auto_trace/oracle.json",
       "class": "determinism",
       "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
@@ -861,6 +891,61 @@
       "why": "MG-986: SHA-256 of the campaign outputs of tests/fixtures/campaign_small.json (campaign.json, 4 best.mid, 4 result.json and the checkpoint.json projections without timing fields), taken from the build before campaign.cpp moved onto the platform seam (main edd176914); must stay byte-exact on Windows"
     },
     {
+      "path": "tests/core_standalone/r7_linux_build_check.cpp",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "8cdba61a93a36c377490807acb3fde6173d7bbb02f0ce6f4abbae4324bc9e05b",
+        "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6",
+        "d4be283553bf74a023f58ff8acbfff8e052950929014809894df593cc72df376"
+      ],
+      "why": "MG-984: SHA-256 of the canonical MIDI of tests/fixtures/mgl/compile/exact.mgl and reference.mgl and of the canonical MGL text of tests/fixtures/mgl/format/extended.loose.mgl and extended.canonical.mgl (the two format pins are the same text), taken from the Windows x64 MSVC Release build before any mg_core part 1 source edit (base main 3b357b5b3 plus MG-983); the include-only portability fixes must leave them byte-exact"
+    },
+    {
+      "path": "tests/core_standalone/r7_note_identity_check.cpp",
+      "class": "determinism",
+      "count": 40,
+      "values": [
+        "0541a9ac0ee4756d7ba3fe5eb1f230afe2193da10e0dd411d51998d00e2c536a",
+        "0ef0c886aa7f9b461f6724000d709513dbb052b9d1c8949579e05a1508867c69",
+        "1cfe347bfd3be0eff23191fa45a7d9a4f4972c38fdb39d939ac7de499f0a6440",
+        "21fe8d2d018f88c877c0453f22b36a63c219c02e1068e0c31b64105b113063b1",
+        "2aa5dd4c37ea030b8a2cb9a8d9c1b270de4f55f94875ab3addebda2192df52c0",
+        "2ddd84795f75a207f260bc67148e8ab0004e8ef60760fc1f0820f9baaa217544",
+        "37f915426010bbaa21ee24b82e95420e36b8177bf74d7cacceb9c2d7e087a43e",
+        "4b73fc74d04170cb1fc28adca4d244ebc4de5e462d6865b011489bdb39a16513",
+        "50ce6c9355668d201c3e3f1ed9ebb012f0b031d952093f7fc3f1539774b60921",
+        "534e21d0f377cbf2870cd374184f3b65c094a1c0a3d6036cb271d5855f099360",
+        "631ed0b3fb0d0c47a21637f3a7f5fa024792d7c65afc425a25ad80eaf67a0898",
+        "70314943d9e27904a23eafd95f6ed7ff976fa337bbd8d04a3538a1cd0dcc7549",
+        "7741c4154048df9c828f9c115cbb7014db002fd314ca77d45e49e48c26b15ac0",
+        "81d6657fcc1a5e7396d9f22a8c7f1ba9f2da438bf1e40543e9e3f1ad888d9aa8",
+        "851ecd306739ae75681dcdc85a66367650203cff027dde2a209ba4cd81e0ca53",
+        "863f0c9b79026cbcf4f063b902280407ea2b0106364dcc5a204b96b1ae0803f4",
+        "879954c1bd1a58cec9d41c388c5a2dfe2ca2f69745e1ca0fa8c1f9ecb998adb6",
+        "8936e15b38b6365d67d7f6f6c4d5e4bbdc9d4cad4b53c5196c6a8bbb6b4a4958",
+        "8a79976b0230014d6a21c418492cb85b7f23e76358c5441952c98c4825d5bc65",
+        "9d68eb1fdd0dd2d24fd948ea9ea5417474ce9765c178529e1c73451eaf59f583",
+        "9ec352383f177769479327e26959bab1e644232ce2bdfbdf4f386bd41a5fdcf4",
+        "a9129bbb338208a9b34079878391f829c727f1f87cc4a6bff83b296f752dc7e4",
+        "a9760424258d14d6493e026bb392720f9dd73395b4bd545c816c06a2270370f1",
+        "aa65fa789e0181effd269e16162dd7c0eb65034175b715ac2010c4cc70aaa690",
+        "aa9eef65f62619b73ddc1894685365bc81639e4299f9faf91cb3400ed1c99ddc",
+        "ae4100704c4af55dc19c378a2c15a6c167e50d46bbdb9e433ae9fe1dd08d204c",
+        "b1159915c252029d3a6073e7300e3b2c21cbfafa01020909b14980ff7badc7cb",
+        "b1f38886c6908355974467b986b0f9dc18c96dca1b8b50efebc51233e0968dcb",
+        "c4ddb9a742a31afea9f1ec5ed54c5aca82476d2b64f6036a205a113183fe8df3",
+        "cb74721d7d53e70b14d482c9cdad421cd7d1180951e023533fe700b00272c7c1",
+        "cd07fe1b3922b6f3ab8687dd25b7fe4115bb0933c1a4c76ec15e3cff560ab99e",
+        "ceb59a10e0aba9529cdcdcc041c066cc9faa4edab3952b83fc8c8ee5ebbd1ae8",
+        "ef7d9246b7774d172372284fda8e863fb9ead9e8aa42422f034d323c30762201",
+        "fbce7dc0a3797c5443e11bf139c9e25f6470283ef45a6aaa04f68bc098e639fb",
+        "fce56dec948e4f27a7e3c57477207c856e5a504278dfcec017759b90bf5274a3",
+        "fd4ae274f646b20148b6dde152775b694f3adfec2babc6be818faeebb95032bf"
+      ],
+      "why": "MG-985: scored-notes and identity SHA-256 (metric seam rule) of the 5 genre dev fixtures (tests/fixtures/mgl/genres) x seeds 1 and 20261203 x engine arms default and boundary-aware, taken from the Windows x64 MSVC Release build after the MG-984 part 1 fixes and before any mg_core part 2 source edit; compared on every platform with no tolerance (reproduction-rules.md); a mismatch is fixed in its own feature (MG-994..MG-999), never by changing a pin"
+    },
+    {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
       "class": "behaviour",
       "count": 12,
@@ -908,6 +993,90 @@
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
+    },
+    {
+      "path": "tests/evidence/equiv/compare.cmake",
+      "class": "input",
+      "count": 4,
+      "why": "MG-907 compare test: planted placeholder digests (3333..., 4444...) written into a planted note-hash pair, test input, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/pairs/base/manifest.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-907 planted run-folder pair: the manifest's _sha256 identity fields are planted test input the comparator reads (evidence.r7_equiv_compare), not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/a/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/attempts.jsonl",
+      "class": "input",
+      "count": 5,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/deviations.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/manifest.json",
+      "class": "input",
+      "count": 13,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/equiv/real/e35/b/result.md",
+      "class": "input",
+      "count": 1,
+      "why": "MG-907 condition 9 real-shaped pair: two E35 development dry runs captured with the slot binaries (tests/evidence/equiv/real/capture.md); the sha256 literals are the runner's own provenance fields (entry, scripts, fixture, envelope hashes), compared by evidence.r7_equiv_compare as inputs, not output pins"
+    },
+    {
+      "path": "tests/evidence/registry/registry.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/registry/transcript.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-908 transcript test: the all-zero digest is a planted wrong prev_sha256 for a tamper copy, test input, not an output pin"
     },
     {
       "path": "tests/fixtures/catalog_baseline_118.json",
@@ -1323,40 +1492,6 @@
       "why": "MG-667: studio analyze seeds golden envelope (per-seed score hashes and the envelope content hash of pop.mgl seeds 1..5) and legacy analyze --all goldens; regenerated with -DUPDATE=1 of the test script"
     },
     {
-      "path": "tests/fixtures/r7/auto_trace/oracle.json",
-      "class": "determinism",
-      "count": 1,
-      "values": [
-        "804f80469798e8770a7e1af72d191febacc684e7bd1fa118c5db13bfa38cacce"
-      ],
-      "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
-    },
-    {
-      "path": "tests/fixtures/r7/form_score/oracle.json",
-      "class": "determinism",
-      "count": 17,
-      "values": [
-        "1180e542b474619c0ea22368198305173797a3a570d92261e7186b3def51c4ea",
-        "19c3092e20347f979c5d79f74f2340c972e2f3b5b1ee5919a83420b883f5439c",
-        "26e49417f68e7adeeae1dee591654d44609c109240d4b61dbec2d135c1863042",
-        "2b5cfdb96fd7adbfa2fe4f16664f0d4e9553f95be2fe82cabb8fed2f7c058fcb",
-        "57ba285121c8ffd3b10c0ff760a6ef6e40f0514d913634b410359ec3ea3ecfe7",
-        "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
-        "6e2bf5b6d9e2b1d9d16d853be463e48694e6714dad80e99fb739817a3854d48b",
-        "7aef180c2797047008d9926f0e83ddc393b116530aea67083dfff31490edbfe4",
-        "7d1ab2029308811e489039b726e411d5cf324b1484a33036b9e2c0e33ad0b461",
-        "81f2a8bf7cca8d28c50456709e5cda56de6497517085de650c16170bcd1cc037",
-        "827e027c4ad26ef91d89a9501199bfabb1bb2490818b3162dfe28196498973d2",
-        "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
-        "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
-        "df90825e4f670726d3904dc2d524ace5abfb39ec0f81645d5b53888ed049a947",
-        "e3283bc513e55e8a42c4940440fddb37fe9c456787d959bab80f5fc6adad2809",
-        "e3bf7bc0667e977d421fc5181ed12178d94223235a8dd668d709473d6cb695bc",
-        "e918cfae7e33691cfcbe085fc1a1469de8540161f0e1157ca17dbc2c9e1adcbe"
-      ],
-      "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
-    },
-    {
       "path": "tests/fixtures/r7/lab/expected/oracle.json",
       "class": "behaviour",
       "count": 317,
@@ -1619,21 +1754,6 @@
         "what": "the real outputs are regenerated by both commands and compared, with key presence checked"
       },
       "why": "MG-919 real-studio output fixture (condition 9): both commands' outputs on development songs; cli.r7_lab_control regenerates and compares them and checks key presence"
-    },
-    {
-      "path": "tests/fixtures/r7/lab_attributes/oracle.json",
-      "class": "determinism",
-      "count": 148,
-      "values": [
-        "15b5910743491e9a78ab2f69656aa2828bd799e34450b4b57629b15ef76b88f8",
-        "633a16c0b9f5ce7ad0af27ffdfcc4e8db55bbf5ae2a7418fcd0b804c8cfaad23",
-        "6c82b95877fb8512402597f62653e2211c2cc0792dabc4b1cc5904e9405a4ee6",
-        "7e276d0f6bb0d6c89f8d79af21c9f339384208a8ed9321e79ee35563699705e2",
-        "851792f34b64bc7b3d033c789ccd647006655c99b15dac36c45f6fb13575fdf0",
-        "b4bc31c5a5105b74680bb9a16ac4ae8126eadaef32c52301105509a7b4541129",
-        "fe2b15a79e42829c7422bafe4066906d57bfa12fa05ae2cf606fd288c0fb0e14"
-      ],
-      "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
     },
     {
       "path": "tests/fixtures/r7/plan/expected/oracle.json",
@@ -2239,65 +2359,6 @@
         "what": "the real outputs are regenerated by both commands and compared, with key presence checked"
       },
       "why": "MG-918 real-studio output fixture (condition 9): both commands' outputs on development plans; cli.r7_mgl_ablate/cli.r7_plan_set regenerate and compare them and check key presence"
-    },
-    {
-      "path": "tests/fixtures/r7/seam_table/oracle.json",
-      "class": "determinism",
-      "count": 90,
-      "values": [
-        "0582bcc810f1fda67e1dcabc25765846c505c667b7adc218983d356fb1316a29",
-        "0b9525aeca4fbbabc5369f8ae177cad378128d40097988cac47ed4dcaaa4367e",
-        "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a",
-        "12eb903eb4993e24064d9dd43385032c8adb274e67ea3cdd5e549fd39e29582c",
-        "188b1a41829381ef8077974cbdda700b288c7a7981dea9a77458b8bf1e31542e",
-        "1eaa3cff9d85fa0c0a3717067e876d3eaaa9d625ace387ad1869c8228e6ea2ab",
-        "1fdecf6e3af98812ca1ce3097b3ca3baa4db38cf1642680657f100328b1a06f7",
-        "2037a51195f6ad21aa21998864171f578b71c2101b01a9840e99f57fd54bc8bc",
-        "2619080375053cb8fa76a076a98d6858b7e4652c4dff19e5e9714904ec504e7c",
-        "26f4f10304ee1a6ef640e65f05546e7c8cfc3fe0546da42a1cf0e60cb626b83f",
-        "2918fcb2209e2404300e405152d09b1da1617bef874e2a36f69673256ab6e85d",
-        "2939723e9c8ec5357255072084128e19be9592075b2a894e4a131a9ce5aebc49",
-        "2d05dc461c13063f6c6cc0aedb6581e801297830f49eeeefb83c311e131f7f2b",
-        "2dcebae7cde679df5edf6f14c7b6fae3514b871d565c6e203a62a0ba16cd31f3",
-        "3e3d2ebb1676c3a99a346f9181183fd90bcef27d3805e886f7f9c61c9b16b26d",
-        "3e81ede08bba0bc0bcdeb42c2b2d33587e4f72e0fd35d0c7f4303f427ecbcdaf",
-        "3eaebeecce9e273879d7c77ee96d129957eb88a3c35788eec843b3af4256c96f",
-        "43517602a07a1fd2f06fc2ba7bd831976efff458da9bf4060d0e99fe9a1ddfc6",
-        "4ff3afe302ca6afeb0a07c564df8942bf0fc2af4a7a3895728839eaef7ed2ab9",
-        "561dc14c0fb8a07a6251242ab0f9d8d580af3afcb495b7b55f4f2b0f5e95c642",
-        "562575a742602ca63dcd4e3584f9563f8b5ae5445cab4cda22c658061508b057",
-        "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc",
-        "5cf562abb442f735d5da0e6aa61be6827f806f46c0dce25c8cd0c8388268183c",
-        "5d8bdb99101c85b72c3ad06ea2fe96b5fb641508c7c8d815c5260e95cc4338c1",
-        "656cabf91c101578628f8759db5f00d4e82993c4e7183d1d14f0aa6e9e398aa9",
-        "6b8da006cc72ed48a0648365e6d52c8ceb0682ed8ae4bd0447f146b29c8c3d17",
-        "6e5fbca7dfa144026b0eb9e7bb1d66081435d0ef9fd0ce6889d80df201adda8b",
-        "775c521a9efb78e759759fdb1277d01cea05de7380937305d20cf13bd41c68ef",
-        "77d7c15062f0228d043497db9e6aabf22cd1833614deff335c37510497421900",
-        "7d625a5b2c9331af26da8eb4bbc1247518c0c791c70c262e46c7fff1da584262",
-        "826d45df89ee0e21219c7eed701e222070d7344cfebb226b40128533206eb8fc",
-        "8289452062b24cd6b786b4dfd9d608e6ab996c7fa29b0652dbb2ffb7f469f595",
-        "87aa3e642ef4b9a03423bca99e79e3905f70a8551d45347a0828315079fefad0",
-        "91a8bd4cbf51aa5da3faf9149090dda1cec8b704102c92cf4cb2c4877f32cad4",
-        "996ae1a9f603945335d42cbaa473c2b1632099f2239827cb04d3cc3cbbd0064f",
-        "a69d26421473286e748e89cb1acbbd4ba8e7e63eb3f10fbba6ec11b714946f47",
-        "c3265f4279606ad93df3c6285d1c59f45fe14627853562032301b0245a0059a1",
-        "c39fda7354f3d08692a9df8afb1182fc3be6afe45ad6712b83b1fdfc8599606c",
-        "cd2961cc573643c3f434146f012212f529573e4e0291cfde52c258ada1bd5561",
-        "ceb4a32e329c3efc4d1515adcc9b26aa210c03a9cc5c8ee9ef94acbefbe6ad39",
-        "cfe0a4d85df6143cbeeea4e68e60dc276273038d5f0e35ea57ce46d7277c0c43",
-        "d5530914b3203a4c9f4f30c241421af9ed1ca2cca86856a5ceeb1efb980ae128",
-        "d80ec88c8a3693c2238d37397d22f3a7777fc6eabcefbd4bd11e77aa80b3fce9",
-        "ddb221750431a0a05339dd026a0a7bdd7533d0da659f2f156bd10ecb1645178f",
-        "df90825e4f670726d3904dc2d524ace5abfb39ec0f81645d5b53888ed049a947",
-        "e48e45fb33054b5c13ca48a89997a36c99683a0cb174b85bb1eb96ae44bbe031",
-        "e7ee64b453bc4a8c88f657d77714aef3a379fdf8071f202ddf1db127990dd763",
-        "ec5143ec7c1385d930def16f804ad1dad907d98d2aa96286c454815ceef4c750",
-        "ed614f2f4dfb5e990d729bfc894c6f902faaa64240ad458caf1927c0bccc597d",
-        "f39e6a11f3fbe7f662699a829fba910af817be520611ba5644c76d9f42084b8f",
-        "f85303769d99d630a2d23a9aacb5c84f0408059db9db6b62230990c9fbfd2ccd"
-      ],
-      "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
     },
     {
       "path": "tests/fixtures/r7/smf/expected/core_oracle.json",
@@ -10774,6 +10835,17 @@
         "ffda212c69eb2b84849904efdd905b3400670b84627b2fe6442eb6dc37b7c016"
       ],
       "why": "MG-675 (R6-018): golden planted-transform set (input and output composition sha256 per planting) checked byte for byte by core.r6_transform_suite; a change bumps kTransformSuiteVersion and regenerates the set"
+    },
+    {
+      "path": "tests/r7/linux_qt/host-pins.txt",
+      "class": "determinism",
+      "count": 3,
+      "values": [
+        "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
+      ],
+      "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches; must stay byte-exact on Windows (cli.r7_linux_hosts)"
     },
     {
       "path": "tests/r7/validity_sets/fixtures/mg929/goldens.json",

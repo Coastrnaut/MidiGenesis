@@ -60,4 +60,22 @@ Result<std::string> DpapiTranscriptCipher::unprotect(std::string_view) {
 }
 #endif
 
+// MG-989: no Windows data protection on this platform; never yields or stores plaintext.
+Result<std::string> UnavailableTranscriptCipher::protect(std::string_view) {
+    return Result<std::string>::fail("transcript.encrypt_failed",
+                                     "encrypted transcripts need Windows data protection, which this platform does not have; nothing was saved");
+}
+Result<std::string> UnavailableTranscriptCipher::unprotect(std::string_view) {
+    return Result<std::string>::fail("transcript.decrypt_failed",
+                                     "encrypted transcripts need Windows data protection, which this platform does not have");
+}
+
+std::unique_ptr<mg::ws::TranscriptCipher> makePlatformTranscriptCipher() {
+#ifdef _WIN32
+    return std::make_unique<DpapiTranscriptCipher>();
+#else
+    return std::make_unique<UnavailableTranscriptCipher>();
+#endif
+}
+
 }  // namespace mg::qt

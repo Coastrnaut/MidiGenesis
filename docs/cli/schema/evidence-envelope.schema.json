@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-envelope.schema.json",
+  "title": "mg.evidence.cli/1 response envelope (MG-906, Round 7)",
+  "description": "One document per mg_evidence command on stdout with --json (pretty form, LF only). A verdict of a command that did its job (for example selfcheck_failed) is in result with ok true and exit 0. Exit codes (R6-061): 0 done, 1 internal, 2 usage, 3 io, 5 validation, 7 refused.",
+  "type": "object",
+  "required": ["schema", "command", "ok"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.evidence.cli/1"},
+    "command": {"type": "string"},
+    "ok": {"type": "boolean"},
+    "result": {"type": "object"},
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string"},
+        "message": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "unit": "u1",
+      "value": 1.5
+    },
+    {
+      "unit": "u2",
+      "value": -2
+    }
+  ],
+  "schema": "mg.multiverse.raw/1"
+}

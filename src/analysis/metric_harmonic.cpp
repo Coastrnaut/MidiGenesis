@@ -4,6 +4,7 @@
 // Consecutive identical chord events (same root and pitch-class set) are merged before progression metrics.
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>

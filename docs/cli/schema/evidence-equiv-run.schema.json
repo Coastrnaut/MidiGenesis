@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-equiv-run.schema.json",
+  "title": "mg_evidence equiv run record (MG-907, Round 7)",
+  "description": "mg.evidence.equiv.run/1: one old-vs-new run of an entry on development, synthetic or planted inputs (never registered mode), written to WORK/run.json and returned as the result. Absolute paths appear only in environment.",
+  "type": "object",
+  "required": ["schema", "entry", "old_rev", "new_commit", "class", "inputs", "seeds", "sides", "excluded", "comparison", "environment"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.evidence.equiv.run/1"},
+    "entry": {"type": "string", "pattern": "^E[0-9]{2,3}$"},
+    "old_rev": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "new_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "class": {"enum": ["D", "S", "P"]},
+    "inputs": {"type": "array", "items": {"type": "object", "required": ["path", "sha256"],
+               "properties": {"path": {"type": "string"}, "sha256": {"type": "string"}}}},
+    "seeds": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "integer"}}]},
+    "sides": {"type": "object", "required": ["old", "new"], "additionalProperties": {
+      "type": "object", "required": ["argv", "exit", "run"],
+      "properties": {"argv": {"type": "array", "items": {"type": "string"}}, "exit": {"type": "integer"},
+                     "run": {"type": "string"}}}},
+    "excluded": {"type": "array", "items": {"type": "string"}},
+    "comparison": {"type": "object"},
+    "environment": {"type": "object", "required": ["python", "dirty_tree", "seed_list_source"],
+                    "properties": {"python": {"type": "string"}, "dirty_tree": {"type": "boolean"},
+                                   "seed_list_source": {"enum": ["manifest", "missing", "unreadable"]}}}
+  }
+}
