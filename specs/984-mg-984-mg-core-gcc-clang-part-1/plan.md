@@ -41,6 +41,8 @@
 | V Test-first evidence | pass (planted self-test, pins before edits) |
 | VI Honest claims | pass (Linux build unverified, SC-005) |
 
+Post-design re-check (/speckit-plan run): unchanged, pass; no NEEDS CLARIFICATION left in Technical Context.
+
 ## Project Structure
 
 ```text
