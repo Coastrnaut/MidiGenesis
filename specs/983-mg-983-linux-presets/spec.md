@@ -175,6 +175,18 @@ Autonomous run: each answer is a reversible lead default.
 - Q: Single-config or multi-config generator for Linux? → A: Ninja Multi-Config (Debug and Release from one
   configure), because the L2 gate builds `<family>-debug` and `<family>-release` from the one configure preset
   `<family>`, exactly as on Windows.
+- Q: Do the Linux presets pass the Qt prefix themselves (for example `CMAKE_PREFIX_PATH` from an environment
+  variable)? → A: No. The existing discovery in `cmake/MidiGenesisQt.cmake` already reads `QTDIR` and
+  `MIDIGENESIS_QT_DIR` and then the system Qt, so the presets set nothing and an empty variable never overrides a
+  developer's own prefix (FR-003).
+- Q: How does `governance.r7_linux_presets` prove the Windows presets are unchanged without git history? → A: It
+  checks independence only (every Linux preset hidden off Linux, no non-Linux preset inherits a Linux preset); the
+  byte-identity of the Windows entries is shown by the preset file diff against the branch base, recorded in the
+  feature's evidence at merge (FR-012, SC-004). A pinned hash of the Windows entries was rejected because it would
+  fail every later legitimate Windows preset change.
+- Q: What does "refuses MinGW" mean at configure time? → A: When CMake reports a MinGW toolchain (`MINGW`), the
+  configure stops with a fatal message naming the platform rule; MSVC and Linux GCC/Clang configure as before
+  (FR-008).
 
 ## Assumptions
 
