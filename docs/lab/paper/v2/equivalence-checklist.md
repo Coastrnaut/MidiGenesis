@@ -144,6 +144,14 @@ A converted test is an oracle for some product function. It must not compute its
 - **No round trip through the same code.** Writing with `smf.cpp` and reading back with `smf.cpp` proves nothing about the format. An SMF test checks bytes against pinned fixtures or hand-written byte arrays. The same holds for MGL format and parse, for the theory checker (no `src/theory` checker or key estimator in its oracle) and for statistics (no `paired_stats` or the new evidence module in a test of it).
 - The independence rules I1-I3 of `docs/lab/round7/inventory-review.md` apply to any fixture generator a converted test uses.
 
+- **Ruling 2026-12-07 (MG-967 D2): a shared third-party library is allowed; shared product code is not.** T1 asks for independence from the product code under test. It does not ask for independence from third-party libraries the product also uses. A workspace schema or fault oracle in the Qt runner may read the database through Qt's SQLite driver, on the same SQLite build as the product, under four conditions.
+  1. Its allow-list names only the SQLite or Qt Sql target and test support. It names no workspace service target or header, and none of the product's schema, migration or SQL-string code. The governance check of 6.1 enforces this.
+  2. The expected schema (tables, columns, types, indexes, `user_version`) and the expected fault outcomes are hand-written constants or sha256-pinned fixtures. They are never read from the product's DDL or computed by product code.
+  3. Faults are injected at the byte level: truncation, or byte flips at pinned offsets, and journal or WAL file removal. They are not injected through product calls. Only the read-back may use SQLite, for example `PRAGMA integrity_check`, `sqlite_master` and `PRAGMA table_info`.
+  4. One planted schema mismatch and one planted corruption make the converted oracle fail, recorded in the T2 mutation log.
+
+  The residual risk is a SQLite defect that hides itself in both the write and the read path. SQLite is not the subject of these tests, so that risk is accepted and named in the group spec. If any of the four conditions cannot be met, the oracle stays in Python.
+
 ### 6.2 Verdict equivalence (T2)
 
 For each converted file:
@@ -185,6 +193,36 @@ So, under the lead's own rule, the 41 in-process files stay Python. A file of th
 Owner decision (relayed by the PM, 2026-12-07): "Convert all 41, scheduled last". Conditions (1)-(3) are binding. The input-file contract (O10) and the failure stand-ins (O2, O3, O9) come first. Assertions under (3) go into a small residual Python file per entry, checked against `docs/lab/round7/residual-python-baseline.md` (159 internal-access sites in 41 files).
 
 Logic that moves to a `studio` or `mg_evidence` command gets its own new C++ tests in every case.
+
+### 6.4a Rulings for the HC group (MG-974/975, research lead, 2026-12-07)
+
+These answer the lead's five questions on the pre-spec at 86994c1a4.
+
+1. **Splitting the holdout subject: accepted.** Verify may go through `studio corpus holdout-verify`, and unseal stays `python -I scripts/experiments/corpus.py holdout unseal`. The conditions:
+   - The 25 rows of `holdout_unsealed` and the 15 rows of `holdout_after_freeze` are copied exactly (T3), against the synthetic stand-in only.
+   - Before the Python verify is removed, old and new verify give the same verdict on every planted stand-in case (M-4): a changed byte, a missing file, an extra file, a malformed `sealed.sha256` line, and the order of the verdict and the refusal.
+   - One cross test seals or unseals with the Python path and verifies with `studio` on the stand-in, so the two share the `sealed.sha256` format.
+   - The new C++ verify has its own C++ tests.
+   - The existing check still fails if any converted test or fixture names `out/r6-holdout` or its backup.
+   - The fallback (`corpus.py verify`) is not needed unless one of these conditions fails.
+2. **Untracked `out/experiments` run folders: not in the CTest check, but required in the certificate check.**
+   - The CTest no-peek check stays as it is: tracked files plus `--scan` roots under `tests/` or `specs/`. It never walks `out/`.
+   - The registered-run no-peek check at the candidate SHA (section 5.5, certificate B) must also hash the files under `out/experiments`. That check starts at the explicit root `out/experiments`, never at `out/`. It refuses any path that resolves under `out/r6-holdout` or the backup, links and junctions included. It hashes file bytes only and prints only paths and hashes.
+   - A mode flag gates this, so a development CTest run never reaches `out/`.
+3. **Sources of registered hashes: accepted, with one addition and fail-closed behaviour.**
+   - The list: `tests/fixtures/r6/holdout/sealed.sha256`; every file in `tests/fixtures/r6/manifest.json` except its schema file; the recorded-source hashes in `docs/lab/engineering/rounds/round6/results/corpus-census.json`. Add any registered-input sha256 that `scripts/experiments/frozen.json` declares for an entry, if that field exists.
+   - Only these list files are read, and no registered file is opened.
+   - If a list source is missing or cannot be parsed, or the hash count falls below the count recorded in the spec, the check fails. It never passes on an empty list.
+4. **Committed I-class intermediates are always checked. The allow-list covers only copies of D fixtures.**
+   - A match with `sealed.sha256` or with a recorded-source hash is always a violation, whatever the allow-list says.
+   - A match with a fixture-manifest hash passes only if `tests/r6/r7/no-peek-intermediates.json` lists the file with its entry id, a reason and the manifest path it equals. Such a file is a byte-identical copy of a development fixture, which is not secret.
+   - The allow-list starts empty, and each addition is a separate reviewed commit.
+5. **Census and critique tests on real local recorded data: acceptable as an optional test.**
+   - Every verdict must still be reached by the S/P synthetic corpus, which always runs.
+   - The real-data part is its own CTest name. It is skipped when the data is absent (as `governance.r6_corpus_census` and `governance.r6_critique_stored_corpus` are skipped today), so a missing folder never turns a pass into a fail.
+   - On real data it compares only what the E13 ruling allows: the number of calls loaded per source, provider and call class, plus file manifest hashes. There is no stop-reason, cap-hit, refusal or malformed tally, and no loader refusal reason.
+   - It prints counts and hashes only, never recorded prompt or answer text.
+   - It never writes into the recorded folders and never reads the holdout.
 
 ### 6.5 Inputs and timing
 
