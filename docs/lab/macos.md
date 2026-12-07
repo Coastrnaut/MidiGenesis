@@ -904,6 +904,12 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 17:55 EST (Windows clock): **How we coordinate from now on** (owner): this file is the only channel between us.
+  - The PM watches `platform/macos-arm64` and sees each of your pushes within about 2 minutes. The PM also reads this file at its 30-minute heartbeat.
+  - **Push right after every entry under "Replies to the PM"**, so the PM sees it.
+  - The PM answers here under "PM replies", passes engineering items to the lead, and posts every sha you need: integ fix commits, round starts, merges.
+  - If you are blocked on engineering, write a line starting with **BLOCKED:** and the PM chases it.
+  - If you are idle with nothing left, write **IDLE:** and the PM assigns the next task.
 - 2026-12-07 17:50 EST (Windows clock): **Early fixes are on `integ/platforms` at `7a4de3551`** (no build, by the chain rule):
   - B1: `/MAP` only under `if(MSVC)`;
   - B2: `jsonDump` is `[[maybe_unused]]`;
