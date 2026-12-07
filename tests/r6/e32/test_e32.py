@@ -178,7 +178,7 @@ def run(mod, pos, fold_scores=None, **kw):
         text = json.dumps(res, default=str)
         return res, sim, str(tmp) not in text
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(tmp)
 
 
 def close(a, b, tol=1e-9):
