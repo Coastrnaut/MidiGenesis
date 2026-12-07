@@ -148,7 +148,9 @@ paths, and the pinned behaviours of both rows.
 - **FR-003**: The attribute verdicts MUST equal the old rules: E63 judges only text-stated attributes (a mode dropped
   without its tonic; key tonic with a church mode only; tempo within 0.5 BPM; metre equal), E57 judges every stated
   attribute (tempo, metre, key; genre of the parsed constraint set for the stand-ins), using the same rule as `studio lab
-  attributes --mode e63|e57` on the recorded adherence documents.
+  attributes --mode e63|e57` on the recorded adherence documents. The attribute rows are read unchanged from the committed sidecars
+  (scripts/experiments/prompt_attributes.json, schema `midigenesis.r6.prompt_attributes.v1`, and the held-out sidecar),
+  so the attribute rule and its version are those of prompt_attributes.json; a test pins the sidecar sha256 and schema.
 - **FR-004**: The E63 analysis MUST compute the prompt rows (mean over seeds), the derangement (Sattolo shuffle from
   seed 20261203 over the held-out id order) with the deranged values, the per-attribute majority coverage with Wilson
   intervals, key and tempo miss tallies, the exploratory secondaries (matched minus deranged exact Wilcoxon with
@@ -205,7 +207,8 @@ paths, and the pinned behaviours of both rows.
 
 ## Assumptions
 
-- MG-907 and MG-909 (G1) and MG-923 (G4, the lab attributes core) land on main before implementation.
+- MG-907 and MG-909 (G1) and MG-923 (G4, the lab attributes core) land on main before implementation; the statistics
+  methods (MG-899 Wilson, Wilcoxon, Hodges-Lehmann, TOST; MG-900; MG-902 bootstrap and Holm) are on main (G7a).
 - The holdout lookup (E63) and the recorded-source check and cell loader (E57) stay in the step lists through corpus.py
   until group G6 ports them; they compute no statistic.
 - E57's row allows I inputs; the slot compares E57 only on S and P inputs (synthetic recorded cells), and a class I
