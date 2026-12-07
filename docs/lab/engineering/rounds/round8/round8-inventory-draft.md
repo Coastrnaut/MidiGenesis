@@ -110,50 +110,50 @@ Source: `git ls-files '*.py'` and `wc -l` on main at 68ff31f9f (this never walks
 | `tests/r6/corpus/critique_stored/test_critique_stored_corpus.py` | 169 | eng | MG-672 (R6-160) governance.r6_critique_stored_corpus (standard library only, python -I). | converted by MG-974 |
 | `tests/r6/corpus/test_corpus_census.py` | 132 | eng | MG-664 (R6-220) governance.r6_corpus_census (standard library only, python -I). | converted by MG-974 |
 | `tests/r6/corpus/test_corpus_loader.py` | 254 | eng | MG-664 (R6-220) governance.r6_corpus_loader (standard library only, python -I). | converted by MG-974 |
-| `tests/r6/e01/test_e01.py` | 197 | eng | research.r6_e01 (MG-772, R6-022). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e02/test_e02.py` | 308 | eng | research.r6_e02 (MG-783, R6-053). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e03/test_e03.py` | 268 | eng | research.r6_e03 (MG-784, R6-054). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e04/test_e04.py` | 242 | eng | research.r6_e04 (MG-770, R6-020). | converted by MG-980; a small residual Python file per entry is added |
-| `tests/r6/e05/test_e05.py` | 181 | eng | research.r6_e05 (MG-771, R6-021). | converted by MG-980; a small residual Python file per entry is added |
-| `tests/r6/e06/test_e06.py` | 330 | eng | research.r6_e06 (MG-775, R6-031). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e07/test_e07.py` | 271 | eng | research.r6_e07 (MG-774, R6-028). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e08/test_e08.py` | 231 | eng | research.r6_e08 (MG-773, R6-026). | converted by MG-980; a small residual Python file per entry is added |
-| `tests/r6/e09/test_e09.py` | 163 | eng | research.r6_e09 (MG-780, R6-050). | converted by MG-980; a small residual Python file per entry is added |
-| `tests/r6/e10/test_e10.py` | 234 | eng | research.r6_e10 (MG-781, R6-051). | converted by MG-981; a small residual Python file per entry is added |
-| `tests/r6/e11/test_e11.py` | 197 | eng | research.r6_e11 (MG-782, R6-052). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e01/test_e01.py` | 197 | eng | Entry test of the analysis, CTest research.r6_e01 (MG-772, R6-022). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e02/test_e02.py` | 308 | eng | Entry test of the analysis, CTest research.r6_e02 (MG-783, R6-053). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e03/test_e03.py` | 268 | eng | Entry test of the analysis, CTest research.r6_e03 (MG-784, R6-054). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e04/test_e04.py` | 242 | eng | Entry test of the analysis, CTest research.r6_e04 (MG-770, R6-020). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e05/test_e05.py` | 181 | eng | Entry test of the analysis, CTest research.r6_e05 (MG-771, R6-021). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e06/test_e06.py` | 330 | eng | Entry test of the analysis, CTest research.r6_e06 (MG-775, R6-031). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e07/test_e07.py` | 271 | eng | Entry test of the analysis, CTest research.r6_e07 (MG-774, R6-028). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e08/test_e08.py` | 231 | eng | Entry test of the analysis, CTest research.r6_e08 (MG-773, R6-026). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e09/test_e09.py` | 163 | eng | Entry test of the analysis, CTest research.r6_e09 (MG-780, R6-050). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e10/test_e10.py` | 234 | eng | Entry test of the analysis, CTest research.r6_e10 (MG-781, R6-051). | converted by MG-981; a small residual Python file per entry is added |
+| `tests/r6/e11/test_e11.py` | 197 | eng | Entry test of the analysis, CTest research.r6_e11 (MG-782, R6-052). | converted by MG-980; a small residual Python file per entry is added |
 | `tests/r6/e13/e13_fixture.py` | 103 | eng | MG-778 synthetic recorded corpus for the E13 tests, shaped like the MG-286 cell/wire, MG-375 wire-tree and MG-642 stage... | converted by MG-974 |
-| `tests/r6/e13/test_e13.py` | 87 | eng | research.r6_e13 (MG-778, R6-046, User Story 1). | converted by MG-974 |
+| `tests/r6/e13/test_e13.py` | 87 | eng | Entry test of the analysis, CTest research.r6_e13 (MG-778, R6-046, User Story 1). | converted by MG-974 |
 | `tests/r6/e13/test_e13_loader_parity.py` | 103 | eng | research.r6_e13_loader_parity (MG-778, R6-046, User Story 2). | converted by MG-974 |
-| `tests/r6/e14/test_e14.py` | 274 | eng | research.r6_e14 (MG-777, R6-033, User Story 1). | converted by MG-981; a small residual Python file per entry is added |
-| `tests/r6/e15/test_e15.py` | 370 | eng | research.r6_e15 (MG-779, R6-048). | converted by MG-981; a small residual Python file per entry is added |
-| `tests/r6/e17/test_e17.py` | 516 | eng | research.r6_e17 (MG-785, R6-055). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e26/test_e26.py` | 172 | eng | research.r6_e26 (MG-825, R6-087). | converted by MG-981; a small residual Python file per entry is added |
-| `tests/r6/e29/test_e29.py` | 309 | eng | research.r6_e29 and research.r6_e29_dry_run (MG-787, R6-097). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e31/test_e31.py` | 222 | eng | research.r6_e31 (MG-788, R6-104). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e32/test_e32.py` | 333 | eng | research.r6_e32 (MG-792, R6-105). | converted by MG-980; a small residual Python file per entry is added |
-| `tests/r6/e34/test_e34.py` | 179 | eng | research.r6_e34 (MG-793, R6-118 pre-build). | converted by MG-982; a small residual Python file per entry is added |
-| `tests/r6/e35/test_e35.py` | 194 | eng | research.r6_e35 (MG-794, R6-119). | converted by MG-982; a small residual Python file per entry is added |
-| `tests/r6/e36/test_e36.py` | 251 | eng | research.r6_e36 (MG-797, R6-120). | converted by MG-982; a small residual Python file per entry is added |
-| `tests/r6/e39/test_e39.py` | 221 | eng | research.r6_e39 (MG-822, R6-128). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e41/test_e41.py` | 190 | eng | research.r6_e41 (MG-798, R6-143). | converted by MG-982; a small residual Python file per entry is added |
-| `tests/r6/e42/test_e42.py` | 200 | eng | research.r6_e42 (MG-799, R6-144). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e43/test_e43.py` | 258 | eng | research.r6_e43 (MG-800, R6-148). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e44/test_e44.py` | 385 | eng | research.r6_e44 (MG-801, R6-149). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e46/test_e46.py` | 193 | eng | research.r6_e46 (MG-802, R6-157). | converted by MG-982; a small residual Python file per entry is added |
-| `tests/r6/e47/test_e47.py` | 209 | eng | research.r6_e47 (MG-803, R6-163 pre-build). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e48/test_e48.py` | 180 | eng | research.r6_e48 (MG-804, R6-164 pre-build). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e49/test_e49.py` | 213 | eng | research.r6_e49 (MG-805, R6-174). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e50/test_e50.py` | 225 | eng | research.r6_e50 (MG-806, R6-175). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e51/test_e51.py` | 188 | eng | research.r6_e51 (MG-808, R6-179 pre-build). | converted by MG-978; a small residual Python file per entry is added |
-| `tests/r6/e52/test_e52.py` | 254 | eng | research.r6_e52 (MG-809, R6-180 pre-build). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e56/test_e56.py` | 260 | eng | research.r6_e56 (MG-811, R6-198). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e57/test_e57.py` | 261 | eng | research.r6_e57 (MG-812, R6-221). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e58/test_e58.py` | 214 | eng | research.r6_e58 (MG-813, R6-222). | converted by MG-979; a small residual Python file per entry is added |
-| `tests/r6/e59/test_e59.py` | 257 | eng | research.r6_e59 (MG-815, R6-223). | converted by MG-976; a small residual Python file per entry is added |
-| `tests/r6/e60/test_e60.py` | 190 | eng | research.r6_e60 (MG-816, R6-225). | converted by MG-981; a small residual Python file per entry is added |
-| `tests/r6/e63/test_e63.py` | 261 | eng | research.r6_e63 (MG-817, R6-226). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e64/test_e64.py` | 282 | eng | research.r6_e64 (MG-818, R6-228). | converted by MG-977; a small residual Python file per entry is added |
-| `tests/r6/e65/test_e65.py` | 189 | eng | research.r6_e65 (MG-819, R6-229. | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e14/test_e14.py` | 274 | eng | Entry test of the analysis, CTest research.r6_e14 (MG-777, R6-033, User Story 1). | converted by MG-981; a small residual Python file per entry is added |
+| `tests/r6/e15/test_e15.py` | 370 | eng | Entry test of the analysis, CTest research.r6_e15 (MG-779, R6-048). | converted by MG-981; a small residual Python file per entry is added |
+| `tests/r6/e17/test_e17.py` | 516 | eng | Entry test of the analysis, CTest research.r6_e17 (MG-785, R6-055). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e26/test_e26.py` | 172 | eng | Entry test of the analysis, CTest research.r6_e26 (MG-825, R6-087). | converted by MG-981; a small residual Python file per entry is added |
+| `tests/r6/e29/test_e29.py` | 309 | eng | Entry test of the analysis, CTest research.r6_e29 and research.r6_e29_dry_run (MG-787, R6-097). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e31/test_e31.py` | 222 | eng | Entry test of the analysis, CTest research.r6_e31 (MG-788, R6-104). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e32/test_e32.py` | 333 | eng | Entry test of the analysis, CTest research.r6_e32 (MG-792, R6-105). | converted by MG-980; a small residual Python file per entry is added |
+| `tests/r6/e34/test_e34.py` | 179 | eng | Entry test of the analysis, CTest research.r6_e34 (MG-793, R6-118 pre-build). | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e35/test_e35.py` | 194 | eng | Entry test of the analysis, CTest research.r6_e35 (MG-794, R6-119). | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e36/test_e36.py` | 251 | eng | Entry test of the analysis, CTest research.r6_e36 (MG-797, R6-120). | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e39/test_e39.py` | 221 | eng | Entry test of the analysis, CTest research.r6_e39 (MG-822, R6-128). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e41/test_e41.py` | 190 | eng | Entry test of the analysis, CTest research.r6_e41 (MG-798, R6-143). | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e42/test_e42.py` | 200 | eng | Entry test of the analysis, CTest research.r6_e42 (MG-799, R6-144). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e43/test_e43.py` | 258 | eng | Entry test of the analysis, CTest research.r6_e43 (MG-800, R6-148). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e44/test_e44.py` | 385 | eng | Entry test of the analysis, CTest research.r6_e44 (MG-801, R6-149). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e46/test_e46.py` | 193 | eng | Entry test of the analysis, CTest research.r6_e46 (MG-802, R6-157). | converted by MG-982; a small residual Python file per entry is added |
+| `tests/r6/e47/test_e47.py` | 209 | eng | Entry test of the analysis, CTest research.r6_e47 (MG-803, R6-163 pre-build). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e48/test_e48.py` | 180 | eng | Entry test of the analysis, CTest research.r6_e48 (MG-804, R6-164 pre-build). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e49/test_e49.py` | 213 | eng | Entry test of the analysis, CTest research.r6_e49 (MG-805, R6-174). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e50/test_e50.py` | 225 | eng | Entry test of the analysis, CTest research.r6_e50 (MG-806, R6-175). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e51/test_e51.py` | 188 | eng | Entry test of the analysis, CTest research.r6_e51 (MG-808, R6-179 pre-build). | converted by MG-978; a small residual Python file per entry is added |
+| `tests/r6/e52/test_e52.py` | 254 | eng | Entry test of the analysis, CTest research.r6_e52 (MG-809, R6-180 pre-build). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e56/test_e56.py` | 260 | eng | Entry test of the analysis, CTest research.r6_e56 (MG-811, R6-198). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e57/test_e57.py` | 261 | eng | Entry test of the analysis, CTest research.r6_e57 (MG-812, R6-221). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e58/test_e58.py` | 214 | eng | Entry test of the analysis, CTest research.r6_e58 (MG-813, R6-222). | converted by MG-979; a small residual Python file per entry is added |
+| `tests/r6/e59/test_e59.py` | 257 | eng | Entry test of the analysis, CTest research.r6_e59 (MG-815, R6-223). | converted by MG-976; a small residual Python file per entry is added |
+| `tests/r6/e60/test_e60.py` | 190 | eng | Entry test of the analysis, CTest research.r6_e60 (MG-816, R6-225). | converted by MG-981; a small residual Python file per entry is added |
+| `tests/r6/e63/test_e63.py` | 261 | eng | Entry test of the analysis, CTest research.r6_e63 (MG-817, R6-226). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e64/test_e64.py` | 282 | eng | Entry test of the analysis, CTest research.r6_e64 (MG-818, R6-228). | converted by MG-977; a small residual Python file per entry is added |
+| `tests/r6/e65/test_e65.py` | 189 | eng | Entry test of the analysis, CTest research.r6_e65 (MG-819, R6-229. | converted by MG-982; a small residual Python file per entry is added |
 | `tests/r6/evidence_build/planted.py` | 185 | eng | MG-769 (R6-230) planted repositories for the evidence-build checks. | converted by MG-971 |
 | `tests/r6/evidence_build/test_evidence_build_after_products.py` | 146 | eng | governance.r6_evidence_build_after_products (MG-769, R6-230, User Stories 1 and 3). | converted by MG-971 |
 | `tests/r6/evidence_build/test_evidence_build_configurations.py` | 124 | eng | governance.r6_evidence_build_configurations (MG-769, R6-230, User Story 2). | converted by MG-971 |
@@ -183,13 +183,13 @@ Source: `git ls-files '*.py'` and `wc -l` on main at 68ff31f9f (this never walks
 | `tests/r6/pipeline/cleanroom/test_cleanroom_compare.py` | 75 | eng | MG-795 governance.r6_cleanroom_compare. | converted by MG-970 |
 | `tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py` | 135 | eng | MG-795 governance.r6_cleanroom_planted_diff. | converted by MG-970 |
 | `tests/r6/pipeline/orchestrator/fixtures/analyses/_common.py` | 11 | eng | Shared helper of the planted MG-786 analyses. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e81.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e82.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e83.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e84.py` | 2 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e85.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e86.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/pipeline/orchestrator/fixtures/analyses/e87.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e81.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e82.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e83.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e84.py` | 2 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e85.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e86.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/pipeline/orchestrator/fixtures/analyses/e87.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
 | `tests/r6/pipeline/orchestrator/pipeline_plant.py` | 108 | eng | MG-786 planted roots for the pipeline tests. | converted by MG-971 |
 | `tests/r6/pipeline/orchestrator/test_pipeline_not_run.py` | 44 | eng | MG-786 governance.r6_pipeline_not_run. | converted by MG-971 |
 | `tests/r6/pipeline/orchestrator/test_pipeline_order.py` | 84 | eng | MG-786 governance.r6_pipeline_order. | converted by MG-971 |
@@ -213,13 +213,13 @@ Source: `git ls-files '*.py'` and `wc -l` on main at 68ff31f9f (this never walks
 | `tests/r6/release/test_release.py` | 267 | eng | MG-826 (R6-090) `evidence.py release assemble/check` on a planted pipeline root (never of record). | converted by MG-971 |
 | `tests/r6/runner/entry_plant.py` | 181 | eng | Planted roots for the Round 6 experiment-feature tests (MG-777 E14, MG-778 E13, MG-779 E15). | converted by MG-972 |
 | `tests/r6/runner/fixtures/analyses/_common.py` | 18 | eng | Shared helper of the planted analyses (MG-666 tests). | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e90.py` | 6 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e91.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e92.py` | 7 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e93.py` | 24 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e94.py` | 5 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e95.py` | 7 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
-| `tests/r6/runner/fixtures/analyses/e97.py` | 7 | eng | (no docstring) | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e90.py` | 6 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e91.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e92.py` | 7 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e93.py` | 24 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e94.py` | 5 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e95.py` | 7 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
+| `tests/r6/runner/fixtures/analyses/e97.py` | 7 | eng | Planted fixture analysis (stand-in entry) for the runner or orchestrator tests. | retained as a Python fixture run as a subprocess (MG-971/MG-972) |
 | `tests/r6/runner/plant.py` | 172 | eng | MG-666 planted roots for the runner tests. | converted by MG-972 |
 | `tests/r6/runner/test_bin_root.py` | 65 | eng | MG-666 governance.r6_runner_bin_root. | converted by MG-972 |
 | `tests/r6/runner/test_claim_table_rules.py` | 61 | eng | MG-666 governance.r6_claim_table_rules_frozen. | converted by MG-972 |
