@@ -7,7 +7,7 @@ mg_windows_only_registry_reset()
 
 mg_windows_only_tests(REASON "Windows DPAPI transcript encryption (CryptProtectData), Linux has the MG-989 cipher tests"
     TESTS test_transcript_dpapi)
-mg_windows_only_tests(REASON "Win32 job-object runner (kill-on-close job, error mode, console hosts), the POSIX runner only execs the command"
+mg_windows_only_tests(REASON "Win32 job-object runner (kill-on-close job, error mode, console hosts, private desktop), the POSIX runner only execs the command"
     TESTS governance.job_run)
 mg_windows_only_tests(REASON "Windows process start-failure status (0xC0000142 stand-in) of mg_ledger bind"
     TESTS governance.r6_ledger_cpp_bind_start_failure)
