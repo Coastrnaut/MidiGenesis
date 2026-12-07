@@ -15,6 +15,25 @@ comparison that E42 uses (`plan_fields`, `key_parts`, `section_name`, `target_fi
 form of `studio theory key` that replaces the E52 per-passage loop over the product estimators, with the `as` profile
 still refused and the reference key finder left in `scripts/experiments/theory_reference/` (inventory review I2).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Resolved by the agent with documented defaults (autonomous run, CLAUDE.md "never stop a run to ask"); reversible.
+
+- Q: Does paraphrase-audit regenerate the paraphrases or audit the frozen files? -> A: It audits the frozen files
+  (per-paraphrase problems, per-brief problems, set sha256 against the manifest); generation is not ported (the set is
+  frozen, the acceptance names audit rows and the set sha256).
+- Q: Where does the audit find a brief's text and sidecar? -> A: By the base names of the set file's `source` and
+  `sidecar` fields inside `--briefs DIR` and `--sidecars DIR`; the repository-relative fields are never opened as paths.
+- Q: Is a problem a failing exit? -> A: No: a verdict of an audit that ran is `result.outcome` (`clean` | `problems`)
+  with exit 0; usage 2, input 3, parse 4 keep their codes.
+- Q: How does a batch row relate to the single call? -> A: Each listed file is estimated by running the single
+  `theory key --input FILE` command in process with the same options; the row copies its key result, and a failing
+  input keeps the single call's error code in the row (the batch itself still exits 0).
+- Q: What does plan-fields print without `--targets`? -> A: The fields of each plan and the per-field verdicts only;
+  target checks need `--targets` and `--text` together (one without the other is `studio.usage.plan_fields`, exit 2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Audit the frozen paraphrase set (Priority: P1)
@@ -94,6 +113,7 @@ and compare each row with `studio theory key --input <passage> --profile kk` run
 - `--batch` together with `--input` or `--project`: `studio.usage.key_batch` (exit 2); `theory key` without `--batch`
   and without a song still fails with `studio.usage.song` (exit 2) as before.
 - CRLF line endings in every input are read as LF.
+- `--targets` without `--text` (or the reverse): `studio.usage.plan_fields` (exit 2).
 
 ## Requirements *(mandatory)*
 
