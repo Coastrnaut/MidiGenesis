@@ -55,7 +55,7 @@ MVP: US1 (bundle write and verify), then compare, then lineage.
 
 ## Phase 7: Convergence
 
-- [ ] T017 Add the missing damaged-bundle kinds to tests/evidence/bundle/oracle.py so verify covers at least 5 (listed entry missing, size mismatch, no or invalid bundle-manifest.json, sha256 mismatch, unlisted entry, bad CRC, not a zip) per SC-002 (partial)
-- [ ] T018 Add the missing compare pairs to tests/evidence/bundle/oracle.py so compare covers at least 5 (identical, content differs, volatile-only, extra content file, damaged side) per SC-002 (partial)
-- [ ] T019 Add lineage check breaks to tests/evidence/bundle/oracle.py so at least 7 kinds are compared (hash, unknown section, missing section, untyped entity, dangling relation endpoint, incomplete chain, no records, missing lineage folder) per SC-003 (partial)
-- [ ] T020 Hash scripts/experiments/multiplicity_registry.json and the frozen texts before and after the bundle oracle and fail when they change per SC-005 (missing)
+- [x] T017 Add the missing damaged-bundle kinds to tests/evidence/bundle/oracle.py so verify covers at least 5 (listed entry missing, size mismatch, no or invalid bundle-manifest.json, sha256 mismatch, unlisted entry, bad CRC, not a zip) per SC-002 (partial)
+- [x] T018 Add the missing compare pairs to tests/evidence/bundle/oracle.py so compare covers at least 5 (identical, content differs, volatile-only, extra content file, damaged side) per SC-002 (partial)
+- [x] T019 Add lineage check breaks to tests/evidence/bundle/oracle.py so at least 7 kinds are compared (hash, unknown section, missing section, untyped entity, dangling relation endpoint, incomplete chain, no records, missing lineage folder) per SC-003 (partial)
+- [x] T020 Hash scripts/experiments/multiplicity_registry.json and the frozen texts before and after the bundle oracle and fail when they change per SC-005 (missing)

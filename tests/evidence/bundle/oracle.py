@@ -9,6 +9,7 @@ Prints FAIL lines, then a count.
 """
 import contextlib
 import io
+import json
 import os
 import platform
 import shutil
@@ -77,6 +78,8 @@ def both(argv, name, **kw):
     step(name, [str(a).format(root=PY) for a in argv[0]], [str(a).format(root=CPP) for a in argv[1]], **kw)
 
 
+FROZEN = [REPO / "scripts/experiments" / n for n in ("multiplicity_registry.json", "frozen.json")]
+FROZEN_BYTES = {p: p.read_bytes() for p in FROZEN}
 shutil.rmtree(WORK, ignore_errors=True)
 for root in (PY, CPP):
     root.mkdir(parents=True)
@@ -112,13 +115,41 @@ with zipfile.ZipFile(Z) as src, zipfile.ZipFile(bad / "edit.zip", "w") as dst:
         dst.writestr(n, data.replace(b"E-81", b"E-8X") if n == "content/E-81/manifest.json" else data)
     dst.writestr("content/extra.txt", "unlisted")
 step("verify edited entry", ["verify", bad / "edit.zip"], ["bundle", "verify", bad / "edit.zip"], expect="bundle_mismatch")
+
+
+def rezip(name, drop=(), change=None):
+    """A copy of Z without the entries in drop and with change(name, data) applied (the manifest kept)."""
+    with zipfile.ZipFile(Z) as src, zipfile.ZipFile(bad / name, "w") as dst:
+        for n in src.namelist():
+            if n not in drop:
+                dst.writestr(n, change(n, src.read(n)) if change else src.read(n))
+    return bad / name
+
+
+R81 = "content/E-81/result.json"
+for label, path in (("entry missing", rezip("drop.zip", drop=("content/E-82/result.json",))),
+                    ("size", rezip("size.zip", change=lambda n, d: d + b" " if n == R81 else d)),
+                    ("sha256", rezip("sha.zip", change=lambda n, d: d.replace(b"1", b"2") if n == R81 else d)),
+                    ("no manifest", rezip("noman.zip", drop=("bundle-manifest.json",))),
+                    ("manifest schema", rezip("schema.zip", change=lambda n, d: d.replace(b"bundle_manifest.v1", b"bundle_manifest.v0")
+                                              if n == "bundle-manifest.json" else d))):
+    step(f"verify {label}", ["verify", path], ["bundle", "verify", path], err_prefix=label == "no manifest")
 (bad / "junk.zip").write_bytes(b"not a zip")
 step("verify not a zip", ["verify", bad / "junk.zip"], ["bundle", "verify", bad / "junk.zip"], err_prefix=True)
 step("verify missing", ["verify", bad / "none.zip"], ["bundle", "verify", bad / "none.zip"], err_prefix=True)
 
 # compare: identical, content differs, invalid, missing, usage
+quiet = io.StringIO()
+for name, change in (("run3", lambda r: (r / "run.log").write_text("another log\n")),  # environment only
+                     ("run4", lambda r: (r / "E-82" / "extra.txt").write_text("extra\n"))):
+    plant(WORK / "pairs", name, change)
+    with contextlib.redirect_stdout(quiet):
+        EV.main(["bundle", str(WORK / "pairs" / name)])
 for label, ref, cand, expect in (("identical", Z, PY / "alt" / "b.zip", '"identical"'), ("differs", Z, Z2, "content_differs"),
-                                 ("invalid", Z, bad / "flip.zip", None)):
+                                 ("invalid", Z, bad / "flip.zip", None), ("environment only", Z,
+                                 WORK / "pairs" / "run3" / "bundle.zip", '"identical"'),
+                                 ("extra content", Z, WORK / "pairs" / "run4" / "bundle.zip", "missing_in_reference"),
+                                 ("sha256 side", bad / "sha.zip", Z, "invalid_bundle")):
     step(f"compare {label}", ["cleanroom", "--reference", ref, "--candidate", cand, "--report-dir", PY / f"rep-{label}"],
          ["bundle", "compare", "--reference", ref, "--candidate", cand, "--report-dir", CPP / f"rep-{label}"],
          outs=(PY / f"rep-{label}", CPP / f"rep-{label}"), expect=expect, err_prefix=label == "invalid")
@@ -142,6 +173,40 @@ for root in (PY, CPP):
     p.write_text(p.read_text(encoding="utf-8").replace('"r6:sha256": "', '"r6:sha256": "0', 1), encoding="utf-8")
 step("lineage check edited record", ["lineage", "check", Z, "--lineage", PY / "lin"],
      ["lineage", "check", Z, "--lineage", CPP / "lin"], expect="hash: r6:manifest/E-81")
+LIN0 = WORK / "lin0"
+with contextlib.redirect_stdout(quiet):
+    EV.main(["lineage", "write", str(Z), "--tables", str(T), "--out", str(LIN0)])
+
+
+def broken(label, edit):
+    """A copy of the clean records with T2 edited (edit(doc) changes the parsed record) or emptied."""
+    d = WORK / f"brk-{label.replace(' ', '-')}"
+    shutil.copytree(LIN0, d)
+    p = d / "T2.prov.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    edit(doc, d)
+    if p.is_file():
+        p.write_text(json.dumps(doc, indent=2, sort_keys=True), encoding="utf-8")
+    return d
+
+
+def drop_used_of(doc, act):
+    doc["used"] = {k: v for k, v in doc["used"].items() if v["prov:activity"] != act}
+
+
+for label, edit, expect in (
+        ("unknown section", lambda doc, d: doc.update(extra={}), "unknown section extra"),
+        ("dangling endpoint", lambda doc, d: doc["entity"].pop("r6:manifest/E-81"), "not defined"),
+        ("no single table", lambda doc, d: doc["entity"]["r6:table/T2"].update({"prov:type": "r6:Tabel"}), "no single table"),
+        ("no render", lambda doc, d: doc["activity"]["r6:render/T2"].update({"prov:type": "r6:Draw"}) or
+         doc["wasGeneratedBy"].pop("_:g1"), "render activity"),
+        ("no result used", lambda doc, d: drop_used_of(doc, "r6:render/T2"), "render used no result"),
+        ("no run", lambda doc, d: doc["activity"]["r6:run/E-81"].update({"prov:type": "r6:Walk"}), "not generated by a run"),
+        ("no records", lambda doc, d: [p.unlink() for p in d.glob("*.prov.json")], '"records": 0')):
+    folder = broken(label, edit)
+    step(f"lineage break {label}", ["lineage", "check", Z, "--lineage", folder], ["lineage", "check", Z, "--lineage", folder],
+         expect=expect)
+step("lineage folder missing", ["lineage", "check", Z, "--lineage", WORK / "none"], ["lineage", "check", Z, "--lineage", WORK / "none"])
 step("lineage write no tables", ["lineage", "write", Z], ["lineage", "write", Z])
 for label, text in (("schema", '{"schema": "x"}'), ("result", '{"schema": "midigenesis.r6.table_list.v1", '
                     '"tables": [{"id": "T1", "results": ["E-99/result.json"]}]}'),
@@ -151,6 +216,8 @@ for label, text in (("schema", '{"schema": "x"}'), ("result", '{"schema": "midig
     step(f"lineage refuses {label}", ["lineage", "write", Z, "--tables", bad / f"{label}.json", "--out", PY / "x"],
          ["lineage", "write", Z, "--tables", bad / f"{label}.json", "--out", CPP / "x"], err_prefix=label == "json")
 
+if {p: p.read_bytes() for p in FROZEN} != FROZEN_BYTES:
+    fails.append("the multiplicity registry or a frozen text changed")
 for f in fails:
     print("FAIL", f)
 print(f"r7_bundle steps {steps}, failures {len(fails)}")
