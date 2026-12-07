@@ -25,7 +25,19 @@ include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
 # MG-988 (Round 7 L2): host rule (cmake/host_platform.cmake). Step presets come from the preset family: GATE_PRESET_FAMILY,
 # else the host's (windows-msvc on Windows, so every Windows step command is unchanged; linux-gcc elsewhere, MG-983
 # names: <family>, <family>-debug, -release, -core, -core-debug, -core-release, -install).
-include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
+if(NOT _mg_host_rule)
+    # Copied without its sibling host_platform.cmake (test fixtures copy single scripts): the real host's values.
+    if(CMAKE_HOST_WIN32)
+        set(MG_HOST_WINDOWS ON)
+        set(MG_HOST_EXE ".exe")
+        set(MG_HOST_PRESET_FAMILY "windows-msvc")
+    else()
+        set(MG_HOST_WINDOWS OFF)
+        set(MG_HOST_EXE "")
+        set(MG_HOST_PRESET_FAMILY "linux-gcc")
+    endif()
+endif()
 if(DEFINED GATE_PRESET_FAMILY AND NOT GATE_PRESET_FAMILY STREQUAL "")
     set(_GATE_FAMILY "${GATE_PRESET_FAMILY}")
 else()

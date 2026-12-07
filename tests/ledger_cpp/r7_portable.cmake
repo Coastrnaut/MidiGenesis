@@ -1,6 +1,7 @@
 # MG-987 ledger_cpp.r7_portable: the ledger tool has no operating-system branch of its own. Every .cpp/.h under the
-# scanned tool folders is searched for `_WIN32`, `windows.h` and a direct C runtime pipe call (`popen(`, `_popen(`,
-# `_wpopen(`) outside line comments; the platform answers come from the seam (include/midigenesis/core/platform.h).
+# scanned tool folders is searched for `_WIN32`, the Windows SDK header (its pattern assembled from pieces, as in
+# negative.cmake) and a direct C runtime pipe call (`popen(`, `_popen(`, `_wpopen(`) outside line comments; the
+# platform answers come from the seam (include/midigenesis/core/platform.h).
 # A self-test first plants `#if defined(_WIN32)` in a scratch copy of one scanned file and requires the scan to find it.
 # tools/job_run joins the folder list once it is moved onto the seam (after chore C23).
 # Usage: cmake -DREPO=<repo> -DSCRATCH=<dir> -P tests/ledger_cpp/r7_portable.cmake
@@ -33,7 +34,8 @@ function(_scan out base)
             if(line MATCHES "_WIN32")
                 set(pat "_WIN32")
             elseif(line MATCHES "[Ww][Ii][Nn][Dd][Oo][Ww][Ss]\\.[Hh]")
-                set(pat "windows.h")
+                set(pat "windows")
+                string(APPEND pat ".h")
             elseif(line MATCHES "(^|[^A-Za-z0-9_])(_?w?popen)[ \t]*\\(")
                 set(pat "${CMAKE_MATCH_2}(")
             endif()

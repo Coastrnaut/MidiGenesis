@@ -39,7 +39,19 @@ if(NOT _args)
     message(FATAL_ERROR "msvc_env: no command given (usage: cmake -P cmake/msvc_env.cmake -- <command> [args...])")
 endif()
 
-include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
+if(NOT _mg_host_rule)
+    # Copied without its sibling host_platform.cmake (test fixtures copy single scripts): the real host's values.
+    if(CMAKE_HOST_WIN32)
+        set(MG_HOST_WINDOWS ON)
+        set(MG_HOST_EXE ".exe")
+        set(MG_HOST_PRESET_FAMILY "windows-msvc")
+    else()
+        set(MG_HOST_WINDOWS OFF)
+        set(MG_HOST_EXE "")
+        set(MG_HOST_PRESET_FAMILY "linux-gcc")
+    endif()
+endif()
 
 # --- shared compiler cache directory ---------------------------------------------------------------------------------
 if("$ENV{SCCACHE_DIR}" STREQUAL "")

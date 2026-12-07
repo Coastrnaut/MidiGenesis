@@ -9,7 +9,8 @@
 #   MG_HOST_EXE            executable suffix: ".exe" on Windows, "" elsewhere
 #   MG_HOST_PRESET_FAMILY  configure preset family: windows-msvc on Windows, linux-gcc elsewhere (MG-983 preset names)
 # Test-only input: MG_SIMULATE_HOST=windows|posix (governance.r7_cmake_scripts_portable) replaces the real host;
-# unset means the real host; any other value stops the script. Standard CMake only: no command is run here.
+# unset means the real host; any other value stops the script. Standard CMake only: no command is run here. The
+# scripts include this file OPTIONAL with the real-host values as fallback, because test fixtures copy single scripts.
 include_guard(GLOBAL)
 
 if(DEFINED MG_SIMULATE_HOST AND NOT "${MG_SIMULATE_HOST}" STREQUAL "")

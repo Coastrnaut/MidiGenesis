@@ -23,7 +23,15 @@ function(_scan base out)
             list(APPEND hits "${rel}: missing")
             continue()
         endif()
-        file(STRINGS "${base}/${rel}" lines)
+        # Split by hand: file(STRINGS) drops empty lines, and CMake list separators and brackets in the source would
+        # break the line list, so they are replaced first.
+        file(READ "${base}/${rel}" text)
+        string(REPLACE ";" "<sc>" text "${text}")
+        string(REPLACE "[" "<lb>" text "${text}")
+        string(REPLACE "]" "<rb>" text "${text}")
+        string(REPLACE "" "" text "${text}")
+        string(REPLACE "
+" ";" lines "${text}")
         set(i 0)
         foreach(l IN LISTS lines)
             math(EXPR i "${i} + 1")

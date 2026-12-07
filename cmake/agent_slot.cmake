@@ -25,7 +25,19 @@
 # operating-system API calls, no process priority changes (job limits come from the presets), no network, no download.
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/msvc_flags_guard.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
+if(NOT _mg_host_rule)
+    # Copied without its sibling host_platform.cmake (test fixtures copy single scripts): the real host's values.
+    if(CMAKE_HOST_WIN32)
+        set(MG_HOST_WINDOWS ON)
+        set(MG_HOST_EXE ".exe")
+        set(MG_HOST_PRESET_FAMILY "windows-msvc")
+    else()
+        set(MG_HOST_WINDOWS OFF)
+        set(MG_HOST_EXE "")
+        set(MG_HOST_PRESET_FAMILY "linux-gcc")
+    endif()
+endif()
 
 function(_slot_fail msg)
     message(FATAL_ERROR "${msg}")
