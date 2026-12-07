@@ -252,22 +252,29 @@ BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorActi
             "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
 
 
-def bound_rows(pid):
+BOUND_TRIES, BOUND_RETRY_WAIT_S = 3, 2  # chore C16: machine-wide 0xC0000142 start-failure bursts
+
+
+def bound_rows(pid, retries=None):
     """[endpoint] for every bound-only TCP socket of `pid` (Get-NetTCPConnection -State Bound; no administrator
-    rights). Raises OSError when the cmdlet cannot run twice in a row (one retry: PowerShell can start slowly when the
-    machine is loaded; each try may take BOUND_TIMEOUT_S)."""
-    for attempt in (1, 2):
+    rights). A PowerShell that gave no measurement (it did not start, timed out or exited non-zero, such as
+    0xC0000142) is started again, up to BOUND_TRIES times with BOUND_RETRY_WAIT_S between (chore C16); each retry is
+    appended to `retries`. A completed sweep is never retried. Raises OSError when every try fails."""
+    import time
+    for attempt in range(1, BOUND_TRIES + 1):
         try:
             r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
                                 BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+            failure = None if r.returncode == 0 else f"exit {r.returncode}: {r.stderr.strip()[:200]}"
         except (OSError, subprocess.TimeoutExpired) as e:
-            if attempt == 2:
-                raise OSError(f"bound sweep: {e}") from e
-            continue
-        if r.returncode == 0:
+            failure = str(e)
+        if failure is None:
             break
-        if attempt == 2:
-            raise OSError(f"bound sweep: exit {r.returncode}: {r.stderr.strip()[:200]}")
+        if attempt == BOUND_TRIES:
+            raise OSError(f"bound sweep: {failure}")
+        if retries is not None:
+            retries.append(f"try {attempt}: {failure}")
+        time.sleep(BOUND_RETRY_WAIT_S)
     out = []
     for line in r.stdout.splitlines():
         addr, _, port = line.strip().rpartition("|")
@@ -304,11 +311,11 @@ def poll_process(cmd, data, timeout, env, on_start=None):
                     seen[json.dumps(ep, sort_keys=True)] = ep
             if stop.wait(POLL_INTERVAL_MS / 1000):
                 return
-    sweeps = []
+    sweeps, retries = [], []
 
     def sweep():  # the Bound sweep, once a second while the process runs (and once at its end, below)
         try:
-            for ep in bound_rows(proc.pid):
+            for ep in bound_rows(proc.pid, retries):
                 seen[json.dumps(ep, sort_keys=True)] = ep
             sweeps.append(1)
         except OSError as e:
@@ -344,6 +351,8 @@ def poll_process(cmd, data, timeout, env, on_start=None):
             "endpoints": [seen[k] for k in sorted(seen)]}
     if error:
         poll["error"] = error[0]
+    if retries:  # chore C16: the caller moves these to its notes; they are not part of the measurement
+        poll["start_retries"] = retries
     return code, stdout, poll
 
 
@@ -481,6 +490,10 @@ class Context:
             run_env = dict(run_env, **{str(k): str(v) for k, v in env.items()})
         if poll:
             code, stdout, polled = poll_process(cmd, data, timeout, run_env)
+            retried = polled.pop("start_retries", None)
+            if retried:  # chore C16: noted in deviations.md, never in the attempt record or the result
+                self.log(f"Bound sweep PowerShell start retried in studio call {self.calls} ({program} "
+                         f"{' '.join(self.short(str(a)) for a in args[:2])}): " + "; ".join(retried))
             self.last_poll = polled
         else:
             try:
