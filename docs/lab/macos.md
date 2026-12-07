@@ -715,7 +715,8 @@ engineering items to the lead.
       - **MAC-TEST-023:** the accessibility scan reports weak `QComboBox` names under the macOS style. 11 tests.
       - **MAC-TEST-024:** `test_midi_input` and `test_midi_output` run WinMM enumeration smokes, Windows-only by nature
         (`windows_only` candidate).
-      - **MAC-TEST-025:** the crash-recovery helper does not start. 4 `test_crash_*` tests.
+      - ~~MAC-TEST-025~~ (18:25 correction): the 4 `test_crash_*` tests run `mg_qt_tests` as their crash helper, so
+        they belong to the B3 cascade; no new class.
       - **MAC-TEST-026:** GUI visibility and state checks under offscreen; also `usability.task_success_smoke`,
         `ux.usability_baseline` and `ux.inventory_drift`. 15 tests.
       - **`test_provider_panel`:** `apiKeyWindowsCredentialManagerRoundTrip` constructs `qt::WindowsCredentialStore`

@@ -134,10 +134,10 @@ test_plan_editor_panel  # MAC-TEST-023, Mac investigates: accessibility scan rep
 test_quick_start_wizard  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
 test_round4_accessibility_gate  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
 test_studio  # MAC-TEST-023, Mac investigates: accessibility scan reports weak QComboBox names under the macOS style
-test_crash_after_candidate  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
-test_crash_after_dispatch  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
-test_crash_before_dispatch  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
-test_crash_during_approval  # MAC-TEST-025, Mac investigates: crash-recovery helper process does not start
+test_crash_after_candidate  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
+test_crash_after_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
+test_crash_before_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
+test_crash_during_approval  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
 test_first_run_accessibility  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
 test_generator_browser  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
 test_keyboard_action_map  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
