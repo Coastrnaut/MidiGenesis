@@ -33,6 +33,16 @@ namespace fs = std::filesystem;
 const std::map<std::string, std::string>& pins() {
     static const std::map<std::string, std::string> p = {
         // PINS-BEGIN
+        {"campaign.json", "d5f7e4cb554806f56de7503cdbf1d13db27bddfcef54f83fcca0bec239c21529"},
+        {"checkpoint.json~timing", "1d47e67b3c940f96c052e18b779f238af006985443cb0043e13f561d2e7ed00c"},
+        {"jobs/ambient-1/best.mid", "7cabe7a8f3f0803b028683b6658e1fbd21caae13dfd15b10bf15afd899bccbdb"},
+        {"jobs/ambient-1/result.json~timing", "bd9e4f3d7e409d412a04951792b248a9923f43684859d2812b179d4943b858f2"},
+        {"jobs/jazz-1/best.mid", "db13f09ed97b8d1b954f52858a860033fc8e96b7d480613e977ff887f4a18d67"},
+        {"jobs/jazz-1/result.json~timing", "20ae1ae2bec8780089f53dee4076a5ecd4f242c3529c3e9a233664760566c720"},
+        {"jobs/synthwave-1/best.mid", "7534b793a6a5dedbc012f71ef10d146713e5c21b700d16e952d34783f2626c2e"},
+        {"jobs/synthwave-1/result.json~timing", "1e197675220d7782956b75e3cae191646bb570b674ee3b45918f78c149b18244"},
+        {"jobs/techno-1/best.mid", "08a2670a1adeff0e84225337077a101f1df7363ac3defab4249b9bbe332d5c71"},
+        {"jobs/techno-1/result.json~timing", "ce0ed03aaac42097bbb79c79d7b4bc4d57cc494cb99d928f4867baf433c3d46a"},
         // PINS-END
     };
     return p;
