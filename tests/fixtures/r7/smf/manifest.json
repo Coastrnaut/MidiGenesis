@@ -7,7 +7,7 @@
    "from": "tests/fixtures/mgl/compile/reference.mgl",
    "kind": "realised",
    "seed": 1,
-   "sha256": "f71734764300f92437eaa2927a57ee5913bad1d91dc1ef754d992b67e692dbf1"
+   "sha256": "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6"
   },
   {
    "class": "D",
@@ -16,7 +16,7 @@
    "from": "tests/fixtures/r7/smf/reference.mid",
    "kind": "reimport",
    "seed": 1,
-   "sha256": "f71734764300f92437eaa2927a57ee5913bad1d91dc1ef754d992b67e692dbf1"
+   "sha256": "9ddb17396ba18e8d2e78898054c8a4b6d0d88de53670a238fe42b777374122e6"
   },
   {
    "class": "D",
@@ -61,7 +61,7 @@
    "from": "tests/fixtures/mgl/arrangement/five_minute.mgl",
    "kind": "realised",
    "seed": 1,
-   "sha256": "3272548bc1a557fa515d84b5485c9ff843cb14e9ec62bfcdc1bb1d16bba923a5"
+   "sha256": "fb68c1bfc51976ebe04d23917094f9d704236333c15d7312787eeb4566a8ffbf"
   },
   {
    "class": "D",
@@ -70,7 +70,7 @@
    "from": "tests/fixtures/r7/smf/five_minute.mid",
    "kind": "reimport",
    "seed": 1,
-   "sha256": "7e672665592b3718ebf5c69646d3c95a7cf934a501f5aa03e512c6811cf31fb4"
+   "sha256": "26802a24fcdbb3c60cc678315ff34d1c47e378b05a52373f829cb4fd043914b9"
   },
   {
    "class": "D",
@@ -79,7 +79,7 @@
    "from": "tests/fixtures/mgl/register_planner/layered.mgl",
    "kind": "realised",
    "seed": 1,
-   "sha256": "cc055335742e32ef227f69b513bd8df7e8686ea4e2eb72bb8cf88e2b71a41796"
+   "sha256": "f03736e6af742ae0d927674f727290461974c6b8030542b4e3d4b331a56f8625"
   },
   {
    "class": "D",
@@ -88,7 +88,7 @@
    "from": "tests/fixtures/r7/smf/layered.mid",
    "kind": "reimport",
    "seed": 1,
-   "sha256": "cc055335742e32ef227f69b513bd8df7e8686ea4e2eb72bb8cf88e2b71a41796"
+   "sha256": "f03736e6af742ae0d927674f727290461974c6b8030542b4e3d4b331a56f8625"
   },
   {
    "class": "D",
