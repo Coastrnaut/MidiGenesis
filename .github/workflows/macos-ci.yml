@@ -56,7 +56,7 @@ jobs:
   compile:
     name: compile shard ${{ matrix.shard }}/5
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
@@ -77,12 +77,14 @@ jobs:
           arch: clang_64
           modules: qtmultimedia
           cache: true
-      - name: Restore compiler cache (newest merged cache)
+      - name: Restore compiler cache (newest merged cache, else this shard's newest)
         uses: actions/cache/restore@v4
         with:
           path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-all-${{ github.sha }}
-          restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
+          restore-keys: |
+            macos-${{ env.MG_CACHE_TAG }}-all-
+            macos-${{ env.MG_CACHE_TAG }}-s${{ matrix.shard }}-
       - name: Configure (macos-appleclang into build/ci)
         run: cmake --preset macos-appleclang -B build/ci
       - name: Compile this shard's object files
