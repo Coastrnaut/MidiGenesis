@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `studio lab seam-table` (MG-921)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-920-923-analysis-outputs` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E17's per-(plan, seed, mode) record is ported to src/analysis/seam_table.cpp (`seamTableRecord`): the SMF bytes the
+snapshot route writes (V3 export, overlap rewrites counted), the seam report of the scored and the default user
+realisation, boundary rows with the SMF density cross-check (reusing the MG-920 SMF view and e17 `bar_of`), the
+realisation and identity checks, the registry metrics, the C14 MG-766 null and e17 `seed_values` (CPython sum). A new
+command file realises the plan in process per seed with the workspace legacy reader (the same call `studio snapshot`
+makes) and prints the records. Equivalence: the unchanged e17 `realise`/`seed_values` run through the real studio on
+development plans pin an oracle the CLI test compares with.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Python 3.12 (`python -I`) only for the oracle from unchanged e17
+**Primary Dependencies**: mg_core (seam report, registry report, SMF export, SMF view, PySum), workspace legacy reader
+(command file only), mg_studio_cli
+**Storage**: none; oracle under tests/fixtures/r7/seam_table/
+**Testing**: `core.r7_seam_table` and `core.r7_seam_table_mg766_null` (mg_core_tests on an inline plan compiled in
+process, independent density count), `cli.r7_seam_table` (cmake -P: condition-9 key presence on real analyze/snapshot
+output, snapshot sha256 identity, oracle comparison, determinism across runs and hosts, refusals)
+**Target Platform**: Windows x64
+**Project Type**: core analysis + CLI command
+**Performance Goals**: two realisations and two seam reports per seed; a few seconds per development plan and seed
+**Constraints**: Qt-free core; offline; no SMF written; no clock/host/path; frozen seam contract guard unchanged
+**Scale/Scope**: about 300 lines C++, 350 lines of tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass |
+| II Offline, deterministic core | pass: no network, clock or randomness beyond the seeded realisation |
+| III Modular engines | pass: engines untouched; the seam contract files unchanged |
+| IV Verified MIDI correctness | pass: SMF bytes as snapshot writes them, density from the bytes |
+| V Test-first, evidence | pass: three CTests, oracle, equivalence log |
+| VI Honest quality claims | pass: C14 null never false; sep1 difference reported |
+| VII Provenance, privacy | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/921-mg-921-studio-lab-seam-table/  spec, plan, research, data-model, quickstart, equivalence, contracts/, checklists/, tasks
+include/midigenesis/analysis/seam_table.h, src/analysis/seam_table.cpp
+src/cli/studio_lab_seam_table.cpp; src/cli/studio_core.h, src/cli/studio_commands.cpp (registration)
+tests/r7/analysis_outputs/seam_table_check.cpp, seam_table_cli.cmake (registered in analysis_outputs.cmake)
+tests/fixtures/r7/seam_table/oracle.json
+docs (generated): command catalog, studio action audit, studio client api block
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the record lives in src/analysis (not guarded by the seam-contract held-out check, which covers
+engine, compiler and CLI sources); the CLI file only calls `seamTableRecord`, so the guard's allow list is unchanged.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
