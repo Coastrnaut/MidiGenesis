@@ -432,6 +432,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 ds.back().severity = Severity::Warning;
                 if (!run.fallback->used.empty()) out1.origin = run.fallback->used;
                 ++out.familyCounts.fallback;
+                out.familyCounts.fallbacks.push_back({at.name, sec.name, cellEngine, run.fallback->used, run.fallback->code,
+                                                      familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared});
+            } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
+                ++out.familyCounts.ownEngine;
             }
             for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
