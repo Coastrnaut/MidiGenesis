@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Linux studio hosts and offscreen studio window (MG-991)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-989-991-linux-qt-hosts` (group L3) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/991-mg-991-linux-studio-hosts/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Pin the Windows outputs of the studio hosts and the MGL command line, give the remaining Windows-only host facts a Linux
+branch, route the studio host's environment reads through the MG-986 seam, and prove the studio window starts and
+closes offscreen. The entry points (`main`/`wmain` of midigenesis, midigenesis_studio_core, midigenesis_ws and the two
+MCP servers) already have both branches; their Windows code is not touched. New Linux branches:
+
+- `src/mcp/main.cpp` `selfPath`: `/proc/self/exe` (read_symlink), then the absolute argv[0] path.
+- `src/cli/studio_script.cpp` `binarySha256`: hash of `/proc/self/exe`.
+- `src/cli/studio_bench.cpp` host block: processor from `/proc/cpuinfo` "model name", logical processors from
+  `sysconf(_SC_NPROCESSORS_ONLN)`, memory from `_SC_PHYS_PAGES * _SC_PAGE_SIZE`, operating system from `uname`
+  (`<sysname> <release>`); peak memory from `getrusage(RUSAGE_SELF).ru_maxrss * 1024`.
+- `src/cli_ws/studio_host.cpp` `envText`: `mg::platform::getEnv` once MG-986 is on main (Windows result identical:
+  same variable, empty when unset).
+
+Tests: `cli.r7_linux_hosts` (CMake script: SHA-256 of standard output against `tests/r7/linux_qt/host-pins.txt`, a
+planted-pin self check, Linux-only host checks) and `gui.r7_linux_offscreen` (studio runner, both shells offscreen).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC; GCC/Clang on Linux); CMake 3.25 script mode for the host test
+**Primary Dependencies**: Qt 6 Widgets (GUI test only); POSIX (unistd, sys/utsname, sys/resource) on Linux; mg_platform (MG-986)
+**Storage**: none (pins file committed beside the test)
+**Testing**: `cli.r7_linux_hosts` (`cmake -P`), `gui.r7_linux_offscreen` (mg_studio_tests runner)
+**Target Platform**: Windows x64 (byte-identical), Linux x64 (compiled and run on the L4 Linux CI)
+**Constraints**: Windows outputs byte-identical; no new floating-point output; mg_core Qt-free; no error-mode change
+**Scale/Scope**: 4 source files changed, 1 CMake test file extended, 2 tests, 1 pins file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I (Windows primary, Linux second per 2026-12-06): Windows branches unchanged, pinned. PASS
+- II (offline): no network; the GUI test uses mock MIDI, no audio device and an in-memory credential store. PASS
+- III (credentials): no key in any file; Linux key ring keeps `studio.host.no_key_store`. PASS
+- IV (deterministic MIDI): no output path changes; pins prove it. PASS
+- V (tests first): pins recorded from the Windows build before the Linux branches are compiled in. PASS
+- VI (honest evidence): Linux-only cases skip with the reason "Linux only" on Windows; no Linux run is claimed. PASS
+- VII (privacy): host facts are the same fields as on Windows; no user name or path is added. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/mcp/main.cpp                      # selfPath Linux branch
+src/cli/studio_script.cpp             # binarySha256 Linux branch
+src/cli/studio_bench.cpp              # hostJson / peakWorkingSet Linux branches
+src/cli_ws/studio_host.cpp            # envText through mg::platform::getEnv (after MG-986 merges)
+tests/r7/linux_qt/host-pins.txt       # pinned Windows output hashes (+ the one cross-platform catalog pin)
+tests/r7/linux_qt/linux_hosts.cmake   # cli.r7_linux_hosts script
+tests/r7/linux_qt/test_r7_linux_offscreen.cpp  # gui.r7_linux_offscreen
+tests/r7/linux_qt/linux_qt.cmake      # registers both tests
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+src/gui (system_prefs, pianoroll_accel, mainwindow) already guards its Windows calls and returns neutral values
+elsewhere; the plan reviews them and covers them in the offscreen test without code changes.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Out of scope (follow-ups reported to the lead)
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Linux key ring for `midigenesis_ws studio keys` (MG-332 link rule); Windows error-mode changes in the hosts.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
