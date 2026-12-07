@@ -75,3 +75,10 @@
 
 - /speckit-analyze: 17/17 FR and 5/5 SC covered after 1 medium fix (call-log extra/reordered cases added to T009,
   T015 and T021 for FR-008/SC-003); 0 critical/high; no constitution conflict.
+
+## Added 2026-12-07 (lead rule, no silent defaults)
+
+- [ ] T027 Every studio key read in the entry .cpp files and step lists is required (no defaults, no dropped rows); a
+  missing key gives a technical failure naming key and file; one planted missing-key case per entry in
+  tests/evidence/entries/m3/test_m3.cpp (FR-018)
+- [ ] T028 [US3] Port the C29-fixed E44 census and label behaviour once C29 is on main (FR-019), named in equivalence/e44.md

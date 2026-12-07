@@ -214,6 +214,12 @@ merge.
   byte-unchanged and `freeze --check` MUST pass.
 - **FR-017**: CTest MUST register `research.r7_equiv_e01`, `research.r7_equiv_e07` and `research.r7_equiv_e44` and keep
   `research.r6_e01`, `research.r6_e07` and `research.r6_e44` passing.
+- **FR-018**: No analysis or step list MAY read studio output with a silent default (no or-default, no fallback to 0,
+  [], null or "", no row dropped when a key is missing): a missing required key is a runner technical failure whose
+  diagnostic names the key and the recorded file; an empty value the product emitted is reported as is. Each entry
+  gets one planted missing-key case that fails (lead rule 2026-12-07, research condition 9).
+- **FR-019**: E44's census and labels MUST port the behaviour fixed by chore C29 once C29 is on main (implementation
+  waits for it; the report says so).
 
 ### Key Entities
 

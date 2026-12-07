@@ -72,3 +72,9 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 - /speckit-analyze: 17/17 FR and 5/5 SC covered after 2 medium fixes (call-log extra/reordered cases added to T013
   and T020 for FR-008/SC-003; byte comparison of edited plans and written SMFs added to T014 and T021 for FR-002/FR-005);
   0 critical/high; no constitution conflict.
+
+## Added 2026-12-07 (lead rule, no silent defaults)
+
+- [ ] T027 Every studio key read in the entry .cpp files and step lists is required (no defaults, no dropped rows); a
+  missing key gives a technical failure naming key and file; one planted missing-key case per entry in
+  tests/evidence/entries/m3/test_m3.cpp (FR-018)
