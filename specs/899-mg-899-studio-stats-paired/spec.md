@@ -137,7 +137,8 @@ the stats.py "not estimable" result, never a made-up number.
 - **FR-002**: The command MUST run the test named by `test` (wilcoxon, the default; sign; permutation) with the
   `zero_method` of stats.py (wilcox or pratt for Wilcoxon, drop or pratt for sign) and return n, zeros, p_two_sided,
   p_greater, p_less (null for the permutation test, which is two-sided only), `p` for the chosen `alternative`
-  (two-sided, greater, less), the validated method id and the full stats.py test output under `test_result`.
+  (two-sided, greater, less), the validated method id and the full stats.py test output under `test_result`. The permutation test draws its sign
+  flips with `seed` (default MULTIVERSE_SEED 20261203, its own registered constant beside the bootstrap seed).
 - **FR-003**: With `hl`, the command MUST return the stats.py `hodges_lehmann` row (percentile bootstrap, or cluster
   bootstrap when clusters are given) using `resamples` (default 10,000), `seed` (default 20261203) and `level`
   (default 0.95).
@@ -154,8 +155,10 @@ the stats.py "not estimable" result, never a made-up number.
 - **FR-008**: `governance.r6_stats_parity` MUST compare the command result with stats.py on every reference case of
   these five methods and on synthetic cases (ties, zeros, Pratt, more than 300 pairs, more than 16 permutation pairs,
   clusters, TOST margins, MDE), field by field, and report a planted perturbation.
-- **FR-009**: Unknown `test`, `alternative` or `zero_method` values, a one-sided alternative for the permutation test, unknown params and a non-positive or non-numeric
-  margin MUST exit 2; an empty or all-zero input MUST give `estimable: false` with the reason (FR text in User
+- **FR-009**: Missing input (neither diffs nor clusters, or both), a key given both inline and in the `--data`
+  file, unknown `test`, `alternative` or `zero_method` values, a one-sided alternative for the permutation test,
+  unknown params and a non-positive or non-numeric margin MUST exit 2 `studio.usage.params`; an unreadable or
+  non-object `--data` file MUST exit 2 `studio.usage.data`; an empty or all-zero input MUST give `estimable: false` with the reason (FR text in User
   Story 3).
 - **FR-010**: A registered constant given another value (resamples, seed, reps) MUST be listed in `overrides` (name,
   registered value, given value); the key is absent otherwise.
