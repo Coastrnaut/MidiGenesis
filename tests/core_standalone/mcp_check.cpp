@@ -1,6 +1,7 @@
 // Qt-free MCP tool-service check (MG-182+): links only mg_mcp (and through it mg_core) and runs in every preset including the
 // core-only one, proving the toolservice layer keeps the no-Qt, no-network boundary. Each MCP feature appends a step.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -88,6 +89,7 @@ int stepMg185() {
     namespace mcp = mg::mcp;
     namespace fs = std::filesystem;
     const fs::path base = fs::temp_directory_path() / ("mg185_check_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard tempGuard(base);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(base / "root");
     fs::create_directories(base / "outside");
     { std::ofstream(base / "root" / "a.mgl") << mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mgl/text/reference_plan.mgl"); }

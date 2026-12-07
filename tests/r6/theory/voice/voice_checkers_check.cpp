@@ -15,6 +15,7 @@
 //   8. determinism.
 // Usage: r6_theory_voice_checkers_check <dev fixture dir> <source root> [--python <exe> --reference <script>]
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -491,6 +492,7 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_checkers_check, int argc, char** argv) {
     std::map<std::string, std::size_t> perKind;
     const fs::path errFile = fs::temp_directory_path() / ("mg742_oracle_stderr_" + std::to_string(reinterpret_cast<std::uintptr_t>(&items)) + "_" +
                                                            std::to_string(static_cast<long long>(std::time(nullptr))) + ".txt");
+    const mgtest::TempGuard errFileGuard(errFile);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     for (const auto& it : items) {
         ++perKind[it.kind];
         auto nl = Json::parse(readText(it.notes));
