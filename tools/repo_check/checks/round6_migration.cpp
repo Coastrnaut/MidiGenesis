@@ -860,12 +860,16 @@ Value sortedList(const Value& v) {
 
 // Notes as the plan wrote them: `mg_ledger set --reopen-owner` appends an "owner reopen <time> (pass -> <state>): 
 // <reason>" entry to a passed feature it reopens (MG-882, 2026-12-06); that entry is ledger history, not plan text, so
-// it is left out before notes are compared with the manifest or the id map.
+// it is left out before notes are compared with the manifest or the id map. Likewise an "amendment note: ..." entry
+// (lead decision 2026-12-07, reversible): `mg_ledger lint` requires an amendment added after the gate to be named in
+// the ledger notes (AMENDMENT-UNREFERENCED), and that note is ledger history too (first case: MG-663 amendments/001.md
+// for the paper archive move).
 Value planNotes(const Value& v) {
     if (v.kind != Value::Kind::Array) return v;
     Value o{Value::Kind::Array};
     for (const auto& n : v.arr)
-        if (!(n.isString() && n.text.rfind("owner reopen ", 0) == 0)) o.arr.push_back(n);
+        if (!(n.isString() && (n.text.rfind("owner reopen ", 0) == 0 || n.text.rfind("amendment note: ", 0) == 0)))
+            o.arr.push_back(n);
     return o;
 }
 

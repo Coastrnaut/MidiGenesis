@@ -66797,7 +66797,7 @@
         "R6 proposal files: [\"scripts/r6/paper/citation_integrity.py\",\"tests/r6/paper/citations/\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
-        "Paper archive move 2026-12-07 (path_repins paper/lit, peer-review, review2, audit): amendment specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md"
+        "amendment note: Paper archive move 2026-12-07 (path_repins paper/lit, peer-review, review2, audit): amendment specs/663-mg-663-citation-integrity-check-in-the-release/amendments/001.md"
       ],
       "real_validation": {
         "state": "not_applicable"
