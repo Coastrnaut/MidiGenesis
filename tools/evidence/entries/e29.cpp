@@ -230,9 +230,11 @@ struct Reader {
     EntryOutput& out;
     std::set<std::string> planFields;
 
-    // e29 `summary` of one evaluation (condition 10: revision, checks[].id|satisfied, satisfied_hard, failed_distance,
-    // guard_flagged and seams are emitted on every evaluation, autonomy_loop.cpp LoopEvaluation::toJson; an emitted
-    // null keeps the old handling)
+    // e29 `summary` of one evaluation (condition 10: revision, checks[].id|satisfied, satisfied_hard, failed_distance
+    // and guard_flagged are emitted on every evaluation, autonomy_loop.cpp LoopEvaluation::toJson, and kept by the
+    // decision log, autonomy_log.cpp reducedStep; an emitted null keeps the old handling. `seams` is optional: the
+    // decision log drops it (autonomy_log.cpp:20), so `auto log` never carries it and the old default
+    // `ev.get("seams") or {}` is kept exactly)
     Eval summary(const Json& ev, const std::string& f) const {
         Eval e;
         e.revision = need(ev, "revision", "evaluation", f);
@@ -263,7 +265,7 @@ struct Reader {
         const Json& dist = need(ev, "failed_distance", "evaluation", f);
         e.objective = {num(hard), -(dist.isNull() ? 0.0 : num(dist))};
         e.guard = truthy(need(ev, "guard_flagged", "evaluation", f));
-        const Json& seams = need(ev, "seams", "evaluation", f);
+        const Json& seams = ev.isObject() && ev.contains("seams") ? ev["seams"] : Json();
         if (seams.isObject())
             for (const auto& [k, v] : seams.asObject())
                 if (v.isNumber() || v.isBool()) e.seams.push_back({k.rfind("seam.", 0) == 0 ? k : "seam." + k, v});
