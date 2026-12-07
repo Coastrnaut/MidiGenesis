@@ -13,6 +13,27 @@ input classes D, S, P and I of 1.3, mechanical comparison of condition 4, condit
 plan-v3 review B2: every migration points its old entry test at the pre-migration copy of the analysis produced by the
 `--old-rev` export of this command, so the export must be a stable, reproducible tree.
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each question resolved with the documented default (lead rule "never ask"); nothing asked.
+
+- Q: Which verdict wins when files disagree in different ways? → A: The worst one, in the order different >
+  not_reproduced > within_tolerance > identical; only `identical` and `within_tolerance` (cause float_order) count as a
+  pass (FR-004).
+- Q: Which difference is "the first" one? → A: Files in byte order of their relative path, then fields in canonical
+  order (sorted object keys, array indices ascending); paths are written as `$.key[3].key` (FR-004).
+- Q: Which Python runs the two runners? → A: `--python EXE` when given, else `python` on PATH, always started with
+  `-I` (isolated mode, constitution); the interpreter path is recorded in the run record's `environment` block (FR-006).
+- Q: What may a causes file name? → A: A JSON file `{schema: mg.evidence.equiv.causes/1, causes: [{file, path, cause,
+  note}]}` whose cause is one of library_unspecified, toolchain_version or input_drift; float_order is assigned only by
+  the tool and unexplained is the default; any other cause or a malformed file is refused (exit 5). A named field is
+  reported `not_reproduced` with that cause, never as a pass (FR-005).
+- Q: Where does `equiv report` write without `--out`? → A: To standard output (the Markdown alone; with `--json` the
+  envelope result holds `{markdown, sha256}`); with `--out` the file is written atomically and the result names it
+  relative to the current folder (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare two run folders mechanically (Priority: P1)
@@ -132,16 +153,20 @@ an estimate, interval or p field.
   (any string value that is an absolute path is compared after replacing the run folder prefix by `<run>`), plus the
   names given with `--exclude` (code-identity fields of the path map, rule 5.3).
 - **FR-004**: The verdict MUST be one of `identical`, `within_tolerance`, `different`, `not_reproduced`, with per-file
-  verdicts and the first difference (file, path, old value, new value, cause) and counts per verdict; exit 0 when the
+  verdicts and the first difference (file, path, old value, new value, cause) and counts per verdict; the overall verdict
+  is the worst per-file verdict (different > not_reproduced > within_tolerance > identical) and the first difference is
+  the first in file byte order then canonical field order, with paths written `$.key[3].key`; exit 0 when the
   comparison ran (the verdict is in the result), 3 when a folder is missing, 2 on usage errors.
 - **FR-005**: `library_unspecified` MUST never count as a pass: a difference is reported `not_reproduced` with that
-  cause only when `--causes FILE` names the field and the call; otherwise it is `different` (cause `unexplained`).
+  cause only when `--causes FILE` (`mg.evidence.equiv.causes/1`: causes [{file, path, cause, note}], cause one of
+  library_unspecified, toolchain_version, input_drift; anything else exit 5) names the file and field; otherwise it is
+  `different` (cause `unexplained`). `float_order` is assigned only by the tool.
 - **FR-006**: `mg_evidence equiv run --entry Exx --old-rev REV --inputs dev|synthetic|planted --bin DIR [--seeds
   LIST] [--input PATH]... [--mock] [--python EXE] [--runner-arg ARG]... --out WORK` MUST: check the refusals of FR-008
   first; export the old tree (FR-009); create two detached checkouts of the current commit under WORK (new and old,
   the old one with scripts/experiments replaced by the export); run the repository runner of each checkout
   (`run_experiment.py Exx --dry-run` or `--mock`, `--dev-bin DIR`, `--out WORK/<side>/run`, `--root <checkout>`,
-  `--seeds` when given) with the same arguments; compare the two run folders; write WORK/comparison.json; remove both
+  `--seeds` when given) with the same arguments, under `--python EXE` or `python` on PATH, always with `-I`; compare the two run folders; write WORK/comparison.json; remove both
   checkouts. It never uses `--bin-root` (registered mode).
 - **FR-007**: `--inputs intermediate` (class I) MUST be refused by `equiv run` (exit 7, `evidence.refused.class_i_run`);
   `equiv compare --class I` MUST refuse a folder that contains result.json, raw.json or any JSON field named `p`,
@@ -157,10 +182,12 @@ an estimate, interval or p field.
   sorted by path; refuse a path outside scripts/experiments (exit 7) and an unknown revision (exit 5); refuse a
   non-empty DIR (exit 7).
 - **FR-010**: `mg_evidence equiv report COMPARISON [--out FILE]` MUST write the per-entry Markdown log of FR-004 data
-  with every value of a field named estimate, interval, p, p_raw, hl, mde, outcome or holm_p replaced by `<withheld>`.
+  with every value of a field named estimate, interval, p, p_raw, hl, mde, outcome or holm_p replaced by `<withheld>`,
+  to standard output (`--json`: result `{markdown, sha256}`) or atomically to FILE.
 - **FR-011**: Every output MUST be byte-identical on repeat and contain no clock time, host or absolute path outside an
   `environment` block (paths relative to WORK or the given folders).
-- **FR-012**: Schemas `mg.evidence.equiv.compare/1`, `mg.evidence.export/1` and `mg.evidence.equiv.run/1` MUST be files
+- **FR-012**: Schemas `mg.evidence.equiv.compare/1`, `mg.evidence.export/1`, `mg.evidence.equiv.run/1` and
+  `mg.evidence.equiv.causes/1` MUST be files
   under docs/cli/schema/.
 - **FR-013**: Fixtures for the comparator tests MUST include at least one pair of run folders captured from a real
   dry or mock run of a registered entry's runner on development inputs (condition 9 real-shaped inputs), so every
