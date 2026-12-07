@@ -33,7 +33,8 @@ recorded synthetic envelopes, then `song_rows`, `metric_rows` (min clusters 3 an
 | E06 regeneration (sha256 of json.dumps(indent=1, sort_keys)) | D | 87b07cc9...56e2, equal to cases.json | same sha256; committed set matches | identical | core.r7_check_set, cli.r7_check_set |
 | E60 regeneration | D | 8149edc2...6243, equal to cases.json | same sha256; committed set matches | identical | core.r7_check_set, cli.r7_check_set |
 | planted case change / seed field / removed case | P | `frozen != make_cases()` | differs, 1 entry each (changed id, field seed, extra id) | same verdict | core.r7_check_set, cli.r7_check_set |
-| v1 level set: in-process regeneration of the 24 songs vs manifest | I | (MG-717 builder) 216 entries equal | matches, compared 216, differing 0 | identical | core.r7_check_set |
+| level sets on the merged MG-894 build: in-process regeneration of the 24 songs vs `tests/r6/metamorphic/levels-v2` | I | (MG-717 builder) 216 entries equal | matches, compared 216, differing 0 | identical | core.r7_check_set |
+| the same regeneration vs version 1 `tests/r6/metamorphic/levels` (kept byte-identical for pre-MG-894 results; MG-894 changed velocities) | I | level_set_mismatch, as E43 reports stratum M on MG-894 builds | level_set_mismatch, compared 216, differing > 0 | identical outcome | core.r7_check_set |
 | v1 entries with 5 planted hashes | P | freeze_check: differing 5 | level_set_mismatch, differing 5 | identical (pinned) | core.r7_check_set_level_mismatch |
 | version 2 regeneration (every hash changed) | P | differing 216 | level_set_mismatch, differing 216 | identical (pinned) | core.r7_check_set_level_mismatch |
 | synthetic recorded set vs its frozen manifest | S | (True, compared 12, differing 0) | matches, same detail | identical | core.r7_check_set, cli.r7_check_set |

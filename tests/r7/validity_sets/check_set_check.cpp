@@ -219,17 +219,23 @@ void modeCheckSet(const std::string& root) {
     EXPECT(f3.ok() && f3->outcome == "manifest_not_frozen" && !f3->differing, "a manifest that is not the frozen one is not compared");
     if (f3.ok()) expectSame(g["freeze_not_frozen"], freezeJson(f3.value()), "freeze_not_frozen");
     EXPECT(mg::sha256Hex(pj::dumps(lv::levelManifest(recs), 1)) == g["manifest_sha256"].asString(), "level_manifest sha256 equals E43's");
-    // The MG-717 version 1 level set (D): the in-process regeneration of the 24 development songs matches.
+    // The MG-717 level sets (D), regenerated in process from the 24 development songs. Since MG-894 (section ENERGY
+    // scales velocities) the build regenerates version 2 (tests/r6/metamorphic/levels-v2): it matches, and version 1
+    // (kept byte-identical for results recorded before MG-894) is a level_set_mismatch, as E43 reports it.
     const auto songs = loadSongs(root + "/tests/fixtures/r6/main/songs");
     EXPECT(songs.size() == 24, "24 main-set songs");
     auto planted = lv::plantLevelSet(songs);
     EXPECT(planted.ok(), "plant the development level set");
     if (planted.ok()) {
         const Json regen = lv::levelManifest(planted.value());
+        auto v2 = lv::freezeCheck(readRaw(root + "/tests/r6/metamorphic/levels-v2/manifest.json"), readRaw(root + "/tests/r6/metamorphic/levels-v2/frozen.json"), regen);
+        EXPECT(v2.ok() && v2->outcome == "matches" && v2->compared == 216 && v2->differing == std::optional<std::size_t>(0),
+               "the version 2 level set matches its regeneration (216 entries)");
+        if (v2.ok()) std::printf("v2 level set: %s, compared %zu\n", v2->outcome.c_str(), v2->compared);
         auto v1 = lv::freezeCheck(readRaw(root + "/tests/r6/metamorphic/levels/manifest.json"), readRaw(root + "/tests/r6/metamorphic/levels/frozen.json"), regen);
-        EXPECT(v1.ok() && v1->outcome == "matches" && v1->compared == 216 && v1->differing == std::optional<std::size_t>(0),
-               "the version 1 level set matches its regeneration (216 entries)");
-        if (v1.ok()) std::printf("v1 level set: %s, compared %zu\n", v1->outcome.c_str(), v1->compared);
+        EXPECT(v1.ok() && v1->outcome == "level_set_mismatch" && v1->compared == 216 && v1->differing && *v1->differing > 0,
+               "the version 1 level set is a level_set_mismatch on an MG-894 build");
+        if (v1.ok()) std::printf("v1 level set: %s, compared %zu, differing %zu\n", v1->outcome.c_str(), v1->compared, v1->differing ? *v1->differing : std::size_t{0});
     }
 }
 
