@@ -33,7 +33,7 @@
 
 - [ ] T012 Regenerate the command catalog, CLI reference, parity map and studio client API (FR-012)
 - [x] T013 Confirm no seam code-map file changed and no test reads an R6-004 song or out/r6-holdout (FR-013, FR-014)
-- [ ] T014 Build the slot; run `^(core\.r6_engine_family|cli\.r6_engine_family|research\.r6_e44)$` and `^(governance|docs)\.`
+- [x] T014 Build the slot; run `^(core\.r6_engine_family|cli\.r6_engine_family|research\.r6_e44)$` and `^(governance|docs)\.`
 - [ ] T015 Merge main, build, run the full Release ctest once, rerun any failure alone
 
 ## Dependencies
@@ -46,3 +46,14 @@ Coverage after the fix: every FR-001..FR-014 and SC-001..SC-005 maps to at least
 references missing for FR-002..FR-004, FR-006..FR-011 and SC-002..SC-004; added). No constitution conflict, no
 duplication, no ambiguity left; terminology (family, kept-declared, authored cell, distinct realisation) is the same
 in spec, data model, contract and tasks.
+
+## Converge (speckit-converge, 2026-12-06)
+
+Assessed the code against FR-001..FR-014 and SC-001..SC-005: FR-001..FR-005 in engine_limits and the compiler
+(core.r6_engine_family T1-T5); FR-006..FR-009 on both commands (cli.r6_engine_family C1-C6); FR-010/FR-011 in the E44
+analysis (research.r6_e44: 480 simulated calls and rows, 24 clusters, 120 per family; bounded real dry run 24 rows,
+6 distinct per family); FR-012 catalogs regenerated; FR-013/FR-014 confirmed (T013). One finding during implement,
+handled in the spec (US1-3, US1-6, Edge Cases, SC-002) without changing the contract: the bass contrast pick
+`af_ground_bass` refuses sections under five bars (`form.infeasible`), so on 4-bar-section songs it falls back to chain
+engine 1 in every cell and the contrast realisation equals primary; this is counted as fallback, never re-picked, and
+reported to the lead for research. No new task appended; T015 (final merge and full suite) remains.
