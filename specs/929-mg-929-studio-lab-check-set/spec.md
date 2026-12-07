@@ -80,6 +80,9 @@ stand-in songs and compare the song rows, metric rows and control verdicts with 
 - A recorded file that is missing or unreadable: `studio.io.check_set` / `studio.io.levels_summary` (exit 3); not JSON:
   parse (exit 4).
 - `--regenerate-from` with an unknown source: `studio.usage.check_set` (exit 2).
+- A list entry without song, seed or file, or an `.mgl` song of the `levels:DIR` folder that does not parse or compile:
+  `studio.validation.check_set` / `studio.validation.levels_summary` (exit 5).
+- Both or neither of `--regenerate-from` and `--recorded`, or `--recorded` with a case kind: `studio.usage.check_set`.
 - `validity levels --summary` with a value other than `rho`, or without `--recorded`: `studio.usage.levels_summary`
   (exit 2); `validity levels` without `--summary` keeps its song requirement and output unchanged.
 - Fewer songs than the validated minimum number of clusters (12 by default): point values with the E43 reason, no
