@@ -221,7 +221,6 @@
         "cli_option_check.py",
         "compose_cli_check.py",
         "evidence.py",
-        "mcp_end_to_end.py",
         "r6_export_report_check.py",
         "r6_version_json_check.py",
         "round5_cli_journey.py",
