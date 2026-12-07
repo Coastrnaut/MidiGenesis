@@ -1116,3 +1116,12 @@ mg_apply_flags(r7_plan_check)
 add_test(NAME core.r7_mgl_ablate COMMAND mg_core_tests r7_plan_check ablate "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
 add_test(NAME core.r7_plan_set COMMAND mg_core_tests r7_plan_check set "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR_EXPRESSION "r7_plan_check: OK" TIMEOUT 300)
+
+# MG-919 (Round 7 G3): the E59 controls, E64 perturbations (with the random.Random port) and the E02 swap against values
+# pinned from the Python (real-studio development songs and synthetic songs only).
+mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_check.cpp)
+target_link_libraries(r7_lab_check PRIVATE mg_core)
+mg_apply_flags(r7_lab_check)
+add_test(NAME core.r7_lab_control COMMAND mg_core_tests r7_lab_check control "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.r7_lab_perturb COMMAND mg_core_tests r7_lab_check perturb "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_lab_control core.r7_lab_perturb PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_check: OK" TIMEOUT 300)

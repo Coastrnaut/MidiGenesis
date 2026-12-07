@@ -887,3 +887,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-919 (Round 7 G3): `studio lab control` and `studio lab perturb` on both hosts against E59/E64/E02 bytes (real-studio
+# development songs and synthetic songs; real-output fixture regenerated and key presence checked, condition 9).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_lab_control
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_control"
+                -P "${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_cli.cmake")
+    set_tests_properties(cli.r7_lab_control PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

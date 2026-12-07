@@ -6,31 +6,31 @@ Draft code already in the working tree covers T002 and T003 (uncommitted at task
 
 ## Phase 1: Setup
 
-- [ ] T001 Inputs: MG-917's real-studio SMF fixtures of the development plans (tests/fixtures/r7/smf) and synthetic songs in tests/fixtures/r7/lab/ (drum-only, empty, 6/8 metre with a tempo change, notes at tick 0 for jitter clamping), each with the class it belongs to (D, S, P)
+- [x] T001 Inputs: MG-917's real-studio SMF fixtures of the development plans (tests/fixtures/r7/smf) and synthetic songs in tests/fixtures/r7/lab/ (drum-only, empty, 6/8 metre with a tempo change, notes at tick 0 for jitter clamping), each with the class it belongs to (D, S, P)
 
 ## Phase 2: Foundational
 
-- [ ] T002 E59 controls in include/midigenesis/generators/lab_controls.h and src/generators/lab_controls.cpp: controlShape ("tempo default 500000, metre default 4/4, quarters = ceil(max end / ppq / bar_q) * bar_q, at least one bar"), controlNotes for constant (E59 chord), arpeggio and random over the core RandomStream, refusal lab.control.metre ("numerator 0 or denominator above 1920"), controlSmf through writeControl
-- [ ] T003 E64 perturbations and E02 swap in include/midigenesis/analysis/lab_perturb.h and src/analysis/lab_perturb.cpp: PyRandom (CPython random.Random), perturbStrength levels, perturb (displace, transpose-top, jitter; not applicable without a pitched non-drum note, drums = channel index 9), barTicks, swapPair, swapNotes
+- [x] T002 E59 controls in include/midigenesis/generators/lab_controls.h and src/generators/lab_controls.cpp: controlShape ("tempo default 500000, metre default 4/4, quarters = ceil(max end / ppq / bar_q) * bar_q, at least one bar"), controlNotes for constant (E59 chord), arpeggio and random over the core RandomStream, refusal lab.control.metre ("numerator 0 or denominator above 1920"), controlSmf through writeControl
+- [x] T003 E64 perturbations and E02 swap in include/midigenesis/analysis/lab_perturb.h and src/analysis/lab_perturb.cpp: PyRandom (CPython random.Random), perturbStrength levels, perturb (displace, transpose-top, jitter; not applicable without a pitched non-drum note, drums = channel index 9), barTicks, swapPair, swapNotes
 
 ## Phase 3: User Story 1 - E59 controls (P1)
 
-- [ ] T004 [US1] `lab control` handler and catalog row in src/cli/studio_music_inputs.cpp (kind, seed required, --like SMF, shape in the result)
-- [ ] T005 [P] [US1] core.r7_lab_control in tests/r7/lab/lab_check.cpp: shape equals E59's shape and every song x kind x seed sha256 equals the pinned E59 values (tests/fixtures/r7/lab/expected/oracle.json); metre refusal; registered in tests/core/CMakeLists.txt
+- [x] T004 [US1] `lab control` handler and catalog row in src/cli/studio_music_inputs.cpp (kind, seed required, --like SMF, shape in the result)
+- [x] T005 [P] [US1] core.r7_lab_control in tests/r7/lab/lab_check.cpp: shape equals E59's shape and every song x kind x seed sha256 equals the pinned E59 values (tests/fixtures/r7/lab/expected/oracle.json); metre refusal; registered in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - perturbations and swap (P1)
 
-- [ ] T006 [US2] `lab perturb` handler and catalog row in src/cli/studio_music_inputs.cpp (displace, transpose-top, jitter with --strength 1..3 and --seed; swap with --plan and no seed needed; --plan with another kind or missing for swap exits 2; not_applicable writes nothing)
-- [ ] T007 [P] [US2] core.r7_lab_perturb in tests/r7/lab/lab_check.cpp: PyRandom draw test (getrandbits 32/64, randbelow, sample in both set-size branches, randint) against pinned random.Random outputs; every song x kind x level x seed sha256 and moved count equal E64; drum-only not_applicable; swap sha256 equal E02 on the development plans with a pair
+- [x] T006 [US2] `lab perturb` handler and catalog row in src/cli/studio_music_inputs.cpp (displace, transpose-top, jitter with --strength 1..3 and --seed; swap with --plan and no seed needed; --plan with another kind or missing for swap exits 2; not_applicable writes nothing)
+- [x] T007 [P] [US2] core.r7_lab_perturb in tests/r7/lab/lab_check.cpp: PyRandom draw test (getrandbits 32/64, randbelow, sample in both set-size branches, randint) against pinned random.Random outputs; every song x kind x level x seed sha256 and moved count equal E64; drum-only not_applicable; swap sha256 equal E02 on the development plans with a pair
 
 ## Phase 5: User Story 3 - catalog and CLI (P2)
 
-- [ ] T008 [US3] cli.r7_lab_control in tests/r7/lab/lab_cli.cmake on both hosts: control and perturb outputs equal the pinned sha256, failure exits (2, 3, 5, 7), dry run, repeat byte-identical, no absolute path, the real-output fixture regenerated and compared, condition-9 key-presence check; registered in tests/cli/CMakeLists.txt
+- [x] T008 [US3] cli.r7_lab_control in tests/r7/lab/lab_cli.cmake on both hosts: control and perturb outputs equal the pinned sha256, failure exits (2, 3, 5, 7), dry run, repeat byte-identical, no absolute path, the real-output fixture regenerated and compared, condition-9 key-presence check; registered in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T009 Run the Python oracle once (scratch script importing the unchanged e59/e64/e02 analysis.py); commit tests/fixtures/r7/lab/expected/oracle.json; record script, inputs by class, verdicts and path-map row proposals in specs/919-mg-919-studio-lab-control-and-perturb/equivalence.md
-- [ ] T010 Capture the real CLI outputs into tests/fixtures/r7/lab/real/ with a manifest
+- [x] T009 Run the Python oracle once (scratch script importing the unchanged e59/e64/e02 analysis.py); commit tests/fixtures/r7/lab/expected/oracle.json; record script, inputs by class, verdicts and path-map row proposals in specs/919-mg-919-studio-lab-control-and-perturb/equivalence.md
+- [x] T010 Capture the real CLI outputs into tests/fixtures/r7/lab/real/ with a manifest
 - [ ] T011 Regenerate the command catalog, studio action audit and studio.py api block
 - [ ] T012 Release build and `ctest -R "^(core\.r7_lab_control|core\.r7_lab_perturb|cli\.r7_lab_control)$"` through the build token
 - [ ] T013 Group merge of main and full Release ctest; confirm `git diff main -- scripts/experiments` is empty (FR-011)
