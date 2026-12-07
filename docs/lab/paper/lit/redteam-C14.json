@@ -629,7 +629,7 @@
      "identity": "openalex verified 2026-12-04: W3081168987 title, year 2020 and DOI 10.1002/mcda.1721 agree with the screening row",
      "version": "author accepted manuscript (PORTO@Iris, hdl 11583/2851068, 'no Yellow' R1 file, 2020-04-27)",
      "url": "https://iris.polito.it/retrieve/e384c432-9bd8-d4b2-e053-9f05fe0a1d67/JMCDA%20Revised_MCDA-19-0086.R1%20%282020-04-27%29%20no%20Yellow.pdf",
-     "pdf_path": "docs/lab/pdf/c14-r4/zmii-polito-accepted.pdf (gitignored)",
+     "pdf_path": "docs/lab/pdf/zmii-polito-accepted.pdf (gitignored)",
      "cache_sha256": "885bfeb99ee56e9496c72aeca3897ab0a99a808844b2fab50db90b95661e5bcc",
      "access_note": "Wiley pdfdirect (OpenAlex oa_url) returned a bot check (HTTP 403), not bypassed; the published-version file on the repository is request-only",
      "locator": "Background, 'Response mode' and Fig. 1 (reconstructed partial rankings with incomparability); 'Artificial deterioration' Eq. 1 (c = usable pairs / all pairs); Methodology Figs 3 and 5 (4,320 simulated problems, complete problem as gold standard, RMSE response); Results comments on Figs 6-7; Concluding remarks",

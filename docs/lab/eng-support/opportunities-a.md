@@ -13,7 +13,7 @@ Literature queries: OpenAlex; "leitmotif transformation computational generation
 Literature queries: OpenAlex; "MAP-Elites music generation" (is_oa); 2026-12-04; kept doi:10.1109/tg.2020.3046133 (arXiv 2003.03377, read; used only in the Rejected table)
 Literature queries: OpenAlex; "constraint programming music composition repetition structure" (is_oa, 2015-2026); 2026-12-04; kept doi:10.24963/ijcai.2025/1130 (read)
 
-Open-access copies downloaded (gitignored, `C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/`, sha256 prefix):
+Open-access copies downloaded (gitignored, `C:/GIT/MidiGenesis/docs/lab/pdf/`, sha256 prefix):
 pachet2011-markov-constraints.pdf 8428f35b, rodler2022-quickxplain.pdf d94fdd1e, ijcai2025-1130-cp-chords.pdf 3019213f,
 ism2021-concept-albums.pdf 5e3186ef, arxiv-2003.03377.pdf 804113e3. Counted and red-team works were read from the
 hash-verified cache in `docs/lab/paper/audit/manifest.json` (`C:/GIT/MidiGenesis/docs/lab/pdf/`) with `pdftotext`.
@@ -42,9 +42,9 @@ compiled. The guide steers models away from the only development device MGL has.
   offline in research systems; it is not offered as an agent-facing tool.
 - Sources:
   - doi:10.1109/taffc.2017.2737984 | p.1 abstract; p.7 section 5.4 "Hard constraints" (only the original occurrence's pitches are decided) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf | counted | "hard constraining long-term structure through the detected patterns"
-  - doi:10.1007/s10601-010-9101-4 | p.5 section 1.3 "Controlling Markov chain generation" (non-local constraints violate the Markov/Bellman assumption; combinatorial search required) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/pachet2011-markov-constraints.pdf | open | "imposing that the first and last elements are equal obviously violates the Markovian hypothesis"
+  - doi:10.1007/s10601-010-9101-4 | p.5 section 1.3 "Controlling Markov chain generation" (non-local constraints violate the Markov/Bellman assumption; combinatorial search required) | C:/GIT/MidiGenesis/docs/lab/pdf/pachet2011-markov-constraints.pdf | open | "imposing that the first and last elements are equal obviously violates the Markovian hypothesis"
   - arxiv:2209.00182 | p.1 section 1 (long-term repetition does not emerge by itself; pasting phrases into a template cannot reproduce real songs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2209.00182.pdf | counted | "long-term repetition structure, does not seem to emerge automatically"
-  - doi:10.24963/ijcai.2025/1130 | p.1 section 1 (a CP model guarantees the rules in every solution) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ijcai2025-1130-cp-chords.pdf | open
+  - doi:10.24963/ijcai.2025/1130 | p.1 section 1 (a CP model guarantees the rules in every solution) | C:/GIT/MidiGenesis/docs/lab/pdf/ijcai2025-1130-cp-chords.pdf | open
 - Code gap: `include/midigenesis/generators/melody_search.h:29` (a1ce75bd) - MelodyProblem holds only per-slot
   domains, a leap limit and a repeat flag; there is no way to declare that slot j equals slot i plus a transposition.
 - Code gap: `src/generators/melody_search.cpp:81` (a1ce75bd) - transitionOk checks only slot i against slot i+1;
@@ -83,7 +83,7 @@ compiled. The guide steers models away from the only development device MGL has.
   study found little difference between feedback forms on other planning tasks, so the effect must be measured,
   not assumed. Not found as a feature of any read music tool.
 - Sources:
-  - doi:10.1007/s10462-022-10149-w | p.1 abstract; section 4 "Brief review and simple explanation of QX" (PDF p.8) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/rodler2022-quickxplain.pdf | open | "an irreducible subset with a particular (monotone) property"
+  - doi:10.1007/s10462-022-10149-w | p.1 abstract; section 4 "Brief review and simple explanation of QX" (PDF p.8) | C:/GIT/MidiGenesis/docs/lab/pdf/rodler2022-quickxplain.pdf | open | "an irreducible subset with a particular (monotone) property"
   - doi:10.31224/7995 | p.1 abstract; Table 4 (PDF p.9) and repair-effect results (PDF p.11) | C:/GIT/MidiGenesis/docs/lab/pdf/ding2026-engrxiv-struspec.pdf | counted | "localized counterexamples improved strict repair success by 10.83 percentage points"
   - arxiv:2402.08115 | p.9 section 5.2 "Critique consideration" and Table 1 (binary vs first-error vs all-errors feedback) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2402.08115.pdf | red-team | "very little difference between these three conditions"
 - Code gap: `src/generators/melody_search.cpp:19` (a1ce75bd) - every solver reports infeasibility through one
@@ -124,7 +124,7 @@ compiled. The guide steers models away from the only development device MGL has.
   plan; known in literature but not as an agent-callable refinement over a project's own material.
 - Sources:
   - doi:10.1109/taffc.2017.2737984 | p.7 sections 5.4 and 6.1 (move types, first descent, backtrack 4 slices); p.9 Fig. 8-9 (objective over moves) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf | counted
-  - doi:10.1016/j.eswa.2013.05.071 | p.9 section 4 (VNS vs GA, 100 paired runs, p = 0.016 and 5.4e-15) | C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf | counted | "VNS is able to find a better solution than the GA"
+  - doi:10.1016/j.eswa.2013.05.071 | p.9 section 4 (VNS vs GA, 100 paired runs, p = 0.016 and 5.4e-15) | C:/GIT/MidiGenesis/docs/lab/pdf/author_preprint_cp5.pdf | counted | "VNS is able to find a better solution than the GA"
   - bhandari2024-motifs-W4395093993 | p.4 section 2 "Symbolic Methods" (MorpheuS limits: patterns repeat without development, no structure evaluation) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.07995.pdf | red-team | "Morpheus is restricted in developing motifs, primarily repeating patterns"
 - Code gap: `src/evolution/local_refinement.cpp:56` (a1ce75bd) - refine() draws random catalog mutations; the four
   methods (line 33 onward) have no neighbourhood structures, no neighbourhood switching and no tie preservation.
@@ -252,7 +252,7 @@ compiled. The guide steers models away from the only development device MGL has.
   - bhandari2024-motifs-W4395093993 | p.13 section 5 "Mastering Advanced Compositional Techniques" (similarity-conscious generator that can go back and refine) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.07995.pdf | red-team | "struggle with nuanced variations"
   - doi:10.1109/tmm.2022.3161851 | p.8 section VII, discussion of Table III (theme gap; the model mistimes theme reuse) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf | counted | "difficulty learning the timing to reuse a theme"
   - zhou2024-can-W4401306660 | p.2 section 1, Figure 1 discussion (models copy the motif or miss form AB) | C:/GIT/MidiGenesis/docs/lab/pdf/2407.21531.pdf | red-team | "merely replicates the provided motif, adding no new elements"
-  - doi:10.14746/ism.2021.21.4 | p.5 (journal p.61) on thematic concept albums (recurring musical elements across songs) | C:/GIT/MidiGenesis/docs/lab/pdf/rp177/a/ism2021-concept-albums.pdf | open | "leitmotifs or other kinds of recurring musical elements"
+  - doi:10.14746/ism.2021.21.4 | p.5 (journal p.61) on thematic concept albums (recurring musical elements across songs) | C:/GIT/MidiGenesis/docs/lab/pdf/ism2021-concept-albums.pdf | open | "leitmotifs or other kinds of recurring musical elements"
 - Code gap: `src/mgl/compiler.cpp:464` (a1ce75bd) - DEVELOPMENT develops every second statement with one fixed
   transform; no per-section choice, no similarity target.
 - Code gap: `include/midigenesis/composer/album.h:70` (a1ce75bd) - Track has key, tempo, energy and slot but no motif

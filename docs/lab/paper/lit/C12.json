@@ -2091,13 +2091,13 @@
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "7d199ff1870efea6fb0299e025ef30d01d10faa4a1a6c09e1565e896af7311ef",
-     "cache_file": "docs/lab/pdf/c12-r4/2609.08589.pdf",
+     "cache_file": "docs/lab/pdf/2609.08589.pdf",
      "source_url": "https://arxiv.org/pdf/2609.08589",
      "merged_from": "redteam-RP-149-openalex-2026-12-04",
      "verification": {
       "identity": "openalex verified 2026-12-04: W7212072227",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c12-r4/2609.08589.pdf",
+      "pdf": "docs/lab/pdf/2609.08589.pdf",
       "locator_read": true,
       "date": "2026-12-04"
      },
@@ -2124,13 +2124,13 @@
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "d6741be3aa68bd828642b7f4e362089ccb9f33bb39689e14c95f9bd5db6df783",
-     "cache_file": "docs/lab/pdf/c12-r4/2609.20812.pdf",
+     "cache_file": "docs/lab/pdf/2609.20812.pdf",
      "source_url": "https://arxiv.org/pdf/2609.20812",
      "merged_from": "redteam-RP-149-openalex-2026-12-04",
      "verification": {
       "identity": "openalex verified 2026-12-04: W7213577503",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c12-r4/2609.20812.pdf",
+      "pdf": "docs/lab/pdf/2609.20812.pdf",
       "locator_read": true,
       "date": "2026-12-04"
      },
@@ -2157,13 +2157,13 @@
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "454a1a849fae60d859beee1625d7c86e17735bc47be69fbd461f9a8dbae50ae8",
-     "cache_file": "docs/lab/pdf/c12-r4/2611.25760.pdf",
+     "cache_file": "docs/lab/pdf/2611.25760.pdf",
      "source_url": "https://arxiv.org/pdf/2611.25760",
      "merged_from": "redteam-RP-149-openalex-2026-12-04",
      "verification": {
       "identity": "openalex verified 2026-12-04: W7237244260",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c12-r4/2611.25760.pdf",
+      "pdf": "docs/lab/pdf/2611.25760.pdf",
       "locator_read": true,
       "date": "2026-12-04"
      },
@@ -2189,13 +2189,13 @@
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "fe3d0578ae101c81567d740e4868870f62f6415830170d6586255f537c3b413d",
-     "cache_file": "docs/lab/pdf/c12-r4/2026.aacl-short.22.pdf",
+     "cache_file": "docs/lab/pdf/2026.aacl-short.22.pdf",
      "source_url": "https://aclanthology.org/2026.aacl-short.22.pdf",
      "merged_from": "redteam-RP-149-openalex-2026-12-04",
      "verification": {
       "identity": "openalex verified 2026-12-04: W7225608955",
       "sha256_match": true,
-      "pdf": "docs/lab/pdf/c12-r4/2026.aacl-short.22.pdf",
+      "pdf": "docs/lab/pdf/2026.aacl-short.22.pdf",
       "locator_read": true,
       "date": "2026-12-04"
      },

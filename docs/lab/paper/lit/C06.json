@@ -1739,7 +1739,7 @@
      "access": "full_text",
      "published_pdf_url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/f3c5e56274140e0420baa3916c529210-Paper-Conference.pdf",
      "published_pdf_sha256": "b3cca01d4afb67958d82612f692e1635bed1b7b21685e8ecd2253e457f01870f",
-     "published_pdf_file": "c06-stechly/stechly-iclr2025.pdf",
+     "published_pdf_file": "stechly-iclr2025.pdf",
      "published_check": "openalex verified 2026-12-04: W4391833261 primary_location ICLR 2025 publishedVersion; ICLR PDF (54 pp.) re-read against arXiv v2 (cache_sha256 below): Table 1, Table 2, Sec 1, Sec 5 and Sec 5.2 numbers identical",
      "locator": "Sec 5 (pp. 7-8), Fig. 2 (p. 7), Table 2 (p. 8) (ICLR 2025 pagination)",
      "finding": "GPT-4 acting as verifier of its own answers had high false-negative rates in two domains, so the loop rejected correct answers and performance collapsed; a sound external verifier accepts every correct answer and the loop improved monotonically up to an asymptote.",
