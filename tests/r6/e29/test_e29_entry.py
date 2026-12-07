@@ -268,6 +268,11 @@ def describe_cases(c, dev_bin, oracle, work):
     code, e = tool(dev_bin, "entry", "analyze", "--entry", "E29", "--run", work, "--mode", "registered",
                    "--test-overrides", work / "ok.json")
     c.expect(code == 7 and e["error"]["code"] == "entry.refused.overrides_registered", "overrides: registered mode refused")
+    (work / "res.json").write_text(json.dumps({"outcome": "null", "mode": "registered", "overrides": {}}),
+                                   encoding="utf-8")
+    code, e = tool(dev_bin, "entry", "check-result", work / "res.json")
+    c.expect(code == 5 and e["error"]["code"] == "entry.validation.overrides_registered",
+             "result check: a registered result with overrides rejected")
 
 
 def planted_files(analysis_text=None, overrides=None):
