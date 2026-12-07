@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Shared experiment helpers over `studio stats` and the recording step (MG-909)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-906-909-evidence-core` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One helper block at the end of the Context section of scripts/experiments/run_experiment.py:
+
+- **`clean`, `write`**: the e02/e43 byte form, unchanged.
+- **`S`**: one studio call through `Context.studio`, the result or None.
+- **`paired_test`, `one_sample_test`, `proportion_test`**: write the input to `stats-inputs/NNNN-<command>.json` in the
+  run folder and call `studio stats paired|proportion --data FILE` on `midigenesis_studio_core`. The test is `sign`
+  when `ctx.fallback_active`, else `wilcoxon`. They return the studio result unchanged.
+- **Views** `one_sided_of`, `shift_of`, `mde_of`, `tost_row_of`: the old helpers' shapes from that result.
+- **Recording step** (row O10) inside `Context.studio`: after the call, the stdout bytes go to
+  `recorded/call-NNNN.json` and one line goes to `recorded/index.jsonl`. `Run.manifest` gets the `recorded` block.
+- **Reader** `read_recorded(run_dir, path, run_id)` and `Context.recorded(path)`: refusals in the order
+  no_manifest, unlisted, other_run, missing, hash_mismatch; the Context form appends a technical-failure line.
+- **Call-log check** `call_log_difference(expected, listing)`.
+- The runner aliases itself as module `run_experiment` in `main` so an analysis importing the helpers gets the same
+  module object (not a second copy).
+
+Two Python tests under tests/r6/r7/ prove it against the stats.py oracle, the MG-899/900 real captures, a real E35
+development dry run compared with the pinned baseline runner through `mg_evidence equiv run`, and a planted entry that
+calls the helpers against the real slot studio.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`) in scripts/experiments/run_experiment.py (the retained runner) and two
+test scripts; no C++ change.
+**Primary Dependencies**: `studio stats paired` (MG-899) and `studio stats proportion` (MG-900) on
+midigenesis_studio_core; `mg_evidence equiv run` (MG-907) for the baseline comparison; the MG-666 planted-root helper
+(tests/r6/runner/plant.py); stats.py only inside the test as the oracle of the old copies.
+**Storage**: the run folder only: `recorded/` (files and index.jsonl), `stats-inputs/`, and the manifest block.
+**Testing**: `research.r7_helpers` (tests/r6/r7/test_helpers.py) and `research.r7_recording_step`
+(tests/r6/r7/test_recording_step.py), registered in tests/r6/experiments.cmake when midigenesis_studio_core and
+mg_evidence are built.
+**Target Platform**: Windows x64 (runs of record); the Python is portable.
+**Project Type**: experiment runner (retained Python, owner rule: brief and readable).
+**Performance Goals**: helper overhead one process start per statistics call; tests under 15 minutes (old `mde_at`
+power search in stats.py dominates; planted n kept small).
+**Constraints**: no statistics in the helper block; byte-identical old outputs; recording changes no existing manifest
+value or attempt line; D/S/P inputs only; no registered mode; helper block about 150 lines.
+**Scale/Scope**: about 150 lines in run_experiment.py, two test scripts (about 250 lines each), one planted analysis,
+one key list.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native Windows toolchain | pass: Python stays only in the experiment pipeline (CLAUDE.md); statistics move to C++ `studio stats` |
+| II Offline, deterministic | pass: studio calls are local programs; recorded files are byte copies; no clock in recorded data |
+| III Modular, safe integrations | pass: one studio path; the reader refuses files of other runs (section 5.5) |
+| IV Verified MIDI correctness | n/a |
+| V Test-first, evidence | pass: oracle comparison with the old copies; real-studio captures (condition 9); baseline equivalence |
+| VI Honest quality | pass: refusals are technical-failure records, never silent; failed calls give None, never a computed value |
+| VII Provenance, license | pass: no copied content |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (no new dependency, no network, no Qt).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/run_experiment.py   # helper block, recording in Context.studio, manifest block, module alias
+tests/r6/r7/
+├── test_helpers.py         # research.r7_helpers
+├── test_recording_step.py  # research.r7_recording_step
+├── planted_e93.py          # planted analysis: S, paired_test, proportion_test, write, ctx.recorded (several calls)
+└── keys.txt                # condition 9 keys read from studio output
+tests/r6/experiments.cmake  # registers the two tests (label research)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Everything in the existing runner file (owner few-files rule); tests beside the other r6
+research tests.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| `sys.modules` alias of the runner as `run_experiment` | analyses import the helpers while the runner runs as `__main__` | a second module copy would split globals and double the import cost |
+| Baseline runner pinned by commit in the test | O10 needs "the same calls as today's path" | a switch to turn recording off would leave an untested second path in the runner |
