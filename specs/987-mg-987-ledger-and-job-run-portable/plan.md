@@ -1,113 +1,50 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: tools/ledger and tools/job_run on the platform seam
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-986-988-linux-seams` (group L2) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+mg_ledger_lib links `mg_platform` (MG-986) and replaces every `_WIN32` branch: process.cpp builds the command with
+`mg::platform::quoteArgument` and runs it with `mg::platform::runShellPipe` (temp-file handling for stdin/stderr stays
+in process.cpp, unchanged names `mg_ledger_<seed>_<n>_<tag>.tmp`); reports.cpp, text.cpp, validate.cpp and bind.cpp
+use `mg::platform::kWindows`, `toTextNewlines`/`kTextNewline` and `kCaseInsensitiveFileNames`. The tooling-portable
+allowlist entry for tools/ledger/process.cpp (shell-launch) is removed because the file no longer calls a pipe
+function. New CTest `ledger_cpp.r7_portable` (cmake -P driver `tests/ledger_cpp/r7_portable.cmake`) scans the moved
+tools and self-tests with a planted defect. After chore C23 lands: tools/job_run moves its job-object code behind a
+seam primitive (`runInProcessTree`, Windows job object / POSIX exec) and joins the scan list.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake >= 3.25
+**Primary Dependencies**: mg_platform only (mg_ledger_lib still links no mg_core and no Qt)
+**Storage**: N/A
+**Testing**: existing ledger_cpp case sets (expected-output diffs), new `ledger_cpp.r7_portable`, old/new validate comparison
+**Target Platform**: Windows x64 (record), Linux x64 (build only, dev fixtures)
+**Project Type**: command-line tools
+**Performance Goals**: unchanged
+**Constraints**: byte-identical Windows output; `/W4 /WX`; the include folder of mg_ledger_lib holds a process.h that
+shadows the CRT `<process.h>` (seam headers included as `midigenesis/core/platform.h`, no new short header names)
+**Scale/Scope**: 5 ledger sources, 1 CMake line, 1 allowlist entry, 1 test driver; job_run after C23
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Result |
+|---|---|
+| I Native Windows toolchain (Linux as seam, no MinGW) | pass |
+| II Offline, deterministic | pass (no new I/O; output byte-identical) |
+| III Modular, Qt-free | pass (mg_platform only) |
+| V Evidence | pass (case sets + old/new validate diff + planted self-test) |
+| VI Honest claims | pass (Linux build not run is reported as such) |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/ledger/{process,reports,text,validate,bind}.cpp, tools/ledger/process.h, tools/ledger/CMakeLists.txt
+tools/repo_check/checks/tooling_portable.cpp      # allowlist entry removed
+tests/ledger_cpp/r7_portable.cmake, tests/ledger_cpp/CMakeLists.txt
+tools/job_run/main.cpp, tools/job_run/CMakeLists.txt, include/midigenesis/core/platform.h, src/platform/*  # after C23
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
