@@ -54,6 +54,25 @@ def source_problems(text):
     return out
 
 
+def first_diff(a, b, path="$"):
+    """The first path where two JSON values differ (for the failure message), or None."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                return f"{path}.{k} only {'old' if k in a else 'new'}"
+            d = first_diff(a[k], b[k], f"{path}.{k}")
+            if d:
+                return d
+        return None
+    if isinstance(a, list) and isinstance(b, list):
+        for i, (x, y) in enumerate(zip(a, b)):
+            d = first_diff(x, y, f"{path}[{i}]")
+            if d:
+                return d
+        return None if len(a) == len(b) else f"{path} length {len(a)} vs {len(b)}"
+    return None if a == b else f"{path}: {json.dumps(a)[:160]} vs {json.dumps(b)[:160]}"
+
+
 class Rec:
     """The runner's context for the step list over the old test's simulator: every studio call is recorded as MG-909
     does; `entry step` and `entry analyze` run the slot's mg_evidence in dry mode with the test overrides."""
@@ -181,7 +200,7 @@ def p_equivalence(c, T, oldmod, newmod, dev_bin, work):
             continue
         rn.pop("overrides", None)
         c.expect(json.loads(json.dumps(ro)) == rn, f"P {name}: result identical ({ro.get('outcome')}): "
-                 f"{json.dumps(ro, sort_keys=True)[:500]} || {json.dumps(rn, sort_keys=True)[:500]}")
+                 f"{first_diff(json.loads(json.dumps(ro)), rn)}")
         raw = [(d / "raw.json").read_bytes() if d and (d / "raw.json").is_file() else None for d in (do, dn)]
         c.expect(raw[0] == raw[1], f"P {name}: raw.json byte-identical (or absent in both)")
         c.expect(so.excluded == sn.excluded, f"P {name}: exclusions identical {so.excluded[:3]} {sn.excluded[:3]}")

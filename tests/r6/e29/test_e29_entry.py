@@ -58,6 +58,25 @@ def source_problems(text):
     return out
 
 
+def first_diff(a, b, path="$"):
+    """The first path where two JSON values differ (for the failure message), or None."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                return f"{path}.{k} only {'old' if k in a else 'new'}"
+            d = first_diff(a[k], b[k], f"{path}.{k}")
+            if d:
+                return d
+        return None
+    if isinstance(a, list) and isinstance(b, list):
+        for i, (x, y) in enumerate(zip(a, b)):
+            d = first_diff(x, y, f"{path}[{i}]")
+            if d:
+                return d
+        return None if len(a) == len(b) else f"{path} length {len(a)} vs {len(b)}"
+    return None if a == b else f"{path}: {json.dumps(a)[:160]} vs {json.dumps(b)[:160]}"
+
+
 class Rec:
     """The runner's context for the step list over a simulated host: every studio call is recorded as MG-909 does
     (recorded/call-NNNN.json with the envelope bytes, one listing line); workspace import is a setup call (not
@@ -163,7 +182,7 @@ def p_equivalence(c, oldmod, newmod, T, dev_bin, work):
         over = rn.pop("overrides", None)
         c.expect(over == OVERRIDES, f"P {name}: the new result names the test overrides")
         c.expect(json.loads(json.dumps(ro)) == rn, f"P {name}: result identical ({ro.get('outcome')}): "
-                 f"{json.dumps(ro, sort_keys=True)[:600]} || {json.dumps(rn, sort_keys=True)[:600]}")
+                 f"{first_diff(json.loads(json.dumps(ro)), rn)}")
         fo, fn = run_files(do), run_files(dn)
         c.expect(sorted(fo) == sorted(fn) and all(fo[k] == fn[k] for k in fo),
                  f"P {name}: run files byte-identical {sorted(fo)} {sorted(fn)} "
