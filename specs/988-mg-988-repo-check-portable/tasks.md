@@ -42,4 +42,4 @@ T002..T004 parallel -> T005. T006 -> T007 -> T008 -> T009. T010 -> T011..T013 pa
 
 ## Phase 7: Convergence
 
-- [ ] T019 State the reason when cmake/gate.cmake skips the job runner off Windows and refuse the win64 `zip-check` step off Windows with a stated reason per US3 (partial)
+- [X] T019 State the reason when cmake/gate.cmake skips the job runner off Windows and refuse the win64 `zip-check` step off Windows with a stated reason per US3 (partial)

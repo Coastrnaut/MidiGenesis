@@ -108,6 +108,15 @@ if(NOT rc EQUAL 0 AND txt MATCHES "must be windows or posix")
 endif()
 _result(ok "invalid MG_SIMULATE_HOST refused")
 
+# 9: a Windows-only gate step is refused off Windows with a stated reason
+_run(rc txt "${CMAKE_COMMAND}" -DMG_SIMULATE_HOST=posix -DGATE_ACTION=commands -DGATE_STEPS=zip-check "-DGATE_REPO=${ROOT}"
+     -P "${ROOT}/cmake/gate.cmake")
+set(ok OFF)
+if(NOT rc EQUAL 0 AND txt MATCHES "step zip-check checks the win64")
+    set(ok ON)
+endif()
+_result(ok "gate posix: zip-check refused with its reason")
+
 if(_bad GREATER 0)
     message(FATAL_ERROR "r7_cmake_scripts_portable: ${_bad} of ${_n} checks failed")
 endif()
