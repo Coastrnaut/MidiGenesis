@@ -127,10 +127,11 @@ void KeysPanel::refresh() {
         }
     }
     const std::int64_t spent = led.combinedSpentMicros(), reserved = led.combinedReservedMicros();
-    combined_->setText(tr("Combined cap %1, spent %2, reserved %3, remaining %4. Active key: %5.")
+    // Chore C32 (owner 2026-12-07): the combined cap counts the key ring only; every key-ring dispatch stops at the hard stop.
+    combined_->setText(tr("Combined cap %1 (key ring only), spent %2, reserved %3, remaining %4. Active key: %5. Paid dispatch stops at %6.")
                            .arg(usd(led.combinedCapMicros), usd(spent), usd(reserved),
                                 usd(std::max<std::int64_t>(0, led.combinedCapMicros - spent - reserved)),
-                                led.active.empty() ? tr("none") : QString::fromStdString(led.active)));
+                                led.active.empty() ? tr("none") : QString::fromStdString(led.active), QString::fromLatin1(mg::ai::kKeyRingHardStopText)));
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 

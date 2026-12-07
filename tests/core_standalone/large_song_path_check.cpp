@@ -44,7 +44,7 @@ struct Lcg {
     std::int64_t range(std::int64_t lo, std::int64_t hi) { return lo + std::int64_t(next() % std::uint64_t(hi - lo + 1)); }
 };
 
-bool isDrum(TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; }
+[[maybe_unused]] bool isDrum(TrackRole r) { return r == TrackRole::Drums || r == TrackRole::Percussion; }
 
 // The note loop of validateComposition before the MG-551 follow-up (id tree, per-pitch std::map), kept as the oracle.
 // Only the parts the follow-up changed are reproduced; the rest of the function was not touched and is compared through

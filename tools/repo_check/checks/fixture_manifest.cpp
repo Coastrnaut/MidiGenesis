@@ -198,7 +198,7 @@ u32string U(std::string_view s) {
     const auto cps = py::codepoints(s);
     return u32string(cps.begin(), cps.end());
 }
-string toUtf8(const u32string& s) {
+[[maybe_unused]] string toUtf8(const u32string& s) {
     string out;
     for (char32_t c : s) py::appendUtf8(out, c);
     return out;
@@ -662,7 +662,7 @@ Result check(const fs::path& root, const fs::path& results) {
         for (std::size_t i = 0; i < lines.size() && i < 4; ++i)
             if (lines[i].rfind("//", 0) == 0) head.push_back(lines[i]);
         bool prov = !head.empty();
-        for (const string w : {string("written for MidiGenesis"), string("MG-659"), bid}) {
+        for (const string& w : {string("written for MidiGenesis"), string("MG-659"), bid}) {
             bool any = false;
             for (const auto& l : head) any = any || l.find(w) != string::npos;
             prov = prov && any;
@@ -744,7 +744,7 @@ Result check(const fs::path& root, const fs::path& results) {
             if (const Value* v = doc->find("fixture_manifest_sha256")) same = same && py::eq(*v, S(curManifest));
             if (same) continue;
             string notes;
-            for (const fs::path d : {jp.parent_path(), jp.parent_path().parent_path()})
+            for (const fs::path& d : {jp.parent_path(), jp.parent_path().parent_path()})
                 if (isFile(d / "deviations.md")) notes += py::readText(d / "deviations.md").value_or("");
             bool named = false;
             if (curSet.isStr() && !curSet.str().empty() && notes.find(curSet.str()) != string::npos) named = true;

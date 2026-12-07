@@ -146,7 +146,7 @@ Json idsJson(const std::vector<StableId>& v) {
     return a;
 }
 
-std::vector<StableId> idsFrom(const Json& j) {
+[[maybe_unused]] std::vector<StableId> idsFrom(const Json& j) {
     std::vector<StableId> out;
     if (j.isArray())
         for (const auto& v : j.asArray()) out.push_back(static_cast<StableId>(v.asInt()));

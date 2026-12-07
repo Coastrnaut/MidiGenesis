@@ -5,6 +5,7 @@ slot's binaries, bounded to two songs and one seed (a dry run, never of record).
 import ast
 import importlib.util
 import json
+import os
 import random
 import sys
 import tempfile
@@ -18,7 +19,8 @@ import freeze  # noqa: E402
 import smf  # noqa: E402
 import stats  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e59" / "analysis.py"
+# MG-934 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e59" / "analysis.py"
 CARDS = [{"id": "m.conf", "kind": "conformance"}, {"id": "m.guard", "kind": "guard"}, {"id": "m.desc", "kind": "descriptor"}]
 
 

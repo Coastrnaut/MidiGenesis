@@ -231,6 +231,22 @@ public:
         CredFree(cred);
         return ok;
     }
+    // Chore C34: compares the stored blob with `secret` in constant time over the stored length; wipes the copy.
+    bool holdsSecret(const std::string& label, const std::string& secret) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (!CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) return false;
+        bool same = false;
+        if (cred->CredentialBlob && cred->CredentialBlobSize == secret.size()) {
+            unsigned char diff = 0;
+            for (DWORD i = 0; i < cred->CredentialBlobSize; ++i) diff |= static_cast<unsigned char>(cred->CredentialBlob[i] ^ static_cast<unsigned char>(secret[i]));
+            same = diff == 0;
+        }
+        if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        CredFree(cred);
+        return same;
+    }
 
 private:
     std::string prefix_;

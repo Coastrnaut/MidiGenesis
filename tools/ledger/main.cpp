@@ -8,6 +8,11 @@
 //   mg_ledger [--root DIR] record ID MANIFEST [--tests REGEX] [--replace]
 //   mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T] [--reopen-owner R]
 //   mg_ledger [--root DIR] wording ID --note TEXT
+//   mg_ledger [--root DIR] repath --from OLD --to NEW --note TEXT   record an allowed path substitution (chore C39):
+//                                 the frozen-spec checks accept a changed gated spec file that equals its gated blob
+//                                 once every recorded NEW is replaced by its OLD; experiment registration is refused
+//   mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]   frozen.json, every file it pins and the
+//                                 deviation logs are byte-identical between REV and HEAD (run after a folder move)
 //   mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]
 //   mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]
 //                                 [--write-manifest | --check-manifest]
@@ -25,6 +30,7 @@
 #include "ledger.h"
 #include "output.h"
 #include "pyfmt.h"
+#include "repath.h"
 #include "part4_cli.h"
 #include "reports_cli.h"
 #include "text.h"
@@ -48,6 +54,8 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T]"
                          " [--reopen-owner R]\n"
                          "       mg_ledger [--root DIR] wording ID --note TEXT\n"
+                         "       mg_ledger [--root DIR] repath --from OLD --to NEW --note TEXT\n"
+                         "       mg_ledger [--root DIR] registration-unchanged --base REV [--head REV]\n"
                          "       mg_ledger [--root DIR] lint [--before FILE | --base REV] [--from N] [--no-frozen]\n"
                          "       mg_ledger [--root DIR] extend --round N [--dry-run] [--baseline-rev REV] [--manifest P]"
                          " [--write-manifest | --check-manifest]\n", why.c_str());
@@ -193,6 +201,20 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
         if (!note) return usage("wording: the following arguments are required: --note");
         return cmdWording(paths, WordingArgs{p->pos[0], *note});
     }
+    if (cmd == "repath") {  // chore C39
+        auto p = parseSub(rest, {"--from", "--to", "--note"}, {}, 0, why);
+        if (!p) return usage("repath: " + why);
+        auto from = opt(*p, "--from"), to = opt(*p, "--to"), note = opt(*p, "--note");
+        if (!from || !to || !note) return usage("repath: the following arguments are required: --from, --to, --note");
+        return cmdRepath(paths, RepathArgs{*from, *to, *note});
+    }
+    if (cmd == "registration-unchanged") {  // chore C39
+        auto p = parseSub(rest, {"--base", "--head"}, {}, 0, why);
+        if (!p) return usage("registration-unchanged: " + why);
+        auto base = opt(*p, "--base");
+        if (!base) return usage("registration-unchanged: the following arguments are required: --base");
+        return cmdRegistrationUnchanged(paths, *base, opt(*p, "--head").value_or("HEAD"));
+    }
     if (cmd == "lint") {
         auto p = parseSub(rest, {"--before", "--base", "--from"}, {"--no-frozen"}, 0, why);
         if (!p) return usage("lint: " + why);
@@ -281,7 +303,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "lint", "extend", "current", "real", "summary"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "lint", "extend", "current", "real", "summary"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

@@ -384,6 +384,7 @@ class Context:
         self.notes = []
         self.last_poll = None  # the poll block of the last studio(..., poll=True) call (E15)
         self.run_id = Path(songs_dir).parent.name  # MG-909: the run's songs folder name, never reused
+        self.cluster_bootstraps = []  # MG-721 counts an entry analysis of mg_evidence reports (ctx.evidence)
 
     def _append(self, rec):
         self.seq += 1
@@ -478,12 +479,14 @@ class Context:
         return {"folder": self.rel(str(self.songs_dir)), "index_sha256": sha256(index.read_bytes()),
                 "count": self.song_count}
 
-    def studio(self, config, program, args, request=None, timeout=300, poll=False, env=None, cwd=None, label=None):
+    def studio(self, config, program, args, request=None, timeout=300, poll=False, env=None, cwd=None, label=None,
+               keep=True):
         """Run `<program> studio <args> --json` from the configuration's folder; returns (exit code, envelope).
         poll=True samples the process's TCP/UDP endpoints while it runs (poll_process); the attempt record then holds
         `endpoints` and `poll`, and ctx.last_poll the whole poll block. env (extra variables over the Qt path
         environment) and cwd (working directory) perturb one call (E01 RT-C20-1); the attempt line records only the
-        perturbation `label` and the variable names, never values or paths."""
+        perturbation `label` and the variable names, never values or paths. keep=False leaves a written --out file
+        out of songs/ (the step list keeps it itself, as the old script did: E59 controls)."""
         if program not in STUDIO_PROGRAMS:
             raise ValueError(f"program {program!r} is not a studio CLI program")
         folder = self.bin_dirs.get(config)
@@ -532,7 +535,53 @@ class Context:
             rec["poller_start_attempts"] = start["attempts"]  # chore C16: per unit, in the attempt log only
         self._append(rec)
         self._record(program, config, args, code, stdout)
-        self._keep_outputs(config, program, args, request)
+        if keep:
+            self._keep_outputs(config, program, args, request)
+        return code, envelope
+
+    def test_overrides(self):
+        """Round 7 M1 (MG-930 D5): the planted test overrides of an entry analysis, scripts/experiments/<eNN>/
+        test-overrides.json, or None. Never present in the repository; `entry analyze` refuses it in registered mode."""
+        p = self.root / "scripts" / "experiments" / f"e{self.entry.number}" / "test-overrides.json"
+        return p if p.is_file() else None
+
+    def evidence(self, args, timeout=900):
+        """Run `mg_evidence <args> --json` from the release configuration's folder (an entry analysis: describe or
+        analyze, MG-930 D1); returns (exit code, envelope). Not a studio call, so never recorded (row O10 lists studio
+        calls only). An `entry` command gets the planted test overrides. The attempt line names the program, the
+        short arguments, the exit and the envelope sha256; the analysis's exclusions, technical failures and MG-721
+        cluster counts are applied here."""
+        folder = self.bin_dirs.get("release") or next(iter(self.bin_dirs.values()), None)
+        if folder is None:
+            raise RuntimeError("no binaries for mg_evidence")
+        args = [str(a) for a in args]
+        if args[:1] == ["entry"] and self.test_overrides():
+            args += ["--test-overrides", str(self.test_overrides())]
+        try:
+            proc = subprocess.run([str(exe(folder, "mg_evidence")), *args, "--json"], capture_output=True,
+                                  timeout=timeout)
+            code, stdout = proc.returncode, proc.stdout
+        except subprocess.TimeoutExpired:
+            code, stdout = None, b""
+        try:
+            envelope = json.loads(stdout.decode("utf-8")) if stdout.strip() else None
+        except (ValueError, UnicodeDecodeError):
+            envelope = None
+        self._append({"kind": "analysis", "program": "mg_evidence", "args": [self.short(a) for a in args],
+                      "exit": code if code is not None else "timeout",
+                      "envelope_sha256": sha256(stdout) if stdout else None})
+        if code == 0 and args[:2] == ["entry", "analyze"]:
+            result = envelope["result"]
+            for x in result["exclusions"]:
+                self.exclude(x["unit"], x["reason"])
+            for t in result["technical_failures"]:
+                self._append(t)
+            self.cluster_bootstraps += result["cluster_bootstraps"]
+        elif code == 5 and envelope and envelope["error"]["code"] in ("entry.validation.missing_key",
+                                                                      "entry.validation.key_type"):
+            # condition 10: a required key of studio output is missing; the run stops for a fix, never an exclusion
+            self._append({"kind": "technical_failure", "source": "studio_output", "reason": envelope["error"]["code"],
+                          "detail": envelope["error"]["message"]})
         return code, envelope
 
     def _record(self, program, config, args, code, stdout):
@@ -1355,7 +1404,7 @@ class Run:
     def check_cluster_counts(self):
         """MG-721: after the analysis of a confirmatory entry, every two-stage cluster bootstrap it computed must have
         at least the validated number of clusters (validated_methods.json, from the coverage simulation)."""
-        counts = list(getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []))
+        counts = list(getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", [])) + self.ctx.cluster_bootstraps
         if self.method_gate != "checked" or not counts:
             return None
         row = ((read_json(self.root / VALIDATED_METHODS) or {}).get("methods") or {}).get("cluster_bootstrap_ci") or {}
@@ -1377,14 +1426,24 @@ class Run:
         sys.path.insert(0, str(self.analysis.parent))  # an analysis may import modules beside it
         getattr(sys.modules.get("stats"), "CALLS", []).clear()
         getattr(sys.modules.get("stats"), "CLUSTER_BOOTSTRAPS", []).clear()  # MG-721 cluster-count gate
+        self.ctx.cluster_bootstraps.clear()
         stale = self.out_dir / "raw.json"
         if stale.is_file():  # C13: only the raw table this run writes is listed
             stale.unlink()
         try:
             spec.loader.exec_module(mod)
             self.raw_not_representable = getattr(mod, "RAW_TABLE_NOT_REPRESENTABLE", None)
+            notes = getattr(mod, "DEVIATIONS", ())
+            if getattr(mod, "EVIDENCE_ENTRY", None):  # Round 7 M1 (B1): the C++ constants table is the one source
+                code, env = self.ctx.evidence(["entry", "describe", "--entry", mod.EVIDENCE_ENTRY])
+                if code != 0:
+                    raise RuntimeError(f"mg_evidence entry describe {mod.EVIDENCE_ENTRY} exit {code}")
+                desc = env["result"]
+                notes = desc["deviations"]
+                raw = desc["constants"].get("RAW_TABLE_NOT_REPRESENTABLE")
+                self.raw_not_representable = raw["value"] if raw else None
             # method notes an analysis declares (DEVIATIONS) are written to deviations.md before it runs
-            self.deviations += [d for d in getattr(mod, "DEVIATIONS", ()) if d not in self.deviations]
+            self.deviations += [d for d in notes if d not in self.deviations]
             if self.deviations:
                 dev = [f"# Deviations {self.entry.id}", ""] + [f"- {d}" for d in self.deviations]
                 self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -1461,6 +1520,8 @@ class Run:
             dev += ["", "## Notes", ""] + [f"- {n}" for n in self.ctx.notes]
         # MG-706: the generated deviation report (outcome and exit code unchanged)
         man = self.manifest(res["outcome"], exit_code)
+        if "overrides" in res:  # Round 7 M1 (MG-930 D5): test-mode overrides are named in the manifest too
+            man["overrides"] = res["overrides"]
         if self.raw_tables():
             man["raw_tables"] = self.raw_tables()
         section = render_section(deviation_report(run_inputs(out, self.root, man)))
@@ -1509,6 +1570,8 @@ class Run:
         if refused:
             return self.finish({"outcome": "not_run", "reason": refused}, EXIT_REFUSED)
         problems = validate(res, self.entry, freeze.read_registry(self.root))
+        if self.registered and isinstance(res, dict) and "overrides" in res:  # MG-930 D5
+            problems.append("a registered result carries test overrides")
         if problems:
             for p in problems:
                 print(f"error: invalid analysis result: {p}", file=sys.stderr)
