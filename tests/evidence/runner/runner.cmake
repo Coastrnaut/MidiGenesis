@@ -84,7 +84,8 @@ res = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
 e = freeze.load(root)[0][eid]
 stats.CLUSTER_BOOTSTRAPS = [int(x) for x in (sys.argv[5] if len(sys.argv) > 5 else "").split(",") if x]
 fake = types.SimpleNamespace(method_gate="checked" if e.confirmatory else "skipped", root=root, deviations=[],
-                             passed=lambda *a: None, step=lambda *a: None)
+                             passed=lambda *a: None, step=lambda *a: None,
+                             ctx=types.SimpleNamespace(cluster_bootstraps=[]))  # MG-934 ctx.evidence counts: none here, all via stats
 cluster = rx.Run.check_cluster_counts(fake)
 problems = rx.validate(res, e, freeze.read_registry(root))
 print(json.dumps({"schema": "mg.evidence.result_check/1", "entry": eid,

@@ -76,3 +76,7 @@ pinned)`. Paths of the wording rows are written with `/` after `<SRC>` (Windows 
 | evidence.py wording / run_experiment.wording_problems (row O5) | `mg_evidence result wording` | (this branch) | evidence.r7_result_check, governance.r7_runner_parity |
 | run_experiment.py deviation_report, deviation_summary | `mg_evidence deviations`, `mg_evidence deviation-summary` | (this branch) | evidence.r7_result_check, governance.r7_runner_parity |
 | run_experiment.py endpoint poller (E15) | `mg_evidence_poll run`, `mg_evidence_poll self-test` | (this branch) | evidence.r7_endpoint_poller |
+
+## Note after the main merge of 2026-12-07 (MG-934)
+
+Main changed `Run.check_cluster_counts` to add `ctx.cluster_bootstraps` (counts reported by `mg_evidence entry analyze`, MG-934) to the `stats.CLUSTER_BOOTSTRAPS` list. `mg_evidence result check --clusters` takes the merged list, so the rule is unchanged. The live oracle passes an empty `ctx.cluster_bootstraps` and gives every count through `stats`. The pinned cases do not change.
