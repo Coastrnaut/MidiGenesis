@@ -14,6 +14,24 @@ docs/lab/paper/v2/equivalence-checklist.md section 1. Replaces the power section
 `newcombe_halfwidth`, `spearman_halfwidth`, `retrodesign`, `design_effect`, `effective_n`, `n_for_power`, `mde`,
 `binomial_mde`) and `size_entry` / `freeze_problem` (which freeze.py calls).
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question is answered with the recommended default and
+recorded here as a reversible lead decision.
+
+- Q: Do `reps` and `seed` given to the entry or units form also drive the searches? → A: Yes, exactly as stats.py:
+  the searches use `search_reps = max(1000, reps // 5)` and the same seed (FR-001, FR-002).
+- Q: Does a McNemar design with `search: true` return an MDE? → A: No; `mde` is null, as size_entry gives it, and
+  `n_for_power` searches up to 2000 (FR-005).
+- Q: Which McNemar alternatives are accepted in the design form? → A: `greater` (default, as stats.py), `less` and
+  `two-sided`; any other string exits 2 (FR-004, FR-009).
+- Q: What does the entry form echo as `entry`? → A: The normalized id stats.py prints (`E` + at least two digits, e.g.
+  `E2` and `E-02` both give `E02`); the experiments file path is never echoed (FR-003, FR-012).
+- Q: Are `n_for_power`/`mde` searches run for designs other than wilcoxon, sign and mcnemar? → A: No; `search: true`
+  with another test exits 2, since stats.py defines no search for them (FR-005, FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Size a registered entry exactly as stats.py does (Priority: P1)
@@ -115,7 +133,8 @@ unreadable experiments file. The command refuses with exit 2 and a usage error n
   20261203, z 1.959963984540054, level 0.95, icc 0.3).
 - **FR-005**: For wilcoxon and sign designs with `search: true` the result MUST add `n_for_power` (n_max 1000, as
   size_entry) and `mde` (bisection on [0, 5], tol 0.005), each over the same function, replications and seed; for
-  mcnemar `n_for_power` with n_max 2000.
+  mcnemar `n_for_power` with n_max 2000 and `mde` null. `search: true` with any other test exits 2. McNemar takes
+  `alternative` greater (default), less or two-sided.
 - **FR-006**: Simulated power MUST draw from the Python random.Random port of MG-898 (gauss as CPython 3.12) so that
   every result equals stats.py bit for bit on the primary platform.
 - **FR-007**: The library MUST reproduce every case of tests/r6/stats/power_reference.json within the case tolerance
