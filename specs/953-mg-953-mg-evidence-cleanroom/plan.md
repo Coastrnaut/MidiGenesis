@@ -4,7 +4,7 @@
 
 ## Summary
 
-A port of evidence.py's clean-room driver (scripts/experiments/evidence.py:1346-1521) into the MG-906 evidence tool:
+A port of evidence.py's clean-room driver (scripts/experiments/evidence.py:1346-1510) into the MG-906 evidence tool:
 
 - **Compare mode**: `cleanroom --reference A --candidate B` calls MG-910's `compareReport` and `cleanroomMd` and adds
   evidence.py's compare-mode keys, so the old command line keeps its bytes.
@@ -55,15 +55,15 @@ run-all time; the test stays within 900 s.
 
 | key | file / stream | class | emitter citation | old default kept |
 |---|---|---|---|---|
-| the record itself | docs/lab/engineering/rounds/round6/evidence-build.json | optional | absent until MG-769; written by scripts/experiments/evidence.py:3693-3711 (`freeze_record`), new emitter MG-916 | `{}` (evidence.py:1374) |
+| the record itself | docs/lab/engineering/rounds/round6/evidence-build.json | optional | absent until MG-769; written by scripts/experiments/evidence.py:3693-3711 (`freeze_record`), new emitter MG-916 | `{}` (evidence.py:1374-1375) |
 | `configurations.release` | evidence-build.json | optional | evidence.py:3739-3800 (`freeze_build` writes only the configurations that built) | `{}` |
-| `configurations.release.preset` | evidence-build.json | optional (record absent) | evidence.py:3683 (`config_record` writes `preset` on every path) | `windows-msvc-release` (evidence.py:1375); finding F1: the emitter writes a configure preset here |
-| `configurations.release.clis` | evidence-build.json | optional (record absent) | evidence.py:3688 (`config_record` writes `clis` on every path) | `midigenesis`, `midigenesis_studio_core` (evidence.py:1272) |
-| `buildPresets[].name` / `.configurePreset` | the commit's CMakePresets.json | optional | CMakePresets.json (committed; a build preset may be absent at an old commit) | no configure preset: step configure exit 5 (evidence.py:1379-1382) |
-| `rev-parse` sha | git stdout | required for commit mode | git rev-parse --verify --quiet | empty means `commit` null and step worktree_add exit 2 (evidence.py:1415-1416), kept: this is evidence.py's record, not a silent default |
+| `configurations.release.preset` | evidence-build.json | optional (record absent) | evidence.py:3683 (`config_record` writes `preset` on every path) | `windows-msvc-release` (evidence.py:1376); finding F1: the emitter writes a configure preset here |
+| `configurations.release.clis` | evidence-build.json | optional (record absent) | evidence.py:3688 (`config_record` writes `clis` on every path) | `midigenesis`, `midigenesis_studio_core` (evidence.py:1272, 1377) |
+| `buildPresets[].name` / `.configurePreset` | the commit's CMakePresets.json | optional | CMakePresets.json (committed; a build preset may be absent at an old commit) | no configure preset: step configure exit 5 (evidence.py:1378-1384) |
+| `rev-parse` sha | git stdout | required for commit mode | git rev-parse --verify --quiet | empty means `commit` null and step worktree_add exit 2 (evidence.py:1415-1418), kept: this is evidence.py's record, not a silent default |
 | `worktree list --porcelain`, `branch --list`, `status --porcelain`, `rev-parse HEAD` | git stdout | optional | git (empty output on failure) | `""` (evidence.py:1355-1359), kept |
 | `content_root` | bundle-manifest.json in each bundle | required | MG-910 census (tools/evidence/bundle.cpp `bundleWrite`; evidence.py:509-546) | n/a: a bundle without it fails verify (exit 5, MG-910) |
-| run-all exit code and `<run>/run/bundle.zip` | child process | required | MG-950 run-all (exit 0 only with a written bundle on outcome complete) | missing bundle: step bundle exit 3 (evidence.py:1427-1429) |
+| run-all exit code and `<run>/run/bundle.zip` | child process | required | MG-950 run-all (exit 0 only with a written bundle on outcome complete) | missing bundle: step bundle exit 3 (evidence.py:1428-1431) |
 
 No studio output is read by the clean room itself (run-all and the entry runner class their own keys, MG-950..952).
 A missing required key exits 5 naming the key and the file (spec FR-011); in a run of record that means fix and
@@ -74,13 +74,13 @@ rerun. The equivalence report lists every silent default above with its class.
 | old raise or failure (evidence.py) | line | new record |
 |---|---|---|
 | `Fail(EXIT_USAGE, "cleanroom needs --reference and exactly one of ...")` | 1488 | exit 2, same text on stderr |
-| argparse error (unknown option) | 1480-1483 | exit 2 (usage text from the mg_evidence cli; declared: text differs, code equal) |
+| argparse error (unknown option) | 1481-1484 | exit 2 (usage text from the mg_evidence cli; declared: text differs, code equal) |
 | `Fail(EXIT_IO, "bundle <name> missing")` (compare mode) | 1493 | exit 3, same text |
 | `Fail(EXIT_IO, "reference bundle <name> missing")` (commit mode) | 1401 | exit 3, same text |
 | `Fail(EXIT_IO/EXIT_VALIDATION)` from verify inside compare | 554, 563 | exit 3 / 5 with MG-910's text |
 | `OSError` / `TimeoutExpired` in `step` | 1365-1366 | that step's exit_code -1, the run continues to the finally part |
-| an unexpected exception inside the try block | 1411-1452 | the scope guard still removes the worktree and prunes; the tool then exits 3 with `error: cleanroom internal: <what>` and no report (declared difference: evidence.py printed a traceback with exit 1 after removing the worktree) |
-| `OSError` writing the report | 1514-1516 | exit 3 `error: cannot write <name>` (declared difference: evidence.py died with a traceback) |
+| an unexpected exception inside the try block | 1413-1446 | the scope guard still removes the worktree and prunes; the tool then exits 3 with `error: cleanroom internal: <what>` and no report (declared difference: evidence.py printed a traceback with exit 1 after removing the worktree) |
+| `OSError` writing the report | 1502-1505 | exit 3 `error: cannot write <name>` (declared difference: evidence.py died with a traceback) |
 
 ## Record identity (rule 5.3), declared before merge in the path map
 

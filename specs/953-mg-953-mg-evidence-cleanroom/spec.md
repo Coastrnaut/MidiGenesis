@@ -8,7 +8,7 @@
 
 **Input**: Round 7 plan entry MG-953 (docs/lab/engineering/rounds/round7/round7-plan.md, group OB, Orchestration II):
 port the evidence.py clean-room driver (`cleanroom`, `cleanroom_build`, `checkout_state`, `step`, `cleanroom_md` and
-`cleanroom_main`, scripts/experiments/evidence.py:1346-1521) to the repository's evidence tool: a detached worktree of
+`cleanroom_main`, scripts/experiments/evidence.py:1346-1510) to the repository's evidence tool: a detached worktree of
 a named commit, the record's configurations, no shared build outputs, the pipeline run inside it, then the bundle
 compare of MG-910. Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5: row O7, inputs 5.1,
 record identity 5.3.
@@ -131,7 +131,8 @@ repository root is refused before any process starts.
 
 - **FR-001**: `mg_evidence cleanroom --reference BUNDLE (--candidate BUNDLE | --commit REV [--dev-bin DIR])
   [--report-dir DIR] [--root DIR] [--json]` MUST accept evidence.py cleanroom's options with its usage rules and
-  texts. The root defaults to the current directory (G1 convention for every root option).
+  texts. The root defaults to the current directory (G1 convention for every root option; declared difference: evidence.py
+  defaults to its own repository, so the thin wrapper of MG-964 passes `--root`).
 - **FR-002**: Compare mode (`--candidate`) MUST give the report of MG-910's `bundle compare` with the extra keys of
   evidence.py's compare mode (mode compare, commit null, steps [], worktree null, worktree_removed null,
   main_checkout null), write cleanroom-report.json and cleanroom-report.md to `--report-dir` or

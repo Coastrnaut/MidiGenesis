@@ -28,7 +28,7 @@
 
 - Decision: an RAII scope guard created right after the run folder is made runs `worktree remove --force`, `worktree
   prune`, a recursive delete of `src` if it is still there, a second prune, the empty-folder removal and the after
-  state, in evidence.py's order (1438-1450).
+  state, in evidence.py's order (1435-1446).
 - Rationale: evidence.py's `finally`; a C++ exception or early return must not leave a worktree (SC-004).
 
 ## R5 The preset lookup (finding F1)
