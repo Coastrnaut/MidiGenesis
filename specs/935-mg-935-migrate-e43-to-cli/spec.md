@@ -188,10 +188,10 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
   their classes (D, S, P), the per-field verdicts, the constants census (old Python value vs new value), the failure-path
   cases and the proposed path-map rows (old path, new command, commit and test names); estimates on synthetic inputs are
   not written into it.
-- **FR-014**: Run files and the equivalence report MUST contain no holdout song content and no absolute path (the old
-  bounded-run check), and the report MUST name the oracle commit.
 - **FR-013**: Comparisons MUST use only development, synthetic and planted inputs; never registered evaluation inputs
   in a registered run, out/r6-holdout, its backup or the sealed briefs; the slot never runs E43 in registered mode.
+- **FR-014**: Run files and the equivalence report MUST contain no holdout song content and no absolute path (the old
+  bounded-run check), and the report MUST name the oracle commit.
 
 ### Key Entities
 
