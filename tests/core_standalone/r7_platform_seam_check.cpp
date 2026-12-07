@@ -151,6 +151,14 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     } else {
         CHECK(!mem.ok && mem.privateBytes == 0);
     }
+    const std::optional<std::int64_t> ram = platform::physicalMemoryBytes();
+    CHECK(ram.has_value() && *ram > 0);
+    const std::string compiler = platform::compilerDescription();
+#if defined(_MSC_FULL_VER)
+    CHECK(compiler == "MSVC " + std::to_string(_MSC_FULL_VER));
+#else
+    CHECK(!compiler.empty());
+#endif
     if (const auto brand = platform::cpuBrand()) CHECK(!brand->empty() && brand->front() != ' ' && brand->back() != ' ');
     for (const std::string& exe : platform::otherProcessExeNames()) {
         CHECK(!exe.empty());
