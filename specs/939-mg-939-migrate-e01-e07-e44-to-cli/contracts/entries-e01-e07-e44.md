@@ -30,3 +30,9 @@
 - E44: `result.commands[].id`; validity matrix `result.pieces[0].piece_sha256|values`, `result.columns`,
   `result.skipped`, `result.manifest.metric_registry_size`, `result.engine_family.engine_cells|substituted|
   kept_declared|fallback|authored_cells|own_engine|fallbacks[].refusing_engine|diagnostic|notes_sha256`.
+
+## Optional keys (FR-018, FR-019)
+
+- smf diff `result.first_difference` is required and null when identical. E44 `result.engine_family` is present
+  only with `--engine-family` (absent for recorded plans run without a family, per the MG-897 schema). The E44
+  census and label keys follow the C29-fixed reading once C29 is on main. Every other key above is required.

@@ -25,3 +25,8 @@ The chain stops at the first unobserved step, as today. Declared: `smf dump --in
 - catalog `result.commands[].id`; cards `result.cards[].id`, `.definition.formula|scope|unknown_when`;
   analyze `result.report.metrics[].id|value|unknown`; export `result.files[0].name`; smf dump `result.notes`;
   lab perturb `result.status`, `result.moved`.
+
+## Optional keys (FR-018)
+
+- analyze `result.report.metrics[].unknown`: optional per the analyze schema (absent = known); `value` is required
+  (null emitted for unknown metrics is kept). Every other key above is required.

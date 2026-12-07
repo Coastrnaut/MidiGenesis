@@ -140,6 +140,8 @@ merge.
 - E07: the decompile path is not_estimable whether or not a command mentioning decompile exists (two reason texts).
 - E44: a metric unknown on more than 20% of realisations or constant is excluded and listed; an undefined bootstrap
   replicate is counted, not dropped silently.
+- A recorded studio result that lacks a required key: technical failure naming the key and the recorded file (no
+  default, no dropped row); an empty value the product emitted (empty list, null, empty string) is kept as is.
 - No registered entry runs on registered inputs in this feature; the holdout, its backup and the sealed briefs are
   never read.
 
@@ -218,6 +220,11 @@ merge.
   [], null or "", no row dropped when a key is missing): a missing required key is a runner technical failure whose
   diagnostic names the key and the recorded file; an empty value the product emitted is reported as is. Each entry
   gets one planted missing-key case that fails (lead rule 2026-12-07, research condition 9).
+  Keys that the product's documented output schema marks optional (for example a metric's `unknown` flag) are read
+  with the schema's stated meaning and listed per entry in the contract; every other key read is required. Where the
+  old script defaulted a missing key, the planted missing-key case is the one intended old/new difference: the
+  equivalence report lists it as rule-driven (old default, new technical failure) and it is excluded from the
+  per-field comparison, which runs only on real-shaped inputs that carry every required key.
 - **FR-019**: E44's census and labels MUST port the behaviour fixed by chore C29 once C29 is on main (implementation
   waits for it; the report says so).
 
@@ -238,7 +245,8 @@ merge.
 - **SC-002**: 100% of compared fields on the allowed inputs are identical or within the Track B tolerance where only
   floating-point order differs; 0 fields different.
 - **SC-003**: Per entry 3 of 3 failure-path cases match old and new; 5 of 5 recorded-input refusals and the extra and
-  reordered call cases give their record.
+  reordered call cases give their record; 1 of 1 planted missing-key case fails with a diagnostic naming the key
+  and the file.
 - **SC-004**: 100% of registered constants of each entry appear in `describe` with the old value; 2 of 2 planted
   override cases per entry are refused.
 - **SC-005**: Each pinned behaviour has its own passing test; the six named tests pass and `freeze --check` passes.
@@ -246,7 +254,8 @@ merge.
 ## Assumptions
 
 - MG-907 and MG-909 are on main before implementation; MG-917 (`studio smf dump|diff`), MG-897 (engine families) and
-  the statistics features MG-901/902 are on main. Until MG-907/909 land only specify..analyze run.
+  the statistics features MG-901/902 are on main. MG-907/909 are on main since
+  4b6e6d62c; implementation waits for M1's shared entry files, and E44's census and labels also for chore C29 (FR-019).
 - The shared M1 design D1-D9 applies (specs/930-mg-930-migrate-e02-to-cli/research.md).
 - E01's core-release and fp-fast-probe arms run, in dry runs, on the slot's binaries for those configurations where
   present; a missing configuration exercises the not_estimable path.

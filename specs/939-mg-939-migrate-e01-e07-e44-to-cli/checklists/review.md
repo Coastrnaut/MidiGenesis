@@ -67,3 +67,18 @@ B1/B2
 
 - 29/29 met after two fixes: CHK021 (spec edge case for a package without export_report.json) and CHK025 (plan K7
   quantifies the E44 test-mode resamples 200 and shuffles 50).
+
+## No silent defaults and C29 (FR-018, FR-019), added 2026-12-07
+
+- [x] CHK030 Is the missing-key behaviour defined (technical failure naming key and file) and distinguished from emitted empty values? [Clarity, Spec §FR-018, §Edge Cases]
+- [x] CHK031 Are optional keys (for example E44 `engine_family` without a family) separated from required keys? [Completeness, Contracts §Optional keys]
+- [x] CHK032 Is the FR-018 vs old-equality conflict resolved (planted missing-key case is rule-driven and excluded from the per-field comparison)? [Consistency, Spec §FR-018, §SC-002]
+- [x] CHK033 Is the dependency of E44's census and labels on chore C29 stated as a precondition, with the report naming it? [Dependency, Spec §FR-019, §Assumptions]
+- [x] CHK034 Is one planted missing-key case per entry a measurable criterion? [Measurability, Spec §SC-003]
+
+## Re-review notes (2026-12-07, after FR-018 and FR-019)
+
+- CHK019, CHK023, CHK026 and CHK029 were re-evaluated and failed before the fixes: no missing-key failure path, no
+  optional-key list, SC-003 without the planted case, and no C29 precondition in the assumptions. Fixes: FR-018
+  covers optional keys and the rule-driven difference, there is a new edge case, SC-003 has the planted case, the
+  contract lists optional keys and the assumptions name 4b6e6d62c and C29. All 34 items met.

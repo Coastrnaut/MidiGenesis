@@ -121,6 +121,8 @@ allowed classes before merge.
   `not_reached`; a writer identity that moves a metric marks all nine cells `writer_moved`.
 - E64 on a build without `studio analyze` or `studio export`: not_estimable with a `no_command` coverage row for
   every planned cell (null and nine perturbation cells per song), as today.
+- A recorded studio result that lacks a required key: technical failure naming the key and the recorded file (no
+  default, no dropped row); an empty value the product emitted (empty list, null, empty string) is kept as is.
 - No registered entry runs on registered inputs in this feature; the R6-004 songs are not used for E03 (D and S only)
   or E64 (S only).
 
@@ -206,6 +208,11 @@ allowed classes before merge.
   [], null or "", no row dropped when a key is missing): a missing required key is a runner technical failure whose
   diagnostic names the key and the recorded file; an empty value the product emitted is reported as is. Each entry
   gets one planted missing-key case that fails (lead rule 2026-12-07, research condition 9).
+  Keys that the product's documented output schema marks optional (for example a metric's `unknown` flag) are read
+  with the schema's stated meaning and listed per entry in the contract; every other key read is required. Where the
+  old script defaulted a missing key, the planted missing-key case is the one intended old/new difference: the
+  equivalence report lists it as rule-driven (old default, new technical failure) and it is excluded from the
+  per-field comparison, which runs only on real-shaped inputs that carry every required key.
 
 ### Key Entities
 
@@ -226,7 +233,8 @@ allowed classes before merge.
 - **SC-002**: 100% of compared fields on the allowed inputs are identical or within the reproduction-rules tolerance
   (floating-point order only); 0 fields are different.
 - **SC-003**: Per entry, 3 of 3 failure-path cases give the same records old and new, and 5 of 5 recorded-input
-  refusal cases plus the extra and reordered call cases give their record.
+  refusal cases plus the extra and reordered call cases give their record; 1 of 1 planted missing-key case fails with
+  a diagnostic naming the key and the file.
 - **SC-004**: 100% of registered constants of each entry appear in `describe` with the old value; 2 of 2 planted
   override cases per entry are refused.
 - **SC-005**: Each pinned behaviour has its own passing test; the four named tests pass and `freeze --check` passes.
@@ -235,7 +243,8 @@ allowed classes before merge.
 
 - MG-907 (equiv comparator and export) and MG-909 (recording step, refusals, call-log check) are on main before
   implementation; MG-917/918/919 (`studio smf`, `plan set`, `lab perturb`, `smf write`) and the statistics features
-  MG-899/901/902 are on main. Until MG-907/909 land only specify..analyze run (pipelined Spec Kit rule).
+  MG-899/901/902 are on main. MG-907/909 are on main since 4b6e6d62c;
+  implementation waits only for M1's shared entry files (pipelined Spec Kit rule).
 - The shared design D1-D9 of M1 (specs/930-mg-930-migrate-e02-to-cli/research.md) applies: `mg_evidence entry
   describe|analyze`, steps.json, Python-compatible JSON, the merge-base oracle and planted roots.
 - E03's old test-time seed list (the first three run seeds) and song list are overridden only in test mode for dry

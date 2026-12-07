@@ -68,3 +68,17 @@ checklist (section 1 conditions 1-9, rows E03/E64, section 5.5, row O10) and pla
 
 - 31/31 met after one fix: CHK022 found no requirement for E64 without `analyze`/`export`; an edge case now states
   the `no_command` coverage record.
+
+## No silent defaults (FR-018), added 2026-12-07
+
+- [x] CHK032 Is the missing-key behaviour defined (technical failure naming key and file, no default, no dropped row) and distinguished from an empty value the product emitted? [Clarity, Spec §FR-018, §Edge Cases]
+- [x] CHK033 Is the set of optional keys (read per the documented schema) separated from required keys per entry? [Completeness, Spec §FR-018, Contracts §Optional keys]
+- [x] CHK034 Is the conflict between FR-018 and "same records old and new" resolved (the planted missing-key case as the one rule-driven difference, excluded from the per-field comparison)? [Consistency, Spec §FR-018, §SC-002]
+- [x] CHK035 Is one planted missing-key case per entry a measurable criterion? [Measurability, Spec §SC-003]
+
+## Re-review notes (2026-12-07, after FR-018)
+
+- CHK019, CHK024, CHK028 and CHK031 were re-evaluated against FR-018 and failed before the fixes: no missing-key edge
+  case, no optional-key list, SC-003 without the planted missing-key case, and the assumptions still said MG-907/909
+  were not on main. Fixes: FR-018 now covers optional keys and the rule-driven difference, there is a new edge case,
+  SC-003 has the planted case, the contracts list optional keys and the assumptions name 4b6e6d62c. All 35 items met.
