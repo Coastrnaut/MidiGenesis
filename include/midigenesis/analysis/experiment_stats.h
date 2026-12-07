@@ -57,6 +57,7 @@ double plainSum(const std::vector<double>& v);
 // Python repr(float) and format(x, "g").
 std::string pyRepr(double x);
 std::string pyFormatG(double x);
+std::string pyFormatG(double x, int precision);  // format(x, ".<precision>g") (MG-904)
 // True when a JSON value counts as a number for stats.py's `isinstance(x, (int, float))` (bools included).
 bool isPyNumber(const Json& v);
 double pyNumber(const Json& v);  // float(x) of such a value
@@ -293,5 +294,21 @@ std::optional<std::string> normalizeEntryId(const std::string& given);
 std::optional<std::string> entryField(const std::string& fileText, const std::string& id,
                                       const std::string& field = "Units, sample size and power or precision");
 std::string pyReprString(const std::string& s);  // Python repr() of a str (UTF-8)
+
+// ---------------------------------------------------------------- multiverse / specification curve (MG-904)
+// Python json.dumps(value, sort_keys=True, ensure_ascii=True): indent < 0 gives separators (",", ":"); indent >= 0 the
+// indented form (item separator ",", key separator ": "); floats as repr, NaN/Infinity as Python writes them.
+std::string pyJsonDumps(const Json& value, int indent);
+std::string pyFormatFixed(double x, int digits);   // f"{x:.<digits>f}"
+std::string htmlEscape(const std::string& s);      // html.escape(s, quote=True)
+std::string pyStr(const Json& v);                  // str(x) of a parsed JSON value
+std::string pyReprJson(const Json& v);             // repr(x) of a parsed JSON value
+std::string sha256Text(const std::string& bytes);  // hashlib.sha256(bytes).hexdigest()
+// stats.py `validate_multiverse(decl, rows)`: the problems, empty when valid. Throws std::runtime_error where stats.py
+// would raise (a raw row that is not an object, dimensions that are not a list).
+std::vector<std::string> validateMultiverse(const Json& decl, const Json& rows);
+// stats.py `specification_curve(decl, rows, frozen_estimate, frozen_source)` (mg.multiverse.curve/1).
+Json specificationCurve(const Json& decl, const Json& rows, const Json& frozenEstimate, const std::string& frozenSource = "declaration");
+std::string curveSvg(const Json& curve);           // stats.py `curve_svg(curve)`, byte for byte
 
 }  // namespace mg::xstats

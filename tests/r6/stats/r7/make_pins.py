@@ -245,9 +245,64 @@ def power_pins():
     return {"schema": "mg.stats.r7.pins.power/1", "generator": "tests/r6/stats/r7/make_pins.py", "calls": out}
 
 
+def multiverse_synthetic():
+    """MG-904 edge tables (dev inputs): first_seed with missing seeds, cluster_percentile with min_clusters below and
+    above, a specification without a usable unit, all-equal estimates, numeric units and clusters."""
+    rows = [{"unit": "a", "seed": 3, "status": "ok", "values": {"v": 5.0}, "cluster": "k1"},
+            {"unit": "a", "seed": 1, "status": "technical_failure", "values": {"v": None}, "cluster": "k1"},
+            {"unit": "a", "seed": 2, "status": "ok", "values": {"v": 9.0}, "cluster": "k1"},
+            {"unit": "b", "seed": 2, "status": "ok", "values": {"v": None}, "cluster": "k2"},
+            {"unit": "b", "seed": 4, "status": "ok", "values": {"v": -1.0}, "cluster": "k2"},
+            {"unit": "c", "status": "ok", "values": {"v": 4.0}},
+            {"unit": "c", "status": "ok", "values": {"v": 6.0}},
+            {"unit": 7, "seed": 1.5, "status": "ok", "values": {"v": 2}, "cluster": None},
+            {"unit": "d", "seed": 1, "status": "ok", "values": {"v": 0.0}, "cluster": "k2"}]
+    dims = [{"name": "aggregation", "options": ["seed_mean", "first_seed", "seed_median"], "preregistered": "seed_mean"},
+            {"name": "interval", "options": ["percentile", "cluster_percentile", "bca"], "preregistered": "percentile"},
+            {"name": "zeros", "options": ["drop", "pratt"], "preregistered": "pratt"},
+            {"name": "unknown", "options": ["exclude", "pessimistic", "incomparable"], "preregistered": "exclude"},
+            {"name": "exclusions", "options": ["as_registered", "failures_as_failures"], "preregistered": "as_registered"}]
+    base = {"schema": "mg.multiverse.declaration/1", "entry": "E-planted", "primary": "P9", "raw": "raw.json",
+            "raw_sha256": "0" * 64, "resamples": 99, "failure_value": -7}
+    empty = [{"unit": "z", "status": "technical_failure", "values": {"v": None}},
+             {"unit": "y", "status": "ok", "values": {"v": None}}]
+    flat = [{"unit": "u%d" % i, "seed": 1, "status": "ok", "values": {"v": 2.0}} for i in range(5)]
+    return [
+        ("d1_min_clusters_above", dict(base, dimensions=dims, min_clusters=12), rows, 1.0),
+        ("d1_min_clusters_below", dict(base, dimensions=dims, min_clusters=2), rows, -0.5),
+        ("no_usable_unit", dict(base, dimensions=[dims[3], dims[4]], resamples=50), empty, 1),
+        ("all_equal", dict(base, dimensions=[{"name": "test", "options": ["wilcoxon", "sign", "permutation"],
+                                              "preregistered": "sign"}], resamples=40), flat, 2.0),
+        ("unicode_names", dict(base, entry="E-é", primary="P_ü.1", dimensions=[dims[0]], resamples=30), rows, 0.0),
+    ]
+
+
+def multiverse_pins():
+    """MG-904: sha256 of json.dumps(specification_curve, indent=2, sort_keys=True) and of curve_svg for every planted case
+    of multiverse_reference.json (the declaration as stored, frozen from the case) and the synthetic tables above."""
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "multiverse_reference.json").read_text(encoding="utf-8"))
+    out = []
+
+    def pin(name, decl, rows, frozen, inline):
+        curve = S.specification_curve(decl, rows, frozen)
+        item = {"name": name, "frozen_estimate": frozen, "problems": S.validate_multiverse(decl, rows),
+                "curve_sha256": hashlib.sha256(json.dumps(curve, indent=2, sort_keys=True).encode("utf-8")).hexdigest(),
+                "svg_sha256": hashlib.sha256(S.curve_svg(curve).encode("utf-8")).hexdigest(),
+                "label": curve["summary"]["label"], "n": curve["summary"]["n"], "sampled": curve["sampled"]}
+        if inline:
+            item.update(declaration=decl, rows=rows)
+        out.append(item)
+    for name, case in ref["cases"].items():
+        pin(name, case["declaration"], case["raw"]["rows"], case["frozen_estimate"], False)
+    for name, decl, rows, frozen in multiverse_synthetic():
+        pin(name, decl, rows, frozen, True)
+    return {"schema": "mg.stats.r7.pins.multiverse/1", "generator": "tests/r6/stats/r7/make_pins.py",
+            "reference": "tests/r6/stats/multiverse_reference.json", "cases": out}
+
+
 def all_pins():
     return {"math.json": math_pins(), "sum.json": sum_pins(), "repr.json": repr_pins(), "rng.json": rng_pins(),
-            "draw_order.json": draw_order_pins(), "power.json": power_pins()}
+            "draw_order.json": draw_order_pins(), "power.json": power_pins(), "multiverse.json": multiverse_pins()}
 
 
 def text(doc):

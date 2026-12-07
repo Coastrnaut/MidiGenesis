@@ -7,6 +7,7 @@
 //   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
 //   r7_stats_check proportion <reference dir> core.r7_stats_proportion (MG-900; plus Python-integer rounding cases)
 //   r7_stats_check power <pins dir> <power_reference.json>   core.r7_stats_power (MG-903)
+//   r7_stats_check multiverse <pins dir> <multiverse_reference.json> <data dir>   core.r7_stats_multiverse (MG-904)
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -611,6 +612,74 @@ int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-904 multiverse / specification curve
+// The curve's indent-2 json.dumps bytes and the SVG bytes hash to the stats.py pins (same keys, types and float bits);
+// planted labels from multiverse_reference.json; baseline identity on the hand-built tables (FR-008).
+int multiverseChecks(const std::string& pinsDir, const std::string& referencePath, const std::string& dataDir) {
+    using namespace mg::xstats;
+    mg::Json pins, ref;
+    if (!loadJson(pinsDir + "/multiverse.json", pins) || !loadJson(referencePath, ref)) {
+        std::fprintf(stderr, "r7_stats_multiverse: cannot read %s/multiverse.json or %s\n", pinsDir.c_str(), referencePath.c_str());
+        return 1;
+    }
+    int cases = 0;
+    for (const auto& c : pins["cases"].asArray()) {
+        ++cases;
+        const std::string name = c["name"].asString();
+        const bool inline_ = c.contains("declaration");
+        const mg::Json decl = inline_ ? c["declaration"] : ref["cases"][name]["declaration"];
+        const mg::Json rows = inline_ ? c["rows"] : ref["cases"][name]["raw"]["rows"];
+        try {
+            const auto problems = validateMultiverse(decl, rows);
+            mg::Json got = mg::Json::array();
+            for (const auto& x : problems) got.push(mg::Json(x));
+            expect(got == c["problems"], name + ": validate_multiverse " + got.dump() + " vs " + c["problems"].dump());
+            const mg::Json curve = specificationCurve(decl, rows, c["frozen_estimate"]);
+            expect(mg::sha256Hex(pyJsonDumps(curve, 2)) == c["curve_sha256"].asString(), name + ": curve differs from stats.py:\n" + pyJsonDumps(curve, 2).substr(0, 3000));
+            expect(mg::sha256Hex(curveSvg(curve)) == c["svg_sha256"].asString(), name + ": svg differs from stats.py:\n" + curveSvg(curve).substr(0, 1500));
+            if (!inline_) {
+                const mg::Json& rc = ref["cases"][name];
+                const mg::Json& s = curve["summary"];
+                if (rc.contains("expected_label")) expect(s["label"].asString() == rc["expected_label"].asString(), name + ": label from construction");
+                if (rc.contains("expected_same_sign_share"))
+                    expect(std::fabs(s["same_sign_share"].asDouble() - rc["expected_same_sign_share"].asDouble()) < 1e-12, name + ": same-sign share");
+                expect(s["n"].asInt() == rc["expected_n"].asInt(), name + ": n");
+                if (rc.contains("expected_n_full")) expect(curve["n_full"].asInt() == rc["expected_n_full"].asInt() && curve["sampled"].asBool(), name + ": sample");
+            }
+        } catch (const std::exception& e) {
+            expect(false, name + ": raised " + e.what());
+        }
+    }
+    for (const char* file : {"multiverse-baseline-hl.json", "multiverse-baseline-mean.json"}) {
+        mg::Json doc;
+        expect(loadJson(dataDir + "/" + file, doc), std::string(file) + " readable");
+        const mg::Json curve = specificationCurve(doc["declaration"], doc["raw"]["rows"], doc["declaration"]["frozen_estimate"]);
+        int prereg = 0;
+        for (const auto& sp : curve["specifications"].asArray())
+            if (sp["preregistered"].asBool()) {
+                ++prereg;
+                expect(sp["estimate"].isDouble() && sp["estimate"].asDouble() == doc["declaration"]["frozen_estimate"].asDouble(),
+                       std::string(file) + ": preregistered estimate " + sp["estimate"].dump() + " != frozen " + doc["declaration"]["frozen_estimate"].dump());
+            }
+        expect(prereg == 1, std::string(file) + ": one preregistered specification");
+    }
+    // formatting helpers (Python format specs and html.escape)
+    expect(pyFormatG(0.000123456, 3) == "0.000123" && pyFormatG(12345.0, 3) == "1.23e+04" && pyFormatG(-0.0, 3) == "-0" && pyFormatG(100.0, 3) == "100" &&
+               pyFormatG(1000.0, 3) == "1e+03" && pyFormatG(0.00001234, 3) == "1.23e-05",
+           "format .3g");
+    expect(pyFormatFixed(2.675, 2) == "2.67" && pyFormatFixed(-0.0001, 2) == "-0.00" && pyFormatFixed(720.0, 0) == "720", "format .2f/.0f");
+    expect(htmlEscape("a<b>&\"'") == "a&lt;b&gt;&amp;&quot;&#x27;", "html.escape");
+    expect(pyJsonDumps(mg::Json::parse(R"({"b": [1, 2.0, "\u00e9\ud83c\udfb5"], "a": {}, "c": []})").value(), -1) ==
+               R"({"a":{},"b":[1,2.0,"\u00e9\ud83c\udfb5"],"c":[]})",
+           "json.dumps compact with ensure_ascii");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_multiverse: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_multiverse: OK (%d curves and SVGs equal to stats.py, 2 baseline tables, %d checks)\n", cases, checked);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
@@ -631,6 +700,8 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return referenceFiles(argv[2], {"percentile_bootstrap_ci", "cluster_bootstrap_ci"}, "r7_stats_bootstrap");
         if (mode == "power" && argc >= 4)  // MG-903: <pins dir> <power_reference.json>
             return powerChecks(argv[2], argv[3]);
+        if (mode == "multiverse" && argc >= 5)  // MG-904: <pins dir> <multiverse_reference.json> <data dir>
+            return multiverseChecks(argv[2], argv[3], argv[4]);
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");

@@ -829,6 +829,11 @@ set_tests_properties(core.r7_stats_bootstrap PROPERTIES PASS_REGULAR_EXPRESSION 
 add_test(NAME core.r7_stats_power COMMAND mg_core_tests r7_stats_check power "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/power_reference.json")
 set_tests_properties(core.r7_stats_power PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_power: OK" TIMEOUT 600)
+# MG-904: specification curves and SVGs against stats.py pins (pins/multiverse.json), planted labels and the hand-built
+# baseline tables (tests/r6/stats/r7/data/multiverse-baseline-*.json)
+add_test(NAME core.r7_stats_multiverse COMMAND mg_core_tests r7_stats_check multiverse "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/multiverse_reference.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/data")
+set_tests_properties(core.r7_stats_multiverse PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_multiverse: OK" TIMEOUT 600)
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).

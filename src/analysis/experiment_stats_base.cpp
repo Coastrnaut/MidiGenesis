@@ -162,6 +162,22 @@ std::string pyFormatG(double x) {
     return pythonForm(std::signbit(x), digits, e, 6, false);
 }
 
+std::string pyFormatG(double x, int precision) {  // MG-904: format(x, ".<precision>g")
+    if (std::isnan(x)) return "nan";
+    if (std::isinf(x)) return x > 0 ? "inf" : "-inf";
+    if (x == 0.0) return std::signbit(x) ? "-0" : "0";
+    char buf[64];
+    auto res = std::to_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::scientific, precision - 1);
+    std::string s(buf, res.ptr);
+    const auto epos = s.find('e');
+    const int e = std::atoi(s.c_str() + epos + 1);
+    std::string digits;
+    for (char ch : s.substr(0, epos))
+        if (ch != '.') digits.push_back(ch);
+    while (digits.size() > 1 && digits.back() == '0') digits.pop_back();
+    return pythonForm(std::signbit(x), digits, e, precision, false);
+}
+
 bool isPyNumber(const Json& v) { return v.isNumber() || v.type() == Json::Type::Bool; }
 
 double pyNumber(const Json& v) {

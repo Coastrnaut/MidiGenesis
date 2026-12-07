@@ -928,6 +928,7 @@ void addStatsCommands(Registry& r) {
     bs.songOptional = true;
     r.add(std::move(bs));
     addStatsPowerCommand(r);       // MG-903 (studio_stats_power.cpp)
+    addStatsMultiverseCommand(r);  // MG-904 (studio_stats_multiverse.cpp)
 }
 
 }  // namespace mg::studio
