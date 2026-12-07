@@ -118,7 +118,6 @@ test_responsive_layout  # MAC-TEST-026 cause B, engineering/UX decision: macOS f
 test_responsive_layout_150  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
 test_responsive_layout_200  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
 test_role_task_cards_panel  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
-test_start_screen  # MAC-TEST-026 cause A, Mac (Darwin-only test fix): no Alt mnemonics on macOS
 perf.workspace_scale_smoke  # MAC-TEST-018 class, engineering fix round: workspace_scale_bench not found where the script looks; recheck after the fix round
 test_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
 test_accessibility_review  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
