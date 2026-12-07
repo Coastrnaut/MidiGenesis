@@ -29,7 +29,12 @@ endfunction()
 
 macro(expect cond label)
     math(EXPR n_checks "${n_checks} + 1")
-    if(NOT (${cond}))
+    # the condition is one string here: evaluate it as code so its words become if() arguments
+    set(_expect_ok FALSE)
+    cmake_language(EVAL CODE "if(${cond})
+set(_expect_ok TRUE)
+endif()")
+    if(NOT _expect_ok)
         list(APPEND failures "${label}")
         message(STATUS "FAIL: ${label}")
     endif()

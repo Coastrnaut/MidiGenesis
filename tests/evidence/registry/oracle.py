@@ -31,7 +31,7 @@ def registry(args):
         if verb == "write":
             text = EV.dumps(EV.generate(root))
             path.write_bytes(text.encode("utf-8"))
-            doc = {"written": path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path),
+            doc = {"written": path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix(),
                    "sha256": EV.sha256(text.encode("utf-8")), "entries": len(json.loads(text)["entries"])}
         else:
             reg = EV.load_registry(path)
@@ -41,6 +41,10 @@ def registry(args):
                 doc = {"order": EV.order(reg)}
             else:
                 only = option(args, "--entry")
+                if only:
+                    only = only.upper().replace("E-", "E")
+                    if only not in {e["id"] for e in reg["entries"]}:
+                        raise EV.Fail(EV.EXIT_USAGE, f"--entry {option(args, '--entry')}: not a registered entry")
                 entries = []
                 for e in reg["entries"]:
                     if only and e["id"] != only:

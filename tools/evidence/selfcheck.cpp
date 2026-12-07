@@ -259,7 +259,10 @@ std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const
         cmd = {pathToUtf8(exePath(folder, "midigenesis_studio_core")), "--version", "--json"};
     }
     const fs::path observer = o.observer ? *o.observer : exePath(programDir(), "mg_repo_check");
-    std::vector<std::string> args = {"offline-probe", "watch", "--allow-loopback", "--timeout", "120", "--"};
+    // --root: mg_repo_check otherwise looks for CMakePresets.json above the current folder (a planted root has none);
+    // the observer reads no repository file in watch mode.
+    std::vector<std::string> args = {"offline-probe", "--root", pathToUtf8(root), "watch", "--allow-loopback",
+                                     "--timeout", "120", "--"};
     args.insert(args.end(), cmd.begin(), cmd.end());
     mg::Json probe;
     std::string observerError;
