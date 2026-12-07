@@ -6,7 +6,7 @@ render_cli_reference, is unchanged in this branch. The oracle is evidence.py its
 tests/evidence/build_record/build_record.cmake runs `python -I scripts/experiments/evidence.py build-check <which>
 --root <copy>` and `build-freeze <args> --root <copy>` on the same planted copy as `mg_evidence build ...` (every
 check is read-only). `-DMODE=live -DUPDATE=ON` pinned the records into tests/evidence/build_record/expected/
-(VERDICT_COUNT files). evidence.r7_build_record compares against those pins without Python;
+(40 files: 38 evidence.py records and the two mg_evidence-only usage records). evidence.r7_build_record compares against those pins without Python;
 governance.r7_build_record_parity runs evidence.py live whenever Python is found.
 
 A record is the exit code, stdout and stderr with CRLF turned into LF. Commit ids are written as `<label>` (full) and
@@ -28,7 +28,18 @@ tests/fixtures/r6/holdout/ is read or written (the record names the path only); 
 
 ## Verdicts
 
-VERDICTS_TABLE
+| case group | result |
+|---|---|
+| build check record: pre_freeze, not JSON (exit 5), `{}`, a list, mixed field faults, history_missing, ok after a docs-only commit, build inputs after the freeze (six paths over two commits; tests/, docs/ and srcx/ ignored) | equal (8/8) |
+| build check after-products: pre_freeze, ok, predecessor_open (open state; revision not in the history), checked_list_differs, ledger missing (exit 3), no MG-769 entry (exit 5), history_missing | equal (8/8) |
+| build check configurations: pre_freeze, ok, absolute_path_in_record, fp_split_wrong, qt_split_wrong, compiler_differs, built_outside_bin_root, parser_inputs_undecided (two forms), runner_check_failed (empty local bin root) | equal (10/10) |
+| build freeze --check-only: preconditions_ok (main, HEAD~1), refused_commit_not_on_main, refused_preconditions (open plus unknown revision; not an ancestor; preconditions removed), refused_parser_inputs (pending plus unknown merge commit; file removed), ledger removed (exit 3), ledger not JSON (exit 5), unknown --commit (exit 2), --check-only with --rebuild (exit 2) | equal (12/12) |
+| build freeze without --check-only, with --rehearse | exit 2 naming evidence.py (mg_evidence only, 2/2) |
+| cli.md: generator --write, fresh check OK, edited file reported stale | passed (3/3) |
+| cli.md bytes: generator output against `evidence.py cli-reference write --program midigenesis_ws` | equal (live, 1/1) |
+
+Live run 2026-12-07 (Python 3.12.10): `r7_build_record_parity: OK (44 cases, mode live)`; pinned: `r7_build_record: OK
+(43 cases, mode pinned)` (the byte comparison needs Python and midigenesis_ws).
 
 ## Known differences
 

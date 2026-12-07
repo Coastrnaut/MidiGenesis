@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "after-products",
+  "outcome": "ok",
+  "problems": []
+}
+evidence build after-products: OK
