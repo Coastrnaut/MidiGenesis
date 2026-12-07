@@ -16,8 +16,9 @@ struct ProcResult {
     std::string err;   // stderr bytes (empty for git)
 };
 
-// git -C <root> <args...>; stdout captured, stderr discarded.
-ProcResult runGit(const std::filesystem::path& root, const std::vector<std::string>& args);
+// git -C <root> <args...>; stdout captured (binary), stderr discarded; stdin text optional (cat-file --batch).
+ProcResult runGit(const std::filesystem::path& root, const std::vector<std::string>& args,
+                  const std::optional<std::string>& stdinText = std::nullopt);
 // <program> <args...> in <cwd>; stdout and stderr captured.
 ProcResult runProgram(const std::string& program, const std::vector<std::string>& args,
                       const std::filesystem::path& cwd, const std::optional<std::string>& stdinText = std::nullopt);

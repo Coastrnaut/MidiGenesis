@@ -6,8 +6,9 @@
 
 namespace mgevidence {
 
-ProcResult runGit(const std::filesystem::path& root, const std::vector<std::string>& args) {
-    const auto r = mgledger::runGit(root, args);
+ProcResult runGit(const std::filesystem::path& root, const std::vector<std::string>& args,
+                  const std::optional<std::string>& stdinText) {
+    const auto r = mgledger::runGit(root, args, stdinText);
     return {r.rc, r.out, {}};
 }
 

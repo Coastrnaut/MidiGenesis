@@ -4,8 +4,11 @@
 
 #include "cli.h"
 
+#include <vector>
+
 namespace mgevidence {
 
-Command canonCommand();  // MG-906
+Command canonCommand();                // MG-906
+std::vector<Command> equivCommands();  // MG-907 (equiv.h)
 
 }  // namespace mgevidence

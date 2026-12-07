@@ -4,7 +4,9 @@
 namespace mgevidence {
 
 std::vector<Command> builtinCommands() {
-    return {canonCommand()};
+    std::vector<Command> all = {canonCommand()};
+    for (auto& c : equivCommands()) all.push_back(std::move(c));
+    return all;
 }
 
 }  // namespace mgevidence
