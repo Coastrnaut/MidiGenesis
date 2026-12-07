@@ -6,7 +6,8 @@
 |---|---|---|
 | method | all | spearman, kendall, icc, auc, cliff, kappa, cluster_mean_t, matrix, mtmm |
 | x, y | spearman, kendall | lists of finite numbers (no booleans) |
-| clusters | spearman, kendall (lists of [x, y] pairs); cluster_mean_t (lists of values) | |
+| pair_clusters | spearman, kendall (per cluster, lists of [x, y] pairs; stats.py `clusters=`) | |
+| clusters | cluster_mean_t (lists of values) | |
 | interval | spearman, kendall | boolean; bootstrap row |
 | groups | icc | list of lists of values |
 | high, low | auc, cliff | lists of values |

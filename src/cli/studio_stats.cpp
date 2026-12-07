@@ -233,20 +233,21 @@ CatalogInfo pairedCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
-        "diffs": {"type": "array", "description": "paired differences (non-finite and non-numeric entries are dropped, as stats.py _finite)"},
-        "clusters": {"type": "array", "items": {"type": "array"}, "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap"},
+        "diffs": {"type": "array", "items": {"type": "number"}, "description": "paired differences (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
+        "clusters": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
         "test": {"type": "string", "enum": ["wilcoxon", "sign", "permutation"]},
         "zero_method": {"type": "string", "enum": ["wilcox", "pratt", "drop"]},
         "alternative": {"type": "string", "enum": ["two-sided", "greater", "less"]},
         "hl": {"type": "boolean"},
         "resamples": {"type": "integer", "minimum": 1},
         "seed": {"type": "integer", "minimum": 0},
-        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
-        "mde_power": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
-        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "level": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"},
+        "mde_power": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"},
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"},
         "reps": {"type": "integer", "minimum": 1},
-        "tost_margin": {"type": "number", "exclusiveMinimum": 0}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "test", "method", "alternative", "n", "pairs", "zeros", "p_two_sided", "p_greater", "p_less", "p", "test_result", "estimable"],
+        "tost_margin": {"type": "number", "minimum": 0, "description": "a positive number (0 is refused)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "test", "method", "alternative", "n", "pairs", "zeros", "test_result", "estimable"],
+        "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
         "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.paired/1"]},
         "test": {"type": "string", "enum": ["wilcoxon", "sign", "permutation"]},
@@ -254,8 +255,6 @@ CatalogInfo pairedCatalog() {
         "alternative": {"type": "string"},
         "zero_method": {"type": "string"},
         "n": {"type": "integer"}, "pairs": {"type": "integer"}, "zeros": {"type": "integer"},
-        "p_two_sided": {"type": ["number", "null"]}, "p_greater": {"type": ["number", "null"]}, "p_less": {"type": ["number", "null"]},
-        "p": {"type": ["number", "null"], "description": "the p value of the chosen alternative"},
         "test_result": {"type": "object", "description": "the full stats.py output of the test"},
         "estimable": {"type": "boolean"},
         "reason": {"type": "string", "description": "why the input is not estimable (no units; no non-zero differences)"},
@@ -426,23 +425,19 @@ CatalogInfo proportionCatalog() {
         "k1": {"type": "integer", "minimum": 0}, "n1": {"type": "integer", "minimum": 0},
         "k2": {"type": "integer", "minimum": 0}, "n2": {"type": "integer", "minimum": 0},
         "alternative": {"type": "string", "enum": ["two-sided", "greater", "less"]},
-        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
-        "mde_power": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "single form: binomial MDE at this power"},
-        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "single form: MDE level (default 0.05)"}}})js");
-    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form", "alternative", "level", "p", "estimable", "reason", "overrides"],
+        "level": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"},
+        "mde_power": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); single form: binomial MDE at this power"},
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); single form: MDE level (default 0.05)"}}})js");
+    c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form", "alternative", "level", "estimable", "overrides"],
+        "description": "Keys outside the schema subset: p, reason (always present), estimate, wilson, clopper_pearson (single form). p is the p of the chosen alternative from the form's test (binomial, McNemar, Fisher), or null; reason is null, or why the input is not estimable (no trials; no pairs; an arm is empty); estimate is k / n or null; wilson and clopper_pearson are the stats.py [low, high] intervals, [null, null] with no trials.",
         "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.proportion/1"]},
         "form": {"type": "string", "enum": ["single", "paired", "independent"]},
         "alternative": {"type": "string"},
         "level": {"type": "number"},
-        "p": {"type": ["number", "null"], "description": "p of the chosen alternative from the form's test (binomial, McNemar, Fisher)"},
         "estimable": {"type": "boolean"},
-        "reason": {"type": ["string", "null"], "description": "no trials; no pairs; an arm is empty"},
         "overrides": {"type": "object", "description": "registered constants given another value: {NAME: {registered, given}}"},
         "k": {"type": "integer"}, "n": {"type": "integer"}, "p0": {"type": "number"},
-        "estimate": {"type": ["number", "null"], "description": "k / n"},
-        "wilson": {"type": "array", "description": "stats.py wilson [low, high]"},
-        "clopper_pearson": {"type": "array", "description": "stats.py clopper_pearson [low, high]"},
         "binomial": {"type": "object", "description": "stats.py binomial_exact output"},
         "rule_of_three": {"type": "object", "description": "stats.py rule_of_three output"},
         "mde": {"type": "object", "description": "binomial MDE {value, power, alpha, p0, n, note}"},
@@ -533,8 +528,8 @@ Result<Json> cmdAssociation(Invocation& inv) {
     if (!p["method"].isString()) return usage("method is required: spearman, kendall, icc, auc, cliff, kappa, cluster_mean_t, matrix or mtmm");
     const std::string method = p["method"].asString();
     static const std::map<std::string, std::set<std::string>> allowed = {
-        {"spearman", {"x", "y", "clusters", "interval", "resamples", "seed", "level"}},
-        {"kendall", {"x", "y", "clusters", "interval", "resamples", "seed", "level"}},
+        {"spearman", {"x", "y", "pair_clusters", "interval", "resamples", "seed", "level"}},
+        {"kendall", {"x", "y", "pair_clusters", "interval", "resamples", "seed", "level"}},
         {"icc", {"groups", "resamples", "seed", "level"}},
         {"auc", {"high", "low", "songs", "resamples", "seed", "level"}},
         {"cliff", {"high", "low", "songs", "resamples", "seed", "level"}},
@@ -566,7 +561,7 @@ Result<Json> cmdAssociation(Invocation& inv) {
         if (method == "spearman" || method == "kendall") {
             const bool kendall = method == "kendall";
             const bool xy = p.contains("x") || p.contains("y");
-            if (xy == p.contains("clusters")) return usage("give x and y, or clusters of [x, y] pairs");
+            if (xy == p.contains("pair_clusters")) return usage("give x and y, or pair_clusters of [x, y] pairs");
             if (xy) {
                 std::vector<double> x, y;
                 if (!finiteNumbers(p["x"], x) || !finiteNumbers(p["y"], y)) return usage("x and y must be lists of finite numbers");
@@ -576,9 +571,9 @@ Result<Json> cmdAssociation(Invocation& inv) {
             } else {
                 std::vector<std::vector<std::pair<double, double>>> cl;
                 std::vector<double> x, y;
-                if (!p["clusters"].isArray()) return usage("clusters must be a list of lists of [x, y] pairs");
-                for (const auto& c : p["clusters"].asArray()) {
-                    if (!c.isArray()) return usage("clusters must be a list of lists of [x, y] pairs");
+                if (!p["pair_clusters"].isArray()) return usage("pair_clusters must be a list of lists of [x, y] pairs");
+                for (const auto& c : p["pair_clusters"].asArray()) {
+                    if (!c.isArray()) return usage("pair_clusters must be a list of lists of [x, y] pairs");
                     cl.emplace_back();
                     for (const auto& pr : c.asArray()) {
                         std::vector<double> two;
@@ -683,28 +678,31 @@ CatalogInfo associationCatalog() {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
         "method": {"type": "string", "enum": ["spearman", "kendall", "icc", "auc", "cliff", "kappa", "cluster_mean_t", "matrix", "mtmm"]},
         "x": {"type": "array", "items": {"type": "number"}}, "y": {"type": "array", "items": {"type": "number"}},
-        "clusters": {"type": "array", "description": "spearman/kendall: lists of [x, y] pairs; cluster_mean_t: lists of values"},
+        "pair_clusters": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}, "description": "spearman/kendall: per cluster, a list of [x, y] pairs (stats.py clusters=)"},
+        "clusters": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "cluster_mean_t: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
         "interval": {"type": "boolean", "description": "spearman/kendall: bootstrap row"},
-        "groups": {"type": "array", "description": "icc: values per cluster"},
-        "high": {"type": "array"}, "low": {"type": "array"},
-        "songs": {"type": "array", "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)"},
-        "rater1": {"type": "array"}, "rater2": {"type": "array"},
+        "groups": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "icc: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
+        "high": {"type": "array", "items": {"type": "number"}, "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
+        "low": {"type": "array", "items": {"type": "number"}, "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)"},
+        "songs": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}, "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)"},
+        "rater1": {"type": "array", "items": {"type": "string"}, "description": "kappa labels; integer labels are given in a --data file (all strings or all integers)"},
+        "rater2": {"type": "array", "items": {"type": "string"}, "description": "kappa labels, as rater1"},
         "mu": {"type": "number"},
         "table": {"type": "object", "description": "{metric: {song: number or null}}"},
-        "records": {"type": "array", "description": "[{song, metric, value}] averaged per song (stats.py song_means)"},
+        "records": {"type": "array", "items": {"type": "object"}, "description": "[{song, metric, value}] averaged per song (stats.py song_means)"},
         "max_unknown": {"type": "number", "minimum": 0, "maximum": 1},
         "pearson": {"type": "boolean"}, "effective_number": {"type": "boolean"}, "ci": {"type": "boolean"},
         "min_abs_rho": {"type": "number", "minimum": 0, "maximum": 1},
         "traits": {"type": "object"}, "methods": {"type": "object"},
         "resamples": {"type": "integer", "minimum": 1},
         "seed": {"type": "integer", "minimum": 0},
-        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}})js");
+        "level": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "method", "overrides"],
+        "description": "Keys outside the schema subset: estimate (spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value; a number, or null when undefined), linkage (stats.py average_linkage merges [members_a, members_b, height]).",
         "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.association/1"]},
         "method": {"type": "string"},
         "overrides": {"type": "object", "description": "registered constants given another value: {NAME: {registered, given}}"},
-        "estimate": {"type": ["number", "null"], "description": "spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value"},
         "n": {"type": "integer", "description": "number of (x, y) pairs"},
         "row": {"type": "object", "description": "stats.py spearman_row, kendall_row or icc1 row"},
         "known_groups": {"type": "object", "description": "stats.py known_groups"},
@@ -712,8 +710,7 @@ CatalogInfo associationCatalog() {
         "test": {"type": "object", "description": "stats.py cluster_mean_t"},
         "matrix": {"type": "object", "description": "stats.py correlation_matrix"},
         "effective_number": {"type": "object", "description": "stats.py effective_number"},
-        "linkage": {"type": "array", "description": "stats.py average_linkage merges [members_a, members_b, height]"},
-        "clusters": {"type": "array", "description": "stats.py clusters_at"},
+        "clusters": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "stats.py clusters_at"},
         "effective_number_ci": {"type": "object", "description": "stats.py effective_number_ci row"},
         "mtmm": {"type": "object", "description": "stats.py mtmm"}}})js");
     c.sideEffect = "read";
@@ -765,13 +762,14 @@ Result<Json> cmdAdjust(Invocation& inv) {
     if (!merged.ok()) return merged;
     const Json p = merged.value();
     const bool registryForm = p.contains("registry");
-    const std::set<std::string> allowed = registryForm ? std::set<std::string>{"registry", "p"}
+    const std::set<std::string> allowed = registryForm ? std::set<std::string>{"registry", "p_file", "p_map"}
                                                        : std::set<std::string>{"correction", "p", "ids", "alpha", "q"};
     for (const auto& [k, v] : p.asObject())
         if (!allowed.count(k))
             return usage("'" + k + "' is not a param of the " + std::string(registryForm ? "registry" : "list") +
-                         " form (registry form: registry, p; list form: correction, p, ids, alpha, q)");
-    if (!p.contains("p")) return usage("p is required: a p file or object with registry, or a list with correction");
+                         " form (registry form: registry, p_file or p_map; list form: correction, p, ids, alpha, q)");
+    if (registryForm && p.contains("p_file") == p.contains("p_map")) return usage("give exactly one of p_file or p_map with registry");
+    if (!registryForm && !p.contains("p")) return usage("p is required: a list of raw p values with correction (or give registry)");
     Json r = Json::object();
     r["schema"] = "mg.stats.adjust/1";
     try {
@@ -782,14 +780,16 @@ Result<Json> cmdAdjust(Invocation& inv) {
             const std::string problem = registryProblem(reg.value());
             if (!problem.empty()) return usage(problem);
             Json raw;
-            if (p["p"].isString()) {
-                auto f = readJsonFile("p", p["p"].asString());
+            if (p.contains("p_file")) {
+                if (!p["p_file"].isString()) return usage("p_file must be a file path");
+                auto f = readJsonFile("p_file", p["p_file"].asString());
                 if (!f.ok()) return f;
                 raw = f.value();
-            } else if (p["p"].isObject()) {
-                raw = p["p"];
+                if (!raw.isObject()) return usage("the p_file must hold one JSON object {key: number or null}");
+            } else if (p["p_map"].isObject()) {
+                raw = p["p_map"];
             } else {
-                return usage("p must be a file path or an object {key: number or null} with registry");
+                return usage("p_map must be an object {key: number or null}");
             }
             for (const auto& [k, v] : raw.asObject())
                 if (!pValue(v)) return usage("p value of '" + k + "' must be a number or null");
@@ -830,16 +830,18 @@ CatalogInfo adjustCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
         "registry": {"type": "string", "description": "multiplicity registry file (read, never written); registry form"},
-        "p": {"description": "registry form: p file path or object {key: number or null}; list form: list of numbers or null"},
+        "p_file": {"type": "string", "description": "registry form: JSON file {key: number or null} of raw p values (read only)"},
+        "p_map": {"type": "object", "description": "registry form: raw p values inline {key: number or null}"},
+        "p": {"type": "array", "items": {"type": "number"}, "description": "list form: raw p values (null marks a test not run; give null entries in a --data file)"},
         "correction": {"type": "string", "enum": ["holm", "bh"], "description": "list form"},
         "ids": {"type": "array", "items": {"type": "string"}, "description": "list form row ids (default: integer index)"},
-        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "holm, default 0.05"},
-        "q": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "description": "bh, default 0.05"}}})js");
+        "alpha": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); holm, default 0.05"},
+        "q": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1); bh, default 0.05"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "form"], "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.adjust/1"]},
         "form": {"type": "string", "enum": ["registry", "list"]},
         "families": {"type": "object", "description": "stats.py adjust_families: {family: {kind, correction, rows}}"},
-        "rows": {"type": "array", "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}"}}})js");
+        "rows": {"type": "array", "items": {"type": "object"}, "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}"}}})js");
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "stats", "adjust", "--params", R"({"correction": "holm", "p": [0.01, 0.04, 0.03]})", "--json"}, 0,
@@ -917,7 +919,7 @@ CatalogInfo bootstrapCatalog() {
         "effect": {"type": "string", "description": "row label, default statistic"},
         "resamples": {"type": "integer", "minimum": 1},
         "seed": {"type": "integer", "minimum": 0},
-        "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}})js");
+        "level": {"type": "number", "minimum": 0, "maximum": 1, "description": "open interval (0, 1)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "method", "statistic", "row", "overrides"], "properties": {
         "schema": {"type": "string", "enum": ["mg.stats.bootstrap/1"]},
         "method": {"type": "string"},

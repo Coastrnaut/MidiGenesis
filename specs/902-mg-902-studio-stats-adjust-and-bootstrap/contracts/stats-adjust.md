@@ -1,7 +1,7 @@
 # Contract: `studio stats adjust`
 
 ```text
-midigenesis_studio_core studio stats adjust --registry R --p P.json [--json]
+midigenesis_studio_core studio stats adjust --registry R --p-file P.json [--json]
 midigenesis_studio_core studio stats adjust --params '{"correction": "holm", "p": [...]}' [--json]
 midigenesis_ws studio stats adjust ...   (same catalog entry)
 ```

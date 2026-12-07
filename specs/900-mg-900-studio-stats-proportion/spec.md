@@ -30,6 +30,13 @@ recorded here as a reversible lead decision.
   `mcnemar.p_two_sided`, `p_greater`, `p_less` so a caller never needs a second call (FR-003).
 - Q: What does the result hold for `p` in the independent form? → A: Fisher's p of the chosen alternative; the
   risk-difference interval has no p (FR-004, FR-005).
+- Q: How are params and result keys declared that the studio catalog schema subset cannot type (null entries, mixed
+  shapes, exclusive bounds)? → A: (reversible lead decision, 2026-12-07, after the first full Release suite) The
+  subset allows one type per value and no exclusive bounds. Inline `--params` use single-typed schemas (bounds as
+  minimum/maximum; the open interval (0, 1) is still enforced by the command, exit 2); null or non-numeric list
+  entries go in a `--data FILE`, which is merged after schema validation and handled as stats.py does; nullable or
+  mixed-shape result keys are named in the output schema description under "Keys outside the schema subset", and the
+  condition 9 key-presence check of the cli test reads that list as well as the declared properties.
 
 ## User Scenarios & Testing *(mandatory)*
 

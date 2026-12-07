@@ -31,6 +31,13 @@ recorded here as a reversible lead decision.
   `studio.usage.params`: stats.py's permutation test is two-sided only, so a one-sided p would be invented (FR-009).
 - Q: How do `--data FILE` and `--params` combine? → A: The file holds a JSON object of the same params; its keys fill
   the ones not given inline, and a key given in both exits 2 (FR-001).
+- Q: How are params and result keys declared that the studio catalog schema subset cannot type (null entries, mixed
+  shapes, exclusive bounds)? → A: (reversible lead decision, 2026-12-07, after the first full Release suite) The
+  subset allows one type per value and no exclusive bounds. Inline `--params` use single-typed schemas (bounds as
+  minimum/maximum; the open interval (0, 1) is still enforced by the command, exit 2); null or non-numeric list
+  entries go in a `--data FILE`, which is merged after schema validation and handled as stats.py does; nullable or
+  mixed-shape result keys are named in the output schema description under "Keys outside the schema subset", and the
+  condition 9 key-presence check of the cli test reads that list as well as the declared properties.
 
 ## User Scenarios & Testing *(mandatory)*
 

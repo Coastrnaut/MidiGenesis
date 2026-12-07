@@ -5,7 +5,8 @@
 | field | form | rule |
 |---|---|---|
 | registry | registry | string path of a JSON object file {families: {...}} |
-| p | registry | string path of a JSON object file, or an inline object {key: number or null} |
+| p_file | registry | string path of a JSON object file {key: number or null} (exactly one of p_file, p_map) |
+| p_map | registry | the same object inline |
 | p | list | list of numbers or null |
 | correction | list | holm or bh |
 | ids | list | list of strings, same length as p (default: integer indices) |

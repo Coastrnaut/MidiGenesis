@@ -23,13 +23,20 @@ recorded here as a reversible lead decision.
   all JSON integers (booleans and floats refused, exit 2); categories are ordered by `str(x)` as stats.py does, so
   integer 10 sorts before 2 (FR-005).
 - Q: When is the bootstrap `row` of spearman and kendall computed, given that it costs 10,000 resamples? → A: Only
-  with `interval: true` or with `clusters`; the plain call returns `estimate` and `n` only (FR-002).
+  with `interval: true` or with `pair_clusters`; the plain call returns `estimate` and `n` only (FR-002).
 - Q: What does `n` hold for spearman and kendall when x and y differ in length? → A: The number of (x, y) pairs
   stats.py zips, min(len(x), len(y)); the estimate is then null as stats.py returns nan (FR-002, Edge Cases).
 - Q: What shape does `songs` take for known groups? → A: A list with one `[high_values, low_values]` pair per song in
   song order; stats.py's song label is not used by its computation, so none is needed (FR-004).
 - Q: What happens when both `table` and `records`, or both `high/low` and `songs`, are given? → A: Exit 2: exactly one
   input shape per method (FR-012).
+- Q: How are params and result keys declared that the studio catalog schema subset cannot type (null entries, mixed
+  shapes, exclusive bounds)? → A: (reversible lead decision, 2026-12-07, after the first full Release suite) The
+  subset allows one type per value and no exclusive bounds. Inline `--params` use single-typed schemas (bounds as
+  minimum/maximum; the open interval (0, 1) is still enforced by the command, exit 2); null or non-numeric list
+  entries, integer kappa labels go in a `--data FILE`, which is merged after schema validation and handled as stats.py
+  does; nullable or mixed-shape result keys are named in the output schema description under "Keys outside the schema
+  subset", and the condition 9 key-presence check of the cli test reads that list as well as the declared properties.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,7 +125,7 @@ spearman, kendall_tau_b, icc_oneway, mann_whitney_auc, cohen_kappa and cluster_m
   song.
 - **FR-002**: spearman and kendall MUST return `estimate` (stats.py spearman or kendall_tau_b of x and y) and `n`
   (min(len(x), len(y))); with
-  `interval: true` or `clusters` (lists of [x, y] pairs) also `row` (stats.py spearman_row or kendall_row at
+  `interval: true` or `pair_clusters` (per cluster, lists of [x, y] pairs; stats.py `clusters=`) also `row` (stats.py spearman_row or kendall_row at
   `resamples` (default BOOTSTRAP_RESAMPLES), `seed` (default BOOTSTRAP_SEED) and `level` (default 0.95), which icc,
   known groups and effective_number_ci use too).
 - **FR-003**: icc MUST return `row` (stats.py icc1 of `groups`).

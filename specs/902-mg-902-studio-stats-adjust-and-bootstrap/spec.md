@@ -30,6 +30,14 @@ recorded here as a reversible lead decision.
 - Q: Which registry do the tests read? → A: Hand-built registries under tests/r6/stats/r7/data only; the frozen
   scripts/experiments/multiplicity_registry.json is never read by the tests, and a byte comparison before and after
   each test run proves read-only use (FR-004, SC-004).
+- Q: How are params and result keys declared that the studio catalog schema subset cannot type (null entries, mixed
+  shapes, exclusive bounds)? → A: (reversible lead decision, 2026-12-07, after the first full Release suite) The
+  subset allows one type per value and no exclusive bounds. Inline `--params` use single-typed schemas (bounds as
+  minimum/maximum; the open interval (0, 1) is still enforced by the command, exit 2); null or non-numeric list
+  entries, list-form p values that are null (not run) go in a `--data FILE`, which is merged after schema validation
+  and handled as stats.py does; nullable or mixed-shape result keys are named in the output schema description under
+  "Keys outside the schema subset", and the condition 9 key-presence check of the cli test reads that list as well as
+  the declared properties.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -130,11 +138,11 @@ are not finite numbers. The command refuses with exit 2 and a usage error naming
 ### Functional Requirements
 
 - **FR-001**: `studio stats adjust` MUST accept either a registry form (`registry`: path of a multiplicity registry
-  file, `p`: path of a JSON object file or an inline object {key: number or null}) or a list form (`correction`:
+  file, and exactly one of `p_file`: path of a JSON object file {key: number or null}, or `p_map`: that object inline) or a list form (`correction`:
   holm or bh, `p`: list of numbers or null, optional `ids` list of strings of the same length (row ids default to
   the integer index), `alpha` for holm,
   `q` for bh, each in (0, 1), defaults 0.05). Exactly one form; params through `--params` or `--data FILE` and the
-  options `--registry`, `--p`.
+  options `--registry`, `--p-file`.
 - **FR-002**: The registry form MUST return `families` equal to `stats.adjust_families(reg, raw)`: families in sorted
   id order, each {kind, correction, rows}; confirmatory families Holm over `members` at the family's `alpha` (default
   0.05), exploratory families BH over the sorted reported keys starting with `member_prefix` at `q` (default 0.05);

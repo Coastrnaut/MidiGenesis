@@ -144,6 +144,23 @@ def studio(exe, *words):
         return proc.returncode, {"stdout": proc.stdout, "stderr": proc.stderr}
 
 
+DATA_ROUTED = []
+
+
+def stats_call(exe, cmd, a):
+    """Inline --params first; params outside the catalog schema subset (null or non-numeric entries, integer kappa
+    labels) are refused there with exit 2 and are then given as a --data file, which is merged after validation."""
+    code, env = studio(exe, "stats", cmd, "--params", json.dumps(a))
+    if code != 2:
+        return code, env
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "params.json"
+        f.write_text(json.dumps(a), encoding="utf-8")
+        code, env = studio(exe, "stats", cmd, "--data", str(f))
+    DATA_ROUTED.append(cmd)
+    return code, env
+
+
 def r7_checks(exe):
     """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
     bad, n = [], 0
@@ -287,7 +304,7 @@ def paired_cases():
 def paired_checks(exe):
     bad, n = [], 0
     for name, a in paired_cases():
-        code, env = studio(exe, "stats", "paired", "--params", json.dumps(a))
+        code, env = stats_call(exe, "paired", a)
         if code != 0 or not env.get("ok"):
             bad.append(f"{name}: exit {code} {env.get('error')}")
             continue
@@ -429,10 +446,10 @@ def association_expected(a):
     r = {"schema": "mg.stats.association/1", "method": m}
     if m in ("spearman", "kendall"):
         fn, row = (S.kendall_tau_b, S.kendall_row) if m == "kendall" else (S.spearman, S.spearman_row)
-        if "clusters" in a:
-            x = [float(p[0]) for c in a["clusters"] for p in c]
-            y = [float(p[1]) for c in a["clusters"] for p in c]
-            r.update(estimate=fn(x, y), n=len(x), row=row(clusters=[[tuple(p) for p in c] for c in a["clusters"]], **boot))
+        if "pair_clusters" in a:
+            x = [float(p[0]) for c in a["pair_clusters"] for p in c]
+            y = [float(p[1]) for c in a["pair_clusters"] for p in c]
+            r.update(estimate=fn(x, y), n=len(x), row=row(clusters=[[tuple(p) for p in c] for c in a["pair_clusters"]], **boot))
         else:
             x, y = [float(v) for v in a["x"]], [float(v) for v in a["y"]]
             r.update(estimate=fn(x, y), n=min(len(x), len(y)))
@@ -523,13 +540,16 @@ def association_cases():
         ("auc-nonnumbers", {"method": "auc", "high": [1, "2", 3, None], "low": [0, 2]}),
         ("cluster-t-nonnumbers", {"method": "cluster_mean_t", "clusters": [[1.0, None], ["x"], [2.5, 3.0], [0.5]]}),
     ]
+    for _, a in out:  # stats.py clusters= of spearman/kendall is the command's pair_clusters
+        if a["method"] in ("spearman", "kendall") and "clusters" in a:
+            a["pair_clusters"] = a.pop("clusters")
     return out
 
 
 def association_checks(exe):
     bad, n = [], 0
     for name, a in association_cases():
-        code, env = studio(exe, "stats", "association", "--params", json.dumps(a))
+        code, env = stats_call(exe, "association", a)
         if code != 0 or not env.get("ok"):
             bad.append(f"{name}: exit {code} {env.get('error')}")
             continue
@@ -554,7 +574,7 @@ def adjust_expected(a):
     """What `studio stats adjust` must return for params a (contracts/stats-adjust.md)."""
     if "registry" in a:
         reg = json.loads(Path(a["registry"]).read_text(encoding="utf-8"))
-        raw = a["p"] if isinstance(a["p"], dict) else json.loads(Path(a["p"]).read_text(encoding="utf-8"))
+        raw = a["p_map"] if "p_map" in a else json.loads(Path(a["p_file"]).read_text(encoding="utf-8"))
         return clean({"schema": "mg.stats.adjust/1", "form": "registry", "families": S.adjust_families(reg, raw)})
     cells = list(zip(a["ids"], a["p"])) if "ids" in a else list(enumerate(a["p"]))
     rows = S.holm(cells, a.get("alpha", 0.05)) if a["correction"] == "holm" else S.bh(cells, a.get("q", 0.05))
@@ -579,6 +599,9 @@ def adjust_cases():
         ("bh-all", {"correction": "bh", "p": [0.001, 0.002, 0.003]}),
         ("empty", {"correction": "bh", "p": []}),
     ]
+    for _, a in out:  # registry form: a p file is p_file, an inline object p_map
+        if "registry" in a:
+            a["p_file" if isinstance(a["p"], str) else "p_map"] = a.pop("p")
     return out
 
 
@@ -630,7 +653,7 @@ def adjust_bootstrap_checks(exe):
     before = reg.read_bytes()
     for cmd, cases, expected in (("adjust", adjust_cases(), adjust_expected), ("bootstrap", bootstrap_cases(), bootstrap_expected)):
         for name, a in cases:
-            code, env = studio(exe, "stats", cmd, "--params", json.dumps(a))
+            code, env = stats_call(exe, cmd, a)
             if code != 0 or not env.get("ok"):
                 bad.append(f"{cmd} {name}: exit {code} {env.get('error')}")
                 continue
@@ -691,7 +714,8 @@ def main():
         b_bad, b_n = adjust_bootstrap_checks(a.studio_core)
         failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad]
         r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
-                   f"{s_n} stats association values and {b_n} stats adjust/bootstrap values equal to stats.py")
+                   f"{s_n} stats association values and {b_n} stats adjust/bootstrap values equal to stats.py; "
+                   f"{len(DATA_ROUTED)} cases outside the inline schema subset given as --data")
     for f in failures:
         print("error:", f)
     if failures:

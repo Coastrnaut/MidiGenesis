@@ -13467,8 +13467,6 @@ Output schema (`result`):
 
 paired tests (Wilcoxon, sign, permutation), Hodges-Lehmann, MDE and TOST equal to stats.py (no song needed)
 
-**Incomplete catalog record**: missing or invalid examples
-
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage)
@@ -13486,8 +13484,9 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "alpha": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "alternative": {
@@ -13499,8 +13498,11 @@ Parameter schema:
       "type": "string"
     },
     "clusters": {
-      "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap",
+      "description": "differences per cluster; tests use them flattened, hl the cluster bootstrap (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
       "items": {
+        "items": {
+          "type": "number"
+        },
         "type": "array"
       },
       "type": "array"
@@ -13510,20 +13512,25 @@ Parameter schema:
       "type": "string"
     },
     "diffs": {
-      "description": "paired differences (non-finite and non-numeric entries are dropped, as stats.py _finite)",
+      "description": "paired differences (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
+      "items": {
+        "type": "number"
+      },
       "type": "array"
     },
     "hl": {
       "type": "boolean"
     },
     "level": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "mde_power": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "reps": {
@@ -13547,7 +13554,8 @@ Parameter schema:
       "type": "string"
     },
     "tost_margin": {
-      "exclusiveMinimum": 0,
+      "description": "a positive number (0 is refused)",
+      "minimum": 0,
       "type": "number"
     },
     "zero_method": {
@@ -13567,6 +13575,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "Keys outside the schema subset: p_two_sided, p_greater, p_less, p (always present; each a number, or null when not estimable; p_greater and p_less are null for the permutation test).",
   "properties": {
     "alternative": {
       "type": "string"
@@ -13592,31 +13601,6 @@ Output schema (`result`):
     "overrides": {
       "description": "registered constants given another value: {NAME: {registered, given}}",
       "type": "object"
-    },
-    "p": {
-      "description": "the p value of the chosen alternative",
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "p_greater": {
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "p_less": {
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "p_two_sided": {
-      "type": [
-        "number",
-        "null"
-      ]
     },
     "pairs": {
       "type": "integer"
@@ -13662,10 +13646,6 @@ Output schema (`result`):
     "n",
     "pairs",
     "zeros",
-    "p_two_sided",
-    "p_greater",
-    "p_less",
-    "p",
     "test_result",
     "estimable"
   ],
@@ -13676,8 +13656,6 @@ Output schema (`result`):
 ## studio stats proportion
 
 Wilson, Clopper-Pearson, exact binomial, rule of three, McNemar, Fisher, Newcombe and binomial MDE equal to stats.py (no song needed)
-
-**Incomplete catalog record**: missing or invalid examples
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -13701,9 +13679,9 @@ Parameter schema:
       "type": "integer"
     },
     "alpha": {
-      "description": "single form: MDE level (default 0.05)",
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1); single form: MDE level (default 0.05)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "alternative": {
@@ -13748,14 +13726,15 @@ Parameter schema:
       "type": "integer"
     },
     "level": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "mde_power": {
-      "description": "single form: binomial MDE at this power",
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1); single form: binomial MDE at this power",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "n": {
@@ -13787,6 +13766,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "Keys outside the schema subset: p, reason (always present), estimate, wilson, clopper_pearson (single form). p is the p of the chosen alternative from the form's test (binomial, McNemar, Fisher), or null; reason is null, or why the input is not estimable (no trials; no pairs; an arm is empty); estimate is k / n or null; wilson and clopper_pearson are the stats.py [low, high] intervals, [null, null] with no trials.",
   "properties": {
     "a": {
       "type": "integer"
@@ -13804,22 +13784,11 @@ Output schema (`result`):
     "c": {
       "type": "integer"
     },
-    "clopper_pearson": {
-      "description": "stats.py clopper_pearson [low, high]",
-      "type": "array"
-    },
     "d": {
       "type": "integer"
     },
     "estimable": {
       "type": "boolean"
-    },
-    "estimate": {
-      "description": "k / n",
-      "type": [
-        "number",
-        "null"
-      ]
     },
     "fisher": {
       "description": "stats.py fisher_exact output",
@@ -13870,22 +13839,8 @@ Output schema (`result`):
       "description": "registered constants given another value: {NAME: {registered, given}}",
       "type": "object"
     },
-    "p": {
-      "description": "p of the chosen alternative from the form's test (binomial, McNemar, Fisher)",
-      "type": [
-        "number",
-        "null"
-      ]
-    },
     "p0": {
       "type": "number"
-    },
-    "reason": {
-      "description": "no trials; no pairs; an arm is empty",
-      "type": [
-        "string",
-        "null"
-      ]
     },
     "risk_difference": {
       "description": "stats.py risk_difference (independent) or paired_risk_difference (paired) row",
@@ -13900,10 +13855,6 @@ Output schema (`result`):
         "mg.stats.proportion/1"
       ],
       "type": "string"
-    },
-    "wilson": {
-      "description": "stats.py wilson [low, high]",
-      "type": "array"
     }
   },
   "required": [
@@ -13911,9 +13862,7 @@ Output schema (`result`):
     "form",
     "alternative",
     "level",
-    "p",
     "estimable",
-    "reason",
     "overrides"
   ],
   "type": "object"
@@ -13923,8 +13872,6 @@ Output schema (`result`):
 ## studio stats association
 
 Spearman, Kendall, ICC(1), AUC, Cliff's delta, kappa, cluster mean t, correlation matrix, effective number and MTMM equal to stats.py (no song needed)
-
-**Incomplete catalog record**: missing or invalid examples
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -13946,7 +13893,13 @@ Parameter schema:
       "type": "boolean"
     },
     "clusters": {
-      "description": "spearman/kendall: lists of [x, y] pairs; cluster_mean_t: lists of values",
+      "description": "cluster_mean_t: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
       "type": "array"
     },
     "data": {
@@ -13957,10 +13910,20 @@ Parameter schema:
       "type": "boolean"
     },
     "groups": {
-      "description": "icc: values per cluster",
+      "description": "icc: values per cluster (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
       "type": "array"
     },
     "high": {
+      "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
+      "items": {
+        "type": "number"
+      },
       "type": "array"
     },
     "interval": {
@@ -13968,11 +13931,16 @@ Parameter schema:
       "type": "boolean"
     },
     "level": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "low": {
+      "description": "auc/cliff (inline entries are numbers; a --data file may also hold null or non-numeric entries, dropped as stats.py _finite)",
+      "items": {
+        "type": "number"
+      },
       "type": "array"
     },
     "max_unknown": {
@@ -14005,17 +13973,41 @@ Parameter schema:
     "mu": {
       "type": "number"
     },
+    "pair_clusters": {
+      "description": "spearman/kendall: per cluster, a list of [x, y] pairs (stats.py clusters=)",
+      "items": {
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
     "pearson": {
       "type": "boolean"
     },
     "rater1": {
+      "description": "kappa labels; integer labels are given in a --data file (all strings or all integers)",
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "rater2": {
+      "description": "kappa labels, as rater1",
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "records": {
       "description": "[{song, metric, value}] averaged per song (stats.py song_means)",
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "resamples": {
@@ -14028,6 +14020,15 @@ Parameter schema:
     },
     "songs": {
       "description": "auc/cliff: one [high_values, low_values] pair per song (known groups)",
+      "items": {
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "type": "array"
+      },
       "type": "array"
     },
     "table": {
@@ -14058,9 +14059,16 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "Keys outside the schema subset: estimate (spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value; a number, or null when undefined), linkage (stats.py average_linkage merges [members_a, members_b, height]).",
   "properties": {
     "clusters": {
       "description": "stats.py clusters_at",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "type": "array"
     },
     "effective_number": {
@@ -14071,13 +14079,6 @@ Output schema (`result`):
       "description": "stats.py effective_number_ci row",
       "type": "object"
     },
-    "estimate": {
-      "description": "spearman, kendall_tau_b, auc_mann_whitney or cliffs_delta value",
-      "type": [
-        "number",
-        "null"
-      ]
-    },
     "kappa": {
       "description": "stats.py cohen_kappa",
       "type": "object"
@@ -14085,10 +14086,6 @@ Output schema (`result`):
     "known_groups": {
       "description": "stats.py known_groups",
       "type": "object"
-    },
-    "linkage": {
-      "description": "stats.py average_linkage merges [members_a, members_b, height]",
-      "type": "array"
     },
     "matrix": {
       "description": "stats.py correlation_matrix",
@@ -14137,8 +14134,6 @@ Output schema (`result`):
 
 Holm per confirmatory family and BH per exploratory family of a multiplicity registry, or Holm/BH over a p list, equal to stats.py (no song needed)
 
-**Incomplete catalog record**: missing or invalid examples
-
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage)
@@ -14156,9 +14151,9 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "alpha": {
-      "description": "holm, default 0.05",
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1); holm, default 0.05",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "correction": {
@@ -14181,12 +14176,24 @@ Parameter schema:
       "type": "array"
     },
     "p": {
-      "description": "registry form: p file path or object {key: number or null}; list form: list of numbers or null"
+      "description": "list form: raw p values (null marks a test not run; give null entries in a --data file)",
+      "items": {
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "p_file": {
+      "description": "registry form: JSON file {key: number or null} of raw p values (read only)",
+      "type": "string"
+    },
+    "p_map": {
+      "description": "registry form: raw p values inline {key: number or null}",
+      "type": "object"
     },
     "q": {
-      "description": "bh, default 0.05",
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1); bh, default 0.05",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "registry": {
@@ -14216,6 +14223,9 @@ Output schema (`result`):
     },
     "rows": {
       "description": "stats.py holm or bh rows: {id, p, run, adjusted_p, rejected}",
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "schema": {
@@ -14236,8 +14246,6 @@ Output schema (`result`):
 ## studio stats bootstrap
 
 Percentile, cluster and BCa bootstrap intervals of the mean or median equal to stats.py (no song needed)
-
-**Incomplete catalog record**: missing or invalid examples
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -14274,8 +14282,9 @@ Parameter schema:
       "type": "string"
     },
     "level": {
-      "exclusiveMaximum": 1,
-      "exclusiveMinimum": 0,
+      "description": "open interval (0, 1)",
+      "maximum": 1,
+      "minimum": 0,
       "type": "number"
     },
     "method": {
