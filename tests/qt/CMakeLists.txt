@@ -360,10 +360,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME visualhost.probe_refuses_relative COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
              "-DARGS=probe|--projectm|projectM-4.dll" "-DEXPECT=2" "-DREGEX=absolute" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
     set_tests_properties(visualhost.probe_refuses_relative PROPERTIES ENVIRONMENT "${_mg_qt_env}")
-    add_test(NAME visualhost.render_missing_package COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
-             "-DARGS=render|--projectm|$<TARGET_FILE:projectm_stub>|--package|${CMAKE_CURRENT_BINARY_DIR}/no-such-package|--report|${CMAKE_CURRENT_BINARY_DIR}/never-report.json"
-             "-DEXPECT=4" "-DABSENT=${CMAKE_CURRENT_BINARY_DIR}/never-report.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
-    set_tests_properties(visualhost.render_missing_package PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+    # The projectM stand-in is built on Windows only (above), so this test is registered only where it exists
+    # (first linux-ci run, 2026-12-07: "No target projectm_stub" at generate time).
+    if(TARGET projectm_stub)
+        add_test(NAME visualhost.render_missing_package COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
+                 "-DARGS=render|--projectm|$<TARGET_FILE:projectm_stub>|--package|${CMAKE_CURRENT_BINARY_DIR}/no-such-package|--report|${CMAKE_CURRENT_BINARY_DIR}/never-report.json"
+                 "-DEXPECT=4" "-DABSENT=${CMAKE_CURRENT_BINARY_DIR}/never-report.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+        set_tests_properties(visualhost.render_missing_package PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+    endif()
 
     # MG-296 / MG-130 observed real projectM integration: opt-in only. Registered when the owner points
     # MIDIGENESIS_PROJECTM_LIBRARY at a locally installed libprojectM (never downloaded or shipped by MidiGenesis).

@@ -31,9 +31,12 @@ jobs:
   build-debug:
     runs-on: windows-2022
     timeout-minutes: 120
+    # Build speed-up item 3 (2026-12-07): no compiler cache here. The repository's 10 GB Actions cache was 9.35 GB full
+    # and the large /Z7 Debug objects evicted the Release entries (27% Release hits, a 95-min build); the whole quota
+    # now serves the Release build-and-test job, the critical path. This check took about 42 min uncached.
     env:
-      MIDIGENESIS_SCCACHE: 'ON'
-      SCCACHE_GHA_ENABLED: 'true'
+      MIDIGENESIS_SCCACHE: 'OFF'
+      SCCACHE_GHA_ENABLED: 'false'
       SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
       SCCACHE_VERSION: v0.20.1
       SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
