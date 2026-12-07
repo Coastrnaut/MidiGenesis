@@ -122,9 +122,14 @@ set_tests_properties(governance.r6_ledger_cpp_bind_diff PROPERTIES PASS_REGULAR_
 
 # Lead chore 2026-12-06: a Spec Kit step that fails to start (Windows 0xC0000142 under load, shown as 127 by Git Bash)
 # is started again; a persistent failure ends bind with exit 3 and a message instead of the raw status.
+# Chore C9 (2026-12-06): the planted interpreter is a small C++ program built for this test only (it replaced a
+# Windows batch file and its governance.r6_tooling_portable allowlist entry).
 if(Python3_EXECUTABLE)
+    add_executable(mg_start_failure_standin "${_mg_ledger_dir}/start_failure_standin.cpp")
+    mg_apply_flags(mg_start_failure_standin)
     add_test(NAME governance.r6_ledger_cpp_bind_start_failure
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+                "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>"
                 "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/bind_start_failure"
                 -P "${_mg_ledger_dir}/bind_start_failure.cmake")
     set_tests_properties(governance.r6_ledger_cpp_bind_start_failure PROPERTIES

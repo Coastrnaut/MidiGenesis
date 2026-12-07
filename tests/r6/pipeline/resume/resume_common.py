@@ -51,8 +51,15 @@ def killed(p, bins, parent, at, timeout=300):
         if proc.poll() is not None:
             break
         time.sleep(0.05)
-    subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-    proc.wait(timeout=60)
+    # Load-robust (chore C8, 2026-12-06): under parallel ctest and build load taskkill itself can fail to start
+    # (0xC0000142) or the tree can take long to end; the kill is tried again, at most 3 times, and the wait is 300 s.
+    for _ in range(3):
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        try:
+            proc.wait(timeout=300)
+            break
+        except subprocess.TimeoutExpired:
+            continue
     return out, label
 
 

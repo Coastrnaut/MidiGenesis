@@ -1,0 +1,16 @@
+{
+  "batch": "C11",
+  "mg": "chore C11",
+  "note": "new check (temporary-folder hygiene, lead chore 2026-12-06), no old tool replaced",
+  "checks": [
+    {
+      "check": "temp-cleanup",
+      "tests": [
+        "governance.temp_cleanup",
+        "governance.temp_cleanup_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

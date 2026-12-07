@@ -13,6 +13,7 @@ Schema `midigenesis.r6.evidence_build.v1`, UTF-8, LF, keys sorted, 2-space inden
 | bin_root | string | `out/r6-evidence/<source_commit>` (relative to the main checkout) |
 | source_worktree | string | `out/r6-evidence/<source_commit>/src` (the detached worktree, removed after the build) |
 | fixture_set | object | `path` tests/fixtures/r6/manifest.json, `sha256` of the file, `set_sha256` from it |
+| fixture_set_sha256 | string | equal to `fixture_set.set_sha256`; the top-level key the MG-790 self-check preflight and the reuse key already read (implement, lead decision) |
 | holdout_hash_file | object | `path` tests/fixtures/r6/holdout/sealed.sha256, `sha256` of that file only |
 | parser_inputs | object | `prompt_key_parser_fix` {decision: merged, merge_commit, commit_checked}; `prompt_tempo_parser_fix` {decision: merged or excluded, merge_commit or null, commit_checked} |
 | checked | array | one {id, state, revision} per ledger predecessor and precondition id, sorted by id |

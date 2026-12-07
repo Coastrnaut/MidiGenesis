@@ -17,6 +17,7 @@
 // labels, content hashes and metric values rounded to 4 decimals; never identifiers, tokens, times or paths.
 // Usage: round5_journeys_check <tests/fixtures/round5_journeys> [--write-oracles DIR] [--actual-dir DIR] [--only ID]
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <cctype>
 #include <charconv>
@@ -364,8 +365,7 @@ struct Harness {
     ~Harness() {
         server.reset();
         sessions.reset();
-        std::error_code ec;
-        fs::remove_all(root, ec);
+        mgtest::cleanupTemp(root);  // chore C11: read-only files and brief holds no longer leave the folder behind
     }
     Harness(const Harness&) = delete;
     Harness& operator=(const Harness&) = delete;

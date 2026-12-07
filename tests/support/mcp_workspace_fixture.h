@@ -12,6 +12,7 @@
 #include <thread>
 #include <utility>
 
+#include "mg_temp_dir.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -64,8 +65,7 @@ public:
     }
     ~McpWorkspaceFixture() {
         ws_.reset();
-        std::error_code ec;
-        std::filesystem::remove_all(base_, ec);
+        cleanupTemp(base_);  // chore C11: read-only files and brief holds no longer leave the folder behind
     }
     McpWorkspaceFixture(const McpWorkspaceFixture&) = delete;
     McpWorkspaceFixture& operator=(const McpWorkspaceFixture&) = delete;
@@ -77,8 +77,14 @@ public:
     // MG-195: simulates the user's launch-time export grant (off by default, like the server).
     void setExportAllowed(bool allowed) { exportAllowed_ = allowed; }
 
+    // Wall-clock budget of each tool call (default kDefaultToolBudget, 10 s, as the server). A test that compares
+    // results of seeded searches raises it so a busy machine cannot end a search at its deadline and change the result
+    // (chore C8, 2026-12-06: core.melody_guards under parallel ctest and build load).
+    void setToolBudget(std::chrono::milliseconds budget) { toolBudget_ = budget; }
+
     ToolCall call(const std::string& tool, const mg::Json& args) {
         mg::mcp::ToolContext ctx;
+        ctx.deadline = std::chrono::steady_clock::now() + toolBudget_;
         ctx.workspace = ws_.get();
         ctx.exportAllowed = exportAllowed_;
         auto o = registry_->call(tool, args, ctx);
@@ -114,6 +120,7 @@ private:
     std::unique_ptr<mg::mcp::WorkspaceSessions> ws_;
     std::unique_ptr<mg::mcp::ToolRegistry> registry_;
     bool exportAllowed_ = false;
+    std::chrono::milliseconds toolBudget_ = mg::mcp::kDefaultToolBudget;
 };
 
 inline mg::Json args(std::initializer_list<std::pair<const char*, mg::Json>> kv) {

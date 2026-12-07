@@ -124,7 +124,8 @@ def main(argv=None) -> int:
 
     # US2-1: an invented product finding the detector does not find is a product error.
     pid = "rg.above-chorale-k00maj-0001"
-    labs = {lab["passage_id"] for lab in Sim(Path(tempfile.mkdtemp())).labels.values()}
+    with tempfile.TemporaryDirectory(prefix="mg-e51-") as labs_tmp:  # chore C11: removed on exit
+        labs = {lab["passage_id"] for lab in Sim(Path(labs_tmp)).labels.values()}
     pid = pid if pid in labs else sorted(p for p in labs if p.startswith("rg."))[0]
     fake = {"rule_id": "vl.range", "subtype": "above", "voices": ["S"], "tick": 99999, "evidence": {}, "tracks": [0]}
     res, _, dis = run(extra={pid: fake})

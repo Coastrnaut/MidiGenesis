@@ -28,6 +28,9 @@ GOLDEN = HERE / "report-golden.json"
 REAL_PAPER = REPO / "docs" / "lab" / "paper"
 RULE = REAL_PAPER / "tools" / "integrate.py"
 
+sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
+
 CACHE_BYTES = {name: ("%PDF-1.4\n% mg663 fixture " + name.split("/")[-1].split(".")[0] + "\n").encode()
                for name in ("alpha.pdf", "beta.pdf", "sub/delta.pdf")}
 ESCAPE_BYTES = b"%PDF-1.4\n% mg663 fixture evil\n"
@@ -89,7 +92,7 @@ class Base(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg663-"))
-        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.addCleanup(cleanup_temp, self.tmp)
 
     def run_check(self, *args, paper=None, pdf=None, out=None):
         """Run main(argv) in-process with the network guard; returns (exit code, report or None, stdout)."""

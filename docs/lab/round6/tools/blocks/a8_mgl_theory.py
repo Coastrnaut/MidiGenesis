@@ -474,9 +474,12 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
   "test splits are generated from the frozen definitions with a fixed seed and hashed in a manifest before any "
   "checker is written. The governance test regenerates both splits and checks the manifest hashes.")
 
-F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176"], "T29", "build",
+# R6-178 (recorded as MG-728) keeps its recorded predecessors R6-249/R6-250: they were added by finalize_goldens while
+# its files were under tests/, and recorded predecessors are frozen; the 2026-12-06 move to scripts/experiments/ does
+# not remove them (lead request after governance.round6_migration failed on main).
+F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176", R + "249", R + "250"], "T29", "build",
   "offline", ["C13-R1", "C15-R4", "C20-R2"], [],
-  ["tests/r6/theory/reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
+  ["scripts/experiments/theory_reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
   "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party "
   "package), written only from the frozen definitions spec (" + DEFS + ") and its cited sources. It is built before "
   "any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its "
@@ -484,12 +487,12 @@ F(178, "Reference theory checkers built from the frozen definitions spec", "AB",
   "src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. "
   "Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. "
   "The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under "
-  "tests/r6/theory/reference/ goes into the protocol and a governance check fails if a later feature changes it",
+  "scripts/experiments/theory_reference/ goes into the protocol and a governance check fails if a later feature changes it",
   ["governance.r6_theory_reference", "governance.r6_theory_reference_selftest", "governance.r6_theory_reference_frozen"],
   "Every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; "
   "outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests "
   "named here pass",
-  ["tests/r6/theory/reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
+  ["scripts/experiments/theory_reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
   "Behaviour: each product checker gets a second implementation fixed in advance, so disagreement analysis is not "
   "the product agreeing with itself after the fact (C13-R1, C20-R2). Both are written by agents from the same "
   "spec, so independence is procedural (frozen spec, build order, no code access, separate tests), not a different "
@@ -504,7 +507,7 @@ F(178, "Reference theory checkers built from the frozen definitions spec", "AB",
     "labels in E51, which is the only accuracy measure."),
    ("Relation to tests/oracles?", "Independent of the existing oracle, which predates Round 6 and serves as a third, "
     "external anchor; E51 reports three-way agreement where the oracle covers a rule.")],
-  "Governance-only: Python under tests/r6/theory/reference with `python -I`, standard library only; no C++ or CMake, so the Qt-free core is untouched. The reference is written from the frozen definitions spec before any product checker exists and its hash is frozen. Self-tests run it on hand-constructed cases from the definitions spec.")
+  "Governance-only: Python under scripts/experiments/theory_reference with `python -I`, standard library only; no C++ or CMake, so the Qt-free core is untouched. The reference is written from the frozen definitions spec before any product checker exists and its hash is frozen. Self-tests run it on hand-constructed cases from the definitions spec.")
 
 F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R + "001", R + "176", R + "178"],
   "T29", "build", "offline", ["C01-R4", "C01-R3", "C13-R1", "C03-R3"], [],

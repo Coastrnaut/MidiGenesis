@@ -22,6 +22,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import corpus as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 X8 = REPO / "docs" / "lab" / "paper" / "exp" / "x8-results.md"
 EXPECTED = {"claude-direct-mgl": 54, "claude-tools": 55, "local-llm": 46, "local-llm-tools": 28}
@@ -115,7 +117,7 @@ class Census(unittest.TestCase):
                 self.assertEqual(L.main(args), 1)
             self.assertIn("sources", o.getvalue())
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
 
 
 if __name__ == "__main__":

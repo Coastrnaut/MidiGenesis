@@ -7891,7 +7891,7 @@
       ],
       "slug": "r6-178-reference-theory-checkers-built-from-the-frozen",
       "spec_path": "specs/r6-178-reference-theory-checkers-built-from-the-frozen",
-      "scope": "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under tests/r6/theory/reference/ goes into the protocol and a governance check fails if a later feature changes it",
+      "scope": "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party package), written only from the frozen definitions spec (docs/lab/engineering/rounds/round6/contracts/theory-definitions.md) and its cited sources. It is built before any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its author cannot see that code; the protocol also forbids reading src/theory, src/analysis/metric_voice.cpp, src/analysis/analysis.cpp and tests/oracles/metric_family_oracle.py and records author, sources read and date. Input is the plain JSON note list of the R6-176 fixtures; output is the located-finding JSON schema of the spec. The reference ships with its own tests and is frozen when this feature closes: the sha256 of every file under scripts/experiments/theory_reference/ goes into the protocol and a governance check fails if a later feature changes it",
       "acceptance": "Every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_theory_reference|governance\\.r6_theory_reference_selftest|governance\\.r6_theory_reference_frozen)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -7916,11 +7916,11 @@
       "theme": "T29",
       "experiments": [],
       "evidence_expected": [
-        "tests/r6/theory/reference/",
+        "scripts/experiments/theory_reference/",
         "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
       ],
       "files": [
-        "tests/r6/theory/reference/",
+        "scripts/experiments/theory_reference/",
         "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
       ],
       "kind": "build",

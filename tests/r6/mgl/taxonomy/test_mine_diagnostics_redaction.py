@@ -10,7 +10,6 @@ import ast
 import io
 import json
 import re
-import shutil
 import sys
 import tempfile
 import unittest
@@ -20,6 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import fixture as F  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests" / "r6" / "runner"))
+from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 L = F.corpus
 REPORT = F.REPO / "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md"
@@ -40,7 +41,7 @@ class Redaction(unittest.TestCase):
         self.out = self.tmp / "out"
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        cleanup_temp(self.tmp)
 
     def test_canary_refused(self):  # US2-1, SC-003
         where = {"stage": ("stage:MG-642:fixture:S1.turn1.refused", "reasons[0]"),

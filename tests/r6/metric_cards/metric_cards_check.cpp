@@ -3,7 +3,8 @@
 // cites nothing; no card states a quality reading (a planted one is reported, the registry's negation is allowed);
 // two renderings are byte-identical (JSON and Markdown); a planted result file is cited on its metric only and the
 // refusals of parseCardResults name the problem; the committed pages under
-// docs/lab/engineering/rounds/round6/metric-cards/ equal a fresh rendering without results.
+// docs/lab/engineering/rounds/round6/metric-cards/ equal a fresh rendering with the card-results files that the MG-807
+// validity fold index (results/validity/index.json) lists, none before any result of record.
 // `--write <repo root>` regenerates the pages. Qt-free, offline.
 #include "mg_test_main.h"
 
@@ -16,6 +17,7 @@
 
 #include "midigenesis/analysis/metric_cards.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 
 namespace {
@@ -44,6 +46,33 @@ bool pathExists(const std::filesystem::path& p) {
 }
 
 const std::string kHash(64, 'a');
+constexpr const char* kValidityIndex = "docs/lab/engineering/rounds/round6/results/validity/index.json";
+
+std::string readRaw(const std::filesystem::path& p) {
+    std::ifstream f(p, std::ios::binary);
+    std::ostringstream o;
+    o << f.rdbuf();
+    return o.str();
+}
+
+// MG-807: the card-results files the validity fold index lists (raw bytes, so citations hash what is committed);
+// no index means no results. A listed file that is missing or refused is a failure.
+mg::analysis::CardResults foldedResults(const std::filesystem::path& root) {
+    std::vector<mg::analysis::CardResultInput> in;
+    if (pathExists(root / kValidityIndex)) {
+        auto idx = mg::Json::parse(readRaw(root / kValidityIndex));
+        check(idx.ok() && idx.value()["files"].isArray(), std::string(kValidityIndex) + " is JSON with a files array");
+        if (idx.ok() && idx.value()["files"].isArray())
+            for (const auto& f : idx.value()["files"].asArray()) {
+                const std::string rel = f["file"].asString();
+                check(!rel.empty() && pathExists(root / rel), "validity index file exists: " + rel);
+                in.push_back({rel, readRaw(root / rel)});
+            }
+    }
+    auto r = mg::analysis::parseCardResults(in);
+    check(r.ok(), "validity fold files accepted" + (r.ok() ? std::string() : ": " + r.error().message));
+    return r.ok() ? r.value() : mg::analysis::CardResults{};
+}
 
 std::string resultFile(const std::string& metrics, const std::string& hash = kHash) {
     return R"({"schema": "midigenesis.r6.metric_card_results.v1", "entry": "E41", "entry_hash": ")" + hash + R"(", "metrics": [)" + metrics + "]}";
@@ -57,13 +86,15 @@ MG_TEST_MAIN_ARGS(r6_metric_cards_check, int argc, char** argv) {
     const CardResults none;
     if (argc == 3 && std::string(argv[1]) == "--write") {
         const fs::path dir = fs::path(argv[2]) / kMetricCardsPagesFolder;
+        const CardResults folded = foldedResults(fs::path(argv[2]));
+        if (failures) return 1;
         fs::create_directories(dir);
         for (const auto& m : metricRegistry()) {
             std::ofstream f(dir / metricCardPageName(m.id), std::ios::binary);
-            f << metricCardMarkdown(m, none);
+            f << metricCardMarkdown(m, folded);
         }
         std::ofstream f(dir / "index.md", std::ios::binary);
-        f << metricCardsIndexMarkdown(none);
+        f << metricCardsIndexMarkdown(folded);
         std::printf("wrote %s (%zu pages and index.md)\n", kMetricCardsPagesFolder, metricRegistry().size());
         return f ? 0 : 2;
     }
@@ -166,14 +197,15 @@ MG_TEST_MAIN_ARGS(r6_metric_cards_check, int argc, char** argv) {
     refused({resultFile(R"({"metric": ")" + id + R"(", "relations": {"rotate": "holds"}})")}, "unknown relation", "unknown relation");
     refused({R"({"schema": "other", "entry": "E", "entry_hash": ")" + kHash + R"(", "metrics": []})"}, "schema is not", "wrong schema");
 
-    // US3-2 / FR-008: committed pages current.
+    // US3-2 / FR-008: committed pages current (MG-807: rendered with the validity fold's card-results files).
     const fs::path dir = fs::path(argv[1]) / kMetricCardsPagesFolder;
+    const CardResults folded = foldedResults(fs::path(argv[1]));
     int stale = 0;
     for (const auto& m : reg)
-        if (readAll(dir / metricCardPageName(m.id)) != metricCardMarkdown(m, none)) {
+        if (readAll(dir / metricCardPageName(m.id)) != metricCardMarkdown(m, folded)) {
             if (stale++ < 3) std::printf("  stale page: %s\n", metricCardPageName(m.id).c_str());
         }
-    check(stale == 0 && readAll(dir / "index.md") == metricCardsIndexMarkdown(none),
+    check(stale == 0 && readAll(dir / "index.md") == metricCardsIndexMarkdown(folded),
           std::string(kMetricCardsPagesFolder) + " is current (regenerate: mg_core_tests r6_metric_cards_check --write <repo root>)");
     std::size_t files = 0;
     for (const auto& e : fs::directory_iterator(dir)) files += e.path().extension() == ".md";

@@ -55,9 +55,6 @@ const std::vector<AllowEntry>& realAllowlist() {
         {"cmake/msvc_env.cmake", {"shell-command"}, Kind::Permanent, "",
          "local Ninja builds: loads the MSVC x64 developer environment from vcvars64.bat, which only cmd can run; "
          "Windows-only by nature (the product is native Windows MSVC)"},
-        {"tests/ledger_cpp/bind_start_failure.cmake", {"shell-command"}, Kind::Permanent, "",
-         "the planted interpreter must end with the Windows start-failure status 0xC0000142, which only a Windows "
-         "script can return (a CMake script exits 0 or 1); the case tests mg_ledger bind's retry of that status"},
     };
     return list;
 }

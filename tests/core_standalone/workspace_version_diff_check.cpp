@@ -6,6 +6,7 @@
 // resolved by revision id, branch and named version, unknown names are refused and nothing is written; a 100,000-note
 // comparison is timed (bound asserted only in optimized builds).
 #include "mg_test_main.h"
+#include "mg_test_timing.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -335,15 +336,24 @@ int checkLarge() {
     for (auto& t : b.tracks)
         for (std::size_t i = 0; i < t.notes.size(); i += 100) t.notes[i].pitch += 1;
     const RevisionEnvelope ea = env(a), eb = env(b);
-    const auto t0 = std::chrono::steady_clock::now();
-    const VersionDiff d = diffEnvelopes(ea, eb);
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    CHECK(d.notes.size() == 1000);
-    std::printf("100k-note diff: %.1f ms\n", ms);
-#ifdef NDEBUG
+    // Load-robust bound (chore C8, 2026-12-06): the 2 s budget applies to the CPU time of this thread, best of three
+    // runs. The wall clock also counted the time spent waiting for a core and failed under parallel ctest and build load.
+    double ms = 0, wallMs = 0;
+    for (int run = 0; run < 3; ++run) {
+        const double c0 = mg::test::threadCpuMs();
+        const auto t0 = std::chrono::steady_clock::now();
+        const VersionDiff d = diffEnvelopes(ea, eb);
+        const double wall = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        const double cpu = mg::test::threadCpuMs() - c0;
+        CHECK(d.notes.size() == 1000);
+        if (run == 0 || cpu < ms) {
+            ms = cpu;
+            wallMs = wall;
+        }
+    }
+    std::printf("100k-note diff: %.1f ms CPU (%.1f ms wall; best of 3)\n", ms, wallMs);
 #ifdef NDEBUG  // timing bounds hold for optimized builds; the Debug core build checks structure only
     CHECK(ms < 2000.0);
-#endif
 #endif
     return 0;
 }
