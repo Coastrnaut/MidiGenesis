@@ -51,6 +51,11 @@ std::vector<std::string> deviations() {
         "names each provider whose count differs from the planned 30.",
         "E59 D5: secondaries carry raw p with ids; Holm within the entry runs in R6-090 (the runner records raw p only).",
         "E59 D6: the entry cites scripts/r6/corpus/loader.py; the R6-220 loader lives at scripts/experiments/corpus.py.",
+        "E59 D9: research ruling 2026-12-07 (a runner fix, not a protocol change): the runner calls `studio analyze --all "
+        "--composite --input`, so the composite is the MG-895 studio composite, equal to the legacy MG-086 composite "
+        "(cli.r6_studio_analyze_composite; research.r7_equiv_e59 on SMF inputs); it is read only from result.composite.score, "
+        "and a missing required key of studio output fails the run (not_run with a technical-failure record) instead of "
+        "ending not_estimable (MG-934, equivalence condition 10).",
     };
 }
 
@@ -125,8 +130,11 @@ struct Run {
 
     // `failed`: the status of a studio call ("" for exit 0); a crash or timeout is a technical failure (excluded and
     // listed); a refused recorded read is listed as a technical failure and excluded.
+    std::string lastPath;  // the recorded file of the last call read (diagnostics)
+
     std::string failed(const std::string& unit, const Json& call, std::optional<Json>& env) {
         env.reset();
+        lastPath = "recorded/call-unknown.json";
         if (!call.isInt()) {
             exclude(unit, "recorded input recorded.unlisted");
             out.technicalFailures.push(technicalFailure("recorded/call-unknown.json", "recorded.unlisted"));
@@ -139,6 +147,7 @@ struct Run {
             return "excluded:recorded_input";
         }
         env = e.envelope;
+        lastPath = e.path;
         if (!e.exit.isInt()) {
             exclude(unit, "timeout");
             return "excluded:timeout";
@@ -164,20 +173,17 @@ struct Run {
         return fileThere(rel) ? "observed" : "no_output";
     }
 
-    static bool pyNumber(const Json& v) { return v.isNumber() || v.isBool(); }  // isinstance(x, (int, float))
-
-    static Json compositeOf(const Json& result) {
-        const Json& c = result["composite"];
-        if (c.isObject() && pyNumber(c["score"])) return Json(c["score"].asDouble(c["score"].asBool() ? 1.0 : 0.0));
-        const Json& report = result["report"];
-        if (report.isObject() && report["metrics"].isArray())
-            for (const auto& m : report["metrics"].asArray())
-                if (m.isObject() && m["id"].isString() && m["id"].asString() == "composite" && pyNumber(m["value"]))
-                    return Json(m["value"].asDouble(m["value"].asBool() ? 1.0 : 0.0));
-        return Json();
+    // The envelope of an exit-0 call; exit 0 without parseable stdout is a missing `result` (condition 9).
+    const Json& envelopeOf(const std::optional<Json>& env, const std::string& what) const {
+        if (!env)
+            throw EvidenceError(kExitValidation, "entry.validation.missing_key",
+                                "required key result missing in " + lastPath + " (" + what + ": exit 0 without an envelope)");
+        return *env;
     }
 
-    // `score`: status, metric values and composite of one SMF through the legacy import.
+    // `score` (R7 rulings 2026-12-07: `analyze --all --composite --input`, no silent defaults): status, metric values
+    // and composite of one SMF through the legacy import. Exit 0 needs result.report.metrics[] with id and value on
+    // every row and result.composite.score; a missing key fails the analysis (exit 5), an emitted null is kept.
     void score(Item& it, const Json& call) {
         std::optional<Json> env;
         it.scored = true;
@@ -188,18 +194,19 @@ struct Run {
             it.status = s;
             return;
         }
-        const Json none = Json::object();
-        const Json* envp = env ? &*env : nullptr;
-        const Json& result = envp && (*envp)["result"].isObject() ? (*envp)["result"] : none;
-        const Json& report = result["report"];
-        if (!report.isObject() || !report["metrics"].isArray()) {
-            it.status = "no_report";
-            return;
+        const std::string what = "analyze of " + it.unit;
+        const Json& result = needObject(envelopeOf(env, what), "result", "", lastPath);
+        const Json& report = needObject(result, "report", "result", lastPath);
+        for (const auto& m : needArray(report, "metrics", "result.report", lastPath).asArray()) {
+            const std::string id = needString(m, "id", "result.report.metrics[]", lastPath).asString();
+            it.values[id] = need(m, "value", "result.report.metrics[" + id + "]", lastPath);
         }
-        for (const auto& m : report["metrics"].asArray())
-            if (m.isObject() && m.contains("id") && m["id"].isString()) it.values[m["id"].asString()] = m["value"];
+        const Json& score = need(needObject(result, "composite", "result", lastPath), "score", "result.composite", lastPath);
         it.status = "observed";
-        it.composite = compositeOf(result);
+        if (score.isNumber()) it.composite = Json(score.asDouble());
+        else if (!score.isNull())
+            throw EvidenceError(kExitValidation, "entry.validation.key_type",
+                                "key result.composite.score in " + lastPath + " is not a number or null");
     }
 };
 
@@ -452,27 +459,29 @@ EntryOutput analyze(const EntryInput& in) {
             std::optional<Json> env;
             const std::string f = run.failed(c.unit, s["calls"]["control"], env);
             c.status = !f.empty() ? f : run.fileThere(c.path) ? "written" : "no_output";
-            if (c.status == "written" && !env) {  // exit 0 without an envelope: no shape to list (new path, MG-934)
-                run.exclude(c.unit, "no envelope");
-                c.status = "excluded:no_envelope";
-            }
             if (c.status == "written") {
-                const Json& envr = *env;
-                const Json& r = envr["result"];
-                const Json& shp = r["shape"];
+                const std::string& f2 = run.lastPath;
+                const Json& r = needObject(run.envelopeOf(env, "lab control " + c.unit), "result", "", f2);
+                const Json& shp = needObject(r, "shape", "result", f2);
+                const Json& tempo = need(shp, "tempo_usec", "result.shape", f2);
+                const Json& m = needArray(shp, "metre", "result.shape", f2);
+                const Json& q = need(shp, "quarters", "result.shape", f2);
+                if (!tempo.isInt() || m.size() != 2 || !m.asArray()[0].isInt() || !m.asArray()[1].isInt() || !q.isNumber())
+                    throw EvidenceError(kExitValidation, "entry.validation.key_type",
+                                        "result.shape in " + f2 + " is not {tempo_usec: int, metre: [int, int], quarters: number}");
                 Json shape = Json::object();
-                shape["tempo_usec"] = Json(shp["tempo_usec"].asInt());
+                shape["tempo_usec"] = Json(tempo.asInt());
                 Json metre = Json::array();
-                for (const auto& x : arr(shp["metre"])) metre.push(Json(x.asInt()));
+                for (const auto& x : m.asArray()) metre.push(Json(x.asInt()));
                 shape["metre"] = metre;
-                shape["quarters"] = Json(shp["quarters"].asDouble());
+                shape["quarters"] = Json(q.asDouble());
                 Json row = Json::object();
                 row["unit"] = Json(c.unit);
                 row["kind"] = Json(c.set);
                 row["song"] = c.song;
                 row["seed"] = c.seed;
                 row["shape"] = shape;
-                row["sha256"] = r["sha256"].isString() ? r["sha256"] : Json(*fileSha256(in.runDir / pathFromUtf8(c.path)));
+                row["sha256"] = needString(r, "sha256", "result", f2);
                 listing.push(row);
             }
         }
@@ -484,23 +493,28 @@ EntryOutput analyze(const EntryInput& in) {
     cdoc["controls"] = listing;
     writeRunJson(in, out, "controls.json", cdoc);
 
-    std::map<std::string, std::string> dirs;  // `directions`: conformance and guard claim higher
-    if (steps["cards_call"].isInt()) {
-        const auto e = in.recorded->envelopeOfCall(steps["cards_call"].asInt());
-        if (!e.refused.empty()) {
-            out.technicalFailures.push(technicalFailure(e.path, e.refused));
-        } else if (e.exit.isInt() && e.exit.asInt() == 0 && e.envelope) {
-            const Json& res = (*e.envelope)["result"];
-            const std::set<std::string> directed = [&] {
-                std::set<std::string> d;
-                for (const auto& k : strList(in.c("DIRECTED"))) d.insert(k);
-                return d;
-            }();
-            if (res.isObject())
-                for (const auto& card : arr(res["cards"]))
-                    if (card.isObject() && card["id"].isString())
-                        dirs[card["id"].asString()] =
-                            card["kind"].isString() && directed.count(card["kind"].asString()) ? "higher" : "none";
+    // `directions`: conformance and guard claim higher (condition 9: the call must succeed and every card has id and
+    // kind; the old script read a failed call as no cards, now a failure of the analysis)
+    std::map<std::string, std::string> dirs;
+    {
+        std::set<std::string> directed;
+        for (const auto& k : strList(in.c("DIRECTED"))) directed.insert(k);
+        const Json& cc = need(steps, "cards_call", "steps", "steps.json");
+        if (!cc.isInt())
+            throw EvidenceError(kExitValidation, "entry.validation.key_type", "steps.cards_call in steps.json is not a call number");
+        const auto e = in.recorded->envelopeOfCall(cc.asInt());
+        if (!e.refused.empty())
+            throw EvidenceError(kExitRefused, "entry.refused." + e.refused, "metrics card --all: " + e.refused + " " + e.path);
+        if (!e.exit.isInt() || e.exit.asInt() != 0)
+            throw EvidenceError(kExitValidation, "entry.validation.cards_failed",
+                                "metrics card --all did not succeed (" + dumps(e.exit, Form::Compact) + ") in " + e.path);
+        if (!e.envelope)
+            throw EvidenceError(kExitValidation, "entry.validation.missing_key", "required key result missing in " + e.path);
+        const Json& res = needObject(*e.envelope, "result", "", e.path);
+        for (const auto& card : needArray(res, "cards", "result", e.path).asArray()) {
+            const std::string id = needString(card, "id", "result.cards[]", e.path).asString();
+            const Json& kind = need(card, "kind", "result.cards[" + id + "]", e.path);
+            dirs[id] = kind.isString() && directed.count(kind.asString()) ? "higher" : "none";
         }
     }
     for (std::size_t k = 0; k < items.size(); ++k) {  // 3. every arm through the same import

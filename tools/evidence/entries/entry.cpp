@@ -192,6 +192,36 @@ const EntryDef& findEntry(const std::string& id) {
     throw EvidenceError(kExitUsage, "entry.usage.entry", "--entry " + id + ": no entry analysis of that id");
 }
 
+const mg::Json& need(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
+    if (!obj.isObject() || !obj.contains(key))
+        throw EvidenceError(kExitValidation, "entry.validation.missing_key",
+                            "required key " + (where.empty() ? key : where + "." + key) + " missing in " + file);
+    return obj[key];
+}
+
+namespace {
+const mg::Json& typed(const mg::Json& v, bool ok, const char* type, const std::string& key, const std::string& where,
+                      const std::string& file) {
+    if (!ok)
+        throw EvidenceError(kExitValidation, "entry.validation.key_type",
+                            "key " + (where.empty() ? key : where + "." + key) + " in " + file + " is not " + type);
+    return v;
+}
+}  // namespace
+
+const mg::Json& needObject(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
+    const mg::Json& v = need(obj, key, where, file);
+    return typed(v, v.isObject(), "an object", key, where, file);
+}
+const mg::Json& needArray(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
+    const mg::Json& v = need(obj, key, where, file);
+    return typed(v, v.isArray(), "an array", key, where, file);
+}
+const mg::Json& needString(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
+    const mg::Json& v = need(obj, key, where, file);
+    return typed(v, v.isString(), "a string", key, where, file);
+}
+
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc) {
     const std::string text = pyDumps(doc, 1);
     if (!writeText(in.runDir / pathFromUtf8(name), text))

@@ -570,13 +570,18 @@ class Context:
         self._append({"kind": "analysis", "program": "mg_evidence", "args": [self.short(a) for a in args],
                       "exit": code if code is not None else "timeout",
                       "envelope_sha256": sha256(stdout) if stdout else None})
-        result = (envelope or {}).get("result") if code == 0 else None
-        if isinstance(result, dict):
-            for x in result.get("exclusions") or []:
+        if code == 0 and args[:2] == ["entry", "analyze"]:
+            result = envelope["result"]
+            for x in result["exclusions"]:
                 self.exclude(x["unit"], x["reason"])
-            for t in result.get("technical_failures") or []:
+            for t in result["technical_failures"]:
                 self._append(t)
-            self.cluster_bootstraps += list(result.get("cluster_bootstraps") or [])
+            self.cluster_bootstraps += result["cluster_bootstraps"]
+        elif code == 5 and envelope and envelope["error"]["code"] in ("entry.validation.missing_key",
+                                                                      "entry.validation.key_type"):
+            # condition 10: a required key of studio output is missing; the run stops for a fix, never an exclusion
+            self._append({"kind": "technical_failure", "source": "studio_output", "reason": envelope["error"]["code"],
+                          "detail": envelope["error"]["message"]})
         return code, envelope
 
     def _record(self, program, config, args, code, stdout):

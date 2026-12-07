@@ -76,9 +76,16 @@ def source_problems(text):
     return out
 
 
+a_legacy = [None]
+
+
 def s_equivalence(c, dev_bin, oracle_text, oracle, work):
     old = oracle_text.replace('SONGS = [f"main-{n:02d}" for n in range(1, 25)]', f"SONGS = {list(DEV)}")
     old = old.replace("SEEDS = (20261203, 20261204, 20261205)", f"SEEDS = {tuple(SEEDS)}")
+    # research ruling 2026-12-07 (D9): the runner passes --composite; the oracle copy gets the same argv
+    argv = '["analyze", "--all", "--input", str(path)]'
+    c.expect(old.count(argv) == 1, "S: the oracle has the analyze argv to extend")
+    old = old.replace(argv, '["analyze", "--all", "--composite", "--input", str(path)]')
     c.expect(old.count(f"SONGS = {list(DEV)}") == 1 and old.count(f"SEEDS = {tuple(SEEDS)}") == 1, "S: oracle bounded")
     runs = {}
     for side, files in (("old", planted_files(old)), ("new", planted_files(overrides={"SONGS": list(DEV), "SEEDS": SEEDS}))):
@@ -123,12 +130,26 @@ def s_equivalence(c, dev_bin, oracle_text, oracle, work):
     idx = [sorted(ln for ln in (work / f"{s}-songs").rglob("index.csv").__next__().read_text(
         encoding="utf-8").splitlines()[1:]) for s in ("old", "new")]
     c.expect(idx[0] == idx[1] and len(idx[0]) == 3 + 18, f"S: songs/index.csv lists the same files ({len(idx[0])})")
+    legacy_parity(c, a_legacy[0], dev_bin, sorted((new_dir / "refs").glob("*.mid")))
     for p in (new_dir / "controls").glob("*.mid"):  # T018 pin on every S shape
         gen, song, seed = p.stem.split("-")[0], "-".join(p.stem.split("-")[1:3]), int(p.stem.rsplit("-s", 1)[1])
         ref = oracle.shape(new_dir / "refs" / f"{song}.mid")
         oracle.write_smf(work / "pin.mid", ref["tempo_usec"], ref["metre"], oracle.make_control(gen, ref, seed))
         c.expect((work / "pin.mid").read_bytes() == p.read_bytes(), f"pin: lab control {p.name} = oracle write_smf")
     return new_dir
+
+
+def legacy_parity(c, legacy, dev_bin, refs):
+    """D9 (a): the studio composite equals the legacy MG-086 composite (`midigenesis analyze`) on the SMF inputs E59
+    scores (MG-895 cli.r6_studio_analyze_composite proves it on projects)."""
+    for ref in refs:
+        r = subprocess.run([legacy, "analyze", str(ref)], capture_output=True, timeout=300, env=RX.qt_path_env(Path(dev_bin)))
+        leg = json.loads(r.stdout)["composite"] if r.returncode == 0 else None
+        code, e = studio(dev_bin, "analyze", "--all", "--composite", "--input", ref)
+        new = e["result"]["composite"] if code == 0 else None
+        c.expect(leg is not None and new is not None and
+                 all(leg[k] == new[k] for k in ("profile", "score", "coverage", "basis", "source")),
+                 f"D9: studio composite = legacy composite on {ref.name}: {leg and leg.get('score')} {new and new.get('score')}")
 
 
 def i_controls(c, dev_bin, oracle, work):
@@ -226,9 +247,21 @@ def p_cases(c, dev_bin, work, real):
                  f"P: {name} snapshot -> {status}, not_estimable: {str(e)[:800]}")
     code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", minimal(work, "nocomp", song_comp=None),
                    "--mode", "dry")
+    c.expect(code == 5 and e["error"]["code"] == "entry.validation.missing_key" and
+             "result.composite" in e["error"]["message"] and "recorded/call-0006.json" in e["error"]["message"],
+             f"P/D9 (b): a missing composite key fails the analysis (exit 5), never not_estimable: {code} {e}")
+    code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
+                   minimal(work, "novalue", song_env=env({"report": {"metrics": [{"id": "x"}]}, "composite": {"score": 1}})),
+                   "--mode", "dry")
+    c.expect(code == 5 and e["error"]["code"] == "entry.validation.missing_key" and
+             "result.report.metrics[x].value" in e["error"]["message"], f"P: missing metric value key fails: {code} {e}")
+    code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
+                   minimal(work, "nullcomp", song_env=env({"report": {"metrics": []}, "composite": {"score": None}})),
+                   "--mode", "dry")
     res = ((e or {}).get("result") or {}).get("result", {})
-    c.expect(res.get("outcome") == "not_estimable" and "no composite in the studio analysis of 1 of 4 items" in res["reason"]
-             and "deviation D2" in res["reason"] and res["secondaries"], f"P/D7: no composite -> D2 not_estimable {res.get('reason')}")
+    c.expect(code == 0 and res.get("outcome") == "not_estimable" and
+             "no composite in the studio analysis of 1 of 4 items" in res["reason"] and "deviation D2" in res["reason"]
+             and res["secondaries"], f"P/D7: an emitted null composite is kept -> D2 not_estimable {res.get('reason')}")
     comp = json.loads(real["analyze_composite"].read_bytes())["result"]["composite"]["score"]
     code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
                    minimal(work, "mg895", ctrl_comp=comp, song_env=real["analyze_composite"].read_bytes()), "--mode", "dry")
@@ -274,6 +307,64 @@ def set_call(d, call, code, data):
 " for x in rows), encoding="utf-8")
 
 
+class OldCtx:
+    """A scripted studio for the oracle's analyze (one song, seed 11): snapshot writes a real SMF, metrics card one card,
+    the song's analyze answers `song`, every control's analyze a full envelope."""
+
+    def __init__(self, tmp, oracle, song):
+        self.root, self.out_dir, self.oracle, self.song = tmp, tmp / "out", oracle, song
+        self.out_dir.mkdir(parents=True)
+        self.excluded, self.calls = [], 0
+
+    def studio(self, config, program, args):
+        self.calls += 1
+        if args[0] == "snapshot":
+            self.oracle.write_smf(args[args.index("--out") + 1], 500000, (4, 4), [(0, 60, 480, 80)])
+            return 0, {"ok": True, "result": {}}
+        if args[0] == "metrics":
+            return 0, {"ok": True, "result": {"cards": [{"id": "harmony.chord_tone_ratio", "kind": "conformance"}]}}
+        if "refs" in args[-1]:
+            return self.song
+        return 0, {"ok": True, "result": {"report": {"metrics": [{"id": "harmony.chord_tone_ratio", "value": 0.2}]},
+                                          "composite": {"score": 0.1}}}
+
+    def exclude(self, unit, reason):
+        self.excluded.append({"unit": unit, "reason": reason})
+
+    def check(self, *a):
+        pass
+
+
+def same_class(c, dev_bin, oracle, work):
+    """Condition 5: where the old script raised, the new analysis fails (exit 5, a technical-failure record, the runner's
+    not_run); where the old script excluded a unit, the new one excludes the same unit. Old = the oracle's analyze on a
+    scripted studio; new = a planted run with the same song envelope."""
+    saved = oracle.SONGS, oracle.SEEDS, oracle.RESAMPLES
+    oracle.SONGS, oracle.SEEDS, oracle.RESAMPLES = ["main-01"], (11,), 50
+    for name, song in (("crash", (3, None)), ("raise", (0, {"ok": True, "result": {"report": "bad", "composite": {"score": 1}}}))):
+        ctx = OldCtx(work / f"old-{name}", oracle, song)
+        try:
+            res = oracle.analyze(ctx)
+            old = ("excluded", res["coverage"][0]["status"], ctx.excluded)
+        except Exception as e:  # the runner records an analysis raise as not_run
+            old = ("not_run", type(e).__name__, ctx.excluded)
+        code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
+                       minimal(work, f"new-{name}", song_env=song[1] and json.dumps(song[1]).encode()), "--mode", "dry")             if song[0] == 0 else tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", crash_run(work), "--mode", "dry")
+        if code == 0:
+            new = ("excluded", e["result"]["result"]["coverage"][0]["status"], e["result"]["exclusions"])
+        else:
+            new = ("not_run", e["error"]["code"], [])
+        c.expect(old[0] == new[0] and (old[0] == "not_run" or old[1:] == new[1:]),
+                 f"condition 5 ({name}): old {old} and new {new} give the same unit class")
+    oracle.SONGS, oracle.SEEDS, oracle.RESAMPLES = saved
+
+
+def crash_run(work):
+    d = minimal(work, "new-crash")
+    set_call(d, 6, 3, b"")
+    return d
+
+
 def not_run_case(c, dev_bin):
     """The runner's not_run record: the step list's `entry describe` fails (a fixed constant in the overrides)."""
     with EP.EntryRoot("E59", planted_files(overrides={"PPQ": 1})) as p:
@@ -295,7 +386,9 @@ def describe_cases(c, dev_bin, oracle, oracle_text, work):
                  "DIRECTED", "HEADLINE", "PLANNED_PROMPTS", "RAW_TABLE_NOT_REPRESENTABLE"):
         v = getattr(oracle, name)
         c.expect(k[name] == (list(v) if isinstance(v, tuple) else v), f"describe: {name} equals the old constant")
-    c.expect(e["result"]["deviations"] == oracle.DEVIATIONS, "describe: deviations D1-D8 equal the old text and order")
+    dev = e["result"]["deviations"]
+    c.expect(dev[:8] == oracle.DEVIATIONS and len(dev) == 9 and dev[8].startswith("E59 D9: research ruling 2026-12-07"),
+             "describe: deviations D1-D8 equal the old text and order, then D9 (--composite ruling)")
     c.expect(f'"headline_source": "{k["HEADLINE_SOURCE"]}"' in oracle_text, "describe: headline source equals the old text")
     over = {n for n, v in e["result"]["constants"].items() if v["overridable"]}
     c.expect(over == {"SONGS", "SEEDS"}, f"describe: only SONGS and SEEDS overridable {over}")
@@ -328,10 +421,9 @@ def main(argv=None) -> int:
     real = {p.stem: p for p in real_dir.glob("*.json") if p.name != "manifest.json"}
     manifest = json.loads((real_dir / "manifest.json").read_text(encoding="utf-8"))
     c.expect(all(RX.sha256(real[n].read_bytes()) == h for n, h in manifest["files"].items()), "real: capture manifest")
-    keys = {"snapshot": [], "lab_control": [("result", "sha256"), ("result", "out"), ("result", "notes"),
-                                            ("result", "shape", "tempo_usec"), ("result", "shape", "metre"),
-                                            ("result", "shape", "quarters")],
-            "analyze": [("result", "report", "metrics")], "analyze_composite": [("result", "composite", "score")],
+    keys = {"lab_control": [("result", "sha256"), ("result", "shape", "tempo_usec"), ("result", "shape", "metre"),
+                            ("result", "shape", "quarters")],
+            "analyze_composite": [("result", "report", "metrics"), ("result", "composite", "score")],
             "metrics_card": [("result", "cards")]}
     for name, paths in keys.items():
         doc = json.loads(real[name].read_bytes())
@@ -340,7 +432,7 @@ def main(argv=None) -> int:
             for k in path:
                 v = v.get(k) if isinstance(v, dict) else None
             c.expect(v is not None, f"condition 9: {'.'.join(path)} in the real {name} capture")
-    m0 = json.loads(real["analyze"].read_bytes())["result"]["report"]["metrics"][0]
+    m0 = json.loads(real["analyze_composite"].read_bytes())["result"]["report"]["metrics"][0]
     card = json.loads(real["metrics_card"].read_bytes())["result"]["cards"][0]
     c.expect("id" in m0 and "value" in m0 and "id" in card and "kind" in card, "condition 9: metrics[].id|value, cards[].id|kind")
     if not a.dev_bin:
@@ -352,6 +444,8 @@ def main(argv=None) -> int:
         describe_cases(c, a.dev_bin, oracle, oracle_text, work / "d")
         p_cases(c, a.dev_bin, work / "p", real)
         not_run_case(c, a.dev_bin)
+        same_class(c, a.dev_bin, oracle, work / "c5")
+        a_legacy[0] = a.midigenesis
         s_equivalence(c, a.dev_bin, oracle_text, oracle, work / "s")
         i_controls(c, a.dev_bin, oracle, work)
     return c.done()

@@ -66,6 +66,15 @@ EntryDef e59Entry();  // MG-934
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
 
+// Condition 9 (lead rule 2026-12-07): studio output is never read with a silent default. need() returns the value of a
+// required key, or throws exit 5 `entry.validation.missing_key` naming the key path and the recorded file; a value the
+// product emitted (null, "", []) is returned as is. needObject/needArray/needString also check the type
+// (`entry.validation.key_type`).
+const mg::Json& need(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
+const mg::Json& needObject(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
+const mg::Json& needArray(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
+const mg::Json& needString(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file);
+
 // Writes a run file with Python's json.dumps(indent=1, sort_keys=True) and write_text, and lists it in `out.written`.
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);
 

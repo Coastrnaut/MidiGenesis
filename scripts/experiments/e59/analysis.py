@@ -5,7 +5,8 @@ the registered analysis, in the old order, and lists them in steps.json:
 1. the 24 R6-004 songs realised to SMF (`studio snapshot --seed 20261203`);
 2. per song, generator and seed one control written by `studio lab control` (MG-919; generator chord is kind constant)
    at the song's length, tempo and metre, kept in songs/ before any score;
-3. `studio metrics card --all` (directions), then every file scored with `studio analyze --all --input FILE.mid`;
+3. `studio metrics card --all` (directions), then every file scored with `studio analyze --all --composite --input
+   FILE.mid` (research ruling 2026-12-07: the runner passes --composite, MG-895; deviation D9);
 4. the accepted recorded plans of each provider (R6-220 loader, corpus.py) realised with their cell seed and scored.
 Then `mg_evidence entry analyze --entry E59` reads the recorded results (MG-909) and writes controls.json,
 per-metric.json and the result. Constants and deviations: `mg_evidence entry describe --entry E59`.
@@ -38,7 +39,8 @@ def realise(ctx, source, seed, out):
 
 def score(ctx, unit):
     if unit["ok"]:
-        unit["calls"]["analyze"] = call(ctx, ["analyze", "--all", "--input", str(ctx.out_dir / unit["path"])])[1]
+        unit["calls"]["analyze"] = call(ctx, ["analyze", "--all", "--composite", "--input",
+                                              str(ctx.out_dir / unit["path"])])[1]
 
 
 def recorded_plans(ctx, first):
@@ -104,6 +106,5 @@ def analyze(ctx):
     code, env = ctx.evidence(["entry", "analyze", "--entry", EVIDENCE_ENTRY, "--run", str(ctx.out_dir),
                               "--mode", ctx.mode])
     if code != 0:
-        raise RuntimeError(f"mg_evidence entry analyze --entry {EVIDENCE_ENTRY}: exit {code} "
-                           f"{((env or {}).get('error') or {}).get('code')}")
+        raise RuntimeError(f"mg_evidence entry analyze --entry {EVIDENCE_ENTRY}: exit {code} {env}")
     return env["result"]["result"]

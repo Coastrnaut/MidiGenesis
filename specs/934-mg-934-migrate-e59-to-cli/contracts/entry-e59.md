@@ -14,3 +14,8 @@ controls not observed (count), no composite in the studio analysis (count, D2).
 snapshot: exit and the written file; lab control: `result.sha256`, `result.out`, `result.notes`, `result.shape.tempo_usec|
 metre|quarters`; analyze: `result.report.metrics[].id|value`, `result.composite.score`; metrics card:
 `result.cards[].id|kind`.
+
+## Required and optional keys (amendment 2026-12-07, research condition 10)
+All keys above are required (written on every emitter path; citations in
+docs/lab/engineering/rounds/round7/equivalence/e59.md); none is optional. The analyze argv carries `--composite`
+(research ruling 2026-12-07, deviation D9) and the composite is read only from `result.composite.score`.
