@@ -33,7 +33,7 @@ Draft code already in the working tree covers T002 and T003 (uncommitted at task
 - [x] T010 Capture the real CLI outputs into tests/fixtures/r7/lab/real/ with a manifest
 - [x] T011 Regenerate the command catalog, studio action audit and studio.py api block
 - [ ] T012 Release build and `ctest -R "^(core\.r7_lab_control|core\.r7_lab_perturb|cli\.r7_lab_control)$"` through the build token
-- [ ] T013 Group merge of main and full Release ctest; confirm `git diff main -- scripts/experiments` is empty (FR-011)
+- [ ] T013 Group merge of main and full Release ctest; confirm `git diff main -- scripts/experiments` touches only the generated studio.py api block (FR-011)
 
 ## Dependencies
 
@@ -51,3 +51,7 @@ FR-008 T004+T006+T008+T011, FR-009 T001+T009, FR-010 T008+T010, FR-011 T013; SC-
 SC-004 T008, SC-005 T008. Finding fixed in place (analyze): T006 lacked the --plan misuse exits and the optional swap
 seed (edge cases, contract). No constitution conflict, no unresolved ambiguity, no duplicate requirement; the cli test name
 (cli.r7_lab_control) covers both commands, stated in T008 and the plan.
+
+## Phase 7: Convergence
+
+- [x] T014 State in specs/919-mg-919-studio-lab-control-and-perturb/spec.md FR-011 that the only change under scripts/experiments is the generated client api block of studio.py (written by goldens_update CLASS=catalogs, as T011 requires), so T013 checks that `git diff main -- scripts/experiments` touches only that block per FR-011 (contradicts)

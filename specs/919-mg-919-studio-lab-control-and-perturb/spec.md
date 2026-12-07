@@ -139,7 +139,8 @@ smf.write(rebuild(song, perturb(...))) of E64; swap with development plans and c
 - **FR-010**: Committed fixtures MUST hold real studio outputs of both commands on development inputs, regenerated and
   compared by a test, with a key-presence check that fails when any output key the E59, E64 or E02 migration reads is
   absent.
-- **FR-011**: scripts/experiments MUST be unchanged by this feature.
+- **FR-011**: The experiment Python under scripts/experiments (E59, E64, E02 and every other analysis or runner) MUST be unchanged
+  by this feature; the only change there is the generated client api block of studio.py written by the catalog generator.
 
 ### Key Entities
 
