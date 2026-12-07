@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QKeySequenceEdit>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -19,6 +20,7 @@
 #include <QTimer>
 #include <QtTest>
 
+#include "command_palette.h"
 #include "keymap.h"
 #include "mainwindow.h"
 #include "motion_prefs.h"
@@ -56,6 +58,7 @@ void showActive(QWidget& w) {
     w.activateWindow();
     QVERIFY(QTest::qWaitForWindowActive(&w));
 }
+#ifndef Q_OS_MACOS
 // Drives an access-key path such as "Alt+V, P, T" with key events only (menu bar, then the open popups).
 void driveAccessPath(QMainWindow& w, const QString& path) {
     const QStringList parts = path.split(QStringLiteral(", "));
@@ -70,6 +73,37 @@ void driveAccessPath(QMainWindow& w, const QString& path) {
     }
     QVERIFY2(!QApplication::activePopupWidget(), qPrintable("menu still open after " + path));
 }
+#else
+// MAC-TEST-022 (PM default 2026-12-07): macOS menus have no Alt access keys, so a command is reached the platform way:
+// the command palette (its own shortcut), the command's label typed as the query, Down to its row, Return.
+void driveKeyboardPath(QMainWindow& w, const QString& actionId) {
+    QAction* palette = w.findChild<QAction*>(QStringLiteral("actionCommandPalette"));
+    QAction* target = w.findChild<QAction*>(actionId);
+    QVERIFY2(palette && !palette->shortcut().isEmpty() && target, qPrintable(actionId));
+    w.activateWindow();
+    w.setFocus();
+    QTest::keySequence(&w, palette->shortcut());
+    settle();
+    auto* p = w.findChild<mg::gui::CommandPalette*>(QStringLiteral("commandPalette"));
+    QVERIFY2(p && p->isVisible(), qPrintable("command palette did not open for " + actionId));
+    QTest::keyClicks(p->query(), target->text().remove(QLatin1Char('&')).remove(QStringLiteral("...")));
+    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    int row = -1;
+    // The command's own entry first; otherwise an available entry that reaches it (a panel entry lists its command).
+    const std::string want = actionId.toStdString();
+    for (int pass = 0; pass < 2 && row < 0; ++pass)
+        for (int i = 0; i < static_cast<int>(matches.size()) && row < 0; ++i) {
+            const auto& e = p->entries()[matches[static_cast<std::size_t>(i)].index];
+            const bool reaches = pass == 0 ? e.id == want : std::find(e.commandIds.begin(), e.commandIds.end(), want) != e.commandIds.end();
+            if (reaches && e.available) row = i;
+        }
+    QVERIFY2(row >= 0, qPrintable(actionId + " not found in the command palette"));
+    for (int i = 0; i < row; ++i) QTest::keyClick(p->query(), Qt::Key_Down);
+    QTest::keyClick(p->query(), Qt::Key_Return);
+    settle();
+    QVERIFY2(!p->isVisible(), qPrintable("command palette still open after " + actionId + ": " + p->status()->text()));
+}
+#endif
 }  // namespace
 
 class TestKeyboardActionMap : public QObject {
@@ -161,7 +195,11 @@ private slots:
             dock->close();
             settle();
             QVERIFY(!dock->isVisible());
+#ifndef Q_OS_MACOS
             driveAccessPath(w, w.keyActionMap()->find(p.first)->accessPath);
+#else
+            driveKeyboardPath(w, p.first);
+#endif
             settle();
             QVERIFY2(dock->isVisible(), qPrintable(p.second + " not reopened"));
             QVERIFY2(!dock->visibleRegion().isEmpty(), qPrintable(p.second + " not raised"));
@@ -186,12 +224,21 @@ private slots:
         QTest::keySequence(w.timeline(), undoAct->shortcut());
         QCOMPARE(undo.count(), 1);
         // Access-key paths through the menus.
+#ifndef Q_OS_MACOS
         QSignalSpy redo(w.findChild<QAction*>("actionRedo"), &QAction::triggered);
         driveAccessPath(w, w.keyActionMap()->find("actionRedo")->accessPath);  // Alt+E, R
         QCOMPARE(redo.count(), 1);
         QSignalSpy reduce(w.findChild<QAction*>("actionReducedMotion"), &QAction::triggered);
         driveAccessPath(w, "Alt+V, M");
         QCOMPARE(reduce.count(), 1);
+#else
+        // MAC-TEST-022: the command palette runs a command through the dispatcher (not QAction::trigger), so the
+        // effect is checked instead of the action's triggered signal.
+        QVERIFY(w.document()->canRedo());
+        driveKeyboardPath(w, QStringLiteral("actionRedo"));
+        QVERIFY(!w.document()->canRedo());
+        driveKeyboardPath(w, QStringLiteral("actionReducedMotion"));
+#endif
         QVERIFY(w.reducedMotion());
     }
     void assignClearResetAndRefusals() {
@@ -242,7 +289,13 @@ private slots:
         QCOMPARE(m->find("generators.export")->key, QKeySequence(Qt::ALT | Qt::Key_J));
         auto* exportBtn = w.findChild<QPushButton*>("generatorExport");  // the visible label follows the binding
         QVERIFY(exportBtn);
+#ifndef Q_OS_MACOS
         QVERIFY2(exportBtn->text().contains("Alt+J") && exportBtn->accessibleDescription().contains("Alt+J"), qPrintable(exportBtn->text()));
+#else
+        // MAC-TEST-022: native key text is the symbol form on macOS (⌥J).
+        const QString nativeJ = QKeySequence(Qt::ALT | Qt::Key_J).toString(QKeySequence::NativeText);
+        QVERIFY2(exportBtn->text().contains(nativeJ) && exportBtn->accessibleDescription().contains(nativeJ), qPrintable(exportBtn->text()));
+#endif
         QVERIFY(!m->assign("generators.export", QKeySequence(Qt::ALT | Qt::Key_P)).ok);  // the panel's own Preview
     }
     void overridesPersistAndCorruptDataSkipped() {
