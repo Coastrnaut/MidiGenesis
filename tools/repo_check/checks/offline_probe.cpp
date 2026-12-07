@@ -15,7 +15,7 @@
 // one with --deny-loopback). Blocking: the standard proxy variables point at a local sink that counts and refuses every
 // connection; provider-key, token, secret and proxy variables are stripped from child environments (only their count
 // is reported; values are never read out). Limit: a connection opened and closed entirely between two samples outside
-// the proxy path can be missed. The operating-system calls live in offline_probe_os.cpp (plan A1).
+// the proxy path can be missed. The operating-system calls live in offline_probe_os_windows.cpp / _posix.cpp (plan A1).
 // Exit codes: 0 clean, 1 violation/failed check, 2 observer unavailable or usage error.
 // The smoke's --package-zip mode moved to cmake/release_regression.cmake (extraction with CMake, then --origin package).
 #include <algorithm>

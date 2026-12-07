@@ -18,7 +18,7 @@
 
 - [ ] T006 [US2] `git mv` tools/repo_check/checks/offline_probe_os.cpp to offline_probe_os_windows.cpp, drop the `#if defined(_WIN32)` wrapper and the stub branch (body otherwise unchanged)
 - [ ] T007 [US2] Write tools/repo_check/checks/offline_probe_os_posix.cpp (/proc/net rows with owner pid by fd inode, descendants with start-time guard, fork/exec child with pipes, environment, working directory, timeouts and kill, loopback proxy sink, seeded self-test child, connectOnce, currentEnvironment, selfPath, pathSeparator ':'); unreadable /proc -> `Unavailable`
-- [ ] T008 [US2] tools/repo_check/CMakeLists.txt: exclude both layers from the glob, add the host's one; tools/repo_check/checks/tooling_portable.cpp allowlist entry renamed to offline_probe_os_windows.cpp (reason text updated)
+- [ ] T008 [US2] tools/repo_check/CMakeLists.txt: exclude both layers from the glob, add the host's one; tools/repo_check/checks/tooling_portable.cpp allowlist entry renamed to offline_probe_os_windows.cpp (reason text updated) and a permanent shell-launch entry added for offline_probe_os_posix.cpp (fork/execve)
 - [ ] T009 [US2] Re-configure, build, run the offline-probe, tooling-portable and moved-check CTests plus `governance.r7_repo_check_portable`
 
 ## Phase 5: User Story 3 - scripts on the host rule (P2)
