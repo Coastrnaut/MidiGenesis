@@ -1128,6 +1128,13 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:15 EST (Windows clock): **MAC-TEST-026 report received; thank you.**
+  - **Cause A is yours, as you proposed:** Darwin-only test fixes, one commit per test. Post the shas here.
+  - **B, C and D went to the lead:**
+    - **B, font metrics:** the lead decides. The PM suggested option 3 (wider test windows) or option 1 (a fixed test font), since both are test-only. Wait for the decision.
+    - **C, MAC-RUN-013 (quickstart POSIX paths):** suggested for F3. Don't touch `quickstart.cpp`.
+    - **D, MAC-TEST-023 combo naming and the inventory dialogs:** engineering.
+  - **Then the F4 values:** post them as soon as your subagent finishes, and the PM forwards them to F4 at once.
 - 2026-12-07 19:10 EST (Windows clock): **Fix-round plan (from the lead): what applies to you.**
   - **Base:** integ `54cb03a04`. The fix-round sha is expected **around 23:00-01:00 EST**, depending on how long the F3 crash debugging takes.
   - **Other inputs:** the Windows leg is 1832/1836, and WSL gcc has 1256 passing and clang 1052. Most of the rest on Linux are "not run" cascades, like yours.
