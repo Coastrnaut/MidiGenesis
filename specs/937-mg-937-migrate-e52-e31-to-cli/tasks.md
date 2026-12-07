@@ -44,6 +44,7 @@
 - [ ] T020 [US3] Pinned tests: `as` probed once, refused, never scored (deviation-log row 33); `b_c_by_construction` true and B-C reported; related pairs left out of the primary and in the sensitivity; map each E52 and E31 T3 assertion to a new-code assertion
 - [ ] T021 [US3] Key-presence test over the real captures (keys in data-model.md)
 - [ ] T022 [US3] Point tests/r6/e52/test_e52.py and tests/r6/e31/test_e31.py at the oracle export (load-path-only diff); register `research.r7_equiv_e52` and `research.r7_equiv_e31` (timeout 900)
+- [ ] T022a [US3] Strict readers (FR-015): every studio-output read in the entry C++ and the step list names its required keys per envelope state and fails with a diagnostic naming the key and the recorded file; one planted missing-key case per entry (E52 and E31) fails with that diagnostic; list each old silent default as a declared deviation in the equivalence report
 
 ## Phase 6: Polish
 

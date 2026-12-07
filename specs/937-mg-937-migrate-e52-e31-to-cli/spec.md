@@ -179,6 +179,7 @@ behaviours of both rows.
 - **FR-014**: Comparisons MUST use only D, S and P inputs; never registered evaluation inputs in a registered run (the
   test split's outcomes, the R6-004 main-set songs for E31), out/r6-holdout or its backup. The test split is exercised only by its class I check: the fixture generator call and
   the passage step's frozen group-hash comparison, with no `entry analyze` on it (no score, statistic or outcome).
+- **FR-015**: Studio output MUST be read without silent defaults, in C++ and in the step lists (lead rule of 2026-12-07, research condition 9 made explicit): no or-default lookup, no fallback to 0, [], null or "", and no row dropped when a key is missing. A key the envelope's state requires (for example `result` of an ok envelope, `error.code` of a failed one) that is missing is a runner failure (technical-failure record, exit 5) whose diagnostic names the key and the recorded file; an empty value the product actually emitted is reported as is. Where the old script defaulted silently, the new code differs only on planted missing-key input; the equivalence report lists each such read as a declared deviation. E52 and E31 each get one planted missing-key case that fails.
 
 ### Key Entities
 
