@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C06.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C06-R2'][0];print(len(r['links']),[l.get('directness') for l in r['links']],'no_direct_search' in r)"`
+1. `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C06.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C06-R2'][0];print(len(r['links']),[l.get('directness') for l in r['links']],'no_direct_search' in r)"`
    Expected: links >= 3; either a `direct` entry (music) or `no_direct_search` True.
 2. Snell et al. (`arxiv:2408.03314`) appears exactly once in C06-R2 (links), with `merged_from` naming both scouts.
 3. Each merged item: `revision` 3, `merged_from`, `review_status` "awaiting re-review", `halves` set; sha256 of its

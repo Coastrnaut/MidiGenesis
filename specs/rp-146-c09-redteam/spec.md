@@ -15,7 +15,7 @@
 - Q: Is the screening unit a work per reason or a hit per query? → A: One CSV row per distinct work per reason (deduplicated within a reason); the log's `screened` field counts hits screened per call (>=15), so duplicates across queries are screened but recorded once.
 - Q: Which text does stance judge against, the original or the revised reason? → A: The original reason text; a work that only supports the revised (already-conceding) wording is "mixed".
 - Q: Can a work without open-access full text be included as evidence? → A: No; it is screened and excluded with reason "no OA full text" and may be named in the audit as a lead only.
-- Q: How is Phase 2 handled while another agent edits lit/C09.json? → A: Read `git show HEAD:docs/lab/paper/lit/C09.json` and the working copy; audit the working copy, note differences; never write it.
+- Q: How is Phase 2 handled while another agent edits lit/C09.json? → A: Read `git show HEAD:docs/lab/paper/evidence/literature/C09.json` and the working copy; audit the working copy, note differences; never write it.
 - Q: What does the base rate count? → A: Screened works per reason with stance opposes/supports/mixed (irrelevant counted in `screened` only).
 - Q (checklist review 2026-12-03): What do the verdicts mean? → A: `stands` = the original reason survives with its current support; `narrow` = it survives only with the scope the proposed wording states (named conditions, setting or data); `concede` = the opposing evidence is accepted and the claim must say the reason does not hold as stated, keeping only the conceded remainder; `drop` = the reason is removed. Each verdict except `stands` carries proposed wording, and each reason carries `must_answer` (the findings RP-126 has to answer).
 - Q (checklist review 2026-12-03): How is "verified" (SC-003) checked? → A: From recorded fields alone: an identity id (`openalex` or `doi`/`arxiv`), `pdf_path` in `docs/pdf/` whose recomputed sha256 equals `cache_sha256`, a non-empty `locator`, and a `quote` of fewer than 15 whitespace-separated tokens; every evidence `work_key` also appears in `screening-redteam-C09.csv` with decision include (data-model.md validation).
@@ -24,7 +24,7 @@
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C09.json`: fields `claim_text`, `revised_claim`, and `reasons[].text` / `reasons[].revised_text` only.
+- `docs/lab/paper/evidence/literature/C09.json`: fields `claim_text`, `revised_claim`, and `reasons[].text` / `reasons[].revised_text` only.
 - `docs/lab/paper/scope.md`.
 
 Claim: "Versioned workspace persistence can improve computational recoverability and provenance."

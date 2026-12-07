@@ -1,7 +1,7 @@
 # Contract: reason check without scout candidates (implementer → lead re-review)
 
 For a reason with no scout candidate, the implementer:
-1. Lists every `docs/lab/paper/lit/candidates/scout-*/` folder and logs that none targets the reason (RP-tagged
+1. Lists every `docs/lab/paper/evidence/literature/candidates/scout-*/` folder and logs that none targets the reason (RP-tagged
    search-log line).
 2. Compares each counted link's `directness` with the matrix label; a mismatch is fixed by writing the review label to
    `directness` and keeping the worker value in `directness_worker`.

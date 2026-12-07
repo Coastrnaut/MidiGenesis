@@ -252,8 +252,8 @@ Receiving folders for moves:
   - `docs/lab/engineering/rounds/round6/bootstrap-dry-run.md:99:7. CLAUDE.md "Authoritative scope" line: 'docs/lab/engineering/autocreator.md' (827 cumulative; Round 6`
   - `docs/lab/engineering/rounds/round6/ledger-append.json:3368:      "scope": "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by GUI automati`
   - `docs/lab/engineering/rounds/round6/round6-plan.md:657:**Dependency:** MG-684, MG-685, MG-696, MG-688, MG-686, MG-689, MG-690, MG-691, MG-697, MG-731, MG-651, MG-652. **Spec slug:** mg-732-cli-gui-serv`
-  - `docs/lab/paper/audit/reread-C10.json:1853:   "gap": "not checked; per-role curated tool subsets exist per CLAUDE.md, per-task narrowing not checked",`
-  - `docs/lab/paper/lit/C11.json:637:     "response": "Bears because MidiGenesis admits approved OpenAI-compatible HTTPS endpoints (CLAUDE.md offline rule). Verified: OpenAlex W7165658646, sha256 29049a7a,`
+  - `docs/lab/paper/archive/reread-audit/reread-C10.json:1853:   "gap": "not checked; per-role curated tool subsets exist per CLAUDE.md, per-task narrowing not checked",`
+  - `docs/lab/paper/evidence/literature/C11.json:637:     "response": "Bears because MidiGenesis admits approved OpenAI-compatible HTTPS endpoints (CLAUDE.md offline rule). Verified: OpenAlex W7165658646, sha256 29049a7a,`
   - `docs/lab/round6/ledger-proposal.json:3712:      "scope": "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by GUI automation (lead decision`
   - `docs/lab/round6/prompts.md:5121:/speckit-plan {mg_id} (R6-071), preamble S3. Design: Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by GU`
   - `docs/lab/round6/tools/blocks/a0_studio_cli.py:505:  "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by "`
@@ -1350,7 +1350,7 @@ Receiving folders for moves:
   - `docs/lab/engineering/research/research.md:13:- [Seed literature](../../paper/seed-literature.md), [evidence register](../../paper/evidence-register.json), [ledger](../../paper/ledger.json), [manuscrip`
   - `docs/lab/engineering/rounds/round6/ledger-append.json:7224:      "scope": "'python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables docs/lab/engineering/rounds/rou`
   - `docs/lab/engineering/rounds/round6/round6-plan.md:1333:**Dependency:** MG-821, MG-651, MG-652. **Spec slug:** mg-824-manuscript-drift-check. **Scope:** 'python -I scripts/r6/paper/drift_check.py --man`
-  - `docs/lab/paper/audit/READER-BRIEF.md:40:- Manuscript at the pin: 'git -C <worktree> show 541a5aa63529c2e68a7f053bdf3e2947de6f44e3:docs/lab/paper/manuscript.md'`
+  - `docs/lab/paper/archive/reread-audit/READER-BRIEF.md:40:- Manuscript at the pin: 'git -C <worktree> show 541a5aa63529c2e68a7f053bdf3e2947de6f44e3:docs/lab/paper/manuscript.md'`
   - `docs/lab/paper/manuscript-node-audit.md:3:Scope: docs/lab/paper/manuscript.md (research/paper worktree) against docs/lab/paper/argument-nodes/C01-C20.md`
   - `docs/lab/paper/tools/reread_audit.py:13:next line; the reported line is the one holding the surname. Line numbers refer to docs/lab/paper/manuscript.md at`
   - `docs/lab/paper/tools/reread_audit.py:14:the manifest pin (read with 'git show <pin>:docs/lab/paper/manuscript.md'; the working file is used only when git`

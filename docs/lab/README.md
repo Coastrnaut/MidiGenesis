@@ -21,7 +21,7 @@ Early lab notes at this level are dated records from Rounds 4 and 5. They are ke
 | [engineering-plan.md](engineering-plan.md) | historical: research proposals of 2026-12-02; the active plan is [engineering/autocreator.md](engineering/autocreator.md) |
 | [production-strategy.md](production-strategy.md), [ai-songwriting-agenda.md](ai-songwriting-agenda.md) | design: song and album strategy and research agenda (2026-12-02 to 12-05) |
 | [mcp-trial.md](mcp-trial.md), [engine-cookbook.md](engine-cookbook.md) | measured: one MCP-only trial and one offline engine sweep (2026-12-02) |
-| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/lit/](paper/lit/README.md) supersede it |
+| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/evidence/literature/](paper/evidence/literature/README.md) supersede it |
 | [pipeline-map.md](pipeline-map.md) | historical: map of the production tools at main `a52136ad` |
 | [songwriter-guide.md](songwriter-guide.md) | design: draft guide for an AI songwriter using MidiGenesis |
 

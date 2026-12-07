@@ -10,7 +10,7 @@
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C20.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C20-R1..R4).
+- `docs/lab/paper/evidence/literature/C20.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C20-R1..R4).
 - `docs/lab/paper/scope.md`.
 
 Claim (original): "An openly documented hybrid platform can serve as a reproducible computational research instrument."

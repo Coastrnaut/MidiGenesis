@@ -107,7 +107,7 @@ listed with its file and line.
 - **FR-004**: Lines classified as history or protected MUST be byte-identical after the cleanup, compared with the same
   file at research/paper commit 882619313 (the revision at which the scan was taken up); a line that moved only because a
   note was inserted above it counts as unchanged.
-- **FR-005**: The cleanup MUST NOT edit the manuscript, `docs/lab/paper/lit/`, measured result files, fixtures, JSON
+- **FR-005**: The cleanup MUST NOT edit the manuscript, `docs/lab/paper/evidence/literature/`, measured result files, fixtures, JSON
   data files, engineering-owned `docs/lab/engineering/`, or code behaviour of research tools.
 - **FR-006**: Successors MUST be taken, in this order, from the rename map (`docs/lab/process/cpp-tooling-renames.md`),
   the port parity records (`tests/repo_check/parity/*.json`) and the feature specs named there, as they stand on

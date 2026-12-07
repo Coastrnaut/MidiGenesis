@@ -15,7 +15,7 @@ lit/screening-C03.csv."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C03.json`
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/evidence/literature/C03.json`
 (revision 2): C03-R1 status `supported`, 3 counted full-text links: Fernandez and Vico 2013 (JAIR survey), Herremans
 et al. 2017 (ACM CSUR taxonomy), Lattner/Herremans-Chew MorpheuS 2017 (IEEE TAFFC). All three are marked `direct`;
 the round-2 review (`lit/review-round2-C01-C02-C03-C17.json`, reasons[8]) notes that under the strict definition only

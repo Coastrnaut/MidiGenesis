@@ -20,7 +20,7 @@ dated `wording_log` entry (lead decision 2026-12-03). Research only; no native b
 10.5281/zenodo.1415623 (Zenodo DOIs are DataCite-registered, not Crossref); OpenAlex bearer header from
 `openalex_key` (never printed); cached PDFs `richards2016-mto-film-themes.pdf` and `vanbalen2013-ismir-chorus.pdf` in
 `docs/pdf/` (pre-check 2026-12-03: both sha256 match)
-**Storage**: `docs/lab/paper/lit/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
 **Testing**: JSON parses; merged item fields present; note sentence count <= 4; hashes recomputed;
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -60,9 +60,9 @@ specs/rp-096-c15-r3-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C15.json              C15-R3.links (+Richards, +van Balen), C15-R3.argument_note (only if needed)
-docs/lab/paper/lit/search-log-C15.jsonl  verification queries tagged RP-096
-docs/lab/paper/lit/screening-C15.csv     2 candidate decisions (claim_reason C15-R3)
+docs/lab/paper/evidence/literature/C15.json              C15-R3.links (+Richards, +van Balen), C15-R3.argument_note (only if needed)
+docs/lab/paper/evidence/literature/search-log-C15.jsonl  verification queries tagged RP-096
+docs/lab/paper/evidence/literature/screening-C15.csv     2 candidate decisions (claim_reason C15-R3)
 docs/pdf/richards2016-mto-film-themes.pdf, vanbalen2013-ismir-chorus.pdf   read only
 ```
 

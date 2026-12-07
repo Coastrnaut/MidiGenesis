@@ -70,10 +70,10 @@ specs/rp-115-c20-r2-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C20.json              reason C20-R2: links[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C20.jsonl  lines tagged RP-115
-docs/lab/paper/lit/screening-C20.csv     rows with reason "RP-115: ..."
-docs/lab/paper/lit/candidates/scout-repro/C20-R2.json   input (read only)
+docs/lab/paper/evidence/literature/C20.json              reason C20-R2: links[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C20.jsonl  lines tagged RP-115
+docs/lab/paper/evidence/literature/screening-C20.csv     rows with reason "RP-115: ..."
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R2.json   input (read only)
 ```
 
 **Structure Decision**: umbrella contract `specs/rp-001-evidence-round2/contracts/reason-evidence.md` plus `revision`,

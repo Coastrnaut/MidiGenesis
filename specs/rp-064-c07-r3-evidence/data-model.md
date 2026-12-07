@@ -1,6 +1,6 @@
 # Data model: Evidence C07-R3
 
-Schema base: `docs/lab/paper/lit/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
+Schema base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md` and `specs/rp-001-evidence-round2/data-model.md`.
 
 - **Reason C07-R3** (`reasons[2]` in `lit/C07.json`): id, text, revised_text, status (`narrowed`), links[] (5, all
   counted: Gray 1976, Greenberg-Marwood, Ellis-Gibbs indirect; MOODS, SeraEdit direct), contrary[], note (revised),

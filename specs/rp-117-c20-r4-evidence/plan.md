@@ -69,10 +69,10 @@ specs/rp-117-c20-r4-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C20.json              reason C20-R4: links[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C20.jsonl  identity lookups tagged RP-117
-docs/lab/paper/lit/screening-C20.csv     rows with reason "RP-117: ..."
-docs/lab/paper/lit/candidates/scout-repro/C20-R4.json   input (read only)
+docs/lab/paper/evidence/literature/C20.json              reason C20-R4: links[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C20.jsonl  identity lookups tagged RP-117
+docs/lab/paper/evidence/literature/screening-C20.csv     rows with reason "RP-117: ..."
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R4.json   input (read only)
 ```
 
 **Structure Decision**: umbrella contract plus `revision`, `merged_from`, `music_domain`, `verification`.

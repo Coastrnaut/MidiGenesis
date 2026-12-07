@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/lit/C09.json`).
+**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/evidence/literature/C09.json`).
 Single writer: RP-070..RP-073 edit `C09.json` serially in this order.
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-070-c09-r1-evidence`
@@ -13,12 +13,12 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp070/` and record their sha256
-- [X] T002 Re-read the current C09-R1 object in `docs/lab/paper/lit/C09.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s in `sk-c09/rp070-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` to `sk-c09/backup-rp070/` and record their sha256
+- [X] T002 Re-read the current C09-R1 object in `docs/lab/paper/evidence/literature/C09.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s in `sk-c09/rp070-existing.txt`
 
 ## Phase 2: Foundational
 
-- [X] T003 Load both candidates: `docs/lab/paper/lit/candidates/scout-repro/C09-R1.json` (arxiv:1810.02904) and the item of `lit/candidates/scout-contra/C09.json` with `target_reason` C09-R1 (url:usenix.org/conference/atc20/presentation/rebello); skip any whose `work_key` (or OSDI/arXiv twin) is in `sk-c09/rp070-existing.txt` and log the skip in `lit/screening-C09.csv`
+- [X] T003 Load both candidates: `docs/lab/paper/evidence/literature/candidates/scout-repro/C09-R1.json` (arxiv:1810.02904) and the item of `lit/candidates/scout-contra/C09.json` with `target_reason` C09-R1 (url:usenix.org/conference/atc20/presentation/rebello); skip any whose `work_key` (or OSDI/arXiv twin) is in `sk-c09/rp070-existing.txt` and log the skip in `lit/screening-C09.csv`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
 
@@ -29,29 +29,29 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 - [X] T005 [P] [US1] Verify identity of Rebello et al. 2020 via OpenAlex title search and the USENIX ATC 2020 page in `sk-c09/rp070-verify.json`
 - [X] T006 [US1] Hash `docs/pdf/repro-crashmonkey-1810.02904.pdf` and `docs/pdf/usenix-atc20-rebello.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` (arXiv >= 3 s spacing, 60 s on 429) into `docs/pdf/`; record in `sk-c09/rp070-verify.json`
 - [X] T007 [US1] Extract text and read each locator (Mohan: Abstract, Sec 1 pp. 1-2, Sec 3 bug study; Rebello: Abstract, Sec 4.3, Table 2); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c09/rp070-verify.json`
-- [X] T008 [US1] Merge Mohan et al. into C09-R1 `contrary` in `docs/lab/paper/lit/C09.json`: all scout fields, `"bearing"` (proviso needed: file systems broke crash-consistency guarantees), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004, T006, T007 passed)
-- [X] T009 [US1] Merge Rebello et al. into C09-R1 `contrary` in `docs/lab/paper/lit/C09.json` with all scout fields (keep its `bearing`), `"revision": 3`, `"merged_from": "scout-contra"`, `verification`, `"review_status": "awaiting re-review"` (only if T005-T007 passed)
-- [X] T010 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C09.csv` (`work_key,title,year,full_text,include|exclude,reason,C09-R1`)
+- [X] T008 [US1] Merge Mohan et al. into C09-R1 `contrary` in `docs/lab/paper/evidence/literature/C09.json`: all scout fields, `"bearing"` (proviso needed: file systems broke crash-consistency guarantees), `"revision": 3`, `"merged_from": "scout-repro"`, `verification`, `"review_status": "awaiting re-review"` (only if T004, T006, T007 passed)
+- [X] T009 [US1] Merge Rebello et al. into C09-R1 `contrary` in `docs/lab/paper/evidence/literature/C09.json` with all scout fields (keep its `bearing`), `"revision": 3`, `"merged_from": "scout-contra"`, `verification`, `"review_status": "awaiting re-review"` (only if T005-T007 passed)
+- [X] T010 [US1] Append one row per candidate decision to `docs/lab/paper/evidence/literature/screening-C09.csv` (`work_key,title,year,full_text,include|exclude,reason,C09-R1`)
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted links, keeps the round-2 corrections, concedes Zheng and Rebello.
 **Independent test**: quickstart step 4.
 
-- [X] T011 [US2] Rewrite C09-R1 `argument_note` in `docs/lab/paper/lit/C09.json` in at most 4 sentences per research D5: Haerder-Reuter and Gray entailment; Pillai ordering failures; Zheng et al. strongest contrary (12/15, SQLite rollback-journal loss on ext3/XFS, commercial database durability violation on Windows NTFS, WAL atomicity error without a power fault) and Rebello et al. (pending re-review) conceded via the proviso and fault-injection requirement; no music study
+- [X] T011 [US2] Rewrite C09-R1 `argument_note` in `docs/lab/paper/evidence/literature/C09.json` in at most 4 sentences per research D5: Haerder-Reuter and Gray entailment; Pillai ordering failures; Zheng et al. strongest contrary (12/15, SQLite rollback-journal loss on ext3/XFS, commercial database durability violation on Windows NTFS, WAL atomicity error without a power fault) and Rebello et al. (pending re-review) conceded via the proviso and fault-injection requirement; no music study
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Goal**: `no_direct_search` one-line string with a logged trail.
 **Independent test**: quickstart step 5.
 
-- [X] T012 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one `cites:` chaining step from Pillai et al.) per research D6; append each to `docs/lab/paper/lit/search-log-C09.jsonl` with notes tag `RP-070 no-direct`
-- [X] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/lit/screening-C09.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
-- [X] T014 [US3] Add `no_direct_search` (one-line string: query count, sources, result, date, "trail tagged RP-070 in search-log-C09.jsonl") to C09-R1 in `docs/lab/paper/lit/C09.json`
+- [X] T012 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one `cites:` chaining step from Pillai et al.) per research D6; append each to `docs/lab/paper/evidence/literature/search-log-C09.jsonl` with notes tag `RP-070 no-direct`
+- [X] T013 [US3] Screen any music hit at title/abstract level into `docs/lab/paper/evidence/literature/screening-C09.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
+- [X] T014 [US3] Add `no_direct_search` (one-line string: query count, sources, result, date, "trail tagged RP-070 in search-log-C09.jsonl") to C09-R1 in `docs/lab/paper/evidence/literature/C09.json`
 
 ## Phase 6: Polish
 
-- [X] T015 Validate `docs/lab/paper/lit/C09.json` parses and run all quickstart checks in `specs/rp-070-c09-r1-evidence/quickstart.md`
+- [X] T015 Validate `docs/lab/paper/evidence/literature/C09.json` parses and run all quickstart checks in `specs/rp-070-c09-r1-evidence/quickstart.md`
 - [X] T016 Record status "implemented, awaiting re-review" and any flags for the lead (e.g. Mohan's published OSDI version not read) in the converge section of `specs/rp-070-c09-r1-evidence/tasks.md`
 
 ## Dependencies
@@ -78,23 +78,23 @@ vulnerabilities; different findings and locators), so both are kept per lead dec
 TOS 2019 versions and Rebello's ACM TOS 2021 version were not read (arXiv and ATC copies only); (3) reviewer checklist
 `checklists/evidence.md` left open for the independent reviewer.
 
-- [X] T017 Independent re-review (lead) of the two merged C09-R1 `contrary` items and the rewritten `argument_note` in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
+- [X] T017 Independent re-review (lead) of the two merged C09-R1 `contrary` items and the rewritten `argument_note` in `docs/lab/paper/evidence/literature/C09.json` per FR-010 (partial)
 
 ## Phase 8: Convergence
 
-Source: round-3 independent re-review `docs/lab/paper/lit/review-round3-C09.json` (both R1 contrary entries
+Source: round-3 independent re-review `docs/lab/paper/evidence/literature/review-round3-C09.json` (both R1 contrary entries
 accepted, with wording fixes; R1 stays 3 counted / 0 direct). The re-review completes T017.
 
-- [X] T018 Correct the Rebello et al. `contrary` entry in `docs/lab/paper/lit/C09.json`: `bearing` and `entailment` say transactional engines did not survive a failed durability call (fsync I/O error), not an interrupted write; `context` says the application tests ran on CuttleFS emulating ext4, XFS and Btrfs behaviour per FR-006 (contradicts)
-- [X] T019 Add to the Mohan et al. `contrary` `bearing` in `docs/lab/paper/lit/C09.json` that B3 crashes only after persistence points, so it bounds rather than exhausts file-system failure modes per FR-006 (partial)
-- [X] T020 Rewrite the C09-R1 `argument_note` in `docs/lab/paper/lit/C09.json`: drop both "pending re-review" markers; Rebello wording (fsync I/O errors on durability calls, emulated per file system); state that the MidiGenesis save path has not been fault-injected (X4 excludes crash recovery), so the fault-injection requirement is unmet; at most 4 sentences per FR-006 (partial)
-- [X] T021 Set `review_status` of both merged R1 `contrary` entries to the round-3 verdict (accepted as contrary, reviewer `independent-review-round3-C09`) and make `no_direct_search` say "among examined results" in `docs/lab/paper/lit/C09.json` per FR-010 (partial)
-- [X] T022 Add the reviewer's proposed sentence (fsync failures in five stores; crash-consistency bugs in mature and verified file systems) to `revised_claim` in `docs/lab/paper/lit/C09.json` per review `claim_wording` (partial)
+- [X] T018 Correct the Rebello et al. `contrary` entry in `docs/lab/paper/evidence/literature/C09.json`: `bearing` and `entailment` say transactional engines did not survive a failed durability call (fsync I/O error), not an interrupted write; `context` says the application tests ran on CuttleFS emulating ext4, XFS and Btrfs behaviour per FR-006 (contradicts)
+- [X] T019 Add to the Mohan et al. `contrary` `bearing` in `docs/lab/paper/evidence/literature/C09.json` that B3 crashes only after persistence points, so it bounds rather than exhausts file-system failure modes per FR-006 (partial)
+- [X] T020 Rewrite the C09-R1 `argument_note` in `docs/lab/paper/evidence/literature/C09.json`: drop both "pending re-review" markers; Rebello wording (fsync I/O errors on durability calls, emulated per file system); state that the MidiGenesis save path has not been fault-injected (X4 excludes crash recovery), so the fault-injection requirement is unmet; at most 4 sentences per FR-006 (partial)
+- [X] T021 Set `review_status` of both merged R1 `contrary` entries to the round-3 verdict (accepted as contrary, reviewer `independent-review-round3-C09`) and make `no_direct_search` say "among examined results" in `docs/lab/paper/evidence/literature/C09.json` per FR-010 (partial)
+- [X] T022 Add the reviewer's proposed sentence (fsync failures in five stores; crash-consistency bugs in mature and verified file systems) to `revised_claim` in `docs/lab/paper/evidence/literature/C09.json` per review `claim_wording` (partial)
 
 ## Phase 9: Convergence
 
-Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R1 (verdict narrow). Each task answers one
-red-team item; answers are recorded in a `redteam_response` list on C09-R1 in `docs/lab/paper/lit/C09.json`.
+Source: red team RP-146 `docs/lab/paper/evidence/literature/redteam-C09.json` reason C09-R1 (verdict narrow). Each task answers one
+red-team item; answers are recorded in a `redteam_response` list on C09-R1 in `docs/lab/paper/evidence/literature/C09.json`.
 
 - [X] T023 Verify (Crossref/DataCite or PDF front matter, sha256 of the docs/pdf copy, locator read) and merge Zheng et al. FAST 2013 (SSD power faults, 13 of 15 devices) into C09-R1 `contrary` with `merged_from: "redteam-RP-146"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] and FR-002 (missing)
 - [X] T024 Verify and merge Warszawski and Bailis SIGMOD 2017 (ACIDRain, 17 of 22 from incorrect transaction use) into C09-R1 `contrary` the same way per RP-146 audit.missed_contrary[1] and FR-002 (missing)
@@ -109,7 +109,7 @@ red-team item; answers are recorded in a `redteam_response` list on C09-R1 in `d
 
 ## Phase 10: Convergence
 
-Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R1 contrary_reviews,
+Source: independent round-4 re-review `docs/lab/paper/evidence/literature/review-round4-C09.json` (C09-R1 contrary_reviews,
 argument_notes, engineering_citation_audit, no_direct_search_review). Code facts are re-verified read-only in the
 worktree source before any wording is written.
 
@@ -122,7 +122,7 @@ worktree source before any wording is written.
 
 ## Phase 11: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
+Source: independent round-5 re-review `docs/lab/paper/evidence/literature/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T039 Replace the stale `redteam_response[0].action` "merged contrary (redteam-RP-146, awaiting re-review)" with "merged contrary (redteam-RP-146; accepted in review round 4)" and log it in `wording_log` per review-round5 redteam_response_audit.badly_answered_or_stale[0] (contradicts)
 - [X] T040 Point `redteam_response[10]` (claim level) to the C09 counterargument field and argument-nodes/C09.md instead of the non-existent "C09-ARG (RP-126)" per review-round5 redteam_response_audit.badly_answered_or_stale[2] (contradicts)

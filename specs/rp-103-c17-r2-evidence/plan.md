@@ -15,7 +15,7 @@ non-monotonic repetition concession. No `no_direct_search` (1 counted direct lin
 **Language/Version**: Python 3 stdlib (`python -I`) for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (Frontiers DOI) and DataCite (Zenodo DOI),
 HAL record page for Agres et al.; `pdftotext` or equivalent for reading
-**Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDFs in `docs/pdf/`
 (`ismir2013-vanbalen-chorus-features.pdf`, `agres2016-trance-repetition.pdf`, `kaneshiro2017-fpsyg-shazam.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
@@ -48,9 +48,9 @@ specs/rp-103-c17-r2-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C17.json              reason C17-R2: links, argument_note, note
-docs/lab/paper/lit/search-log-C17.jsonl  identity lookups (notes tag RP-103)
-docs/lab/paper/lit/screening-C17.csv     5 decisions
+docs/lab/paper/evidence/literature/C17.json              reason C17-R2: links, argument_note, note
+docs/lab/paper/evidence/literature/search-log-C17.jsonl  identity lookups (notes tag RP-103)
+docs/lab/paper/evidence/literature/screening-C17.csv     5 decisions
 docs/pdf/                                cached PDFs (read; re-fetch only on hash mismatch)
 ```
 **Structure Decision**: edit only the C17-R2 object inside `C17.json`; runs after RP-102, before RP-104.

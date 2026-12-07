@@ -15,7 +15,7 @@ newly merged links and state its limits (no music ranking study; no X experiment
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s, 60 s on 429), `pdftotext`
-**Storage**: `docs/lab/paper/lit/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C14.json`, `lit/search-log-C14.jsonl`, `lit/screening-C14.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C14-R4 keeps 3 counted links; merged items carry revision 3, merged_from, music_domain and a matching sha256; >= 6 RP-093 queries across >= 2 sources incl. >= 1 contrary query; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
 **Project Type**: research documentation (doc/research-only: no native build)
@@ -45,9 +45,9 @@ specs/rp-093-c14-r4-evidence/
 ```
 ### Research artifacts touched (Phase B)
 ```text
-docs/lab/paper/lit/C14.json              reason C14-R4 only (links, contrary if found, argument_note, no_direct_search)
-docs/lab/paper/lit/search-log-C14.jsonl  verification, direct and contrary queries, tagged RP-093
-docs/lab/paper/lit/screening-C14.csv     candidate rows and examined near-misses
+docs/lab/paper/evidence/literature/C14.json              reason C14-R4 only (links, contrary if found, argument_note, no_direct_search)
+docs/lab/paper/evidence/literature/search-log-C14.jsonl  verification, direct and contrary queries, tagged RP-093
+docs/lab/paper/evidence/literature/screening-C14.csv     candidate rows and examined near-misses
 docs/pdf/arxiv-2504.08721.pdf, shadbahr2023-commmed.pdf, emmanuel2021-jbigdata.pdf   cached (present)
 ```
 **Structure Decision**: edit only C14-R4; worked last of the four evidence features, never concurrently.

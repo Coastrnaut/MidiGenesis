@@ -5,7 +5,7 @@
 **Tests**: none beyond the quickstart checks (research feature).
 
 **Gate**: Phase B only. Start after the lead's "proceed" and after RP-102..RP-105 are implemented (their final reason
-texts and argument notes are in `docs/lab/paper/lit/C17.json`).
+texts and argument notes are in `docs/lab/paper/evidence/literature/C17.json`).
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-134-c17-argument`
 and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
@@ -18,7 +18,7 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 2: Foundational
 
-- [X] T003 Extract into `sk-c17/rp134-inputs.md`: the C17 `revised_claim` and the four final reason texts and argument notes from `docs/lab/paper/lit/C17.json`; counted links per reason from `docs/lab/paper/claim-evidence-matrix.csv` and merged-pending items (revision 3, `review_status` "awaiting re-review"); the C17 entry of `docs/lab/paper/counterarguments.md`; X1, X2, X3, X6 results from `docs/lab/paper/experiments.md`; pillar P1 and dependencies from `docs/lab/paper/argument-map.md`; the format of `docs/lab/paper/argument-nodes/C01.md`
+- [X] T003 Extract into `sk-c17/rp134-inputs.md`: the C17 `revised_claim` and the four final reason texts and argument notes from `docs/lab/paper/evidence/literature/C17.json`; counted links per reason from `docs/lab/paper/claim-evidence-matrix.csv` and merged-pending items (revision 3, `review_status` "awaiting re-review"); the C17 entry of `docs/lab/paper/counterarguments.md`; X1, X2, X3, X6 results from `docs/lab/paper/experiments.md`; pillar P1 and dependencies from `docs/lab/paper/argument-map.md`; the format of `docs/lab/paper/argument-nodes/C01.md`
 
 ## Phase 3: User Story 1 - Complete C17 node (P1)
 
@@ -121,7 +121,7 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 **Goal**: paper text for C17 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T028 Verify the code facts of paper-code-mismatches item(s) 11, 14 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/analysis/analysis.cpp:562, :569-571 and src/analysis/structure_adherence.cpp:76 (no src/ caller), src/orchestration/llm_song_plan.cpp:414-421 (plan TEMPO/METER replace the brief's), src/mgl/compiler.cpp:693 (TENSION lossy), MG-637 CADENCE no-effect warning
-- [X] T029 Correct `docs/lab/paper/lit/C17.json` to match the code, neutrally and without product promises: C17-R4 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T029 Correct `docs/lab/paper/evidence/literature/C17.json` to match the code, neutrally and without product promises: C17-R4 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T030 Correct `docs/lab/paper/argument-nodes/C17.md`: Qualifiers: no engine realises TENSION (six fields <= 275); shorten fields, never drop them
 - [X] T031 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C17.json` parses
 

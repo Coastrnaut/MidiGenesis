@@ -14,7 +14,7 @@ al. 2024; if no direct music seed study, add a no_direct_search trail."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/lit/C03.json` (revision 2):
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/evidence/literature/C03.json` (revision 2):
 C03-R4 status `narrowed`, original "Because seeded sampling enables reproducible exploration." kept. Counted links (all
 indirect, none from music): Henderson et al. 2018 (AAAI, deep RL), Bouthillier et al. 2021 (MLSys, benchmark
 variance), Dodge et al. 2020 (fine-tuning seeds), Dufour, Efros and Perez 2026 "FID Lottery" (arXiv 2606.20536, image

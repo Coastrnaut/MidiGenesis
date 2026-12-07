@@ -2,7 +2,7 @@
 
 Run from C:/GIT/MidiGenesis with `SPECIFY_FEATURE_DIRECTORY=specs/rp-152-c15-redteam SPECIFY_FEATURE_NO_PERSIST=1`.
 
-1. `python -I -c "import json;json.load(open('docs/lab/paper/lit/redteam-C15.json',encoding='utf-8'))"` -> exits 0.
+1. `python -I -c "import json;json.load(open('docs/lab/paper/evidence/literature/redteam-C15.json',encoding='utf-8'))"` -> exits 0.
 2. Validator script (scratch `redteam-c15/validate.py`) checks: schema keys; >=8 queries per reason in log; >=15 screened rows per query (or all hits); base_rate equals CSV counts; each evidence sha256 equals the file hash; quotes < 15 words; verdict values allowed. Expected: `OK`.
 3. `git status --short` shows changes only in specs/rp-152-c15-redteam/ and the three lit red-team files (docs/pdf is ignored); lit/C15.json is untouched by this feature.
 

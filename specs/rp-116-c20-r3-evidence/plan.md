@@ -68,10 +68,10 @@ specs/rp-116-c20-r3-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C20.json              reason C20-R3: links[], contrary[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C20.jsonl  lines tagged RP-116 (identity lookups and contrary queries)
-docs/lab/paper/lit/screening-C20.csv     rows with reason "RP-116: ..."
-docs/lab/paper/lit/candidates/scout-repro/C20-R3.json   input (read only)
+docs/lab/paper/evidence/literature/C20.json              reason C20-R3: links[], contrary[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C20.jsonl  lines tagged RP-116 (identity lookups and contrary queries)
+docs/lab/paper/evidence/literature/screening-C20.csv     rows with reason "RP-116: ..."
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R3.json   input (read only)
 ```
 
 **Structure Decision**: umbrella contract plus `revision`, `merged_from`, `music_domain`, `verification`.

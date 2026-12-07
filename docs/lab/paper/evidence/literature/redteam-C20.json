@@ -1,0 +1,821 @@
+{
+ "claim": "C20",
+ "rp": "RP-157",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C20.json: claim_text, revised_claim, reasons[].text and reasons[].revised_text only (read 2026-12-03 before any search)",
+  "docs/lab/paper/scope.md"
+ ],
+ "phase2_inputs": [
+  "docs/lab/paper/evidence/literature/C20.json in full (read 2026-12-03T16:14Z; file mtime 2026-12-03T16:13Z; a concurrent Phase B agent may change it afterwards)",
+  "docs/lab/paper/evidence/literature/review-round2-C07-C08-C09-C20.json (C20 entries)",
+  "docs/lab/paper/counterarguments.md, section C20",
+  "not present at read time: lit/review-round3-C20.json and argument-nodes/C20.md"
+ ],
+ "search_deviation": "OpenAlex works search returned HTTP 429 (daily key budget exhausted) on one logged probe; all 44 preregistered queries were run unchanged on Crossref (44 calls, rows 20) and DataCite arXiv (44 calls, page size 10). OpenAlex was used only for 19 singleton DOI ID lookups with the bearer key (one, doi:10.1145/3736731.3746153, was issued by mistake and is logged). No keyless OpenAlex calls; no funds added. Crossref relevance ranking was noisy (about three quarters of screened rows off-topic) and DataCite returned 0 hits for most long queries, so well-known works were added by 80 logged targeted title/DOI lookups (Crossref, DataCite, one Europe PMC call).",
+ "preregistered_queries": {
+  "R1": [
+   "reproducibility Jupyter notebooks large-scale study re-execution failure",
+   "research code re-execution failure causes dependencies R Python",
+   "Dockerfile build failures reproducibility study",
+   "container reproducibility limitations scientific software",
+   "nondeterminism deep learning training reproducibility same environment",
+   "floating point nondeterminism GPU bitwise reproducibility",
+   "artifact evaluation badges reproducibility effectiveness",
+   "replication versus reproduction computational science terminology",
+   "software environment decay dependency drift reproducibility over time"
+  ],
+  "R2": [
+   "hidden technical debt machine learning systems entanglement",
+   "implementation details matter deep reinforcement learning comparison",
+   "benchmark lottery evaluation sensitivity machine learning",
+   "unified framework re-evaluation reported improvements vanish",
+   "ablation study interaction effects non-additive components",
+   "evaluation harness differences language model benchmark results",
+   "music information retrieval evaluation validity critique",
+   "modular pipeline component swap confounding comparison",
+   "shared task benchmark overfitting leakage survey"
+  ],
+  "R3": [
+   "equivalence testing null results tutorial",
+   "statistical power null findings uninformative",
+   "publication bias file drawer negative results",
+   "negative results machine learning research value",
+   "absence of evidence interpretation nonsignificant results",
+   "null results replication failure implementation bugs machine learning",
+   "reporting negative results computer science",
+   "falsification hypothesis testing negative evidence limits",
+   "negative results music information retrieval generation"
+  ],
+  "R4": [
+   "journal data and code sharing policy effectiveness computational reproducibility",
+   "code availability statements upon request compliance",
+   "peer reviewers inspect code artifacts survey",
+   "model cards documentation completeness audit",
+   "provenance tracking usability scientific workflows",
+   "transparency accountability limits algorithmic systems",
+   "open washing generative AI openness",
+   "algorithmic audit access limitations",
+   "README documentation quality research software"
+  ],
+  "claim": [
+   "large language model output nondeterminism temperature zero",
+   "ChatGPT behavior change over time",
+   "reproducibility crisis machine learning survey",
+   "reproducibility music information retrieval research",
+   "LLM research reproducibility closed models",
+   "reproducibility of AI research state of the art",
+   "research software as scientific instrument reproducibility",
+   "computational reproducibility empirical study failure rate"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 188,
+   "opposes": 10,
+   "supports": 10,
+   "mixed": 27,
+   "irrelevant": 141,
+   "included": 5
+  },
+  "R2": {
+   "screened": 187,
+   "opposes": 8,
+   "supports": 5,
+   "mixed": 17,
+   "irrelevant": 157,
+   "included": 6
+  },
+  "R3": {
+   "screened": 185,
+   "opposes": 16,
+   "supports": 17,
+   "mixed": 20,
+   "irrelevant": 132,
+   "included": 3
+  },
+  "R4": {
+   "screened": 192,
+   "opposes": 20,
+   "supports": 13,
+   "mixed": 21,
+   "irrelevant": 138,
+   "included": 4
+  },
+  "claim": {
+   "screened": 192,
+   "opposes": 19,
+   "supports": 10,
+   "mixed": 23,
+   "irrelevant": 140,
+   "included": 4
+  }
+ },
+ "reasons": [
+  {
+   "reason": "C20-R1",
+   "negation": "Pinned artifacts do not enable replication: re-running a pinned artifact is repetition, not independent replication; even repetition fails under pinned software because of hardware, parallelism, compiler and numerical nondeterminism; and dependency failures are only one of several re-execution failure classes.",
+   "opposing_argument": "Why would pinning not deliver replication? Because the failure sources that dominate are not the ones pinning removes. A review of irreproducibility in ML names methodology and unaccounted variation as the main contributors and lists processor, compiler, parallel-order and GPU-primitive effects that change results under identical software (Gundersen et al. 2022). With all seeds fixed, 200 training runs still showed numerical noise, and data-sampling variance dominated (Bouthillier et al. 2021). In a 100-run study, two runs of one configuration at one seed differed by more than the architectural effect under test although the framework reported full determinism (Rahman 2026, preprint). Even in the paper's own best support, after dependency problems were cleaned, 56% of R files still crashed for path, data and object reasons, and success meant only running without error (Trisovic et al. 2022). Because of this, pinning is necessary for re-execution but neither sufficient for identical results nor a test of whether a finding holds. The revised R1 already concedes data, path and nondeterminism failures, which leaves it true only as 'pinning removes the dependency failure class', and MidiGenesis has not shown that its own seeded path is bitwise repeatable across machines and compiler builds.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1038/s41597-022-01143-6",
+     "title": "A large-scale study on research code quality and execution",
+     "authors": [
+      "Ana Trisovic",
+      "Matthew K. Lau",
+      "Thomas Pasquier",
+      "Merce Crosas"
+     ],
+     "year": 2022,
+     "venue": "Scientific Data 9:60",
+     "doi": "10.1038/s41597-022-01143-6",
+     "arxiv": "2103.12793",
+     "url": "https://arxiv.org/abs/2103.12793",
+     "pdf_path": "docs/pdf/arxiv-2103.12793.pdf",
+     "locator": "Abstract (p. 1); RQ5 and Fig. 8 discussion (arXiv p. 13)",
+     "method": "Re-execution of 9,078 R files from 2,109 Harvard Dataverse replication datasets in a clean environment under three R versions, with and without automatic code cleaning (library install checks, setwd removal).",
+     "finding": "74% of R files crashed initially and 56% after cleaning; cleaning fixed all setwd errors and many library errors, but most files then hit other errors (library version incompatibility, file/path, missing object). Success means running without error, not reproducing the published result.",
+     "quote": "74% of R files crashed in the initial execution",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed: supports R1 (missing or incompatible libraries are a leading cause) but shows that after the dependency fix most failures remain (path, data, object) and that result equality was not checked; pinning addresses one class only. Already cited by the paper as support.",
+     "limitations": "R only, social-science replication packages; execution success, not result equality; time limit per dataset.",
+     "cache_sha256": "ce328b23dce832a6f92921b316151564d630c750483a02ad92dc6f6a2053318b",
+     "openalex": "W3137174954"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2204.07610",
+     "title": "Sources of Irreproducibility in Machine Learning: A Review",
+     "authors": [
+      "Odd Erik Gundersen",
+      "Kevin Coakley",
+      "Christine R. Kirkpatrick",
+      "Yolanda Gil"
+     ],
+     "year": 2022,
+     "venue": "arXiv preprint (v2, 2023)",
+     "doi": "10.48550/arxiv.2204.07610",
+     "arxiv": "2204.07610",
+     "url": "https://arxiv.org/abs/2204.07610",
+     "pdf_path": "docs/pdf/arxiv-2204.07610.pdf",
+     "locator": "Abstract (p. 1); Sec 2 implementation factors: parallel execution, compiler settings, auto-selected primitives, processing unit, rounding errors (p. 5)",
+     "method": "Literature review compiling factors reported to make ML studies irreproducible, organised by stage of the scientific method, with a model-comparison example.",
+     "finding": "Methodology and unaccounted variation from algorithms and implementations are named the main contributors; implementation factors include parallel completion order, floating-point truncation, compiler optimisation levels, cuDNN autotune and processor changes (a deterministic GPU implementation gave a different deterministic result on another GPU).",
+     "quote": "Issues with methodology and not properly accounting for variation",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R1 (original): the dominant failure sources are not the ones pinning removes; hardware, compiler and parallelism change results under pinned software.",
+     "limitations": "Narrative review without pooled numbers; ML training, where GPU nondeterminism exceeds that of a CPU-only seeded procedural engine.",
+     "cache_sha256": "f14c31e33eb7ca84e722402db233c0e35775bd1cb786ed71ab20e4b7f2beca06",
+     "openalex": "W4224280420"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2103.03098",
+     "title": "Accounting for Variance in Machine Learning Benchmarks",
+     "authors": [
+      "Xavier Bouthillier",
+      "Pierre Delaunay",
+      "Mirko Bronzi",
+      "et al.",
+      "Gael Varoquaux",
+      "Pascal Vincent"
+     ],
+     "year": 2021,
+     "venue": "MLSys 2021",
+     "doi": "10.48550/arxiv.2103.03098",
+     "arxiv": "2103.03098",
+     "url": "https://arxiv.org/abs/2103.03098",
+     "pdf_path": "docs/pdf/arxiv-2103.03098.pdf",
+     "locator": "Abstract (p. 1); Sec 2.1, Fig. 1 (p. 4)",
+     "method": "Each variance source (data bootstrap, augmentation, initialisation, data order, dropout, hyperparameter optimisation) randomised 200 times with the others fixed, plus 200 runs with all seeds fixed (numerical noise), on five tasks/architectures; error rates of detecting improvements simulated.",
+     "finding": "Data bootstrapping is the largest variance source; initialisation is under half of it; numerical noise remains with all seeds fixed; comparisons ignoring these sources have high error rates in detecting improvements.",
+     "quote": "Bootstrapping data stands out as the most important source of variance.",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R1 (fixed seeds still leave noise; one pinned run says nothing about robustness), R2 (a single swap can be dominated by data or seed variance) and R3 (under-sampled null comparisons are error-prone). In the paper only as an R1 contrary.",
+     "limitations": "Deep-learning benchmarks; a seeded CPU procedural engine may be bitwise deterministic, which the paper must show rather than assume.",
+     "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+     "openalex": "W3135261467"
+    },
+    {
+     "work_key": "doi:10.21203/rs.3.rs-11098237/v1",
+     "title": "Identical runs disagree more than different models: reproducibility limits in deep learning for brain-tumour MRI classification",
+     "authors": [
+      "Md. Mostafizur Rahman"
+     ],
+     "year": 2026,
+     "venue": "Research Square preprint (CC BY 4.0), not peer reviewed",
+     "doi": "10.21203/rs.3.rs-11098237/v1",
+     "arxiv": "",
+     "url": "https://doi.org/10.21203/rs.3.rs-11098237/v1",
+     "pdf_path": "docs/pdf/rs-11098237-v1.pdf",
+     "locator": "Abstract: Results and Conclusion (p. 2)",
+     "method": "Graph-augmented ViT on 3,064 MRI slices (233 patients); 7-cell ablation at three seeds, retraining at identical seeds, divergence bisected with SHA-256 parameter fingerprints; 100 runs.",
+     "finding": "Two runs of one configuration at one seed differed by 0.0265 accuracy, exceeding the 0.0113 architectural contrast under test; causes were a seed applied after model construction and, after repair, divergence in a fused attention backward pass although the framework reported full determinism.",
+     "quote": "Two runs of one configuration at one seed differ by 0.0265 accuracy",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R1 and R3: declared determinism and fixed seeds did not give repeatable runs; an apparent ablation result can be a seeding defect. Shows the check C20 should run on itself (fingerprint outputs across runs and machines).",
+     "limitations": "Single-author preprint, one dataset, GPU training; illustrative case, not a trend.",
+     "cache_sha256": "a69cdd5e62fdffb98135f46163a7f9b7f0eed7970b48efec3c361b15ccebe2d8",
+     "openalex": "W7213976253"
+    },
+    {
+     "work_key": "doi:10.5334/tismir.4",
+     "title": "A Case for Reproducibility in MIR: Replication of 'A Highly Robust Audio Fingerprinting System'",
+     "authors": [
+      "Joren Six",
+      "Federica Bressan",
+      "Marc Leman"
+     ],
+     "year": 2018,
+     "venue": "Transactions of ISMIR 1(1):56-67",
+     "doi": "10.5334/tismir.4",
+     "arxiv": "",
+     "url": "https://doi.org/10.5334/tismir.4",
+     "pdf_path": "docs/pdf/six2018-tismir4.pdf",
+     "locator": "Abstract (p. 56); Sec 1 (pp. 56-57)",
+     "method": "Replication of a published audio fingerprinting system and its evaluation from the textual description, with a public implementation.",
+     "finding": "Replication was hampered by unpublished code, unshareable copyrighted music and missing data identifiers; results could only be compared with the original by correlation.",
+     "quote": "Claims made in many Music Information Retrieval (MIR) publications are hard to verify",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "supports the need for shared code and data (R1, R4) in music; counted for representativeness. Also shows that in MIR data-copy and identification problems, not dependencies, dominate. Already in the paper under R2.",
+     "limitations": "Single replication; audio, not symbolic generation.",
+     "cache_sha256": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
+     "openalex": "W2891814689"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.48550/arxiv.2204.07610 Gundersen et al. 2022, Sources of irreproducibility in ML (p. 1 abstract; p. 5 implementation factors: processor, compiler settings, parallel order, cuDNN autotune) - not in C20.json",
+     "doi:10.21203/rs.3.rs-11098237/v1 Rahman 2026 (p. 2): identical configuration and seed differ by 0.0265 accuracy, more than the 0.0113 effect under test, despite reported determinism (preprint, illustrative)",
+     "doi:10.1145/3324884.3416545 Pham et al. 2020 (ASE), variance of DL training under fixed seeds - screened, no OA copy retrieved; lead only"
+    ],
+    "cherry_picking": [
+     "The rebuild links (Malka et al. 2025, nixpkgs; Lamb and Zacchiroli 2022, Debian) concern bitwise-reproducible binary builds of system packages, not re-execution of research results. Their own numbers (69-91% bitwise identical with full pinning; >95% only after seven years of removing timestamps and build paths) show residual non-reproducibility under complete pinning; the argument_note presents them as support without stating that residual.",
+     "Pimentel et al. 2021 and Samuel and Mietchen 2024 are cited for dependency failures, but their headline results are that only 4.9-15% and 879 of 10,388 (8.5%) notebooks reproduced the original results. The link texts report these numbers honestly; the argument_note uses only the dependency half."
+    ],
+    "overstated_links": [
+     "doi:10.1609/aaai.v32i1.11503 Gundersen and Kjensmo 2018 (documentation rates) is linked under R1 but says nothing about dependency or environment failures; it belongs to R4 as a documentation-gap finding (the note already calls it weak).",
+     "doi:10.1145/2723872.2723882 Boettiger 2015 is a perspective, not a measurement; it should not count as support."
+    ],
+    "directness_disputes": [
+     "Malka 2025 and Lamb and Zacchiroli 2022: direct for software builds, indirect for research results; mark them indirect for R1.",
+     "No R1 link concerns symbolic-music generation or a seeded procedural engine; the round-2 review already notes that 'direct' here means research reproducibility only."
+    ],
+    "base_rate_comment": "Red-team screen R1: 188 unique works, 10 opposes, 10 supports, 27 mixed (141 irrelevant). Most relevant work is mixed: it confirms dependencies as one leading cause and in the same data shows that most failures remain. The paper has 7 supporting links vs 4 contrary entries (Bouthillier, Atil, mirdata, Chen et al. 2022), a plausible ratio, but its support comes from the dependency half of mixed studies."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because missing, undeclared or unpinned dependencies are a measured leading cause of failed re-execution of shared research code, pinning and archiving a complete, installable environment removes that failure class; it does not by itself make results identical (hardware, compiler and numerical nondeterminism remain), and re-running a pinned artifact is repetition, not independent replication. MidiGenesis reports its own cross-run and cross-machine output hashes for the seeded offline path.",
+   "must_answer": "Show by measurement that the seeded offline path is bitwise repeatable across runs, machines and MSVC builds (output hashes), or state where it is not; and state that rebuild studies with full pinning still leave about 5-31% non-identical outputs."
+  },
+  {
+   "reason": "C20-R2",
+   "negation": "Holding a shared interface fixed while swapping one component does not isolate that component's effect: effects interact with the fixed context, seed and data variance can exceed the effect, and the chosen interface (tasks, prompts, data) decides the outcome.",
+   "opposing_argument": "Why would a fixed interface not isolate a component? Because a component's measured effect is conditional on what is held fixed. In one shared LM harness, scores moved by more than 20% with prompt style and the best style differed by model, so a model swap measured the model under one prompt choice (Biderman et al. 2024). Code-level optimisations outside the core algorithm were responsible for most of PPO's gain over TRPO (Engstrom et al. 2020): the swapped component carried its context with it. Choosing 4 of 8 SuperGLUE tasks produced 6 different winners (Dehghani et al. 2021). Identical settings with different seed groups gave significantly different results (Henderson et al. 2018; Bouthillier et al. 2021), so a single swap can mistake variance for an effect. The supporting half holds (fixing the pipeline removed spurious gains, Musgrave et al. 2020), so the reason is true only as 'removes setup confounds, and estimates the effect within that interface when repeated over seeds and data'.",
+   "evidence": [
+    {
+     "work_key": "doi:10.48550/arxiv.2405.14782",
+     "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
+     "authors": [
+      "Stella Biderman",
+      "Hailey Schoelkopf",
+      "Lintang Sutawika",
+      "et al."
+     ],
+     "year": 2024,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2405.14782",
+     "arxiv": "2405.14782",
+     "url": "https://arxiv.org/abs/2405.14782",
+     "pdf_path": "docs/pdf/arxiv-2405.14782.pdf",
+     "locator": "Sec 3.1 \"Minor Implementation Details Matter\", Table 1 (p. 5)",
+     "method": "Experience report of the lm-eval harness maintainers, with a comparison of several LMs on ARC and MMLU under two prompt styles in one shared harness.",
+     "finding": "Scores varied with prompt style by more than 20% in some cases, and which style worked best varied by model, changing rankings and conclusions.",
+     "quote": "performance varies dramatically with the prompt (in some cases, > 20%)",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R2: argues for one shared harness (support) but shows component-by-setting interaction: a model swap inside a fixed harness measures the model under that harness choice only.",
+     "limitations": "Experience report; LM evaluation, not music.",
+     "cache_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
+     "openalex": "W4398879428"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2005.12729",
+     "title": "Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO",
+     "authors": [
+      "Logan Engstrom",
+      "Andrew Ilyas",
+      "Shibani Santurkar",
+      "Dimitris Tsipras",
+      "Firdaus Janoos",
+      "Larry Rudolph",
+      "Aleksander Madry"
+     ],
+     "year": 2020,
+     "venue": "ICLR 2020",
+     "doi": "10.48550/arxiv.2005.12729",
+     "arxiv": "2005.12729",
+     "url": "https://arxiv.org/abs/2005.12729",
+     "pdf_path": "docs/pdf/arxiv-2005.12729.pdf",
+     "locator": "Abstract (p. 1); Sec 3",
+     "method": "Ablation of code-level optimisations found only in PPO and TRPO implementations, holding the core algorithm fixed.",
+     "finding": "Code-level optimisations are responsible for most of PPO's gain in cumulative reward over TRPO and change how the methods behave.",
+     "quote": "such optimizations turn out to have a major impact on agent behavior",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R2: supports that implementation differences confound comparisons, but shows that the effect attributed to a component depends on the surrounding implementation (interaction), so a fixed interface measures the component in that context only.",
+     "limitations": "Two RL algorithms on MuJoCo tasks.",
+     "cache_sha256": "4be9bdaa4684db99ffae745fb038e24f0693c281b28fcb242e00dc4745369874",
+     "openalex": "W3032398409"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2107.07002",
+     "title": "The Benchmark Lottery",
+     "authors": [
+      "Mostafa Dehghani",
+      "Yi Tay",
+      "Alexey A. Gritsenko",
+      "Zhe Zhao",
+      "Neil Houlsby",
+      "Fernando Diaz",
+      "Donald Metzler",
+      "Oriol Vinyals"
+     ],
+     "year": 2021,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2107.07002",
+     "arxiv": "2107.07002",
+     "url": "https://arxiv.org/abs/2107.07002",
+     "pdf_path": "docs/pdf/arxiv-2107.07002.pdf",
+     "locator": "Sec 3.1.1 SuperGLUE, Fig. 1 (p. 6)",
+     "method": "Re-ranking 55 top models by mean score over every 4-of-8 subset of SuperGLUE tasks (and similar analyses on VTAB, LRA, RL Unplugged).",
+     "finding": "Across the 70 possible 4-task subsets there were 6 different top-1 models, and almost 60 of 70 top-3/top-5 rankings disagreed.",
+     "quote": "there are 6 distinct model ranking orders produced for Top-1",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R2: a fixed evaluation interface fixes one task selection; the isolated effect is conditional on it and can reverse under another fixed interface.",
+     "limitations": "Preprint; NLP and vision benchmarks.",
+     "cache_sha256": "233c1918ba322a14a84a942b4f451631071baab6c29a39d99d412254d6bd9406",
+     "openalex": "W3170111948"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.1709.06560",
+     "title": "Deep Reinforcement Learning that Matters",
+     "authors": [
+      "Peter Henderson",
+      "Riashat Islam",
+      "Philip Bachman",
+      "Joelle Pineau",
+      "Doina Precup",
+      "David Meger"
+     ],
+     "year": 2018,
+     "venue": "AAAI 2018",
+     "doi": "10.48550/arxiv.1709.06560",
+     "arxiv": "1709.06560",
+     "url": "https://arxiv.org/abs/1709.06560",
+     "pdf_path": "docs/pdf/arxiv-1709.06560.pdf",
+     "locator": "Sec \"Random Seeds and Trials\", Fig. 5 (p. 5); Sec \"Codebases\", Fig. 6 (pp. 5-6)",
+     "method": "Same algorithms and hyperparameters across codebases, environments and seeds; 10 TRPO trials split into two groups of 5 seeds; 2-sample t-tests and bootstrap power analysis.",
+     "finding": "Two groups of 5 seeds with identical settings gave significantly different learning curves (t = -9.09, p = 0.0016); different codebases of one algorithm gave different results; papers often average fewer than 5 trials.",
+     "quote": "the variance between runs is enough to create statistically different distributions",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R2 (codebase differences confound, supporting a shared interface; but seed variance alone can mimic a component effect) and opposes R3 (few-trial findings, negative or positive, are unreliable).",
+     "limitations": "Deep RL, a high-variance domain.",
+     "cache_sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
+     "openalex": "W2963120839"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2103.03098",
+     "title": "Accounting for Variance in Machine Learning Benchmarks",
+     "authors": [
+      "Xavier Bouthillier",
+      "Pierre Delaunay",
+      "Mirko Bronzi",
+      "et al.",
+      "Gael Varoquaux",
+      "Pascal Vincent"
+     ],
+     "year": 2021,
+     "venue": "MLSys 2021",
+     "doi": "10.48550/arxiv.2103.03098",
+     "arxiv": "2103.03098",
+     "url": "https://arxiv.org/abs/2103.03098",
+     "pdf_path": "docs/pdf/arxiv-2103.03098.pdf",
+     "locator": "Abstract (p. 1); Sec 2.1, Fig. 1 (p. 4)",
+     "method": "Each variance source (data bootstrap, augmentation, initialisation, data order, dropout, hyperparameter optimisation) randomised 200 times with the others fixed, plus 200 runs with all seeds fixed (numerical noise), on five tasks/architectures; error rates of detecting improvements simulated.",
+     "finding": "Data bootstrapping is the largest variance source; initialisation is under half of it; numerical noise remains with all seeds fixed; comparisons ignoring these sources have high error rates in detecting improvements.",
+     "quote": "Bootstrapping data stands out as the most important source of variance.",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R1 (fixed seeds still leave noise; one pinned run says nothing about robustness), R2 (a single swap can be dominated by data or seed variance) and R3 (under-sampled null comparisons are error-prone). In the paper only as an R1 contrary.",
+     "limitations": "Deep-learning benchmarks; a seeded CPU procedural engine may be bitwise deterministic, which the paper must show rather than assume.",
+     "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+     "openalex": "W3135261467"
+    },
+    {
+     "work_key": "doi:10.1007/978-3-030-58595-2_41",
+     "title": "A Metric Learning Reality Check",
+     "authors": [
+      "Kevin Musgrave",
+      "Serge Belongie",
+      "Ser-Nam Lim"
+     ],
+     "year": 2020,
+     "venue": "ECCV 2020 (LNCS)",
+     "doi": "10.1007/978-3-030-58595-2_41",
+     "arxiv": "2003.08505",
+     "url": "https://arxiv.org/abs/2003.08505",
+     "pdf_path": "docs/pdf/2003.08505.pdf",
+     "locator": "Abstract (p. 1); Sec 5 Conclusion (p. 14)",
+     "method": "Re-evaluation of metric-learning losses with architecture, embedding size, augmentation, optimiser and validation fixed.",
+     "finding": "Under a fixed pipeline, state-of-the-art losses performed marginally better than, and sometimes on par with, classic methods.",
+     "quote": "the actual improvements over time have been marginal at best",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "supports R2 (already linked by the paper); counted to keep the base rate honest.",
+     "limitations": "Single domain (vision); one fixed pipeline.",
+     "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+     "openalex": "W3011927872"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.48550/arxiv.2405.14782 Biderman et al. 2024 (p. 5, Table 1): >20% prompt-style swings; best style varies by model (interaction) - not in C20.json",
+     "doi:10.48550/arxiv.2005.12729 Engstrom et al. 2020 (abstract, p. 1): code-level optimisations explain most of PPO's gain - not in C20.json",
+     "doi:10.48550/arxiv.2107.07002 Dehghani et al. 2021 (p. 6): 6 distinct top-1 models across 70 four-task subsets - not in C20.json",
+     "doi:10.48550/arxiv.1709.06560 Henderson et al. 2018 (p. 5): seed groups significantly different (t = -9.09, p = 0.0016) - not in C20.json",
+     "doi:10.48550/arxiv.2103.03098 Bouthillier et al. 2021 is in C20.json as an R1 contrary only; it bears on R2 (single-run swaps confounded by data and seed variance)",
+     "doi:10.1109/tmm.2014.2330697 Sturm 2014 'horse' (MIR systems scoring well for the wrong reasons under a fixed evaluation) - screened, no OA copy; lead only"
+    ],
+    "cherry_picking": [
+     "The only contrary entry (mir_eval Sec 5) is taken from a supporting link; no external opposing study was sought for R2 although the interaction and variance literature is large."
+    ],
+    "overstated_links": [
+     "argument_note: 'a shared, open metric implementation removes implementation-dependent score differences' - mir_eval shows that implementations differ and that one shared implementation avoids between-implementation differences while fixing its own design choices (Sec 5); 'removes' overstates. Suggested: 'avoids differences between implementations by fixing one documented implementation'.",
+     "MARBLE remains partial per the round-2 review; the node must not count it."
+    ],
+    "directness_disputes": [
+     "Musgrave et al. 2020 is computer vision, not music: indirect for a music platform (state the convention used)."
+    ],
+    "base_rate_comment": "Red-team screen R2: 187 unique works, 8 opposes, 5 supports, 17 mixed (157 irrelevant; Crossref ranking was poor for these queries). The paper has 6 links (2 countable) and 1 contrary entry taken from a supporting link; the opposing literature on interaction, variance and benchmark choice is absent, so the ratio is not plausible against the screen."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because holding a shared, openly implemented data and evaluation interface fixed while swapping one component removes implementation and setup differences as confounds, the component's effect can be estimated within that interface when the comparison is repeated over seeds and data; the estimate is conditional on the fixed choices (data, prompts, metrics) and may not transfer to other interfaces.",
+   "must_answer": "How does the platform separate a swapped component's effect from seed and data variance (repeated runs, intervals) and from interaction with the fixed MGL, prompts and metric choices?"
+  },
+  {
+   "reason": "C20-R3",
+   "negation": "Negative findings do not delimit hypotheses unless they were designed and analysed to bound an effect: most null or failed results are inconclusive, few-run results are unreliable, and failures can reflect implementation defects.",
+   "opposing_argument": "Why would a negative finding not delimit a hypothesis? Because absence of a significant effect is usually not evidence of absence. In the 15 'null' original/replication pairs of a large replication project, the non-significance rule called 11 successes, but equivalence tests established absence in only 4 and Bayes factors in 1 (Pawel et al. 2023). In ML, seed variance alone produces significantly different outcomes and many papers average fewer than five runs (Henderson et al. 2018); comparisons that ignore data and seed variance misdetect improvements (Bouthillier et al. 2021); and an ablation result can be a seeding defect (Rahman 2026, preprint). The paper's links are re-evaluations with large, decisive effects (tuned baselines beating new methods), the favourable subset; the negative findings the paper itself reports (metric-validity failures, a benchmark contradicting H2, Qwen tool-loop failures, plan refusals) are single-configuration results that delimit only the configuration tested unless their runs, power or equivalence bounds are stated.",
+   "evidence": [
+    {
+     "work_key": "doi:10.48550/arxiv.2305.04587",
+     "title": "Replication of \"null results\" - Absence of evidence or evidence of absence?",
+     "authors": [
+      "Samuel Pawel",
+      "Rachel Heyard",
+      "Charlotte Micheloud",
+      "Leonhard Held"
+     ],
+     "year": 2023,
+     "venue": "eLife reviewed preprint 92311; arXiv",
+     "doi": "10.48550/arxiv.2305.04587",
+     "arxiv": "2305.04587",
+     "url": "https://arxiv.org/abs/2305.04587",
+     "pdf_path": "docs/pdf/arxiv-2305.04587.pdf",
+     "locator": "Abstract (p. 1); equivalence-testing section, Fig. 3 text (p. 5); Bayes-factor section (p. 7)",
+     "method": "Re-analysis of the 15 original/replication \"null result\" pairs of the Reproducibility Project: Cancer Biology with equivalence tests (margin 0.74 SMD, \"liberal\") and Bayes factors.",
+     "finding": "The non-significance criterion counted 11/15 replication successes; equivalence testing established absence of an effect in only 4/15, leaving 11 inconclusive; Bayes factors (BF01 > 3 in both studies) gave 1/15.",
+     "quote": "only 4 of the 15 study pairs are able to establish replication success",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes R3: most null findings do not delimit a hypothesis unless designed and analysed to bound an effect.",
+     "limitations": "Cancer biology; indirect for a computational platform, though the statistical point is domain-general.",
+     "cache_sha256": "75ae8f3f7a2c73e24bbd905d32c4cbf8ab5e57ef03096507ddd5fd8cc960b4ca",
+     "openalex": "W4388912610"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.1709.06560",
+     "title": "Deep Reinforcement Learning that Matters",
+     "authors": [
+      "Peter Henderson",
+      "Riashat Islam",
+      "Philip Bachman",
+      "Joelle Pineau",
+      "Doina Precup",
+      "David Meger"
+     ],
+     "year": 2018,
+     "venue": "AAAI 2018",
+     "doi": "10.48550/arxiv.1709.06560",
+     "arxiv": "1709.06560",
+     "url": "https://arxiv.org/abs/1709.06560",
+     "pdf_path": "docs/pdf/arxiv-1709.06560.pdf",
+     "locator": "Sec \"Random Seeds and Trials\", Fig. 5 (p. 5); Sec \"Codebases\", Fig. 6 (pp. 5-6)",
+     "method": "Same algorithms and hyperparameters across codebases, environments and seeds; 10 TRPO trials split into two groups of 5 seeds; 2-sample t-tests and bootstrap power analysis.",
+     "finding": "Two groups of 5 seeds with identical settings gave significantly different learning curves (t = -9.09, p = 0.0016); different codebases of one algorithm gave different results; papers often average fewer than 5 trials.",
+     "quote": "the variance between runs is enough to create statistically different distributions",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R2 (codebase differences confound, supporting a shared interface; but seed variance alone can mimic a component effect) and opposes R3 (few-trial findings, negative or positive, are unreliable).",
+     "limitations": "Deep RL, a high-variance domain.",
+     "cache_sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
+     "openalex": "W2963120839"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2103.03098",
+     "title": "Accounting for Variance in Machine Learning Benchmarks",
+     "authors": [
+      "Xavier Bouthillier",
+      "Pierre Delaunay",
+      "Mirko Bronzi",
+      "et al.",
+      "Gael Varoquaux",
+      "Pascal Vincent"
+     ],
+     "year": 2021,
+     "venue": "MLSys 2021",
+     "doi": "10.48550/arxiv.2103.03098",
+     "arxiv": "2103.03098",
+     "url": "https://arxiv.org/abs/2103.03098",
+     "pdf_path": "docs/pdf/arxiv-2103.03098.pdf",
+     "locator": "Abstract (p. 1); Sec 2.1, Fig. 1 (p. 4)",
+     "method": "Each variance source (data bootstrap, augmentation, initialisation, data order, dropout, hyperparameter optimisation) randomised 200 times with the others fixed, plus 200 runs with all seeds fixed (numerical noise), on five tasks/architectures; error rates of detecting improvements simulated.",
+     "finding": "Data bootstrapping is the largest variance source; initialisation is under half of it; numerical noise remains with all seeds fixed; comparisons ignoring these sources have high error rates in detecting improvements.",
+     "quote": "Bootstrapping data stands out as the most important source of variance.",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R1 (fixed seeds still leave noise; one pinned run says nothing about robustness), R2 (a single swap can be dominated by data or seed variance) and R3 (under-sampled null comparisons are error-prone). In the paper only as an R1 contrary.",
+     "limitations": "Deep-learning benchmarks; a seeded CPU procedural engine may be bitwise deterministic, which the paper must show rather than assume.",
+     "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+     "openalex": "W3135261467"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.48550/arxiv.2305.04587 Pawel et al. 2023 (p. 5): equivalence established in 4 of 15 null pairs; 1 of 15 by Bayes factor - not in C20.json",
+     "doi:10.48550/arxiv.1709.06560 Henderson et al. 2018 (p. 5): few-trial results unreliable - not in C20.json",
+     "doi:10.1177/2515245918773742 Aczel et al. 2018 (most non-significant psychology results inconclusive by Bayes factor) - screened, OA PDF not obtained; lead only",
+     "doi:10.1177/1948550617697177 Lakens 2017, equivalence tests primer - screened; lead for the method the reason needs"
+    ],
+    "cherry_picking": [
+     "All five links are negative re-evaluations with large effects (Dacrema 2019, Melis 2018, Musgrave 2020, Sturm GTZAN; Clark 2023 is about citations). None is a null result from an under-powered or single-configuration test, which is the kind the paper reports: the favourable subset of negative findings.",
+     "The contrary entries (Serra-Garcia and Gneezy; von Hippel) address uptake by the field, not whether a null result is informative; the informativeness objection is unanswered."
+    ],
+    "overstated_links": [
+     "Clark et al. 2023 (citation decline after failed replication) shows the field reacts, not that negative findings delimit hypotheses; label its link as about uptake."
+    ],
+    "directness_disputes": [
+     "Clark 2023 and both contrary entries are psychology/economics citation studies: indirect."
+    ],
+    "base_rate_comment": "Red-team screen R3: 185 unique works, 16 opposes, 17 supports, 20 mixed. The supports are mostly normative calls to publish negative results, not evidence that they bound hypotheses; the opposes are statistical (power, absence of evidence, misread non-significance). The paper has 5 supporting links and 2 contrary entries on a different axis; the screen does not support \"stands\" without the design condition."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because a negative finding delimits a hypothesis when the test could have detected the effect (stated power, repeated seeds, or an equivalence bound), the paper reports each negative result with its configuration, number of runs and the effect it rules out; single-configuration failures delimit only that configuration, and most non-significant results are inconclusive (Pawel et al. 2023).",
+   "must_answer": "For each reported negative result (MG-287 metric validity, the H2 contradiction, Qwen tool-loop failures, P1a refusals), what configuration range or effect size does it rule out, and over how many runs?"
+  },
+  {
+   "reason": "C20-R4",
+   "negation": "Traceable evidence does not support audit in practice: documentation is mostly incomplete where auditors need it, availability does not cause inspection, errors survive in shared-code research until dedicated outsiders re-run it, and self-recorded trails are produced by the audited party.",
+   "opposing_argument": "Why would available code and recorded trails not produce audit? Because availability enables inspection but nobody is obliged to inspect, and the documentation that exists is thinnest where an auditor needs it. Across 32,111 model cards the evaluation (15.4%) and limitations (17.4%) sections were among the least filled (Liang et al. 2024); 400 AI papers documented only 20-30% of reproducibility variables (Gundersen and Kjensmo 2018). Leakage errors affected 329 papers in 17 fields and passed peer review; in civil-war prediction none was detectable by reading the papers and all surfaced only when outsiders re-ran code and data (Kapoor and Narayanan 2023), which supports traceability as a precondition while showing that audit took separate effort. Code-availability checkboxes are a weak proxy (Raff and Farris 2023, position). So R4 holds only as an enabling condition: the platform makes inspection possible; it does not show that inspection happens or catches errors, and its trails are self-recorded.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1038/s42256-024-00857-z",
+     "title": "What's documented in AI? Systematic Analysis of 32K AI Model Cards",
+     "authors": [
+      "Weixin Liang",
+      "Nazneen Rajani",
+      "Xinyu Yang",
+      "Ezinwanne Ozoani",
+      "Eric Wu",
+      "Yiqun Chen",
+      "Daniel Scott Smith",
+      "James Zou"
+     ],
+     "year": 2024,
+     "venue": "Nature Machine Intelligence 6 (arXiv 2402.05160)",
+     "doi": "10.1038/s42256-024-00857-z",
+     "arxiv": "2402.05160",
+     "url": "https://arxiv.org/abs/2402.05160",
+     "pdf_path": "docs/pdf/ax-2402.05160.pdf",
+     "locator": "Abstract (p. 1); Results, section fill-out rates, Fig. 2a (p. 3)",
+     "method": "Analysis of 32,111 Hugging Face model cards (section fill rates and content) plus an intervention adding cards to 42 models.",
+     "finding": "Environmental impact (2.0%), citation (14.4%), evaluation (15.4%) and limitations (17.4%) were the least filled sections; training (74.3%) the most.",
+     "quote": "Evaluation (15.4%), and Limitations (17.4%) sections exhibit the lowest filled-out rates",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "opposes R4 (original): even under a documentation standard, the parts an auditor needs most (evaluation, limitations) are mostly empty; traceability must be measured, not assumed.",
+     "limitations": "Model-hub documentation, not research platforms; fill rate is a proxy for quality.",
+     "cache_sha256": "e7a5f40a2e3de5d4344a9422402cbb56709bf4e846d65f8319dbd6f6b1e98d5a",
+     "openalex": "W4399893156"
+    },
+    {
+     "work_key": "doi:10.1016/j.patter.2023.100804",
+     "title": "Leakage and the Reproducibility Crisis in Machine-Learning-Based Science",
+     "authors": [
+      "Sayash Kapoor",
+      "Arvind Narayanan"
+     ],
+     "year": 2023,
+     "venue": "Patterns 4(9) (arXiv 2207.07048)",
+     "doi": "10.1016/j.patter.2023.100804",
+     "arxiv": "2207.07048",
+     "url": "https://arxiv.org/abs/2207.07048",
+     "pdf_path": "docs/pdf/arxiv-2207.07048.pdf",
+     "locator": "Abstract (p. 1); Sec 1 definitions (p. 1); model info sheets discussion (p. 8)",
+     "method": "Survey of leakage reports across fields plus a reproducibility study of civil-war-prediction papers using their code and data.",
+     "finding": "Leakage errors were found in 17 fields affecting 329 papers; all civil-war papers claiming complex ML beats logistic regression failed to reproduce due to leakage; none of the errors was detectable by reading the papers. Computational reproducibility (same code and data) is distinguished from correct analysis.",
+     "quote": "none of these errors could have been caught by reading the papers",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "claim level: a computationally reproducible pipeline can reproduce wrong results, so reproducibility is not validity. R4 mixed: errors surfaced only when code and data were re-examined (supports traceability) yet had passed peer review (availability did not produce audit).",
+     "limitations": "ML-based science; detection depended on dedicated outside effort.",
+     "cache_sha256": "c433bceda841ca09fe2fd7ddf857fc0818fdf98553e62e54a37cc394c6f70c42",
+     "openalex": "W4385576721"
+    },
+    {
+     "work_key": "doi:10.1609/aaai.v32i1.11503",
+     "title": "State of the Art: Reproducibility in Artificial Intelligence",
+     "authors": [
+      "Odd Erik Gundersen",
+      "Sigbjorn Kjensmo"
+     ],
+     "year": 2018,
+     "venue": "AAAI 2018",
+     "doi": "10.1609/aaai.v32i1.11503",
+     "arxiv": "",
+     "url": "https://doi.org/10.1609/aaai.v32i1.11503",
+     "pdf_path": "docs/pdf/gundersen2018.pdf",
+     "locator": "Abstract (p. 1); Table 2",
+     "method": "400 IJCAI/AAAI papers coded for documentation of experiment, data and method variables.",
+     "finding": "Only 20-30% of the variables for each factor were documented; no paper documented all.",
+     "quote": "between 20% and 30% of the variables for each factor are documented",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed: documents the documentation gap (the need behind R4) but says nothing on whether documentation produces audit; the paper links it under R1, where it does not bear on dependency failures.",
+     "limitations": "AI conference papers 2013-2016.",
+     "cache_sha256": "e846152ce1892316c9cbd55f18d58b2ff3d13055438897066353e51f4da77020",
+     "openalex": "W2788572835"
+    },
+    {
+     "work_key": "doi:10.1145/3589806.3600042",
+     "title": "A Siren Song of Open Source Reproducibility, Examples from Machine Learning",
+     "authors": [
+      "Edward Raff",
+      "Andrew L. Farris"
+     ],
+     "year": 2023,
+     "venue": "ACM REP 2023 (arXiv 2204.04372)",
+     "doi": "10.1145/3589806.3600042",
+     "arxiv": "2204.04372",
+     "url": "https://arxiv.org/abs/2204.04372",
+     "pdf_path": "docs/pdf/arxiv-2204.04372.pdf",
+     "locator": "Abstract (p. 1); Sec 2 (p. 2)",
+     "method": "Position paper drawing on historical evidence (independent implementations agreeing to one significant figure; nondeterministic libraries).",
+     "finding": "Argues that code-submission checkboxes are taken as a reproducibility proxy without evidence; independent implementations and hardware can disagree, and code does not specify data or tacit details.",
+     "quote": "this focus on code for replication is misguided",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes R4 (original, code as the audit vehicle); weak (position paper).",
+     "limitations": "Argument, not a new measurement.",
+     "cache_sha256": "5203c51ea7d0256e9b610a0ea58239808ef440936ab855def66a89b9d666e00a",
+     "openalex": "W4382363179"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1038/s42256-024-00857-z Liang et al. 2024 (p. 3): evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 cards - not in C20.json",
+     "doi:10.1016/j.patter.2023.100804 Kapoor and Narayanan 2023 (p. 1): errors in 329 papers across 17 fields, undetectable by reading; found by re-running - not in C20.json (mixed: also supports traceability)",
+     "doi:10.1145/3589806.3600042 Raff and Farris 2023 (p. 1) - not in C20.json (weak, position paper)",
+     "doi:10.1073/pnas.1708290115 Stodden et al. 2018 (journal code/data policy vs actual reproducibility) - screened, OA copy blocked; lead only",
+     "doi:10.1016/j.jclinepi.2022.05.019 Gabelica et al. 2022 (data-sharing statements not honoured) - screened, not OA; lead only"
+    ],
+    "cherry_picking": [
+     "Pineau et al. 2021 is cited as 'reviewers looked at provided code in 2255 cases and found it useful in 1315': these are reviewer self-reports from the subset of submissions that provided code (40%); the favourable arm is the subset that inspected.",
+     "Raji et al. 2020 and Simmhan et al. 2005 are a framework and a survey asserting what traceability and provenance enable, not measurements that they led to audit."
+    ],
+    "overstated_links": [
+     "argument_note: 'Together these support that code, settings and recorded trails let outsiders inspect how results were produced' - supported as a possibility, not as practice or as error detection. Add 'can' and the documentation-gap concession."
+    ],
+    "directness_disputes": [
+     "Simmhan 2005 and Raji 2020: framework-level, indirect (partly conceded in the note)."
+    ],
+    "base_rate_comment": "Red-team screen R4: 192 unique works, 20 opposes, 13 supports, 21 mixed. Opposes are policy-compliance and documentation-gap studies (data on request not honoured, model-card gaps, open-washing); supports are mostly provenance-system papers that describe capability without measuring audit outcomes. The paper has 4 links and 2 contrary entries (both from Raff 2019 and Pineau), so the documentation-gap and compliance literature is missing."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because available code, documented settings and recorded derivation trails are a precondition for outsiders to inspect how results were produced, the platform records them; this makes audit possible but does not show that inspection occurs or detects errors, documentation in practice is often incomplete where auditors need it (Liang et al. 2024), and the trails are recorded by the platform itself.",
+   "must_answer": "What fraction of the paper's reported results can an outsider regenerate from the released artifacts alone (measured coverage, e.g. artifact manifest vs results table), and is any check independent of the authors?"
+  }
+ ],
+ "claim_level_evidence": [
+  {
+   "work_key": "doi:10.1145/3697010",
+   "title": "An Empirical Study of the Non-Determinism of ChatGPT in Code Generation",
+   "authors": [
+    "Shuyin Ouyang",
+    "Jie M. Zhang",
+    "Mark Harman",
+    "Meng Wang"
+   ],
+   "year": 2025,
+   "venue": "ACM TOSEM 34(2) (arXiv 2308.02828)",
+   "doi": "10.1145/3697010",
+   "arxiv": "2308.02828",
+   "url": "https://arxiv.org/abs/2308.02828",
+   "pdf_path": "docs/pdf/arxiv-2308.02828.pdf",
+   "locator": "Abstract (p. 1)",
+   "method": "829 code-generation problems (CodeContests, APPS, HumanEval), five requests each to ChatGPT, under default and temperature-0 settings.",
+   "finding": "Ratio of tasks with zero equal test output across requests: 75.76%, 51.00% and 47.56% under default settings; temperature 0 reduced but did not remove non-determinism.",
+   "quote": "setting the temperature to 0 does not guarantee determinism in code generation",
+   "direct": true,
+   "music_domain": false,
+   "bearing": "claim level: hosted-LLM outputs cannot be re-run identically; conceded by the revised claim.",
+   "limitations": "One hosted model family (2023); code, not music.",
+   "cache_sha256": "88003da1f9cee4461c580c6b1d94fbbbfeebd2ee3057dd71b540f9d709efef9f",
+   "openalex": "W4402860127"
+  },
+  {
+   "work_key": "doi:10.1162/99608f92.5317da47",
+   "title": "How Is ChatGPT's Behavior Changing Over Time?",
+   "authors": [
+    "Lingjiao Chen",
+    "Matei Zaharia",
+    "James Zou"
+   ],
+   "year": 2024,
+   "venue": "Harvard Data Science Review 6(2) (arXiv 2307.09009)",
+   "doi": "10.1162/99608f92.5317da47",
+   "arxiv": "2307.09009",
+   "url": "https://arxiv.org/abs/2307.09009",
+   "pdf_path": "docs/pdf/arxiv-2307.09009.pdf",
+   "locator": "Abstract (p. 1)",
+   "method": "March vs June 2023 versions of GPT-3.5 and GPT-4 on several task families.",
+   "finding": "GPT-4 prime-vs-composite accuracy fell from 84% (March) to 51% (June); behaviour changed substantially on several tasks between versions behind the same name.",
+   "quote": "GPT-4 (June 2023) was poor on these same questions (51% accuracy)",
+   "direct": true,
+   "music_domain": false,
+   "bearing": "claim level: hosted model versions drift, so LLM-dependent results cannot be re-run later; conceded by the revised claim.",
+   "limitations": "2023 snapshots; tasks outside music.",
+   "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
+   "openalex": "W4392681182"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2408.04667",
+   "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+   "authors": [
+    "Berk Atil",
+    "Sarp Aykent",
+    "Alexa Chittams",
+    "et al.",
+    "Breck Baldwin"
+   ],
+   "year": 2024,
+   "venue": "arXiv preprint (v5, 2025)",
+   "doi": "10.48550/arxiv.2408.04667",
+   "arxiv": "2408.04667",
+   "url": "https://arxiv.org/abs/2408.04667",
+   "pdf_path": "docs/pdf/arxiv-2408.04667.pdf",
+   "locator": "Abstract (p. 1)",
+   "method": "Five LLMs configured deterministically, eight tasks, 10 runs, zero- and few-shot.",
+   "finding": "Accuracy varied up to 15% across runs, with best-to-worst gaps up to 70%; no model gave repeatable accuracy on all tasks.",
+   "quote": "none of the LLMs consistently delivers repeatable accuracy across all tasks",
+   "direct": true,
+   "music_domain": false,
+   "bearing": "claim level; already a paper contrary (R1).",
+   "limitations": "Preprint.",
+   "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
+   "openalex": "W4402385990"
+  },
+  {
+   "work_key": "doi:10.1016/j.patter.2023.100804",
+   "title": "Leakage and the Reproducibility Crisis in Machine-Learning-Based Science",
+   "authors": [
+    "Sayash Kapoor",
+    "Arvind Narayanan"
+   ],
+   "year": 2023,
+   "venue": "Patterns 4(9) (arXiv 2207.07048)",
+   "doi": "10.1016/j.patter.2023.100804",
+   "arxiv": "2207.07048",
+   "url": "https://arxiv.org/abs/2207.07048",
+   "pdf_path": "docs/pdf/arxiv-2207.07048.pdf",
+   "locator": "Abstract (p. 1); Sec 1 definitions (p. 1); model info sheets discussion (p. 8)",
+   "method": "Survey of leakage reports across fields plus a reproducibility study of civil-war-prediction papers using their code and data.",
+   "finding": "Leakage errors were found in 17 fields affecting 329 papers; all civil-war papers claiming complex ML beats logistic regression failed to reproduce due to leakage; none of the errors was detectable by reading the papers. Computational reproducibility (same code and data) is distinguished from correct analysis.",
+   "quote": "none of these errors could have been caught by reading the papers",
+   "direct": true,
+   "music_domain": false,
+   "bearing": "claim level: a computationally reproducible pipeline can reproduce wrong results, so reproducibility is not validity. R4 mixed: errors surfaced only when code and data were re-examined (supports traceability) yet had passed peer review (availability did not produce audit).",
+   "limitations": "ML-based science; detection depended on dedicated outside effort.",
+   "cache_sha256": "c433bceda841ca09fe2fd7ddf857fc0818fdf98553e62e54a37cc394c6f70c42",
+   "openalex": "W4385576721"
+  }
+ ],
+ "claim_verdict": "narrow. The revised claim already concedes most of the opposition (LLM-dependent outputs excluded; repeatability is not robustness). Remaining gaps: (1) no measurement yet that the deterministic path is bitwise repeatable across machines and compiler builds; (2) R2 lacks the interaction and variance condition; (3) R3 and R4 must concede named points (null results mostly inconclusive; documentation and audit coverage incomplete); (4) the C20 argument node did not exist at audit time.",
+ "strongest_counterargument": "The platform is reproducible exactly where nothing of research interest happens. The questions it exists to answer concern what LLMs (Claude, Qwen) write as plans, and those outputs cannot be re-run: temperature 0 does not give identical outputs (Ouyang et al. 2025: no equal test output across requests in 75.76% of CodeContests tasks; Atil et al.: up to 15% accuracy swings), and hosted versions drift (Chen et al. 2024: 84% to 51% on one task within three months). What remains reproducible is the deterministic compiler and metric path, whose repeatability has not itself been measured across machines, and computational reproducibility does not make a result correct (Kapoor and Narayanan 2023). So \"reproducible research instrument\" describes a recording and re-execution facility for the deterministic half, not reproducible results about LLM composition.",
+ "proposed_claim_wording": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable, and we report measured cross-run and cross-machine output hashes for that path. LLM-dependent results are recorded (what was sent and received) but not reproducible; repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct."
+}

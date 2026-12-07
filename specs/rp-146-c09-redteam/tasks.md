@@ -7,23 +7,23 @@ Scratch dir: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-
 
 ## Phase 1: Setup
 
-- [X] T001 Create scratch dir `$SCR` and confirm the write-set (spec dir, docs/lab/paper/lit/redteam-C09.json, docs/lab/paper/lit/search-log-redteam-C09.jsonl, docs/lab/paper/lit/screening-redteam-C09.csv, new docs/pdf/*.pdf)
-- [X] T002 Write a stdlib search runner `$SCR/search.py` (OpenAlex `per-page=10` pages 1-2 with bearer header read from openalex_key, Crossref `rows=15` with User-Agent `MidiGenesis-research/0.1`) that appends SearchCall lines `{"ts","rp":"RP-146","reason","source","query","hits","screened"}` to docs/lab/paper/lit/search-log-redteam-C09.jsonl and saves raw hits (title, year, doi, id, abstract) to `$SCR/hits/`
+- [X] T001 Create scratch dir `$SCR` and confirm the write-set (spec dir, docs/lab/paper/evidence/literature/redteam-C09.json, docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl, docs/lab/paper/evidence/literature/screening-redteam-C09.csv, new docs/pdf/*.pdf)
+- [X] T002 Write a stdlib search runner `$SCR/search.py` (OpenAlex `per-page=10` pages 1-2 with bearer header read from openalex_key, Crossref `rows=15` with User-Agent `MidiGenesis-research/0.1`) that appends SearchCall lines `{"ts","rp":"RP-146","reason","source","query","hits","screened"}` to docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl and saves raw hits (title, year, doi, id, abstract) to `$SCR/hits/`
 
 ## Phase 2: Foundational
 
-- [X] T003 Confirm blind-phase boundary: only claim_text, revised_claim, reasons[].text/revised_text of docs/lab/paper/lit/C09.json and docs/lab/paper/scope.md read; preregistered queries fixed in specs/rp-146-c09-redteam/spec.md
+- [X] T003 Confirm blind-phase boundary: only claim_text, revised_claim, reasons[].text/revised_text of docs/lab/paper/evidence/literature/C09.json and docs/lab/paper/scope.md read; preregistered queries fixed in specs/rp-146-c09-redteam/spec.md
 
 ## Phase 3: User Story 1 - Blind opposing case (P1)
 
 **Goal**: negation, logged search, screened corpus, verified opposing argument per reason.
 **Independent test**: quickstart.md steps 2-4.
 
-- [X] T004 [US1] Run the 9 C09-R1 queries (OpenAlex p1+p2; Crossref for 3) and log every call to docs/lab/paper/lit/search-log-redteam-C09.jsonl
+- [X] T004 [US1] Run the 9 C09-R1 queries (OpenAlex p1+p2; Crossref for 3) and log every call to docs/lab/paper/evidence/literature/search-log-redteam-C09.jsonl
 - [X] T005 [US1] Run the 9 C09-R2 queries likewise
 - [X] T006 [US1] Run the 9 C09-R3 queries likewise
 - [X] T007 [US1] Run the 9 C09-R4 queries likewise
-- [X] T008 [US1] Screen >=15 hits per query from title/abstract; write unique (work_key, reason) rows to docs/lab/paper/lit/screening-redteam-C09.csv with header `work_key,title,year,reason,stance,decision,exclusion_reason`, stance in {opposes,supports,mixed,irrelevant}, decision in {include,exclude}, exclusion_reason empty iff include
+- [X] T008 [US1] Screen >=15 hits per query from title/abstract; write unique (work_key, reason) rows to docs/lab/paper/evidence/literature/screening-redteam-C09.csv with header `work_key,title,year,reason,stance,decision,exclusion_reason`, stance in {opposes,supports,mixed,irrelevant}, decision in {include,exclude}, exclusion_reason empty iff include
 - [X] T009 [US1] Verify each candidate include: OpenAlex id + Crossref/DataCite DOI, download OA PDF to docs/pdf/, record sha256, read the locator, record method/sample/numbers, quote <15 words, direct, music_domain (data in `$SCR/evidence.json`)
 - [X] T010 [US1] Compute base rate per reason (screened, opposes, supports, mixed) from the CSV
 - [X] T011 [US1] Draft opposing argument per reason from verified evidence only ("why?"/"because" tests)
@@ -33,7 +33,7 @@ Scratch dir: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-
 **Goal**: per-reason audit, verdict, wording. Depends on Phase 3 complete (blindness).
 **Independent test**: redteam-C09.json names disputed links by work_key.
 
-- [X] T012 [US2] Read docs/lab/paper/lit/C09.json (HEAD via `git show` and working copy, read-only), lit/review-round2-C07-C08-C09-C20.json, lit/review-round3-C09.json, other review files covering C09, docs/lab/paper/argument-nodes/C09.md and the C09 section of docs/lab/paper/counterarguments.md
+- [X] T012 [US2] Read docs/lab/paper/evidence/literature/C09.json (HEAD via `git show` and working copy, read-only), lit/review-round2-C07-C08-C09-C20.json, lit/review-round3-C09.json, other review files covering C09, docs/lab/paper/argument-nodes/C09.md and the C09 section of docs/lab/paper/counterarguments.md
 - [X] T013 [US2] For each reason, list missed contrary works, cherry-picked/unrepresentative links, overstated links, directness disputes, base-rate comment
 - [X] T014 [US2] Assign verdict (stands|narrow|concede|drop), proposed_wording and must_answer per reason
 
@@ -43,7 +43,7 @@ Scratch dir: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-
 
 ## Phase 6: Polish
 
-- [X] T016 Assemble docs/lab/paper/lit/redteam-C09.json (indent=1, UTF-8, LF) per data-model.md RedteamC09 schema
+- [X] T016 Assemble docs/lab/paper/evidence/literature/redteam-C09.json (indent=1, UTF-8, LF) per data-model.md RedteamC09 schema
 - [X] T017 Run quickstart.md checks with `$SCR/check.py` (JSON parse, log/query match, CSV header and enums, sha256 recomputation, quote length, verdict enum); confirm `git status` shows no files outside the write-set changed by this feature
 
 ## Dependencies

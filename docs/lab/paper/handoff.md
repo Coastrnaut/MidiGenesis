@@ -137,4 +137,4 @@ Each comes from a measured result above. Numbers refer to the paper's run output
 - Preregistration and deviations: [preregistration.json](preregistration.json), [deviations.md](deviations.md) (16).
 - Experiments: [experiments.md](experiments.md), plus scripts in `exp/`.
 - Raw outputs: `out/paper-exp/run1/` (gitignored, hashes in [artifact-manifest.json](artifact-manifest.json)).
-- Literature: `lit/` plus the generated register files.
+- Literature: `evidence/literature/` plus the generated register files.

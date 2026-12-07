@@ -20,7 +20,7 @@ JSON/JSONL/CSV artifacts
 **Primary Dependencies**: `pdftotext` (Git for Windows mingw64) for locator reading; OpenAlex (bearer key from
 `openalex_key`, never printed) and Crossref for identity; arXiv PDFs only if a cached copy is missing
 
-**Storage**: `docs/lab/paper/lit/C05.json`, `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`; reading copies in
+**Storage**: `docs/lab/paper/evidence/literature/C05.json`, `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`; reading copies in
 `docs/pdf/` (gitignored); scratch `.../scratchpad/sk-c05/`
 
 **Testing**: JSON parse check of `C05.json`; sha256 recomputation against candidate records; note sentence count; the
@@ -71,9 +71,9 @@ specs/rp-054-c05-r1-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C05.json             reasons[0] (C05-R1): links, contrary, argument_note; wording_log entry
-docs/lab/paper/lit/search-log-C05.jsonl identity and verification lookups
-docs/lab/paper/lit/screening-C05.csv    one decision per candidate
+docs/lab/paper/evidence/literature/C05.json             reasons[0] (C05-R1): links, contrary, argument_note; wording_log entry
+docs/lab/paper/evidence/literature/search-log-C05.jsonl identity and verification lookups
+docs/lab/paper/evidence/literature/screening-C05.csv    one decision per candidate
 docs/pdf/                               reading copies (read only unless a copy is missing)
 ```
 

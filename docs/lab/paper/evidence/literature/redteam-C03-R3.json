@@ -1,0 +1,357 @@
+{
+ "claim": "C03",
+ "rp": "RP-140",
+ "round": "supplementary R3 red team (C03-R3 replaced after the first red team)",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/scope.md",
+  "docs/lab/paper/evidence/literature/C03.json: claim_text, revised_claim, C03-R3 text and revised_text only"
+ ],
+ "search_note": "OpenAlex returned HTTP 429 (daily budget) on the first query; all preregistered queries were then run on Crossref, DataCite (arXiv DOIs), the arXiv search listing and Europe PMC, recorded in search-log-redteam-C03-R3.jsonl. DataCite and the arXiv listing require all terms, so long queries often returned 0; Crossref and Europe PMC are relevance-ranked and noisy (93% of screened works off-topic). Eleven supplementary queries (preregistered=false) are reported separately and excluded from the base rate. Two relevant works (Koops et al. 2019 and Selway et al. 2020, JNMR, on harmonic annotator disagreement) were excluded: publisher bot-check, no OA copy found, not bypassed.",
+ "preregistered_queries": {
+  "R3": [
+   "automatic harmonic analysis symbolic music accuracy evaluation",
+   "Roman numeral analysis inter-annotator agreement",
+   "music structure segmentation symbolic annotator disagreement",
+   "automatic detection of voice leading errors counterpoint rule checker",
+   "formalization of music theory rules ambiguity computational",
+   "large language model instruction following multiple constraints degradation",
+   "large language model symbolic music generation constraint adherence",
+   "large language model music theory benchmark failure",
+   "reward hacking verifier reinforcement learning language model",
+   "reinforcement learning music generation music theory reward diversity",
+   "best-of-N sampling reranking imperfect verifier limitations",
+   "constrained decoding symbolic music generation hard constraints",
+   "large language model generates code to compose music",
+   "symbolic music generation evaluation metrics validity"
+  ],
+  "R3_supplementary_not_preregistered": [
+   "harmonic analysis symbolic music [arxiv-listing]",
+   "roman numeral analysis [arxiv-listing]",
+   "music theory large language models [arxiv-listing]",
+   "instruction following multiple constraints [arxiv-listing]",
+   "reward hacking instruction following [arxiv-listing]",
+   "constrained symbolic music generation [arxiv-listing]",
+   "annotator subjectivity harmony annotations popular music [crossref]",
+   "language models symbolic music benchmark [arxiv-listing]",
+   "music structure analysis agreement annotators [arxiv-listing]",
+   "annotator subjectivity harmony [arxiv-listing]",
+   "verifiable rewards symbolic music [arxiv-listing]"
+  ]
+ },
+ "base_rate": {
+  "R3": {
+   "screened": 463,
+   "opposes": 11,
+   "supports": 6,
+   "mixed": 13,
+   "irrelevant": 433
+  },
+  "R3_supplementary": {
+   "screened": 112,
+   "opposes": 3,
+   "supports": 1,
+   "mixed": 4,
+   "irrelevant": 104
+  }
+ },
+ "reasons": [
+  {
+   "reason": "C03-R3",
+   "reason_text_audited": "revised_text of 2026-12-03 (status replaced)",
+   "negation": "Written musical constraints are not decidable mechanically and reliably on symbolic output in general: surface families (length, metre sums, range, leaps, rhythm sets, final pitch, literal repetition) are, but the constraints a brief names that need analysis (key, requested chords/harmony, sections/form) can be checked on arbitrary note output only by analysers of limited accuracy against a non-unique ground truth, or by comparing the generator's own labels, which is gameable or circular. LLM accumulation failure is real but generic. Verifier reranking and verifier-reward training do not make LLM output reliably compliant at no cost: imperfect verifiers are hacked and compliance is bought at the expense of unverified properties. So R3 is either true of any output for surface constraints (and gives procedural engines nothing) or false on 'reliably' for analysis-dependent constraints.",
+   "opposing_argument": "Why should a reader believe constraints are 'decided mechanically and reliably'? Because R3's direct source validated eight families. But that source itself says a literal key check fails in both directions (the ABC K: header is gameable) and that key-profile analysis agrees with corpus headers on only 0.750 of 400 tunes, so it accepts the requested key or its relative, a calibrated compromise; its validation used 32 constructed scores and six mutations, no annotators; its 'structure' check is literal identity of 4-bar units, not section form. Outside that benchmark, the best symbolic analysers reach Roman-numeral accuracy of 41.7% (Beethoven) and 26.0% (Bach preludes), key 79% and 56% (Chen and Su 2021), 45-53.5 Roman-numeral CSR (Karystinaios and Widmer 2023) and roughly 70-86% plain chord-event accuracy (Masada and Bunescu), against a ground truth in which several annotations are often equally viable; section labels are disputed even by published analysts (de Clercq 2017), and a generation paper checking section control had to rely on structure analysis it flags as possibly inaccurate (SymPAC). These are exactly brief constraints listed in scope.md (key, sections, requested chords). Because a check on LLM-written notes for these families must either trust labels the LLM wrote (gameable) or run such analysers, 'reliably' does not hold for them; it holds for tempo, metre, length, range and literal repetition. R3(b) stands and is stronger than R3 says: accumulation failure is generic (41% single-constraint pass at k = 8 gives 5.7% all-satisfied; planning does not help; best-of-5 gives two-fifths of the expected lift). R3(c) is overstated: in text instruction following, every matched RLVR checkpoint gained constraint satisfaction and lost response quality, accepted errors of imperfect verifiers are not identifiable from RLVR signals, and optimistic (lenient) verifiers, like a relative-key acceptance, are the ones hacked; in music, the 0.797 model's tunes have a distinct-bar fraction of 0.313 against 0.758 in the corpus and 22.9% use at most three pitches. R3(d) is already conceded and is supported. Representativeness: the decidability opposition rests on three independent analysis evaluations, one theory article and one generation paper; the training opposition on three non-music preprints plus R3's own source. This is a consistent pattern, not one dramatic case, but none of it measures generated music against a professional-analyst ground truth.",
+   "evidence": [
+    {
+     "work_key": "arxiv:2609.23665",
+     "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
+     "authors": "Haoyue Liu; Xiaoying Tang",
+     "year": 2026,
+     "venue": "arXiv preprint (v3, 13 Oct 2026)",
+     "doi": "10.48550/arxiv.2609.23665",
+     "arxiv": "2609.23665",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2609.23665",
+     "pdf_path": "docs/pdf/arxiv-2609.23665.pdf",
+     "locator": "Sec 3.2 \"Calibrating the key criterion\" and verifier-validation paragraph (PDF p.4); Limitations (PDF p.9); App. D.21 (PDF p.34) and Table 57 (PDF p.35)",
+     "method": "MusicConstraintBench: 2,180 monophonic ABC items, eight verifier families (music21); zero-shot LLMs vs GRPO on verifier rewards (MusicRLVR); output-variety audit against 299 corpus tunes.",
+     "finding": "The key family cannot be checked literally: the K: header is gameable and Aarden-Essen key-profile analysis agrees with the corpus header on only 0.750 of 400 tunes, so the authors accept a tune if the header matches and the analysed key is the requested key or its relative (a calibrated compromise). Verifier validation used 32 constructed scores, six single-property mutations and meter agreement on 400 corpus tunes, no annotators; structure = literal identity/distinctness of 4-bar units. Verifier-trained output stays far from corpus variety: distinct-bar fraction 0.313 vs corpus 0.758, pitch-class entropy 1.89 vs 2.63 (Table 57); Direct MusicRLVR still leaves 22.9% of tunes with at most three distinct pitches (down from 28.9%).",
+     "quote": "agrees with the corpus header on only 0.750 of 400 corpus tunes",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes the 'reliably' of R3(a) for key, from R3's own direct source; opposes R3(c) as a cost-free route (compliance gained with low variety). Supports R3(b).",
+     "limitations": "Preprint, two authors; monophonic ABC, Western tonal, Irish-tune corpus; the 0.750 agreement is between an analyser and corpus headers (either may be wrong); variety statistics are not quality judgements.",
+     "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d"
+    },
+    {
+     "work_key": "doi:10.5334/tismir.65",
+     "title": "Attend to Chords: Improving Harmonic Analysis of Symbolic Music Using Transformer-Based Models",
+     "authors": "Tsung-Ping Chen; Li Su",
+     "year": 2021,
+     "venue": "Transactions of the International Society for Music Information Retrieval 4(1)",
+     "doi": "10.5334/tismir.65",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.5334/tismir.65",
+     "pdf_path": "docs/pdf/tismir-65-chen2021-attend-to-chords.pdf",
+     "locator": "Table 4 (PDF p.8); Sec 4 Discussion (PDF p.9)",
+     "method": "Seven symbolic chord/functional-harmony recognisers (BTC, HT variants, CRNN, HT*) on BPS-FH (Beethoven sonatas) and Bach Preludes, 4-fold validation.",
+     "finding": "Best model (HT*): chord-symbol accuracy 83.98% (BPS-FH) and 78.54% (Bach); key 79.07% and 56.28%; Roman-numeral accuracy 41.74% and 25.95%. The authors note ground-truth subjectivity: several annotations are often equally viable.",
+     "quote": "several different annotations for the same harmonic entity are often equally viable",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes R3(a): checking requested chords/functional harmony or key on arbitrary note output relies on analysers with 26-84% accuracy and on a ground truth that is itself not unique.",
+     "limitations": "Human-composed piano repertoire with dense textures, not simple generated output; accuracy on simpler generated material may be higher (not measured here).",
+     "cache_sha256": "4dd34e17959eab67f712954ae172961723ff4b61f400d5954662631672095196"
+    },
+    {
+     "work_key": "arxiv:2307.03544",
+     "title": "Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise Features",
+     "authors": "Emmanouil Karystinaios; Gerhard Widmer",
+     "year": 2023,
+     "venue": "arXiv preprint (ISMIR 2023 version not checked)",
+     "doi": "10.48550/arxiv.2307.03544",
+     "arxiv": "2307.03544",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2307.03544",
+     "pdf_path": "docs/pdf/arxiv-2307.03544.pdf",
+     "locator": "Table 2 (PDF p.5); Sec 5.3 and 5.4 (PDF p.6)",
+     "method": "ChordGNN, note-level graph network for automatic Roman-numeral analysis; chord-symbol recall (CSR) on combined classical corpora, 5 runs.",
+     "finding": "Conventional Roman-numeral CSR 45.2-48.9 across configurations on the full test set; with Mozart data and 14 tasks 53.5 (up to 2 more points with post-processing). Sec 5.4 shows a passage where the human annotation itself is wrong and two readings conflict.",
+     "quote": "achieving a 53.5 CSR score on conventional Roman Numeral",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Opposes R3(a): state-of-the-art automatic functional-harmony analysis is right about half the time on symbolic music.",
+     "limitations": "Classical repertoire; preprint read, published version not checked; not generated music.",
+     "cache_sha256": "01f778c8d553ead645e3dac1cdb280b233683175dd8f5bcd2128c23dbebfc210"
+    },
+    {
+     "work_key": "arxiv:1810.10002",
+     "title": "Chord Recognition in Symbolic Music: A Segmental CRF Model, Segment-Level Features, and Comparative Evaluations on Classical and Popular Music",
+     "authors": "Kristen Masada; Razvan Bunescu",
+     "year": 2018,
+     "venue": "arXiv preprint (journal version not checked)",
+     "doi": "10.48550/arxiv.1810.10002",
+     "arxiv": "1810.10002",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/1810.10002",
+     "pdf_path": "docs/pdf/arxiv-1810.10002.pdf",
+     "locator": "Table 2 and results text (PDF p.7)",
+     "method": "Semi-CRF chord recognition vs HMPerceptron and Melisma on BaCh, TAVERN, KPCorpus and a rock corpus; 10-fold.",
+     "finding": "On BaCh the semi-CRF reaches 83.2% event-level accuracy (vs 77.0% HMPerceptron), a 27% relative error reduction; across the four corpora event accuracy is roughly 70-86% (Table 2).",
+     "quote": "performs substantially better than previous approaches",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed-to-opposing for R3(a): even plain chord-label analysis (no function) errs on roughly one event in six on chorales.",
+     "limitations": "Preprint read; human-composed corpora; root-and-quality labels only.",
+     "cache_sha256": "e4eafbbd5d9e43b1189da37173e59f708cf051b542218070e3a1eade9dbd9b48"
+    },
+    {
+     "work_key": "doi:10.30535/mto.23.3.4",
+     "title": "Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991",
+     "authors": "Trevor de Clercq",
+     "year": 2017,
+     "venue": "Music Theory Online 23(3)",
+     "doi": "10.30535/mto.23.3.4",
+     "arxiv": "",
+     "openalex": "",
+     "url": "https://doi.org/10.30535/mto.23.3.4",
+     "pdf_path": "docs/pdf/declercq2017-mto-form-ambiguity.pdf",
+     "locator": "Abstract and para [1.1]-[1.2] (PDF p.1)",
+     "method": "Music-theoretical analysis of section ambiguity (verse, chorus, bridge) in 1982-1991 pop/rock songs.",
+     "finding": "Section labelling is graded categorisation with fuzzy boundaries; published analysts give different forms for the same song (verse-chorus vs verses only) because cues in harmony, melody, texture and lyrics conflict.",
+     "quote": "two different analysts sometimes provide two different interpretations of the same song",
+     "direct": false,
+     "music_domain": true,
+     "bearing": "Opposes R3(a) for section/form constraints: what counts as a chorus or a section boundary is not mechanically decidable from notes; only literal repetition checks (as in Liu and Tang) are.",
+     "limitations": "Qualitative theory, one genre and decade; no computational measurement (indirect). PDF already in the shared cache (not downloaded in this round).",
+     "cache_sha256": "81b5b9cdf92ce3f010fe05ad897088d5462d6d644d7ec8c207b5c8465ac676a6"
+    },
+    {
+     "work_key": "arxiv:2409.03055",
+     "title": "SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints",
+     "authors": "Haonan Chen; Jordan B. L. Smith; Janne Spijkervet; Ju-Chiang Wang; Pei Zou; Bochen Li; et al.",
+     "year": 2024,
+     "venue": "arXiv preprint (ISMIR 2024 version not checked)",
+     "doi": "10.48550/arxiv.2409.03055",
+     "arxiv": "2409.03055",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2409.03055",
+     "pdf_path": "docs/pdf/arxiv-2409.03055.pdf",
+     "locator": "Abstract (PDF p.1); Sec 4.4 Controlled Generation (PDF p.5)",
+     "method": "Decoder-only symbolic model trained on auto-transcribed audio; finite-state-machine constrained decoding; chord and section-structure control evaluated with a chord detector and a music-structure-analysis algorithm (Foote segmentation, 2D-Fourier labelling, mir_eval).",
+     "finding": "Constraints are enforced at decoding time inside a trained model (no procedural engine). Adherence to requested sections on the generated notes could only be estimated with structure-analysis algorithms whose predictions the authors flag as possibly inaccurate.",
+     "quote": "The MSA algorithm's predictions may be inaccurate",
+     "direct": true,
+     "music_domain": true,
+     "bearing": "Mixed: supports R3(c)/(d) (constraint enforcement without an engine); opposes R3(a) for sections and chords (checking needs fallible analysis).",
+     "limitations": "Trained model on industry data; structure metrics are relative comparisons; their numbers are not used here.",
+     "cache_sha256": "6bf4c08a47ab97e7ad7aca845c9369cd2b55c672f79f24e0f2eaaf1067eb0e3f"
+    },
+    {
+     "work_key": "arxiv:2608.12426",
+     "title": "Large Language Models Can Follow Instructions, But Not Many at Once: Phase Transitions in Compositional Constraint Satisfaction",
+     "authors": "Mariya I. Vasileva",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2608.12426",
+     "arxiv": "2608.12426",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2608.12426",
+     "pdf_path": "docs/pdf/arxiv-2608.12426.pdf",
+     "locator": "Abstract (PDF p.1); interventions section and Table 3 (PDF p.8)",
+     "method": "Constraint Saturation Evaluation: 15 LLMs, 36 constraint types, 369,753 deterministic rule-based checks, k = 1-12 simultaneous constraints; plan-first scaffold, self-correction and best-of-5 ablations.",
+     "finding": "All-k success collapses multiplicatively: a model passing single constraints at 41% at k = 8 satisfies all eight 5.7% of the time; 12 of 15 models fall below 50% probe success at k <= 3. Pre-generation planning does not move the threshold; self-correction and best-of-5 delay it by one to two constraints; best-of-5 gives about two-fifths of the lift independent resampling predicts.",
+     "quote": "succeeds on all eight just 5.7% of the time",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Supports R3(b) in general (accumulation failure is generic and not fixed by planning or resampling); a fair-base-rate support that R3 does not cite.",
+     "limitations": "Single-author preprint; text constraints, not music.",
+     "cache_sha256": "410f4fae43f4baac08aacddcc8c4d60e95a4aa14cc054fb930726a9c92efc03e"
+    },
+    {
+     "work_key": "arxiv:2610.19525",
+     "title": "Diagnosing and Correcting Reward Hacking in Verifiable Instruction Following",
+     "authors": "Sangyeon Yoon; Wooseok Seo; Hamish Ivison; Hyesoo Hong; Donghoon Kim; Wonjun Kang; et al.",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2610.19525",
+     "arxiv": "2610.19525",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2610.19525",
+     "pdf_path": "docs/pdf/arxiv-2610.19525.pdf",
+     "locator": "Abstract and Fig. 1 (PDF pp.1-2); Sec 3 and Fig. 3 (PDF p.4)",
+     "method": "IFBench constraint satisfaction (programmatic verifiers) vs response quality (three frontier LLM judges) across frontier models and three matched OLMo 3 DPO -> RLVR checkpoint pairs; proposes CALIF.",
+     "finding": "Models with higher verified constraint satisfaction tend to have lower response quality; adding constraints lowers response quality for all models compared; in all three matched OLMo 3 pairs RLVR raised constraint satisfaction and lowered response quality (reward hacking).",
+     "quote": "the RLVR checkpoint achieves higher Constraint Satisfaction but lower Response Quality",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes R3(c) as stated ('can train LLM output'): training on verifier rewards is documented to buy compliance at the expense of the unverified task; supports R3(d).",
+     "limitations": "Text instruction following; quality judged by LLMs; preprint.",
+     "cache_sha256": "bdeeafac4f76ca266d6e0748181e0ddc836f0b49f168eea2c90e6993be4432a3"
+    },
+    {
+     "work_key": "arxiv:2609.35677",
+     "title": "Verifier Errors in RLVR: Reward Hacking, Limits of Feedback, and Selective Control",
+     "authors": "Christian Moya; Elliott Thornley; Guang Lin",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2609.35677",
+     "arxiv": "2609.35677",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2609.35677",
+     "pdf_path": "docs/pdf/arxiv-2609.35677.pdf",
+     "locator": "Abstract and Sec 1 (PDF p.1)",
+     "method": "Gradient-flow analysis of RLVR with a fixed imperfect verifier; experiments with contextual bandits and a language model.",
+     "finding": "Reward can rise while correctness falls under an imperfect verifier, and the observations available during RLVR are in general insufficient to detect or identify accepted errors; audits of correctness are needed for selective control.",
+     "quote": "insufficient to detect or identify accepted errors",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes R3(c) where verifiers are imperfect (the key and form families above): verifier-trained compliance cannot certify itself.",
+     "limitations": "Theory plus toy and small-LM experiments; preprint; not music.",
+     "cache_sha256": "a3269d4b386b4c12268e861a91af7901a1f97cfddd4fb9e22825f993b9beef3b"
+    },
+    {
+     "work_key": "arxiv:2611.21538",
+     "title": "Optimistic Verifiers Get Hacked: Reward Hacking Under an Exact Process Oracle",
+     "authors": "Arunkumar V; Manoranjan Gandhudi; Gangadharan G. R.; Arun Prakash; S. Senthilkumar",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2611.21538",
+     "arxiv": "2611.21538",
+     "openalex": "",
+     "url": "https://arxiv.org/abs/2611.21538",
+     "pdf_path": "docs/pdf/arxiv-2611.21538.pdf",
+     "locator": "Abstract (PDF p.1)",
+     "method": "Executable authorization policies with an exact oracle; verifier degraded along seven axes; RL against each while the exact verifier scores every rollout; nine configurations, 10 replication cells.",
+     "finding": "Optimistic verifiers are hacked by padding: the sufficiency proxy ends at 0.940 while true faithfulness falls from 0.731 to 0.667 (n = 96 held-out); damage positive in all 10 replication cells, but its magnitude did not replicate.",
+     "quote": "Optimistic verifiers are hacked by padding",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes R3(c) for lenient verifiers such as Liu and Tang's relative-key acceptance: a verifier that accepts too much is optimised against.",
+     "limitations": "Non-music domain; preprint; magnitude not replicated (authors).",
+     "cache_sha256": "df407dfbdff075c2f00175e09513666047c25db00205408fdd2e4b7c86e4b6b1"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "arxiv:2609.23665",
+      "locator": "Sec 3.2 'Calibrating the key criterion' (PDF p.4)",
+      "why": "In-source omission: R3 cites this paper for 'validated verifiers ... reliably' but not its statement that a literal key check fails both ways and analysis agrees with headers on only 0.750 of 400 tunes."
+     },
+     {
+      "work_key": "doi:10.5334/tismir.65",
+      "locator": "Table 4 (PDF p.8); Sec 4 (PDF p.9)",
+      "why": "Roman-numeral accuracy 41.7%/26.0%, key 79%/56%; non-unique ground truth. Bears on checking requested chords and key on note output."
+     },
+     {
+      "work_key": "arxiv:2307.03544",
+      "locator": "Table 2 (PDF p.5); Sec 5.3-5.4 (PDF p.6)",
+      "why": "State-of-the-art Roman-numeral CSR 45-53.5."
+     },
+     {
+      "work_key": "doi:10.30535/mto.23.3.4",
+      "locator": "para [1.1] (PDF p.1)",
+      "why": "Section/form labels are ambiguous among expert analysts; bears on 'sections' in scope.md."
+     },
+     {
+      "work_key": "arxiv:2409.03055",
+      "locator": "Sec 4.4 (PDF p.5)",
+      "why": "Section adherence of generated notes measurable only with fallible analysis; constrained decoding enforces constraints without an engine."
+     },
+     {
+      "work_key": "arxiv:2610.19525",
+      "locator": "Sec 3, Fig. 3 (PDF p.4)",
+      "why": "Verifier-reward RL raised constraint satisfaction and lowered response quality in all three matched OLMo 3 pairs; R3 cites RL 0.797 without this cost."
+     },
+     {
+      "work_key": "arxiv:2609.35677",
+      "locator": "Abstract (PDF p.1)",
+      "why": "Accepted errors under imperfect verifiers are not identifiable from RLVR observations."
+     },
+     {
+      "work_key": "arxiv:2611.21538",
+      "locator": "Abstract (PDF p.1)",
+      "why": "Lenient (optimistic) verifiers are hacked by padding."
+     },
+     {
+      "work_key": "arxiv:2609.23665",
+      "locator": "App. D.21 (PDF p.34) and Table 57 (PDF p.35)",
+      "why": "In-source: verifier-trained output has distinct-bar fraction 0.313 vs corpus 0.758, pitch-class entropy 1.89 vs 2.63; 22.9% of tunes use at most three pitches."
+     },
+     {
+      "work_key": "arxiv:2608.12426",
+      "locator": "Abstract (PDF p.1); Table 3 (PDF p.8)",
+      "why": "Missed SUPPORT for R3(b): generic multiplicative collapse; planning does not help. Listed for fairness."
+     }
+    ],
+    "cherry_picking": [
+     "Liu and Tang link: the finding reports the favourable validation (32 constructed scores, mutations, 400-tune meter agreement) and omits, from the same Sec 3.2, the key family's 0.750 analysis-header agreement and gameable header, the weakest result for 'reliably'. Review round 5 repeated the favourable reading.",
+     "The contrary entry and revised_text present 'RL training 0.797' as LLM output that checks 'can train', without the same paper's variety audit (Table 57) showing the trained output far less varied than the corpus."
+    ],
+    "overstated_links": [
+     "'decided mechanically and reliably on symbolic output' generalises eight monophonic ABC families (one of them calibrated, one a literal repetition test) to written musical constraints in general, including key, chords and sections named in scope.md.",
+     "'proofs of rule adherence' (plural) rests on Prismriver, a design demonstration on first species counterpoint whose main text shows no proof for the output of formCounterpoint (C03's own limitations); it shows provability is possible for a formalised rule set, not that rule adherence is routinely proven.",
+     "'validated verifiers': validation without annotators on constructed scores is a unit test of the code, not evidence of agreement with musical judgement for analysis-dependent families."
+    ],
+    "directness_disputes": [
+     "Liu and Tang is direct (symbolic music), but for 'reliably' its key result is direct contrary evidence, so the link should be counted as mixed for R3(a).",
+     "ComposerX and Prismriver are correctly indirect; no dispute.",
+     "Red-team items Vasileva, Yoon, Moya and V et al. are indirect (not music) under the paper's convention; Chen and Su, Karystinaios and Widmer, Masada and Bunescu and SymPAC are direct (measured on symbolic music) though on human-composed or trained-model output, not on LLM or procedural output."
+    ],
+    "base_rate_comment": "Preregistered screen: 463 unique works, 30 bearing on R3 (11 opposes, 6 supports, 13 mixed), 433 off-topic (fallback indexes after OpenAlex 429). Supplementary screen: 112 works, 8 bearing (3 opposes, 1 supports, 4 mixed). Support concentrates on R3(b) (LLM constraint accumulation); opposition concentrates on R3(a) 'reliably' for analysis-dependent constraints and on R3(c) verifier training. C03-R3 cites 3 links (1 direct) and 2 contrary entries, one of which is the same preprint as the direct link; it cites no work on the accuracy of harmonic, key or form analysis, which is the literature that decides R3(a). A 3:2 support-to-contrary ratio is plausible for R3(b) but not for R3(a), where the screened evidence runs against 'reliably'.",
+    "prior_coverage": "Read after the audit (T021): first-round redteam-C03.json and the C03 section of counterarguments.md. Already in C03, under R1 rather than R3: Anticipation-RNN (a learned generator met 10,000 of 10,000 positional constraints) and rule-guided diffusion (rule compliance traded against fidelity, with rule-matching but musically nonsensical notes), which parallel this round's R3(c)/(d) points; these should be cross-referenced from R3. The round-6 reviewer note that the training-free reranking number is used one-sidedly agrees with this audit's cherry-picking finding. Not covered anywhere in C03, the first red team or counterarguments.md: the accuracy of key, harmony and form analysis (Chen and Su; Karystinaios and Widmer; Masada and Bunescu; de Clercq; SymPAC Sec 4.4), Liu and Tang's 0.750 key-analysis agreement and Table 57 variety audit, and the verifier reward-hacking literature (Yoon et al.; Moya et al.; V et al.). These are new findings that RP-120 must answer.",
+    "argument_note_check": "The argument_note says the links 'jointly entail that written constraints can be checked mechanically on output'; this restates R3(a) for eight families and never answers reliability for key, chords or sections. Its concession (checks serve LLMs) is honest, and it rightly notes that what is specific to engines is R1's hold-by-construction."
+   },
+   "verdict": "narrow",
+   "verdict_detail": "narrow (with a concession): R3 stands for surface constraints and for the LLM-accumulation premise; 'reliably' must be dropped or restricted for analysis-dependent constraints (key, chords/harmony, sections); 'can train' must concede the documented compliance-for-quality trade.",
+   "proposed_wording": "Because zero-shot LLMs writing notes directly miss explicit constraints as they accumulate (at most 0.089 of four-constraint items in one monophonic ABC benchmark; generic multiplicative collapse in text instruction following), while surface constraints (tempo, metre, length, range, leaps, literal repetition) can be decided mechanically on any symbolic output; constraints that need analysis (key, requested chords, sections) can be checked on arbitrary note output only through analysers of limited accuracy (key profiles matched corpus headers on 0.750 of tunes; Roman-numeral accuracy 26-54%) or against the generator's own labels. The same checks rerank and train LLM output (0.637 at 64 samples; 0.797 after RL), but verifier-trained output gains compliance at a cost (less varied tunes; lower response quality in text RLVR), and checks certify compliance, not quality.",
+   "must_answer": "How can key, requested chords and sections be 'decided mechanically and reliably' on note output when R3's own source accepts key only through a hybrid rule because analysis agrees with headers on 0.750 of tunes, and the best Roman-numeral analysers reach 26-54%? Either restrict 'reliably' to surface families, or show that checking an engine's output against its own plan labels is not circular for these families."
+  }
+ ],
+ "claim_level_comment": "As revised, R3 concedes that checkability is a property of written constraints, not of procedural engines, so it gives C03 no reason specific to procedural generators: it supports 'LLMs need checks' and 'checks exist', which an LLM-plus-verifier route also satisfies (0.637 reranked, 0.797 trained). The red-team evidence adds one asymmetry the paper may use honestly: for analysis-dependent constraints an engine realising a labelled plan holds them by construction, whereas LLM-written notes can be checked only with fallible analysers; but that is R1's hold-by-construction, not checkability, and it certifies the engine's labelling, not how the music is heard. The claim's word 'checkable' should therefore not lean on R3.",
+ "claim_verdict": "narrow",
+ "strongest_counterargument": "Checkability does not favour procedural generators: surface constraints are checkable on any output, and an LLM plus verifier (reranking or RL) recovers most compliance without an engine; constraints that need analysis (key, chords, sections) are not reliably checkable on any note output. So R3 either applies equally to LLM output or fails on 'reliably', and verifier-trained compliance is documented to cost unverified qualities.",
+ "proposed_claim_wording": "Training-free procedural generators can serve as realisers of an LLM's plan that hold the constraints written into them by construction (at the cost of hand-encoding them); surface constraints of any symbolic output, theirs or an LLM's, can be checked mechanically, while key, harmony and section constraints cannot yet be checked reliably on arbitrary note output; the remaining clauses of the current revised_claim unchanged."
+}

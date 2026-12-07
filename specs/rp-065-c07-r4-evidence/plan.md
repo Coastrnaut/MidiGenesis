@@ -14,7 +14,7 @@ Research data only.
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`); JSON/JSONL/CSV research files
 **Primary Dependencies**: none required (no candidate, no search)
-**Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R4), `lit/search-log-C07.jsonl`
+**Storage**: `docs/lab/paper/evidence/literature/C07.json` (reason C07-R4), `lit/search-log-C07.jsonl`
 **Testing**: Python -I validators: JSON parses; C07-R4 >= 3 counted, >= 1 direct; no contrary entry duplicates both work_key and locator of another; argument_note <= 4 sentences and names the derivative status and the completion cost
 **Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
@@ -44,8 +44,8 @@ specs/rp-065-c07-r4-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C07.json              reason C07-R4 only (note clause on the Gray entries; argument_note if non-compliant)
-docs/lab/paper/lit/search-log-C07.jsonl  file-check line tagged C07-R4
+docs/lab/paper/evidence/literature/C07.json              reason C07-R4 only (note clause on the Gray entries; argument_note if non-compliant)
+docs/lab/paper/evidence/literature/search-log-C07.jsonl  file-check line tagged C07-R4
 ```
 **Structure Decision**: edit only C07-R4; other reasons are edited sequentially by the same worker.
 

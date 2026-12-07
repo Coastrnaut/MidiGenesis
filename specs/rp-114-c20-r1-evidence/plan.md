@@ -25,7 +25,7 @@ scratch directory `.../scratchpad/sk-c20/`.
 10); Crossref for DOIs; DataCite/Zenodo for the mirdata DOI; arXiv records found via OpenAlex; `pdftotext` for cached
 PDFs.
 
-**Storage**: `docs/lab/paper/lit/C20.json` (C20-R1 object only), `lit/search-log-C20.jsonl`, `lit/screening-C20.csv`.
+**Storage**: `docs/lab/paper/evidence/literature/C20.json` (C20-R1 object only), `lit/search-log-C20.jsonl`, `lit/screening-C20.csv`.
 PDFs in `docs/pdf/` (gitignored); all six candidate files are present (research D1). Per-candidate audit table:
 `specs/rp-114-c20-r1-evidence/verification.md` (created at implement).
 
@@ -76,11 +76,11 @@ specs/rp-114-c20-r1-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C20.json              reason C20-R1: links[], contrary[], argument_note(+revision)
-docs/lab/paper/lit/search-log-C20.jsonl  appended lookups tagged RP-114
-docs/lab/paper/lit/screening-C20.csv     appended rows (reason starts "RP-114:")
+docs/lab/paper/evidence/literature/C20.json              reason C20-R1: links[], contrary[], argument_note(+revision)
+docs/lab/paper/evidence/literature/search-log-C20.jsonl  appended lookups tagged RP-114
+docs/lab/paper/evidence/literature/screening-C20.csv     appended rows (reason starts "RP-114:")
 docs/pdf/                                cached PDFs (read only)
-docs/lab/paper/lit/candidates/scout-repro/C20-R1.json, scout-contra/C20.json   inputs (read only)
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json, scout-contra/C20.json   inputs (read only)
 ```
 
 **Structure Decision**: reuse the worker-brief schema and the umbrella contract

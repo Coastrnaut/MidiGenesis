@@ -12,7 +12,7 @@ preregistered queries (spec) run against OpenAlex (primary) and Crossref (cross-
 session scratchpad that logs every call and the top-15 hits; screening by title + abstract; verification of included
 works by OpenAlex + Crossref/arXiv identity, OA PDF cached in docs/pdf with sha256 and locators read from extracted
 text; Phase 2 reads lit/C03.json and associated review/argument files and writes the audit into
-`docs/lab/paper/lit/redteam-C03.json`.
+`docs/lab/paper/evidence/literature/redteam-C03.json`.
 
 ## Technical Context
 
@@ -20,7 +20,7 @@ text; Phase 2 reads lit/C03.json and associated review/argument files and writes
 **Primary Dependencies**: OpenAlex works API (bearer key header only), Crossref REST API (User-Agent
 `MidiGenesis-research/0.1`), arXiv PDF endpoint; PDF text extraction via an available local tool (pypdf if installed,
 else `pdftotext`)
-**Storage**: JSONL search log, CSV screening table, JSON red-team record under docs/lab/paper/lit; PDFs in docs/pdf
+**Storage**: JSONL search log, CSV screening table, JSON red-team record under docs/lab/paper/evidence/literature; PDFs in docs/pdf
 (gitignored)
 **Testing**: parse checks on JSON/JSONL/CSV; sha256 recomputed against cached files; quote word count < 15
 **Target Platform**: Windows 11 research session (Git Bash)
@@ -65,12 +65,12 @@ specs/rp-140-c03-redteam/
 ### Outputs (repository)
 
 ```text
-docs/lab/paper/lit/redteam-C03.json
-docs/lab/paper/lit/search-log-redteam-C03.jsonl
-docs/lab/paper/lit/screening-redteam-C03.csv
-docs/lab/paper/lit/redteam-C03-R3.json            # supplementary R3 round (r3-supplement.md)
-docs/lab/paper/lit/search-log-redteam-C03-R3.jsonl
-docs/lab/paper/lit/screening-redteam-C03-R3.csv
+docs/lab/paper/evidence/literature/redteam-C03.json
+docs/lab/paper/evidence/literature/search-log-redteam-C03.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C03.csv
+docs/lab/paper/evidence/literature/redteam-C03-R3.json            # supplementary R3 round (r3-supplement.md)
+docs/lab/paper/evidence/literature/search-log-redteam-C03-R3.jsonl
+docs/lab/paper/evidence/literature/screening-redteam-C03-R3.csv
 docs/pdf/<new cached PDFs>   # gitignored
 ```
 

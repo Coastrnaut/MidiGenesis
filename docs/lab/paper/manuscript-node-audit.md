@@ -70,7 +70,7 @@ audit). Abstract and §1 thesis wording are left to T029.
    to edit" (comparative). No node supports a comparative gain (C01 "should", C07/C09/C10/C11 design rationale,
    C20 one machine). T029 should replace it (draft below).
 2. C01 Claim says "the compiler is untested"; manuscript §3.2/Table 2 say MGL compile is tested-repo, tested-X1,
-   tested-X5. lit/C01.json shows the intended meaning is "compiler advantage untested"; the manuscript uses that
+   tested-X5. evidence/literature/C01.json shows the intended meaning is "compiler advantage untested"; the manuscript uses that
    reading. Suggest the C01 owner reword to "the compiler's adherence advantage is untested".
 3. §5.8 cites Jaques et al. 2017 for "a proxy can rise while the target falls"; C13 R3 lists Gao et al. and Wu et al.
    2026, and C13's Qualifiers say KL-anchored pressure (Jaques's method family) reported listener gains. Not edited

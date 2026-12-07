@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only. Start after the lead's "proceed" and after RP-103 has written `docs/lab/paper/lit/C17.json`
+**Gate**: Phase B only. Start after the lead's "proceed" and after RP-103 has written `docs/lab/paper/evidence/literature/C17.json`
 (single writer, order RP-102 → RP-105).
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-104-c17-r3-evidence`
@@ -13,12 +13,12 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp104/` and record their sha256
-- [X] T002 Re-read the current C17-R3 object in `docs/lab/paper/lit/C17.json` and list `links`, `contrary` and `dropped_links` work keys and directness in `sk-c17/rp104-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp104/` and record their sha256
+- [X] T002 Re-read the current C17-R3 object in `docs/lab/paper/evidence/literature/C17.json` and list `links`, `contrary` and `dropped_links` work keys and directness in `sk-c17/rp104-existing.txt`
 
 ## Phase 2: Foundational
 
-- [X] T003 Load the 7 entries of `docs/lab/paper/lit/candidates/scout-hci/C17-R3.json` (links) and `lit/candidates/scout-music/C17-R3.json`; skip any already present (any key, preprint/published twin) and log the skip in `docs/lab/paper/lit/screening-C17.csv`
+- [X] T003 Load the 7 entries of `docs/lab/paper/evidence/literature/candidates/scout-hci/C17-R3.json` (links) and `lit/candidates/scout-music/C17-R3.json`; skip any already present (any key, preprint/published twin) and log the skip in `docs/lab/paper/evidence/literature/screening-C17.csv`
 - [X] T004 Create `specs/rp-104-c17-r3-evidence/trace.md` with header `| target (work_key / field) | old | new | source |`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
@@ -32,28 +32,28 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 - [X] T008 [P] [US1] Verify identity of arxiv:2209.00291 (OpenAlex W4294530677); record in `sk-c17/rp104-verify.json`
 - [X] T009 [US1] Hash the 7 cached PDFs in `docs/pdf/` (`arxiv-2210.02829.pdf`, `arxiv-2010.05388.pdf`, `mto-temperley2011-cadential-iv.pdf`, `arxiv-2109.00663.pdf`, `mto-nobile2022-teleology.pdf`, `arxiv-2209.00291.pdf`, `mto-declercq2017-ambiguity.pdf`; fallback `out/paper-cache`); compare with scout `cache_sha256`; re-fetch once on mismatch (arXiv >= 3 s, 60 s on 429); record in `sk-c17/rp104-verify.json`
 - [X] T010 [US1] Read each locator (Tan: Sec 5 Table 2, Sec 6 Table 3, Fig. 7; Huang: Sec 4.2, Sec 5.2; Temperley: paras 2.4, 2.8, 3.1-3.4; Dai 2021: Sec 4.2; Nobile: paras 0.1, 1.1-1.2, 3.12, note 8; Dahale: Abstract, Sec 1, Sec 4.4 Table 1; de Clercq: paras 1.2-1.5); confirm or correct findings (<= 2 sentences, quotes < 15 words); apply the AI Song Contest why-test (research D6); record in `sk-c17/rp104-verify.json`
-- [X] T011 [US1] Merge each verified support into C17-R3 `links` in `docs/lab/paper/lit/C17.json`: all scout fields, `directness` per research D2 (Tan direct, Dai 2021 direct, Temperley/Nobile/Dahale/Huang indirect), `"revision": 3`, `"merged_from": "scout-hci"` or `"scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"`; limiting findings stay in each item's `counterevidence`
+- [X] T011 [US1] Merge each verified support into C17-R3 `links` in `docs/lab/paper/evidence/literature/C17.json`: all scout fields, `directness` per research D2 (Tan direct, Dai 2021 direct, Temperley/Nobile/Dahale/Huang indirect), `"revision": 3`, `"merged_from": "scout-hci"` or `"scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"`; limiting findings stay in each item's `counterevidence`
 - [X] T012 [US1] Merge de Clercq 2017 into C17-R3 `contrary` with `bearing` (cited agreement figures; `limitations` says they are cited), `"revision": 3`, `"merged_from": "scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"`
-- [X] T013 [US1] Append one row per decision (7) to `docs/lab/paper/lit/screening-C17.csv` (`claim_reason` C17-R3); add trace rows for each merge, the Temperley directness override and the Dai 2021 key decision in `specs/rp-104-c17-r3-evidence/trace.md`
+- [X] T013 [US1] Append one row per decision (7) to `docs/lab/paper/evidence/literature/screening-C17.csv` (`claim_reason` C17-R3); add trace rows for each merge, the Temperley directness override and the Dai 2021 key decision in `specs/rp-104-c17-r3-evidence/trace.md`
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note concedes the null listener result and boundary ambiguity; Dannenberg-lab non-independence stated.
 **Independent test**: quickstart step 5.
 
-- [X] T014 [US2] Rewrite C17-R3 `argument_note` in `docs/lab/paper/lit/C17.json` in at most 4 sentences per research D8 (merged items marked "(pending re-review)"); append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
+- [X] T014 [US2] Rewrite C17-R3 `argument_note` in `docs/lab/paper/evidence/literature/C17.json` in at most 4 sentences per research D8 (merged items marked "(pending re-review)"); append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
 
 ## Phase 5: User Story 3 - Directness aligned (P2)
 
 **Goal**: Chang et al. reads `indirect` (matrix).
 **Independent test**: quickstart step 2.
 
-- [X] T015 [US3] Set `directness` of arxiv:2108.05064 to `indirect` in C17-R3 of `docs/lab/paper/lit/C17.json`; trace row (source: `claim-evidence-matrix.csv`, independent-review-4)
+- [X] T015 [US3] Set `directness` of arxiv:2108.05064 to `indirect` in C17-R3 of `docs/lab/paper/evidence/literature/C17.json`; trace row (source: `claim-evidence-matrix.csv`, independent-review-4)
 
 ## Phase 6: Polish
 
-- [X] T016 Log the identity lookups of T005-T008 in `docs/lab/paper/lit/search-log-C17.jsonl` with notes tag `RP-104 identity`
-- [X] T017 Validate `docs/lab/paper/lit/C17.json` parses and run all quickstart checks in `specs/rp-104-c17-r3-evidence/quickstart.md`
+- [X] T016 Log the identity lookups of T005-T008 in `docs/lab/paper/evidence/literature/search-log-C17.jsonl` with notes tag `RP-104 identity`
+- [X] T017 Validate `docs/lab/paper/evidence/literature/C17.json` parses and run all quickstart checks in `specs/rp-104-c17-r3-evidence/quickstart.md`
 - [X] T018 Record status "implemented, awaiting re-review", "counted 3 + merged pending M", the Dai 2021 C01/C17 key note, the stale RP-104 ledger baseline (2/0 vs matrix 3/1) and the open reviewer checklist in the converge section of `specs/rp-104-c17-r3-evidence/tasks.md`
 
 ## Dependencies

@@ -1,0 +1,735 @@
+{
+ "claim": "C14",
+ "rp": "RP-151",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C14.json: claim_text, revised_claim, reasons[].text and reasons[].revised_text (C14-R1..R4) only",
+  "docs/lab/paper/scope.md"
+ ],
+ "blind_note": "The revised_claim names Allmendinger et al. 2022 and the X7 numbers; those were visible in the blind inputs. A blind draft was written to the session scratchpad before reading C14 links, notes, reviews, the argument node or counterarguments.",
+ "search_sources": "OpenAlex unavailable all session (HTTP 429 daily_budget; no funds added). All 36 preregistered queries ran on Crossref query.bibliographic (2 pages x 10 = 20 hits each, 72 calls) and on the DataCite arXiv client (1 page x 10, 36 calls, low recall); 4 post-hoc known-item lookups are logged and not counted. Crossref indexes few arXiv preprints, so ML preprint coverage is weaker than OpenAlex would give. OpenAlex rerun 2026-12-04 (authenticated, all 36 preregistered queries unchanged, per_page 10, pages 1-2, 72 calls, 720 hits; paths, counts and work ids in specs/rp-151-c14-redteam/openalex-rerun-2026-12-04.jsonl): 689 unique works per reason, of which only 34 (5%) were already screened; their recorded stances are R1 2 opposes/2 supports/1 mixed of 5, R2 1 opposes/4 supports/2 mixed/3 irrelevant of 10, R3 5 supports/2 mixed/4 irrelevant of 11, R4 3 supports/2 mixed/3 irrelevant of 8. Matching by DOI, exact title, or a supplement-DOI record of the same paper gives 35 already-screened works (R1 5, R2 10, R3 12, R4 8; the earlier count of 34 missed the R3 VQ-Elites supplement record) and 654 new works. The new works were stance-coded on 2026-12-04 from OpenAlex title and abstract by one coder (abstract present for 533 of 634 unique new ids, title only otherwise) and added to screening-redteam-C14.csv with exclusion_reason prefix 'openalex rerun 2026-12-04'; counts are in base_rate_openalex_only_2026_12_04. base_rate and base_rate_detail keep the Crossref/DataCite counts (CSV rows without that prefix). No verdict changes.",
+ "preregistered_queries": {
+  "R1": [
+   "objective conflict analysis many-objective optimization correlation between objectives",
+   "objective reduction redundant objectives multi-objective optimization",
+   "multi-objective music generation conflicting objectives",
+   "music theory reward likelihood tradeoff reinforcement learning music generation",
+   "evolutionary music composition multiple fitness functions comparison",
+   "correlated objectives multi-objective optimization performance",
+   "multi-attribute reward correlation helpfulness harmlessness tradeoff language model",
+   "nonconflicting objectives failure limitation multi-objective evolutionary",
+   "survey multi-objective evolutionary algorithms music"
+  ],
+  "R2": [
+   "weighted sum versus Pareto dominance comparison multi-objective",
+   "scalarization versus Pareto dominance many-objective performance",
+   "many-objective optimization proportion nondominated solutions selection pressure",
+   "linear scalarization multi-task learning unitary scalarization",
+   "Pareto front decision maker too many alternatives choice",
+   "MOEA/D decomposition versus NSGA-II empirical comparison",
+   "multi-objective reinforcement learning linear scalarization limitations",
+   "Pareto front approximation failure many objectives scalability",
+   "multi-objective alignment language models Pareto front rewards"
+  ],
+  "R3": [
+   "MAP-Elites quality diversity survey",
+   "quality diversity music generation",
+   "quality diversity versus objective search comparison benchmark",
+   "novelty search limitations failure",
+   "niching methods diversity preservation evolutionary algorithms comparison",
+   "behavior descriptor choice quality diversity sensitivity",
+   "deduplication diversity sampling language model generation quality",
+   "MAP-Elites high-dimensional behavior space",
+   "diversity quality tradeoff generative models evaluation"
+  ],
+  "R4": [
+   "multi-objective optimization missing objective values",
+   "Pareto dominance uncertain objectives noisy dominance",
+   "missing data evolutionary optimization failed evaluations",
+   "interval dominance uncertainty multi-objective",
+   "ranking with incomplete data missing values robust",
+   "constraint handling infeasible solutions multi-objective comparison",
+   "surrogate optimization crashed simulations hidden constraints",
+   "noise multi-objective evolutionary algorithm performance degradation",
+   "imputation effect on conclusions comparison methods"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 161,
+   "opposes": 7,
+   "supports": 6,
+   "mixed": 11
+  },
+  "R2": {
+   "screened": 171,
+   "opposes": 22,
+   "supports": 10,
+   "mixed": 20
+  },
+  "R3": {
+   "screened": 187,
+   "opposes": 2,
+   "supports": 25,
+   "mixed": 22
+  },
+  "R4": {
+   "screened": 190,
+   "opposes": 0,
+   "supports": 23,
+   "mixed": 11
+  }
+ },
+ "base_rate_detail": {
+  "R1": {
+   "screened": 161,
+   "opposes": 7,
+   "supports": 6,
+   "mixed": 11,
+   "irrelevant": 137,
+   "included": 2
+  },
+  "R2": {
+   "screened": 171,
+   "opposes": 22,
+   "supports": 10,
+   "mixed": 20,
+   "irrelevant": 119,
+   "included": 5
+  },
+  "R3": {
+   "screened": 187,
+   "opposes": 2,
+   "supports": 25,
+   "mixed": 22,
+   "irrelevant": 138,
+   "included": 2
+  },
+  "R4": {
+   "screened": 190,
+   "opposes": 0,
+   "supports": 23,
+   "mixed": 11,
+   "irrelevant": 156,
+   "included": 1
+  }
+ },
+ "base_rate_openalex_only_2026_12_04": {
+  "R1": {
+   "screened": 170,
+   "opposes": 15,
+   "supports": 7,
+   "mixed": 7,
+   "irrelevant": 141,
+   "already_screened_overlap": 5,
+   "new_rows": 165,
+   "new_rows_stances": {
+    "opposes": 13,
+    "supports": 5,
+    "mixed": 6,
+    "irrelevant": 141
+   }
+  },
+  "R2": {
+   "screened": 167,
+   "opposes": 19,
+   "supports": 13,
+   "mixed": 9,
+   "irrelevant": 126,
+   "already_screened_overlap": 10,
+   "new_rows": 157,
+   "new_rows_stances": {
+    "opposes": 18,
+    "supports": 9,
+    "mixed": 7,
+    "irrelevant": 123
+   }
+  },
+  "R3": {
+   "screened": 174,
+   "opposes": 0,
+   "supports": 47,
+   "mixed": 19,
+   "irrelevant": 108,
+   "already_screened_overlap": 12,
+   "new_rows": 162,
+   "new_rows_stances": {
+    "opposes": 0,
+    "supports": 42,
+    "mixed": 17,
+    "irrelevant": 103
+   }
+  },
+  "R4": {
+   "screened": 178,
+   "opposes": 1,
+   "supports": 53,
+   "mixed": 10,
+   "irrelevant": 114,
+   "already_screened_overlap": 8,
+   "new_rows": 170,
+   "new_rows_stances": {
+    "opposes": 1,
+    "supports": 50,
+    "mixed": 8,
+    "irrelevant": 111
+   },
+   "full_text_recode_2026_12_04": "W3081168987 (ZMII) recoded opposes -> mixed after reading the author accepted manuscript (sha256 885bfeb99ee56e94...): opposes 2 -> 1, mixed 9 -> 10 (new_rows_stances opposes 2 -> 1, mixed 7 -> 8); opposing share 2/178 -> 1/178 (Crossref run 0/190). W2167193190 stays opposes (indirect), abstract only: publisher full text behind a bot check."
+  },
+  "note": "Counts over the OpenAlex-only rerun set of 2026-12-04 (36 preregistered queries, per_page 10, pages 1-2): each unique work once per reason; new works stance-coded from title and abstract (no full text read, all decision exclude), plus the already-screened overlap with its recorded Crossref-run stance. Directness (in each row's exclusion_reason): direct = an empirical test of the reason's mechanism (multi-objective selection, descriptor archives, missing-value handling), music_domain false unless stated; indirect = motivation statement, other mechanism or other domain. Old vs new opposing share of screened works: R1 7/161 vs 15/170 (all 13 new opposes are generic objective-reduction papers, indirect; none measures music objectives); R2 22/171 vs 19/167 (direct new opposes: W1605170913 Wagner et al. 2007 aggregation- and indicator-based methods beat Pareto-based ones at many objectives; W7218531375 weighted-sum PSO beat Pareto MOGA/MOPSO on a two-objective building-energy task; W2562012591 scalability study, most many-objective optimizers degrade with more objectives; all consistent with the conceded parts of R2); R3 2/187 vs 0/174 (supports 25 vs 47; mixed rows are descriptor-choice, noise and novelty-search limitations); R4 0/190 vs 2/178: R4 no longer has zero opposing works. W3081168987 (ZMII rank aggregation robust even with very incomplete preference rankings; simulation; direct for ranking with missing inputs, not for Pareto dominance) and W2167193190 (phylogeny not sensitive to about 25 percent missing data; indirect) oppose from their abstracts, neither read in full; W3080162757 (scRNA-seq imputation mostly no better than none downstream) is mixed. The R4 sc003_statement 'no study showing that ignoring unknown values in dominance or ranking is harmless was found' still holds for dominance but should be qualified for rank aggregation (W3081168987) if the full text confirms it; verdicts unchanged."
+ },
+ "reasons": [
+  {
+   "reason": "C14-R1",
+   "negation": "Objectives used to judge generated music do not, in general, conflict: whether two objectives trade off depends on the pair and the generator, many pairs improve together, and for the candidates MidiGenesis actually ranks they were nearly unrelated (X7), so \"objectives can conflict\" gives no reason to prefer Pareto retention here.",
+   "opposing_argument": "Why would conflict justify Pareto retention for MidiGenesis? Only if its ranked objectives conflict. Because conflict is pair-specific - in 3H alignment helpful training raised all three dimensions while only honest and harmless traded off (Yang et al. 2025), and in text-to-image models realism and consistency rose together while only diversity traded off (Astolfi et al. 2024) - the existence of some conflicting pairs does not imply conflict in a given objective set. Because X7 found the five MidiGenesis objectives nearly unrelated (median |rho| <= 0.22), the reason, as a premise for this system, is unsupported. The music evidence C14 counts is one measured likelihood-versus-rule trade-off (Jaques et al.) and one constructed conflict; the rest are set-level quality-diversity trade-offs over generator knobs, not conflicts among ranked candidates.",
+   "evidence": [
+    {
+     "work_key": "doi:10.52202/085713-3757",
+     "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging",
+     "authors": [
+      "Jinluan Yang",
+      "Dingnan Jin",
+      "Anke Tang",
+      "Li Shen",
+      "Didi Zhu",
+      "et al."
+     ],
+     "year": 2025,
+     "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025)",
+     "doi": "10.52202/085713-3757",
+     "arxiv": "2502.06876",
+     "url": "https://arxiv.org/abs/2502.06876",
+     "pdf_path": "docs/pdf/arxiv-2502.06876.pdf",
+     "locator": "Sec 5.2 first paragraph and Fig. 3 (pp. 7-8)",
+     "method": "Benchmark of data-mixture and model-merging methods for 3H alignment of Llama3-8B-Instruct and Mistral-7B-Instruct; individual DPO training on each dimension compared with the instruct model on all three metrics.",
+     "finding": "Objective relations were pair-specific: helpful training raised all three dimensions, while honest and harmless training weakened each other.",
+     "quote": "Helpful Training benefits 3H performance simultaneously, but Honest and Harmless Training weaken each other",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "mixed for R1: conflict is real for one pair and absent (synergy) for others, so \"objectives can conflict\" holds only per measured pair, as X7 found for MidiGenesis.",
+     "limitations": "Training-time objectives of an LLM, not per-candidate metrics; two backbones; figure-level evidence.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "d1fe9dc54ae86501c435c98a6c675cb1bfc807fbb8b4078d54edf5b191f34aed"
+    },
+    {
+     "work_key": "arxiv:2406.10429",
+     "title": "Consistency-diversity-realism Pareto fronts of conditional image generative models",
+     "authors": [
+      "Pietro Astolfi",
+      "Marlene Careil",
+      "Melissa Hall",
+      "Oscar Manas",
+      "Matthew Muckley",
+      "Jakob Verbeek",
+      "Adriana Romero-Soriano",
+      "Michal Drozdzal"
+     ],
+     "year": 2024,
+     "venue": "arXiv preprint (FAIR at Meta)",
+     "doi": "10.48550/arxiv.2406.10429",
+     "arxiv": "2406.10429",
+     "url": "https://arxiv.org/abs/2406.10429",
+     "pdf_path": "docs/pdf/arxiv-2406.10429.pdf",
+     "locator": "Abstract (p. 1); Sec 4 \"Consistency-realism\" paragraph and Fig. 1 (pp. 7-8)",
+     "method": "Pareto fronts over inference-time knobs of latent-diffusion text-to-image and image-and-text-to-image models (LDM1.5, LDM2.1, LDMXL, LDMXL-Turbo, RDM, LDM2.1-UnCLIP) on consistency, diversity and realism metrics, including a geodiverse dataset.",
+     "finding": "Realism and consistency were relatively strongly positively correlated, while both traded off against diversity; no single model was best, so model choice depends on the application.",
+     "quote": "realism and consistency show relatively strong positive correlation",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R1 (two of three objectives did not conflict); supports R2 (a Pareto view exposes trade-offs a single score hides); mixed for R3 (diversity costs realism/consistency). Direct only under the C14 rule (learned generative model outputs); indirect under the music convention.",
+     "limitations": "Images, not music; set-level metrics across knob settings (like Cideron et al.), not per-candidate selection; authors evaluate partly their own lab's models.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "a44e46a4b0c53f0923640ec06fe158df040d3f054389c2622c4d2abe112343ad"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.52202/085713-3757",
+      "locator": "Sec 5.2, Fig. 3 (pp. 7-8)",
+      "why": "Measured pair-specific relations: one synergistic objective, one conflicting pair; shows \"can conflict\" is per pair."
+     },
+     {
+      "work_key": "arxiv:2406.10429",
+      "locator": "Sec 4 Consistency-realism, Fig. 1 (pp. 7-8)",
+      "why": "Two of three generative-quality objectives positively correlated; conflict only with diversity."
+     }
+    ],
+    "cherry_picking": [
+     "Language GANs Falling Short is cited for a quality-diversity trade-off, but its measured result is that one model (MLE) dominated GANs along the whole temperature curve - evidence that apparent trade-offs between systems can vanish, i.e. partly contrary.",
+     "Four of six R1 links (Cideron, Wu, Language GANs, and MetaCompose by assertion) are set-level trade-offs along a generator knob or training method, or asserted conflicts, not measured conflicts between per-candidate objectives; counting them under \"objectives can conflict\" mixes two propositions (round-3 review rated them partial)."
+    ],
+    "overstated_links": [
+     "argument_note still says Wu et al. found that a \"coherence-only reward collapsed chord diversity\"; round-3 review showed the baseline is KL-regularized coherence plus entropy (Vendi 29.5 to 21.0) - not yet corrected in lit/C14.json."
+    ],
+    "directness_disputes": [
+     "arxiv:2410.06084 (Cideron) labelled direct: MusicLM audio, set-level diversity across CFG/distillation settings; direct only for \"music generation\" broadly, not for per-candidate symbolic objectives.",
+     "The round-3 C14 directness rule (music generation OR any learned generative model or LLM) was adopted after the evidence was collected and moved four labels to direct (Jaques, Freitas for R2, Kapoor, QDAIF) and one to indirect (Akhter); the brief convention for music claims is music-only. Report directness under both rules."
+    ],
+    "base_rate_comment": "Screened 161 (Crossref and DataCite, plus one cross-reason row): 7 opposes, 6 supports, 11 mixed, 137 irrelevant. The literature is roughly balanced: objective-redundancy and objective-reduction work (opposes) is as common as conflict-asserting work. C14 shows 6 links against 4 contrary entries (one is X7), which is plausible in count, but its supporting music links are mostly knob-level trade-offs, and the red-team base rate does not support reading conflict as typical."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because some musically relevant objective pairs conflict (measured between data likelihood and a music-theory reward, Jaques et al.; constructed for harmonization, Freitas and Guimaraes) while others improve together (outside music: realism with consistency, Astolfi et al. 2024; helpfulness with the other 3H dimensions, Yang et al. 2025), conflict must be measured per pair on the candidates ranked; in the paper's X7 the five MidiGenesis objectives were nearly unrelated (median |rho| <= 0.22; strongest pair weakly negative).",
+   "must_answer": "If conflict is pair-specific and X7 found near-independence, what in MidiGenesis's actual objective set justifies keeping a Pareto layer at all, rather than measuring conflict first and using Pareto only for pairs that conflict?"
+  },
+  {
+   "reason": "C14-R2",
+   "negation": "A nondominated set does not retain trade-offs better than a single score in practice: tuned or even unweighted single scores match Pareto-seeking methods, scalarization families recover the front, and with five objectives and ten candidates a nondominated set is too sparse to represent the front while dominance discriminates little.",
+   "opposing_argument": "Why would a nondominated subset of a ten-candidate pool retain distinct trade-offs better than a score? Because a five-objective front needs on the order of s^(k-1) points to be represented - 625 at five points per axis (Jakob and Blume 2014) - a pool of ten samples it at under 2%, and with five weakly related objectives dominance keeps most of the pool (X7: median 8 of 10; Allmendinger et al.), so retention is close to no selection. Because two independent groups found that a single scalarization matched Pareto-seeking multi-task optimizers (Xin et al. 2022; Kurin et al. 2022: no consistent or significant gain on Multi-MNIST, CelebA, Cityscapes, MT10 and MT50) and tuned weights suffice in practice (Royer et al. 2023), the practical advantage of Pareto methods is not established outside the non-convex and balanced-point theory. Jakob and Blume recommend a weighted (cascaded) score for repeated automated optimization with known regions of interest, which describes per-brief ranking in MidiGenesis. The theory side does favour R2: Hu et al. 2023 prove linear scalarization misses balanced interior Pareto points even beyond non-convexity, a stronger basis than the two tutorials C14 counts.",
+   "evidence": [
+    {
+     "work_key": "doi:10.52202/068431-0884",
+     "title": "In Defense of the Unitary Scalarization for Deep Multi-Task Learning",
+     "authors": [
+      "Vitaly Kurin",
+      "Alessandro De Palma",
+      "Ilya Kostrikov",
+      "Shimon Whiteson",
+      "M. Pawan Kumar"
+     ],
+     "year": 2022,
+     "venue": "Advances in Neural Information Processing Systems 35 (NeurIPS 2022)",
+     "doi": "10.52202/068431-0884",
+     "arxiv": "2201.04122",
+     "url": "https://arxiv.org/abs/2201.04122",
+     "pdf_path": "docs/pdf/arxiv-2201.04122.pdf",
+     "locator": "Sec 1 contribution bullet (p. 2); Sec 4.1.1-4.1.3, Figs 1-3 (pp. 5-6); Sec 4.2, Fig. 4 (p. 7)",
+     "method": "Re-evaluation of specialized multi-task optimizers (MGDA, IMTL, PCGrad, GradDrop, RLW and others, several of which seek Pareto-stationary points) against unitary scalarization (plain sum of losses) with standard regularization, on Multi-MNIST (2 tasks), CelebA (40 tasks), Cityscapes and Meta-World MT10/MT50 (10 repetitions in RL), with 95% confidence intervals.",
+     "finding": "No specialized optimizer consistently or significantly outperformed the plain sum of task losses on any benchmark; on MT50 one unitary-scalarization run took about 15 hours versus more than a week for PCGrad, MGDA and GradDrop.",
+     "quote": "no SMTO consistently outperforms unitary scalarization in spite of the added complexity",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes R2 (second conjunct, in practice): an independent group replicates Xin et al. 2022 - a single (unweighted) score matched Pareto-seeking multi-task optimizers. C14 lists Xin et al. as contrary but not this replication.",
+     "limitations": "Training-time loss aggregation of one model, not selection among a finite candidate pool; tasks may be weakly conflicting; indirect under both the music rule and the C14 rule (not generative-model outputs).",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "c8b614ab0fa467f7c6eebce9c8b25ce1a95119312c3773db47dc7658cb88b1d5"
+    },
+    {
+     "work_key": "doi:10.3390/a7010166",
+     "title": "Pareto Optimization or Cascaded Weighted Sum: A Comparison of Concepts",
+     "authors": [
+      "Wilfried Jakob",
+      "Christian Blume"
+     ],
+     "year": 2014,
+     "venue": "Algorithms 7(1):166-185",
+     "doi": "10.3390/a7010166",
+     "arxiv": "2203.02697",
+     "url": "https://www.mdpi.com/1999-4893/7/1/166",
+     "pdf_path": "docs/pdf/arxiv-2203.02697.pdf",
+     "locator": "Sec 4.1 \"Number of Objectives\", Fig. 9 (pp. 179-180); Sec 5 Conclusions (pp. 182-183)",
+     "method": "Conceptual and computational comparison of Pareto optimization with a cascaded weighted sum across application scenarios (individual projects, task variants, repeated automated optimization), with an estimate of the support points needed to approximate a front.",
+     "finding": "Approximating a Pareto front needs s^(k-1) support points: for 5 objectives 625 (5 per axis) or 2401 (7 per axis); for repeated, automated tasks with known regions of interest the front is not required and a cascaded weighted sum concentrates effort there; both methods have their place.",
+     "quote": "For 5 objectives, for example, 625 solutions are required",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "opposes R2 in the MidiGenesis regime: five objectives with pools of ten per brief, generated repeatedly and automatically, cannot represent a 5-D front, so \"retaining the trade-offs\" is at best a sparse sample; the authors recommend a weighted/cascaded score for repeated automated optimization.",
+     "limitations": "Engineering scheduling examples; the support-point count is a granularity argument, not an empirical comparison; authors developed the CWS they compare.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "9d9e5cab9e9b0961b1a0c91e2e11c06fbc5ddaa539d6e67dd1b5c07204df8f41"
+    },
+    {
+     "work_key": "doi:10.52202/075280-0740",
+     "title": "Scalarization for Multi-Task and Multi-Domain Learning at Scale",
+     "authors": [
+      "Amelie Royer",
+      "Tijmen Blankevoort",
+      "Babak Ehteshami Bejnordi"
+     ],
+     "year": 2023,
+     "venue": "Advances in Neural Information Processing Systems 36 (NeurIPS 2023)",
+     "doi": "10.52202/075280-0740",
+     "arxiv": "2310.08910",
+     "url": "https://arxiv.org/abs/2310.08910",
+     "pdf_path": "docs/pdf/arxiv-2310.08910.pdf",
+     "locator": "Abstract; Sec 1 key conclusions C2-C4 (p. 2)",
+     "method": "Large-scale analysis of uniform and weighted scalarization for multi-task and multi-domain learning across model sizes and task/domain combinations, then population-based training to search scalarization weights.",
+     "finding": "Uniform scalarization is on par with costlier optimizers per prior work; tuning the scalarization weights is crucial under strong task imbalance; gradient conflicts occur naturally but are scarcely affected by the weight choice; population-based weight search scales the tuning.",
+     "quote": "Tuning the scalarization weights for a specific tasks/domains combination is crucial",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "mixed for R2: a tuned single score suffices in practice (opposes Pareto retention as a necessity), but which single score matters (supports the \"unqualified single score\" caveat).",
+     "limitations": "Training, not candidate selection; vision benchmarks; no music.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "525256ab29a5c3bb13abe4b85c92a47e44b4b4881fec6978d2f4a2b4eeae1b10"
+    },
+    {
+     "work_key": "doi:10.52202/075280-2106",
+     "title": "Revisiting Scalarization in Multi-Task Learning: A Theoretical Perspective",
+     "authors": [
+      "Yuzheng Hu",
+      "Ruicheng Xian",
+      "Qilong Wu",
+      "Qiuling Fan",
+      "Lang Yin",
+      "Han Zhao"
+     ],
+     "year": 2023,
+     "venue": "Advances in Neural Information Processing Systems 36 (NeurIPS 2023)",
+     "doi": "10.52202/075280-2106",
+     "arxiv": "2308.13985",
+     "url": "https://arxiv.org/abs/2308.13985",
+     "pdf_path": "docs/pdf/arxiv-2308.13985.pdf",
+     "locator": "Abstract (p. 1); Sec 5 Experiments, Fig. 3 (pp. 9-10)",
+     "method": "Theory for linear multi-task models (multi-surface structure of the feasible region, necessary and sufficient conditions for full exploration) plus an experiment on SARCOS (3 tasks: arms 3-5) fitting 100,000 linear regressors with random convex weights versus MGDA and MGDA-UB.",
+     "finding": "Linear scalarization is in general incapable of tracing the full Pareto front, beyond non-convexity: on SARCOS the scalarized solutions clustered near vertices and edges and missed the balanced interior, which MGDA-type optimizers reached.",
+     "quote": "scalarization is inherently incapable of full exploration",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "supports R2 second conjunct with a stronger result than the two tutorials C14 cites (fails even beyond non-convexity, for balanced trade-offs); it also answers Xin/Kurin in theory. Missed by C14.",
+     "limitations": "Linear models, under-parametrized regime; one 3-task dataset; weight sweeps over training, not candidate selection.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "4f90b7ba0cd162f17f2ad4ecff4a0d8a624f8fed978ff009199344b278e4a565"
+    },
+    {
+     "work_key": "arxiv:2406.10429",
+     "title": "Consistency-diversity-realism Pareto fronts of conditional image generative models",
+     "authors": [
+      "Pietro Astolfi",
+      "Marlene Careil",
+      "Melissa Hall",
+      "Oscar Manas",
+      "Matthew Muckley",
+      "Jakob Verbeek",
+      "Adriana Romero-Soriano",
+      "Michal Drozdzal"
+     ],
+     "year": 2024,
+     "venue": "arXiv preprint (FAIR at Meta)",
+     "doi": "10.48550/arxiv.2406.10429",
+     "arxiv": "2406.10429",
+     "url": "https://arxiv.org/abs/2406.10429",
+     "pdf_path": "docs/pdf/arxiv-2406.10429.pdf",
+     "locator": "Abstract (p. 1); Sec 4 \"Consistency-realism\" paragraph and Fig. 1 (pp. 7-8)",
+     "method": "Pareto fronts over inference-time knobs of latent-diffusion text-to-image and image-and-text-to-image models (LDM1.5, LDM2.1, LDMXL, LDMXL-Turbo, RDM, LDM2.1-UnCLIP) on consistency, diversity and realism metrics, including a geodiverse dataset.",
+     "finding": "Realism and consistency were relatively strongly positively correlated, while both traded off against diversity; no single model was best, so model choice depends on the application.",
+     "quote": "realism and consistency show relatively strong positive correlation",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R1 (two of three objectives did not conflict); supports R2 (a Pareto view exposes trade-offs a single score hides); mixed for R3 (diversity costs realism/consistency). Direct only under the C14 rule (learned generative model outputs); indirect under the music convention.",
+     "limitations": "Images, not music; set-level metrics across knob settings (like Cideron et al.), not per-candidate selection; authors evaluate partly their own lab's models.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "a44e46a4b0c53f0923640ec06fe158df040d3f054389c2622c4d2abe112343ad"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.52202/068431-0884",
+      "locator": "Sec 1 contribution bullet (p. 2); Figs 1-4 (pp. 5-7)",
+      "why": "Independent replication of Xin et al.: unitary scalarization matched all specialized (incl. Pareto-stationary) optimizers on five benchmarks."
+     },
+     {
+      "work_key": "doi:10.3390/a7010166",
+      "locator": "Sec 4.1, Fig. 9 (pp. 179-180); Sec 5 (pp. 182-183)",
+      "why": "625 to 2401 points needed for a five-objective front; weighted/cascaded score preferred for repeated automated tasks."
+     },
+     {
+      "work_key": "doi:10.52202/075280-0740",
+      "locator": "Sec 1 C2-C3 (p. 2)",
+      "why": "Tuned scalarization weights suffice; weight choice matters (mixed)."
+     }
+    ],
+    "missed_support": [
+     {
+      "work_key": "doi:10.52202/075280-2106",
+      "locator": "Abstract; Sec 5, Fig. 3 (pp. 9-10)",
+      "why": "Proves linear scalarization misses balanced Pareto points beyond non-convexity; would replace two tutorials stating one theorem."
+     }
+    ],
+    "cherry_picking": [
+     "Chen and Li are summarized as Pareto search beating its best weighted counterpart \"in up to 77% of cases\" - an upper bound across budgets and systems (favourable arm); round-3 review rated it partial (search quality under the weights, not retention), yet argument-nodes/C14.md Warrant still lists it as R2 support.",
+     "Kapoor et al. (AI Agents That Matter) is counted as R2 support (a front hides cheap agents) while the same paper is an R1 contrary (simple baselines dominate, objectives fail to conflict); the R2 use cites the favourable half."
+    ],
+    "overstated_links": [
+     "The second conjunct (a weighted sum cannot reach non-convex points) rests on two tutorials stating one theorem (Akhter; Emmerich and Deutz); it is a mathematical fact about weighted sums, not evidence that retained sets matter in practice."
+    ],
+    "directness_disputes": [
+     "arxiv:2405.01480 (Akhter) is still labelled direct in lit/C14.json although round-3 review restated it indirect (tutorial).",
+     "Kapoor et al. promoted to direct under the post hoc C14 rule (LLM agent selection); under the brief music convention it is indirect for a music-candidate claim."
+    ],
+    "base_rate_comment": "Screened 171: 22 opposes, 10 supports, 20 mixed, 119 irrelevant. Opposition is dominated by the many-objective literature (relaxed, partial, generalized and scalarization-based dominance papers all presuppose that plain dominance loses pressure as objectives grow) plus MOEA/D-versus-NSGA-II comparisons. C14 concedes many objectives (Allmendinger) and weight sweeps (Xin, Golovin), so its 5 links against 4 contrary is not implausible, but it omits the independent replication (Kurin), the front-density cost at five objectives, and the strongest theoretical support (Hu)."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because a nondominated set returns several trade-off alternatives where one fixed weighted sum returns one point, and a weighted sum cannot reach non-convex or (Hu et al. 2023) balanced interior Pareto points; conceded: a sweep or tuned single scalarization matched Pareto-seeking optimizers in two independent multi-task studies (Xin et al. 2022; Kurin et al. 2022), Chebyshev-type scores reach non-convex points, and a five-objective front needs hundreds of points to be represented (Jakob and Blume 2014), so a nondominated subset of ten candidates is a sparse sample, not a retained front.",
+   "must_answer": "With pools of ten and five objectives, what does the nondominated subset retain that a sweep of a few weightings (or a Chebyshev score) would not, given that X7 found it kept 8 of 10 candidates and the composite discarded them at the random rate?"
+  },
+  {
+   "reason": "C14-R3",
+   "negation": "One-elite-per-region selection does not reliably return useful diverse alternatives: it depends on an arbitrary descriptor, costs peak quality, can be matched by objective search, and its diversity does not transfer to downstream benefit.",
+   "opposing_argument": "Why would per-region elites help MidiGenesis? Only if the region (similarity) measure captures musically meaningful difference and diversity is not bought with quality. Because diversity traded off against realism and consistency in generative models (Astolfi et al. 2024), and because the only comparative QD study verified here found that the diversity advantage did not translate into better performance after transfer to new environments (Nordmoen et al. 2021, no significant difference), the benefit is conditional on the descriptor and the downstream use. However, the red-team search found little opposing evidence: the verified comparative study (Nordmoen et al., 30 runs, significant) supports R3 - MAP-Elites found the best solution and the highest coverage and QD-score, and only it filled every niche. The opposition therefore reduces to the descriptor-validity and cost-of-diversity caveats C14 already concedes; there is still no music test.",
+   "evidence": [
+    {
+     "work_key": "doi:10.3389/frobt.2021.639173",
+     "title": "MAP-Elites Enables Powerful Stepping Stones and Diversity for Modular Robotics",
+     "authors": [
+      "Jorgen Nordmoen",
+      "Frank Veenstra",
+      "Kai Olav Ellefsen",
+      "Kyrre Glette"
+     ],
+     "year": 2021,
+     "venue": "Frontiers in Robotics and AI 8:639173",
+     "doi": "10.3389/frobt.2021.639173",
+     "arxiv": "2012.04375",
+     "url": "https://arxiv.org/abs/2012.04375",
+     "pdf_path": "docs/pdf/arxiv-2012.04375.pdf",
+     "locator": "Abstract; Sec IV-A \"Performance and Diversity\", Figs 4-8 (pp. 7-8); Sec IV-B transition results, Fig. 11 (p. 10)",
+     "method": "MAP-Elites versus single-objective search and a multi-objective search with a diversity objective (MOFD) on modular-robot locomotion, 30 runs per algorithm, Mann-Whitney U tests with Holm correction; populations then transferred to two harder environments.",
+     "finding": "MAP-Elites found the best single solution and the highest coverage and QD-score (significant), and only it filled every morphological niche; after transfer to new environments the three algorithms did not differ significantly.",
+     "quote": "only QDSA consistently finds solutions for all niches",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "supports R3 from a group independent of Mouret/Clune/Stanley, with a comparative test against objective-based and diversity-objective search; missed by C14. Its null transfer result limits the downstream benefit.",
+     "limitations": "Evolutionary robotics with a hand-chosen morphological descriptor; not generative-model outputs or music; indirect.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "b0c6843f43504077ffa830679c25afcd3610447d6a2e6a0ea84ee7215eada427"
+    },
+    {
+     "work_key": "arxiv:2406.10429",
+     "title": "Consistency-diversity-realism Pareto fronts of conditional image generative models",
+     "authors": [
+      "Pietro Astolfi",
+      "Marlene Careil",
+      "Melissa Hall",
+      "Oscar Manas",
+      "Matthew Muckley",
+      "Jakob Verbeek",
+      "Adriana Romero-Soriano",
+      "Michal Drozdzal"
+     ],
+     "year": 2024,
+     "venue": "arXiv preprint (FAIR at Meta)",
+     "doi": "10.48550/arxiv.2406.10429",
+     "arxiv": "2406.10429",
+     "url": "https://arxiv.org/abs/2406.10429",
+     "pdf_path": "docs/pdf/arxiv-2406.10429.pdf",
+     "locator": "Abstract (p. 1); Sec 4 \"Consistency-realism\" paragraph and Fig. 1 (pp. 7-8)",
+     "method": "Pareto fronts over inference-time knobs of latent-diffusion text-to-image and image-and-text-to-image models (LDM1.5, LDM2.1, LDMXL, LDMXL-Turbo, RDM, LDM2.1-UnCLIP) on consistency, diversity and realism metrics, including a geodiverse dataset.",
+     "finding": "Realism and consistency were relatively strongly positively correlated, while both traded off against diversity; no single model was best, so model choice depends on the application.",
+     "quote": "realism and consistency show relatively strong positive correlation",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "mixed for R1 (two of three objectives did not conflict); supports R2 (a Pareto view exposes trade-offs a single score hides); mixed for R3 (diversity costs realism/consistency). Direct only under the C14 rule (learned generative model outputs); indirect under the music convention.",
+     "limitations": "Images, not music; set-level metrics across knob settings (like Cideron et al.), not per-candidate selection; authors evaluate partly their own lab's models.",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "a44e46a4b0c53f0923640ec06fe158df040d3f054389c2622c4d2abe112343ad"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "arxiv:2406.10429",
+      "locator": "Abstract; Sec 4 (pp. 7-8)",
+      "why": "Diversity trades off against realism and consistency (cost of diversity)."
+     }
+    ],
+    "missed_support": [
+     {
+      "work_key": "doi:10.3389/frobt.2021.639173",
+      "locator": "Sec IV-A, Figs 4-8; Sec IV-B, Fig. 11",
+      "why": "Independent comparative QD test (not Clune, Stanley or Mouret), 30 runs, significant; would address the \"at most two independent sources\" qualifier."
+     }
+    ],
+    "cherry_picking": [
+     "arxiv:2606.09780 (sound generation) is used both as an R3 link and as an R3 contrary; its link finding (wide variety) follows from MAP-Elites coverage by construction, while its measured comparison (single-class runs scored higher) is the contrary.",
+     "argument-nodes/C14.md Warrant still cites Kulesza and Taskar and Neumann et al. as R3 support although round-3 review rated both partial (no quality-only baseline isolating redundancy suppression)."
+    ],
+    "overstated_links": [
+     "QDAIF: AI-judged QD score is measured in the feature space QDAIF optimises; the human-rated QD score only ties the few-shot baseline (0.772 vs 0.767). The node Warrant lists QDAIF as support without this caveat."
+    ],
+    "directness_disputes": [
+     "arxiv:2606.09780 still labelled direct in lit/C14.json; round-3 review says indirect (CPPN/DSP synthesis, not music composition).",
+     "QDAIF direct only under the post hoc C14 rule (LLM creative text); indirect for a music claim under the brief convention."
+    ],
+    "base_rate_comment": "Screened 187: 2 opposes, 25 supports, 22 mixed, 138 irrelevant. The base rate favours R3, but most supports are MAP-Elites applications by proponents without a quality-only or objective-search baseline; mixed works (descriptor choice, stepping stones versus objective search, novelty-search analyses) were mostly paywalled. C14's selection is not cherry-picked against a strong opposition; it is thin on independent comparative tests."
+   },
+   "verdict": "stands",
+   "proposed_wording": "Because keeping one elite per region of a behaviour or feature space returns diverse alternatives instead of many near-copies of one optimum (Mouret and Clune; Pugh et al.; QDAIF in LLM text; independently, Nordmoen et al. 2021 in evolutionary robotics), provided the region measure captures meaningful musical difference; diversity can cost peak quality (Astolfi et al. 2024), and no music study has tested it.",
+   "must_answer": "What evidence shows that the MidiGenesis similarity measure used for near-duplicate suppression separates musically distinct candidates rather than metric noise?",
+   "sc003_statement": "SC-003: only one verified opposing or mixed work was found for R3 (Astolfi et al. 2024, cost of diversity). Further mixed or opposing leads (Gaier et al. 2019; Wiegand 2024; Dynamic Descriptor Mutations, GECCO 2026; Kronfeld and Zell 2010) were screened but not verified (paywall or bot check); the one verified comparative study (Nordmoen et al. 2021) supports R3."
+  },
+  {
+   "reason": "C14-R4",
+   "negation": "Unknown objective values do not need explicit treatment: the handling choice changes results little in typical conditions, so simple deletion or imputation is adequate.",
+   "opposing_argument": "Why must unknown values be treated explicitly? Because handling changes results - but only under some conditions. Stavseth et al. 2019 found all six imputation methods and complete-case analysis performed relatively well at n = 1000; bias and low coverage appeared at n = 200 with >= 20% missing. Shadbahr et al. (already a C14 link) found the imputation method had minimal effect on classifier performance, harming mainly interpretation. So the unconditional 'need explicit treatment' overstates: treatment matters when missingness is frequent and samples small - which may well be MidiGenesis's case (pools of ten), but that is untested (no X experiment). The red-team search found no study showing that ignoring unknown values in dominance or ranking is harmless.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1177/2050312118822912",
+     "title": "How handling missing data may impact conclusions: A comparison of six different imputation methods for categorical questionnaire data",
+     "authors": [
+      "Marianne Riksheim Stavseth",
+      "Thomas Clausen",
+      "Jo Roislien"
+     ],
+     "year": 2019,
+     "venue": "SAGE Open Medicine 7",
+     "doi": "10.1177/2050312118822912",
+     "arxiv": null,
+     "url": "https://europepmc.org/article/PMC/PMC6329020",
+     "pdf_path": "docs/pdf/europepmc-PMC6329020.xml",
+     "locator": "Abstract Results and Conclusion (Europe PMC full-text XML PMC6329020)",
+     "method": "Complete-case analysis versus six multiple-imputation methods on real questionnaire data from the Norwegian opioid maintenance programme, at n = 1000 and n = 200 with varying missingness, comparing regression estimates and coverage.",
+     "finding": "At n = 1000 all methods performed relatively well; at n = 200 with >= 20% missing, complete-case analysis, hot deck and random forests gave biased estimates with too low coverage; the authors conclude the handling choice can change clinical conclusions.",
+     "quote": "All methods performed relatively well when the sample size was large",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "mixed for R4: explicit treatment matters when missingness is substantial and samples small, and matters little otherwise; with Shadbahr et al. (already a C14 link) it bounds R4.",
+     "limitations": "Regression on questionnaire data, not ranking or dominance; cached as JATS XML from Europe PMC (publisher PDF returned a bot check).",
+     "openalex": null,
+     "openalex_note": "not resolved: OpenAlex returned HTTP 429 (daily_budget) for the whole session; no funds added; identity via Crossref and DataCite",
+     "cache_sha256": "a0e7f3f43d172929741beef3799d092311baafce20883d766fb9277d14f59815"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     {
+      "work_key": "doi:10.1177/2050312118822912",
+      "locator": "Abstract Results and Conclusion (PMC6329020)",
+      "why": "Handling choice mattered only at small n with >= 20% missing; at n = 1000 all methods performed relatively well."
+     }
+    ],
+    "cherry_picking": [
+     "The Shadbahr et al. link finding emphasises compromised interpretations while its performance result (minimal dependence on the imputation method) is omitted; round-3 review asked for a contrary entry, not yet added in lit/C14.json."
+    ],
+    "overstated_links": [
+     "R4 status \"supported\" with no contrary entries, and no_direct_search still says no contrary study was found, which round-3 review showed is wrong (Shadbahr)."
+    ],
+    "directness_disputes": [
+     "All R4 links are indirect (engineering, Bayesian optimization, epidemiology); none tests unknown metric values in music-candidate ranking. Labels are honest."
+    ],
+    "base_rate_comment": "Screened 190: 0 opposes, 23 supports, 11 mixed, 156 irrelevant. The literature favours explicit treatment (noise-aware dominance, hidden constraints, interval dominance), but mixed results (handling matters little in benign conditions) are real and C14 lists none as contrary. Crossref recall was low and OpenAlex unavailable."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because how unknown values are handled can change what an optimizer or analysis finds when values are often missing or samples are small (Gelbart et al.; Bussemaker et al.; Stavseth et al. 2019 at n = 200 with >= 20% missing), and silent deletion is biased unless values are missing completely at random (Sterne et al.); with few missing values on large samples the choice mattered little (Stavseth et al. at n = 1000; Shadbahr et al. on classifier performance).",
+   "must_answer": "How often are MidiGenesis objective values unknown per candidate pool, and does the ranking change when unknowns are treated explicitly versus imputed (an untested X experiment)?",
+   "sc003_statement": "SC-003: one verified mixed work and no verified opposing work were found for R4 in the Crossref run (Stavseth et al. 2019); Shadbahr et al. (already a C14 link) is the second mixed result. The OpenAlex rerun of 2026-12-04 added two abstract-coded opposing works; in full text, Franceschini and Maisano 2020 (ZMII rank aggregation, doi:10.1002/mcda.1721) is mixed: it encodes unknown pairwise relations explicitly as incomparability and aggregates only the usable pairs, and its solutions stayed close to the complete-ranking solution even below 50% completeness while completeness was the predominant factor degrading accuracy; it compares no handling rules. Philippe et al. 2004 (phylogeny not sensitive to about 25% missing alignment data, doi:10.1093/molbev/msh182) opposes indirectly from its abstract only (publisher full text behind a bot check). Mixed leads (Isaacs et al. 2008; partial-evaluation and missing-value MOO papers) were paywalled. No study was found showing that ignoring unknown values in dominance or candidate ranking is harmless; the nearest, ZMII, shows graceful degradation under explicit incomparability, not harmless omission.",
+   "sc003_statement_previous": "SC-003: only one verified mixed work and no opposing work were found for R4 (Stavseth et al. 2019). Shadbahr et al. (already a C14 link) is the second mixed result. Mixed leads (Isaacs et al. 2008 on keeping infeasible solutions; partial-evaluation and missing-value MOO papers) were paywalled; no study showing that ignoring unknown values in dominance or ranking is harmless was found.",
+   "openalex_fulltext_followup_2026_12_04": [
+    {
+     "openalex": "W3081168987",
+     "work_key": "doi:10.1002/mcda.1721",
+     "title": "Aggregation of incomplete preference rankings: Robustness analysis of the ZMII-technique",
+     "authors": [
+      "Fiorenzo Franceschini",
+      "Domenico Maisano"
+     ],
+     "year": 2020,
+     "venue": "Journal of Multi-Criteria Decision Analysis 27(5-6):337-356",
+     "identity": "openalex verified 2026-12-04: W3081168987 title, year 2020 and DOI 10.1002/mcda.1721 agree with the screening row",
+     "version": "author accepted manuscript (PORTO@Iris, hdl 11583/2851068, 'no Yellow' R1 file, 2020-04-27)",
+     "url": "https://iris.polito.it/retrieve/e384c432-9bd8-d4b2-e053-9f05fe0a1d67/JMCDA%20Revised_MCDA-19-0086.R1%20%282020-04-27%29%20no%20Yellow.pdf",
+     "pdf_path": "docs/lab/pdf/zmii-polito-accepted.pdf (gitignored)",
+     "cache_sha256": "885bfeb99ee56e9496c72aeca3897ab0a99a808844b2fab50db90b95661e5bcc",
+     "access_note": "Wiley pdfdirect (OpenAlex oa_url) returned a bot check (HTTP 403), not bypassed; the published-version file on the repository is request-only",
+     "locator": "Background, 'Response mode' and Fig. 1 (reconstructed partial rankings with incomparability); 'Artificial deterioration' Eq. 1 (c = usable pairs / all pairs); Methodology Figs 3 and 5 (4,320 simulated problems, complete problem as gold standard, RMSE response); Results comments on Figs 6-7; Concluding remarks",
+     "finding": "Unknown pairwise relations are encoded explicitly as incomparability and only usable pairs enter the GLS system; the degree of completeness was the predominant factor and deteriorated accuracy and dispersion significantly, but solutions were not exaggeratedly different from the complete-ranking solution even below 50% completeness; Type-t rankings deteriorated accuracy most.",
+     "stance": "mixed",
+     "abstract_stance": "opposes (direct)",
+     "directness": "indirect",
+     "music_domain": false,
+     "bearing": "Does not contradict 'no study showing that ignoring unknown values in dominance or ranking is harmless': unknowns are treated explicitly (incomparability), harm grows with incompleteness, and no handling rules are compared. It is a precedent for MidiGenesis's dominance rule (unknown -> incomparable) and weak support that an available-case aggregation over known values degrades gracefully; not added as a C14-R4 contrary entry.",
+     "limitations": "Synthetic Thurstone-model data; aggregation of judges' preference rankings, not ranking candidates by objectives; single technique; missingness pattern structured (top/bottom), compatible with the complete ranking by construction."
+    },
+    {
+     "openalex": "W2167193190",
+     "work_key": "doi:10.1093/molbev/msh182",
+     "title": "Phylogenomics of Eukaryotes: Impact of Missing Data on Large Alignments",
+     "authors": [
+      "Herve Philippe",
+      "Eric A. Snell",
+      "Eric Bapteste",
+      "Philippe Lopez",
+      "Peter W. H. Holland",
+      "Didier Casane"
+     ],
+     "year": 2004,
+     "venue": "Molecular Biology and Evolution 21(9):1740-1752",
+     "identity": "openalex verified 2026-12-04: W2167193190 title, year 2004 and DOI 10.1093/molbev/msh182 agree with the screening row",
+     "access_note": "not read in full: OUP PDF, article page and doi.org returned a bot check (HTTP 403), not bypassed; Europe PMC not in PMC; HAL no record",
+     "locator": "Abstract (OpenAlex abstract_inverted_index)",
+     "finding": "About 25% of the alignment was missing (EST data); by using different approaches the authors verify that the inferred phylogeny is not sensitive to these missing data.",
+     "stance": "opposes",
+     "directness": "indirect",
+     "music_domain": false,
+     "bearing": "Indirect: phylogenetic inference, not ranking or dominance; the approaches used are not named in the abstract, so whether unknowns were ignored or modelled is unknown; not added as a contrary entry."
+    }
+   ],
+   "r2_concession_check_2026_12_04": "Abstract level (OpenAlex): W1605170913 Wagner et al. 2007 (no abstract; title: aggregation- and indicator-based beat Pareto-based at many objectives) and W2562012591 (most optimizers degrade beyond three objectives, 3-15 objectives) fall within the claim's many-objective concession (Allmendinger et al. 2022; Jakob and Blume 2014); W7218531375 (weighted-sum PSO with a 0.1/0.5 discomfort weight reached the ideal point closest, 4.46 vs MOPSO knee 5.59, two objectives, building energy on an edge device) falls within R2's concession that a sweep or tuned single scalarization matched Pareto-seeking optimizers, in a third domain (control, not training); no R2 verdict or wording change required."
+  }
+ ],
+ "claim_verdict": "narrow: the revised claim is already conditional (few, genuinely conflicting objectives; a fixed weighted sum) and largely survives as a statement about weighted sums, but R2 must concede the practical-equivalence replications (Xin; Kurin) and the front-density cost at five objectives, R1 and R4 must be stated per pair and per condition, and the claim should add pool size to its condition, since the paper's own regime (five nearly unrelated objectives, pools of ten) fails it.",
+ "strongest_counterargument": "In MidiGenesis's actual regime - five nearly unrelated objectives, ten candidates per brief, repeated automated briefs - Pareto retention cannot retain distinct trade-offs better than a score: a five-objective front needs hundreds of points to represent (625 at five per axis; Jakob and Blume 2014), dominance kept a median 8 of 10 (X7; Allmendinger et al.), and two independent multi-task studies found a single scalarization matched Pareto-seeking optimizers (Xin et al. 2022; Kurin et al. 2022). The claim is therefore a generic fact about fixed weighted sums, not a property shown for this system.",
+ "proposed_claim_wording": "When objectives genuinely conflict, are few, and the candidate pool is large enough to populate the front, nondominated selection with diversity maintenance can retain distinct trade-offs that one fixed weighted sum discards; a weight sweep or Chebyshev score recovers many of them, and a single scalarization matched Pareto-seeking optimizers in two independent multi-task studies. Better music is not shown, and the paper's X7 (five nearly unrelated objectives, pools of ten, median 8 of 10 nondominated) did not meet the condition.",
+ "evidence_not_verified": [
+  {
+   "work_key": "doi:10.3233/faia200105",
+   "title": "Many-Objective Problems Are Not Always Difficult for Pareto Dominance-Based Evolutionary Algorithms (Ishibuchi et al., ECAI 2020)",
+   "stance": "supports R2 (against the many-objective concession)",
+   "why_unverified": "no lawful open-access PDF located"
+  },
+  {
+   "work_key": "doi:10.1007/s12293-014-0133-y",
+   "title": "Empirical and analytical study of many-objective optimization problems: analysing distribution of nondominated solutions (Joshi and Deshpande 2014)",
+   "stance": "opposes R2",
+   "why_unverified": "Springer paywall"
+  },
+  {
+   "work_key": "doi:10.1109/icsmc.2009.5346628",
+   "title": "Evolutionary many-objective optimization by NSGA-II and MOEA/D with large populations (Ishibuchi et al. 2009)",
+   "stance": "opposes R2 (scalarizing MOEA/D versus dominance-based NSGA-II)",
+   "why_unverified": "IEEE paywall"
+  },
+  {
+   "work_key": "doi:10.1145/3319619.3321897",
+   "title": "Are quality diversity algorithms better at generating stepping stones than objective-based search? (Gaier, Asteroth, Mouret 2019)",
+   "stance": "mixed R3",
+   "why_unverified": "ACM paywall; no HAL or arXiv copy found"
+  },
+  {
+   "work_key": "doi:10.1162/evco_a_00340",
+   "title": "Preliminary Analysis of Simple Novelty Search (Wiegand 2024)",
+   "stance": "mixed R3",
+   "why_unverified": "publisher bot check (no bypass)"
+  },
+  {
+   "work_key": "doi:10.1145/3795095.3805072",
+   "title": "Dynamic Descriptor Mutations Improve Automated Quality-Diversity (GECCO 2026)",
+   "stance": "opposes R3 (hand-chosen descriptors)",
+   "why_unverified": "CC-BY but ACM bot check (no bypass)"
+  },
+  {
+   "work_key": "doi:10.1109/cec.2009.4983338",
+   "title": "Pareto-dominance in noisy environments (Trautmann, Mehnen, Naujoks 2009)",
+   "stance": "supports R4",
+   "why_unverified": "IEEE paywall"
+  }
+ ],
+ "screened_out_in_full_text": [
+  {
+   "work_key": "doi:10.18653/2026.findings-emnlp.1798",
+   "pdf_path": "docs/pdf/acl-2026.findings-emnlp.1798.pdf",
+   "reason": "asserts HHH trade-offs as motivation for an architecture; no measurement of objective conflict"
+  },
+  {
+   "work_key": "doi:10.18653/2026.emnlp-main.2294",
+   "pdf_path": "docs/pdf/acl-2026.emnlp-main.2294.pdf",
+   "reason": "same group and design as above; no conflict measurement"
+  },
+  {
+   "work_key": "doi:10.18653/v1/w19-2311",
+   "pdf_path": "docs/pdf/arxiv-1904.03971.pdf",
+   "reason": "proposes joint quality-diversity metrics for text GANs; no bearing on per-region selection"
+  }
+ ]
+}

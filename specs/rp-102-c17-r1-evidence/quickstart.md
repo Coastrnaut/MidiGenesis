@@ -3,7 +3,7 @@
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
 1. JSON parses and shows the reason:
-   `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R1'][0];print(len(r['links']),len(r['contrary']),type(r.get('no_direct_search')).__name__)"`
+   `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R1'][0];print(len(r['links']),len(r['contrary']),type(r.get('no_direct_search')).__name__)"`
    Expected: links 4 + merged supports (5 if StructureNet merged), contrary 3 + merged contrary (4 if NotaGen merged),
    `str`.
 2. Merged items carry `revision` 3, `merged_from`, `music_domain`, `verification`, `review_status` "awaiting re-review".

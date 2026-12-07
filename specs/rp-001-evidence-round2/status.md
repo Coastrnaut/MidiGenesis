@@ -1,7 +1,7 @@
 # Status: RP-WP1 evidence round 2 (speckit-implement record), 2026-12-03
 
 Implement here is restricted: the research tasks are executed by literature workers in the shared checkout
-(docs/lab/paper/lit/). This file only maps tasks.md to ledger RP IDs and records status; ledger.json is authoritative.
+(docs/lab/paper/evidence/literature/). This file only maps tasks.md to ledger RP IDs and records status; ledger.json is authoritative.
 
 Ledger RP-038..RP-117 (re-synced 2026-12-03): done 76; RP-086..RP-089 (C13) implemented_awaiting_review, waiting on
 the red-team reconcile RP-150 (OpenAlex search rerun). Earlier sync line: "Ledger RP-038..RP-117: in_progress 80 (synced 2026-12-03). All 80 reasons have an `argument_note`; integrate.py: 248 verified links, 80/80 reasons >=2, 70 >=3, 16 without a direct link. Open: reviewer fixes to notes/wording (running), scout candidates (lit/candidates/scout-*) to merge and re-review, T043-T048."

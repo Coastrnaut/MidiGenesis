@@ -23,7 +23,7 @@ here or anywhere in the repository.
 | X8 analysis plan (written before any run) | docs/lab/paper/exp/x8-results.json | x8-plan.md unchanged (1 id) |
 | Paper v2 decision rules | specs/rp-184-paper-v2-prebuild/status.md (sha256 0167073d...babcd) | contains no id; unchanged |
 | 57 lit review JSON raw sha256 | engineering evidence-release/citation-integrity.json (snapshot of one run, no check compares it) | re-pointed; engineering told the snapshot is pre-RP-187 |
-| Audit pin `_pin.commit` and `_pin.register_sha256` | docs/lab/paper/audit/manifest.json, reread_audit.py compares records' pin with the manifest pin | commit re-pointed everywhere at once; register hash kept (register content at the pin is unchanged) |
+| Audit pin `_pin.commit` and `_pin.register_sha256` | docs/lab/paper/archive/reread-audit/manifest.json, reread_audit.py compares records' pin with the manifest pin | commit re-pointed everywhere at once; register hash kept (register content at the pin is unchanged) |
 | artifact-manifest.json script and input hashes | same file | none of the hashed files changes except the frozen preregistration; no re-hash needed |
 
 No other research file whose bytes change has a current hash recorded anywhere in the repository (repeat search after

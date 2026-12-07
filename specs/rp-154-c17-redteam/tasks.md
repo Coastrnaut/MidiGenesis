@@ -9,7 +9,7 @@ description: "Task list for RP-154 Red team C17"
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/redteam-output.md, quickstart.md
 
 Scratch directory (S): `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c17/`
-Lit directory (L): `docs/lab/paper/lit/`
+Lit directory (L): `docs/lab/paper/evidence/literature/`
 
 ## Phase 1: Setup
 

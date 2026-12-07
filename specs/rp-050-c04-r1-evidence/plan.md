@@ -17,7 +17,7 @@ diversity and records the budget-matched contrary evidence honestly. No product 
 **Language/Version**: Python 3 stdlib (`python -I`) one-liners for hashing and JSON edits; Markdown/JSON/CSV artifacts
 **Primary Dependencies**: OpenAlex (bearer key from file, never printed), Crossref (plain User-Agent), cached PDFs in
 `docs/pdf/` (gitignored); text extraction with `pdftotext` if present, else Python reading of the PDF text layer
-**Storage**: `docs/lab/paper/lit/C04.json`, `lit/search-log-C04.jsonl`, `lit/screening-C04.csv`
+**Storage**: `docs/lab/paper/evidence/literature/C04.json`, `lit/search-log-C04.jsonl`, `lit/screening-C04.csv`
 **Testing**: quickstart checks (counts, hashes, sentence count, write scope) and
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` (no product change)
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (no git writes; lead commits)
@@ -52,9 +52,9 @@ specs/rp-050-c04-r1-evidence/
 ```
 ### Research artifacts touched in Phase B
 ```text
-docs/lab/paper/lit/C04.json            reason C04-R1 only (links, contrary, argument_note)
-docs/lab/paper/lit/search-log-C04.jsonl  one line per verification query
-docs/lab/paper/lit/screening-C04.csv     one row per candidate decision
+docs/lab/paper/evidence/literature/C04.json            reason C04-R1 only (links, contrary, argument_note)
+docs/lab/paper/evidence/literature/search-log-C04.jsonl  one line per verification query
+docs/lab/paper/evidence/literature/screening-C04.csv     one row per candidate decision
 docs/pdf/                               cached PDFs (already present; gitignored)
 ```
 **Structure Decision**: reuse the umbrella pipeline; this feature edits only reason C04-R1 within `lit/C04.json` and
