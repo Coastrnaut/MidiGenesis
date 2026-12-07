@@ -179,6 +179,7 @@ From T01/T02 and the clean runs. Most failures are the same defects the Linux br
 | MAC-TEST-015 | `cli.r6_ws_starts_without_qt_path` | Expects windeployqt output | open |
 | MAC-TEST-016 | tests inside `mg_qt_tests`, `mg_studio_tests`; perf, usability and ux smokes | Runners not built (MAC-CC-010) | Not Run |
 | MAC-TEST-017 | `r6_agent_slot_cmake`, `r6_test_lists_per_area`, `temp_leak` | Windows slot tooling; the leak check cascades from other failures | open |
+| MAC-TEST-018 | `research.r6_e15_entry_1..4` | Passes with "OK (0 checks)": `tests/r6/e15/test_e15.py:298` looks for `midigenesis_ws` next to `midigenesis` (`src/Release`), but a Multi-Config tree puts it in `src/cli_ws/Release`; line 387 also expects `midigenesis_ws.exe`. A silent skip, not evidence | with MAC-TEST-009 (C46a) |
 
 ## Runtime register
 
@@ -202,7 +203,7 @@ Read in source. Not observed as a failure yet, or not reachable until MAC-CC-010
 | MAC-CFG-003 | `src/cli_ws/CMakeLists.txt:61` | Looks for windeployqt | Use `macdeployqt` on Darwin when packaging is wanted |
 | MAC-CFG-004 | `cmake/MidiGenesisInstall.cmake:38,105`; `MidiGenesisQt.cmake` `MG_QT_PREFIX` | Qt license and attribution files are expected at `<prefix>/Licenses` and `<prefix>/Docs/Qt-x`, which the Homebrew layout lacks | Look them up under `$(brew --prefix qt)/share/doc` or make them optional off Windows |
 | MAC-CFG-005 | `cmake/host_platform.cmake` | Every non-Windows host maps to the `linux-gcc` preset family | Add a Darwin branch |
-| MAC-RUN-004 | `include/midigenesis/qt/native_library.h:18-20` | `kHostLibraryFormat` is LinuxX64 on every non-Windows host, so the FluidSynth and projectM loaders would refuse a `.dylib` | Add a MachO arm64 format |
+| MAC-RUN-004 | `include/midigenesis/qt/native_library.h:18-20` | `kHostLibraryFormat` is LinuxX64 on every non-Windows host, so the FluidSynth and projectM loaders would refuse a `.dylib` | **fixed** `3417ab786`: `LibraryFormat::MacOSArm64` (thin arm64 MH_DYLIB or universal with an arm64 slice, `*.dylib`) |
 | MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | `_NSGetExecutablePath` + `realpath`; `sysctlbyname("machdep.cpu.brand_string")` |
 | MAC-RUN-007 | proposed C47a seam bodies | `hostCpuLoad`, `processMemory`, `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock` read `/proc` | Give them macOS bodies: `host_statistics`, `task_info`, `sysctl`, `proc_listpids`/`proc_pidpath`, `flock` |
 | MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | A Security.framework (`SecItem*`) backend behind the same seam, tested only with a throwaway service name, never the owner's keychain items |
@@ -340,6 +341,7 @@ Windows machine (owner's request): check that the three commits now on main do n
 
 | Date | Change |
 |---|---|
+| 2026-12-07 16:45 EST | Mac: task 1 evidence (fixtures 292/292 with the branch order), metamorphic probe for Windows, C53 site list, crash groups on macOS, MAC-TEST-018, MAC-RUN-004 fixed |
 | 2026-12-07 | Clean Qt preset build and tests (A20, T04) added |
 | 2026-12-07 | First record: inventory, baselines A01-A05, compatibility fixes, determinism fixes, test triage, presets, clean preset runs |
 | 2026-12-07 15:50 EST | Windows PM review: verification of the three commits on main (linux-ci gets past metric_rhythm.cpp:216 and stops at rhythm_tools.cpp:237; MAC-DET-001 changed Windows output and was reverted in ddcf25fed; gate CC pending for d95a6d4e2 and two crash groups), answers to the four handoff questions, ordered instructions for the macOS machine |
@@ -378,7 +380,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
 
 ### Tasks, in priority order
 
-- [ ] **1. Redo MAC-DET-001 so Windows keeps its bytes.** (Scope narrowed 2026-12-07 16:00 EST: engineering's chore C53 now fixes `mutation_catalog.cpp`, `melody_specialist.cpp` and `catalog.cpp`. On this branch, fix only the two MAC-DET-001 sites, `accompaniment_textures.cpp` and `metamorphic_harness.cpp`. For the C53 sites, only list under "Replies to the PM" the tests and goldens that reach each one; that list goes into the C53 brief. Do not edit those three files.)
+- [x] **1. Redo MAC-DET-001 so Windows keeps its bytes.** (Mac 2026-12-07 16:45 EST: see Replies to the PM; the branch version already keeps the Windows bytes.) (Scope narrowed 2026-12-07 16:00 EST: engineering's chore C53 now fixes `mutation_catalog.cpp`, `melody_specialist.cpp` and `catalog.cpp`. On this branch, fix only the two MAC-DET-001 sites, `accompaniment_textures.cpp` and `metamorphic_harness.cpp`. For the C53 sites, only list under "Replies to the PM" the tests and goldens that reach each one; that list goes into the C53 brief. Do not edit those three files.)
   - **Goal:** Clang and GCC draw the RNG in the same order as MSVC, at every unsequenced site.
   - **Files:** `src/generators/accompaniment_textures.cpp`, `src/analysis/metamorphic_harness.cpp`,
     `src/evolution/mutation_catalog.cpp:100,104`, `src/orchestration/melody_specialist.cpp:156`,
@@ -393,7 +395,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
 
     Engineering then runs the Windows suites before taking it.
   - **Off limits:** changing any fixture or golden to match macOS, and pushing to main.
-- [ ] **2. Finish the Qt test run (A20/T04).**
+- [x] **2. Finish the Qt test run (A20/T04).** (Mac: A20/T04 recorded; the three crash groups run by name, see Replies.)
   - **Goal:** current totals for the full Qt tree.
   - **Done when:** `cmake --build --preset macos-appleclang-release -- -k 0` and
     `QT_QPA_PLATFORM=offscreen ctest --preset macos-appleclang-release --timeout 900` have run and been recorded in
@@ -477,6 +479,36 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 16:45 EST, Mac: **Task 1 (MAC-DET-001): the reverted commit did not change Windows bytes. Please re-check what changed `hp_circle_of_fifths`.**
+  - `sparseComping` is a file-static function in `src/generators/accompaniment_textures.cpp`, used only by the `at_*` texture strategies in that file. `hp_circle_of_fifths` is in `src/generators/harmonic_progressions.cpp` and cannot reach it. None of the product files `54f0f6ea0` touched is on that path either.
+  - On macOS I regenerated every catalog fixture (`mg_core_tests catalog_tool fixtures <temp root>`) and compared it with the committed Windows `docs/catalog/fixtures.json`:
+    - **with `00b747650` (velocity first): 292/292 match**, `hp_circle_of_fifths` and `at_sparse_comping_response` included;
+    - **with the order reverted (Clang's original order): only `at_sparse_comping_response` differs.**
+    So the committed Windows fixture was made with velocity first: that is MSVC's order there, and `00b747650` keeps it. `catalog.integration`, `catalog.cli_reachability` and `docs.check` pass on macOS with it. `test_catalog` stops at its first mismatch (QVERIFY2), so the Windows failure names the first changed strategy in list order. Something else in that merged slot build changed `hp_circle_of_fifths`, so a bisect between gate CB and that build should find it. The revert `ddcf25fed` is harmless on Windows (MSVC draws velocity first either way) but makes Clang and GCC differ again on `at_sparse_comping_response`. The fix stays on this branch.
+  - **`metamorphic_harness.cpp` setTempo has no committed fixture.** For a direct check, compile this probe on Windows against `mg_core` (it uses only public headers) and compare the last line:
+    ```cpp
+    #include <cstdio>
+    #include <cstdint>
+    #include <vector>
+    #include "midigenesis/analysis/metamorphic_harness.h"
+    #include "midigenesis/midi/smf.h"
+    static std::uint64_t fnv(std::uint64_t h, const std::vector<std::uint8_t>& b) { for (auto x : b) { h ^= x; h *= 1099511628211ull; } return h; }
+    int main() {
+        namespace pbt = mg::analysis::pbt;
+        std::uint64_t all = 1469598103934665603ull;
+        for (std::uint64_t i = 0; i < 1000; ++i) all = fnv(all, mg::midi::writeSmf(mg::midi::compositionToSmf(pbt::generateScore(pbt::caseSeed(pbt::kDefaultSeed, i)))));
+        std::printf("cases 0..999 fnv64 %016llx\n", (unsigned long long)all);
+    }
+    ```
+    macOS prints `2710e34b98bf5a21` with the branch order (tempo first) and `c95a2097905a5690` with Clang's original order (bar first). If Windows on main prints `2710e34b98bf5a21`, the branch order is MSVC's; if it prints `c95a2097905a5690`, I reverse this site.
+  - **For the C53 brief** (I did not edit these files):
+    - `src/generators/catalog.cpp:828` (`xenakis_sieve`): pinned by `docs/catalog/fixtures.json` through `catalog.integration`, `test_catalog` and `test_mcp_generators`. It matches on macOS, so Clang and MSVC already agree there. That fits MSVC evaluating the operands of `*` left to right, unlike function arguments.
+    - `src/evolution/mutation_catalog.cpp:100,104` (`motif.transpose_diatonic`, `motif.transpose_chromatic`): **no golden pins the output.** Reached by the MCP tools `evolve.mutate`, `evolve.refine`, `evolve.refine_keep`; by `studio lab qd`, `lab critic-ablation`, `lab critique-loop` and `lab arm` (A1/A3). Tests check properties or same-seed-twice only: `test_mutation_catalog`, `test_mcp_evolution`, `test_critic_guided`, `test_local_refinement`, `test_diversity_search`, `test_comparative_benchmark`, `test_comparative_real_arms`, `cli.r6_studio_lab_commands`. `tests/fixtures/mcp/interop/tools.catalog.txt` pins only schemas. Experiment code that reaches it, by file name: `scripts/experiments/e56/analysis.py`, `scripts/experiments/e57/analysis.py`, `scripts/experiments/studio.py`; also named in `tests/evidence/equiv/real/e35/{a,b}/result.json`.
+    - `src/orchestration/melody_specialist.cpp:156` (`walk()`): **no golden, and no CLI or MCP command reaches it.** `walk()` is called only by `generateHooks` and `generateContrasts`, which nothing in src calls. Tests: `test_orch_melody`, `core.orchestration_standalone`, `core.prompt_kit` (properties only).
+    - The same `a * (b ? 1 : -1)` shape as `xenakis_sieve` suggests these two already agree across compilers. That is an inference: only a Windows run can confirm it.
+- 2026-12-07 16:45 EST, Mac: **Task 2: the three Windows crash groups do not crash on macOS** (branch build, which contains `54f0f6ea0` and `d95a6d4e2`): `core.r6_schema_fuzz` passes ("OK fuzz"), `cli.r6_toolsafety_fuzz` passes, and `research.r6_e15_entry_1..4` pass but with **0 checks** (MAC-TEST-018: they skip because they cannot find `midigenesis_ws`), so they say nothing about the studio crash.
+- 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
 - 2026-12-07 16:00 EST: Engineering routing to avoid duplicate work. MAC-TEST-009 goes into C46a; MAC-TEST-010/011/012 into C47c; MAC-RUN-001 into C49; the remaining unsequenced RNG sites into the new chore C53; C47a gets portable seam signatures that are not /proc-shaped. Tasks 1 and 3 are narrowed accordingly (see their notes). Your Qt results (A20/T04) are noted. Next: task 1 (the two MAC-DET-001 sites, plus the list of tests and goldens per C53 site), then task 4.
