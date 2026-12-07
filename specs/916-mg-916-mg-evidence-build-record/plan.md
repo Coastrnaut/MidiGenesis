@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence build freeze/check` and the CLI reference target
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-913-916-corpus-runner-build` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/916-mg-916-mg-evidence-build-record/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port evidence.py build-check (record, after-products, configurations) and the build-freeze precondition verdict
+(`--check-only`) into tools/evidence/build_record.h/.cpp with a `build` command (`build check <which>`, `build freeze
+--check-only`). Git facts come from read-only queries (rev-parse, merge-base --is-ancestor, show, log --name-only)
+through proc.h. The configurations check reuses MG-915's evidence-build check for the local binaries. The CLI reference
+renderer moves into the studio catalog code (src/cli/studio_cli_reference.cpp) and the catalog page generator
+(r6_studio_catalog_check) gains a `cli_reference <path> [--write]` mode, wired into the goldens catalogs class. Tests:
+`evidence.r7_build_record` (cmake -P on planted git repositories, expectations from evidence.py, live parity when
+Python is present, plus the cli.md byte comparison); `governance.r6_evidence_build_record` stays as is.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; Python 3.12 only as the oracle (evidence.py unchanged)
+**Primary Dependencies**: mg_evidence_lib (envelope, canonjson, proc.h runGit), MG-915 runner_checks (evidence-build
+check), mg_core JSON and regex; mg_studio_cli catalog builder for cli.md
+**Storage**: read-only: .autonomy/ledger.json, evidence-build.json, evidence-build-preconditions.json,
+parser-inputs.json, the fixture manifest and hash file at the freeze commit (`git show`); cli.md written only in
+`--write`
+**Testing**: evidence.r7_build_record (tests/evidence/build_record/), governance.r6_evidence_build_record unchanged
+**Target Platform**: Windows x64; portable code (git on PATH)
+**Project Type**: repository tooling command plus a generator target
+**Performance Goals**: a check on this repository under 10 s (one `git log` over the post-freeze range)
+**Constraints**: mg_evidence links mg_core only; no build, no clock; never reads out/r6-holdout (the hash file is the
+committed tests/fixtures/r6/holdout/sealed.sha256 path, read by `git show` only inside the precondition record path,
+which this feature does not write)
+**Scale/Scope**: ledgers of ~1000 features; post-freeze histories of hundreds of commits
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| principle | status |
+|---|---|
+| I Native toolchain | pass: C++/CMake; Python only as the oracle |
+| II Offline, deterministic | pass: read-only git, no network, no clock |
+| V Test-first, evidence | pass: planted repositories, every outcome |
+| VI Honest claims | pass: history_missing never a pass; nothing here claims a freeze |
+| VII Provenance | pass: planted inputs only; never the holdout |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/916-mg-916-mg-evidence-build-record/  plan.md research.md data-model.md quickstart.md contracts/build-cli.md tasks.md equivalence.md
+tools/evidence/build_record.h, build_record.cpp     # build input rule, record problems, three checks, preconditions
+tools/evidence/build_commands.cpp                   # `build check`, `build freeze --check-only`
+tools/evidence/commands.h, commands.cpp, CMakeLists.txt   # one registration line, source lines
+src/cli/studio_cli_reference.cpp                    # renderCliReference(catalog, envelope fields)
+src/cli/studio_core.h                               # one declaration
+tests/cli/studio/catalog/catalog_check.cpp          # mode cli_reference <path> [--write]
+cmake/goldens_update.cmake                          # catalogs class: cli.md step and written-file line
+docs/cli/schema/evidence-build-check.schema.json, evidence-build-freeze.schema.json
+tests/evidence/build_record/build_record.cmake      # evidence.r7_build_record
+tests/evidence/CMakeLists.txt                       # registration block
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: own files in tools/evidence (G2 edits other pack files); the reference renderer sits beside the
+catalog page writer so both come from one catalog.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
