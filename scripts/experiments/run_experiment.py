@@ -193,11 +193,20 @@ POLL_METHOD = ("iphlpapi GetExtendedTcpTable/GetExtendedUdpTable (owner pid): th
                "Get-NetUDPEndpoint -OwningProcess report, read directly because the cmdlets take longer than the interval")
 TCP_STATES = ("", "closed", "listen", "syn_sent", "syn_received", "established", "fin_wait1", "fin_wait2", "close_wait",
               "closing", "last_ack", "time_wait", "delete_tcb")
+if os.name != "nt":  # MAC-TEST-009: macOS and Linux read the endpoints with lsof (development runs only)
+    POLL_METHOD = "lsof -nP -iTCP -iUDP -a -p <pid>, every interval: the TCP and UDP endpoints of the process"
 
 
-def endpoint_rows():
+def endpoint_rows(pid=None):
     """[(pid, endpoint)] for every TCP and UDP endpoint of the machine, IPv4 and IPv6 (no administrator rights).
-    Raises OSError when a table cannot be read."""
+    Raises OSError when a table cannot be read. macOS and Linux: lsof, only the endpoints of `pid` when given."""
+    if os.name != "nt":
+        try:
+            r = subprocess.run(LSOF + ["-iTCP", "-iUDP"] + (["-a", "-p", str(pid)] if pid else []),
+                               capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+        except subprocess.TimeoutExpired as e:
+            raise OSError(f"lsof: {e}")
+        return lsof_rows(r)
     import ctypes
     import socket
     import struct
@@ -251,6 +260,46 @@ BOUND_METHOD = ("Get-NetTCPConnection -State Bound -OwningProcess <pid>, once a 
                 "at its end: bound-only TCP sockets, which the owner-pid tables above do not list")
 BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorAction SilentlyContinue | "
             "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
+LSOF = ["lsof", "-nP", "-FptPnT"]  # MAC-TEST-009: field output (pid, file, type, protocol, name, TCP state)
+if os.name != "nt":
+    BOUND_METHOD = ("lsof -nP -a -iTCP -p <pid>, once a second while the process runs and once at its end: TCP sockets "
+                    "with no peer and no state (bound-only)")
+
+
+def bound_command(pid):
+    """The Bound sweep for `pid`: the cmdlet on Windows, lsof on macOS and Linux (the pid is the last argument)."""
+    if os.name == "nt":
+        return ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", BOUND_PS.format(pid=pid)]
+    return LSOF + ["-a", "-iTCP", "-p", str(pid)]
+
+
+def lsof_rows(r):
+    """[(pid, endpoint)] in endpoint_rows() form from a finished lsof -F run. lsof exits 1 without a message when it
+    finds nothing; any other failure raises OSError."""
+    if r.returncode not in (0, 1) or (r.returncode == 1 and r.stderr.strip()):
+        raise OSError(f"lsof: exit {r.returncode}: {r.stderr.strip()[:200]}")
+    files, pid = [], None
+    for line in r.stdout.splitlines():
+        tag, val = line[:1], line[1:]
+        if tag == "p":
+            pid = int(val)
+        elif tag == "f":
+            files.append({"pid": pid})
+        elif files and tag in ("t", "P", "n"):
+            files[-1][tag] = val
+        elif files and tag == "T" and val.startswith("ST="):
+            files[-1]["state"] = val[3:].lower()
+    out = []
+    for f in files:
+        if f.get("P") not in ("TCP", "UDP") or "n" not in f:
+            continue
+        local, _, remote = f["n"].partition("->")
+        ep = {"local": local, "remote": remote} if f["P"] == "TCP" else {"local": local}
+        ep = dict(ep, proto=f["P"].lower(), family=6 if f.get("t") == "IPv6" else 4)
+        if f["P"] == "TCP":
+            ep["state"] = f.get("state", "")
+        out.append((f["pid"], ep))
+    return out
 
 
 POLLER_START_TRIES, POLLER_RETRY_WAIT_S = 3, 2  # chore C16: machine-wide 0xC0000142 start-failure bursts
@@ -261,13 +310,14 @@ def bound_rows(pid, tries=2, wait_s=0, retries=None):
     rights). A PowerShell that gave no measurement (it did not start, timed out or exited non-zero, such as
     0xC0000142) is started again, up to `tries` times with `wait_s` between; each retry is appended to `retries`. A
     completed sweep is never retried. Raises OSError when every try fails. The default (2 tries, no wait) is the
-    in-run sweep of MG-779; chore C16 uses 3 tries 2 s apart for the start check before the measured process."""
+    in-run sweep of MG-779; chore C16 uses 3 tries 2 s apart for the start check before the measured process.
+    macOS and Linux: lsof instead of the cmdlet (bound_command), exit 1 without a message meaning no socket."""
     import time
     for attempt in range(1, tries + 1):
         try:
-            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                                BOUND_PS.format(pid=pid)], capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
-            failure = None if r.returncode == 0 else f"exit {r.returncode}: {r.stderr.strip()[:200]}"
+            r = subprocess.run(bound_command(pid), capture_output=True, text=True, timeout=BOUND_TIMEOUT_S)
+            empty = os.name != "nt" and r.returncode == 1 and not r.stderr.strip()
+            failure = None if r.returncode == 0 or empty else f"exit {r.returncode}: {r.stderr.strip()[:200]}"
         except (OSError, subprocess.TimeoutExpired) as e:
             failure = str(e)
         if failure is None:
@@ -277,6 +327,9 @@ def bound_rows(pid, tries=2, wait_s=0, retries=None):
         if retries is not None:
             retries.append(f"try {attempt}: {failure}")
         time.sleep(wait_s)
+    if os.name != "nt":
+        return [dict(ep, remote="", state="bound") for _, ep in lsof_rows(r)
+                if not ep["remote"] and ep["state"] in ("", "closed", "bound")]
     out = []
     for line in r.stdout.splitlines():
         addr, _, port = line.strip().rpartition("|")
@@ -313,7 +366,7 @@ def poll_process(cmd, data, timeout, env, on_start=None):
             if not alive:
                 return
             try:
-                rows = endpoint_rows()
+                rows = endpoint_rows(proc.pid)  # the pid narrows only the lsof query (macOS, Linux)
             except OSError as e:
                 error.append(str(e))
                 return
