@@ -17,7 +17,8 @@ RUNNER = PP.REPO / "scripts" / "experiments" / "run_experiment.py"
 
 
 def digest(folder: Path):
-    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
+    return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(folder.rglob("*")) if p.is_file()}
 
 
 def main():

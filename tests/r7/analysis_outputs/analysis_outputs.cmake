@@ -1,0 +1,79 @@
+# Round 7 G4 (MG-920..MG-923): tests of the analysis-output commands that replace experiment Python. Included once from
+# tests/CMakeLists.txt. Core checks are Qt-free (mg_core_tests); CLI checks run the real studio hosts on development
+# fixtures and synthetic files only (never an R6-004 song or brief, a registered input or out/r6-holdout).
+set(_r7g4_dir "${CMAKE_CURRENT_LIST_DIR}")
+
+# ---- MG-920: studio analyze form-score ----
+mg_test_program(mg_core_tests r7_form_score_check "${_r7g4_dir}/form_score_check.cpp")
+target_link_libraries(r7_form_score_check PRIVATE mg_core)
+mg_apply_flags(r7_form_score_check)
+add_test(NAME core.r7_form_score COMMAND mg_core_tests r7_form_score_check)
+set_tests_properties(core.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_check: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_form_score
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_form_score"
+                -P "${_r7g4_dir}/form_score_cli.cmake")
+    set_tests_properties(cli.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+
+# ---- MG-923: studio lab attributes ----
+mg_test_program(mg_core_tests r7_lab_attributes_check "${_r7g4_dir}/lab_attributes_check.cpp")
+target_link_libraries(r7_lab_attributes_check PRIVATE mg_core)
+mg_apply_flags(r7_lab_attributes_check)
+add_test(NAME core.r7_lab_attributes COMMAND mg_core_tests r7_lab_attributes_check "${MG_FIXTURE_DIR}/r7/lab_attributes/oracle.json")
+set_tests_properties(core.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_check: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_lab_attributes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_attributes"
+                -P "${_r7g4_dir}/lab_attributes_cli.cmake")
+    set_tests_properties(cli.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+
+# ---- MG-921: studio lab seam-table ----
+mg_test_program(mg_core_tests r7_seam_table_check "${_r7g4_dir}/seam_table_check.cpp")
+target_link_libraries(r7_seam_table_check PRIVATE mg_core)
+mg_apply_flags(r7_seam_table_check)
+add_test(NAME core.r7_seam_table COMMAND mg_core_tests r7_seam_table_check)
+add_test(NAME core.r7_seam_table_mg766_null COMMAND mg_core_tests r7_seam_table_mg766_null)
+set_tests_properties(core.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_check: OK" TIMEOUT 300)
+set_tests_properties(core.r7_seam_table_mg766_null PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_mg766_null: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_seam_table
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_seam_table"
+                -P "${_r7g4_dir}/seam_table_cli.cmake")
+    set_tests_properties(cli.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+
+# ---- MG-922: studio lab lock-cases and studio auto log --trace ----
+mg_test_program(mg_core_tests r7_lock_cases_check "${_r7g4_dir}/lock_cases_check.cpp")
+target_link_libraries(r7_lock_cases_check PRIVATE mg_core)
+mg_apply_flags(r7_lock_cases_check)
+add_test(NAME core.r7_lock_cases COMMAND mg_core_tests r7_lock_cases_check
+         "${PROJECT_SOURCE_DIR}/scripts/experiments/e06/cases.json" "${PROJECT_SOURCE_DIR}/scripts/experiments/e60/cases.json")
+add_test(NAME core.r7_auto_trace COMMAND mg_core_tests r7_auto_trace_check)
+set_tests_properties(core.r7_lock_cases PROPERTIES PASS_REGULAR_EXPRESSION "r7_lock_cases_check: OK" TIMEOUT 300)
+set_tests_properties(core.r7_auto_trace PROPERTIES PASS_REGULAR_EXPRESSION "r7_auto_trace_check: OK" TIMEOUT 300)
+
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.r7_lock_cases
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lock_cases"
+                -P "${_r7g4_dir}/lock_cases_cli.cmake")
+    add_test(NAME cli.r7_auto_trace
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_auto_trace"
+                -P "${_r7g4_dir}/auto_trace_cli.cmake")
+    set_tests_properties(cli.r7_lock_cases PROPERTIES PASS_REGULAR_EXPRESSION "r7_lock_cases_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(cli.r7_auto_trace PROPERTIES PASS_REGULAR_EXPRESSION "r7_auto_trace_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()

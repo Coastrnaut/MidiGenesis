@@ -4,6 +4,7 @@
 // Windows user, on the same computer, can decrypt; the same entropy must be supplied to decrypt. Every failure is an
 // error and never yields plaintext; on other platforms protect/unprotect always fail (no fallback). Output buffers
 // are zeroed before they are freed. No network, no files.
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -26,5 +27,18 @@ public:
 private:
     std::string entropy_;
 };
+
+// MG-989: the transcript cipher on platforms without Windows data protection. Protect and unprotect always fail
+// (transcript.encrypt_failed / transcript.decrypt_failed) and return no bytes, so nothing is ever stored in plain text.
+// A Linux encryption scheme needs a new workspace scheme value and a migration (follow-up).
+class UnavailableTranscriptCipher final : public mg::ws::TranscriptCipher {
+public:
+    std::string scheme() const override { return "unavailable"; }
+    Result<std::string> protect(std::string_view plaintext) override;
+    Result<std::string> unprotect(std::string_view ciphertext) override;
+};
+
+// The platform transcript cipher: DpapiTranscriptCipher (dpapi-user-v1) on Windows, UnavailableTranscriptCipher elsewhere.
+std::unique_ptr<mg::ws::TranscriptCipher> makePlatformTranscriptCipher();
 
 }  // namespace mg::qt

@@ -7,3 +7,5 @@ add_subdirectory(musicxml_xsd)
 # Chore C6: mg_job_run, the kill-on-close job runner of cmake/build_token.cmake (Win32 job object, documented exception
 # in the tooling-portable allowlist).
 add_subdirectory(job_run)
+# MG-906 (Round 7 G1): mg_evidence, the Qt-free, network-free evidence tool (tools/evidence/CMakeLists.txt).
+add_subdirectory(evidence)

@@ -28,6 +28,7 @@
 #endif
 
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/health.h"
@@ -162,19 +163,9 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
 constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
 constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
 
-std::string envText(const char* name) {
-#ifdef _WIN32
-    char* v = nullptr;
-    std::size_t n = 0;
-    if (_dupenv_s(&v, &n, name) != 0 || !v) return {};
-    std::string s(v);
-    std::free(v);
-    return s;
-#else
-    const char* v = std::getenv(name);
-    return v ? v : "";
-#endif
-}
+// MG-991: through the platform seam (MG-986); empty when unset, as before. Values are UTF-8 on both platforms, which
+// pathFromUtf8 below expects (the old Windows read returned the ANSI code page).
+std::string envText(const char* name) { return mg::platform::getEnv(name).value_or(std::string()); }
 
 // The isolated test prefix, only when it starts with MidiGenesis/test/ and ends with '/' (it can never point at the
 // production ring prefix or another program's credentials).

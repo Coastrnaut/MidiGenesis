@@ -69,7 +69,14 @@ Result<QByteArray> encodeAuditFile(const mg::ai::SessionAudit& a, bool encrypt) 
     const QByteArray json = QByteArray::fromStdString(mg::ai::auditToJson(a).dump(2));
     if (!encrypt) return kPlain + QCryptographicHash::hash(json, QCryptographicHash::Sha256).toHex() + "\n" + json;
     auto blob = protect(json);
+#ifdef _WIN32
     if (!blob) return Result<QByteArray>::fail("audit.encrypt_failed", "the audit could not be encrypted for this Windows user");
+#else
+    // MG-989: no Windows data protection here; refuse instead of writing the audit in plain text.
+    if (!blob)
+        return Result<QByteArray>::fail("audit.encrypt_failed",
+                                        "encrypted audits need Windows data protection, which this platform does not have; save the audit without encryption");
+#endif
     return kDpapi + blob->toBase64() + "\n";
 }
 

@@ -89,7 +89,7 @@ AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     }
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;
-    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    auto store = qt::makePlatformCredentialStore();
     const auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
     std::atomic<bool> cancel{false};
     const auto list = qt::listCompatibleModels(cfg, cancel);

@@ -1,0 +1,31 @@
+# MG-907 condition 9 (equivalence-checklist section 1): every key the comparator or `equiv run` relies on, checked
+# against real output. `real <file> <key>`: the key appears in that file of at least one of the two real E35 dev dry
+# runs (tests/evidence/equiv/real/e35/a|b). `source <path> <text>`: the real producer (the runner) contains the text,
+# for fields no dev dry run can emit before the freeze (a primary estimate needs recorded data). A missing key fails
+# r7_equiv_compare. Defensive exclusions (host, hostname, pid, cwd, run_id, run_utc, utc, timestamp, durations) are
+# not required to appear.
+real result.json outcome
+real result.json reason
+real result.json schema
+real manifest.json entry_sha256
+real manifest.json entry_index_sha256
+real manifest.json fixture_set_sha256
+real manifest.json fixture_manifest_sha256
+real manifest.json claim_table_rules_sha256
+real manifest.json scripts_r6_sha256
+real manifest.json seeds
+real manifest.json outcome
+real manifest.json exit_code
+real manifest.json driving_clean
+real manifest.json started_utc
+real manifest.json ended_utc
+real manifest.json songs
+real manifest.json folder
+source scripts/experiments/run_experiment.py primary.get("estimate")
+source scripts/experiments/run_experiment.py primary.get("interval")
+source scripts/experiments/run_experiment.py primary.get("p_raw")
+source scripts/experiments/run_experiment.py primary.get("mde")
+source scripts/experiments/run_experiment.py res.get("secondary")
+source scripts/experiments/run_experiment.py man["raw_tables"]
+source scripts/experiments/run_experiment.py SONG_INDEX = ("file",
+source scripts/experiments/run_experiment.py --clock

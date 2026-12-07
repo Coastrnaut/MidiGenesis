@@ -433,3 +433,19 @@ endforeach()
 # for MG-768, MG-769 and the route items (tests/r6/e32/README.md).
 add_test(NAME research.r6_e32 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e32/test_e32.py")
 set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e32: OK" TIMEOUT 600)
+
+# MG-909 (Round 7 G1): the shared run_experiment.py helpers against the old e02/e43 copies on the stats.py oracle,
+# through the real `studio stats paired|proportion` (research.r7_helpers), and the row O10 recording step on a planted
+# dry run, its five refusals, the call-log check and the E35 dev baseline through `mg_evidence equiv run`
+# (research.r7_recording_step). Dev, synthetic and planted inputs only. Both call the studio CLI (midigenesis_ws), which
+# the Qt-free core build does not have, so they are registered only where that target exists.
+if(TARGET mg_evidence AND TARGET midigenesis_ws)
+    add_test(NAME research.r7_helpers COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_helpers.py"
+             ${_mg_r6x_bins})
+    set_tests_properties(research.r7_helpers PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r7_helpers: OK"
+                         TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    add_test(NAME research.r7_recording_step COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")
+    set_tests_properties(research.r7_recording_step PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
+                         "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()

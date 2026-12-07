@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 128
+Catalog version: mg.studio.catalog/1 minor 129
 
-Commands: 128. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 129. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -14502,7 +14502,7 @@ Output schema (`result`):
 
 ## studio auto log
 
-decision records of autonomous run N with the hash-chain check
+decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -14512,6 +14512,7 @@ decision records of autonomous run N with the hash-chain check
 Examples:
 
 - `studio auto log --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
+- `studio auto log --project {project} --run 1 --trace --json` -> exit 5: the trace of an unknown run number is refused
 
 Parameter schema:
 
@@ -14519,8 +14520,24 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "census_runs": {
+      "description": "comma-separated other runs of the same brief for the seed-sensitivity census; needs --trace",
+      "maxLength": 512,
+      "minLength": 1,
+      "type": "string"
+    },
     "run": {
       "description": "run number (branch auto/run-N)",
+      "type": "integer"
+    },
+    "trace": {
+      "description": "add the E29 trace (mg.auto_trace/1) of the run",
+      "type": "boolean"
+    },
+    "trace_budget": {
+      "description": "evaluations of the best-so-far trace (default 12); needs --trace",
+      "maximum": 64,
+      "minimum": 1,
       "type": "integer"
     }
   },
@@ -14536,6 +14553,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "census": {
+      "description": "with --census-runs: runs with their by_construction or contrast label against this run, distinct_shares, seed_sensitive",
+      "type": "object"
+    },
     "chain": {
       "description": "first_bad (always present): the first bad position, null when intact",
       "properties": {
@@ -14560,6 +14581,10 @@ Output schema (`result`):
     },
     "run": {
       "type": "integer"
+    },
+    "trace": {
+      "description": "with --trace (mg.auto_trace/1): evaluations, best-so-far trace with share and stop_rule_fired, anytime_auc, first_full, stop_at, by_construction",
+      "type": "object"
     }
   },
   "required": [
@@ -14738,6 +14763,395 @@ Output schema (`result`):
     "run",
     "stopped",
     "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze form-score
+
+notes-only segmentation of a realised SMF and the brief-level form score (--input SONG.mid [--target AABA])
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze form-score --input {song} --target - --json` -> exit 2: a song that is not a Standard MIDI File is refused (studio.usage.input_format)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: the command reads only --input",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "description": "section order of the brief: one token per character (AABA), comma-separated tokens (verse,chorus,verse), or - for none",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "target (canonical integer order), count_ok, order_ok (booleans) and score ((count_ok + order_ok) / 2: 0, 0.5 or 1) are always present besides the typed fields, each null without --target",
+  "properties": {
+    "bars": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "boundaries": {
+      "description": "segment start bars, 0 first (e02 starts)",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "input": {
+      "description": "file (last path component) and sha256",
+      "type": "object"
+    },
+    "labels": {
+      "description": "recurrence label per segment (e02 labels)",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "labels_text": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.form_score/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "bars",
+    "boundaries",
+    "labels",
+    "labels_text",
+    "parameters",
+    "input"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab attributes
+
+experimental research command: brief attribute verdicts (stated, realised, met), key_met, tempo and metre pass of a realised song (--brief F --score SONG --mode e56|e57|e63)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab attributes --score {song} --json` -> exit 2: without --brief and --mode the command is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is judged (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "brief": {
+      "description": "R6-220 attribute sidecar (prompts list) or row, or a midigenesis.r6.brief_targets.v1 document",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "verdict rule of the entry: e56, e57 or e63 (checked by the command)",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan": {
+      "description": "the song's MGL plan; required by e56, default the neutral plan",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompt_id": {
+      "description": "the sidecar prompt to judge (needed when it holds several)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "key_met (corpus.key_met of the notes-only realised key), tempo_pass, metre_pass (booleans), share (met share of the stated attributes: e57 share, e63 score) and prompt_id (string) are always present besides the typed fields, each null when it does not apply; declared_key_met (boolean or null) comes with declared",
+  "properties": {
+    "all_met": {
+      "description": "every stated attribute met (e56 passes)",
+      "type": "boolean"
+    },
+    "attributes": {
+      "items": {
+        "description": "name, stated, realised and met per stated attribute",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "declared": {
+      "description": "e56 only: verdicts with the declared key",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "inputs": {
+      "description": "brief and plan {file, sha256} (plan neutral when not given), score file name",
+      "type": "object"
+    },
+    "realised": {
+      "description": "notes-only key, score tempo and metre",
+      "type": "object"
+    },
+    "rule": {
+      "enum": [
+        "e56",
+        "e57",
+        "e63"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.lab_attributes/1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rule",
+    "attributes",
+    "all_met",
+    "realised",
+    "inputs"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab seam-table
+
+experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default|boundary-aware)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab seam-table --input {song} --seeds 1 --mode default --json` -> exit 0: the seam rows and realisation checks of an MGL plan at seed 1
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: the command realises --input",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "engine mode of the realisation",
+      "enum": [
+        "default",
+        "boundary-aware"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "description": "comma-separated seeds to realise (1 to 64)",
+      "maxLength": 1400,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "seeds",
+    "mode"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "mg766_check": {
+      "description": "C14: no transition-off mode and no transition_counts, so mg766_differs is null",
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "default",
+        "boundary-aware"
+      ],
+      "type": "string"
+    },
+    "plan": {
+      "description": "file (last path component) and sha256",
+      "type": "object"
+    },
+    "records": {
+      "description": "one E17 record per seed: realisation checks, per-boundary rows, metrics, summary",
+      "items": {
+        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.seam_table/1"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "plan",
+    "mode",
+    "seeds",
+    "records",
+    "mg766_check"
+  ],
+  "type": "object"
+}
+```
+
+## studio lab lock-cases
+
+experimental research command: the frozen E06 lock or E60 stale-base case set as make_cases() draws it, with cases_sha256 (--mode e06|e60)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab lock-cases --mode e60 --json` -> exit 0: the frozen E60 stale-base case set and its sha256
+- `studio lab lock-cases --mode e99 --json` -> exit 2: an unknown experiment is refused
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "unused: the case set depends on no song",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode": {
+      "description": "e06 or e60: the experiment whose frozen case set to draw",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cases": {
+      "description": "the case document exactly as make_cases() returns it (schema, seed, sizes or classes, cases)",
+      "type": "object"
+    },
+    "cases_sha256": {
+      "description": "sha256 of the canonical compact dump of cases",
+      "type": "string"
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "mode": {
+      "enum": [
+        "e06",
+        "e60"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.lock_cases/1"
+      ],
+      "type": "string"
+    },
+    "source": {
+      "description": "the Python make_cases() this case set replaces",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "mode",
+    "source",
+    "count",
+    "cases_sha256",
+    "cases"
   ],
   "type": "object"
 }
@@ -16725,307 +17139,6 @@ Output schema (`result`):
     "statistic",
     "row",
     "overrides"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats power
-
-power, MDE, design analysis and entry sizing equal to stats.py size_entry and freeze_problem (no song needed)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats power --params {"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0.1}} --json` -> exit 0: Gelman-Carlin power, type S and type M of a design
-- `studio stats power --params {"units_text": "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.05, d 0.6", "searches": false} --reps 2000 --json` -> exit 0: sizes an entry's units text as the freeze gate does
-- `studio stats power --params {"design": {"test": "ttest", "n": 3}} --json` -> exit 2: an unknown design test is refused
-- `studio stats power --entry E-x --json` -> exit 2: an entry id that is not E-NN is refused
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "design": {
-      "description": "design form: {test, ...arguments}; tests wilcoxon and sign (n, effect, alpha 0.05, search false), mcnemar (n, p_b, p_c, alpha 0.05, alternative greater|less|two-sided, search false), tost (n, margin, effect 0.0, sd 1.0, alpha 0.05), binomial_less (n, p1, p0, alpha 0.05), binomial_mde (n >= 0, p0, alpha 0.05, power 0.8), wilson_halfwidth (n, p, z 1.959963984540054), newcombe_halfwidth (n1, p1, n2, p2, z), spearman_halfwidth (n, rho, level 0.95), retrodesign (true_effect, se, alpha 0.05), design_effect (cluster_size, icc 0.3), effective_n (units, cluster_size 1, icc 0.3)",
-      "type": "object"
-    },
-    "entry": {
-      "description": "entry form (--entry): an experiment id such as E02, E2 or E-02",
-      "type": "string"
-    },
-    "experiments": {
-      "description": "entry form only (--experiments): the experiments file, default docs/lab/round6/experiments-r6.md (read only)",
-      "type": "string"
-    },
-    "reps": {
-      "description": "simulation replications, default 10000 (POWER_REPS); entry, units and the wilcoxon/sign designs",
-      "minimum": 1,
-      "type": "integer"
-    },
-    "searches": {
-      "description": "entry and units forms: also search the n for power 0.8 and the MDE, default true",
-      "type": "boolean"
-    },
-    "seed": {
-      "description": "simulation seed, default 20261203 (POWER_SEED); entry, units and the wilcoxon/sign designs",
-      "minimum": 0,
-      "type": "integer"
-    },
-    "units_text": {
-      "description": "units form: the text of an entry's 'Units, sample size and power or precision' field",
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "Keys outside the schema subset: freeze_problem (entry and units forms; the stats.py freeze_problem refusal text, or null), n_for_power (design form; the smallest n with power 0.8 or more, or null when not searched or not reached), mde (design form; the minimum detectable effect, or null when not searched, not reached or McNemar).",
-  "properties": {
-    "entry": {
-      "description": "entry form: the normalized id (E + at least two digits)",
-      "type": "string"
-    },
-    "form": {
-      "enum": [
-        "entry",
-        "units",
-        "design"
-      ],
-      "type": "string"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "row": {
-      "description": "design form: the stats.py function result ({value: x} for functions returning a number; NaN and infinities as null)",
-      "type": "object"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.power/1"
-      ],
-      "type": "string"
-    },
-    "sizing": {
-      "description": "entry and units forms: stats.py size_entry(text, reps, seed, searches), None as null",
-      "type": "object"
-    },
-    "test": {
-      "description": "design form: the design test",
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "form",
-    "overrides"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats multiverse
-
-specification curve and SVG of a frozen primary from its raw table, equal to stats.py (no song needed; writes no file)
-
-- Side effect: read
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats multiverse --json` -> exit 2: the raw table and a declaration are required
-- `studio stats multiverse --params {"declaration": {}} --json` -> exit 2: --raw FILE is required
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "declaration": {
-      "description": "inline mg.multiverse.declaration/1 (or --declaration FILE)",
-      "type": "object"
-    },
-    "declaration_file": {
-      "description": "--declaration FILE: the declaration as JSON (read only)",
-      "type": "string"
-    },
-    "frozen_estimate": {
-      "description": "frozen estimate when the declaration has none (equal to the declared one when both are given)",
-      "type": "number"
-    },
-    "manifest": {
-      "description": "--manifest FILE: the source run's manifest.json; raw_tables['raw.json'] must list the raw table's sha256 (read only)",
-      "type": "string"
-    },
-    "raw": {
-      "description": "--raw FILE (required): the mg.multiverse.raw/1 raw table; its bytes must hash to the declaration's raw_sha256 (read only)",
-      "type": "string"
-    },
-    "result": {
-      "description": "--result FILE: the source run's result.json; its numeric primary.estimate is the frozen estimate (read only)",
-      "type": "string"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "properties": {
-    "curve": {
-      "description": "stats.py specification_curve: mg.multiverse.curve/1 (estimates, intervals and p values are numbers or null; NaN and infinities as null)",
-      "type": "object"
-    },
-    "overrides": {
-      "description": "registered constants given another value: {NAME: {registered, given}}",
-      "type": "object"
-    },
-    "raw_sha256": {
-      "description": "sha256 of the raw table bytes (checked against the declaration and the manifest)",
-      "type": "string"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.multiverse/1"
-      ],
-      "type": "string"
-    },
-    "svg": {
-      "description": "stats.py curve_svg(curve), byte for byte",
-      "type": "string"
-    },
-    "svg_sha256": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "schema",
-    "curve",
-    "svg",
-    "svg_sha256",
-    "raw_sha256",
-    "overrides"
-  ],
-  "type": "object"
-}
-```
-
-## studio stats validate
-
-validate every stats method id against its reference file with the C++ functions and write the re-bound document (no song needed)
-
-- Side effect: write
-- Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage)
-- Outcomes (`result.outcome`): none (no verdict field)
-
-Examples:
-
-- `studio stats validate --reference-dir {outdir}/no-such-folder --json` -> exit 2: an unreadable reference folder is refused (run from the repository root, the defaults validate the 20 ids)
-- `studio stats validate --record-out x.json --json` -> exit 2: --record-out needs --simulate
-
-Parameter schema:
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "data": {
-      "description": "JSON object file with the same params; its keys fill the ones not given inline",
-      "type": "string"
-    },
-    "out": {
-      "description": "--out FILE: write the validated-methods document (indent 2, LF)",
-      "type": "string"
-    },
-    "record": {
-      "description": "--record FILE: the coverage record, default tests/r6/stats/cluster_bootstrap_coverage.json (read only; no file means no record, as stats.py)",
-      "type": "string"
-    },
-    "record_out": {
-      "description": "--record-out FILE: write the simulated record (indent 1, LF); only with --simulate",
-      "type": "string"
-    },
-    "reference_dir": {
-      "description": "--reference-dir DIR: the MG-721 reference files, default tests/r6/stats/reference (read only)",
-      "type": "string"
-    },
-    "simulate": {
-      "description": "--simulate: re-run the full coverage simulation (4 threads, 16 cells x 1000 replications)",
-      "type": "boolean"
-    }
-  },
-  "type": "object"
-}
-```
-
-Output schema (`result`):
-
-```json
-{
-  "description": "Keys outside the schema subset: record (the simulated coverage record, or null without --simulate).",
-  "properties": {
-    "document": {
-      "description": "mg.stats.validated_methods/1: methods {id: {status, function (C++), command, oracle (stats.py), reference, cases, failures}}, deviations, notes",
-      "type": "object"
-    },
-    "failed": {
-      "type": "integer"
-    },
-    "schema": {
-      "enum": [
-        "mg.stats.validate/1"
-      ],
-      "type": "string"
-    },
-    "simulated": {
-      "type": "boolean"
-    },
-    "validated": {
-      "type": "integer"
-    },
-    "written": {
-      "description": "file names (without folders) of the files written",
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
-    }
-  },
-  "required": [
-    "schema",
-    "document",
-    "simulated",
-    "written",
-    "validated",
-    "failed"
   ],
   "type": "object"
 }
