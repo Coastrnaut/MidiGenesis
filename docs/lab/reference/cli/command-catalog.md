@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 132
+Catalog version: mg.studio.catalog/1 minor 133
 
-Commands: 132. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 133. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1817,6 +1817,164 @@ Output schema (`result`):
   "required": [
     "label",
     "cap_usd",
+    "active",
+    "stored"
+  ],
+  "type": "object"
+}
+```
+
+## studio keys import
+
+import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio keys import --file {outdir}/absent-keys.txt --ledger {outdir}/keyring-ledger.json --json` -> exit 3: a missing key file is refused with studio.io.key_file and nothing is stored
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "cap_usd": {
+      "description": "per-key cap in US dollars for every imported key (default 200; more only with owner_override)",
+      "type": "number"
+    },
+    "file": {
+      "description": "the key file: one key per line (a bare key, 'email key' or 'email,key'; e-mail lines, blank lines and # comments carry no key); only read, never changed",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "label_prefix": {
+      "description": "labels are PREFIX-1, PREFIX-2, ... (the next free numbers; default key)",
+      "maxLength": 24,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ledger": {
+      "description": "key-ring ledger file (default: the studio ledger)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "owner_override": {
+      "description": "the owner allows a per-key cap above 200 US dollars",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "file"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "active": {
+      "type": "string"
+    },
+    "counts": {
+      "properties": {
+        "imported": {
+          "type": "integer"
+        },
+        "refused": {
+          "type": "integer"
+        },
+        "skipped_duplicate": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "imported",
+        "skipped_duplicate",
+        "refused"
+      ],
+      "type": "object"
+    },
+    "imported": {
+      "items": {
+        "properties": {
+          "cap_usd": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "masked": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "label",
+          "cap_usd",
+          "masked"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "refused": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "code"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "skipped_duplicate": {
+      "items": {
+        "properties": {
+          "duplicate_of": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line",
+          "duplicate_of"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stored": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "imported",
+    "skipped_duplicate",
+    "refused",
+    "counts",
     "active",
     "stored"
   ],
