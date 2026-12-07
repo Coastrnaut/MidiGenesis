@@ -64,8 +64,16 @@ jobs:
             echo "sccache not installed on this runner: compiling without a compiler cache"
             echo "MG_CACHE_ARG=-DMIDIGENESIS_SCCACHE=OFF" >> "$GITHUB_ENV"
           fi
+      # `cmake --preset` can exit 0 although the generate step failed (first linux-ci run: "No target projectm_stub"),
+      # so the step also fails on that message or a missing Release build file (chore C45).
       - name: Configure (linux-gcc)
-        run: cmake --preset linux-gcc "$MG_CACHE_ARG"
+        run: |
+          set -o pipefail
+          cmake --preset linux-gcc "$MG_CACHE_ARG" 2>&1 | tee "$RUNNER_TEMP/configure.log"
+          if grep -q "Generate step failed" "$RUNNER_TEMP/configure.log"; then
+            echo "::error::cmake --preset linux-gcc: the generate step failed"; exit 1
+          fi
+          test -f build/linux-gcc/build-Release.ninja
       - name: Build Release
         run: cmake --build --preset linux-gcc-release -j 4
       # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
