@@ -26,7 +26,7 @@
 
 - [X] T005 [US1] Add `stats association` to src/cli/studio_stats.cpp: closed params schema per data-model.md (method enum; per-method params, params of another method refused; one input shape per method; x/y finite numbers; ratings all strings or all integers; table {metric: {song: number|null}}; resamples >= 1, seed >= 0, level in (0, 1), max_unknown and min_abs_rho in [0, 1]), result mg.stats.association/1 per the contract, overrides, oracle errors exit 1; catalog record with executed examples
 - [X] T006 [US1] Map --method in src/cli/studio_core.cpp's stats option block
-- [ ] T007 [US1] Grow tests/r6/runner/test_stats_parity.py: every reference case of the six methods and synthetic cases (ties, constant side, different lengths, interval rows with resamples 400, clusters of pairs, ICC unbalanced and one cluster, known groups with 1 and 3 songs, kappa strings and integers 2/10, cluster mean t with mu, matrix with exclusions, Pearson, effective number, linkage ties, ci with resamples 60, records, MTMM 3 traits x 2 methods) compared field by field, with a planted perturbation
+- [X] T007 [US1] Grow tests/r6/runner/test_stats_parity.py: every reference case of the six methods and synthetic cases (ties, constant side, different lengths, interval rows with resamples 400, clusters of pairs, ICC unbalanced and one cluster, known groups with 1 and 3 songs, kappa strings and integers 2/10, cluster mean t with mu, matrix with exclusions, Pearson, effective number, linkage ties, ci with resamples 60, records, MTMM 3 traits x 2 methods) compared field by field, with a planted perturbation
 
 ## Phase 5: User Story 3 - edge cases and refusals (P2)
 
@@ -38,7 +38,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T010 Build Release; run core.r7_stats_association, cli.r7_stats_association, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm stats.py is unchanged against main (FR-016); time a 10 x 40 matrix with effective number and linkage (SC-004, under 5 s); record results in the commit message of tests/r6/stats/r7/captures/
+- [X] T010 Build Release; run core.r7_stats_association, cli.r7_stats_association, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm stats.py is unchanged against main (FR-016); time a 10 x 40 matrix with effective number and linkage (SC-004, under 5 s); record results in the commit message of tests/r6/stats/r7/captures/
 
 ## Dependencies
 
@@ -65,5 +65,5 @@ T008; SC-004 T010; SC-005 T010). No constitution conflict, no duplication, no un
 
 ## Phase 7: Convergence
 
-- [ ] T011 Refuse (exit 2 studio.usage.params) entries of `groups`, `high`, `low`, `songs` and cluster_mean_t `clusters` that are not numbers (null and strings; booleans stay numbers as Python's) in src/cli/studio_stats.cpp, with refusal cases in tests/r6/stats/r7/cases/association.txt per FR-012 (partial)
-- [ ] T012 Add synthetic parity cases for x and y of different lengths, tied linkage heights and an MTMM with 3 traits and 2 methods to tests/r6/runner/test_stats_parity.py per FR-011 (partial)
+- [X] T011 Refuse (exit 2 studio.usage.params) entries of `groups`, `high`, `low`, `songs` and cluster_mean_t `clusters` that are not numbers (null and strings; booleans stay numbers as Python's) in src/cli/studio_stats.cpp, with refusal cases in tests/r6/stats/r7/cases/association.txt per FR-012 (partial) (resolved by the 2026-12-07 clarification: inline entries are refused by the params schema, exit 2 studio.usage.params; a --data file keeps stats.py `_finite` dropping, parity cases icc/auc/cluster-t-nonnumbers)
+- [X] T012 Add synthetic parity cases for x and y of different lengths, tied linkage heights and an MTMM with 3 traits and 2 methods to tests/r6/runner/test_stats_parity.py per FR-011 (partial)

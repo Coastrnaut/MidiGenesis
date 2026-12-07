@@ -35,7 +35,7 @@
 ## Phase 7: Polish
 
 - [X] T012 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T013 Build Release, run the feature regex and the governance/docs suite; record results in the commit
+- [X] T013 Build Release, run the feature regex and the governance/docs suite; record results in the commit
 
 ## Dependencies
 

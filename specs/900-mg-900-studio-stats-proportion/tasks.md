@@ -28,7 +28,7 @@ reference files (spec User Story 2 "before anything uses it").
 
 - [X] T006 [US1] Add `stats proportion` to src/cli/studio_stats.cpp: closed params schema per data-model.md ("counts MUST be JSON integers", each count and total at most 10,000, p0 in [0, 1], level, alpha and mde_power in (0, 1), alternative enum two-sided|greater|less, exactly one form, p0/mde_power/alpha single form only), `--data` merge, result mg.stats.proportion/1 per the contract's assembly rules, estimable/reason per form, overrides (POWER_TARGET), refusals exit 2, OverflowError exit 1 studio.stats.oracle_error; catalog record with executed examples
 - [X] T007 [US1] Map --p0 in src/cli/studio_core.cpp's stats option block (the other options exist from MG-899)
-- [ ] T008 [US1] Grow tests/r6/runner/test_stats_parity.py: every reference case of the five methods (Fisher tables mapped to the independent form) and synthetic cases (n = 0, k = 0, k = n, p0 0.0 and 1.0, n = 200 with 64-bit overflowing coefficients, n = 1,100 overflow error, b = c = 0, c = 0, level 0.9, MDE reached and not, mde_power 0.9 override) built from stats.py and compared field by field, with a planted perturbation
+- [X] T008 [US1] Grow tests/r6/runner/test_stats_parity.py: every reference case of the five methods (Fisher tables mapped to the independent form) and synthetic cases (n = 0, k = 0, k = n, p0 0.0 and 1.0, n = 200 with 64-bit overflowing coefficients, n = 1,100 overflow error, b = c = 0, c = 0, level 0.9, MDE reached and not, mde_power 0.9 override) built from stats.py and compared field by field, with a planted perturbation
 
 ## Phase 5: User Story 3 - refusals and not estimable (P2)
 
@@ -37,7 +37,7 @@ reference files (spec User Story 2 "before anything uses it").
 ## Phase 6: Polish
 
 - [X] T010 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T011 Build Release; run core.r7_stats_proportion, cli.r7_stats_proportion, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm `git diff main -- scripts/experiments/stats.py` is empty (FR-012); time one single-form call with MDE at n = 200 (SC-004, under 10 s); record results in the commit
+- [X] T011 Build Release; run core.r7_stats_proportion, cli.r7_stats_proportion, governance.r6_stats_parity and governance.r7_stats_no_std_distributions through the build token; confirm `git diff main -- scripts/experiments/stats.py` is empty (FR-012); time one single-form call with MDE at n = 200 (SC-004, under 10 s); record results in the commit
 
 ## Dependencies
 

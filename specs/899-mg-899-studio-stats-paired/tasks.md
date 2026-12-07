@@ -24,7 +24,7 @@
 
 - [X] T005 [US1] Add `stats paired` to src/cli/studio_stats.cpp: closed params schema per data-model.md (test enum wilcoxon|sign|permutation; zero_method enum wilcox|pratt|drop; alternative enum two-sided|greater|less; resamples integer >= 1; seed integer >= 0; level, mde_power, alpha in (0, 1); reps integer >= 1; tost_margin number), `--data` merge (duplicate key exit 2 studio.usage.params; unreadable or non-object file exit 2 studio.usage.data), result mg.stats.paired/1, estimable/reason, hl, mde (value, reached, note, n, target, alpha, reps, seed, bound 5.0, tol 0.005), tost, overrides, refusals, oracle errors exit 1 studio.stats.oracle_error; catalog record with executed examples
 - [X] T006 [US1] Map the stats options to params in src/cli/studio_core.cpp (--data, --test, --zero-method, --alternative, --resamples, --seed, --level, --mde-power, --alpha, --reps, --tost-margin; numbers parsed; `hl` added to the flag set)
-- [ ] T007 [US1] Grow tests/r6/runner/test_stats_parity.py: for every reference case of the five methods and synthetic cases (ties, zeros, Pratt, 310 pairs, 20 permutation pairs, clusters, TOST margins, MDE on 12 pairs with reps 200) build the expected result from stats.py and compare with `studio stats paired` field by field (exact floats, int/float type, NaN/inf as null), with a planted perturbation
+- [X] T007 [US1] Grow tests/r6/runner/test_stats_parity.py: for every reference case of the five methods and synthetic cases (ties, zeros, Pratt, 310 pairs, 20 permutation pairs, clusters, TOST margins, MDE on 12 pairs with reps 200) build the expected result from stats.py and compare with `studio stats paired` field by field (exact floats, int/float type, NaN/inf as null), with a planted perturbation
 
 ## Phase 5: User Story 3 - refusals and not estimable (P2)
 
@@ -33,7 +33,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T010 Build Release; run core.r7_stats_paired, cli.r7_stats_paired, governance.r6_stats_parity, governance.r7_stats_no_std_distributions (FR-013: the new file is in its scan) and the governance/docs suite through the build token; time one `stats paired` call with hl and mde on 50 synthetic differences (SC-004, under 30 s); record results in the commit
+- [X] T010 Build Release; run core.r7_stats_paired, cli.r7_stats_paired, governance.r6_stats_parity, governance.r7_stats_no_std_distributions (FR-013: the new file is in its scan) and the governance/docs suite through the build token; time one `stats paired` call with hl and mde on 50 synthetic differences (SC-004, under 30 s); record results in the commit
 
 ## Dependencies
 

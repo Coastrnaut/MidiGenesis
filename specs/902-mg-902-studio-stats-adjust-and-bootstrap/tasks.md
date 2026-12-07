@@ -28,7 +28,7 @@ US2 runs first: the reference files must pass before the registry form (US1) use
 
 - [X] T008 [US3] Add `stats bootstrap` to src/cli/studio_stats.cpp: method percentile|cluster|bca, units "list of finite numbers", clusters "list of lists of finite numbers", statistic mean|median, effect string default "statistic", resamples "integer >= 1, default 10000", seed "integer >= 0, default 20261203", level "(0, 1), default 0.95"; result mg.stats.bootstrap/1 {schema, method, statistic, row, overrides}; catalog record with executed examples; map --statistic in src/cli/studio_core.cpp
 - [X] T009 [US3] Extend tests/r6/stats/r7/make_pins.py with a `bca` pin (stats.bca_ci over the percentile fixture with the recording RandomStream, first 1,000 indices), regenerate tests/r6/stats/r7/pins/draw_order.json (existing pins unchanged in value), and make the draw_order mode of tests/r6/stats/r7/r7_stats_check.cpp record indices through DrawRecordScope inside percentileBootstrapCi, clusterBootstrapCi and bcaCi as well as the raw draws
-- [ ] T010 [US3] Grow tests/r6/runner/test_stats_parity.py with adjust and bootstrap: every reference case of holm, bh_fdr, percentile_bootstrap_ci and cluster_bootstrap_ci through the commands plus synthetic cases (not-run members, ties, clamped p, prefix filtering, empty list, one-item units and clusters, empty inner clusters, BCa on units and clusters, BCa one-sided reason, fewer than 2 units, median statistic, level 0.9, resamples/seed overrides), exact field comparison, a planted perturbation, and the registry bytes compared before and after
+- [X] T010 [US3] Grow tests/r6/runner/test_stats_parity.py with adjust and bootstrap: every reference case of holm, bh_fdr, percentile_bootstrap_ci and cluster_bootstrap_ci through the commands plus synthetic cases (not-run members, ties, clamped p, prefix filtering, empty list, one-item units and clusters, empty inner clusters, BCa on units and clusters, BCa one-sided reason, fewer than 2 units, median statistic, level 0.9, resamples/seed overrides), exact field comparison, a planted perturbation, and the registry bytes compared before and after
 
 ## Phase 6: User Story 4 - refusals (P2)
 
@@ -37,7 +37,7 @@ US2 runs first: the reference files must pass before the registry form (US1) use
 ## Phase 7: Polish
 
 - [X] T012 Regenerate docs/lab/reference/cli/command-catalog.md, the studio action audit and the scripts/experiments/studio.py client api block through their generators
-- [ ] T013 Build Release; run core.r7_stats_adjust, core.r7_stats_bootstrap, core.r7_stats_draw_order, cli.r7_stats_adjust, cli.r7_stats_bootstrap and governance.r6_stats_parity through the build token; confirm `git diff main -- scripts/experiments/stats.py` is empty (FR-015); time one bootstrap call with 10,000 resamples over 200 units (SC-005, under 10 s)
+- [X] T013 Build Release; run core.r7_stats_adjust, core.r7_stats_bootstrap, core.r7_stats_draw_order, cli.r7_stats_adjust, cli.r7_stats_bootstrap and governance.r6_stats_parity through the build token; confirm `git diff main -- scripts/experiments/stats.py` is empty (FR-015); time one bootstrap call with 10,000 resamples over 200 units (SC-005, under 10 s)
 
 ## Dependencies
 
