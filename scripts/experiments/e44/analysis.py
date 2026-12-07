@@ -13,6 +13,14 @@ seed 20261203). The bootstrap uses `fast_ratio`, the same ratio as k^2 / sum of 
 a unit diagonal, so the eigenvalue sum is k and the sum of squared eigenvalues is the squared Frobenius norm); the test
 keeps it equal to the toolkit.
 
+Chore C19 (research pre-run row 2026-12-07, 6894a4a52): a runner census per family and song, from the product's
+`engine_family` block: cells on the family's own engine (`own_engine`) and fallback cells with the refusing engine and
+its diagnostic (`fallbacks`); duplicate realisations (equal `notes_sha256` to another family's realisation of the same
+song and seed) and the distinct realisations out of 480; a family with no cell on its own engine anywhere is reported as
+"collapsed to fallback", never as an independent family. Fallback cells stay in the registered primary. An exploratory
+sensitivity, labelled as such, recomputes the effective number with duplicate realisations removed (one kept per song,
+seed and note hash) with the same song-cluster bootstrap; it never replaces the primary.
+
 Outcome: support (descriptive estimate) unless the duplicated-metric control does not cluster (void), the command is
 missing, or fewer than 2 songs or 2 metrics remain (not_estimable). E44 never moves a claim.
 """
@@ -26,7 +34,9 @@ import stats
 SONGS = "tests/fixtures/r6/main/songs"   # the 24 R6-004 songs
 SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)
 FAMILIES = ("declared", "primary", "alternate", "contrast")   # MG-897 contract, fixed before any E44 run
-FAMILY_COUNTS = ("engine_cells", "substituted", "kept_declared", "fallback", "authored_cells")
+FAMILY_COUNTS = ("engine_cells", "substituted", "kept_declared", "fallback", "authored_cells", "own_engine")
+COLLAPSED = "collapsed to fallback"
+DEDUP_LABEL = "exploratory sensitivity (duplicate realisations removed); never replaces the primary"
 SEED = 20261203
 RESAMPLES = stats.BOOTSTRAP_RESAMPLES
 NULL_SHUFFLES = 1000
@@ -65,7 +75,8 @@ def realise(ctx, path, seed, unit, family=None):
     piece = res["pieces"][0]
     fam = res.get("engine_family") or {}
     return dict(row, status="observed", piece_sha256=piece.get("piece_sha256"),
-                counts={k: fam.get(k) for k in FAMILY_COUNTS},
+                counts={k: fam.get(k) for k in FAMILY_COUNTS}, fallbacks=fam.get("fallbacks") or [],
+                notes_sha256=fam.get("notes_sha256"),
                 values=dict(zip(res.get("columns") or [], piece.get("values") or [])),
                 skipped=res.get("skipped") or [], manifest=res.get("manifest") or {})
 
@@ -211,7 +222,70 @@ def family_report(reals, obs, n_songs):
                                 for u in sorted({r["unit"] for r in rows})})
     return {"families": list(FAMILIES), "seeds": list(SEEDS), "songs": n_songs,
             "planned_rows": len(reals), "expected_rows": n_songs * len(SEEDS) * len(FAMILIES),
-            "observed_rows": len(obs), "clusters": len({r["unit"] for r in obs}), "per_family": per}
+            "observed_rows": len(obs), "clusters": len({r["unit"] for r in obs}), "per_family": per,
+            "census": census(obs)}
+
+
+def dup_keys(obs):
+    """(unit, seed, notes_sha256) realised by more than one family (a missing hash is never a duplicate)."""
+    seen = {}
+    for r in obs:
+        if r.get("notes_sha256"):
+            seen.setdefault((r["unit"], r["seed"], r["notes_sha256"]), set()).add(r["family"])
+    return {k: v for k, v in seen.items() if len(v) > 1}
+
+
+def census(obs):
+    """Chore C19: per family and song, own-engine and fallback cells (refusing engine, diagnostic), duplicate
+    realisations, distinct realisations of the total, and the families collapsed to fallback."""
+    dups = dup_keys(obs)
+    fams = {}
+    for f in FAMILIES:
+        rows = [r for r in obs if r["family"] == f]
+        songs = {}
+        for r in rows:
+            s = songs.setdefault(r["unit"], {"own_engine": 0, "fallback_cells": 0, "refusals": {}, "duplicates": 0})
+            s["own_engine"] += (r.get("counts") or {}).get("own_engine") or 0
+            s["fallback_cells"] += len(r.get("fallbacks") or [])
+            for fb in r.get("fallbacks") or []:
+                key = f"{fb.get('refusing_engine')} [{fb.get('diagnostic')}]"
+                s["refusals"][key] = s["refusals"].get(key, 0) + 1
+            s["duplicates"] += (r["unit"], r["seed"], r.get("notes_sha256")) in dups
+        own = sum(s["own_engine"] for s in songs.values())
+        fams[f] = {"own_engine": own, "fallback_cells": sum(s["fallback_cells"] for s in songs.values()),
+                   "duplicate_realisations": sum(s["duplicates"] for s in songs.values()),
+                   "no_contrast_songs": sorted(u for u, s in songs.items() if s["own_engine"] == 0),
+                   "status": COLLAPSED if rows and own == 0 else "own engine", "per_song": songs}
+    hashed = [r for r in obs if r.get("notes_sha256")]
+    return {"per_family": fams, "collapsed": [f for f in FAMILIES if fams[f]["status"] == COLLAPSED],
+            "realisations": len(obs), "hashed": len(hashed),
+            "distinct": len({(r["unit"], r["seed"], r["notes_sha256"]) for r in hashed}),
+            "duplicate_groups": [{"unit": u, "seed": s, "families": sorted(v)} for (u, s, _), v in sorted(dups.items())],
+            "note": "fallback cells stay in the registered primary; duplicates are equal realised-note hashes "
+                    "(notes_sha256) of two families on the same song and seed"}
+
+
+def dedup_sensitivity(obs, columns):
+    """Chore C19, exploratory: the effective number with duplicate realisations removed (one kept per song, seed and
+    note hash, first in family order), same song-cluster bootstrap (RESAMPLES, SEED)."""
+    kept, seen = [], set()
+    for r in obs:
+        k = (r["unit"], r["seed"], r.get("notes_sha256") or (r["family"],))
+        if k not in seen:
+            seen.add(k)
+            kept.append(r)
+    by_song = {}
+    for r in kept:
+        by_song.setdefault(r["unit"], []).append(r["values"])
+    mat = stats.correlation_matrix(table_of([r["values"] for r in kept], columns))
+    if len(by_song) < 2 or len(mat["metrics"]) < 2:
+        return {"label": DEDUP_LABEL, "status": "not_estimable", "n_realisations": len(kept)}
+    eff = stats.effective_number(mat["metrics"], mat["rho"])
+    boot = stats.cluster_bootstrap_ci([by_song[s] for s in sorted(by_song)], lambda rows: fast_ratio(rows, columns),
+                                      RESAMPLES, SEED, 0.95, "participation_ratio")
+    return {"label": DEDUP_LABEL, "status": "observed", "estimate": eff["participation_ratio"],
+            "interval": boot["interval"], "resamples": RESAMPLES, "seed": SEED, "n_realisations": len(kept),
+            "removed": len(obs) - len(kept), "n_metrics": len(mat["metrics"])}
 
 
 def clean(x):
@@ -234,7 +308,8 @@ def analyze(ctx):
     songs = sorted((ctx.root / SONGS).glob("*.mgl"))
     reals = [realise(ctx, p, s, p.stem, f) for p in songs for s in SEEDS for f in FAMILIES]
     (ctx.out_dir / "realisations.json").write_text(json.dumps(
-        [{k: r.get(k) for k in ("unit", "seed", "family", "status", "piece_sha256", "counts", "values")} for r in reals],
+        [{k: r.get(k) for k in ("unit", "seed", "family", "status", "piece_sha256", "notes_sha256", "counts", "fallbacks",
+                                "values")} for r in reals],
         indent=1, sort_keys=True), encoding="utf-8")
     coverage = [{"arm": f"{r['unit']}|{r['seed']}|{r['family']}", "status": r["status"]} for r in reals]
     obs = [r for r in reals if r["status"] == "observed"]
@@ -290,6 +365,7 @@ def analyze(ctx):
                      fast_minus_toolkit=boot["estimate"] - eff["participation_ratio"])
     secondary.pop("participation_ratio")
     secondary["families"] = family_report(reals, obs, len(songs))
+    secondary["dedup_sensitivity"] = dedup_sensitivity(obs, columns)
     return {"outcome": "support",
             "primary": {"metric": "participation ratio of the Spearman matrix over untouched realisations",
                         "estimate": eff["participation_ratio"], "interval": boot["interval"], "level": 0.95,
@@ -297,5 +373,6 @@ def analyze(ctx):
                         "seed": SEED, "undefined": boot.get("undefined"), "n_metrics": len(names),
                         "n_columns": len(columns), "n_registry": man.get("metric_registry_size"),
                         "n_realisations": len(obs), "n_songs": len(by_song),
+                        "n_distinct": secondary["families"]["census"]["distinct"],
                         "mde": "not_applicable: descriptive census (no test)"},
             "secondary": secondary, "coverage": coverage}

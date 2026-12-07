@@ -166,7 +166,10 @@ ContextSummary compressContext(const Snapshot& s, const ContextOptions& o) {
     const auto bars = barFeatures(c, total);
     const std::set<std::string> needs(out.needs.begin(), out.needs.end());
 
-    auto build = [&](ContextDetail detail, const std::set<std::string>& drop) {
+    // compact (chore C24): the last resort, after every droppable class the role does not need is gone. Per-section
+    // features then leave out their section label, which the sections list already holds in the same order with the
+    // same start bar (`from`), so no information is lost; every summary that fit before is unchanged byte for byte.
+    auto build = [&](ContextDetail detail, const std::set<std::string>& drop, bool compact) {
         Json j = Json::object();
         j["schema"] = "midigenesis.context";
         j["version"] = 1;
@@ -278,7 +281,7 @@ ContextSummary compressContext(const Snapshot& s, const ContextOptions& o) {
                     }
                 }
                 Json x = barEntry(sec.startBar + 1, sec.startBar + std::max(sec.bars, 1), agg, drop);
-                x["section"] = sec.label;
+                if (!compact) x["section"] = sec.label;
                 feats.push(x);
             }
         }
@@ -298,17 +301,22 @@ ContextSummary compressContext(const Snapshot& s, const ContextOptions& o) {
         return Built{j, j.dump()};
     };
 
-    std::vector<std::pair<ContextDetail, std::set<std::string>>> attempts = {
-        {ContextDetail::Bars, {}}, {ContextDetail::Runs, {}}, {ContextDetail::Sections, {}}};
+    struct Attempt {
+        ContextDetail detail;
+        std::set<std::string> drop;
+        bool compact;
+    };
+    std::vector<Attempt> attempts = {{ContextDetail::Bars, {}, false}, {ContextDetail::Runs, {}, false}, {ContextDetail::Sections, {}, false}};
     std::set<std::string> drop;
     for (const auto& d : droppable())
         if (!needs.count(d)) {
             drop.insert(d);
-            attempts.push_back({ContextDetail::Sections, drop});
+            attempts.push_back({ContextDetail::Sections, drop, false});
         }
+    attempts.push_back({ContextDetail::Sections, drop, true});
     std::size_t smallest = static_cast<std::size_t>(-1);
-    for (const auto& [detail, dr] : attempts) {
-        auto b = build(detail, dr);
+    for (const auto& [detail, dr, compact] : attempts) {
+        auto b = build(detail, dr, compact);
         smallest = std::min(smallest, b.text.size());
         if (b.text.size() <= out.budget) {
             out.context = std::move(b.context);

@@ -1392,6 +1392,53 @@
           ]
         }
       ]
+    },
+    "theory fixtures generate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory_fixtures.cpp",
+          "calls": [
+            "fx::generateV1",
+            "fx::generateV2"
+          ]
+        }
+      ]
+    },
+    "theory fixtures check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory_fixtures.cpp",
+          "calls": [
+            "fx::checkV1",
+            "fx::selfTestCheck"
+          ]
+        }
+      ]
+    },
+    "theory fixtures check-definitions": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory_fixtures.cpp",
+          "calls": [
+            "fx::definitionsProblems",
+            "fx::selfTestDefinitions"
+          ]
+        }
+      ]
+    },
+    "theory fixtures write-manifest": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio_theory_fixtures.cpp",
+          "calls": [
+            "fx::writeManifestV1"
+          ]
+        }
+      ]
     }
   },
   "ia": {

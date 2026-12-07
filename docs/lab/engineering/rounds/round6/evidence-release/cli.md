@@ -741,6 +741,42 @@ the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)
 - Answer fields: `notes`, `notes_sha256`, `output`, `realisation`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
+### studio theory fixtures generate
+
+the MG-725 theory fixture split (--split dev|test) or the version 2 set (--version 2 --root REPO) from C++, byte-identical to validity.py
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `definitions_sha256`, `files`, `groups`, `manifest_sha256`, `outcome`, `output`, `schema`, `set_sha256`, `split`, `version`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
+
+### studio theory fixtures check
+
+the MG-725 fixture manifest check from C++ (validity.py `theory check` problems; --no-regenerate, --self-test)
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `action`, `definitions_sha256`, `files`, `manifest_sha256`, `outcome`, `output`, `problem_count`, `problems`, `regenerated`, `schema`, `self_test`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io
+
+### studio theory fixtures check-definitions
+
+the frozen theory definitions check from C++ (validity.py `theory check-definitions`; --self-test)
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `action`, `definitions_sha256`, `files`, `manifest_sha256`, `outcome`, `output`, `problem_count`, `problems`, `regenerated`, `schema`, `self_test`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io
+
+### studio theory fixtures write-manifest
+
+the MG-725 version 1 dev files and manifest from C++ under --out (validity.py `theory write-manifest`)
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `action`, `definitions_sha256`, `files`, `manifest_sha256`, `outcome`, `output`, `problem_count`, `problems`, `regenerated`, `schema`, `self_test`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
+
 ### studio run
 
 run a JSON-lines script of studio requests (--script FILE --transcript FILE); --atomic: on a draft branch, one commit to --branch only when every line succeeds

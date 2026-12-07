@@ -175,6 +175,8 @@
         "temp_leak.cmake",
         "theory_check_cli.cmake",
         "theory_export_cli.cmake",
+        "theory_fixtures_check_cli.cmake",
+        "theory_fixtures_cli.cmake",
         "theory_key_cli.cmake",
         "transcript_chain.cmake",
         "transcript_dirty.cmake",
