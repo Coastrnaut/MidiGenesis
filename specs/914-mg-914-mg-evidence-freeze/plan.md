@@ -8,8 +8,8 @@
 Port freeze.py into tools/evidence: an entry model and parser (freeze.h/freeze.cpp), check and write with the add-only,
 family, margin and power rules, the multiplicity registry regeneration and its deviation rule, and the result p-value
 rules as a library function for MG-915. Two commands `freeze check` and `freeze write` register with one line in
-commands.cpp. Tests: `evidence.r7_freeze` (cmake -P, planted roots, live freeze.py oracle when Python exists, pinned
-expectations otherwise) and `governance.r7_freeze_parity` (repository check, write on a copy).
+commands.cpp. Tests: `evidence.r7_freeze` (cmake -P, planted roots, expectations pinned once from freeze.py, no Python) and
+`governance.r7_freeze_parity` (live freeze.py: repository check, write on a copy, the planted roots).
 
 ## Technical Context
 
