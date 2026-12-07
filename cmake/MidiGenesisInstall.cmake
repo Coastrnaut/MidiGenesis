@@ -63,6 +63,11 @@ set(_mg_deploy_tool_options "")
 if(WIN32)
     set(_mg_deploy_tool_options DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler
         --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+elseif(MIDIGENESIS_BUILD_QT)
+    # Off Windows the deploy script walks midigenesis_studio's link libraries from this (top-level) scope, where the
+    # optional Qt6::OpenGL/OpenGLWidgets targets that src/gui found are not visible (Qt warned "non-existent target");
+    # finding them here as well makes them visible. Windows deploys with windeployqt, which does not walk them.
+    find_package(Qt6 QUIET COMPONENTS OpenGL OpenGLWidgets)
 endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
     install(TARGETS midigenesis_studio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
