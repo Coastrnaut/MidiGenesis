@@ -226,6 +226,10 @@ none of them is freeze-critical and no id is created for them. (c) was changed b
     failed (`Compiler not supported: ""`), and the server's debug log shows `compiler status: exit code: 0xc0000142`
     for every compiler probe.
   - The live shared server (pid 77180, started by the lead at 22:56) has its own conhost.exe child, as the theory needs.
+  - After the fix, the same through the new runner (port 4294): no conhost ended, the server keeps its own conhost.exe
+    child, 3 of 3 compiles OK and no 0xc0000142 in its log. With no server on port 4295, a runner call started one
+    there through the pre-start (about 0.1 s per call, also when a server already listens). The private servers on
+    4291..4295 were stopped afterwards; the shared server on 4226 (pid 77180) was left as it was.
   - Observation (d), the opposite case: a server started by a client inside a build works for the rest of that build
     and breaks only when that build's runner ends; a server started from an agent shell whose command ran through the
     token wrapper (and so through mg_job_run) breaks when that command ends. Observation (e), private servers failing
