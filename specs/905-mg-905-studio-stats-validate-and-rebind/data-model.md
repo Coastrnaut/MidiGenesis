@@ -25,5 +25,5 @@ As stats.py summarise_simulation: seed, replications, resamples, cluster_size, t
 coverage, mc_se, flag}.
 
 ## Result (schema mg.stats.validate/1)
-`document`, `simulated` (bool), `record` (object when simulated, else null), `written` (list of the given output paths
-as given, relative), `validated` (count), `failed` (count).
+`document`, `simulated` (bool), `record` (object when simulated, else null), `written` (file names of the outputs written,
+without directories), `validated` (count), `failed` (count).

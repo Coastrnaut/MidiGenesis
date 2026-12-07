@@ -144,7 +144,8 @@ power or multiverse function ported in MG-903/MG-904, has no parity case.
 - **FR-004**: The document MUST keep the stats.py shape (schema mg.stats.validated_methods/1, methods with cases,
   failures, reference, status, min_clusters and coverage_record for cluster_bootstrap_ci, notes) and add per id
   `function` (C++ function), `command` (studio stats command), `oracle` (stats.py function), a top-level `deviations`
-  list (one {id, date 2026-12-07, reason, old, new} per id, in id order) and `generated_by` naming
+  list (one {id, date 2026-12-07, reason, old, new} per id, in id order), `notes.ported` ({stats.py function: proving
+  test} for the power and multiverse functions of MG-903/MG-904, which are not method ids) and `generated_by` naming
   `studio stats validate`.
 - **FR-005**: The committed scripts/experiments/validated_methods.json MUST be switched to that document in one commit
   covering all 20 ids, and only after core.r7_stats_validate shows every id validated in C++; the commit before keeps the
@@ -163,10 +164,15 @@ power or multiverse function ported in MG-903/MG-904, has no parity case.
   `studio.usage.data` for an unwritable output); an id that fails validation is reported in the document with exit 0
   (as stats.py), never hidden.
 - **FR-011**: The command MUST be in the studio catalog for both hosts (closed params schema, result schema, side
-  effect read without `--out`/`--record-out` and write with them, no song, exit codes 0/1/2, executed examples), with
+  effect write, limited to the files named by `--out` and `--record-out` (nothing is written without them), no song, exit codes 0/1/2, executed examples), with
   catalog docs, action audit and generated client regenerated; every result key appears in a real capture.
 - **FR-012**: stats.py stays unchanged as the parity oracle; code Qt-free and network-free; output canonical JSON with
-  no clock, host or absolute path (paths echoed are the repository-relative defaults stats.py writes).
+  no clock, host or absolute path (the document names only the repository-relative paths stats.py writes; the
+  result's `written` lists file names without directories).
+- **FR-013**: Evidence: the ctest logs of the tests named in SC-005 in the gate run; the equivalence log
+  `specs/905-mg-905-studio-stats-validate-and-rebind/equivalence-log.md` with the per-id binding table, the
+  simulation byte comparison, and the `governance.r6_runner_refuses_unvalidated_method` result on the commit before
+  and the commit after the switch (with both shas).
 
 ### Key Entities
 
