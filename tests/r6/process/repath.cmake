@@ -5,7 +5,9 @@
 #   path_only_edit_passes, path_edit_plus_word_fails, repath_frozen_json_refused, repath_pinned_file_refused,
 #   repath_deviation_log_refused, two_substitutions_pass, no_repins_unchanged, plus the STALE side of `premerge check`,
 #   a registration file inside a spec folder that never matches through a repin, ledger byte-stability (roundtrip, and
-#   no write on a refusal), and `mg_ledger registration-unchanged` (pass, and planted failing cases).
+#   no write on a refusal), the short form (one pair paper/lit covers docs/lab/paper/lit and paper/lit, never
+#   paper/literature), the refusal of a NEW already present in a gated spec file (and its name boundary), and
+#   `mg_ledger registration-unchanged` (pass, and planted failing cases).
 # cmake -P; CMake only (portable rule, owner 2026-12-04). The driver fails (FATAL_ERROR) on any failed case and prints
 # OK only when every case passed.
 #

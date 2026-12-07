@@ -281,8 +281,31 @@ std::optional<std::string> toInGatedSpecs(const fs::path& root, const Value& led
                               *sp = strField(f, "spec_path");
             if (!st || *st != "pass" || !rev || rev->empty() || !sp || sp->empty() || pathFromUtf8(*sp).is_absolute())
                 continue;
+            if (!std::all_of(rev->begin(), rev->end(), [](char c) { return std::isxdigit(static_cast<unsigned char>(c)); }))
+                continue;  // only commit ids reach the git command line
             specsByRev[*rev].push_back(*sp + "/");
         }
+    {  // revisions not in this clone have no gated blobs here (the frozen checks report them as NO-REVISION)
+        std::vector<std::string> revs;
+        std::string in;
+        for (const auto& kv : specsByRev) {
+            revs.push_back(kv.first);
+            in += kv.first + "^{commit}\n";
+        }
+        if (!revs.empty()) {
+            ProcessResult r = runGit(root, {"cat-file", "--batch-check"}, in);
+            if (r.rc != 0) return std::nullopt;
+            size_t a = 0, i = 0;
+            while (a < r.out.size() && i < revs.size()) {
+                size_t b = r.out.find('\n', a);
+                if (b == std::string::npos) b = r.out.size();
+                const std::string line = r.out.substr(a, b - a);
+                if (line.find(" commit ") == std::string::npos) specsByRev.erase(revs[i]);
+                a = b + 1;
+                ++i;
+            }
+        }
+    }
     const std::string pattern = boundedPattern(to);
     // chunks of revisions with their own spec paths, kept well under the 8191-character Windows command line
     std::vector<std::pair<std::vector<std::string>, std::vector<std::string>>> chunks(1);
