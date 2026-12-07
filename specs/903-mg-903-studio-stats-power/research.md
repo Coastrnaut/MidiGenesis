@@ -17,8 +17,10 @@
 - Decision: a small hand-written matcher per size_entry pattern (`\bn = (\d+)`, `one-sided alpha ([0-9]*\.?[0-9]+)`,
   `\bd ([0-9]*\.?[0-9]+)`, `\bicc ...`, `cluster size (?:m = )?(\d+)`, `p_b ...`, `p_c ...`, `half-width\s*(?:<=|of|
   is)?\s*([0-9]*\.?[0-9]+)`), first match from the left as `re.search`, with Python's `\b` on ASCII word characters
-  and Unicode word characters treated as word bytes (any byte >= 0x80 counts as a word character, which equals Python
-  for letters and digits outside ASCII).
+  and Unicode handled by decoding UTF-8: a non-ASCII code point is a word character when it is a letter of the
+  Latin-1 Supplement, Latin Extended-A/B, Greek or Cyrillic blocks (U+00AA, U+00B5, U+00BA, U+00C0-U+024F except
+  U+00D7 and U+00F7, U+0370-U+03FF except U+037E and U+0387, U+0400-U+0481, U+048A-U+04FF); dashes, quotes and math
+  symbols are not, as in Python.
 - Rationale: std::regex ECMAScript `\b` treats non-ASCII bytes as non-word; the hand matcher keeps Python's result on
   UTF-8 letters next to the pattern. Parity over every entry proves it.
 - Alternatives: std::regex (rejected, word-boundary difference); a full regex port (too large).
