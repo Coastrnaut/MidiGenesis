@@ -180,13 +180,13 @@ Run readRun(const EntryInput& in, const Reader& rd) {
             continue;
         }
         std::int64_t k = 0;
-        double base = 0.0;
+        std::vector<double> bases;  // sum(a["baseline"] ...): CPython 3.12 compensated sum (pySum)
         for (const auto* a : prim) {
             k += truthy(need(*a, "mentioned", "arms." + std::string(kPrimary), song));
-            base += need(*a, "baseline", "arms." + std::string(kPrimary), song).asDouble();
+            bases.push_back(need(*a, "baseline", "arms." + std::string(kPrimary), song).asDouble());
         }
         const auto n = static_cast<double>(prim.size());
-        base /= n;
+        const double base = xs::pySum(bases) / n;
         run.differences.push_back(object({{"song", Json(song)}, {"pairs", Json(static_cast<std::int64_t>(prim.size()))},
                                           {"mentioned", Json(k)}, {"recall", Json(static_cast<double>(k) / n)},
                                           {"baseline", Json(base)}, {"difference", Json(static_cast<double>(k) / n - base)}}));
@@ -296,12 +296,10 @@ EntryOutput analyze(const EntryInput& in) {
             mdeUnit = Json("not_applicable: fewer than two song differences");
         } else {
             const double d = (1.6448536269514722 + 0.8416212335729143) / std::sqrt(static_cast<double>(n) * 3.0 / 3.141592653589793);
-            double sum = 0.0;
-            for (double x : diffs) sum += x;
-            const double m = sum / static_cast<double>(n);
-            double ss = 0.0;
-            for (double x : diffs) ss += (x - m) * (x - m);
-            const double sd = std::sqrt(ss / static_cast<double>(n - 1));
+            const double m = xs::pySum(diffs) / static_cast<double>(n);  // sum(): CPython 3.12 compensated sum
+            std::vector<double> sq;
+            for (double x : diffs) sq.push_back((x - m) * (x - m));
+            const double sd = std::sqrt(xs::pySum(sq) / static_cast<double>(n - 1));
             mde = Json(d * sd);
             mdeUnit = Json("recall points (d = " + m4::fixed(d, 3) + " SD of the song differences, SD " + m4::fixed(sd, 4) +
                            "; Wilcoxon ARE 3/pi, 80% power, one-sided alpha 0.05)");
@@ -327,12 +325,13 @@ EntryOutput analyze(const EntryInput& in) {
         const std::string arm = aj.asString();
         const auto ps = armPairs(arm);
         std::int64_t k = 0, kp = 0, away = 0;
-        double base = 0.0;
+        std::vector<double> bases;
         for (const auto& [c, z, a] : ps) {
             const bool mentioned = truthy(field(a, "mentioned", arm));
             k += mentioned;
-            base += field(a, "baseline", arm).asDouble();
+            bases.push_back(field(a, "baseline", arm).asDouble());
         }
+        const double base = xs::pySum(bases);
         const Json recall = st.rate(k, static_cast<std::int64_t>(ps.size()));
         for (const auto& [c, z, a] : ps) kp += truthy(field(a, "mentioned", arm)) && truthy(field(a, "persisted", arm));
         const Json persistence = st.rate(kp, k);
@@ -347,14 +346,14 @@ EntryOutput analyze(const EntryInput& in) {
     for (const auto& cj : in.c("CLASSES").asArray()) {
         const std::string cls = cj.asString();
         std::int64_t k = 0, n = 0;
-        double base = 0.0;
+        std::vector<double> bases;
         for (const auto& [c, z, a] : primPairs)
             if (c == Json(cls)) {
                 ++n;
                 k += truthy(field(a, "mentioned", kPrimary));
-                base += field(a, "baseline", kPrimary).asDouble();
+                bases.push_back(field(a, "baseline", kPrimary).asDouble());
             }
-        const Json baseJ = n ? Json(base / static_cast<double>(n)) : Json();
+        const Json baseJ = n ? Json(xs::pySum(bases) / static_cast<double>(n)) : Json();
         Json p;
         if (n) {
             st.log("binomial_exact", "exact_binomial");

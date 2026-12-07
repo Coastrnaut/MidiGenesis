@@ -17,25 +17,42 @@ EVIDENCE_ENTRY = "E47"  # the runner reads deviations from `entry describe`
 
 
 def counterfactual(ctx, k, song, seed):
-    """One `critique counterfactual` call for a song; its MG-909 call number."""
-    args = ["critique", "counterfactual", "--input", str(ctx.root / k["SONG_DIR"] / f"{song}.mgl"), "--song-id", song,
-            "--seed", str(seed), "--classes", ",".join(k["CLASSES"]), "--sizes", ",".join(map(str, k["SIZES"])),
-            "--arms", ",".join(k["ARMS"]), "--json"]
+    """One `critique counterfactual` call for a song: the six fault classes at both sizes, scored by the six arms.
+    Returns its MG-909 call number (the analysis reads the recorded reply by that number)."""
+    args = ["critique", "counterfactual",
+            "--input", str(ctx.root / k["SONG_DIR"] / f"{song}.mgl"),
+            "--song-id", song,
+            "--seed", str(seed),
+            "--classes", ",".join(k["CLASSES"]),
+            "--sizes", ",".join(map(str, k["SIZES"])),
+            "--arms", ",".join(k["ARMS"]),
+            "--json"]
     ctx.studio("release", "midigenesis_ws", args)
     return ctx.calls
+
+
+def has_counterfactual(catalog):
+    """Whether the build's catalog lists `critique counterfactual` (MG-748)."""
+    commands = ((catalog or {}).get("result") or {}).get("commands", [])
+    return "critique counterfactual" in {c["id"] for c in commands}
+
+
+def bootstrap_seed(ctx, k):
+    """The runner's first seed, or the frozen 20261203 when the runner gives none."""
+    return ctx.seeds[0] if ctx.seeds else k["BOOT_SEED"]
 
 
 def analyze(ctx):
     k = ctx.entry_constants(EVIDENCE_ENTRY)
     code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
-    seed = ctx.seeds[0] if ctx.seeds else k["BOOT_SEED"]
+    seed = bootstrap_seed(ctx, k)
     steps = {"root": str(ctx.root), "help_call": ctx.calls, "seed": seed, "songs": []}
-    ids = {c["id"] for c in ((catalog or {}).get("result") or {}).get("commands", [])}
-    if "critique counterfactual" not in ids:
+    if not has_counterfactual(catalog):
         ctx.check("counterfactual_command", "missing", "no studio critique counterfactual in this build (MG-748)")
         return ctx.entry_analyze(EVIDENCE_ENTRY, steps)
     for song in k["SONGS"]:
         steps["songs"].append({"song": song, "call": counterfactual(ctx, k, song, seed)})
+    # songs without a scored primary pair are noted in deviations.md (construction, not a metric value)
     for note in ctx.entry_step(EVIDENCE_ENTRY, "notes", steps)["notes"]:
-        ctx.log(note)  # songs without a scored primary pair (construction, not a metric value)
+        ctx.log(note)
     return ctx.entry_analyze(EVIDENCE_ENTRY, steps)
