@@ -18,6 +18,6 @@ if(Python3_FOUND)
                          "-DWS=${_mg814_ws}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg814_${_script}"
                          -P "${CMAKE_CURRENT_LIST_DIR}/${_script}.cmake")
         set_tests_properties(${_name} PROPERTIES LABELS docs TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_pass}"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()

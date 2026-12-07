@@ -21,7 +21,7 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_end_user_failure_paths PROPERTIES TIMEOUT 300)
     if(MG_QT_BIN_DIR)
         set_tests_properties(cli.r6_end_user_failure_paths PROPERTIES ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 endif()
 
@@ -42,5 +42,5 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_apply_flags(test_r6_end_user_failure_paths)
     add_test(NAME gui.r6_end_user_failure_paths COMMAND mg_studio_tests test_r6_end_user_failure_paths)
     set_tests_properties(gui.r6_end_user_failure_paths PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

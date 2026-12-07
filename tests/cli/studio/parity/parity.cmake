@@ -29,8 +29,8 @@ endif()
 add_test(NAME cli.r6_parity_execute COMMAND mg_core_tests r6_cli_parity_check execute "${_mg732_ws}" "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_parity_execute")
 set_tests_properties(cli.r6_parity_execute PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK execute" TIMEOUT 600
-    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 add_test(NAME cli.r6_studio_repeat_identity COMMAND mg_core_tests r6_cli_parity_check repeat "${_mg732_ws}" "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_repeat_identity" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_repeat_identity_transcript.txt")
 set_tests_properties(cli.r6_studio_repeat_identity PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK repeat" TIMEOUT 900
-    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

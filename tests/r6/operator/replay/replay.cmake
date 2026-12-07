@@ -17,6 +17,6 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
                          "-DBIN=$<TARGET_FILE_DIR:midigenesis_studio_core>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
                          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_script}" -P "${_mg740}/${_script}.cmake")
         set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT 600 PASS_REGULAR_EXPRESSION "${_pass}"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
