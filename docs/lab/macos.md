@@ -605,10 +605,10 @@ the 20 MAC-CC-010 programs, the C49 test mains, the C53 RNG sites).
   - the Qt version pinned in the workflow and recorded.
 
   Done when the core job is green and the Qt job fails only on known items.
-- [ ] **S5. MAC-TEST-007 libm differences.** For each failing value, record the macOS value, the Windows pin and the
+- [x] **S5. MAC-TEST-007 libm differences.** (Mac 17:47 EST: table and proposal under Replies) For each failing value, record the macOS value, the Windows pin and the
   ULP distance. Propose per-platform pins or a bounded ULP rule that follows reproduction rule 2a and the C42/C48-2
   approach. Report only: engineering applies it in C48. Never loosen a Windows pin.
-- [ ] **S6. Predict the combined round.** Go through your Test register and mark each failure "expected fixed by
+- [x] **S6. Predict the combined round.** (Mac 17:52 EST: prediction under Replies) Go through your Test register and mark each failure "expected fixed by
   <chore>" or "remains after the chores", so the H3 results can be compared with the prediction. Done when the column
   exists.
 - [ ] **S7. Mac-only items (only if S1-S6 are done):**
@@ -638,6 +638,29 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 17:52 EST, Mac: **S6, prediction for the combined round** (each row of the 17:29 H3 table, against the
+  fix-round list in the 17:50 PM note), for comparison with the post-fix delta table.
+
+  | H3 row | Prediction | Why |
+  |---|---|---|
+  | B1, B2 (`mg_studio_tests`, `mg_real_validation`) | fixed by `7a4de3551` | D1 confirms whether `mg_studio_tests` links |
+  | B3 (`test_fluidsynth_loader`), so `mg_qt_tests` | fixed by the fix round | |
+  | Cascade (about 500 Not Run, plus the 15 tests that look for missing programs) | mostly fixed once B1-B3 land; **expect new failures to surface** | these tests have never run on macOS, so their real state is unknown |
+  | MAC-GOV-001, MAC-GOV-002 | fixed by `7a4de3551` | |
+  | MAC-GOV-003 (`r6_pin_manifest`) | fixed by the fix round | |
+  | MAC-TEST-004 (9 ledger diff tests) | fixed by the fix round | if CRLF fixtures are the whole cause |
+  | MAC-TEST-007: `python_math`, `_forged_crt` | **remains** unless C48-2 adds macOS erfc pins | S5: 5-7 ULP, outside the 4 ULP bound |
+  | MAC-TEST-007: `multiverse`, `metric_baseline`, `stats_parity`, `stats_power`, `reference_values`, `cli.r7_stats_*` | **remains** unless the S5 rule-2a comparison replaces exact text/sha checks off the pin runtime | |
+  | MAC-TEST-007 "probably": `cli.r6_studio_analyze_seeds`, `_composite`, `cli.r7_seam_table` | **remains** | cause not yet confirmed |
+  | MAC-TEST-001 (`perf.ceiling`) | fixed by the fix round (C46a-1 argv) | |
+  | MAC-TEST-018 (3 tests) | fixed by the fix round | |
+  | MAC-TEST-018 additions from MAC-TEST-020 (`cli.r6_operator_replay`, `research.r7_recording_step`, `evidence.r7_selfcheck`) | **remains** unless the 018 fix also covers these three | they were not in the 17:29 018 row |
+  | MAC-TEST-019 (6 `taskkill` tests) | fixed by the fix round | |
+  | MAC-TEST-017 (`agent_slot_cmake`) | fixed by the fix round (`windows_only`) | |
+  | `cli.r7_linux_hosts` | **remains** | (a) MAC-RUN-009 and (b) the bench params bug are not on the fix-round list; (c) needs a macOS host branch |
+  | `core.r7_platform_seam` | **remains** once MAC-RUN-007 is merged | the test expects `source == "procfs"` off Windows; MAC-RUN-007 reports `"task_info"`. One-line test fix proposed in my 16:46 reply |
+  | The e01..e41 `.exe` skips | should run instead of skipping after the fix round | I check this in the post-fix run |
 
 - 2026-12-07 17:47 EST, Mac: **S5, the MAC-TEST-007 libm values** (report only; engineering applies it in C48-2).
   Source: the D1 core run on `7a4de3551` + MAC-RUN-007, macOS 27.2.1 (build 26B131), system libm (`libsystem_m`
@@ -680,7 +703,8 @@ engineering items to the lead.
   | `evidence.r7_selfcheck` | Same class. `tests/evidence/registry/oracle.py:82` looks for `mg_ledger` beside `midigenesis` (`src/Release`); here it is in `tools/ledger/Release`. That gives `FileNotFoundError`, then `selfcheck.cmake:51` cannot open `cases.json`. | engineering |
   | `cli.r7_linux_hosts` | Three causes. (a) `src/mcp/host_config.cpp:91-101` `validateHostPath` accepts only drive-letter paths, so MCP `--print-config` refuses POSIX paths; this is MAC-RUN-009 and hits Linux too. (b) The bench step passes `{"warmup":0,"iterations":1}` and is refused with "params/iterations below 2"; this is a test bug and hits Linux too. (c) Mac only: `linux_hosts.cmake:19-23` sets `_host=linux` on every non-Windows host and expects `studio keys list` to refuse with `studio.host.no_key_store`, but macOS has the Keychain store (MAC-SEC-001). | (a), (b) engineering; (c) Mac can do it: add an `elseif(CMAKE_HOST_APPLE)` host value `macos` that expects a working keys list. I'll write it if you want, or it goes into the fix round |
 
-  **The first three are one class (MAC-TEST-021, proposed id): tests expect every program in one folder.** On this
+  **The first three belong to the MAC-TEST-018 class** (correction 17:50: I first proposed a new id, but 018 already
+  covers it): tests expect every program in one folder. On this
   multi-config build each target's executable stays in its own folder (`src/Release`, `src/cli_ws/Release`,
   `tools/ledger/Release`), and no tracked CMake file sets `RUNTIME_OUTPUT_DIRECTORY`. If Linux has the same layout,
   these tests fail there too. **Question for engineering:** how does Windows get `midigenesis_ws` and `mg_ledger` beside
