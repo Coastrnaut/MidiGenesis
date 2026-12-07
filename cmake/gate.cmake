@@ -1149,6 +1149,24 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
     endif()
 endif()
 
+# Temporary folder under the checkout (build engineer 2026-12-07): the owner excluded C:\GIT from Defender scanning;
+# %LOCALAPPDATA%\Temp is not excluded. The gate's builds and tests therefore get TEMP, TMP and TMPDIR =
+# <main checkout>/.claude/worktrees/tmp, the same folder cmake/msvc_env.cmake gives agents. MG_SYSTEM_TEMP=1 keeps the
+# system temp folder.
+if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT "$ENV{MG_SYSTEM_TEMP}" STREQUAL "1")
+    execute_process(COMMAND git -C "${GATE_REPO}" rev-parse --path-format=absolute --git-common-dir
+                    OUTPUT_VARIABLE _gate_tcommon OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _gate_trc ERROR_QUIET)
+    if(_gate_trc EQUAL 0 AND NOT _gate_tcommon STREQUAL "")
+        get_filename_component(_gate_tmain "${_gate_tcommon}/.." ABSOLUTE)
+        file(MAKE_DIRECTORY "${_gate_tmain}/.claude/worktrees/tmp")
+        file(TO_NATIVE_PATH "${_gate_tmain}/.claude/worktrees/tmp" _gate_tdir)
+        set(ENV{TEMP} "${_gate_tdir}")
+        set(ENV{TMP} "${_gate_tdir}")
+        set(ENV{TMPDIR} "${_gate_tdir}")
+        message(STATUS "[gate] temporary folder ${_gate_tdir}")
+    endif()
+endif()
+
 if(GATE_ACTION STREQUAL "probe")
     if(NOT DEFINED GATE_PROBE_EXIT)
         set(GATE_PROBE_EXIT 0)

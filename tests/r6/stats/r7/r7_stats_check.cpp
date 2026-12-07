@@ -1,7 +1,8 @@
 // Round 7 stats parity checks (MG-898..MG-902), Qt-free (mg_core_tests program r7_stats_check). Expected values come
 // only from oracle pins (tests/r6/stats/r7/pins, written by make_pins.py from scripts/experiments/stats.py) and from
 // the MG-721 reference files (tests/r6/stats/reference); nothing is computed by the code under test (T1).
-//   r7_stats_check portable_math <pins dir>   core.r7_stats_portable_math
+//   r7_stats_check python_math <pins dir> [--crt RUNTIME] [--plant erfc5]   core.r7_stats_python_math (+ planted)
+//   r7_stats_check python_math_dump <out.json>   C++ exp/erfc/lgamma of the pin arguments (governance.r6_stats_parity)
 //   r7_stats_check python_rng <pins dir>      core.r7_stats_python_rng
 //   r7_stats_check draw_order <pins dir>      core.r7_stats_draw_order
 //   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
@@ -20,6 +21,7 @@
 #include <fstream>
 #include <functional>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -28,6 +30,7 @@
 
 #include "midigenesis/analysis/experiment_stats.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/python_math.h"
 #include "midigenesis/core/random.h"
@@ -72,11 +75,44 @@ std::string hex(double x) {
     return buf;
 }
 
-#if defined(_MSC_VER) && defined(_DLL)
-constexpr bool kPrimaryPlatform = true;  // Windows x64 with the dynamic C runtime: the oracle's own library
-#else
-constexpr bool kPrimaryPlatform = false;
-#endif
+// ---------------------------------------------------------------- chore C42: the math runtime of the pins
+// erfc and exp come from the C runtime, as in CPython (MG-898 D1), so the pins hold one runtime's rounding. pins/crt.json
+// records the runtime and Python they were made with (machine of record: ucrtbase 10.0.26100.9711, Python 3.12.10).
+// Same runtime: bit-exact, as before. Another runtime (docs/lab/paper/v2/reproduction-rules.md section 2a): erfc, exp,
+// log and lgamma within 4 ULP of the pins, derived values within 1e-12 relative (or 4 ULP), every decision (integer,
+// string, boolean, category) identical; a decision that differs is a mismatch with cause float_order. Never the
+// absolute 1e-7 Track B tolerance. The C++-against-live-Python equality on one machine is checked by
+// governance.r6_stats_parity.
+bool gCrossCrt = false;
+constexpr std::int64_t kMaxUlps = 4;
+constexpr double kMaxRelative = 1e-12;
+
+// Distance in units in the last place between two finite doubles (ordered integer mapping; -0 and +0 are 0 apart).
+std::int64_t ulpDistance(double a, double b) {
+    auto ordered = [](double x) {
+        const auto v = static_cast<std::int64_t>(bitsOf(x));
+        return v < 0 ? std::numeric_limits<std::int64_t>::min() - v : v;
+    };
+    if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b) ? 0 : std::numeric_limits<std::int64_t>::max();
+    const std::int64_t d = ordered(a) - ordered(b);
+    return d < 0 ? -d : d;
+}
+bool withinUlps(double got, double want) { return bitsOf(got) == bitsOf(want) || ulpDistance(got, want) <= kMaxUlps; }
+bool withinDerived(double got, double want) {
+    if (withinUlps(got, want)) return true;
+    if (!std::isfinite(got) || !std::isfinite(want)) return false;
+    return std::fabs(got - want) <= kMaxRelative * std::fabs(want);
+}
+
+// Reads pins/crt.json and decides the comparison rule; `forced` replaces the running runtime (planted cases).
+bool decideCrt(const std::string& dir, const std::string& forced, std::string& running, std::string& pinned) {
+    mg::Json c;
+    pinned = loadJson(dir + "/crt.json", c) && c["math_runtime"].isString() ? c["math_runtime"].asString() : "unrecorded";
+    running = forced.empty() ? mg::platform::mathRuntime() : forced;
+    gCrossCrt = running != pinned;
+    if (gCrossCrt) std::printf("CRT differs from pins: %s vs %s\n", running.c_str(), pinned.c_str());
+    return gCrossCrt;
+}
 
 // Same arithmetic as make_pins.py argument().
 double argument(const std::string& name, int i, double u) {
@@ -90,33 +126,55 @@ double argument(const std::string& name, int i, double u) {
     }
 }
 
-int portableMath(const std::string& dir) {
+// The function-table rule: bit-exact on the pinned runtime, within 4 ULP on another one.
+bool sameFunctionValue(double got, double want) { return gCrossCrt ? withinUlps(got, want) : bitsOf(got) == bitsOf(want); }
+
+double mathCall(const std::string& name, double x) {
+    return name == "exp" ? mg::pymath::exp(x) : name == "erfc" ? mg::pymath::erfc(x) : mg::pymath::lgamma(x);
+}
+
+int pythonMath(const std::string& dir, const std::string& forced, const std::string& plant) {
     mg::Json m, s, r;
     if (!loadJson(dir + "/math.json", m) || !loadJson(dir + "/sum.json", s) || !loadJson(dir + "/repr.json", r)) {
         std::fprintf(stderr, "cannot read pins in %s\n", dir.c_str());
         return 3;
     }
-    int libraryDiffs = 0;
+    std::string running, pinned;
+    decideCrt(dir, forced, running, pinned);
+    int lastBit = 0;
     for (const char* name : {"exp", "erfc", "lgamma"}) {
         const auto& f = m["functions"][name];
         mg::RandomStream rng(static_cast<std::uint64_t>(f["seed"].asInt()));
         const auto& res = f["results"].asArray();
         for (int i = 0; i < static_cast<int>(res.size()); ++i) {
             const double x = argument(name, i, rng.uniform());
-            const double got = std::string(name) == "exp" ? mg::pymath::exp(x) : std::string(name) == "erfc" ? mg::pymath::erfc(x) : mg::pymath::lgamma(x);
+            const double got = mathCall(name, x);
             const std::string want = res[static_cast<std::size_t>(i)].asString();
             if (want == "pole") {
                 expect(std::isinf(got) && got > 0, std::string(name) + " pole at " + mg::xstats::pyRepr(x));
                 continue;
             }
             const double w = fromHex(want);
-            if (kPrimaryPlatform) {
-                expect(bitsOf(got) == bitsOf(w), std::string(name) + "(" + mg::xstats::pyRepr(x) + ") = " + hex(got) + ", Python " + want);
-            } else {  // Track B log/exp tolerance; every last-bit difference is counted as a library difference
-                if (bitsOf(got) != bitsOf(w)) ++libraryDiffs;
-                expect(std::fabs(got - w) <= 1e-7 * std::fmax(1.0, std::fabs(w)), std::string(name) + " outside the Track B tolerance");
-            }
+            if (bitsOf(got) != bitsOf(w)) ++lastBit;
+            expect(sameFunctionValue(got, w), std::string(name) + "(" + mg::xstats::pyRepr(x) + ") = " + hex(got) + ", pin " + want + " (" +
+                                                  std::to_string(ulpDistance(got, w)) + " ULP)");
         }
+    }
+    // Planted (core.r7_stats_python_math_planted_5ulp): a pin of the large-x erfc 5 ULP away must fail on any runtime.
+    if (plant == "erfc5") {
+        const double x = 17.33, got = mathCall("erfc", x);
+        const double want = std::nextafter(std::nextafter(std::nextafter(std::nextafter(std::nextafter(got, 1.0), 1.0), 1.0), 1.0), 1.0);
+        expect(sameFunctionValue(got, want), "erfc(17.33) = " + hex(got) + ", pin " + hex(want) + " (" + std::to_string(ulpDistance(got, want)) + " ULP)");
+    }
+    // The comparator itself: erfc(17.33) is about 1.6e-132, so the absolute 1e-7 tolerance would accept any value there;
+    // 4 ULP passes and 5 ULP fails.
+    {
+        const double e = mathCall("erfc", 17.33);
+        double four = e, five;
+        for (int k = 0; k < 4; ++k) four = std::nextafter(four, 1.0);
+        five = std::nextafter(four, 1.0);
+        expect(withinUlps(four, e) && !withinUlps(five, e) && ulpDistance(five, e) == 5, "ULP comparator: 4 ULP passes, 5 ULP fails at erfc(17.33)");
+        expect(std::fabs(five - e) <= 1e-7, "the absolute 1e-7 tolerance cannot see a 5 ULP error at erfc(17.33) (why it is never used)");
     }
     for (const auto& c : s["cases"].asArray()) {
         std::vector<double> items;
@@ -131,12 +189,39 @@ int portableMath(const std::string& dir) {
         expect(mg::xstats::pyFormatG(x) == a[2].asString(), "format g " + a[2].asString() + " got " + mg::xstats::pyFormatG(x));
     }
     if (failures) {
-        std::fprintf(stderr, "r7_stats_portable_math: %d of %d checks failed\n", failures, checked);
+        std::fprintf(stderr, "r7_stats_python_math: %d of %d checks failed\n", failures, checked);
         return 1;
     }
-    std::printf("r7_stats_portable_math: OK (%d checks%s)\n", checked,
-                kPrimaryPlatform ? ", bit-identical to CPython" : (", " + std::to_string(libraryDiffs) + " library differences within Track B tolerance").c_str());
+    std::printf("r7_stats_python_math: OK (%d checks, math runtime %s, %s)\n", checked, running.c_str(),
+                gCrossCrt ? (std::to_string(lastBit) + " values differ from the pins within 4 ULP").c_str() : "bit-identical to the pins");
     return 0;
+}
+
+// The C++ values of the pin arguments, for governance.r6_stats_parity's same-machine comparison with live Python.
+int pythonMathDump(const std::string& pinsDir, const std::string& out) {
+    mg::Json m;
+    if (!loadJson(pinsDir + "/math.json", m)) return 3;
+    mg::Json doc = mg::Json::object(), funcs = mg::Json::object();
+    for (const char* name : {"exp", "erfc", "lgamma"}) {
+        const auto& f = m["functions"][name];
+        mg::RandomStream rng(static_cast<std::uint64_t>(f["seed"].asInt()));
+        mg::Json res = mg::Json::array();
+        for (int i = 0; i < static_cast<int>(f["results"].size()); ++i) {
+            const double got = mathCall(name, argument(name, i, rng.uniform()));
+            res.push(std::isinf(got) && got > 0 && std::string(name) == "lgamma" && f["results"].asArray()[static_cast<std::size_t>(i)].asString() == "pole"
+                         ? mg::Json("pole")
+                         : mg::Json(hex(got)));
+        }
+        mg::Json one = mg::Json::object();
+        one["results"] = res;
+        funcs[name] = one;
+    }
+    doc["math_runtime"] = mg::platform::mathRuntime();
+    doc["functions"] = funcs;
+    std::ofstream o(out, std::ios::binary | std::ios::trunc);
+    o << doc.dump();
+    std::printf("r7_stats_python_math_dump: wrote %s\n", out.c_str());
+    return o ? 0 : 1;
 }
 
 std::string digest(const std::vector<std::string>& lines) {
@@ -151,6 +236,15 @@ std::string digest(const std::vector<std::string>& lines) {
 int pythonRng(const std::string& dir) {
     mg::Json p;
     if (!loadJson(dir + "/rng.json", p)) return 3;
+    std::string running, pinned;
+    decideCrt(dir, "", running, pinned);
+    int hashesNotComparable = 0;
+    // Another runtime: a draw computed through log/cos/sin/exp is compared at 4 ULP; its sequence hash cannot be
+    // compared and is reported as not comparable (the first draws are the pinned evidence).
+    auto drawMatches = [](const std::string& got, const std::string& want) {
+        if (got == want) return true;
+        return gCrossCrt && withinUlps(std::stod(got), std::stod(want));
+    };
     const int draws = static_cast<int>(p["draws"].asInt());
     for (const auto& sj : p["seeds"].asArray()) {
         const auto seed = static_cast<std::uint64_t>(sj.asInt());
@@ -166,9 +260,12 @@ int pythonRng(const std::string& dir) {
                 else lines.push_back(mg::xstats::pyRepr(r.gauss(0.0, 1.0)));
             }
             const auto& want = kinds[kind];
+            const bool crtMath = std::string(kind) == "gauss";
             for (std::size_t i = 0; i < want["first"].size(); ++i)
-                expect(lines[i] == want["first"].asArray()[i].asString(), std::string(kind) + " seed " + std::to_string(seed) + " draw " + std::to_string(i) + ": " + lines[i]);
-            expect(digest(lines) == want["sha256"].asString(), std::string(kind) + " seed " + std::to_string(seed) + " sha256 of 10,000 draws");
+                expect(crtMath ? drawMatches(lines[i], want["first"].asArray()[i].asString()) : lines[i] == want["first"].asArray()[i].asString(),
+                       std::string(kind) + " seed " + std::to_string(seed) + " draw " + std::to_string(i) + ": " + lines[i]);
+            if (crtMath && gCrossCrt && digest(lines) != want["sha256"].asString()) ++hashesNotComparable;
+            else expect(digest(lines) == want["sha256"].asString(), std::string(kind) + " seed " + std::to_string(seed) + " sha256 of 10,000 draws");
         }
     }
     for (const auto& c : p["betavariate"].asArray()) {  // MG-905: both gammavariate branches
@@ -178,8 +275,9 @@ int pythonRng(const std::string& dir) {
             lines.push_back(mg::xstats::pyRepr(r.betavariate(c["alpha"].asDouble(), c["beta"].asDouble())));
         const std::string what = "betavariate(" + mg::xstats::pyRepr(c["alpha"].asDouble()) + ", " + mg::xstats::pyRepr(c["beta"].asDouble()) + ")";
         for (std::size_t i = 0; i < c["first"].size(); ++i)
-            expect(lines[i] == c["first"].asArray()[i].asString(), what + " draw " + std::to_string(i) + ": " + lines[i]);
-        expect(digest(lines) == c["sha256"].asString(), what + " sha256 of 1,000 draws");
+            expect(drawMatches(lines[i], c["first"].asArray()[i].asString()), what + " draw " + std::to_string(i) + ": " + lines[i]);
+        if (gCrossCrt && digest(lines) != c["sha256"].asString()) ++hashesNotComparable;
+        else expect(digest(lines) == c["sha256"].asString(), what + " sha256 of 1,000 draws");
     }
     for (const auto& c : p["sample"].asArray()) {
         mg::xstats::PyRandom r(static_cast<std::uint64_t>(c["seed"].asInt()));
@@ -193,6 +291,8 @@ int pythonRng(const std::string& dir) {
         std::fprintf(stderr, "r7_stats_python_rng: %d of %d checks failed\n", failures, checked);
         return 1;
     }
+    if (hashesNotComparable)
+        std::printf("r7_stats_python_rng: %d sequence hashes not comparable on runtime %s (first draws within 4 ULP)\n", hashesNotComparable, running.c_str());
     std::printf("r7_stats_python_rng: OK (%d checks, 12 sequences of %d draws equal to random.Random)\n", checked, draws);
     return 0;
 }
@@ -409,9 +509,11 @@ bool sameJson(const mg::Json& got, const mg::Json& want, std::string& where, con
     }
     bool ok;
     if (want.isInt()) ok = got.isInt() && got.asInt() == want.asInt();
-    else if (want.type() == mg::Json::Type::Double) ok = got.type() == mg::Json::Type::Double && bitsOf(got.asDouble()) == bitsOf(want.asDouble());
+    else if (want.type() == mg::Json::Type::Double)
+        ok = got.type() == mg::Json::Type::Double &&
+             (bitsOf(got.asDouble()) == bitsOf(want.asDouble()) || (gCrossCrt && withinDerived(got.asDouble(), want.asDouble())));
     else ok = got.dump() == want.dump();
-    if (!ok) where = path + ": C++ " + got.dump() + " vs stats.py " + want.dump();
+    if (!ok) where = path + ": C++ " + got.dump() + " vs stats.py " + want.dump() + (gCrossCrt && want.type() != mg::Json::Type::Double ? " (decision differs, cause float_order)" : "");
     return ok;
 }
 
@@ -462,6 +564,8 @@ int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
         std::fprintf(stderr, "r7_stats_power: cannot read %s/power.json or %s\n", pinsDir.c_str(), referencePath.c_str());
         return 1;
     }
+    std::string running, pinned;
+    decideCrt(pinsDir, "", running, pinned);
     int calls = 0;
     for (const auto& c : pins["calls"].asArray()) {
         ++calls;
@@ -713,7 +817,15 @@ int validateChecks(const std::string& refDir, const std::string& recordPath, con
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
     if (argc >= 3) {
         const std::string mode = argv[1];
-        if (mode == "portable_math") return portableMath(argv[2]);
+        if (mode == "python_math") {  // chore C42 (was portable_math): [--crt RUNTIME] [--plant erfc5]
+            std::string forced, plant;
+            for (int k = 3; k + 1 < argc; k += 2) {
+                if (std::string(argv[k]) == "--crt") forced = argv[k + 1];
+                if (std::string(argv[k]) == "--plant") plant = argv[k + 1];
+            }
+            return pythonMath(argv[2], forced, plant);
+        }
+        if (mode == "python_math_dump" && argc >= 4) return pythonMathDump(argv[2], argv[3]);
         if (mode == "python_rng") return pythonRng(argv[2]);
         if (mode == "draw_order") return drawOrder(argv[2]);
         if (mode == "paired")  // MG-899
@@ -736,6 +848,6 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir> | power <pins dir> <power_reference.json>\n");
+    std::fprintf(stderr, "usage: r7_stats_check python_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir> | power <pins dir> <power_reference.json>\n");
     return 2;
 }

@@ -1,0 +1,2 @@
+exit=7
+error: scripts/experiments/multiplicity_registry.json: differs from the registry regenerated from the entries (never hand-edited)

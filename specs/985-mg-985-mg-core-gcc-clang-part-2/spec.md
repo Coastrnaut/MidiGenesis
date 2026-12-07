@@ -172,6 +172,23 @@ Autonomous run: each answer is a reversible lead default.
 - Q: Which revision are the 40 pins taken from? → A: This branch after the MG-984 part 1 fixes and before any part 2
   edit, built Windows x64 MSVC Release; MG-984's 4 pins passing on that build shows part 1 left outputs unchanged.
 
+### Session 2026-12-07 (amendment window: WSL trial completion)
+
+- Q: Does SC-004 ("added `#include` lines only") forbid the WSL trial fixes (docs/lab/engineering/rounds/round7/
+  wsl-trial-2026-12-07.md B2, B3 and the real GCC warnings) that the ledger next_action adds to completion? → A: No.
+  SC-004 bounds the header fixes of FR-005. The trial fixes are a separate, recorded class of value-identical source
+  edits under the 2026-12-07 amendment: B2 `long long(x)` to `static_cast<long long>(x)` (metric_rhythm.cpp); B3 a raw
+  CR byte inside a char literal to the escape `'\r'` (critique_counterfactual.cpp, mgl_theme_follow_check.cpp) and
+  CR CR LF line ends normalised to LF in src/mgl/diagnostic.cpp (no `__LINE__` or `assert` there); and fixes for real
+  GCC -Wall -Wextra warnings in mg_core (unused function, int-in-bool context, snprintf buffers too small for a
+  size_t, an enum switch leaving fields unset). Each leaves every Windows output byte-identical: the 40 note pins,
+  the metric goldens and the pin manifest values are unchanged and nothing is re-pinned. GCC
+  -Wmissing-field-initializers (omitted members of aggregate initialisers, value-initialised by the language) and the
+  libstdc++ std::variant -Wmaybe-uninitialized false positive in mg::Json are not defects and are not changed.
+- Q: Does a local WSL compile of the changed files count as a Linux claim under SC-005? → A: No; it is an exploratory
+  syntax/warning check of the edited files only. The Linux build, warning state and note identity stay unverified
+  until MG-993 (linux-ci).
+
 ## Assumptions
 
 - Adding a standard include does not change MSVC's generated code for code that already compiled; the 40 note pins

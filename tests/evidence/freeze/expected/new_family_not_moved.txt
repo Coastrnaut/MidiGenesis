@@ -1,0 +1,4 @@
+exit=7
+E03: claim family C05-R2 is not among its moves (C04-R1, C06-R1); not frozen
+frozen=unchanged
+registry=unchanged

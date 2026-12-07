@@ -126,6 +126,7 @@ import os
 import platform
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -497,6 +498,87 @@ def utf8_sorted(names):
     return sorted(names, key=lambda s: s.encode("utf-8"))
 
 
+# ---- chore C30(b): the runtime a build or run used, recorded only (no compiler or runtime pin) ----
+JOB_FALLBACK = re.compile(r"mg_job_run: no private desktop \(([^)\n]*)\)")
+JOB_PRIVATE = re.compile(r"mg_job_run: (?:using a |on a )?private desktop")
+
+
+def math_runtime() -> str:
+    """The C runtime behind erfc/exp/log on this machine, as mg::platform::mathRuntime() prints it:
+    "ucrtbase <file version>" on Windows, "glibc <version>" on Linux, "<library> unknown" when unreadable."""
+    if sys.platform != "win32":
+        lib, version = platform.libc_ver()
+        return f"{lib} {version}" if lib else "libc unknown"
+    import ctypes
+    from ctypes import wintypes
+    k32, ver = ctypes.WinDLL("kernel32"), ctypes.WinDLL("version")
+    k32.GetModuleHandleW.restype = wintypes.HMODULE
+    k32.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    handle = k32.GetModuleHandleW("ucrtbase.dll")
+    path = ctypes.create_unicode_buffer(32768)
+    if not handle or not k32.GetModuleFileNameW(handle, path, 32768):
+        return "ucrtbase unknown"
+    size = ver.GetFileVersionInfoSizeW(path.value, None)
+    data, info, length = ctypes.create_string_buffer(max(size, 1)), ctypes.c_void_p(), wintypes.UINT()
+    if not size or not ver.GetFileVersionInfoW(path.value, 0, size, data) or \
+            not ver.VerQueryValueW(data, "\\", ctypes.byref(info), ctypes.byref(length)):
+        return "ucrtbase unknown"
+    ms, ls = struct.unpack_from("<II", ctypes.string_at(info.value, 16), 8)  # VS_FIXEDFILEINFO dwFileVersionMS/LS
+    return f"ucrtbase {ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
+
+
+def crt_mode(tree: Path = None) -> str:
+    """How the binaries link the C runtime, from the build tree's CMakeCache.txt: the MSVC runtime library setting or
+    a /MD or /MT flag; CMake's default on MSVC is the DLL runtime (MultiThreadedDLL)."""
+    if sys.platform != "win32":
+        return "shared libc"
+    cache = {}
+    try:
+        for ln in ((tree / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace").splitlines() if tree else []):
+            if ":" in ln and "=" in ln and not ln.startswith(("#", "//")):
+                cache[ln.split(":", 1)[0]] = ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    lib = cache.get("CMAKE_MSVC_RUNTIME_LIBRARY")
+    flags = " ".join(cache.get(k, "") for k in ("CMAKE_CXX_FLAGS", "CMAKE_CXX_FLAGS_RELEASE"))
+    if lib:
+        return f"{'static' if 'DLL' not in lib else 'dynamic'} ({lib})"
+    if re.search(r"[/-]MT\b", flags):
+        return "static (/MT)"
+    if re.search(r"[/-]MD\b", flags):
+        return "dynamic (/MD)"
+    return "dynamic (MultiThreadedDLL, the CMake default)"
+
+
+def job_desktop(texts) -> str:
+    """Whether the logged job went through C26's private desktop: "fallback:<reason>" when mg_job_run printed its
+    fallback line, "private" when it said it used one, "none" when no mg_job_run desktop line was logged."""
+    for t in texts:
+        m = JOB_FALLBACK.search(t)
+        if m:
+            return f"fallback:{m.group(1)}"
+    return "private" if any(JOB_PRIVATE.search(t) for t in texts) else "none"
+
+
+def runtime_record(texts=(), tree: Path = None) -> dict:
+    """The record block certificate B reads at the candidate commit and at each run of record (evidence-build.json
+    "runtime" and the bundle's environment/environment.json "runtime"). Recorded only, never a gate."""
+    rt = math_runtime()
+    return {"crt_mode": crt_mode(tree), "ucrtbase": rt.split(" ", 1)[1] if rt.startswith("ucrtbase ") else None,
+            "math_runtime": rt, "job_desktop": job_desktop(list(texts)),
+            "note": "recorded only (chore C30b); no compiler or runtime pin"}
+
+
+def read_texts(paths) -> list:
+    out = []
+    for p in paths:
+        try:
+            out.append(Path(p).read_bytes().decode("utf-8", errors="replace"))
+        except OSError:
+            pass
+    return out
+
+
 def bundle_rows(entries: dict) -> list:
     return [{"path": n, "part": n.split("/")[0], "size": len(entries[n]), "sha256": sha256(entries[n])}
             for n in utf8_sorted(entries)]
@@ -525,8 +607,10 @@ def bundle(run: Path, out: Path = None) -> dict:
         if entries["content/" + rel] != raw:
             entries["environment/raw/" + rel] = raw
             kept.append(rel)
+    logs = read_texts(run / rel for rel in files if rel.endswith((".log", ".jsonl", ".txt")))
     entries["environment/environment.json"] = dumps({"host": platform.node(), "python": platform.python_version(),
-                                                     "whole": whole, "raw_kept": kept}).encode("utf-8")
+                                                     "whole": whole, "raw_kept": kept,
+                                                     "runtime": runtime_record(logs)}).encode("utf-8")
     rows = bundle_rows(entries)
     manifest = {"schema": BUNDLE_SCHEMA, "run_id": run.name, "files": rows,
                 "content_root": part_root(rows, "content"), "environment_root": part_root(rows, "environment")}
@@ -1369,15 +1453,27 @@ def step(steps, name, cmd, cwd=None, timeout=7200) -> bool:
     return code == 0
 
 
+def cleanroom_presets(rel: dict, presets: dict):
+    """(configure preset, build preset) for the record's release configuration (chore C43). The record stores the
+    CONFIGURE preset in `preset` (config_record: "windows-msvc") and the build preset in `named_as`
+    ("windows-msvc-release"); a record holding a build-preset name in `preset` still resolves. (None, None) when no
+    build preset of CMakePresets.json matches."""
+    builds = {b.get("name"): b.get("configurePreset") for b in presets.get("buildPresets", [])}
+    configures = {c.get("name") for c in presets.get("configurePresets", [])}
+    preset, named = rel.get("preset") or "windows-msvc", rel.get("named_as") or "windows-msvc-release"
+    if preset in builds:  # an older record that stored the build preset
+        return builds[preset], preset
+    if preset in configures and builds.get(named) == preset:
+        return preset, named
+    return None, None
+
+
 def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
     """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
     record = read_json(root / EVIDENCE_BUILD) or {}
     rel = (record.get("configurations") or {}).get("release") or {}
-    build_preset = rel.get("preset") or "windows-msvc-release"
     clis = rel.get("clis") or list(DEFAULT_CLIS)
-    presets = read_json(src / "CMakePresets.json") or {}
-    configure = next((b.get("configurePreset") for b in presets.get("buildPresets", []) if b.get("name") == build_preset),
-                     None)
+    configure, build_preset = cleanroom_presets(rel, read_json(src / "CMakePresets.json") or {})
     if not configure or not step(steps, "configure", ["cmake", "--preset", configure], cwd=src):
         if not configure:
             steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
@@ -2665,6 +2761,7 @@ def cli_reference_main(argv) -> int:
 # JSON summary captured), so the release adds orchestration only. Contract: specs/826-*/contracts/release-cli.md.
 RELEASE_SCHEMA = "midigenesis.r6.release_manifest.v1"
 RELEASE_CHECK_SCHEMA = "midigenesis.r6.release_check.v1"
+RELEASE_PINS_SCHEMA = "midigenesis.r6.release_pins.v1"
 RELEASE_OUT = "out/r6-release"
 REPRODUCE_COMMAND = "python -I scripts/experiments/evidence.py reproduce --build-dir <evidence build>"
 CITATIONS = Path(__file__).resolve().parent / "citations.py"
@@ -2866,6 +2963,7 @@ def release_assemble(root: Path, a) -> dict:
          "evidence": {"source_commit": rec.get("source_commit"), "preset": cfg.get("preset"),
                       "compiler": cfg.get("compiler")},
          "run": {"folder": rel_to(root, str(run)), "mode": mode, "outcome": summary.get("outcome"),
+                 "source_commit": (git(root, "rev-parse", "HEAD") or "").strip() or None,
                  "counts": summary.get("counts")},
          "bundle": {"path": rel_to(root, str(zip_)), "sha256": sha256(zip_.read_bytes()),
                     "content_root": bm.get("content_root"), "environment_root": bm.get("environment_root"),
@@ -2891,6 +2989,60 @@ def release_assemble(root: Path, a) -> dict:
     atomic_write(out / "README.md", readme_md(m).encode("utf-8"))
     return {"schema": RELEASE_SCHEMA, "outcome": m["outcome"], "of_record": of_record, "out": rel_to(root, str(out)),
             "entries": len(m["entries"]), "steps": [{k: s[k] for k in ("name", "exit", "outcome")} for s in steps]}
+
+
+def pinned_records(folder: Path):
+    """(name, record) for every JSON record directly in folder that pins input sha256 values: `inputs` [{path, sha256}]
+    read under run.paper_dir (citations.py's citation-integrity.json, and its copy citations.json in an assembly)."""
+    for p in sorted(folder.glob("*.json")):
+        doc = read_json(p)
+        ins = doc.get("inputs") if isinstance(doc, dict) else None
+        if isinstance(ins, list) and ins and isinstance(doc.get("run"), dict) and \
+                all(isinstance(i, dict) and "path" in i and "sha256" in i for i in ins):
+            yield p.name, doc
+
+
+def checkout_bytes(root: Path, commit: str, rel: str):
+    """A file's bytes at a commit as a checkout writes them (eol and filters applied, as the pins hash them), or None."""
+    p = git_run(root, "cat-file", "--filters", f"{commit}:{rel}")
+    return p.stdout if p.returncode == 0 else None
+
+
+def pin_defects(root: Path, folder: Path, commit=None) -> tuple:
+    """C41: each pinned record names its source_commit and each pinned input sha256 verifies against the candidate tree
+    (the working tree under root, or the tree of commit). Returns (defects, records, inputs)."""
+    defects, n_rec, n_in = [], 0, 0
+    for name, doc in pinned_records(folder):
+        n_rec += 1
+        if not doc["run"].get("source_commit"):
+            defects.append({"code": "no_source_commit", "detail": f"{name} pins input sha256 values but names no "
+                                                                  "source_commit"})
+        base = Path(str(doc["run"].get("paper_dir") or "."))
+        if base.is_absolute() and root in base.resolve().parents:  # a record made outside the repository's own paper
+            base = base.resolve().relative_to(root)
+        for i in doc["inputs"]:
+            n_in += 1
+            rel = (base / str(i["path"])).as_posix()
+            data = checkout_bytes(root, commit, rel) if commit else \
+                ((root / rel).read_bytes() if (root / rel).is_file() else None)
+            if data is None or sha256(data) != i["sha256"]:
+                defects.append({"code": "stale_input", "detail": f"{name}: {rel} "
+                                f"{'missing' if data is None else 'differs from the pinned sha256'} at "
+                                f"{commit or 'the working tree'}; regenerate the record at the candidate commit"})
+    return defects, n_rec, n_in
+
+
+def release_pins(root: Path, a) -> dict:
+    """`release pins`: the certificate-B input-pin check of the committed evidence-release folder (needs no manifest)."""
+    rel = Path(a.release).resolve() if a.release else root / EVIDENCE_RELEASE
+    if not rel.is_dir():
+        raise Fail(EXIT_IO, f"release folder {rel.name} missing")
+    commit = resolve(root, a.commit) if a.commit else None
+    if a.commit and not commit:
+        raise Fail(EXIT_USAGE, f"--commit {a.commit} is not a commit of {root.name}")
+    defects, n_rec, n_in = pin_defects(root, rel, commit)
+    return {"schema": RELEASE_PINS_SCHEMA, "outcome": "defects" if defects else "verified", "commit": commit,
+            "records": n_rec, "inputs": n_in, "defects": defects}
 
 
 def release_check(root: Path, a) -> dict:
@@ -2955,6 +3107,8 @@ def release_check(root: Path, a) -> dict:
                 bad("holm_mismatch", f"{k[0]} {k[1]}: adjusted p {old.get(k)}, recomputed {new.get(k)}")
     else:
         bad("claim_status_mismatch", "family-table.json or claim-table.json missing")
+    for d in pin_defects(root, rel)[0]:
+        bad(d["code"], d["detail"])
     rp = (m.get("reproduce") or {}).get("outcome")
     if rp in ("differs", "wrong_build") or (rp != "reproduced" and m.get("of_record")):
         bad("reproduce_differs", f"reproduce {rp}: {(m.get('reproduce') or {}).get('reason')}")
@@ -2965,11 +3119,11 @@ def release_check(root: Path, a) -> dict:
 
 
 def release_main(args) -> int:
-    """`evidence.py release assemble|check` (MG-826)."""
+    """`evidence.py release assemble|check|pins` (MG-826; pins C41)."""
     ap = argparse.ArgumentParser(prog="evidence.py release")
-    ap.add_argument("action", choices=("assemble", "check"))
+    ap.add_argument("action", choices=("assemble", "check", "pins"))
     for opt in ("--root", "--out", "--registry", "--bin-root", "--dev-bin", "--run", "--reproduce-build",
-                "--manuscript", "--studio", "--release", "--bundle"):
+                "--manuscript", "--studio", "--release", "--bundle", "--commit"):
         ap.add_argument(opt)
     try:
         a = ap.parse_args(args)
@@ -2982,6 +3136,12 @@ def release_main(args) -> int:
             if sum(bool(x) for x in (a.bin_root, a.dev_bin, a.run)) != 1:
                 raise Fail(EXIT_USAGE, "assemble needs exactly one of --bin-root, --dev-bin, --run")
             doc = release_assemble(root, a)
+        elif a.action == "pins":
+            doc = release_pins(root, a)
+            print(dumps(doc), end="")
+            print(f"release pins: {doc['outcome']} records={doc['records']} inputs={doc['inputs']} "
+                  f"defects={len(doc['defects'])}")
+            return EXIT_OK if doc["outcome"] == "verified" else EXIT_VALIDATION
         else:
             doc = release_check(root, a)
         print(dumps(doc), end="")
@@ -3896,6 +4056,7 @@ def build_freeze(root: Path, a) -> dict:
     if problems:
         return dict(doc, outcome="build_inconsistent", problems=problems)
     rec = freeze_record(root, commit, pre, configs)
+    rec["runtime"] = runtime_record(read_texts(sorted((base / "logs").glob("*.log"))), base / "trees" / "release")
     text = dumps(rec)
     (root / EVIDENCE_BUILD).write_bytes(text.encode("utf-8"))
     (base / "record.json").write_bytes(text.encode("utf-8"))

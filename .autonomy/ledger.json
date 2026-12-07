@@ -88038,7 +88038,7 @@
       "attempts": 1,
       "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
       "started_utc": "2026-12-07T02:39:51+00:00",
-      "updated_utc": "2026-12-07T11:20:44+00:00",
+      "updated_utc": "2026-12-07T21:47:02+00:00",
       "checks": [
         {
           "name": "configure",
@@ -88112,7 +88112,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "C42 renamed CTest core.r7_stats_python_math (portable-math check name), no FR/SC change; plan text follows in the amendment window (autocreator.md:2261, round7-plan.md:109-110, ledger-amend-round7pre1206.json)",
+        "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
+        "blobs": {
+          "spec.md": "b3bf763c63285628c43342fbffdcc3577977aba7",
+          "plan.md": "d66a51f6cf125b4947173c6dcce570810c2a287d"
+        },
+        "utc": "2026-12-07T21:47:02+00:00"
+      }
     },
     {
       "id": "MG-899",
@@ -89722,7 +89731,7 @@
       "attempts": 1,
       "source_revision": "63b904d8a830da6c53f3cc39ef1ec8ba4d11a6a0",
       "started_utc": "2026-12-07T02:52:30+00:00",
-      "updated_utc": "2026-12-07T11:21:26+00:00",
+      "updated_utc": "2026-12-07T21:46:37+00:00",
       "checks": [
         {
           "name": "configure",
@@ -89791,7 +89800,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
+        "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
+        "amendment note: C42/C30 CRT parity (reproduction-rules 2a) changes the lab-control evidence comparison: specs/919-mg-919-studio-lab-control-and-perturb/amendments/001.md"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -93449,7 +93459,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-07T20:59:24+00:00",
+  "updated_utc": "2026-12-07T21:47:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,

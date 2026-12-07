@@ -17,52 +17,52 @@ std::string severityName(Severity s) {
     return "error";
 }
 
-namespace {
-const char* kHex = "0123456789abcdef";
-std::string escByte(unsigned char c) { return std::string("\\x") + kHex[c >> 4] + kHex[c & 15]; }
-// Length of a valid UTF-8 sequence at s[i] (1..4), or 0 when invalid.
-std::size_t utf8Len(std::string_view s, std::size_t i, char32_t& cp) {
-    const auto c = static_cast<unsigned char>(s[i]);
-    std::size_t n = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
-    if (n == 0 || i + n > s.size() || !isValidUtf8(s.substr(i, n))) return 0;
-    cp = n == 1 ? c : n == 2 ? (c & 0x1F) : n == 3 ? (c & 0x0F) : (c & 0x07);
-    for (std::size_t k = 1; k < n; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
-    return n;
-}
-}  // namespace
-
-std::string sanitizeText(std::string_view s, std::size_t maxBytes) {
-    std::string out;
-    std::size_t i = 0;
-    while (i < s.size()) {
-        std::string piece;
-        const auto c = static_cast<unsigned char>(s[i]);
-        char32_t cp = 0;
-        std::size_t n = 1;
-        if (c < 0x20 || c == 0x7F) {
-            piece = escByte(c);
-        } else if (c < 0x80) {
-            piece = static_cast<char>(c);
-        } else if ((n = utf8Len(s, i, cp)) == 0) {
-            n = 1;
-            piece = escByte(c);
-        } else if ((cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2066 && cp <= 0x2069) || cp == 0x200E || cp == 0x200F) {
-            char buf[16];
-            std::snprintf(buf, sizeof buf, "\\u{%04X}", static_cast<unsigned>(cp));
-            piece = buf;
-        } else {
-            piece = std::string(s.substr(i, n));
-        }
-        if (out.size() + piece.size() > maxBytes || (i + n < s.size() && out.size() + piece.size() + 3 > maxBytes)) {
-            if (out.size() + 3 <= maxBytes) out += "...";
-            break;
-        }
-        out += piece;
-        i += n;
-    }
-    return out;
-}
-
+namespace {
+const char* kHex = "0123456789abcdef";
+std::string escByte(unsigned char c) { return std::string("\\x") + kHex[c >> 4] + kHex[c & 15]; }
+// Length of a valid UTF-8 sequence at s[i] (1..4), or 0 when invalid.
+std::size_t utf8Len(std::string_view s, std::size_t i, char32_t& cp) {
+    const auto c = static_cast<unsigned char>(s[i]);
+    std::size_t n = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+    if (n == 0 || i + n > s.size() || !isValidUtf8(s.substr(i, n))) return 0;
+    cp = n == 1 ? c : n == 2 ? (c & 0x1F) : n == 3 ? (c & 0x0F) : (c & 0x07);
+    for (std::size_t k = 1; k < n; ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
+    return n;
+}
+}  // namespace
+
+std::string sanitizeText(std::string_view s, std::size_t maxBytes) {
+    std::string out;
+    std::size_t i = 0;
+    while (i < s.size()) {
+        std::string piece;
+        const auto c = static_cast<unsigned char>(s[i]);
+        char32_t cp = 0;
+        std::size_t n = 1;
+        if (c < 0x20 || c == 0x7F) {
+            piece = escByte(c);
+        } else if (c < 0x80) {
+            piece = static_cast<char>(c);
+        } else if ((n = utf8Len(s, i, cp)) == 0) {
+            n = 1;
+            piece = escByte(c);
+        } else if ((cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2066 && cp <= 0x2069) || cp == 0x200E || cp == 0x200F) {
+            char buf[16];
+            std::snprintf(buf, sizeof buf, "\\u{%04X}", static_cast<unsigned>(cp));
+            piece = buf;
+        } else {
+            piece = std::string(s.substr(i, n));
+        }
+        if (out.size() + piece.size() > maxBytes || (i + n < s.size() && out.size() + piece.size() + 3 > maxBytes)) {
+            if (out.size() + 3 <= maxBytes) out += "...";
+            break;
+        }
+        out += piece;
+        i += n;
+    }
+    return out;
+}
+
 std::string formatDiagnostic(const Diagnostic& d) {
     std::string out;
     if (d.location.known()) {

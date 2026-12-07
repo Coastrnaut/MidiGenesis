@@ -1,0 +1,2 @@
+exit=3
+{"schema": "midigenesis.r6.wording_guard.v1", "files": 2, "violations": 0, "unreadable": 1}

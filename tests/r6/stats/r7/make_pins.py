@@ -1,9 +1,17 @@
-"""MG-898 oracle pins for the stats.py C++ port (core.r7_stats_portable_math, core.r7_stats_python_rng,
+"""MG-898 oracle pins for the stats.py C++ port (core.r7_stats_python_math, core.r7_stats_python_rng,
 core.r7_stats_draw_order). The Python side of the parity oracle: it imports only scripts/experiments/stats.py, math,
 random and the MG-721 reference fixtures (dev inputs; never registered inputs or out/r6-holdout).
 
     python -I make_pins.py           check: regenerate in memory and compare with pins/ (exit 1 when stale)
     python -I make_pins.py --write   write pins/*.json
+    python -I make_pins.py --crt R   check as if the math runtime were R (planted case)
+    python -I make_pins.py --self-test   the cross-runtime comparator's planted cases
+
+math.erfc, exp and log come from the C runtime (ucrtbase on Windows, glibc on Linux), so the pins hold one runtime's
+rounding and are not portable (chore C42). pins/crt.json records the runtime and Python they were made with. On that
+runtime the check is exact. On another it prints "CRT differs from pins" and applies the rule of
+docs/lab/paper/v2/reproduction-rules.md section 2a: function values within 4 ULP, derived values within 1e-12 relative,
+every decision identical (a changed decision is a mismatch with cause float_order), never the absolute 1e-7.
 
 Arguments of the function tables come from stats.RandomStream(seed).uniform() by the rule stored in each file, so the
 C++ test regenerates them without a list of arguments."""
@@ -316,20 +324,227 @@ def text(doc):
     return json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
 
+# ---- chore C42: the math runtime of the pins and the cross-runtime rule ----
+def math_runtime():
+    """The C runtime behind math.erfc/exp/log, in the form mg::platform::mathRuntime() prints (evidence.py reads it)."""
+    import evidence
+    return evidence.math_runtime()
+
+
+def crt_pins():
+    import platform
+    return {"schema": "mg.stats.r7.pins.crt/1", "math_runtime": math_runtime(), "python": platform.python_version(),
+            "rule": "same runtime: bit-exact; another runtime: functions within 4 ULP, derived values within 1e-12 "
+                    "relative, decisions identical (docs/lab/paper/v2/reproduction-rules.md section 2a)"}
+
+
+MAX_ULPS, MAX_RELATIVE = 4, 1e-12
+
+
+def ulps(a, b):
+    def ordered(x):
+        v = struct.unpack("<q", struct.pack("<d", x))[0]
+        return -(2 ** 63) - v if v < 0 else v
+    if math.isnan(a) or math.isnan(b):
+        return 0 if math.isnan(a) and math.isnan(b) else 2 ** 63
+    return abs(ordered(a) - ordered(b))
+
+
+def near_function(got, want):
+    return ulps(got, want) <= MAX_ULPS
+
+
+def near_derived(got, want):
+    return near_function(got, want) or (math.isfinite(want) and abs(got - want) <= MAX_RELATIVE * abs(want))
+
+
+def from_bits(h):
+    return struct.unpack("<d", struct.pack("<Q", int(h, 16)))[0]
+
+
+def walk(got, want, path, leaf, bad):
+    """Compares two parsed pin documents; `leaf(got, want, path)` returns an error text or None for a leaf."""
+    if isinstance(want, dict) and isinstance(got, dict) and got.keys() == want.keys():
+        for k in want:
+            walk(got[k], want[k], path + "." + k, leaf, bad)
+    elif isinstance(want, list) and isinstance(got, list) and len(got) == len(want):
+        for i, (g, w) in enumerate(zip(got, want)):
+            walk(g, w, "%s[%d]" % (path, i), leaf, bad)
+    elif isinstance(want, (dict, list)) or isinstance(got, (dict, list)):
+        bad.append("%s: shape differs (decision differs, cause float_order)" % path)
+    else:
+        e = leaf(got, want, path)
+        if e:
+            bad.append(e)
+
+
+def leaf_exact(got, want, path):
+    return None if got == want and type(got) is type(want) else "%s: %r vs pin %r" % (path, got, want)
+
+
+def leaf_math(got, want, path):  # math.json results: hex bits or "pole"
+    if isinstance(want, str) and len(want) == 16 and want != got and isinstance(got, str) and len(got) == 16:
+        d = ulps(from_bits(got), from_bits(want))
+        return None if d <= MAX_ULPS else "%s: %s vs pin %s (%d ULP)" % (path, got, want, d)
+    return leaf_exact(got, want, path)
+
+
+def leaf_derived(got, want, path):  # power.json: doubles within the derived rule, every decision identical
+    if isinstance(want, float) and isinstance(got, float):
+        return None if near_derived(got, want) else "%s: %r vs pin %r" % (path, got, want)
+    e = leaf_exact(got, want, path)
+    return e and e + " (decision differs, cause float_order)"
+
+
+def rng_cross(got, want, notes):
+    """rng.json on another runtime: gauss and betavariate go through log/cos/sin/exp, so their first draws are compared
+    within 4 ULP and their sequence hashes are reported as not comparable; every other sequence stays exact."""
+    bad = []
+    def draws(g, w, path):
+        for i, (a, b) in enumerate(zip(g["first"], w["first"])):
+            if a != b and not near_function(float(a), float(b)):
+                bad.append("%s.first[%d]: %s vs pin %s" % (path, i, a, b))
+        if g["sha256"] != w["sha256"]:
+            notes.append(path + ": sequence hash not comparable on this runtime")
+    for seed, kinds in want["sequences"].items():
+        for kind, w in kinds.items():
+            g = got["sequences"][seed][kind]
+            (draws if kind == "gauss" else lambda g, w, p: walk(g, w, p, leaf_exact, bad))(g, w, "sequences.%s.%s" % (seed, kind))
+    for i, (g, w) in enumerate(zip(got["betavariate"], want["betavariate"])):
+        draws(g, w, "betavariate[%d]" % i)
+    rest = {k: v for k, v in want.items() if k not in ("sequences", "betavariate")}
+    walk({k: got.get(k) for k in rest}, rest, "rng", leaf_exact, bad)
+    return bad
+
+
+def compare_cross(name, got, want, notes):
+    bad = []
+    if name == "rng.json":
+        return rng_cross(got, want, notes)
+    walk(got, want, name, {"math.json": leaf_math, "power.json": leaf_derived}.get(name, leaf_exact), bad)
+    return bad
+
+
+def compare_cpp(dump_path, plant_split=False):
+    """governance.r6_stats_parity: the C++ exp/erfc/lgamma (`r7_stats_check python_math_dump`) against live Python on
+    this machine. Same runtime: bit-exact; a runtime that differs for a legitimate reason (e.g. a Debug ucrtbased):
+    within 4 ULP, said aloud. `plant_split` moves one C++ value by 1 ULP, which must fail on the same runtime."""
+    cpp = json.loads(Path(dump_path).read_text(encoding="utf-8"))
+    py = math_pins()["functions"]
+    if plant_split:
+        h = cpp["functions"]["erfc"]["results"][0]
+        cpp["functions"]["erfc"]["results"][0] = bits(math.nextafter(from_bits(h), math.inf))
+    live = math_runtime()
+    same = cpp["math_runtime"] == live
+    if not same:
+        print("CRT differs between C++ and Python: %s vs %s" % (cpp["math_runtime"], live))
+    bad = []
+    for name in py:
+        walk(cpp["functions"][name]["results"], py[name]["results"], "cpp." + name, leaf_exact if same else leaf_math, bad)
+    return bad
+
+
+def self_test():
+    """The comparator's planted cases (chore C42 e)."""
+    bad = []
+    e = math.erfc(17.33)
+    four = e
+    for _ in range(4):
+        four = math.nextafter(four, 1.0)
+    five = math.nextafter(four, 1.0)
+    if not near_function(four, e) or near_function(five, e) or ulps(five, e) != 5:
+        bad.append("erfc(17.33): 4 ULP must pass and 5 ULP must fail")
+    if abs(five - e) > 1e-7:
+        bad.append("erfc(17.33): the absolute 1e-7 tolerance was expected to miss the 5 ULP error")
+    planted = math_pins()
+    pin = json.loads(json.dumps(planted))
+    pin["functions"]["erfc"]["results"][0] = bits(math.nextafter(from_bits(pin["functions"]["erfc"]["results"][0]), 1.0))
+    if compare_cross("math.json", planted, pin, []):
+        bad.append("a 1 ULP difference on another runtime must pass")
+    if not walk_exact(planted, pin):
+        bad.append("a 1 ULP difference on the pinned runtime must fail")
+    p = power_pins()
+    q = json.loads(json.dumps(p))
+    flips = flip_decision(q)
+    if not flips or not any("float_order" in b for b in compare_cross("power.json", p, q, [])):
+        bad.append("a changed decision in power.json must be a float_order mismatch")
+    return bad
+
+
+def walk_exact(got, want):
+    bad = []
+    walk(got, want, "", leaf_exact, bad)
+    return bad
+
+
+def flip_decision(doc):
+    """Changes the first boolean or string leaf below doc["calls"] (a decision); returns True when one was changed."""
+    stack = [doc.get("calls", doc)]
+    while stack:
+        node = stack.pop()
+        items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+        for k, v in items:
+            if isinstance(v, bool):
+                node[k] = not v
+                return True
+            if isinstance(v, (dict, list)):
+                stack.append(v)
+    return False
+
+
+def option(argv, name):
+    return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None
+
+
 def main(argv):
+    if "--self-test" in argv:
+        bad = self_test()
+        for b in bad:
+            print("error: self-test " + b)
+        if not bad:
+            print("make_pins: self-test OK (4 ULP passes, 5 ULP at erfc(17.33) fails, same-runtime 1 ULP fails, "
+                  "flipped decision is float_order)")
+        return 1 if bad else 0
+    if option(argv, "--compare-cpp"):
+        bad = compare_cpp(option(argv, "--compare-cpp"))
+        planted = compare_cpp(option(argv, "--compare-cpp"), plant_split=True)
+        cpp_rt = json.loads(Path(option(argv, "--compare-cpp")).read_text(encoding="utf-8"))["math_runtime"]
+        if cpp_rt == math_runtime() and not planted:
+            bad.append("planted 1 ULP split between C++ and Python on the same runtime was not reported")
+        for b in bad:
+            print("error: " + b)
+        if not bad:
+            print("make_pins: C++ math equal to Python on this machine (%s)" % math_runtime())
+        return 1 if bad else 0
     pins = all_pins()
     if "--write" in argv:
         PINS.mkdir(exist_ok=True)
-        for name, doc in pins.items():
+        for name, doc in {**pins, "crt.json": crt_pins()}.items():
             (PINS / name).write_bytes(text(doc).encode("utf-8"))
-        print("make_pins: wrote %d files" % len(pins))
+        print("make_pins: wrote %d files" % (len(pins) + 1))
         return 0
-    stale = [n for n, d in pins.items()  # parsed comparison: a checkout's line endings do not matter
-             if not (PINS / n).is_file() or json.loads((PINS / n).read_text(encoding="utf-8")) != json.loads(text(d))]
+    crt_file = PINS / "crt.json"
+    pinned = json.loads(crt_file.read_text(encoding="utf-8"))["math_runtime"] if crt_file.is_file() else "unrecorded"
+    running = option(argv, "--crt") or math_runtime()
+    cross = running != pinned
+    if cross:
+        print("CRT differs from pins: %s vs %s" % (running, pinned))
+    stale, notes = [], []
+    for n, d in pins.items():  # parsed comparison: a checkout's line endings do not matter
+        want = json.loads((PINS / n).read_text(encoding="utf-8")) if (PINS / n).is_file() else None
+        got = json.loads(text(d))
+        if want is None:
+            stale.append("%s missing" % n)
+        elif not cross and got != want:
+            stale.append(n)
+        elif cross:
+            stale += ["%s: %s" % (n, b) for b in compare_cross(n, got, want, notes)]
+    for n in notes:
+        print("note: " + n)
     for n in stale:
         print("error: pin %s differs from the oracle (regenerate with --write)" % n)
     if not stale:
-        print("make_pins: OK (%d pin files equal to stats.py)" % len(pins))
+        print("make_pins: OK (%d pin files equal to stats.py%s)" % (len(pins), ", within the cross-runtime rule" if cross else ""))
     return 1 if stale else 0
 
 

@@ -1,0 +1,154 @@
+exit=0
+{
+  "counts": {
+    "major": 16,
+    "minor": 7
+  },
+  "entry": "E12",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "findings": [
+    {
+      "class": "D1",
+      "detail": "arm b declared n 4, achieved 0",
+      "name": "comparison_not_run",
+      "severity": "major"
+    },
+    {
+      "class": "D2",
+      "detail": "diagnostics shown 3 of 7",
+      "name": "truncated_diagnostics",
+      "severity": "minor"
+    },
+    {
+      "class": "D3",
+      "detail": "interval promised for s1, none reported",
+      "name": "promised_interval_missing",
+      "severity": "major"
+    },
+    {
+      "class": "D3",
+      "detail": "interval promised for s2, none reported",
+      "name": "promised_interval_missing",
+      "severity": "major"
+    },
+    {
+      "class": "D4",
+      "detail": "unit of analysis cluster:brief, interval computed at case",
+      "name": "unit_mismatch",
+      "severity": "major"
+    },
+    {
+      "class": "D5",
+      "detail": "class f1: 1 generated case(s) fail x < 5",
+      "name": "fault_class_shift",
+      "severity": "major"
+    },
+    {
+      "class": "D5",
+      "detail": "class f2: 1 generated case(s) fail x > 1",
+      "name": "fault_class_shift",
+      "severity": "major"
+    },
+    {
+      "class": "D5",
+      "detail": "class zz: 1 generated case(s) of an undeclared class",
+      "name": "fault_class_shift",
+      "severity": "major"
+    },
+    {
+      "class": "D7",
+      "detail": "attempts.jsonl sequence is not 1..n (a logged line is missing or out of order)",
+      "name": "unlogged_analysis_run",
+      "severity": "major"
+    },
+    {
+      "class": "D7",
+      "detail": "manifest counts 5 studio calls, attempts.jsonl logs 1",
+      "name": "unlogged_analysis_run",
+      "severity": "major"
+    },
+    {
+      "class": "D8",
+      "detail": "m predicted to increase under seed, declared invariant under it",
+      "name": "impossible_direction",
+      "severity": "major"
+    },
+    {
+      "class": "D9",
+      "detail": "parameter k set 1, effective 2",
+      "name": "set_vs_effective",
+      "severity": "minor"
+    },
+    {
+      "class": "D9",
+      "detail": "parameter missing set 'v', effective value not reported",
+      "name": "set_vs_effective",
+      "severity": "minor"
+    },
+    {
+      "class": "D10",
+      "detail": "registration kind 'osf' without a record",
+      "name": "registration_unrecorded",
+      "severity": "minor"
+    },
+    {
+      "class": "X1",
+      "detail": "arm a planned n 10, achieved 5",
+      "name": "n_short",
+      "severity": "minor"
+    },
+    {
+      "class": "X1",
+      "detail": "arm c planned n 3, achieved 2.5",
+      "name": "n_short",
+      "severity": "minor"
+    },
+    {
+      "class": "X2",
+      "detail": "1 exclusion(s) with reason 'metric too low' not among the declared rules",
+      "name": "undeclared_exclusion",
+      "severity": "major"
+    },
+    {
+      "class": "X3",
+      "detail": "statistics method None called, entry declares m_ok (fallback sign_test)",
+      "name": "undeclared_method",
+      "severity": "major"
+    },
+    {
+      "class": "X3",
+      "detail": "statistics method bootstrap called, entry declares m_ok (fallback sign_test)",
+      "name": "undeclared_method",
+      "severity": "major"
+    },
+    {
+      "class": "X4",
+      "detail": "primary metric 'm' declared, result reports 'other'",
+      "name": "metric_not_computed",
+      "severity": "major"
+    },
+    {
+      "class": "X4",
+      "detail": "secondary metric 's9' declared, not computed",
+      "name": "metric_not_computed",
+      "severity": "major"
+    },
+    {
+      "class": "X5",
+      "detail": "7.5 units run, stopping rule allows 5",
+      "name": "stopping_rule_exceeded",
+      "severity": "major"
+    },
+    {
+      "class": "X6",
+      "detail": "declared seeds [1, 2], run used [1, 3]",
+      "name": "seeds_differ",
+      "severity": "minor"
+    }
+  ],
+  "not_checked": [],
+  "not_declared": [],
+  "outcome": "null",
+  "registry": "Registry: internal. Entry E12 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.",
+  "schema": "midigenesis.r6.deviations.v1"
+}

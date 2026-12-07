@@ -1,0 +1,13 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "build_input_after_freeze",
+  "problems": [
+    "<E:12> changes build input CMakePresets.json",
+    "<E:12> changes build input cmake/x.cmake",
+    "<E:12> changes build input include/a.h",
+    "<E:12> changes build input tools/sub/CMakeLists.txt",
+    "<D:12> changes build input CMakeLists.txt",
+    "<D:12> changes build input src/extra.cpp"
+  ]
+}

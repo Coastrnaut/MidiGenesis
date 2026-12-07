@@ -1,0 +1,120 @@
+{
+  "bin_root": "out/r6-evidence/@B@",
+  "binary_sha256_note": "informational only (planted)",
+  "checked": [
+    {
+      "id": "MG-001",
+      "revision": "@A@",
+      "state": "pass"
+    },
+    {
+      "id": "MG-002",
+      "revision": null,
+      "state": "not_applicable"
+    },
+    {
+      "id": "MG-003",
+      "revision": "@A@",
+      "state": "pass"
+    }
+  ],
+  "configurations": {
+    "core-release": {
+      "bin_dir": "out/r6-evidence/@B@/core-release",
+      "binary_sha256": {
+        "midigenesis": "0000000000000000000000000000000000000000000000000000000000000000",
+        "midigenesis_studio_core": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "build_command": "cmake --build --preset windows-msvc-core-release",
+      "build_tree": "out/r6-evidence/@B@/trees/core-release",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/O2 /fp:precise",
+      "compiler": "MSVC 19.44 planted",
+      "configure_command": "cmake --preset windows-msvc-core",
+      "engine_version": "0.0.0-planted",
+      "extra_flags": "",
+      "fp_mode": "precise",
+      "named_as": "windows-msvc-core-release",
+      "preset": "windows-msvc-core",
+      "qt": false
+    },
+    "fp-fast-probe": {
+      "bin_dir": "out/r6-evidence/@B@/fp-fast-probe",
+      "binary_sha256": {
+        "midigenesis": "0000000000000000000000000000000000000000000000000000000000000000",
+        "midigenesis_studio_core": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "build_command": "cmake --build --preset windows-msvc-release",
+      "build_tree": "out/r6-evidence/@B@/trees/fp-fast-probe",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/O2 /fp:fast",
+      "compiler": "MSVC 19.44 planted",
+      "configure_command": "cmake --preset windows-msvc",
+      "engine_version": "0.0.0-planted",
+      "extra_flags": "CXXFLAGS=fp-fast",
+      "fp_mode": "fast",
+      "named_as": "windows-msvc-release with fp fast",
+      "preset": "windows-msvc",
+      "qt": true
+    },
+    "release": {
+      "bin_dir": "out/r6-evidence/@B@/release",
+      "binary_sha256": {
+        "midigenesis": "0000000000000000000000000000000000000000000000000000000000000000",
+        "midigenesis_studio_core": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "build_command": "cmake --build --preset windows-msvc-release",
+      "build_tree": "out/r6-evidence/@B@/trees/release",
+      "build_type": "Release",
+      "clis": [
+        "midigenesis",
+        "midigenesis_studio_core"
+      ],
+      "compile_flags": "/O2 /fp:precise",
+      "compiler": "MSVC 19.44 planted",
+      "configure_command": "cmake --preset windows-msvc",
+      "engine_version": "0.0.0-planted",
+      "extra_flags": "",
+      "fp_mode": "precise",
+      "named_as": "windows-msvc-release",
+      "preset": "windows-msvc",
+      "qt": true
+    }
+  },
+  "feature": "MG-769",
+  "fixture_set": {
+    "path": "tests/fixtures/r6/manifest.json",
+    "set_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "fixture_set_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "holdout_hash_file": {
+    "path": "tests/fixtures/r6/holdout/sealed.sha256",
+    "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "parser_inputs": {
+    "prompt_key_parser_fix": {
+      "commit_checked": "@A@",
+      "decision": "merged",
+      "merge_commit": "@A@"
+    },
+    "prompt_tempo_parser_fix": {
+      "commit_checked": "@A@",
+      "decision": "excluded",
+      "merge_commit": null
+    }
+  },
+  "recorded_utc": "2026-12-07T00:00:00Z",
+  "schema": "midigenesis.r6.evidence_build.v1",
+  "source_commit": "@B@",
+  "source_worktree": "out/r6-evidence/@B@/src",
+  "supersedes": null
+}

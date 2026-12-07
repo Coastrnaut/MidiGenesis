@@ -1,0 +1,2 @@
+exit=7
+error: docs/lab/engineering/rounds/round6/claim-table-rules.md: sha256 6a5e9b57692ba42d0be9d10359921a06a368075b3d9cc0c5bcf64768b3af2dc0 != frozen ed43a7d8b605ec43a5306e11f9cb50d3f178a08dcd3969ce777c5a8ac20eb82d

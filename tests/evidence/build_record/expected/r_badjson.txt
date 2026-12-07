@@ -1,0 +1,2 @@
+exit=5
+error: docs/lab/engineering/rounds/round6/evidence-build.json is not valid JSON

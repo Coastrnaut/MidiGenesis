@@ -6,6 +6,9 @@
 #include <cstdlib>
 #include <string>
 
+#if defined(__GLIBC__)
+#include <gnu/libc-version.h>
+#endif
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/wait.h>
@@ -28,6 +31,14 @@ bool unsetEnv(std::string_view name) {
 }
 
 void suppressErrorDialogs() {}
+
+std::string mathRuntime() {
+#if defined(__GLIBC__)
+    return std::string("glibc ") + gnu_get_libc_version();
+#else
+    return "libc unknown";
+#endif
+}
 
 bool errorDialogsSuppressed() {
     return true;

@@ -389,7 +389,7 @@ Result<std::vector<Json>> generate(const Json& facts, const Json& tpl) {
         std::swap(out[i], out[j]);
     }
     for (std::size_t i = 0; i < out.size(); ++i) {
-        char id[16];
+        char id[32];  // room for any size_t
         std::snprintf(id, sizeof id, "S-%04zu", i + 1);
         out[i]["id"] = std::string(id);
     }

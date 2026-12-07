@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-deviations.schema.json",
+  "title": "mg_evidence deviations report (MG-915, Round 7)",
+  "description": "The generated deviation report of one run folder exactly as run_experiment.py deviation_report writes it (schema midigenesis.r6.deviations.v1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "entry",
+    "entry_sha256",
+    "outcome",
+    "findings",
+    "counts",
+    "not_declared",
+    "not_checked",
+    "registry"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "midigenesis.r6.deviations.v1"
+    },
+    "entry": {},
+    "entry_sha256": {},
+    "outcome": {},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "class",
+          "name",
+          "severity",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "class": {
+            "type": "string",
+            "pattern": "^(D([1-9]|10)|X[1-6])$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "major",
+              "minor"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "major": {
+          "type": "integer"
+        },
+        "minor": {
+          "type": "integer"
+        }
+      }
+    },
+    "not_declared": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "registry": {
+      "type": "string"
+    }
+  }
+}

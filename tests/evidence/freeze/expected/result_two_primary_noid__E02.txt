@@ -1,0 +1,5 @@
+exit=7
+error: primary.p: p-value without a registry key
+error: primary carries 2 p-values (primary.p, primary.p_raw); exactly one is registered
+error: secondaries.0.p_raw: secondary p-value without an id
+error: secondaries.1.p_raw: secondary p-value without an id
