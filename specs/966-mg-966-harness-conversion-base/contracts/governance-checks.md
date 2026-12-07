@@ -9,3 +9,10 @@
 
 All: LABELS governance (core.r7_harness_helpers: LABELS core), TIMEOUT 120, no RUN_SERIAL (each uses its own WORK).
 Each script prints OK only after its self-test detected every planting and the real scan found no violation.
+
+Implemented details (T023): governance.r7_test_oracle_allowlist runs six plantings (subject_header, unlisted_link,
+helper_indirect, missing_lists, product_symbol, unlisted_include) and prints `r7_test_oracle_allowlist: OK tests=<n>
+plantings=6`; angle-bracket includes pass as system headers unless their name starts with `midigenesis/`, `Q`, `sqlite`
+or `fluidsynth`, or the file exists under include/, src/, tests/ or third_party/ (those must be on ALLOW_INCLUDES).
+The planted registrations of governance.r7_tests_no_holdout_names are written into WORK at run time (no committed
+fixture names the folder).
