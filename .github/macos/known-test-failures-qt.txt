@@ -145,7 +145,7 @@ test_keyboard_journey  # MAC-TEST-022, Mac investigates: macOS native shortcut t
 test_shortcut_help  # MAC-TEST-022, Mac investigates: macOS native shortcut text (Cmd symbols, no Alt mnemonics, no localized 'Strg')
 test_midi_input  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
 test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
-test_provider_panel  # MAC-SEC-001, Mac task 5: Credential Manager round trip; macOS Keychain store must not use the login keychain in tests
+test_provider_panel  # MAC-TEST-024, engineering (windows_only candidate): apiKeyWindowsCredentialManagerRoundTrip uses qt::WindowsCredentialStore, a refusing stub off Windows; no Keychain access
 usability.task_success_smoke  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)
 ux.inventory_drift  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)
 ux.usability_baseline  # MAC-TEST-026, Mac investigates: scripted UI journeys (expected dialog never appears; 23 inventory problems, Qt 6.12 vs recorded 6.11)

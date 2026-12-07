@@ -684,8 +684,9 @@ engineering items to the lead.
       - **MAC-TEST-025:** the crash-recovery helper does not start. 4 `test_crash_*` tests.
       - **MAC-TEST-026:** GUI visibility and state checks under offscreen; also `usability.task_success_smoke`,
         `ux.usability_baseline` and `ux.inventory_drift`. 15 tests.
-      - **`test_provider_panel`:** `apiKeyWindowsCredentialManagerRoundTrip` fails on macOS; belongs to task 5
-        (MAC-SEC-001). The test must not write to the login Keychain.
+      - **`test_provider_panel`:** `apiKeyWindowsCredentialManagerRoundTrip` constructs `qt::WindowsCredentialStore`
+        directly, which is a refusing stub off Windows. So it is Windows-only by nature (MAC-TEST-024 class,
+        `windows_only` candidate), and it never touches the Keychain.
     - **Python version:** `governance.r6_stats_power` also differs because Python 3.15 prints "division by zero"
       where the pin has "float division by zero". This goes into C48-2 alongside MAC-TEST-007.
   - **Local false alarm, fixed:** `cli.r7_lab_control`, `cli.r7_mgl_ablate` and `cli.r7_plan_set` failed here only
