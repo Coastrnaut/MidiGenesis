@@ -14,6 +14,10 @@ add_library(mg_evidence_lib STATIC
     refusals.cpp
     secret.cpp
     experiments.cpp
+    registry.cpp
+    selfcheck.cpp
+    transcript.cpp
+    registry_commands.cpp
     equiv_compare.cpp
     equiv_export.cpp
     equiv_run.cpp

@@ -23,4 +23,8 @@ ProcResult runGit(const std::filesystem::path& root, const std::vector<std::stri
 ProcResult runProgram(const std::string& program, const std::vector<std::string>& args,
                       const std::filesystem::path& cwd, const std::optional<std::string>& stdinText = std::nullopt);
 
+// The folder of the running mg_evidence (from argv[0], set by main); empty when argv[0] named no folder.
+void setProgramPath(const std::string& argv0);
+std::filesystem::path programDir();
+
 }  // namespace mgevidence

@@ -6,6 +6,7 @@
 //
 // Exit codes (R6-061): 0 done, 1 internal, 2 usage, 3 io, 5 validation, 7 refused. stdout is binary, LF only.
 #include "cli.h"
+#include "proc.h"
 
 #include <cstdio>
 #include <string>
@@ -21,6 +22,7 @@ int main(int argc, char** argv) {
     _setmode(_fileno(stdout), _O_BINARY);  // LF only, the same bytes on every platform
     _setmode(_fileno(stderr), _O_BINARY);
 #endif
+    if (argc > 0) mgevidence::setProgramPath(argv[0]);
     std::string out, err;
     const int rc = mgevidence::runCli(std::vector<std::string>(argv + 1, argv + argc), out, err);
     std::fwrite(out.data(), 1, out.size(), stdout);

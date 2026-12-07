@@ -10,5 +10,6 @@ namespace mgevidence {
 
 Command canonCommand();                // MG-906
 std::vector<Command> equivCommands();  // MG-907 (equiv.h)
+std::vector<Command> registryCommands();  // MG-908 (registry_commands.cpp)
 
 }  // namespace mgevidence
