@@ -1,113 +1,61 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Convert the piano-roll and journey oracles and the MCP checks to C++/CTest
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-966-969-harness-base` (group HA) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Seven Python files under tests/scripts/ become C++ programs (six) and a cmake -P generator (one) beside them, registered
+through `mg_r7_converted_test` in their current CMake files with the same `add_test` names and properties, each with
+its evidence in `specs/968-mg-968-convert-pianoroll-journey-mcp/evidence/` and deleted in the same commit.
+
+| Old | New source | Runner / form | Registered in | ALLOW_LINKS | Subject |
+|---|---|---|---|---|---|
+| pianoroll_drums_oracle.py | tests/scripts/pianoroll_drums_oracle.cpp | mg_core_tests `pianoroll_drums_oracle` | tests/pianoroll.cmake | none | pianoroll_drums_check; include/midigenesis/pianoroll/* |
+| pianoroll_keyboard_oracle.py | tests/scripts/pianoroll_keyboard_oracle.cpp | mg_core_tests `pianoroll_keyboard_oracle` | tests/pianoroll.cmake | none | pianoroll_keyboard_check; include/midigenesis/pianoroll/* |
+| round5_journey_oracles.py | tests/scripts/round5_journey_oracles.cpp | mg_core_tests `round5_journey_oracles` | tests/round5_journeys.cmake (both names) | none | committed journey oracles; mg_mcp, mg_core |
+| round5_cli_journey.py | tests/scripts/round5_cli_journey.cpp | mg_core_tests `round5_cli_journey` | tests/round5_journeys.cmake | none | midigenesis_ws (subprocess); mg_workspace_qt, mg_ws_cli |
+| mcp_end_to_end.py | tests/scripts/mcp_end_to_end.cpp | mg_core_tests `mcp_end_to_end` | tests/mcp/CMakeLists.txt | none | midigenesis_mcp (subprocess); mg_mcp |
+| mcp_interactive_check.py | tests/scripts/mcp_interactive_check.cpp | mg_core_tests `mcp_interactive_check` | tests/mcp/CMakeLists.txt | none | midigenesis_mcp (subprocess); mg_mcp |
+| mcp_adversarial_fixture.py | tests/scripts/mcp_adversarial_fixture.cmake | cmake -P (generator) + `mcp.adversarial_fixture_fresh` | tests/mcp/CMakeLists.txt | n/a | tests/fixtures/mcp/fuzz/adversarial.jsonl |
+
+A planted stand-in program `mcp_buffering_standin` (mg_core_tests, tests/scripts/standins/) answers only after stdin
+closes; it is used only by mutation cases of the interactive check.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; CMake >= 3.25 script mode
+**Primary Dependencies**: MG-966 tests/harness (Session for MCP stdio, subprocess, json_canon, sha256, report)
+**Storage**: work folders under the tests build folder; committed fixtures read only
+**Testing**: seven existing CTest names + `mcp.adversarial_fixture_fresh`; mutation runs; property comparison
+**Target Platform**: Windows x64 (record); portable sources
+**Project Type**: test conversion
+**Performance Goals**: within current TIMEOUTs (300, 120, unset)
+**Constraints**: T1 (no product header or library; reference data hand-written), T2, Python canonical JSON text
+reproduced exactly (FR-005), fixtures byte-unchanged, no network (stdio only)
+**Scale/Scope**: ~1,000 lines of C++ and ~80 lines of cmake -P replacing 877 Python lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Result |
+|---|---|
+| II Offline (MCP over stdio, scripted mocks only, no provider) | pass |
+| V Evidence (maps, mutation logs, fixture freshness) | pass |
+| VI Honest quality (mocks labelled; counts unchanged; OK only on success) | pass |
+| VII Privacy (journey records keep redaction; no user paths in evidence) | pass |
+| C++/CMake tooling | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/968-mg-968-convert-pianoroll-journey-mcp/ (plan, research, data-model, quickstart, contracts/conversions.md, evidence/ at implement)
+tests/scripts/*.cpp, tests/scripts/mcp_adversarial_fixture.cmake, tests/scripts/standins/mcp_buffering_standin.cpp
+tests/pianoroll.cmake, tests/round5_journeys.cmake, tests/mcp/CMakeLists.txt (registration lines)
+tools/repo_check/checks/no_python_tooling.cpp (pending-list lines, serialized with MG-967/969)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Ordering
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+After MG-966 T003-T018. Order: pianoroll oracles (simplest), adversarial generator + freshness, interactive check, end-to-end,
+journey checker, process journey.
