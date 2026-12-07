@@ -58,11 +58,12 @@ if(_mg_windeployqt)
         VERBATIM)
     add_custom_target(mg_ws_qt_deploy ALL DEPENDS "${_mg_deploy_stamp}")
 elseif(APPLE)
-    # docs/lab/macos.md MAC-CFG-003: on macOS the build tree's binaries find the Qt frameworks through their LC_RPATH,
-    # so they start without any PATH setting and nothing is copied. A relocatable package would use macdeployqt on an
+    # docs/lab/macos.md MAC-CFG-003: on macOS the dynamic loader finds the Qt frameworks from the load commands of the
+    # build tree's binaries (absolute install names with Homebrew Qt, LC_RPATH with an @rpath Qt), never from PATH, so
+    # they start without any PATH setting and nothing is copied. A relocatable package would use macdeployqt on an
     # app bundle; that is packaging work, not done here.
     set(MG_WS_QT_DEPLOY ON CACHE INTERNAL "MG-662: Qt runtime deployed next to the workspace tools")
-    message(STATUS "MG-662 (macOS): midigenesis_ws and midigenesis_ws_mcp find Qt through the build RPATH; no deployment step")
+    message(STATUS "MG-662 (macOS): midigenesis_ws and midigenesis_ws_mcp find Qt through their load commands; no deployment step")
 else()
     message(WARNING "MG-662: windeployqt was not found, so the Qt runtime is not deployed next to midigenesis_ws and "
                     "midigenesis_ws_mcp; put the Qt bin folder (${Qt6_DIR}/../../../bin) on PATH to run them")
