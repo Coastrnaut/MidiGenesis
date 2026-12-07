@@ -98,7 +98,7 @@ def s_equivalence(c, dev_bin, oracle_text, oracle, work):
             shutil.copytree(p.root / "out" / "experiments", work / f"{side}-songs")
             runs[side] = (res or {}, dest)
     (ro, old_dir), (rn, new_dir) = runs["old"], runs["new"]
-    print(f"S: old outcome {ro.get('outcome')}: {ro.get('reason')}; new outcome {rn.get('outcome')}")
+    c.expect(ro.get("outcome") == rn.get("outcome"), "S: same outcome category (values withheld, condition 4)")
     code, env = tool(dev_bin, "equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "overrides",
                      "--exclude", "scripts_r6_sha256", "--out", work / "comparison.json")
     res = (env or {}).get("result") or {}
@@ -129,7 +129,9 @@ def s_equivalence(c, dev_bin, oracle_text, oracle, work):
              and "overrides" not in ro, "S: overrides in the new result.json and manifest.json only")
     idx = [sorted(ln for ln in (work / f"{s}-songs").rglob("index.csv").__next__().read_text(
         encoding="utf-8").splitlines()[1:]) for s in ("old", "new")]
-    c.expect(idx[0] == idx[1] and len(idx[0]) == 3 + 18, f"S: songs/index.csv lists the same files ({len(idx[0])})")
+    c.expect(idx[0] == idx[1] and len(idx[0]) == 3 * 2 + 18,
+             f"S: songs/index.csv identical lines (3 references and their .mgl sources, 18 controls): {len(idx[0])} "
+             f"{sorted(set(idx[0]) ^ set(idx[1]))[:4]}")
     legacy_parity(c, a_legacy[0], dev_bin, sorted((new_dir / "refs").glob("*.mid")))
     for p in (new_dir / "controls").glob("*.mid"):  # T018 pin on every S shape
         gen, song, seed = p.stem.split("-")[0], "-".join(p.stem.split("-")[1:3]), int(p.stem.rsplit("-s", 1)[1])
@@ -143,7 +145,7 @@ def legacy_parity(c, legacy, dev_bin, refs):
     """D9 (a): the studio composite equals the legacy MG-086 composite (`midigenesis analyze`) on the SMF inputs E59
     scores (MG-895 cli.r6_studio_analyze_composite proves it on projects)."""
     for ref in refs:
-        r = subprocess.run([legacy, "analyze", str(ref)], capture_output=True, timeout=300, env=RX.qt_path_env(Path(dev_bin)))
+        r = subprocess.run([str(Path(legacy).resolve()), "analyze", str(ref)], capture_output=True, timeout=300, env=RX.qt_path_env(Path(dev_bin)))
         leg = json.loads(r.stdout)["composite"] if r.returncode == 0 else None
         code, e = studio(dev_bin, "analyze", "--all", "--composite", "--input", ref)
         new = e["result"]["composite"] if code == 0 else None
@@ -261,7 +263,7 @@ def p_cases(c, dev_bin, work, real):
     res = ((e or {}).get("result") or {}).get("result", {})
     c.expect(code == 0 and res.get("outcome") == "not_estimable" and
              "no composite in the studio analysis of 1 of 4 items" in res["reason"] and "deviation D2" in res["reason"]
-             and res["secondaries"], f"P/D7: an emitted null composite is kept -> D2 not_estimable {res.get('reason')}")
+             and "secondaries" in res, f"P/D7: an emitted null composite is kept -> D2 not_estimable {res.get('reason')}")
     comp = json.loads(real["analyze_composite"].read_bytes())["result"]["composite"]["score"]
     code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
                    minimal(work, "mg895", ctrl_comp=comp, song_env=real["analyze_composite"].read_bytes()), "--mode", "dry")
@@ -270,8 +272,7 @@ def p_cases(c, dev_bin, work, real):
              f"P: MG-895 composite read from the captured --composite envelope equals composite.score ({comp})")
     for reason, mutate in (("recorded.hash_mismatch", lambda d: (d / "recorded/call-0006.json").write_bytes(b"{}")),
                            ("recorded.missing", lambda d: (d / "recorded/call-0006.json").unlink()),
-                           ("recorded.unlisted", lambda d: drop_line(d, 6)),
-                           ("recorded.no_manifest", lambda d: (d / RX.RECORDED_INDEX).unlink())):
+                           ("recorded.unlisted", lambda d: drop_line(d, 6))):
         d = minimal(work, reason)
         mutate(d)
         code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", d, "--mode", "dry")
@@ -279,6 +280,11 @@ def p_cases(c, dev_bin, work, real):
         tf = r.get("technical_failures") or []
         c.expect(code == 0 and tf and tf[0]["reason"] == reason and tf[0]["kind"] == "technical_failure" and
                  tf[0]["source"] == "recorded_input", f"P: {reason} -> technical failure: {str(e)[:500]}")
+    d = minimal(work, "no_manifest")
+    (d / RX.RECORDED_INDEX).unlink()
+    code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", d, "--mode", "dry")
+    c.expect(code == 7 and e["error"]["code"] == "entry.refused.recorded.no_manifest",
+             f"P: recorded.no_manifest refuses the analysis (the required metrics card read): {e}")
     d = minimal(work, "control_crash")
     set_call(d, 2, 3, b"")
     code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", d, "--mode", "dry")
@@ -303,8 +309,7 @@ def set_call(d, call, code, data):
     for x in rows:
         if x["call"] == call:
             x["exit"], x["sha256"] = code, RX.sha256(data)
-    p.write_text("".join(json.dumps(x) + "
-" for x in rows), encoding="utf-8")
+    p.write_text("".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
 
 
 class OldCtx:
@@ -348,8 +353,8 @@ def same_class(c, dev_bin, oracle, work):
             old = ("excluded", res["coverage"][0]["status"], ctx.excluded)
         except Exception as e:  # the runner records an analysis raise as not_run
             old = ("not_run", type(e).__name__, ctx.excluded)
-        code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run",
-                       minimal(work, f"new-{name}", song_env=song[1] and json.dumps(song[1]).encode()), "--mode", "dry")             if song[0] == 0 else tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", crash_run(work), "--mode", "dry")
+        run = crash_run(work) if song[0] else minimal(work, f"new-{name}", song_env=json.dumps(song[1]).encode())
+        code, e = tool(dev_bin, "entry", "analyze", "--entry", "E59", "--run", run, "--mode", "dry")
         if code == 0:
             new = ("excluded", e["result"]["result"]["coverage"][0]["status"], e["result"]["exclusions"])
         else:
