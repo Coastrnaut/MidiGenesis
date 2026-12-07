@@ -10,3 +10,9 @@ add_test(NAME core.r7_theory_fixtures_v1 COMMAND mg_core_tests r7_theory_fixture
     "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures"
     "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md")
 set_tests_properties(core.r7_theory_fixtures_v1 PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_v1_check: OK" TIMEOUT 900)
+# MG-925: core.r7_theory_fixtures_v2 (the 317 files of tests/r6/theory/fixtures-v2 byte-identical, repeatable, planted).
+mg_test_program(mg_core_tests r7_theory_fixtures_v2_check "${_mg_g5a_dir}/r7_theory_fixtures_v2_check.cpp")
+target_link_libraries(r7_theory_fixtures_v2_check PRIVATE mg_core)
+mg_apply_flags(r7_theory_fixtures_v2_check)
+add_test(NAME core.r7_theory_fixtures_v2 COMMAND mg_core_tests r7_theory_fixtures_v2_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_theory_fixtures_v2 PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_v2_check: OK" TIMEOUT 300)

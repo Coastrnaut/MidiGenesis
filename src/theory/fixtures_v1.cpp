@@ -2551,4 +2551,548 @@ Result<Generated> generateV1(const std::string& split, const std::string& defini
     }
 }
 
+// ================================================================ MG-925: version 2 (validity.py build_v2 / write-v2)
+// MG-874 relabel (C1-C4) of the committed version 1 dev labels, the we-10c C3 bass correction, amendments A1 (MG-882)
+// and A2 (MG-887), the 17 new passages (V4-V12) and the version 2 manifest. Reads committed bytes only.
+
+namespace {
+
+const char* const V1_DEFINITIONS_SHA = "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8";
+const char* const V1_MANIFEST_SHA = "970ddce905b75e92d78b0433014241fe49676b4934d6c3542c6f7d80776df1b5";
+const char* const GENERATOR = "scripts/experiments/validity.py";
+const char* const CROSS = "vl.voice_crossing";
+const char* const LT = "vl.unresolved_leading_tone";
+const char* const S7 = "vl.unresolved_seventh";
+
+struct V2Error : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+bool truthy(const Json& j) {
+    switch (j.type()) {
+        case Json::Type::Null: return false;
+        case Json::Type::Bool: return j.asBool();
+        case Json::Type::Int: return j.asInt() != 0;
+        case Json::Type::Double: return j.asDouble() != 0.0;
+        case Json::Type::String: return !j.asString().empty();
+        case Json::Type::Array:
+        case Json::Type::Object: return j.size() != 0;
+    }
+    return false;
+}
+
+Json parseOrThrow(const std::string& bytes, const std::string& what) {
+    auto j = Json::parse(bytes);
+    if (!j.ok()) throw V2Error(what + " does not parse as JSON");
+    return j.value();
+}
+
+bool inList(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
+
+std::vector<std::string> ruleIds(const Json& expected) {
+    std::vector<std::string> out;
+    for (const auto& f : expected.asArray()) out.push_back(f["rule_id"].asString());
+    return out;
+}
+
+// V1: rule-level not-applicable reasons, the first of NA_ORDER that applies.
+Json notApplicable(const Json& doc, const std::vector<std::string>& rules) {
+    Json out = Json::object();
+    for (const auto& r : rules) {
+        // reasons in NA_ORDER: no_upper_pair, no_chord_map, no_key, no_phrase_end; the first that applies wins
+        std::optional<std::string> reason;
+        if (r == "vl.spacing_upper" && doc["voices"].size() < 3) reason = "no_upper_pair";
+        if (!reason && (r == LT || r == S7 || r == "cad.type")) {
+            if (!truthy(doc["chords"])) reason = "no_chord_map";
+            else if (!truthy(doc["key"])) reason = "no_key";
+        }
+        if (!reason && r == "cad.type" && !truthy(doc["phrase_ends"])) reason = "no_phrase_end";
+        if (reason) out[r] = *reason;
+    }
+    return out;
+}
+
+std::vector<std::string> family(const std::string& pid) {
+    const auto dash = pid.find('-');
+    const auto rest = pid.substr(dash + 1);
+    const auto seg = rest.substr(0, rest.find('-'));
+    std::string digits;
+    for (char ch : seg)
+        if (std::isdigit(static_cast<unsigned char>(ch))) digits += ch;
+    const int section = std::atoi(digits.c_str());
+    if (section >= 3 && section <= 10) {
+        std::vector<std::string> vl;
+        for (const auto& r : RULES)
+            if (startsWith(r, "vl.")) vl.push_back(r);
+        return vl;
+    }
+    return section == 11 ? std::vector<std::string>{"cad.type"} : std::vector<std::string>{"key.estimate"};
+}
+
+Json v2Label(const std::string& base, const std::string& defs2, const std::vector<std::string>& changes) {
+    Json out = parseOrThrow(base, "a version 1 label");  // a fresh copy (Json shares nested values on copy)
+    const Json lab = parseOrThrow(base, "a version 1 label");
+    out["schema"] = "mg.theory.fixture_label/2";
+    out["definitions_version"] = Json(2);
+    out["definitions_sha256"] = defs2;
+    out["base_label_sha256"] = sha256Hex(base);
+    out["changes"] = strArray(changes);
+    out["files"] = Json(JsonObject{{"notes", lab["files"]["notes"]}, {"mgl", Json()}, {"smf", Json()}});
+    Json bf = Json::object();
+    for (const auto& [k, v] : lab["files"].asObject())
+        bf[k] = truthy(v) ? Json(std::string(kV1FixturesDir) + "/dev/" + v.asString()) : Json();
+    out["base_files"] = bf;
+    JsonArray exp;
+    for (const auto& f : lab["expected"].asArray()) {
+        Json g = parseOrThrow(f.dump(), "a finding");
+        g["definitions_sha256"] = defs2;
+        exp.push_back(g);
+    }
+    out["expected"] = Json(std::move(exp));
+    return out;
+}
+
+struct A1Row {
+    const char* voices;
+    int tick;
+    const char* severity;
+    int pitch;
+};
+struct A1Fix {
+    const char* rule;
+    std::vector<A1Row> rows;
+};
+
+const std::map<std::string, A1Fix>& labelFixesA1() {
+    static const std::map<std::string, A1Fix> m = {
+        {"we-3c", {CROSS, {{"U L", 960, "warning", 960}}}},
+        {"we-6b", {CROSS, {{"U L", 480, "warning", 480}}}},
+        {"hn.crossing_one_onset-chorale-k01min-0087", {CROSS, {{"A T", 960, "warning", 960}}}},
+        {"hn.crossing_one_onset-chorale-k04min-0093", {CROSS, {{"S A", 6720, "warning", 960}}}},
+        {"hn.crossing_one_onset-two_voice-k00maj-0084", {CROSS, {{"U L", 2400, "warning", 480}}}},
+        {"hn.crossing_one_onset-two_voice-k03maj-0090", {CROSS, {{"U L", 960, "warning", 480}}}},
+        {"cd.pac_appoggiatura-pop-k04min-0201", {LT, {{"M", 960, "info", 75}, {"M", 4800, "info", 75}}}},
+        {"hn.cadence_v_departure-pop-k03maj-0210", {LT, {{"M", 4800, "info", 62}}}},
+        {"hn.contrary_octaves-pop-k03min-0043", {LT, {{"M", 2880, "info", 74}}}},
+        {"hn.hidden_inner-pop-k05min-0071", {LT, {{"M", 2880, "info", 64}}}},
+        {"hn.hidden_upper_step-pop-k03maj-0066", {LT, {{"M", 2880, "info", 74}, {"M", 5760, "info", 74}}}},
+        {"hn.lt_line_ends-pop-k02maj-0160", {LT, {{"M", 5760, "info", 73}}}},
+        {"hn.lt_non_dominant-pop-k07maj-0163", {LT, {{"M", 5760, "info", 78}}}},
+        {"hn.range_on_bound-chorale-k03min-0139", {LT, {{"A", 4800, "warning", 74}}}},
+        {"hn.seventh_held_chord_tone-chorale-k00maj-0180", {LT, {{"T", 3840, "warning", 59}}}},
+        {"hn.seventh_held_chord_tone-chorale-k01min-0183", {LT, {{"A", 960, "warning", 60}}}},
+        {"hn.seventh_held_chord_tone-chorale-k03maj-0186", {LT, {{"S", 3840, "warning", 74}}}},
+        {"hn.spacing_bass_pair-pop-k05min-0119", {LT, {{"M", 5760, "info", 76}}}},
+        {"hn.spacing_exact_octave-pop-k03maj-0114", {LT, {{"M", 960, "info", 74}, {"M", 5760, "info", 74}}}},
+        {"hn.spacing_exact_octave-pop-k05maj-0118", {LT, {{"M", 2880, "info", 76}}}},
+        {"hn.seventh_held_chord_tone-chorale-k04min-0189", {S7, {{"A", 2880, "warning", 69}}}},
+    };
+    return m;
+}
+const std::set<std::string> LABEL_FIXES_A2 = {"hn.seventh_held_chord_tone-chorale-k00maj-0180",
+                                              "hn.seventh_held_chord_tone-chorale-k01min-0183"};
+
+std::vector<std::string> splitWords(const std::string& s) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == ' ') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
+void appendChange(Json& out, const std::string& c) {
+    Json ch = parseOrThrow(out["changes"].dump(), "changes");
+    ch.push(Json(c));
+    out["changes"] = ch;
+}
+
+// Amendment A1: add the version 2 findings of LABEL_FIXES_A1 to a relabelled label.
+void applyA1(Json& out, const Json& doc, const std::string& defs2) {
+    const A1Fix& fix = labelFixesA1().at(out["passage_id"].asString());
+    std::vector<std::string> names;
+    for (const auto& v : doc["voices"].asArray()) names.push_back(v["name"].asString());
+    Json exp = parseOrThrow(out["expected"].dump(), "expected");
+    for (const auto& row : fix.rows) {
+        const auto vs = splitWords(row.voices);
+        std::vector<int> idx;
+        for (const auto& v : vs) {
+            auto it = std::find(names.begin(), names.end(), v);
+            if (it == names.end()) throw V2Error("an amendment A1 voice is not in its passage");
+            idx.push_back(static_cast<int>(it - names.begin()));
+        }
+        Json ev = Json::object();
+        if (std::string(fix.rule) == CROSS) {
+            ev["persistence_ticks"] = Json(row.pitch);
+        } else {
+            ev[std::string(fix.rule) == S7 ? "seventh" : "leading_tone"] = Json(row.pitch);
+            ev["resolution"] = Json();
+            ev["key"] = doc["key"];
+        }
+        Finding f = mk(fix.rule, vs, idx, row.tick, std::nullopt, ev);
+        f.defs = defs2;
+        f.severityOverride = std::string(row.severity);
+        exp.push(findingJson(f));
+    }
+    out["expected"] = exp;
+    JsonArray absent;
+    for (const auto& r : out["expected_absent"].asArray())
+        if (r.asString() != fix.rule) absent.push_back(r);
+    out["expected_absent"] = Json(std::move(absent));
+    appendChange(out, "A1");
+}
+
+// C2-C4: the 31 worked examples, the 108 hard negatives and the two cd.pac_appoggiatura passages.
+FileMap relabelled(const FileMap& v1Dev, const std::string& defs2) {
+    FileMap files;
+    for (const auto& [name, base] : v1Dev) {
+        if (!endsWith(name, ".label.json")) continue;
+        const Json lab = parseOrThrow(base, name);
+        const std::string pid = lab["passage_id"].asString();
+        const bool isCase = lab["kind"].asString() == "rule" &&
+                            lab["construction"]["plant"]["case"].asString() == "cd.pac_appoggiatura";
+        const bool we = lab["kind"].asString() == "worked_example";
+        const bool hn = truthy(lab["hard_negative"]);
+        if (!(we || hn || isCase)) continue;
+        const std::string notesName = lab["files"]["notes"].asString();
+        auto nit = v1Dev.find(notesName);
+        if (nit == v1Dev.end()) throw V2Error("the note list of a relabelled label is missing: " + notesName);
+        std::string notes = nit->second;
+        Json out;
+        if (we) {
+            Json doc = parseOrThrow(notes, notesName);
+            std::vector<std::string> changes = {"C1", "C2"};
+            if (pid == "we-10c") {  // C3: the bass the lowest voice sounds at each span onset
+                const JsonArray& low = doc["voices"].asArray().back()["notes"].asArray();
+                JsonArray chords;
+                for (const auto& chIn : doc["chords"].asArray()) {
+                    Json ch = parseOrThrow(chIn.dump(), "a chord span");
+                    const std::int64_t t = ch["tick"].asInt();
+                    std::optional<std::int64_t> bass;
+                    for (const auto& n : low) {
+                        if (n["tick"].asInt() <= t && t < n["tick"].asInt() + n["dur"].asInt()) {
+                            bass = ((n["pitch"].asInt() % 12) + 12) % 12;
+                            break;
+                        }
+                    }
+                    if (!bass) throw V2Error("we-10c: no bass note at a chord onset");
+                    ch["bass_pc"] = Json(*bass);
+                    const std::string sym = ch["symbol"].asString();
+                    ch["symbol"] = sym.substr(0, sym.find('/')) + "/" + NAMES[static_cast<std::size_t>(*bass)];
+                    chords.push_back(ch);
+                }
+                doc["chords"] = Json(std::move(chords));
+                notes = dumpsCompact(doc);
+                changes.push_back("C3");
+            }
+            out = v2Label(base, defs2, changes);
+            const auto found = ruleIds(lab["expected"]);
+            std::vector<std::string> absent;
+            for (const auto& r : family(pid))
+                if (!inList(found, r)) absent.push_back(r);
+            out["expected_absent"] = strArray(absent);
+            out["rules_not_applicable"] = notApplicable(doc, RULES);
+        } else if (hn) {
+            out = v2Label(base, defs2, {"C2"});
+            const auto found = ruleIds(lab["expected"]);
+            JsonArray absent;
+            for (const auto& r : lab["expected_absent"].asArray())
+                if (!inList(found, r.asString())) absent.push_back(r);
+            out["expected_absent"] = Json(std::move(absent));
+        } else {
+            out = v2Label(base, defs2, {"C4"});
+            out["case_v2"] = "cd.pac_chord_tone_top";
+        }
+        if (LABEL_FIXES_A2.count(pid)) appendChange(out, "A2");
+        else if (labelFixesA1().count(pid)) applyA1(out, parseOrThrow(notes, notesName), defs2);
+        files["dev/" + notesName] = notes;
+        files["dev/" + pid + ".label.json"] = dumpsCompact(out);
+    }
+    return files;
+}
+
+using Line = std::vector<NoteEv>;
+
+// rows: one (S, A, T, B) tuple per chord onset in `starts` (the last row lasts to the end of bar 2); NP continues the
+// previous note; returns the four note lines.
+std::vector<Line> blockLines(const std::vector<std::vector<int>>& rows, const std::vector<int>& starts) {
+    std::vector<int> ends(starts.begin() + 1, starts.end());
+    ends.push_back(2 * BAR);
+    std::vector<Line> lines(rows[0].size());
+    for (std::size_t k = 0; k < rows.size(); ++k) {
+        for (std::size_t v = 0; v < rows[k].size(); ++v) {
+            if (rows[k][v] == NP) {
+                NoteEv& n = lines[v].back();
+                n.dur = ends[k] - n.tick;
+            } else {
+                lines[v].push_back({starts[k], ends[k] - starts[k], rows[k][v]});
+            }
+        }
+    }
+    return lines;
+}
+
+struct ChordSpan {
+    int tick, dur;
+    std::string roman;
+};
+struct NewExpected {
+    std::string rule;
+    std::vector<std::string> voices;
+    int tick;
+    std::optional<std::string> subtype;
+    Json evidence;
+};
+struct NewPassage {
+    std::string pid;
+    std::vector<std::string> names;
+    std::vector<Line> lines;
+    std::vector<ChordSpan> chords;
+    std::vector<int> ends;
+    std::vector<std::string> scored;
+    std::vector<NewExpected> expected;
+    std::optional<std::string> hn;
+    std::vector<std::string> changes;
+    std::string texture;
+};
+
+Json obj(std::initializer_list<std::pair<const std::string, Json>> kv) { return Json(JsonObject(kv)); }
+Line notesOf(std::initializer_list<NoteEv> l) { return Line(l); }
+
+// New passages (V4-V12), in validity.py NEW_PASSAGES order.
+std::vector<NewPassage> newPassages() {
+    const std::vector<std::string> SATB = {"S", "A", "T", "B"};
+    const std::vector<std::string> UL = {"U", "L"};
+    const Json NUL;
+    std::vector<NewPassage> v;
+    v.push_back({"cd.pac_appoggiatura_nct", SATB,
+                 {notesOf({{0, 960, 72}, {960, 960, 71}, {1920, 240, 74}, {2160, 1680, 72}}),
+                  notesOf({{0, 960, 64}, {960, 960, 62}, {1920, 1920, 64}}),
+                  notesOf({{0, 960, 55}, {960, 960, 55}, {1920, 1920, 55}}),
+                  notesOf({{0, 960, 48}, {960, 960, 43}, {1920, 1920, 48}})},
+                 {{0, 960, "I"}, {960, 960, "V"}, {1920, 1920, "I"}}, {1920},
+                 {"cad.type", LT},
+                 {{"cad.type", {"S", "B"}, 1920, "PAC",
+                   obj({{"iac_reason", Json::array()}, {"none_reason", NUL}, {"top", Json(72)}})}},
+                 std::nullopt, {"C4", "C8"}, "chorale"});
+    v.push_back({"lt.tied_into_i", SATB,
+                 blockLines({{71, 64, 55, 52}, {NP, 62, 55, 43}, {67, 64, 55, 48}}, {0, 960, 1920}),
+                 {{0, 960, "iii"}, {960, 960, "V"}, {1920, 1920, "I"}}, {},
+                 {LT},
+                 {{LT, {"S"}, 0, std::nullopt, obj({{"leading_tone", Json(71)}, {"resolution", Json(67)}})}},
+                 std::nullopt, {"C5"}, "chorale"});
+    v.push_back({"sv.prepared_unresolved", SATB,
+                 blockLines({{74, 65, 57, 50}, {NP, NP, 55, 43}, {72, 67, 55, 48}}, {0, 960, 1920}),
+                 {{0, 960, "ii"}, {960, 960, "V7"}, {1920, 1920, "I"}}, {},
+                 {S7},
+                 {{S7, {"A"}, 0, std::nullopt, obj({{"seventh", Json(65)}, {"resolution", Json(67)}})}},
+                 std::nullopt, {"C5"}, "chorale"});
+    v.push_back({"sv.prepared_resolved", SATB,
+                 blockLines({{74, 65, 57, 50}, {NP, NP, 55, 43}, {72, 64, 55, 48}}, {0, 960, 1920}),
+                 {{0, 960, "ii"}, {960, 960, "V7"}, {1920, 1920, "I"}}, {},
+                 {S7}, {}, std::nullopt, {"C5"}, "chorale"});
+    v.push_back({"vc.crossed_whole", UL,
+                 {notesOf({{0, 960, 72}, {960, 960, 71}, {1920, 1920, 64}}),
+                  notesOf({{0, 960, 60}, {960, 960, 62}, {1920, 1920, 67}})},
+                 {}, {}, {CROSS},
+                 {{CROSS, {"U", "L"}, 1920, std::nullopt, obj({{"persistence_ticks", Json(1920)}})}},
+                 std::nullopt, {"C6"}, "two_voice"});
+    {
+        Line u = notesOf({{0, 960, 72}, {960, 960, 71}});
+        Line l = notesOf({{0, 960, 60}, {960, 960, 62}});
+        for (int k = 0; k < 4; ++k) {
+            u.push_back({1920 + 480 * k, 480, 64});
+            l.push_back({1920 + 480 * k, 480, 67});
+        }
+        v.push_back({"vc.crossed_restruck", UL, {u, l}, {}, {}, {CROSS},
+                     {{CROSS, {"U", "L"}, 1920, std::nullopt, obj({{"persistence_ticks", Json(1920)}})}},
+                     std::nullopt, {"C6"}, "two_voice"});
+    }
+    v.push_back({"hn.lt_retardation", SATB,
+                 {notesOf({{0, 960, 74}, {960, 1200, 71}, {2160, 1680, 72}}),
+                  notesOf({{0, 1920, 67}, {1920, 1920, 67}}), notesOf({{0, 1920, 62}, {1920, 1920, 64}}),
+                  notesOf({{0, 1920, 43}, {1920, 1920, 48}})},
+                 {{0, 1920, "V"}, {1920, 1920, "I"}}, {}, {LT}, {}, std::string("hn.lt_retardation"), {"C8"},
+                 "chorale"});
+    v.push_back({"hn.seventh_suspended", SATB,
+                 {notesOf({{0, 1920, 71}, {1920, 1920, 72}}), notesOf({{0, 2160, 65}, {2160, 1680, 64}}),
+                  notesOf({{0, 1920, 62}, {1920, 1920, 60}}), notesOf({{0, 1920, 43}, {1920, 1920, 48}})},
+                 {{0, 1920, "V7"}, {1920, 1920, "I"}}, {}, {S7, LT}, {}, std::string("hn.seventh_suspended"),
+                 {"C8"}, "chorale"});
+    v.push_back({"lt.passing_away", SATB,
+                 {notesOf({{0, 960, 71}, {960, 960, 69}, {1920, 1920, 67}}),
+                  notesOf({{0, 1920, 62}, {1920, 1920, 64}}), notesOf({{0, 1920, 55}, {1920, 1920, 52}}),
+                  notesOf({{0, 1920, 43}, {1920, 1920, 48}})},
+                 {{0, 1920, "V"}, {1920, 1920, "I"}}, {}, {LT},
+                 {{LT, {"S"}, 0, std::nullopt, obj({{"leading_tone", Json(71)}, {"resolution", NUL}})}},
+                 std::nullopt, {"C8"}, "chorale"});
+    v.push_back({"cd.top_rest", SATB,
+                 {notesOf({{0, 960, 72}, {960, 480, 71}}), notesOf({{0, 960, 64}, {960, 960, 62}, {1920, 1920, 64}}),
+                  notesOf({{0, 960, 55}, {960, 960, 55}, {1920, 1920, 55}}),
+                  notesOf({{0, 960, 48}, {960, 960, 43}, {1920, 1920, 48}})},
+                 {{0, 960, "I"}, {960, 960, "V"}, {1920, 1920, "I"}}, {1920},
+                 {"cad.type", LT},
+                 {{"cad.type", {"S", "B"}, 1920, "IAC",
+                   obj({{"iac_reason", strArray({"no_top"})}, {"none_reason", NUL}, {"top", NUL}})}},
+                 std::nullopt, {"C9"}, "chorale"});
+    v.push_back({"pf.crossed_pop", {"M", "C1", "C2", "C3", "Bs"},
+                 {notesOf({{0, 960, 69}, {960, 960, 79}, {1920, 1920, 76}}),
+                  notesOf({{0, 960, 60}, {960, 960, 67}, {1920, 1920, 67}}),
+                  notesOf({{0, 960, 53}, {960, 240, 74}, {1200, 720, 62}, {1920, 1920, 64}}),
+                  notesOf({{0, 960, 45}, {960, 960, 62}, {1920, 1920, 60}}),
+                  notesOf({{0, 960, 41}, {960, 960, 43}, {1920, 1920, 36}})},
+                 {{0, 960, "IV"}, {960, 960, "V"}, {1920, 1920, "I"}}, {},
+                 {"vl.parallel_fifths", CROSS},
+                 {{"vl.parallel_fifths", {"C1", "C2"}, 960, std::nullopt, obj({{"intervals_semitones", intArray({7, -7})}})}},
+                 std::nullopt, {"C7", "C10"}, "pop"});
+    v.push_back({"pf.beat_2_5", UL,
+                 {notesOf({{0, 480, 72}, {480, 240, 74}, {720, 240, 76}, {960, 960, 77}, {1920, 1920, 76}}),
+                  notesOf({{0, 480, 60}, {480, 240, 67}, {720, 240, 69}, {960, 960, 62}, {1920, 1920, 60}})},
+                 {{0, 3840, "I"}}, {}, {"vl.parallel_fifths"},
+                 {{"vl.parallel_fifths", {"U", "L"}, 720, std::nullopt, obj({{"intervals_semitones", intArray({7, 7})}})}},
+                 std::nullopt, {"C10"}, "two_voice"});
+    v.push_back({"hn.fifths_ornamented", UL,
+                 {notesOf({{0, 480, 74}, {480, 480, 76}, {960, 960, 77}, {1920, 1920, 76}}),
+                  notesOf({{0, 240, 67}, {240, 240, 65}, {480, 480, 69}, {960, 960, 62}, {1920, 1920, 60}})},
+                 {}, {}, {"vl.parallel_fifths"}, {}, std::string("hn.fifths_ornamented"), {"C10"}, "two_voice"});
+    v.push_back({"multi.octaves_and_fifths", SATB,
+                 blockLines({{72, 67, 60, 48}, {74, 72, 65, 50}, {71, 67, 62, 43}, {72, 64, 60, 48}},
+                            {0, 960, 1920, 2880}),
+                 {{0, 960, "I"}, {960, 960, "ii"}, {1920, 960, "V"}, {2880, 960, "I"}}, {},
+                 {"vl.parallel_fifths", "vl.parallel_octaves_unisons"},
+                 {{"vl.parallel_octaves_unisons", {"S", "B"}, 960, std::nullopt,
+                   obj({{"intervals_semitones", intArray({24, 24})}})},
+                  {"vl.parallel_fifths", {"A", "T"}, 960, std::nullopt, obj({{"intervals_semitones", intArray({7, 7})}})}},
+                 std::nullopt, {"C10"}, "chorale"});
+    v.push_back({"dp.similar", UL,
+                 {notesOf({{0, 960, 77}, {960, 960, 79}, {1920, 1920, 76}}),
+                  notesOf({{0, 960, 71}, {960, 960, 72}, {1920, 1920, 72}})},
+                 {}, {}, {"vl.dim_to_perfect_fifth"},
+                 {{"vl.dim_to_perfect_fifth", {"U", "L"}, 960, std::nullopt, obj({{"intervals_semitones", intArray({6, 7})}})}},
+                 std::nullopt, {"C11"}, "two_voice"});
+    v.push_back({"hn.dp_contrary", UL,
+                 {notesOf({{0, 960, 77}, {960, 960, 79}, {1920, 1920, 76}}),
+                  notesOf({{0, 960, 71}, {960, 960, 60}, {1920, 1920, 60}})},
+                 {}, {}, {"vl.dim_to_perfect_fifth"}, {}, std::string("hn.dp_contrary"), {"C11"}, "two_voice"});
+    v.push_back({"sp.rest_in_run", SATB,
+                 {notesOf({{0, 3840, 79}}), notesOf({{0, 960, 64}, {1920, 1920, 64}}), notesOf({{0, 3840, 55}}),
+                  notesOf({{0, 3840, 48}})},
+                 {{0, 3840, "I"}}, {}, {"vl.spacing_upper"},
+                 {{"vl.spacing_upper", {"S", "A"}, 0, std::nullopt, obj({{"run", intArray({0, 1920})}})}},
+                 std::nullopt, {"C12"}, "chorale"});
+    return v;
+}
+
+FileMap newPassageFiles(const NewPassage& sp, const std::string& defs2) {
+    const Key cmaj{0, "major"};
+    Doc doc;
+    doc.passage_id = sp.pid;
+    doc.bars = 2;
+    for (std::size_t r = 0; r < sp.names.size(); ++r) {
+        Voice vo;
+        vo.name = sp.names[r];
+        vo.rank = static_cast<int>(r);
+        vo.profile = "example.open";
+        vo.range = profileRange("example.open");
+        vo.notes = sp.lines[r];
+        doc.voices.push_back(vo);
+    }
+    for (const auto& c : sp.chords) {
+        Chord ch = chord(cmaj, c.roman);
+        ch.tick = c.tick;
+        ch.dur = c.dur;
+        doc.chords.push_back(ch);
+    }
+    doc.phrase_ends = sp.ends;
+    doc.key = cmaj;
+    const Json docJ = docJson(doc);
+    JsonArray expected;
+    std::vector<std::string> found;
+    for (const auto& e : sp.expected) {
+        std::vector<int> idx;
+        for (const auto& v : e.voices)
+            idx.push_back(static_cast<int>(std::find(sp.names.begin(), sp.names.end(), v) - sp.names.begin()));
+        Json ev = parseOrThrow(e.evidence.dump(), "evidence");
+        ev["key"] = obj({{"tonic_pc", Json(0)}, {"mode", Json("major")}});
+        Finding f = mk(e.rule, e.voices, idx, e.tick, e.subtype, ev);
+        f.defs = defs2;
+        f.severityOverride = e.rule == "cad.type" ? std::string("info") : std::string("warning");
+        expected.push_back(findingJson(f));
+        found.push_back(e.rule);
+    }
+    std::vector<std::string> absent;
+    for (const auto& r : sp.scored)
+        if (!inList(found, r)) absent.push_back(r);
+    std::vector<std::string> v2rules = RULES;
+    v2rules.push_back("vl.dim_to_perfect_fifth");
+    JsonObject label{{"schema", Json("mg.theory.fixture_label/2")},
+                     {"definitions_version", Json(2)},
+                     {"definitions_sha256", Json(defs2)},
+                     {"passage_id", Json(sp.pid)},
+                     {"kind", Json("rule")},
+                     {"split", Json("dev")},
+                     {"texture", Json(sp.texture)},
+                     {"length_bars", Json(2)},
+                     {"construction_key", obj({{"tonic_pc", Json(0)}, {"mode", Json("major")}})},
+                     {"seed", Json()},
+                     {"derived_from_existing_piece", Json(false)},
+                     {"construction", obj({{"source", Json(kV2DefinitionsPath)}, {"changes", strArray(sp.changes)}})},
+                     {"changes", strArray(sp.changes)},
+                     {"hard_negative", optStr(sp.hn)},
+                     {"scored_rules", strArray(sp.scored)},
+                     {"expected", Json(std::move(expected))},
+                     {"expected_absent", strArray(absent)},
+                     {"rules_not_applicable", notApplicable(docJ, v2rules)},
+                     {"files", obj({{"notes", Json(sp.pid + ".notes.json")}, {"mgl", Json()}, {"smf", Json()}})}};
+    return {{"dev/" + sp.pid + ".notes.json", dumpsCompact(docJ)}, {"dev/" + sp.pid + ".label.json", dumpsCompact(Json(std::move(label)))}};
+}
+
+}  // namespace
+
+Result<FileMap> generateV2(const V2Inputs& in) {
+    try {
+        FileMap files = relabelled(in.v1Dev, in.definitionsV2Sha256);
+        const auto passages = newPassages();
+        for (const auto& sp : passages)
+            for (auto& [p, b] : newPassageFiles(sp, in.definitionsV2Sha256)) files[p] = b;
+        std::map<std::string, std::string> hashes;
+        Json fileHashes = Json::object();
+        std::int64_t labels = 0, notes = 0, relabelledCount = 0;
+        for (const auto& [p, b] : files) {
+            hashes[p] = sha256Hex(b);
+            fileHashes[p] = hashes[p];
+            if (endsWith(p, ".notes.json")) ++notes;
+            if (endsWith(p, ".label.json")) {
+                ++labels;
+                if (parseOrThrow(b, p).contains("base_label_sha256")) ++relabelledCount;
+            }
+        }
+        Json manifest = obj(
+            {{"schema", Json("mg.theory.fixture_manifest/2")},
+             {"definitions", obj({{"v1", obj({{"path", Json(DEFINITIONS)}, {"sha256", Json(V1_DEFINITIONS_SHA)}})},
+                                  {"v2", obj({{"path", Json(kV2DefinitionsPath)}, {"sha256", Json(in.definitionsV2Sha256)}})}})},
+             {"amendments", obj({{"A1", obj({{"path", Json(kV2Amendment1Path)}, {"sha256", Json(in.amendment1Sha256)}})},
+                                 {"A2", obj({{"path", Json(kV2Amendment2Path)}, {"sha256", Json(in.amendment2Sha256)}})}})},
+             {"base_manifest_sha256", Json(V1_MANIFEST_SHA)},
+             {"generator", obj({{"path", Json(GENERATOR)}, {"action", Json("theory write-v2")}})},
+             {"files", fileHashes},
+             {"set_sha256", Json(setHash(hashes))},
+             {"counts", obj({{"labels", Json(labels)},
+                             {"notes", Json(notes)},
+                             {"relabelled", Json(relabelledCount)},
+                             {"notes_corrected", Json(1)},
+                             {"new_passages", Json(static_cast<std::int64_t>(passages.size()))}})}});
+        files["manifest.json"] = dumpsIndent1(manifest);
+        return files;
+    } catch (const std::exception& e) {
+        return Result<FileMap>::fail("theory.fixtures.input", e.what());
+    }
+}
+
 }  // namespace mg::theory::fixtures

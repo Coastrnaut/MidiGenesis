@@ -41,4 +41,24 @@ std::string setHash(const std::map<std::string, std::string>& pathToSha256);
 // theory.fixtures.internal (a search past its restart limit or a worked example that disagrees with its text).
 Result<Generated> generateV1(const std::string& split, const std::string& definitionsSha256, int threads = 4);
 
+// MG-925: the fixed repository-relative input paths of version 2 (validity.py FIXTURES, V2_DEFINITIONS, V2_AMENDMENTS).
+inline constexpr const char* kV1FixturesDir = "tests/r6/theory/fixtures";
+inline constexpr const char* kV2DefinitionsPath = "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md";
+inline constexpr const char* kV2Amendment1Path =
+    "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md";
+inline constexpr const char* kV2Amendment2Path =
+    "docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md";
+
+struct V2Inputs {
+    FileMap v1Dev;  // file name -> bytes of every file in tests/r6/theory/fixtures/dev
+    std::string definitionsV2Sha256;
+    std::string amendment1Sha256;
+    std::string amendment2Sha256;
+};
+
+// MG-925: the version 2 set (validity.py build_v2): "dev/<file>" for the relabelled and new passages plus
+// "manifest.json", from committed bytes only. Error: theory.fixtures.input (an input that does not parse or a
+// relabelled label whose note list is missing).
+Result<FileMap> generateV2(const V2Inputs& inputs);
+
 }  // namespace mg::theory::fixtures
