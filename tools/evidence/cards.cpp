@@ -530,7 +530,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         std::optional<std::string> why;
         if (!e) why = "not in the experiments file";
         const Json res = (resOpt && pyTruthy(*resOpt)) ? *resOpt : Json::object();
-        const std::optional<std::string> disk = e ? fileSha256(folder / "result.json") : std::nullopt;
+        const std::optional<std::string> disk = e ? sha256File(folder / "result.json") : std::nullopt;
         std::vector<std::string> problems;
         for (const auto& p : reg["problems"].asArray()) {
             const std::string s = p.asString();
@@ -598,7 +598,7 @@ Json validityFold(const fs::path& root, const fs::path& studio) {
         f["source_result"] = Json(std::string(kResultsDir) + "/E-" + e->number + "/result.json");
         f["source_result_sha256"] = optStr(disk);
         f["source_side"] = side ? Json(std::string(kResultsDir) + "/E-" + e->number + "/" + sideName) : Json();
-        f["source_side_sha256"] = side ? optStr(fileSha256(sidePath)) : Json();
+        f["source_side_sha256"] = side ? optStr(sha256File(sidePath)) : Json();
         files.push(f);
         const Json& pr = res["primary"];
         const Json prim = pyTruthy(pr) ? pr : Json::object();
@@ -679,10 +679,10 @@ Json validityCheck(const fs::path& root, const fs::path& studio) {
     const Json& list = (*index)["files"];
     for (const auto& f : list.isArray() ? list.asArray() : std::vector<Json>{}) {
         const std::string entry = pyStr(f["entry"]), file = f["file"].asString();
-        const Json got = optStr(fileSha256(root / pathFromUtf8(file)));
+        const Json got = optStr(sha256File(root / pathFromUtf8(file)));
         if (!pyEqual(got, f["sha256"]))
             broken.push_back(entry + ": " + file + " sha256 " + pyStr(got) + " differs from the index's " + pyStr(f["sha256"]));
-        const Json src = optStr(fileSha256(root / pathFromUtf8(f["source_result"].asString())));
+        const Json src = optStr(sha256File(root / pathFromUtf8(f["source_result"].asString())));
         const auto rit = f["entry"].isString() ? reg.find(f["entry"].asString()) : reg.end();
         const Json regSha = rit != reg.end() ? std::as_const(rit->second)["result_sha256"] : Json();
         if (!pyEqual(src, f["source_result_sha256"]))
@@ -692,7 +692,7 @@ Json validityCheck(const fs::path& root, const fs::path& studio) {
             broken.push_back(entry + ": the registry's result_sha256 " + pyStr(regSha) + " differs from the folded " +
                              pyStr(f["source_result_sha256"]));
         if (pyTruthy(f["source_side"]) &&
-            !pyEqual(optStr(fileSha256(root / pathFromUtf8(f["source_side"].asString()))), f["source_side_sha256"]))
+            !pyEqual(optStr(sha256File(root / pathFromUtf8(f["source_side"].asString()))), f["source_side_sha256"]))
             broken.push_back(entry + ": " + pyStr(f["source_side"]) + " changed since the fold");
         if (!files.count(file)) order.push_back(file);
         files[file] = f["sha256"];

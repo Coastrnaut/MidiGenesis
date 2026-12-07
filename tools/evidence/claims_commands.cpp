@@ -11,10 +11,30 @@ namespace {
 
 fs::path absPath(const std::string& s) { return fs::absolute(pathFromUtf8(s)).lexically_normal(); }
 fs::path rootOf(const Args& a) { return absPath(a.value("root").value_or(".")); }
-fs::path outOf(const Args& a, const fs::path& root, const fs::path& def) { return a.value("out") ? absPath(*a.value("out")) : def; }
+fs::path outOf(const Args& a, const fs::path& def) { return a.value("out") ? absPath(*a.value("out")) : def; }
 
 void write(const fs::path& p, const std::string& data) {
     if (!atomicWrite(p, data)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + pathToUtf8(p.filename()));
+}
+
+// json.dumps(doc, sort_keys=True) with the default ", " and ": " separators, as claims and tables print.
+std::string pyDefault(const mg::Json& v) {
+    if (v.isObject()) {
+        std::string s = "{";
+        bool first = true;
+        for (const auto& [k, x] : v.asObject()) {
+            s += (first ? "" : ", ") + dumps(mg::Json(k), Form::CompactAscii) + ": " + pyDefault(x);
+            first = false;
+        }
+        return s + "}";
+    }
+    return dumps(v, Form::CompactAscii);
+}
+
+Outcome printed(mg::Json r) {
+    Outcome o = Outcome::ok(r);
+    o.text = pyDefault(r) + "\n";
+    return o;
 }
 
 Command make(const char* name, const char* summary, const char* schema, const char* usage) {
@@ -31,7 +51,7 @@ Command holmCommand() {
     Command c = make("claims holm", "adjust every claim family and the round level with Holm (evidence.py claims holm)",
                      "mg.evidence.claims.holm/1", "[--root DIR] [--out DIR]");
     c.run = [](const Args& a) {
-        const fs::path root = rootOf(a), out = outOf(a, root, root / kEvidenceRelease);
+        const fs::path root = rootOf(a), out = outOf(a, root / kEvidenceRelease);
         const mg::Json ft = familyTable(root);
         std::error_code ec;
         fs::create_directories(out, ec);
@@ -40,7 +60,7 @@ Command holmCommand() {
         r["outcome"] = mg::Json("family_table_written");
         r["families"] = mg::Json(static_cast<std::int64_t>(ft["families"].asArray().size()));
         r["round_level_m"] = ft["round_level"]["m"];
-        return Outcome::ok(r);
+        return printed(r);
     };
     return c;
 }
@@ -49,7 +69,7 @@ Command tableCommand() {
     Command c = make("claims table", "the claim table of every inventory reason (evidence.py claims table)",
                      "mg.evidence.claims.table/1", "[--root DIR] [--out DIR]");
     c.run = [](const Args& a) {
-        const fs::path root = rootOf(a), out = outOf(a, root, root / kEvidenceRelease);
+        const fs::path root = rootOf(a), out = outOf(a, root / kEvidenceRelease);
         const auto ft = readJson(out / "family-table.json");
         if (!ft) throw EvidenceError(kExitIo, "evidence.io.family_table", "family-table.json missing; run claims holm first");
         const mg::Json t = claimTable(root, *ft);
@@ -62,7 +82,7 @@ Command tableCommand() {
         r["outcome"] = mg::Json("claim_table_written");
         r["reasons"] = mg::Json(static_cast<std::int64_t>(t["reasons"].asArray().size()));
         r["round_level"] = rl;
-        return Outcome::ok(r);
+        return printed(r);
     };
     return c;
 }
@@ -80,7 +100,7 @@ Command renderCommand() {
     c.valueOptions.insert("family-table");
     c.run = [](const Args& a) {
         const fs::path root = rootOf(a);
-        const fs::path out = outOf(a, root, root / kEvidenceRelease / "tables");
+        const fs::path out = outOf(a, root / kEvidenceRelease / "tables");
         const fs::path ftPath = a.value("family-table") ? absPath(*a.value("family-table")) : root / kEvidenceRelease / "family-table.json";
         if (under(out, (root / "docs" / "lab" / "paper").lexically_normal()))
             throw EvidenceError(kExitUsage, "evidence.usage.paper",
@@ -101,7 +121,7 @@ Command renderCommand() {
         doc["numbers"] = mg::Json(static_cast<std::int64_t>(r.numbers));
         doc["outcome"] = mg::Json("tables_written");
         doc["tables"] = mg::Json(static_cast<std::int64_t>(r.tables));
-        return Outcome::ok(doc);
+        return printed(doc);
     };
     return c;
 }

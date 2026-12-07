@@ -17,6 +17,6 @@ std::string resultsMd(const mg::Json& reg);
 std::string resultsDump(const mg::Json& reg);  // registry.json bytes
 std::vector<std::string> resultsCheck(const fs::path& root);
 mg::Json resultsWrite(const fs::path& root);   // writes both files; {outcome, problems, written, entries}
-std::optional<std::string> fileSha256(const fs::path& p);  // evidence.sha256_file (None when not a file)
+std::optional<std::string> sha256File(const fs::path& p);  // evidence.sha256_file (None when not a file)
 
 }  // namespace mgevidence

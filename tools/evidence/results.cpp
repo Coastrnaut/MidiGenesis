@@ -49,7 +49,7 @@ std::string sortKey(std::string name) {
 
 }  // namespace
 
-std::optional<std::string> fileSha256(const fs::path& p) {
+std::optional<std::string> sha256File(const fs::path& p) {
     std::error_code ec;
     if (!fs::is_regular_file(p, ec)) return std::nullopt;
     const auto b = readBytes(p);
@@ -104,8 +104,8 @@ mg::Json resultsBuild(const fs::path& root) {
         row["mde"] = primary["mde"];
         row["reason"] = r["reason"];
         row["of_record"] = r["of_record"];
-        row["result_sha256"] = optStr(fileSha256(folder / "result.json"));
-        row["manifest_sha256"] = optStr(fileSha256(folder / "manifest.json"));
+        row["result_sha256"] = optStr(sha256File(folder / "result.json"));
+        row["manifest_sha256"] = optStr(sha256File(folder / "manifest.json"));
         rows.push(row);
     }
     std::set<std::string> known;

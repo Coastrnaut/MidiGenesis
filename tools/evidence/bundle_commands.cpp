@@ -10,6 +10,13 @@ namespace {
 
 fs::path absPath(const std::string& s) { return fs::absolute(pathFromUtf8(s)).lexically_normal(); }
 
+// json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) and a newline, as cleanroom and lineage print.
+Outcome unicode(mg::Json r) {
+    Outcome o = Outcome::ok(r);
+    o.text = dumps(o.result, Form::PrettyUnicode) + std::string(1, 10);
+    return o;
+}
+
 Command make(const char* name, const char* summary, const char* schema, const char* usage, std::size_t minPos,
              std::size_t maxPos) {
     Command c;
@@ -63,7 +70,7 @@ Command bundleCompareCommand() {
         if (!atomicWrite(report / "cleanroom-report.json", dumps(doc, Form::PrettyUnicode) + "\n") ||
             !atomicWrite(report / "cleanroom-report.md", cleanroomMd(doc)))
             throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the clean-room report");
-        return Outcome::ok(doc);
+        return unicode(doc);
     };
     return c;
 }
@@ -76,7 +83,7 @@ Command lineageWriteCommand() {
         const fs::path z = absPath(a.positional[0]);
         if (!a.value("tables")) throw EvidenceError(kExitUsage, "evidence.usage.tables", "lineage write needs --tables");
         const fs::path out = a.value("out") ? absPath(*a.value("out")) : z.parent_path() / "lineage";
-        return Outcome::ok(lineageWrite(z, absPath(*a.value("tables")), out));
+        return unicode(lineageWrite(z, absPath(*a.value("tables")), out));
     };
     return c;
 }
@@ -86,7 +93,7 @@ Command lineageQueryCommand() {
                      "mg.evidence.lineage.query/1", "ID [--lineage DIR]", 1, 1);
     c.valueOptions = {"lineage"};
     c.run = [](const Args& a) {
-        return Outcome::ok(lineageQuery(absPath(a.value("lineage").value_or("lineage")), a.positional[0]));
+        return unicode(lineageQuery(absPath(a.value("lineage").value_or("lineage")), a.positional[0]));
     };
     return c;
 }
@@ -100,7 +107,7 @@ Command lineageCheckCommand() {
         std::error_code ec;
         if (!fs::is_regular_file(z, ec))
             throw EvidenceError(kExitIo, "evidence.io.bundle", "bundle " + pathToUtf8(z.filename()) + " missing");
-        return Outcome::ok(lineageCheck(z, a.value("lineage") ? absPath(*a.value("lineage")) : z.parent_path() / "lineage"));
+        return unicode(lineageCheck(z, a.value("lineage") ? absPath(*a.value("lineage")) : z.parent_path() / "lineage"));
     };
     return c;
 }
