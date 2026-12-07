@@ -1144,3 +1144,12 @@ set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r
 add_test(NAME core.r7_campaign_identity COMMAND mg_core_tests r7_campaign_identity_check "${MG_FIXTURE_DIR}"
   "${CMAKE_CURRENT_BINARY_DIR}/r7_campaign_identity_work")
 set_tests_properties(core.r7_campaign_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_campaign_identity_check: OK" TIMEOUT 600)
+# MG-984 (Round 7 L1): portable-source scan of mg_core part 1 (src/core, midi, mgl, theory, export and their headers:
+# no Windows header, MSVC-only construct, Microsoft CRT name or unlisted platform macro; every checked standard name
+# has its header) with a planted self-test, plus the Windows dev-fixture output pins. A review aid: the Linux build
+# itself is first run by MG-993.
+mg_test_program(mg_core_tests r7_linux_build_check core_standalone/r7_linux_build_check.cpp)
+target_link_libraries(r7_linux_build_check PRIVATE mg_core)
+mg_apply_flags(r7_linux_build_check)
+add_test(NAME core.r7_linux_build_part1 COMMAND mg_core_tests r7_linux_build_check part1 "${PROJECT_SOURCE_DIR}" "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r7_linux_build_part1 PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
