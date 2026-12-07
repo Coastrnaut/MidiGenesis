@@ -2,7 +2,7 @@
 # tests/r7/linux_qt/host-pins.txt), a planted-pin self check so the comparison is not vacuous, the studio catalogs of both
 # hosts free of platform-dependent bytes on every platform (no CR, no ".exe", no drive letter, no backslash path; the
 # Windows catalog bytes are written to WORK for the Linux CI comparison), and the Linux-only host checks (MCP executable
-# path, bench host block, key-ring refusal), skipped with the reason "Linux only" elsewhere. FATAL_ERROR on any failure.
+# path, bench host block on Linux and macOS; key-ring refusal on Linux), skipped with the reason elsewhere. FATAL_ERROR on any failure.
 # Inputs: -DMG -DWS -DCORE -DMCP (binaries) -DPINS (pins file) -DFIXTURES (tests/fixtures) -DWORK (scratch dir)
 cmake_minimum_required(VERSION 3.25)
 foreach(_v MG WS CORE MCP PINS FIXTURES WORK)
@@ -18,6 +18,8 @@ set(_bin_midigenesis_studio_core "${CORE}")
 set(_bin_midigenesis_mcp "${MCP}")
 if(CMAKE_HOST_WIN32)
     set(_host windows)
+elseif(CMAKE_HOST_APPLE)
+    set(_host macos)
 else()
     set(_host linux)
 endif()
@@ -135,8 +137,9 @@ foreach(_pair "core;${CORE}" "ws;${WS}")
     endif()
 endforeach()
 
-# Linux-only host checks.
-if(_host STREQUAL "linux")
+# POSIX host checks (Linux and macOS): MCP executable path and bench host block. The key-ring refusal is Linux only,
+# because macOS has the Keychain store (docs/lab/macos.md MAC-SEC-001).
+if(_host STREQUAL "linux" OR _host STREQUAL "macos")
     execute_process(COMMAND "${MCP}" --print-config mcp-json OUTPUT_VARIABLE _o RESULT_VARIABLE _rc)
     string(REGEX MATCH "\"command\" *: *\"([^\"]*)\"" _m "${_o}")
     set(_exe "${CMAKE_MATCH_1}")
@@ -145,7 +148,8 @@ if(_host STREQUAL "linux")
     else()
         message(STATUS "OK mcp executable ${_exe}")
     endif()
-    execute_process(COMMAND "${CORE}" studio bench run --params "{\"warmup\":0,\"iterations\":1}" --json
+    # The bench schema needs at least 2 measured iterations (one is never a timing); smoke grid, no warm-up.
+    execute_process(COMMAND "${CORE}" studio bench run --params "{\"grid\":\"smoke\",\"warmup\":0,\"iterations\":2}" --json
                     OUTPUT_VARIABLE _o RESULT_VARIABLE _rc WORKING_DIRECTORY "${WORK}")
     string(REGEX MATCH "\"os\" *: *\"([^\"]*)\"" _m "${_o}")
     set(_os "${CMAKE_MATCH_1}")
@@ -158,16 +162,20 @@ if(_host STREQUAL "linux")
     else()
         message(STATUS "OK bench host: ${_os}, ${_cpus} processors, peak ${_peak} bytes")
     endif()
-    execute_process(COMMAND "${WS}" studio keys list --json OUTPUT_VARIABLE _o ERROR_VARIABLE _e RESULT_VARIABLE _rc
-                    WORKING_DIRECTORY "${WORK}")
-    if(_rc EQUAL 0 OR NOT "${_o}${_e}" MATCHES "studio\.host\.no_key_store")
-        list(APPEND _failures "studio keys list did not refuse with studio.host.no_key_store (rc ${_rc})")
+    if(_host STREQUAL "linux")
+        execute_process(COMMAND "${WS}" studio keys list --json OUTPUT_VARIABLE _o ERROR_VARIABLE _e RESULT_VARIABLE _rc
+                        WORKING_DIRECTORY "${WORK}")
+        if(_rc EQUAL 0 OR NOT "${_o}${_e}" MATCHES "studio\.host\.no_key_store")
+            list(APPEND _failures "studio keys list did not refuse with studio.host.no_key_store (rc ${_rc})")
+        else()
+            message(STATUS "OK studio keys list refused with studio.host.no_key_store")
+        endif()
     else()
-        message(STATUS "OK studio keys list refused with studio.host.no_key_store")
+        message(STATUS "SKIP Linux only: key-ring refusal (macOS has the Keychain store)")
     endif()
 else()
     foreach(_case "mcp executable path" "bench host block" "key-ring refusal")
-        message(STATUS "SKIP Linux only: ${_case}")
+        message(STATUS "SKIP Linux and macOS only: ${_case}")
     endforeach()
 endif()
 
