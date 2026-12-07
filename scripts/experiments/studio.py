@@ -1542,11 +1542,6 @@ class api:
         return client.call("lab arm", *words, **given(locals()))
 
     @staticmethod
-    def lab_check_set(client, *words, frozen: str = None, manifest: str = None, recorded: str = None,
-                      regenerate_from: str = None, **host) -> Result:
-        return client.call("lab check-set", *words, **given(locals()))
-
-    @staticmethod
     def lab_critic_ablation(client, *words, branch: str = None, budget: str = None, compile_seed: str = None,
                             seeds: str = None, song: str = None, **host) -> Result:
         return client.call("lab critic-ablation", *words, **given(locals()))
@@ -1751,8 +1746,27 @@ class api:
         return client.call("theory export-notes", *words, **given(locals()))
 
     @staticmethod
-    def theory_key(client, *words, bass_weight: str = None, batch: bool = None, branch: str = None,
-                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None, **host) -> Result:
+    def theory_fixtures_check(client, *words, no_regenerate: bool = None, root: str = None, self_test: bool = None,
+                              **host) -> Result:
+        return client.call("theory fixtures check", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_check_definitions(client, *words, root: str = None, self_test: bool = None, **host) -> Result:
+        return client.call("theory fixtures check-definitions", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_generate(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
+                                 root: str = None, split: str = None, version: int = None, **host) -> Result:
+        return client.call("theory fixtures generate", *words, **given(locals()))
+
+    @staticmethod
+    def theory_fixtures_write_manifest(client, *words, out: str = None, overwrite: bool = None, root: str = None,
+                                       **host) -> Result:
+        return client.call("theory fixtures write-manifest", *words, **given(locals()))
+
+    @staticmethod
+    def theory_key(client, *words, bass_weight: str = None, branch: str = None, mode: str = None, profile: str = None,
+                   **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
 
     @staticmethod
@@ -1776,18 +1790,8 @@ class api:
         return client.call("toolsafety propose-only", *words, **given(locals()))
 
     @staticmethod
-    def validity_critique_set_check(client, *words, set: str = None, templates: str = None, **host) -> Result:
-        return client.call("validity critique-set check", *words, **given(locals()))
-
-    @staticmethod
-    def validity_critique_set_write(client, *words, facts: str = None, out: str = None, overwrite: bool = None,
-                                    templates: str = None, **host) -> Result:
-        return client.call("validity critique-set write", *words, **given(locals()))
-
-    @staticmethod
     def validity_levels(client, *words, branch: str = None, construct: str = None, levels: str = None,
-                        metrics: str = None, min_clusters: str = None, recorded: str = None, stratum: str = None,
-                        summary: str = None, **host) -> Result:
+                        metrics: str = None, **host) -> Result:
         return client.call("validity levels", *words, **given(locals()))
 
     @staticmethod
@@ -1800,17 +1804,6 @@ class api:
                              metrics: str = None, out: str = None, overwrite: bool = None, relation: str = None,
                              **host) -> Result:
         return client.call("validity metamorphic", *words, **given(locals()))
-
-    @staticmethod
-    def validity_paraphrase_audit(client, *words, briefs: str = None, paraphrases: str = None, sidecars: str = None,
-                                  **host) -> Result:
-        return client.call("validity paraphrase-audit", *words, **given(locals()))
-
-    @staticmethod
-    def validity_plan_fields(client, *words, a: str = None, announced: str = None, b: str = None, genre_a: str = None,
-                             genre_b: str = None, genre_probe: str = None, probe: str = None, targets: str = None,
-                             text: str = None, **host) -> Result:
-        return client.call("validity plan-fields", *words, **given(locals()))
 # END generated studio api
 
 

@@ -344,8 +344,9 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                       "list", "fixes",   // MG-751: mgl diagnostics --list, mgl validate --fixes
                                       "key-report",      // MG-889: lab arm --key-report
                                       "originality-screen",  // MG-893: export --originality-screen
-                                      "batch",      // MG-928: theory key --batch
-                                      "composite"};  // MG-895: studio analyze --composite
+                                      "batch",           // MG-928: theory key --batch
+                                      "composite",       // MG-895: studio analyze --composite
+                                      "no-regenerate", "self-test"};  // MG-926: theory fixtures check
 
 struct Parsed {
     std::vector<std::string> words;
@@ -693,17 +694,16 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
             for (const char* k : {"classes", "sizes", "arms", "mapping"})  // MG-748: critique counterfactual
                 if (p.has(k)) params[k] = p.get(k);
-            // MG-927..929 (Round 7 G5b): validity critique-set, paraphrase-audit, plan-fields, levels --summary, theory key
-            // --batch, lab check-set.
-            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"templates", "templates"}, {"set", "set"}, {"briefs", "briefs"},
-                                           {"paraphrases", "paraphrases"}, {"sidecars", "sidecars"}, {"a", "a"}, {"b", "b"}, {"genre-a", "genre_a"},
-                                           {"genre-b", "genre_b"}, {"probe", "probe"}, {"genre-probe", "genre_probe"}, {"targets", "targets"},
-                                           {"text", "text"}, {"announced", "announced"}, {"inputs", "inputs"}, {"estimator", "estimator"},
-                                           {"summary", "summary"}, {"recorded", "recorded"}, {"stratum", "stratum"},
-                                           {"min-clusters", "min_clusters"}, {"manifest", "manifest"}, {"regenerate-from", "regenerate_from"},
-                                           {"frozen", "frozen"}})
-                if (p.has(opt)) params[key] = p.get(opt);
-            if (p.has("batch")) params["batch"] = true;
+                                      "batch",           // MG-928: theory key --batch
+            // MG-924..926: theory fixtures generate | check | check-definitions | write-manifest.
+            for (const char* k : {"split", "definitions", "root"})
+                if (p.has(k)) params[k] = p.get(k);
+            if (row->name.rfind("theory fixtures", 0) == 0 && p.has("version")) {
+                auto j = Json::parse(p.get("version"));
+                params["version"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("version"));
+            }
+            if (p.has("no-regenerate")) params["no_regenerate"] = true;
+            if (p.has("self-test")) params["self_test"] = true;
             if (p.has("tools")) params["tools"] = p.get("tools");  // MG-698: toolsafety fuzz
             if (p.has("per-tool")) {
                 auto j = Json::parse(p.get("per-tool"));
