@@ -972,7 +972,7 @@ compare two Standard MIDI Files: the first differing event (--what events), the 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `added`, `diffs`, `drop_items`, `exact`, `f1`, `first_difference`, `identical`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `outcome`, `reported`, `schema`, `tempo_identical`, `unreported`, `what`
+- Answer fields: `added`, `diffs`, `drop_items`, `exact`, `f1`, `identical`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `outcome`, `reported`, `schema`, `tempo_identical`, `unreported`, `what`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio smf write
@@ -981,7 +981,7 @@ write a Standard MIDI File from JSON: a dumped song (events layout), notes rebui
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bytes`, `from`, `layout`, `like`, `notes`, `out`, `schema`, `sha256`, `tracks`, `written`
+- Answer fields: `bytes`, `from`, `layout`, `notes`, `out`, `schema`, `sha256`, `tracks`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio mgl ablate
@@ -990,7 +990,7 @@ the E02 ablation of an MGL plan as text (full, flat, looped, no-theme, no-regist
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bytes`, `input`, `kind`, `out`, `outcome`, `schema`, `sections_after`, `sections_before`, `sha256`, `status`, `written`
+- Answer fields: `bytes`, `input`, `kind`, `outcome`, `schema`, `sections_after`, `sections_before`, `status`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio plan set
@@ -999,7 +999,7 @@ set one parameter of an MGL plan as text, as E03 edit_plan does (density, energy
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bytes`, `changed`, `energy`, `input`, `out`, `param`, `probe`, `probe_track`, `schema`, `section`, `sha256`, `value`, `written`
+- Answer fields: `bytes`, `changed`, `input`, `out`, `param`, `probe`, `schema`, `sha256`, `value`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio lab control
@@ -1017,5 +1017,5 @@ write an E64 graded perturbation of a song (displace, transpose-top, jitter at s
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bytes`, `input`, `kind`, `level`, `moved`, `out`, `outcome`, `pair`, `plan`, `schema`, `seed`, `sha256`, `status`, `strength`, `written`
+- Answer fields: `bytes`, `input`, `kind`, `moved`, `outcome`, `schema`, `status`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused

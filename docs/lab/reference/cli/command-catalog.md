@@ -13413,9 +13413,7 @@ Parameter schema:
       "type": "boolean"
     }
   },
-  "required": [
-    "input"
-  ],
+  "required": [],
   "type": "object"
 }
 ```
@@ -13578,6 +13576,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "first_difference (events) is an object, or null when the files are identical",
   "properties": {
     "added": {
       "type": "integer"
@@ -13597,7 +13596,6 @@ Output schema (`result`):
     "f1": {
       "type": "object"
     },
-    "first_difference": {},
     "identical": {
       "type": "boolean"
     },
@@ -13722,6 +13720,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "like is {name, sha256} of --like, or null without it",
   "properties": {
     "bytes": {
       "type": "integer"
@@ -13744,7 +13743,6 @@ Output schema (`result`):
     "layout": {
       "type": "string"
     },
-    "like": {},
     "notes": {
       "type": "integer"
     },
@@ -13836,7 +13834,6 @@ Parameter schema:
     }
   },
   "required": [
-    "input",
     "kind",
     "out"
   ],
@@ -13848,6 +13845,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "out and sha256 are strings, or null when not_applicable, when nothing is written",
   "properties": {
     "bytes": {
       "type": "integer"
@@ -13870,7 +13868,6 @@ Output schema (`result`):
     "kind": {
       "type": "string"
     },
-    "out": {},
     "outcome": {
       "enum": [
         "ablated",
@@ -13890,7 +13887,6 @@ Output schema (`result`):
     "sections_before": {
       "type": "integer"
     },
-    "sha256": {},
     "status": {
       "enum": [
         "ablated",
@@ -13910,8 +13906,6 @@ Output schema (`result`):
     "input",
     "sections_before",
     "sections_after",
-    "out",
-    "sha256",
     "bytes",
     "written"
   ],
@@ -13994,7 +13988,6 @@ Parameter schema:
     }
   },
   "required": [
-    "input",
     "param",
     "value",
     "out"
@@ -14007,6 +14000,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "energy (number), section (string) and probe_track (string) are null when not given or not added",
   "properties": {
     "bytes": {
       "type": "integer"
@@ -14022,7 +14016,6 @@ Output schema (`result`):
       },
       "type": "array"
     },
-    "energy": {},
     "input": {
       "properties": {
         "name": {
@@ -14047,14 +14040,12 @@ Output schema (`result`):
     "probe": {
       "type": "boolean"
     },
-    "probe_track": {},
     "schema": {
       "enum": [
         "mg.plan.set/1"
       ],
       "type": "string"
     },
-    "section": {},
     "sha256": {
       "type": "string"
     },
@@ -14069,10 +14060,7 @@ Output schema (`result`):
     "schema",
     "param",
     "value",
-    "energy",
-    "section",
     "probe",
-    "probe_track",
     "changed",
     "input",
     "out",
@@ -14285,7 +14273,6 @@ Parameter schema:
     }
   },
   "required": [
-    "input",
     "kind",
     "out"
   ],
@@ -14297,6 +14284,7 @@ Output schema (`result`):
 
 ```json
 {
+  "description": "plan ({name, sha256}) and pair (swap), level, strength and seed (graded kinds), out and sha256 (written) are null when they do not apply",
   "properties": {
     "bytes": {
       "type": "integer"
@@ -14319,11 +14307,9 @@ Output schema (`result`):
     "kind": {
       "type": "string"
     },
-    "level": {},
     "moved": {
       "type": "integer"
     },
-    "out": {},
     "outcome": {
       "enum": [
         "perturbed",
@@ -14331,16 +14317,12 @@ Output schema (`result`):
       ],
       "type": "string"
     },
-    "pair": {},
-    "plan": {},
     "schema": {
       "enum": [
         "mg.lab.perturb/1"
       ],
       "type": "string"
     },
-    "seed": {},
-    "sha256": {},
     "status": {
       "enum": [
         "perturbed",
@@ -14348,7 +14330,6 @@ Output schema (`result`):
       ],
       "type": "string"
     },
-    "strength": {},
     "written": {
       "type": "boolean"
     }
@@ -14359,14 +14340,7 @@ Output schema (`result`):
     "status",
     "outcome",
     "input",
-    "plan",
-    "pair",
-    "level",
-    "strength",
-    "seed",
     "moved",
-    "out",
-    "sha256",
     "bytes",
     "written"
   ],
