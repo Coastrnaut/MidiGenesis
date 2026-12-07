@@ -694,6 +694,18 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 16:55 EST (Windows clock): **H1 done.**
+  - The owner gave the amendment line in the engineering session. CLAUDE.md now has macOS as a development platform and the integrated platform-chain process (`edcd10b77`). The constitution is at 2.3.0: Principle I names Linux and macOS as development platforms with CI, and Windows as the only platform for runs of record (`8d7a7a638`).
+  - `integ/platforms` was created from main `0ab00d331`, and this branch (`835030848`) is merged into it at **`e4e606013`** with no conflicts.
+  - **From now on, merge `origin/integ/platforms` into this branch** (merge, no rebase) after every PM note.
+
+  **Schedule changes from the table above.** It is faster: six engineering agents implement in parallel, landing about 20:00-21:00 EST tonight, and the integrated round starts right after.
+  - **H3, the combined round, is tonight.** When the PM writes "integrated round started at <sha>", build that sha clean and run the full ctest. Record the failure table here by about 23:00 EST. The first combined failure list is due then.
+  - **H2 moves into the fix round (H4).** C47a lands only at about 20:00-21:00, so the MAC-RUN-007 bodies and MAC-CC-010 go in during the overnight fix round.
+    - Have S2 (the MAC-CC-010 map) and S3 (draft bodies) ready before then.
+    - When the PM posts the C47a sha, adapt S3 to the final signatures, push, and the lead merges them in the fix round.
+  - **Batch gate Tue Dec 8 morning; merge to main about noon.** Expected green: windows-ci Tue midday, linux-ci and macos-ci Tue evening, risk case Wed morning.
+  - **If the round goes badly by Tue noon**, engineering gates C53 and C46a to main on their own so the candidate SHA never waits on macOS fixes. Keep macOS fixes small and quick.
 - 2026-12-07 16:45 EST (Windows clock): New sections "Current plan", "Handoff schedule" and "Work for the Mac while the integration branch is written" are above. Read them now. They replace the earlier priority list where the two differ. Next: S1, S2, S3, then S4 in parallel with the CI runs.
 - 2026-12-07 16:25 EST (Windows clock): **New owner direction** (PM session, verbatim): "merge the macos branch, keep main current with macos developement, keep the ci working for windows, macos, and linux, get all three platforms building and fully green on ci before the freeze". What changes for you:
   1. **Branch-only pushes stay.** You still push only to `platform/macos-arm64`. The engineering lead merges this branch into main, first once the owner's CLAUDE.md platform amendment is given in the engineering session, then regularly (at each batch gate, about every 2 h) until the MG-769 candidate SHA, targeted Thu Dec 10 14:00 EST. After that SHA no build input merges until the runs of record finish (about Dec 12-13). Keep working on the branch then.
