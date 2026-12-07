@@ -104,8 +104,11 @@ links a network library (must fail with the item named).
 
 - **FR-001**: The repository MUST build a tooling executable `mg_evidence` from tools/evidence with the normal presets;
   it is never installed and is a separate tool from mg_ledger.
-- **FR-002**: `mg_evidence` MUST link only mg_core (and the C++ runtime); the configure-time Qt-free guard
-  (`mg_assert_qt_free`) MUST run on it and stop the configure when its link closure reaches Qt or a network library.
+- **FR-002**: `mg_evidence` MUST link only mg_core and the repository tooling's process helper library mg_ledger_lib
+  (which itself links nothing; reused so git and programs start through the one allowlisted launch site), plus the C++
+  runtime; the configure-time Qt-free guard (`mg_assert_qt_free`) MUST run on it and stop the configure when its link
+  closure reaches Qt or a network library. Code under tools/evidence uses portable standard C++ only (no Windows-only
+  header or call), so the Linux builds need no change.
 - **FR-003**: `mg_evidence --help --json` MUST print one envelope `{"schema": "mg.evidence.cli/1", "command": "help",
   "ok": true, "result": {...}}` listing each registered command (name, summary, output schema id), the exit-code table
   and the tool version; `--help` alone MUST print usage text.
@@ -117,8 +120,9 @@ links a network library (must fail with the item named).
   `pretty` (`json.dumps(indent=2, sort_keys=True) + "\n"`), `compact` (`separators=(",", ":"), sort_keys=True,
   ensure_ascii=False`) and `compact-ascii` (`separators=(",", ":"), sort_keys=True`, ASCII escapes), including Python
   float `repr` and integer text.
-- **FR-007**: (stdout binary, LF only) The sample command `mg_evidence canon FILE [--form pretty|compact|compact-ascii]` MUST print the file in
-  the chosen form (default `pretty`); its output MUST be byte-identical on repeat.
+- **FR-007**: The sample command `mg_evidence canon FILE [--form pretty|compact|compact-ascii]` MUST print the file in
+  the chosen form (default `pretty`); stdout is written in binary with LF line ends only, and the output MUST be
+  byte-identical on repeat.
 - **FR-008**: The tool MUST provide shared helpers later commands use: sha256 of bytes and files (raw and CRLF-to-LF),
   reading and writing files as bytes, atomic writes (temporary file then rename), and running git and other programs
   with captured output and exit code through one process helper (no shell, arguments passed as a list).
@@ -126,7 +130,7 @@ links a network library (must fail with the item named).
   MUST name it.
 - **FR-010**: CTest MUST register `evidence.r7_skeleton` (help listing, envelope, exit codes, canonical forms against
   hand-written expected files, repeat identity) and `governance.r7_evidence_no_qt` (real target passes, planted Qt and
-  network targets refused).
+  network targets refused); each prints `<test name without prefix>: OK` as its pass line, which CTest matches.
 - **FR-011**: The tool MUST make no network connection and read no file under out/r6-holdout or its backup; tests use
   planted fixtures only.
 - **FR-012**: Results MUST contain no clock time, host name or absolute path outside an explicit `environment` block.
