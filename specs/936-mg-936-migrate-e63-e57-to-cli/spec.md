@@ -177,7 +177,7 @@ paths, and the pinned behaviours of both rows.
   oracle commit, inputs and classes, per-field verdicts, the constants census, the failure-path cases and the proposed
   path-map rows; S estimates, sealed brief text, holdout content and absolute paths are never written into them.
 - **FR-012**: Comparisons MUST use only D, S and P inputs; never the sealed briefs, out/r6-holdout or its backup, a
-  registered run, or a provider call; E57's LLM arms come only from recorded or synthetic cells and mocks never count as
+  registered run, or a provider call; E57's LLM arms come only from synthetic fixture cells in this feature's runs and mocks never count as
   real models.
 - **FR-013**: The steps file and the analysis' own files MUST name sealed briefs by id only; no new file in the run
   folder may hold sealed brief text.
