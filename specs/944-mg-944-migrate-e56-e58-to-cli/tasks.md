@@ -24,6 +24,7 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
   (`studio corpus census|read`), MG-923 (key_met core rule), G7a/G7b stats (`xstats::hodgesLehmann`, `mean`, `pyRound6`),
   G1, G6 and G4 are on the branch; otherwise record a divergence note in
   specs/944-mg-944-migrate-e56-e58-to-cli/quickstart.md and wait for the missing piece
+  Note (2026-12-07): parked, open: MG-913 was not on main when the group started (it reached main at c4cffbeea later); see quickstart.md "Implementation record".
 - [ ] T002 Re-verify the emitter citations of research.md U6 (src/cli/studio_core.cpp:327-331,
   src/analysis/brief_adherence.cpp:687-690/735/740/813, src/evolution/lab_commands.cpp:509) on the merged revision, add
   the `metrics` `result.values` and critique-loop inner-key citations, and update
