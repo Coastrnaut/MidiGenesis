@@ -215,11 +215,12 @@ same exits (0, 7 freeze_mismatch, 7 fixture_mismatch) and the same results/run.j
   kind, expected and actual values.
 - **FR-010**: After the analysis step the tool MUST apply the cluster-count gate and the result rules through the
   MG-915 `result check` library, in run_experiment.py's order (analysis error, cluster gate, invalid result). It MUST
-  then write result.json (the entry fields added as `finish` adds them) and manifest.json (the run_experiment.py
-  manifest document with every field, including checks, studio_calls, exclusions, songs, recorded_inputs and the reuse
-  key) and print `outcome: <outcome>[: reason]`. Exit codes are 0, 5 or 7 as run_experiment.py returns them. Rendering
-  (result.md, the wording guard, the generated deviation report in deviations.md, raw_tables and the evidence-dir
-  copy) is MG-952 and runs inside this finish.
+  then write result.json (the entry fields added as `finish` adds them) and build the run manifest document (the
+  run_experiment.py manifest with every field, including checks, studio_calls, exclusions, songs, recorded_inputs and
+  the reuse key), and decide the exit code (0, 5 or 7 as run_experiment.py returns them). The rest of the finish is
+  MG-952, run in run_experiment.py's order inside the same command: result.md, the wording guard, deviations.md with
+  the generated report, raw_tables, writing manifest.json, the evidence-dir copy and the `outcome:` line. MG-951's
+  run-folder comparison therefore runs on the group branch with MG-952 in place.
 - **FR-011** (research condition 10): every key the tool reads from studio output MUST be classed required or optional
   from its emitter, with the src file:line in the contract:
   - Studio envelope: `ok` is required; `error.code` is optional.
