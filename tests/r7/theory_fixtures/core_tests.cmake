@@ -16,3 +16,10 @@ target_link_libraries(r7_theory_fixtures_v2_check PRIVATE mg_core)
 mg_apply_flags(r7_theory_fixtures_v2_check)
 add_test(NAME core.r7_theory_fixtures_v2 COMMAND mg_core_tests r7_theory_fixtures_v2_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r7_theory_fixtures_v2 PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_v2_check: OK" TIMEOUT 300)
+# MG-926: core.r7_theory_fixtures_check (check passes, planted byte reason, both self tests, definitions,
+# write-manifest byte-identical to the committed manifest and dev files).
+mg_test_program(mg_core_tests r7_theory_fixtures_check "${_mg_g5a_dir}/r7_theory_fixtures_check.cpp")
+target_link_libraries(r7_theory_fixtures_check PRIVATE mg_core)
+mg_apply_flags(r7_theory_fixtures_check)
+add_test(NAME core.r7_theory_fixtures_check COMMAND mg_core_tests r7_theory_fixtures_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_theory_fixtures_check PROPERTIES PASS_REGULAR_EXPRESSION "r7_theory_fixtures_check: OK" TIMEOUT 900)
