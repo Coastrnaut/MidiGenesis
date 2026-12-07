@@ -6,14 +6,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the before state: `git diff main -- .github/workflows/windows-ci.yml` is empty and the forbidden patterns of research.md R5 have no match in CMakePresets.json and tests/r7/linux* (note in specs/993-mg-993-linux-ci-job/evidence.md)
+- [X] T001 Record the before state: `git diff main -- .github/workflows/windows-ci.yml` is empty and the forbidden patterns of research.md R5 have no match in CMakePresets.json and tests/r7/linux* (note in specs/993-mg-993-linux-ci-job/evidence.md)
 
 ## Phase 2: User Story 1 - Linux job (P1)
 
 **Goal**: every push builds and tests on Linux. **Independent test**: the workflow matches contracts/linux-ci-job.md; first run on main (lead).
 
-- [ ] T002 [US1] Write .github/workflows/linux-ci.yml per contracts/linux-ci-job.md: name linux-ci, windows-ci's triggers and paths-ignore, `permissions: contents: read`, concurrency `linux-ci-${{ github.ref }}`, one job on `ubuntu-latest`, `timeout-minutes: 180`, env `QT_QPA_PLATFORM: offscreen`; steps checkout (fetch-depth 0), apt packages (research.md R2), Qt 6.8.3 linux_gcc_64 with qtmultimedia (cache), compiler cache only when sccache is on PATH (log both cases), configure linux-gcc, build linux-gcc-release, determinism step, windows_only skip report from build/linux-gcc/windows_only/registry.tsv, the rest of the suite, logs artifact; no continue-on-error, no secrets
-- [ ] T003 [US1] Review the workflow text: no tab characters, two-space block indentation as in windows-ci, every `${{ }}` expression closed, every step has `name`; record in evidence.md
+- [X] T002 [US1] Write .github/workflows/linux-ci.yml per contracts/linux-ci-job.md: name linux-ci, windows-ci's triggers and paths-ignore, `permissions: contents: read`, concurrency `linux-ci-${{ github.ref }}`, one job on `ubuntu-latest`, `timeout-minutes: 180`, env `QT_QPA_PLATFORM: offscreen`; steps checkout (fetch-depth 0), apt packages (research.md R2), Qt 6.8.3 linux_gcc_64 with qtmultimedia (cache), compiler cache only when sccache is on PATH (log both cases), configure linux-gcc, build linux-gcc-release, determinism step, windows_only skip report from build/linux-gcc/windows_only/registry.tsv, the rest of the suite, logs artifact; no continue-on-error, no secrets
+- [X] T003 [US1] Review the workflow text: no tab characters, two-space block indentation as in windows-ci, every `${{ }}` expression closed, every step has `name`; record in evidence.md
 
 ## Phase 3: User Story 2 - Custody guard (P1)
 
