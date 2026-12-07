@@ -10,42 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every one of the eight files listed with its CTest name, pass condition, subject and new form? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the T2 properties to be preserved listed, including skip condition and ENVIRONMENT keys? [Completeness, Spec §FR-001, §FR-011]
-- [ ] CHK003 Are the allowed sources of expected values stated for these oracles, including the byte-unchanged fixtures? [Completeness, Spec §FR-003]
-- [ ] CHK004 Is the evidence required in each removal commit enumerated? [Completeness, Spec §US3, §FR-008]
-- [ ] CHK005 Is the pending-list update of the no-Python check required with each deletion? [Completeness, Spec §FR-008]
+- [x] CHK001 Is every one of the eight files listed with its CTest name, pass condition, subject and new form? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the T2 properties to be preserved listed, including skip condition and ENVIRONMENT keys? [Completeness, Spec §FR-001, §FR-011]
+- [x] CHK003 Are the allowed sources of expected values stated for these oracles, including the byte-unchanged fixtures? [Completeness, Spec §FR-003]
+- [x] CHK004 Is the evidence required in each removal commit enumerated? [Completeness, Spec §US3, §FR-008]
+- [x] CHK005 Is the pending-list update of the no-Python check required with each deletion? [Completeness, Spec §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the assertion count rule defined, and is the relation between the provisional floor and the declared count unambiguous? [Clarity, Spec §FR-004, Plan research R6]
-- [ ] CHK007 Is deviation D1 (guard change for the schema oracle) described with its reason and where it is recorded? [Clarity, Spec §Edge Cases, §Key Entities]
-- [ ] CHK008 Is deviation D2 stated with its default outcome, its decision owner and its timing relative to the gate? [Clarity, Spec §FR-007, §Clarifications]
-- [ ] CHK009 Is the mapping of the reconcile guard assertions (empty Python tool list) defined so no assertion is dropped? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is the assertion count rule defined, and is the relation between the provisional floor and the declared count unambiguous? [Clarity, Spec §FR-004, Plan research R6]
+- [x] CHK007 Is deviation D1 (guard change for the schema oracle) described with its reason and where it is recorded? [Clarity, Spec §Edge Cases, §Key Entities]
+- [x] CHK008 Is deviation D2 stated with its default outcome, its decision owner and its timing relative to the gate? [Clarity, Spec §FR-007, §Clarifications]
+- [x] CHK009 Is the mapping of the reconcile guard assertions (empty Python tool list) defined so no assertion is dropped? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the user story acceptance scenarios consistent with D2 (the adapter oracles may stay Python)? [Consistency, Spec §US2, §FR-007]
-- [ ] CHK011 Does the acceptance regex in the success criteria cover all eight CTest names, including the one the plan entry omitted? [Consistency, Spec §SC-001]
-- [ ] CHK012 Are the registration locations in the plan consistent with the clarification that tests stay in place except D1? [Consistency, Plan §Summary, Spec §Clarifications]
+- [x] CHK010 Are the user story acceptance scenarios consistent with D2 (the adapter oracles may stay Python)? [Consistency, Spec §US2, §FR-007]
+- [x] CHK011 Does the acceptance regex in the success criteria cover all eight CTest names, including the one the plan entry omitted? [Consistency, Spec §SC-001]
+- [x] CHK012 Are the registration locations in the plan consistent with the clarification that tests stay in place except D1? [Consistency, Plan §Summary, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Is the OK-line rule stated for every converted test, with the exit-status exception for the baseline tool test explained? [Measurability, Spec §FR-006]
-- [ ] CHK014 Are the success criteria countable (property differences, map rows, mutation failures, removed files)? [Measurability, Spec §SC-002..SC-005]
+- [x] CHK013 Is the OK-line rule stated for every converted test, with the exit-status exception for the baseline tool test explained? [Measurability, Spec §FR-006]
+- [x] CHK014 Are the success criteria countable (property differences, map rows, mutation failures, removed files)? [Measurability, Spec §SC-002..SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Are the planted cases of each old harness required to carry over (schema negative fixtures, timeline patterns, baseline mutations, fault phases)? [Coverage, Spec §FR-005]
-- [ ] CHK016 Is child-process clean-up required on failure paths for the CLI check? [Edge Case, Spec §FR-009]
-- [ ] CHK017 Is the non-ASCII path case of the CLI check addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the skip behaviour of the baseline tool test (tool variable unset) specified? [Edge Case, Spec §Edge Cases, §FR-006]
+- [x] CHK015 Are the planted cases of each old harness required to carry over (schema negative fixtures, timeline patterns, baseline mutations, fault phases)? [Coverage, Spec §FR-005]
+- [x] CHK016 Is child-process clean-up required on failure paths for the CLI check? [Edge Case, Spec §FR-009]
+- [x] CHK017 Is the non-ASCII path case of the CLI check addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK018 Is the skip behaviour of the baseline tool test (tool variable unset) specified? [Edge Case, Spec §Edge Cases, §FR-006]
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK019 Are the custody, offline and Qt-free core constraints stated? [Security, Spec §FR-010]
-- [ ] CHK020 Is the dependency on MG-966 and the main-snapshot baseline (chore C31) documented? [Dependency, Spec §Assumptions]
-- [ ] CHK021 Is it stated how the D2 question reaches research without holding the group? [Dependency, Gap]
+- [x] CHK019 Are the custody, offline and Qt-free core constraints stated? [Security, Spec §FR-010]
+- [x] CHK020 Is the dependency on MG-966 and the main-snapshot baseline (chore C31) documented? [Dependency, Spec §Assumptions]
+- [x] CHK021 Is it stated how the D2 question reaches research without holding the group? [Dependency, Gap]
 
 ## Notes
 

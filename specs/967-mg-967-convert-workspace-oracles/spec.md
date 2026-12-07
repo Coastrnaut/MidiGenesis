@@ -63,8 +63,9 @@ subject; no converted source includes a workspace header or links a workspace li
 
 **Acceptance Scenarios**:
 
-1. **Given** the registrations, **When** the allow-list check runs, **Then** each lists its subject (for example
-   `src/workspace` headers and `mg_workspace_qt` for the SQLite and fault oracles) and none includes or links it.
+1. **Given** the registrations of the converted oracles (schema and envelope; SQLite and fault only if D2 is accepted),
+   **When** the allow-list check runs, **Then** each lists its subject (for example `src/workspace` headers and
+   `mg_workspace_qt`) and none includes or links it.
 2. **Given** the envelope oracle, **When** it recomputes component names, **Then** it uses the test-only sha256 over
    `mgblob1 <kind> <size>\0` plus bytes, never the core sha256.
 
@@ -138,7 +139,8 @@ property comparison, and its line is dropped from the pending list of `governanc
   src/workspace code or mg_workspace_qt. Because the only SQLite build available to C++ tests is the Qt driver's build
   that the adapter itself writes with, these two files MUST be converted with that reader only if research accepts the
   shared engine build at merge review (deviation D2; accepted before this feature's gate: converted here; after it: a
-  new id, never a reopen); until then they stay Python as declared T1 exceptions, listed with their
+  new id, never a reopen); the lead raises the D2 question in the group's merge request to research and does not wait for it; until then they
+  stay Python as declared T1 exceptions, listed with their
   reason in `evidence/retained.md`, keep their CTest names and pass, and the rest of the group is not held back.
 - **FR-008**: The old Python harness MUST be deleted only in the commit that adds its replacement and evidence, and its
   line removed from the pending list in tools/repo_check/checks/no_python_tooling.cpp in the same commit.
