@@ -4,6 +4,9 @@
 #include "canonjson.h"
 #include "pyjson.h"
 
+#include <algorithm>
+#include <stdexcept>
+
 namespace mgevidence::entries {
 
 namespace {
@@ -89,8 +92,8 @@ Command analyzeCommand() {
     c.name = "entry analyze";
     c.summary = "run an entry analysis over the recorded inputs of one run folder (steps.json, MG-909 listing)";
     c.schema = kAnalyzeSchema;
-    c.usage = "--entry Exx --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --run DIR --mode dry|registered [--root DIR] [--stage NAME] [--code C] [--test-overrides FILE]";
+    c.valueOptions = {"entry", "run", "mode", "test-overrides", "root", "stage", "code"};
     c.run = [](const Args& a) {
         const EntryDef& e = findEntry(requireValue(a, "entry"));
         const std::string mode = requireValue(a, "mode");
@@ -105,6 +108,13 @@ Command analyzeCommand() {
                                 "test overrides are refused in registered mode");
         EntryInput in;
         in.runDir = run;
+        if (const auto root = a.value("root")) in.root = fs::absolute(pathFromUtf8(*root)).lexically_normal();
+        else if (e.needsRoot)
+            throw EvidenceError(kExitUsage, "entry.usage.root_required", "--root is required for " + e.id);
+        if (const auto stage = a.value("stage")) in.stage = *stage;
+        if (in.stage != "full" && std::find(e.stages.begin(), e.stages.end(), in.stage) == e.stages.end())
+            throw EvidenceError(kExitUsage, "entry.usage.stage", "--stage " + in.stage + ": no stage of that name for " + e.id);
+        if (const auto code = a.value("code")) in.code = *code;
         in.constants = constantsWith(e, a, in.overrides);
         const auto bytes = readBytes(run / "steps.json");
         if (!bytes) throw EvidenceError(kExitRefused, "entry.refused.recorded.missing", "steps.json missing in the run folder");
@@ -123,7 +133,20 @@ Command analyzeCommand() {
                 throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run",
                                     "the recorded listing belongs to another run than steps.json");
         in.recorded = &recorded;
-        EntryOutput out = e.analyze(in);
+        EntryOutput out;
+        try {
+            out = e.analyze(in);
+        } catch (const EvidenceError&) {
+            throw;
+        } catch (const AnalysisError& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", ex.type + ": " + ex.what());
+        } catch (const std::overflow_error& ex) {  // R8: Python's names for the C++ exceptions of the stats port
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("OverflowError: ") + ex.what());
+        } catch (const std::domain_error& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        } catch (const std::invalid_argument& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        }
         if (!in.overrides.isNull()) out.result["overrides"] = in.overrides;
         mg::Json r = mg::Json::object();
         r["schema"] = mg::Json(kAnalyzeSchema);
@@ -179,6 +202,7 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
         e59Entry(),
+        e39Entry(),  // M5 (MG-942..944)
     };
     return all;
 }
