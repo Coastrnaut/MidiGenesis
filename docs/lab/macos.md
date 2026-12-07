@@ -639,6 +639,60 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 17:29 EST, Mac: **H3 failure table for `da2e7fd56`.**
+  - **What was built:** a separate detached worktree at `da2e7fd56`, empty build folders, Release, Qt 6.12.1
+    (Homebrew), AppleClang 21 (Xcode 27.2). It carries exactly one change: the `;` → `,` in
+    `tests/windows_only.cmake:24`, because without it no preset configures. That is the same change as `b8e9ca7ae`.
+  - **Commands:** `ctest --preset <p>-release --timeout 900 --output-on-failure`, with `QT_QPA_PLATFORM=offscreen`.
+  - **Totals:**
+
+    | Preset | Build | Passed | Failed | Not run | Disabled/skipped |
+    |---|---|---|---|---|---|
+    | `macos-appleclang-core` | clean, 111 s | 864 | 6 | 0 | 0 |
+    | `macos-appleclang` | 3 targets fail (`-k 0`), 224 s | 1264 | 56 | 502 | 11 |
+
+  - **The 502 Not Run** are one cascade: neither `mg_qt_tests` nor `mg_studio_tests` is built.
+    - Their member objects fail to compile (B2, B3), or the link fails (B1).
+    - Before C47a, 20 programs blocked them; now 3 build items do. Fixing B1-B3 unblocks about 500 tests.
+  - **Build failures:**
+
+    | Id | Target | Cause | Owner |
+    |---|---|---|---|
+    | B1 MAC-LINK-001 (new) | `mg_studio_tests` | `tests/usability.cmake:20` sets `MG_TEST_LINK_OPTIONS /MAP` for `task_success_harness` on every platform; clang: "no such file or directory: '/MAP'". Linux has it too | engineering (C47a follow-up): `if(MSVC)` |
+    | B2 MAC-WARN-004 (new) | `mg_real_validation` | `tests/tools/real_validation.cpp:2727` `jsonDump` unused off Windows: `-Werror,-Wunused-function` | engineering (C47a): move it into the `_WIN32` block or mark it `[[maybe_unused]]` |
+    | B3 MAC-CC-010 | `test_fluidsynth_loader` | still includes `<windows.h>`; not in the C47a brief (see S2) | engineering (C47a) or Mac at H4, PM to decide |
+
+  - **Test failures (56 in the Qt tree; the 6 core failures are among them):**
+
+    | Id | Tests | Cause | Owner |
+    |---|---|---|---|
+    | Cascade (clears with B1-B3) | `governance.workspace_fault_oracle`, `workspace_sqlite_oracle`, `workspace.ws_cli_process`, `usability.task_success_smoke`, `ux.usability_baseline`, `ux.inventory_drift`, `ux.screenshot_inventory_plan`, the 6 `perf.*_smoke`, `governance.r6_test_honesty` (it flags tests with no program because the runners are missing), `governance.temp_leak` | `mg_qt_tests`/`mg_studio_tests`/bench executables missing | none: recheck after B1-B3 |
+    | MAC-GOV-001 (new, every platform) | `policy.repo_hygiene` | the comment at `cmake/gate.cmake:258` says "such as C:\Users\x", which matches the personal-path rule (C47c-1 `b8eb70b73`) | engineering (C47c): reword the comment |
+    | MAC-GOV-002 (new, every platform) | `governance.workspace_access` | the comment at `src/cli_ws/studio_host.cpp:117` mentions "QSQLITE_OPEN_NOFOLLOW"; the scanner sees `QSQLITE` and reports direct database access (C45 `36b270f73`) | engineering (C45): reword it, e.g. "SQLite's no-follow open flag" |
+    | MAC-GOV-003 (new, probably every platform) | `governance.r6_pin_manifest` | `tests/ledger_cpp/expected/bind/ledger_hit.posix.txt` (new in C47b-7) has 6 SHA-256 literals without a class | engineering (C47b-7): add the posix fixtures to the pin manifest |
+    | MAC-TEST-004 (remains after C47b-7) | `governance.r6_ledger_cpp_record_diff`, `_set_diff`, `_bind_diff`, `r6_mg_ledger_commands`, `ledger_validator`, `ledger_wording`, `ledger_extend_negative`, `ledger_extend_round5_negative`, `round6_amend_sequence` | still "ledger changed: 155512 diff lines" against the fixture, as before, so mg_ledger's diff still counts every line as changed off Windows | engineering (C47b-7) |
+    | MAC-TEST-007 (libm) | `core.r7_stats_python_math`, `_forged_crt`, `core.r7_stats_multiverse`, `core.metric_baseline` (1 ULP), `governance.r6_stats_parity`, `r6_stats_power`, `r6_stats_reference_values`, `cli.r7_stats_proportion`, `_bootstrap`, `_power`, `_multiverse`; probably also `cli.r6_studio_analyze_seeds`, `cli.r6_studio_analyze_composite` and `cli.r7_seam_table` (golden metric values differ; the ULP cause is not yet confirmed) | macOS erfc for x in about [2.1, 3.6] is **5-7 ULP** from the ucrt pins, outside C42's 4 ULP rule. The runtime also shows as "libc unknown": the C42 runtime-version seam has no Darwin answer | engineering C48-2 with macOS pins under rule 2a; I send the values (S5) |
+    | MAC-TEST-001 (remains after C46a) | `perf.ceiling` | still `sh: profile_tool profile_tool run ...: No such file or directory`: the whole command is passed as one token | engineering (C46a-1) |
+    | MAC-TEST-018 class | `research.r7_helpers` (`src/Release/midigenesis_ws`), `research.r7_equiv_e59` (`src/Release/mg_evidence`), `governance.r6_selfcheck_planted` ("mg_ledger.exe not beside the binaries") | the tests assume all binaries share one folder and carry `.exe`. Multi-Config puts them in `src/cli_ws/Release`, `tools/evidence/Release` and `tools/ledger/Release` | engineering, with MAC-TEST-018 in the fix round |
+    | MAC-TEST-019 (new) | `governance.r6_journal_atomic`, `_resume`, `_kill_points`, `_kill_points_2..4` | `taskkill` (Windows) in `tests/r6/pipeline/resume/resume_common.py` and `test_journal_kill_points.py` | engineering (C46a or C47c) |
+    | MAC-TEST-017 | `governance.r6_agent_slot_cmake` | Windows slot tooling ("prepare reports the configure step") | engineering, open |
+    | MAC-TEST-020 (new, Mac investigates) | `cli.r6_operator_replay` ("recorded step ran the mock arm: result-envelope-result-NOTFOUND"), `research.r7_recording_step` (FileNotFoundError in the planted dry run), `evidence.r7_selfcheck` (oracle selfcheck traceback), `cli.r7_linux_hosts` (`studio.usage.params` iterations below 2 after a hostconfig relative-path refusal) | not yet known | Mac, in the fix round |
+
+  - **Compared with macos-ci on `integ/platforms`** (47931114680, at `da2e7fd56`): the core job failed at configure on
+    the same `;`, and the Qt job was cancelled. So the runner gives nothing to compare yet; once a run gets past
+    configure I'll compare.
+  - **MAC-TEST-012: closed, it was my misdiagnosis.**
+    - The three failures (`docs.round3_guide_mg572`, `_mg574`, `docs.round4_guide_mg604`) appeared only in T01.
+    - T01 was a plain `ctest --test-dir build/macos-compat-core -j 10 --timeout 900 --output-on-failure` in the
+      Qt-free tree, without the preset filter. Log: `TEST docs/lab/reference/guides/workspace-format.md:83 cited
+      test is not registered in CTest (ctest): test_workspace_atomic`, then the same line for 14 more Qt tests.
+    - That is right for a tree without Qt. The core test preset excludes `docs.*` for this reason.
+    - In every Qt-tree run (T02, T04, T06, and today with
+      `ctest --preset macos-appleclang-release -R "^docs\.round[34]" --output-on-failure`) all 9 `docs.round3/4`
+      tests pass. Nothing for engineering.
+  - **Next:** MAC-RUN-007 on `da2e7fd56` (already `8e54f0b38` on this branch, built on `a87c94536`; rebuilding on
+    the H3 sha now), then MAC-TEST-020, then the e01..e41 skip check after the fix-round change.
+
 - 2026-12-07 17:14 EST, Mac: **URGENT, H3 sha `da2e7fd56` does not configure on any platform.**
   - **Error:** `tests/windows_only.cmake:24` (C47c-1, `1d088b131`) has a `;` inside a REASON string ("...built only on
     Windows; the Linux loader path..."). `cmake_parse_arguments` splits the string there, and configure stops with
