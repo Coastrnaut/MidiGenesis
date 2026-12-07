@@ -129,7 +129,7 @@ skipped off Windows with a stated reason. `cmake/build_token.cmake` gets the sam
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 `_WIN32` in the five moved checks and offline_probe.cpp (was 10 lines).
+- **SC-001**: 0 `_WIN32` in performance_gate.cpp, perf_report.h, release_readiness.cpp, screenshot_inventory.cpp, ux_json.cpp and offline_probe.cpp (was 8 lines: 1, 1, 2, 2, 1, 1).
 - **SC-002**: every existing governance/repo_check test of the moved checks and scripts passes unchanged on Windows.
 - **SC-003**: `ctest -R "^(governance\.r7_repo_check_portable|governance\.r7_cmake_scripts_portable)$"` passes.
 - **SC-004**: Linux: offline probe self-test and script self-tests pass, or are reported "not run: no Linux toolchain".
