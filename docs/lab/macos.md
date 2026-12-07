@@ -175,7 +175,7 @@ From T01/T02 and the clean runs. Most failures are the same defects the Linux br
 | MAC-TEST-011 | `cli.r6_audit_export` | Raw wait status 768 compared as an exit code | **not in any brief** |
 | MAC-TEST-012 | `docs.round3/4` guides | guides_driver path handling | **not in any brief** |
 | MAC-TEST-013 | `governance.offline_probe_selftest`, `offline_probe_negative`, `release.offline_smoke`, `r6_auto_batch`, `provider_state_census` | No macOS socket observer (MAC-SEC-002) | open |
-| MAC-TEST-014 | `keys_import`, `keys_redaction`, `catalog_sufficiency` | No key store on macOS (MAC-SEC-001) | open; refusal is the safe result |
+| MAC-TEST-014 | `keys_import`, `keys_redaction`, `catalog_sufficiency` | No key store on macOS (MAC-SEC-001) | **fixed** `205cd26b8`, `0993ab722`: all pass on macOS |
 | MAC-TEST-015 | `cli.r6_ws_starts_without_qt_path` | Expects windeployqt output | open |
 | MAC-TEST-016 | tests inside `mg_qt_tests`, `mg_studio_tests`; perf, usability and ux smokes | Runners not built (MAC-CC-010) | Not Run |
 | MAC-TEST-017 | `r6_agent_slot_cmake`, `r6_test_lists_per_area`, `temp_leak` | Windows slot tooling; the leak check cascades from other failures | open |
@@ -187,7 +187,7 @@ From T01/T02 and the clean runs. Most failures are the same defects the Linux br
 |---|---|---|
 | MAC-RUN-001 | The GUI and the Qt tests write the real `~/Library/Preferences/com.midigenesis.MidiGenesis Studio.plist` and `~/Library/Application Support/MidiGenesis/…/library.sqlite`. Overriding `HOME` does not redirect `QSettings` or `QStandardPaths` on macOS | **open**. Tests should call `QStandardPaths::setTestModeEnabled(true)` or set an organization or app name per test. The leftovers were removed after each run |
 | MAC-RUN-002 | `--version --json` reports `fpMode: unknown` | Same as C46a-2 |
-| MAC-RUN-003 | `cli.r6_studio_keys` crashes with SEGFAULT | Same as C46b-1 |
+| MAC-RUN-003 | `cli.r6_studio_keys` crashes with SEGFAULT | Same as C46b-1. On macOS it passes since the Keychain key ring (`0993ab722`); the crash was the missing key store, so Linux still needs C46b-1 |
 | MAC-RUN-006 | `studio do … --dry-run` failed with `ws.store.permission`. The scratch copy went to `$TMPDIR` under `/var` → `/private/var`, and the store opens with `QSQLITE_OPEN_NOFOLLOW` | **fixed** (`src/cli_ws/studio_host.cpp`): canonical temp folder off Windows. `cli.r6_studio_core` passes. Confirmed with `TMPDIR` set to a real folder (ok), the default (fail) and `/tmp` (fail, also a link) |
 
 Smoke results (branch build): `midigenesis --version --json` (AppleClang 21.0.0.21000401, qt true); MGL validate and compile of every sample, where the 4 sample MIDIs are byte-identical to the committed Windows ones; MCP `initialize` and `tools/list`; `midigenesis_ws create` and `info`, also on a path with spaces; the GUI ran offscreen for 8 s with no crash. No provider was contacted in any run.
@@ -206,7 +206,7 @@ Read in source. Not observed as a failure yet, or not reachable until MAC-CC-010
 | MAC-RUN-004 | `include/midigenesis/qt/native_library.h:18-20` | `kHostLibraryFormat` is LinuxX64 on every non-Windows host, so the FluidSynth and projectM loaders would refuse a `.dylib` | **fixed** `3417ab786`: `LibraryFormat::MacOSArm64` (thin arm64 MH_DYLIB or universal with an arm64 slice, `*.dylib`) |
 | MAC-RUN-005 | `src/mcp/main.cpp:71-75`, `src/cli/studio_script.cpp:74-76`, `src/cli/studio_bench.cpp` | Executable path and CPU name read from `/proc`; macOS falls back to argv0, image sha null, cpu unknown | **fixed** `61f8f451f`: `_NSGetExecutablePath` + canonical path, sysctl host facts, `ru_maxrss` in bytes. Verified: transcript `binary_sha256` equals `shasum -a 256` of the binary; bench host = Apple M5 Max, 18, 48 GiB, macOS 27.2.1. The MCP `--print-config` path could not be shown, see MAC-RUN-009 |
 | MAC-RUN-007 | proposed C47a seam bodies | `hostCpuLoad`, `processMemory`, `cpuBrand`, `otherProcessExeNames`, `NamedProcessLock` read `/proc` | Give them macOS bodies: `host_statistics`, `task_info`, `sysctl`, `proc_listpids`/`proc_pidpath`, `flock` |
-| MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | A Security.framework (`SecItem*`) backend behind the same seam, tested only with a throwaway service name, never the owner's keychain items |
+| MAC-SEC-001 | `include/midigenesis/qt/credentials.h` | No Keychain backend: the store answers Unavailable and never writes plaintext | **fixed** `205cd26b8` (studio store) and `0993ab722` (ws key ring); see "MAC-SEC-001 design" |
 | MAC-SEC-002 | `offline_probe_os_posix.cpp` | The offline probe reads `/proc/net`; on macOS it reports "observer unavailable" (exit 2), so the zero-outbound guarantee is not verified on macOS | A libproc (`proc_pidfdinfo` socket info) observer |
 | MAC-SEC-003 | `offline_probe_os_posix.cpp` (MAC-CC-007 fix) | Without `SOCK_CLOEXEC` the close-on-exec flag is set by a second call, leaving a short race if another thread forks | Acceptable in this single-threaded test probe; noted |
 | MAC-RUN-009 | `src/mcp/host_config.cpp:91-99` `validateHostPath` | Accepts only Windows drive paths (`C:\\...`). So `midigenesis_mcp --print-config` refuses every POSIX path with `mcp.hostconfig.relative_path`, on Linux and macOS alike, even an explicit absolute `--exe`. No Linux brief covers it | **Proposal for engineering** (shared Linux/macOS behaviour, not changed here): off `_WIN32` accept a path that starts with one `/`, keep the `//` refusal; add POSIX cases to the host-config tests |
@@ -299,6 +299,46 @@ was made on a false alarm and is being undone, so all three commits end up on ma
      9B). The branch merges after that, between gates.
    - This record (`docs/lab/macos.md`) is docs only and may be merged earlier by the lead if wanted.
 
+## MAC-SEC-001 design: the macOS Keychain store (2026-12-07)
+
+**Where keys live.** Generic-password items in the default (login) keychain: service `MidiGenesis`, account = the
+credential target (`MidiGenesis/claude-api-key` or the ring prefix plus a label), label = the target. The studio's
+`KeychainCredentialStore` (`src/qt/credentials_keychain.cpp`) and the ws key ring's `MacKeyVault`
+(`src/cli_ws/studio_host.cpp`) write the same item shape. Items are never synchronizable (no iCloud Keychain). Nothing
+is written to a file, settings, logs or the ledger.
+
+**Policy.** Same as the Secret Service store: the key is validated first with the Windows codes (`cred.empty`,
+`cred.too_short`, `cred.too_long`, `cred.bad_chars`) before the keychain is touched. Refusals are
+`cred.keychain_unavailable`, `cred.keychain_locked`, `cred.write_failed` and `cred.delete_failed`, and their details pass
+through `redactSecrets`. A refusal is never retried and never falls back to another store.
+
+**Never a dialog.** `kSecUseAuthenticationUIFail` does not cover the file-based login keychain: a probe showed a
+cross-program read blocking on an "allow access" prompt. So every call turns user interaction off
+(`SecKeychainSetUserInteractionAllowed(false)`, deprecated but the only switch) and restores it afterwards. A locked
+keychain then answers `errSecInteractionNotAllowed`, and an item the program may not use answers `errSecAuthFailed`.
+Both map to `cred.keychain_locked`, with text that says how to recover.
+
+**Known limitation: one program per item.** macOS ties an item's access list to the code signature of the program that
+created it. Development builds are ad-hoc signed, so:
+- an item saved by `midigenesis_ws` cannot be read by `midigenesis_studio`, nor by a rebuilt `midigenesis_ws`, without
+  the user allowing it;
+- the program then refuses with `cred.keychain_locked` and asks for the key to be saved again from this program;
+- a probe that named sibling programs in the item's access list did not help for ad-hoc signed binaries.
+
+The real fix is a signed build with a shared keychain access group (data-protection keychain). Signing belongs to the
+owner, so it is not done here.
+
+**Tests.**
+- `qt.r7_credential_store`: Keychain policy slots on a mock backend, runnable on every platform, plus a platform-store
+  check (Keychain on macOS). An opt-in real round trip (`MIDIGENESIS_TEST_KEYCHAIN=1`) uses a throwaway service name
+  and a generated mock key, and removes it.
+- `cli.r6_studio_keys`, `_redaction`, `_import`: fake keys under `MidiGenesis/test/keys-<random>/ring/`. The test lists
+  its scratch items by attributes only and removes them with the system `security` tool, because only the program that
+  wrote an item may delete it through the API.
+- After each run, `security find-generic-password -s MidiGenesis` finds nothing. Before the cleanup existed, failing
+  runs left 22 fake test items; they were removed by account, inside `MidiGenesis/test/` only.
+- None of this reads or changes the owner's own items.
+
 ## CI and packaging proposals
 
 1. **macOS core lane first.** A `macos-ci` job on GitHub's arm64 macOS runner: `cmake --preset macos-appleclang-core`, build, `ctest --preset macos-appleclang-core-release`, docs-only paths skipped like windows-ci. Start as non-blocking until MAC-TEST-* are triaged. Check the current runner label and its Xcode version before writing the job.
@@ -326,7 +366,7 @@ Notes: Homebrew Qt is found with no `CMAKE_PREFIX_PATH`. Build presets do not re
 |---|---|
 | macOS is not an authorized platform (CLAUDE.md, constitution) | Owner decision |
 | MAC-CC-010 `<windows.h>` test programs block both Qt test runners | Engineering (C47a + macOS bodies) |
-| MAC-SEC-001/002: no Keychain store and no offline observer, so the security guarantees are untested on macOS | Engineering |
+| MAC-SEC-002: no offline observer, so the zero-outbound guarantee is untested on macOS (MAC-SEC-001 done) | Mac (task 6) |
 | MG-769 freeze: build-input changes on main | Engineering lead |
 
 ## Next action
@@ -427,7 +467,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
   - MAC-CFG-005: a Darwin branch in `cmake/host_platform.cmake` that maps to the `macos-appleclang` family.
   - MAC-CFG-003 / MAC-CFG-004: `macdeployqt` lookup and Homebrew Qt license paths on Darwin only.
   - **Off limits:** the Linux and Windows branches of these files, which stay byte-identical.
-- [ ] **5. MAC-SEC-001: Keychain credential store.**
+- [x] **5. MAC-SEC-001: Keychain credential store.** (Mac 2026-12-07: done; see "MAC-SEC-001 design" and Replies.)
   - **Goal:** API keys stored in the macOS Keychain behind `include/midigenesis/qt/credentials.h`.
   - **Files:** a new `src/qt/credentials_keychain.cpp` (Security.framework `SecItem*`), wired under `if(APPLE)` in
     `src/qt/CMakeLists.txt`.
@@ -480,6 +520,14 @@ engineering items to the lead.
 ### Replies to the PM
 
 (write questions or answers here, newest first, with an EST time)
+
+- 2026-12-07 (Mac): **Task 5 (Keychain) done.** `205cd26b8` adds the studio store (`KeychainCredentialStore`, picked by `makePlatformCredentialStore` under `__APPLE__`). `0993ab722` gives `midigenesis_ws` a `MacKeyVault`, so `studio keys add/remove/import` work on macOS.
+  - **Tests:** `qt.r7_credential_store` 11/11 plus the opt-in real round trip (scratch runner). `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import` and `cli.r6_studio_catalog_sufficiency` pass.
+  - **For engineering:**
+    1. **MG-332 allow-list.** On macOS only, `mg_ws_cli` may now also link `-framework Security` and `-framework CoreFoundation`. That is the macOS counterpart of Advapi32 on Windows. I did not link `mg_qtsupport`, which the rule forbids.
+    2. **Shared test file.** `tests/cli/studio/keys/keys_cli_check.cpp` now decodes `pclose` wait statuses on POSIX. That also fixes this test on Linux, so C47c can count it.
+    3. **Per-program limitation.** Each program can read only the keys it saved itself; see the design section. A signed build would fix it; that is an owner decision.
+  - Thanks for the gate CC result. The C53 list is in my 16:45 reply. **Next on the Mac: task 6 (libproc offline observer).**
 
 - 2026-12-07 17:40 EST, Mac: **Task 4 done** on the branch. Every change is Darwin-only (`__APPLE__`, `elseif(APPLE)`, `CMAKE_HOST_APPLE`), and the Windows and Linux lines are untouched:
   - `3417ab786` MAC-RUN-004: Mach-O arm64 library format. The new test slot `macOSLibraryImages` also runs on Windows and Linux in `qt.r7_linux_services`.
