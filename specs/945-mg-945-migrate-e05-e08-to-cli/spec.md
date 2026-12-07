@@ -13,6 +13,36 @@ section 5.5, row O10; shared M1 design D1-D9 in specs/930-mg-930-migrate-e02-to-
 recovery; E08 keeps its kill-and-recover loop in the step list; E08 n = len(seen) <= 1000, near the exact binomial
 limit, kept as registered."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: the merge-base of the group branch before
+  the first script rewrite commit, exported with `mg_evidence equiv export --old-rev`; each report names its sha.
+- Q: How do both sides run reduced, non-registered draws when the old scripts have no override for every value? → A:
+  the same overrides on both sides; new side `--test-overrides` (E05 PER_CLASS, SEED_BASE; E08 N_HISTORIES,
+  N_CALIBRATION, SEED, CAL_SEED), old side a test-only shim that sets the module constants before `analyze(ctx)` and,
+  for E05's inline seed formula, wraps the module's `random.Random` so every seed is shifted by the same offset as the
+  new SEED_BASE override; the old scripts stay unedited. Song lists (E05 BRIEFS, E08 ALL_SONGS) are not overridable
+  because E08 indexes `h % 24`; the planted root holds a song under each of the 24 names.
+- Q: How is E08 compared when kill outcomes depend on wall-clock time? → A: two comparisons. (1) Byte comparison of
+  old and new on the planted simulated store (the old test's Sim, as a test-only planted studio both sides call) with a
+  deterministic clock shim (perf_counter returns a counter, sleep is a no-op) in both the old module and the new step
+  list. (2) Replay on the real studio: the new step list runs bounded on the slot's binaries and records every reply,
+  exit (or timeout) and duration; the old script then runs against a test-only replay studio that returns those
+  recorded replies in call order with the recorded durations as clock deltas, and its histories.json and result.json
+  must equal the new analysis's byte for byte; a replay call whose argv differs from the recorded one fails the
+  comparison. Timing fields are therefore compared, but only on the same recorded durations.
+- Q: Which concrete inputs stand in for the 24 R6-004 songs? → A: development MGL songs (tests/fixtures/mgl/genres)
+  copied under `main-01` .. `main-24` on a planted root (cycled in a fixed order), plus, only if a class applies to no
+  development song, a constructed song written by the test from a development song (class S); E05 PER_CLASS 2 and a
+  seed base of 31000000; E08 3 calibration and 6 histories with SEED 31100000 and CAL_SEED 31200000. The 24 R6-004
+  songs are never inputs to an old or new run here.
+- Q: What is the not_run failure-path case? → A: the runner's not_run record for the entry selected on a planted root
+  with a missing predecessor, compared old and new.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E05 validator error rates as a step list (Priority: P1)
