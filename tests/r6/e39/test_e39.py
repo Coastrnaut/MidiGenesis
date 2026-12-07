@@ -93,6 +93,10 @@ def planted_root(tmp, swap=False):
     return root
 
 
+def robust_raw():
+    return json.loads((CONTROLS / "robust.json").read_text(encoding="utf-8"))["raw"]
+
+
 def tree(folder):
     return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(folder.rglob("*")) if p.is_file()}
@@ -149,6 +153,17 @@ def main(argv=None) -> int:
                  and "MG-714 uses one zeros choice" in res["zeros_note"],
                  f"C13 conditions 1-2: zero differences counted, zeros disclosed, E50 substitute level labelled: "
                  f"{res['secondary'].get('E50')}")
+        # chore C29 item 3: a seed-median primary with 3 zero pairs (seeds 0, 0, 3: median 0, mean 1) and one unit whose
+        # mean is zero but median is not (-2, 1, 1); the old seed-mean count gave 1, the preregistered median gives 3
+        seeds = (20261203, 20261204, 20261205)
+        med = [{"unit": u, "cluster": "k0", "seed": s, "status": "ok", "values": {"default": v}}
+               for u, vals in (("z1", (0.0, 0.0, 3.0)), ("z2", (0.0, 3.0, 0.0)), ("z3", (2.0, 0.0, 0.0)),
+                               ("m1", (-2.0, 1.0, 1.0)), ("p1", (1.0, 2.0, 3.0)), ("p2", (2.0, 2.5, 3.0)))
+               for s, v in zip(seeds, vals)]
+        med_raw = dict(robust_raw(), rows=med, preregistered=dict(robust_raw()["preregistered"], aggregation="seed_median"))
+        med_decl, _ = mod.declaration("E50", "E50.primary", med_raw, "0" * 64, None)
+        z_med = mod.zero_differences(med_decl, med)
+        c.expect(z_med == 3, f"chore C29: 3 zero pairs under the preregistered seed median are counted as 3: {z_med}")
         s = res["secondary"]["E02"]
         c.expect(all(k in s for k in ("significant_share", "median_effect", "effect_range", "most_influential_dimension",
                                       "label_changes", "classes")), f"FR-005 secondaries reported: {sorted(s)}")

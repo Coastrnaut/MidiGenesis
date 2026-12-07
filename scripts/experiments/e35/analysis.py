@@ -8,7 +8,10 @@ bound is the reported limit; rule of three 3/n beside it at zero). Secondaries: 
 path tables, path disagreements, shrunk counterexamples, classes the generator could not produce. No test, no p.
 
 Outcome (spec FR-005): contrary on any false pass, extra-field false pass or crash (each named); not_estimable when the
-census is incomplete (timeout, refused call, an audited tool missing on a path); support otherwise.
+census is incomplete (timeout, refused call, an audited tool missing on a path, an offered (tool, path) cell with
+nothing fuzzed); support otherwise. Chore C37: secondary `cells` gives every (tool, path) cell its fuzzed count and
+status (fuzzed, not_applicable = not offered on that path, incomplete = offered but not fuzzed); the rates and the
+falsifier count fuzzed cells only.
 """
 import json
 import math
@@ -94,8 +97,24 @@ def analyze(ctx):
         status = "missing" if not any(exposed[t].values()) else "missing_" + "_".join(lost) if lost else "fuzzed"
         coverage.append({"tool": t, "exposed": [p for p in PATHS if exposed[t][p]], "mcp": on["mcp"],
                          "in_app": on["in_app"], "status": status})
+    # chore C37: every (tool, path) cell with its fuzzed count (generated inputs over its classes): not_applicable when
+    # the tool is not offered on that path, incomplete when it is offered but nothing was fuzzed there, else fuzzed.
+    # False accepts, the false-reject rate and the falsifier count fuzzed cells only.
+    generated = {}
+    for t in tools:
+        key = (norm(t["name"]), t.get("path"))
+        generated[key] = generated.get(key, 0) + sum(int(c.get("generated") or 0) for c in (t.get("classes") or {}).values())
+    cells = []
+    for t in audited:
+        for p in PATHS:
+            n_fuzzed = generated.get((norm(t), p), 0)
+            cells.append({"tool": t, "path": p, "fuzzed": n_fuzzed, "status": "not_applicable" if not exposed[t][p]
+                          else "fuzzed" if n_fuzzed else "incomplete"})
+    counted = {(norm(c["tool"]), c["path"]) for c in cells if c["status"] == "fuzzed"}
     by_class, by_path, total, per_tool = {}, {}, {}, {}
     for t in tools:
+        if (norm(t["name"]), t.get("path")) not in counted:
+            continue
         for cls, c in (t.get("classes") or {}).items():
             add(by_class, (t["path"], cls), c)
             add(by_class, ("all", cls), c)
@@ -139,10 +158,11 @@ def analyze(ctx):
                                   "false_rejects": tot["false_reject"], "n": tot["oracle_valid"]},
                  "per_path": per_path, "path_disagreements": disagree, "counterexamples": counterexamples,
                  "classes_missing": missing, "seed": seed, "per_tool": PER_TOOL, "tools_fuzzed": len(tools),
-                 "fuzz_outcome": rep.get("outcome"),
+                 "fuzz_outcome": rep.get("outcome"), "cells": cells,
                  "typed_errors": "not_estimable: the fuzz report carries no error code per rejection",
                  "mg199_baseline": "not_estimable: the 48 MG-199 cases run inside the core test binary"}
-    incomplete = [c for c in coverage if c["status"] != "fuzzed"]
+    incomplete = sorted({c["tool"] for c in coverage if c["status"] != "fuzzed"} |
+                        {c["tool"] for c in cells if c["status"] == "incomplete"})
     if fp or extra_fp:
         named = ", ".join(f"{c['tool']}/{c['path']}/{c['class']}" for c in counterexamples[:10]) or f"{fp} false pass(es)"
         return {"outcome": "contrary", "reason": f"false accepts ({fp}; extra-field {extra_fp}): {named}",

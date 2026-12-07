@@ -195,6 +195,55 @@ def real_fixture_census(c, mod):
              f"{con['fallback_cells']} {con['per_song']}")
 
 
+def strict_census(c, mod, run):
+    """Chore C29 items 1-2: a cell without own_engine, fallbacks or notes_sha256 is a runner failure (the analysis
+    raises, so run_experiment records not_run); a family with no own-engine cell is "collapsed to fallback" only when
+    its fallback rows account for its picks, otherwise "kept declared (no own-engine pick)"."""
+    global COLLAPSE
+    orig = globals()["reply"]
+    for key in ("notes_sha256", "own_engine", "fallbacks"):
+        def drop(stem, seed, columns, family=None, key=key):
+            out = orig(stem, seed, columns, family)
+            if family == "alternate" and stem == "main-03" and seed == 20261205:
+                del out["engine_family"][key]
+            return out
+        globals()["reply"] = drop
+        try:
+            run()
+            raised = None
+        except KeyError as ex:
+            raised = str(ex)
+        finally:
+            globals()["reply"] = orig
+        c.expect(raised is not None and key in raised and "main-03|20261205|alternate" in raised,
+                 f"chore C29: a planted cell without {key} is a runner failure: {raised}")
+
+    def kept(stem, seed, columns, family=None):  # no own-engine pick, nothing fell back: the cells stayed declared
+        out = orig(stem, seed, columns, family)
+        if family == "alternate":
+            out["engine_family"].update(own_engine=0, substituted=0, kept_declared=5, fallback=0, fallbacks=[])
+        return out
+    globals()["reply"] = kept
+    try:
+        res = run()[0]
+    finally:
+        globals()["reply"] = orig
+    cen = res["secondary"]["families"]["census"]
+    c.expect(cen["per_family"]["alternate"]["status"] == mod.KEPT == "kept declared (no own-engine pick)" and
+             cen["collapsed"] == [] and cen["kept_declared"] == ["alternate"],
+             f"chore C29: no own-engine pick without fallback rows -> 'kept declared (no own-engine pick)': "
+             f"{cen['per_family']['alternate']['status']} {cen['collapsed']}")
+    COLLAPSE = "contrast"
+    try:
+        res = run()[0]
+    finally:
+        COLLAPSE = None
+    cen = res["secondary"]["families"]["census"]
+    c.expect(cen["per_family"]["contrast"]["status"] == mod.COLLAPSED and cen["collapsed"] == ["contrast"] and
+             cen["kept_declared"] == [], f"chore C29: fallback rows account for the picks -> 'collapsed to fallback': "
+             f"{cen['per_family']['contrast']['status']}")
+
+
 def bounded_dry_run(c, dev_bin):
     text = ANALYSIS.read_text(encoding="utf-8")
     bounds = [("SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)", "SEEDS = (20261203, 20261204)"),
@@ -346,6 +395,7 @@ def main(argv=None) -> int:
              f"chore C19: a planted collapsed family: duplicates, 'collapsed to fallback', 360 of 480 distinct, kept in "
              f"the primary, dedup sensitivity on 360: {cen['collapsed']} {cen['distinct']} {dd.get('removed')}")
     real_fixture_census(c, mod)
+    strict_census(c, mod, run)
 
     orig = mod.control_column
     mod.control_column = lambda v: {k: v.get((k + 1) % len(v)) for k in v}  # US1-3: a broken control path
