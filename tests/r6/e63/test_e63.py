@@ -7,6 +7,7 @@ binaries (a dry run, never of record). Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import re
 import sys
 import tempfile
@@ -17,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "holdout"))
 import entry_plant as EP  # noqa: E402
 import standin as SI  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e63" / "analysis.py"
+# MG-936 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e63" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 import freeze  # noqa: E402
@@ -212,7 +214,9 @@ def bounded_dry_run(c, dev_bin):
     for old, new in bounds.items():
         c.expect(text.count(old) == 1, f"bounded dry run: the planted analysis has the line {old!r}")
         text = text.replace(old, new)
-    files = {"scripts/experiments/e63/analysis.py": text, "scripts/experiments/e57/analysis.py": None,
+    # MG-936: the oracle E57 script beside the oracle E63 (the repository file is now a step list)
+    files = {"scripts/experiments/e63/analysis.py": text,
+             "scripts/experiments/e57/analysis.py": (ANALYSIS.parents[1] / "e57" / "analysis.py").read_text(encoding="utf-8"),
              run_experiment.VALIDATED_METHODS: None,
              # E63 is recorded in the repository's frozen.json before the MG-708 margin rule; recorded entries are
              # never re-judged, so the planted root records it the same way.

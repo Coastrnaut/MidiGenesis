@@ -1,0 +1,12 @@
+{
+  "outcome": "support",
+  "primary": {
+    "estimate": 0.4,
+    "interval": [
+      0.1,
+      0.7
+    ],
+    "mde": 0.3,
+    "p_raw": 0.02
+  }
+}

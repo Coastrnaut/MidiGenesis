@@ -10,6 +10,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import math
 import random
 import sys
@@ -19,7 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e44" / "analysis.py"
+# MG-939 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m3/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e44" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import run_experiment as RX  # noqa: E402  (the runner's result validation)
 import freeze  # noqa: E402

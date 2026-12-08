@@ -12,6 +12,9 @@ else()
 endif()
 # MG-639: compiler cache and Qt code-generation guard checks (script mode).
 include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
+# MG-966 (Round 7 HA): converted-test helper mg_r7_converted_test(), mg_test_harness and the harness CTests;
+# before the per-area includes so their registrations can use the helper.
+include("${CMAKE_CURRENT_SOURCE_DIR}/harness/harness.cmake")
 
 # MG-652 (RP-167 P4): this file holds no add_test. Tests are registered in per-area lists
 # tests/<area>/CMakeLists.txt (included below in the original order) or the tests/*.cmake topic files;
@@ -193,8 +196,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake"
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 
-# Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;
-# same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
+# Build/test speed-up: these ledger case-set tests (tests/ledger_cpp, run by mg_ledger since MG-870) keep PROCESSORS 4,
+# which reserves 4 slots for each in the ctest -j budget.
 if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.round2_audit governance.ledger_extend_negative
         governance.ledger_extend_round5_negative governance.ledger_extend_round6

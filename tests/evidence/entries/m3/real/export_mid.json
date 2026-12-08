@@ -1,0 +1,37 @@
+{
+ "command": "export",
+ "content_hash": "4e10ffa89d2d96511252b14fed45389ff4640599a28860a8c9b0275fb2bf1658",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "engine_version": "midigenesis 0.1.0",
+  "files": [
+   {
+    "bytes": 18302,
+    "name": "song.mid",
+    "sha256": "544f72d8946f680dd2aba02bd0f904713fc464f15609b0fb0e1c3b90142358d2"
+   }
+  ],
+  "format": "mid",
+  "manifest": {
+   "bytes": 644,
+   "name": "song.mid.manifest.json",
+   "sha256": "c5c75e45fe05ce1f01c35b4b2ddf8119c3315d8fa421d16c3cdbffbeb55db43c"
+  },
+  "outcome": "exported",
+  "revision": {
+   "branch": "main",
+   "content_hash": "4e10ffa89d2d96511252b14fed45389ff4640599a28860a8c9b0275fb2bf1658",
+   "id": "rev_01a25289-69d2-7102-b4cc-a15cdcabf24f",
+   "plan_state": "attached",
+   "score_hash": "a09eb0242f62cf05b9ee282b249b0cfc1daf4c7fe035754ab59dbb9ce9bb4428",
+   "token": "w1-2-4e10ffa89d2d96511252b14fed45389ff4640599a28860a8c9b0275fb2bf1658"
+  },
+  "written": true
+ },
+ "revision": "rev_01a25289-69d2-7102-b4cc-a15cdcabf24f",
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "input: mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+ ]
+}

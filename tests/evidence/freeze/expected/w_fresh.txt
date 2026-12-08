@@ -1,0 +1,7 @@
+exit=0
+added E01
+added E02
+recorded claim-table rules
+recorded the multiplicity registry
+frozen=16860ceef157a44a1384e82799d95c9eb614506e293c74631338b6641f6e9029
+registry=d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c

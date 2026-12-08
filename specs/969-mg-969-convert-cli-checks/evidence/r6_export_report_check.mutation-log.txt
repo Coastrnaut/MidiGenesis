@@ -1,0 +1,15 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case export-inv-1 kind=mutation old=fail new=fail agree=yes
+case repeat-inv-1 kind=mutation old=fail new=fail agree=yes
+case read-inv-1 kind=mutation old=fail new=fail agree=yes
+case read-inv-2 kind=mutation old=fail new=fail agree=yes
+case golden-inv-1 kind=mutation old=fail new=fail agree=yes
+case golden-inv-2 kind=mutation old=fail new=fail agree=yes
+case golden-inv-3 kind=mutation old=fail new=fail agree=yes
+case manifest-inv-1 kind=mutation old=fail new=fail agree=yes
+case structure-inv-1 kind=mutation old=fail new=fail agree=yes
+case lines-inv-1 kind=mutation old=fail new=fail agree=yes
+case lines-inv-2 kind=mutation old=fail new=fail agree=yes
+case lines-inv-3 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=14

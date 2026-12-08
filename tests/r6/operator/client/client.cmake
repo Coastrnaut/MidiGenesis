@@ -30,5 +30,12 @@ if(Python3_FOUND)
                          -P "${_mg752}/${_script}.cmake")
         set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        if(_name STREQUAL "cli.r6_operator_authored_replay" OR _name STREQUAL "cli.r6_studio_client_cli_parity")
+            # Heavy multi-process runs that timed out under gate load (CE, CF, INTEG2): run them alone.
+            set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
+        endif()
+        if(_name STREQUAL "governance.r6_studio_client_catalog")
+            set_property(TEST ${_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
+        endif()
     endforeach()
 endif()

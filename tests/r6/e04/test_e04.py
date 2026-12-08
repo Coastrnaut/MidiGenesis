@@ -8,6 +8,7 @@ import ast
 import importlib.util
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -17,11 +18,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e04" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e04" / "analysis.py"  # MG-943: oracle export
 
 
 def load():
-    sys.path.insert(0, str(ANALYSIS.parent.parent))
+    sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
     spec = importlib.util.spec_from_file_location("e04_analysis", ANALYSIS)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

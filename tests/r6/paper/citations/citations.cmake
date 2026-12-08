@@ -12,3 +12,8 @@ set_tests_properties(governance.r6_citations_cache_hashes PROPERTIES LABELS gove
     PASS_REGULAR_EXPRESSION "r6_citations_cache_hashes: OK")
 set_tests_properties(governance.r6_citations_keys PROPERTIES LABELS governance TIMEOUT 180
     PASS_REGULAR_EXPRESSION "r6_citations_keys: OK")
+# Chore C41: the record names its source_commit and `evidence.py release pins` (the certificate-B input-pin check)
+# passes a fresh record and fails a stale one, on a planted git root only.
+add_test(NAME governance.r6_citations_source_pins COMMAND ${Python3_EXECUTABLE} -I "${_mg663_test}" pins)
+set_tests_properties(governance.r6_citations_source_pins PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r6_citations_source_pins: OK")

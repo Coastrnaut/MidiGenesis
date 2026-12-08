@@ -158,7 +158,7 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
             allUnknown += mm.unknown;
             d.missingness.push_back(std::move(mm));
         }
-        d.missingRate = n * m ? static_cast<double>(allUnknown) / static_cast<double>(n * m) : 0.0;
+        d.missingRate = n * m != 0 ? static_cast<double>(allUnknown) / static_cast<double>(n * m) : 0.0;
         for (std::size_t a = 0; a < m; ++a)
             for (std::size_t b = a + 1; b < m; ++b) {
                 ObjectivePairConflict pc;

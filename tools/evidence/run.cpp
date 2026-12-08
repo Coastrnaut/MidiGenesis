@@ -1,0 +1,577 @@
+// `mg_evidence run --entry Exx` (MG-951): run_experiment.py main, Run.__init__, Run.execute, Run.analyze (start of the
+// analysis step), Run.check_cluster_counts, validate and Run.manifest, then the MG-952 finish (run_render.cpp).
+// Texts, exit codes and record fields are run_experiment.py's; see run.h for the process layout.
+#include "run.h"
+
+#include "canonjson.h"
+#include "experiments.h"
+#include "freeze.h"
+#include "midigenesis/core/platform.h"
+#include "proc.h"
+#include "pyvalue.h"
+#include "runner_checks.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <iostream>
+#include <set>
+
+namespace mgevidence::run {
+
+namespace {
+
+const char* const kConfigs[] = {"release", "core-release", "fp-fast-probe"};
+const char* const kStudioClis[] = {"midigenesis", "midigenesis_ws", "midigenesis_ws_mcp", "midigenesis_studio_core"};
+const char* const kDryResults = "out/r6-dry";
+const char* const kSongs = "out/experiments";
+
+std::string upper(std::string s) {
+    for (char& c : s)
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return s;
+}
+
+std::string strip(const std::string& s) {
+    const char* ws = " \t\n\r\f\v";
+    const auto b = s.find_first_not_of(ws);
+    if (b == std::string::npos) return {};
+    return s.substr(b, s.find_last_not_of(ws) - b + 1);
+}
+
+mg::Json strings(const std::vector<std::string>& v) {
+    mg::Json a = mg::Json::array();
+    for (const auto& s : v) a.push(mg::Json(s));
+    return a;
+}
+
+mg::Json optStr(const std::optional<std::string>& s) { return s ? mg::Json(*s) : mg::Json(); }
+
+// int(s) for one --seeds item (Python's int(): surrounding whitespace, a sign, digits with single underscores)
+std::optional<long long> pyInt(const std::string& raw) {
+    std::string s = strip(raw);
+    if (s.empty()) return std::nullopt;
+    std::size_t i = 0;
+    bool neg = false;
+    if (s[0] == '+' || s[0] == '-') {
+        neg = s[0] == '-';
+        i = 1;
+    }
+    if (i >= s.size()) return std::nullopt;
+    long long v = 0;
+    bool lastDigit = false;
+    for (; i < s.size(); ++i) {
+        if (s[i] == '_' && lastDigit && i + 1 < s.size() && s[i + 1] != '_') {
+            lastDigit = false;
+            continue;
+        }
+        if (s[i] < '0' || s[i] > '9') return std::nullopt;
+        v = v * 10 + (s[i] - '0');
+        lastDigit = true;
+    }
+    if (!lastDigit) return std::nullopt;
+    return neg ? -v : v;
+}
+
+fs::path sibling(const std::string& name) {
+    const fs::path dir = programDir();
+    const fs::path exe = exePath(dir.empty() ? fs::path() : dir, name);
+    return dir.empty() ? pathFromUtf8(name) : exe;
+}
+
+std::string pythonOf(const Args& a) {
+    if (auto p = a.value("python")) return *p;
+    if (auto e = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); e && !e->empty()) return *e;
+    return "python";
+}
+
+std::string nn2(const std::string& number) {
+    std::string n = number;
+    while (n.size() < 2) n = "0" + n;
+    return n;
+}
+
+void removeTree(const fs::path& p) {
+    std::error_code ec;
+    fs::remove_all(p, ec);
+}
+
+}  // namespace
+
+Outcome runEntryCommand(const Args& a) {
+    const auto entryArg = a.value("entry");
+    if (!entryArg) throw EvidenceError(kExitUsage, "evidence.usage.entry", "--entry Exx is required");
+    const std::string& entry = *entryArg;
+    if (entry.find('/') != std::string::npos || entry.find('\\') != std::string::npos ||
+        (entry.size() >= 9 && entry.compare(entry.size() - 9, 9, "prereg.md") == 0))
+        return runPreregCommand(a, entry);
+    const fs::path root = resolvePath(pathFromUtf8(a.value("root").value_or(".")));
+    const std::string eid = upper(entry);
+    if (!entryIdOk(eid))
+        throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry id " + py::repr(mg::Json(entry)) + " is not of the form Exx");
+    const auto binRootArg = a.value("bin-root"), devBinArg = a.value("dev-bin");
+    if (binRootArg && devBinArg)
+        throw EvidenceError(kExitUsage, "evidence.usage.argument", "--bin-root and --dev-bin exclude each other");
+    std::optional<std::vector<long long>> seedsArg;
+    if (auto s = a.value("seeds"); s && !s->empty()) {
+        std::vector<long long> v;
+        std::string cur;
+        for (char c : *s + ",") {
+            if (c == ',') {
+                if (!strip(cur).empty()) {
+                    const auto n = pyInt(cur);
+                    if (!n) throw EvidenceError(kExitUsage, "evidence.usage.seeds", "--seeds takes a comma-separated list of integers");
+                    v.push_back(*n);
+                }
+                cur.clear();
+            } else cur.push_back(c);
+        }
+        seedsArg = v;
+    }
+    const bool dryRun = a.flag("dry-run"), mock = a.flag("mock"), useFallback = a.flag("use-fallback");
+    const std::string mode = (binRootArg && !binRootArg->empty() && !dryRun && !mock) ? "registered" : "dry";
+    const bool registered = mode == "registered";
+    const FreezeLoad loaded = loadEntries(root);
+    const FreezeEntry* e = loaded.find(eid);
+    if (!e)
+        throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + std::string(kExperimentsFile));
+    const std::string number = eid.substr(1), nn = nn2(number);
+    // the driving tree's state before writing anything
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const ProcResult status = runGit(root, {"status", "--porcelain"});
+    const std::optional<std::string> drivingCommit = head.rc == 0 ? std::optional<std::string>(strip(head.out)) : std::nullopt;
+    const bool drivingClean = status.rc == 0 && strip(status.out).empty();
+    fs::path out;
+    if (registered) {
+        out = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out"))) : root / pathFromUtf8(kResultsDir) / ("E-" + nn);
+        std::error_code ec;
+        if (fs::is_regular_file(out / "result.json", ec)) {
+            std::string shown = relativeUtf8(out, root);
+            if (pathFromUtf8(shown).is_absolute()) shown = pathToUtf8(out.filename());
+            throw EvidenceError(kExitRefused, "evidence.refused.recorded",
+                                "a recorded result exists in " + shown + "; a recorded outcome is never re-run");
+        }
+    } else {
+        out = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out"))) : root / pathFromUtf8(kDryResults) / ("E-" + nn);
+    }
+    {
+        std::error_code ec;
+        fs::create_directories(out, ec);
+        bool ok = !ec && fs::is_directory(out, ec);
+        for (const char* name : kRunFiles)
+            if (ok && fs::exists(out / name, ec)) ok = fs::remove(out / name, ec) && !ec;
+        if (ok) removeTree(out / kStateDir);
+        if (!ok) throw EvidenceError(kExitIo, "evidence.io.write", "output folder not writable: " + relativeUtf8(out, root));
+    }
+    // Run.__init__
+    const std::string started = a.value("clock").value_or(utcNow());
+    std::vector<std::string> deviations;
+    const mg::Json frozen = readFrozen(root).value_or(mg::Json::object());
+    const mg::Json rulesWant = frozen["claim_table_rules"]["sha256"];
+    const std::optional<std::string> rulesSha = claimRulesSha256(root);
+    const bool rulesFrozen = rulesSha && rulesWant == mg::Json(*rulesSha);
+    const fs::path fm = root / pathFromUtf8(kFixtureManifestFile);
+    const std::optional<mg::Json> fixtureManifest = readJson(fm);
+    const std::optional<std::string> fixtureManifestSha = fileSha256Lf(fm);
+    const mg::Json fixtureSetSha = fixtureManifest && fixtureManifest->isObject() ? (*fixtureManifest)["set_sha256"] : mg::Json();
+    mg::Json defaultSeeds = fixtureManifest && fixtureManifest->isObject() && py::truthy((*fixtureManifest)["run_seeds"])
+                                ? (*fixtureManifest)["run_seeds"] : mg::Json::array();
+    mg::Json seeds = defaultSeeds;
+    if (seedsArg) {
+        seeds = mg::Json::array();
+        for (long long v : *seedsArg) seeds.push(mg::Json(static_cast<std::int64_t>(v)));
+        if (registered) deviations.push_back("seeds overridden on the command line: " + py::repr(seeds) + " (default " +
+                                             py::repr(defaultSeeds) + ")");
+    }
+    State s;
+    s.root = root;
+    s.out = out;
+    s.entry = eid;
+    s.number = number;
+    s.mode = mode;
+    s.mock = mock;
+    s.seeds = seeds;
+    for (const char* cfg : kConfigs) {
+        std::error_code ec;
+        if (binRootArg && !binRootArg->empty() && fs::is_directory(pathFromUtf8(*binRootArg) / cfg, ec))
+            s.binDirs.push_back({cfg, resolvePath(pathFromUtf8(*binRootArg) / cfg)});
+        else if (!(binRootArg && !binRootArg->empty()) && devBinArg && !devBinArg->empty())
+            s.binDirs.push_back({cfg, resolvePath(pathFromUtf8(*devBinArg))});
+    }
+    s.fixtureManifest = fixtureManifest.value_or(mg::Json());
+    const fs::path songs = root / pathFromUtf8(kSongs) / ("E-" + nn);
+    std::string stamp;
+    for (char c : started)
+        if (c != '-' && c != ':') stamp.push_back(c);
+    fs::path runDir = songs / pathFromUtf8(stamp);
+    for (int n = 2;; ++n) {
+        std::error_code ec;
+        if (!fs::exists(runDir, ec)) break;
+        runDir = songs / pathFromUtf8(stamp + "-" + std::to_string(n));
+    }
+    s.songsDir = runDir / "songs";
+    s.runId = pathToUtf8(runDir.filename());
+    s.tool = sibling("mg_evidence");
+    s.poller = sibling("mg_evidence_poll");
+    writeBytes(out / "attempts.jsonl", "");
+
+    // the seven checks (MG-915 preflight)
+    PreflightOptions po;
+    po.entry = eid;
+    if (binRootArg && !binRootArg->empty()) po.binRoot = resolvePath(pathFromUtf8(*binRootArg));
+    if (devBinArg && !devBinArg->empty()) po.devBin = resolvePath(pathFromUtf8(*devBinArg));
+    po.dryRun = dryRun;
+    po.mock = mock;
+    po.useFallback = useFallback;
+    const Preflight pf = runPreflight(root, po);
+    mg::Json checks = mg::Json::array();
+    for (const auto& st : pf.report["steps"].asArray()) {
+        checks.push(st);
+        mg::Json rec = mg::Json::object();
+        rec["kind"] = mg::Json("check");
+        rec["step"] = st["step"];
+        rec["status"] = st["status"];
+        rec["detail"] = st["detail"];
+        appendAttempt(s, rec);
+    }
+    for (const auto& d : pf.report["deviations"].asArray()) deviations.push_back(py::str(d));
+    const std::string methodGate = pf.report["method_gate"].asString("skipped");
+    const mg::Json methodsRefused = pf.report["methods_refused"];
+    const std::optional<std::string> fallbackUsed =
+        pf.report["fallback_used"].isString() ? std::optional<std::string>(pf.report["fallback_used"].asString()) : std::nullopt;
+    if (fallbackUsed) {
+        s.fallbackActive = true;
+        s.methodsRefused = methodsRefused;
+    }
+    const mg::Json provenance = pf.report["provenance"];
+    mg::Json evidenceSourceCommit;
+    bool buildReached = false;
+    for (const auto& st : checks.asArray()) buildReached = buildReached || st["step"] == mg::Json("evidence_build");
+    if (registered && buildReached) {
+        const auto rec = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+        if (rec && rec->isObject()) evidenceSourceCommit = (*rec)["source_commit"];
+    }
+    for (const auto& d : deviations) s.deviations.push(mg::Json(d));
+
+    // Run.manifest (outcome and exit filled by the finish)
+    auto manifest = [&](const State& st, const mg::Json& checksNow) {
+        std::vector<std::string> cfgOrder;
+        for (const auto& cfg : e->configurations)
+            if (provenance.contains(cfg)) cfgOrder.push_back(cfg);
+        const mg::Json first = cfgOrder.empty() ? mg::Json::object() : provenance[cfgOrder.front()];
+        mg::Json v0 = mg::Json::object();
+        bool haveV0 = false;
+        for (const auto& cfg : cfgOrder) {
+            const mg::Json clis = provenance[cfg]["clis"];
+            std::vector<std::string> names;
+            if (!registered) {
+                for (const char* n : kStudioClis)
+                    if (clis.contains(n)) names.push_back(n);
+            } else {
+                const auto recFile = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+                const mg::Json listed = recFile ? (*recFile)["configurations"][cfg]["clis"] : mg::Json();
+                if (listed.isArray())
+                    for (const auto& n : listed.asArray()) names.push_back(py::str(n));
+                else if (clis.isObject())
+                    for (const auto& [n, v] : clis.asObject()) names.push_back(n);
+            }
+            if (!names.empty()) {  // the first listed CLI only (C4702: no loop that always breaks)
+                const mg::Json vj = clis[names.front()]["version_json"];
+                v0 = py::truthy(vj) ? vj : mg::Json::object();
+                haveV0 = true;
+            }
+            if (haveV0) break;
+        }
+        auto firstOr = [&](const char* fk, const char* vk) { return py::truthy(first[fk]) ? first[fk] : v0[vk]; };
+        mg::Json m = mg::Json::object();
+        m["schema"] = mg::Json("midigenesis.r6.run_manifest.v1");
+        m["entry"] = mg::Json(e->id);
+        m["entry_sha256"] = mg::Json(e->sha256);
+        m["entry_index_sha256"] = optStr(e->indexSha256);
+        m["mode"] = mg::Json(mode);
+        m["mock"] = mg::Json(mock);
+        m["of_record"] = mg::Json(registered);
+        m["runner_version"] = mg::Json(kRunnerVersion);
+        m["scripts_r6_sha256"] = optStr(scriptsSha256(root));
+        m["driving_commit"] = optStr(drivingCommit);
+        m["driving_clean"] = mg::Json(drivingClean);
+        m["evidence_source_commit"] = registered ? evidenceSourceCommit : v0["sourceCommit"];
+        m["preset"] = first["preset"];
+        m["compiler"] = firstOr("compiler", "compiler");
+        m["compiler_flags"]["fp"] = firstOr("fp_mode", "fpMode");
+        m["build_type"] = firstOr("build_type", "buildType");
+        m["qt"] = first.contains("qt") ? first["qt"] : v0["qt"];
+        m["engine_version"] = firstOr("engine_version", "engineVersion");
+        m["configurations"] = provenance;
+        m["binary_sha256"] = mg::Json("informational only (never used in a check; MSVC binaries embed paths and timestamps)");
+        m["seeds"] = seeds;
+        m["fixture_set_sha256"] = fixtureSetSha;
+        m["fixture_manifest_sha256"] = optStr(fixtureManifestSha);
+        m["weight"] = mg::Json(e->weight);
+        m["family"] = optStr(e->family);
+        m["moves"] = strings(e->moves);
+        m["methods"] = strings(e->methods);
+        m["fallback"] = optStr(e->fallback);
+        m["support_rule"] = optStr(e->supportRule);
+        m["configurations_declared"] = strings(e->configurations);
+        m["method_gate"] = mg::Json(methodGate);
+        m["methods_refused"] = methodsRefused;
+        m["fallback_used"] = optStr(fallbackUsed);
+        m["claim_table_rules_sha256"] = optStr(rulesSha);
+        m["claim_table_rules_frozen"] = mg::Json(static_cast<bool>(rulesFrozen));
+        m["checks"] = checksNow;
+        m["studio_calls"] = mg::Json(static_cast<std::int64_t>(st.calls));
+        m["exclusions"] = mg::Json(static_cast<std::int64_t>(st.exclusions));
+        const fs::path index = st.songsDir / "index.csv";
+        std::error_code ec;
+        mg::Json songsRec = mg::Json::object();
+        if (fs::is_regular_file(index, ec)) {
+            songsRec["folder"] = mg::Json(relOf(root, pathToUtf8(st.songsDir)));
+            songsRec["index_sha256"] = mg::Json(fileSha256(index).value_or(""));
+            songsRec["count"] = mg::Json(static_cast<std::int64_t>(st.songCount));
+        } else {
+            songsRec["folder"] = mg::Json();
+            songsRec["index_sha256"] = mg::Json();
+            songsRec["count"] = mg::Json(0);
+        }
+        m["songs"] = songsRec;
+        const fs::path listing = out / pathFromUtf8(kRecordedIndex);
+        mg::Json recRec = mg::Json::object();
+        recRec["run_id"] = mg::Json(st.runId);
+        if (fs::is_regular_file(listing, ec)) {
+            recRec["index"] = mg::Json(kRecordedIndex);
+            const std::string text = readBytes(listing).value_or("");
+            recRec["index_sha256"] = mg::Json(sha256(text));
+            std::int64_t n = 0;
+            for (const auto& line : splitLf(crlfToLf(text)))
+                if (!strip(line).empty()) ++n;
+            recRec["count"] = mg::Json(n);
+        } else {
+            recRec["index"] = mg::Json();
+            recRec["index_sha256"] = mg::Json();
+            recRec["count"] = mg::Json(0);
+        }
+        m["recorded_inputs"] = recRec;
+        m["started_utc"] = mg::Json(started);
+        m["ended_utc"] = mg::Json(a.value("clock").value_or(utcNow()));
+        m["reuse_key"] = strings({"entry_sha256", "evidence_source_commit", "preset", "compiler", "seeds", "fixture_set_sha256",
+                                  "driving_commit", "scripts_r6_sha256", "runner_version"});
+        return m;
+    };
+
+    // printable_argv
+    std::string printable = e->id;
+    if (binRootArg && !binRootArg->empty()) printable += " --bin-root " + relOf(root, pathToUtf8(resolvePath(pathFromUtf8(*binRootArg))));
+    if (devBinArg && !devBinArg->empty()) printable += " --dev-bin " + relOf(root, pathToUtf8(resolvePath(pathFromUtf8(*devBinArg))));
+    if (auto sd = a.value("seeds"); sd && !sd->empty()) printable += " --seeds " + *sd;
+    if (dryRun) printable += " --dry-run";
+    if (mock) printable += " --mock";
+    if (useFallback) printable += " --use-fallback";
+
+    std::string outText, errText;
+    auto finishWith = [&](const State& st, OValue result, int exitCode, const mg::Json& checksNow, const mg::Json& rawTables) {
+        FinishInput in;
+        in.root = root;
+        in.out = out;
+        if (auto ev = a.value("evidence-dir")) in.evidenceDir = pathFromUtf8(*ev);
+        in.result = std::move(result);
+        in.exitCode = exitCode;
+        in.manifest = manifest(st, checksNow);
+        for (const auto& d : st.deviations.asArray()) in.deviations.push_back(py::str(d));
+        in.notes = st.notes;
+        const std::string paperKey = [&]() -> std::string {
+            const OValue* o = in.result.get("outcome");
+            const std::string oc = o ? pyStrO(*o) : "";
+            if (oc == "support") return "supported";
+            if (oc == "null" || oc == "contrary") return oc;
+            return "";
+        }();
+        mg::Json add = mg::Json::object();
+        add["schema"] = mg::Json("midigenesis.r6.result.v1");
+        add["entry"] = mg::Json(e->id);
+        add["entry_sha256"] = mg::Json(e->sha256);
+        add["mode"] = mg::Json(mode);
+        add["of_record"] = mg::Json(registered);
+        add["weight"] = mg::Json(e->weight);
+        add["family"] = optStr(e->family);
+        add["moves"] = strings(e->moves);
+        add["support_rule"] = optStr(e->supportRule);
+        add["exclusions"] = mg::Json(static_cast<std::int64_t>(st.exclusions));
+        mg::Json paper;
+        if (!paperKey.empty()) {
+            const auto it = e->paper.find(paperKey);
+            if (it != e->paper.end() && it->second) paper = mg::Json(*it->second);
+        }
+        add["paper_consequence"] = paper;
+        add["margin"] = e->margin ? mg::Json(*e->margin) : mg::Json();
+        in.addFields = add;
+        in.addOrder = {"schema", "entry", "entry_sha256", "mode", "of_record", "weight", "family", "moves", "support_rule",
+                       "exclusions", "paper_consequence", "margin"};
+        in.fallbackUsed = fallbackUsed;
+        in.rawTables = rawTables;
+        in.entryId = e->id;
+        in.printableArgv = printable;
+        in.drivingCommit = drivingCommit.value_or("");
+        const int rc = finish(std::move(in), outText, errText);
+        removeTree(out / kStateDir);
+        std::fwrite(errText.data(), 1, errText.size(), stderr);
+        std::fflush(stderr);
+        Outcome o;
+        o.exit = rc;
+        o.result = mg::Json::object();
+        o.result["schema"] = mg::Json(kRunSchema);
+        o.result["entry"] = mg::Json(e->id);
+        o.result["exit"] = mg::Json(rc);
+        o.result["out"] = mg::Json(relOf(root, pathToUtf8(out)));
+        o.text = outText;
+        return o;
+    };
+    auto refusal = [&](const std::string& reason) {
+        OValue r;
+        r.set("outcome", OValue{std::string("not_run")});
+        r.set("reason", OValue{reason});
+        return r;
+    };
+    if (pf.exit != kExitOk) return finishWith(s, refusal(pf.report["refusal"]["reason"].asString()), kExitRefused, checks, mg::Json());
+
+    // Run.analyze: the analysis step
+    std::error_code ec;
+    fs::remove(out / "raw.json", ec);
+    if (!saveState(s)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the run state");
+    const fs::path runner = a.value("runner") ? resolvePath(pathFromUtf8(*a.value("runner")))
+                                              : root / "scripts" / "experiments" / "run_experiment.py";
+    const ProcResult step = runProgram(pythonOf(a), {"-I", nativeString(runner), "analysis-step", "--state", nativeString(stateFile(out))},
+                                       fs::current_path(ec));
+    std::fwrite(step.out.data(), 1, step.out.size(), stdout);
+    std::fflush(stdout);
+    std::fwrite(step.err.data(), 1, step.err.size(), stderr);
+    std::fflush(stderr);
+    State after = loadState(out).value_or(s);
+    const auto reportText = readBytes(out / kStateDir / "analysis.json");
+    const auto report = reportText ? parseOrdered(*reportText) : std::nullopt;
+    if (report) {
+        if (const OValue* calls = report->get("stats_calls"); calls && calls->isArray())
+            for (const auto& c : std::get<OArray>(calls->v)) {
+                mg::Json rec = mg::Json::object();
+                rec["kind"] = mg::Json("stats");
+                rec["function"] = c.get("function") ? toJson(*c.get("function")) : mg::Json();
+                rec["method"] = c.get("method") ? toJson(*c.get("method")) : mg::Json();
+                appendAttempt(after, rec);
+            }
+    }
+    mg::Json rawTables;
+    if (fs::is_regular_file(out / "raw.json", ec)) rawTables["raw.json"] = mg::Json(fileSha256(out / "raw.json").value_or(""));
+    else if (report) {
+        const OValue* why = report->get("raw_not_representable");
+        if (why && truthy(*why)) rawTables["not_representable"] = toJson(*why);
+    }
+    if (!report) {
+        after.deviations.push(mg::Json("analysis step failed: exit " + std::to_string(step.rc) + " without a report"));
+        return finishWith(after, refusal("analysis_error: analysis_step_failed"), kExitRefused, checks, rawTables);
+    }
+    if (!after.technicalFailure.isNull()) {
+        const std::string tf = after.technicalFailure.asString();
+        after.deviations.push(mg::Json("technical failure: " + tf));
+        return finishWith(after, refusal("technical_failure: " + tf), kExitValidation, checks, rawTables);
+    }
+    if (const OValue* ex = report->get("exception"); ex && ex->isObject()) {
+        const std::string type = ex->get("type") ? pyStrO(*ex->get("type")) : "Exception";
+        const std::string text = ex->get("text") ? pyStrO(*ex->get("text")) : "";
+        after.deviations.push(mg::Json("analysis raised " + type + ": " + text));
+        return finishWith(after, refusal("analysis_error: " + type), kExitRefused, checks, rawTables);
+    }
+    const OValue res = report->get("result") ? *report->get("result") : OValue{};
+    // check_cluster_counts
+    std::vector<long long> counts;
+    if (const OValue* cb = report->get("cluster_bootstraps"); cb && cb->isArray())
+        for (const auto& c : std::get<OArray>(cb->v))
+            if (c.v.index() == 2) counts.push_back(std::get<long long>(c.v));
+    for (const auto& c : after.clusterBootstraps.asArray())
+        if (c.isInt()) counts.push_back(c.asInt());
+    if (methodGate == "checked" && !counts.empty()) {
+        const auto vm = readJson(root / pathFromUtf8(kValidatedMethodsFile));
+        const mg::Json row = vm ? (*vm)["methods"]["cluster_bootstrap_ci"] : mg::Json();
+        const mg::Json k = row["status"] == mg::Json("validated") ? row["min_clusters"] : mg::Json();
+        const long long smallest = *std::min_element(counts.begin(), counts.end());
+        std::optional<std::string> reason;
+        if (k.isNull()) reason = "method_not_validated: cluster_bootstrap_ci";
+        else if (k.isNumber() && static_cast<double>(smallest) < k.asDouble())
+            reason = "method_not_validated: cluster_bootstrap_ci below " + py::str(k) + " clusters";
+        auto addStep = [&](const std::string& st, const std::string& detail) {
+            mg::Json c = mg::Json::object();
+            c["step"] = mg::Json("cluster_count");
+            c["status"] = mg::Json(st);
+            c["detail"] = mg::Json(detail);
+            checks.push(c);
+            mg::Json rec = c;
+            rec["kind"] = mg::Json("check");
+            appendAttempt(after, rec);
+        };
+        if (!reason) {
+            addStep("pass", std::to_string(counts.size()) + " cluster bootstrap(s), smallest " + std::to_string(smallest) +
+                                " >= " + py::str(k));
+        } else {
+            std::set<long long> uniq(counts.begin(), counts.end());
+            mg::Json sorted = mg::Json::array();
+            for (long long v : uniq) sorted.push(mg::Json(static_cast<std::int64_t>(v)));
+            addStep("fail", "cluster counts " + py::repr(sorted) + ", validated minimum " + py::str(k));
+            after.deviations.push(mg::Json("result withheld: " + *reason + " (the analysis drew " + std::to_string(smallest) +
+                                           " clusters)"));
+            return finishWith(after, refusal(*reason), kExitRefused, checks, rawTables);
+        }
+    }
+    // validate
+    const auto registry = readJson(root / pathFromUtf8(kMultiplicityFile));
+    std::vector<std::string> problems = validateResult(toJson(res), e->id, e->confirmatory, registry.value_or(mg::Json()));
+    if (registered && res.isObject() && res.get("overrides")) problems.push_back("a registered result carries test overrides");
+    if (!problems.empty()) {
+        std::string joined;
+        for (const auto& p : problems) {
+            errText += "error: invalid analysis result: " + p + "\n";
+            joined += (joined.empty() ? "" : "; ") + p;
+        }
+        after.deviations.push(mg::Json("analysis result rejected: " + joined));
+        return finishWith(after, refusal("invalid_result: " + joined), kExitValidation, checks, rawTables);
+    }
+    const OValue* oc = res.get("outcome");
+    const bool notRun = oc && pyStrO(*oc) == "not_run";
+    return finishWith(after, res, notRun ? kExitRefused : kExitOk, checks, rawTables);
+}
+
+std::vector<Command> runCommands() {
+    Command run;
+    run.name = "run";
+    run.summary = "run one registered entry as run_experiment.py does (checks, the Python analysis step, result, manifest)";
+    run.schema = kRunSchema;
+    run.usage = "--entry Exx [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
+                "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] | "
+                "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
+    run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin"};
+    run.flagOptions = {"dry-run", "mock", "use-fallback"};
+    run.run = runEntryCommand;
+    Command step;
+    step.name = "run step";
+    step.summary = "one Context call of a running analysis step (studio, setup, mcp, legacy, evidence, keep-song, ...)";
+    step.schema = kStepSchema;
+    step.usage = "<studio|setup|mcp|legacy|evidence|check|exclude|note|declare|song-path|keep-song|recorded|call-log> "
+                 "--run RUN_OUT --call FILE";
+    step.valueOptions = {"run", "call"};
+    step.minPositional = 1;
+    step.maxPositional = 1;
+    step.run = [](const Args& a) {
+        const auto runDir = a.value("run"), callFile = a.value("call");
+        if (!runDir || !callFile) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--run RUN_OUT and --call FILE are required");
+        const auto text = readBytes(pathFromUtf8(*callFile));
+        if (!text) throw EvidenceError(kExitIo, "evidence.io.read", "call file unreadable");
+        const auto call = parseJson(*text);
+        if (!call || !call->isObject()) throw EvidenceError(kExitIo, "evidence.io.read", "call file is not a JSON object");
+        const StepAnswer s = runStep(a.positional[0], resolvePath(pathFromUtf8(*runDir)), *call);
+        Outcome o;
+        o.exit = s.exit;
+        o.result = s.answer;
+        o.text = dumps(s.answer, Form::Compact) + "\n";
+        return o;
+    };
+    return {run, step};
+}
+
+}  // namespace mgevidence::run

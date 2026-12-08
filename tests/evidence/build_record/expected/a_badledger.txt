@@ -1,0 +1,2 @@
+exit=5
+error: ledger has no MG-769 entry with predecessors

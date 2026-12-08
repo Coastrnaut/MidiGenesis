@@ -1,0 +1,6 @@
+{
+  "registration": {
+    "kind": "external",
+    "record": "https://example.invalid/r"
+  }
+}

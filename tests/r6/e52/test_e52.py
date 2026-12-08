@@ -6,6 +6,7 @@ validated-methods file lets the analysis run). Offline only; the test split and 
 import ast
 import importlib.util
 import json
+import os
 import math
 import sys
 import tempfile
@@ -14,7 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e52" / "analysis.py"
+# MG-937 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e52" / "analysis.py"
 DEV = "tests/r6/theory/fixtures/dev"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import run_experiment as RE  # noqa: E402

@@ -1,0 +1,18 @@
+# MG-969 T003 fixture pins (FR-007: byte-unchanged by the conversion). Base: slot-8 HEAD 40eb2787ed71599528b4f2f28832be95d2251942
+# (the slot agent re-records the base after its `git merge main`; re-run the commands below and compare at T017).
+# wt = `cmake -E sha256sum <file>` of the working tree (core.autocrlf=true: text files are CRLF on disk);
+# lf = sha256 of the committed bytes (`git show HEAD:<file> | sha256sum`, LF). Equal values: the file is not converted
+# on checkout (no CR in it or marked -text).
+tests/fixtures/r6_export/planted.export_report.json wt=e9d9edfdf320185629ddf27258fe451260871e5c802d0f9ad41e98d4e5d11635 lf=e9d9edfdf320185629ddf27258fe451260871e5c802d0f9ad41e98d4e5d11635
+tests/fixtures/r6_export/planted.mgproj wt=0bf3a0ff52169a48f036f72017a49353fa5a07952bd5328099d35f90fb2ed969 lf=0bf3a0ff52169a48f036f72017a49353fa5a07952bd5328099d35f90fb2ed969
+tests/fixtures/album/01_ignition.mgl wt=c3fe38b18e846bcce0ec1cf7a009fa0eec923b338a6054ebc39d031f025f6d52 lf=de3a22efd27acf23560e3a22aec1e94c35e5cd4e813d8230551e9d85aa6fa786
+tests/fixtures/album/02_long_watch.mgl wt=c2c3a55d1f1190166b7dd4976c9b20ce307c644583adc009c764b48cab04ba3f lf=4aee8172ab55bce9e08b555441767951dd00fc7c8aadeb72b05de904f40ce712
+tests/fixtures/album/03_squall_line.mgl wt=c896f52b703d0004ad07a76db9b45e5bf8a3fb487332e8541d43b7bdec2a429d lf=d8813bd8a865262599f46fb1b7daed3d91d7c96ee3089452b3a23644291c2522
+tests/fixtures/album/04_first_light.mgl wt=abb15c4e3802b6d5b7938cf987debdd4a32934b38dc212f5aa1b755b4f015c0f lf=0e3be3d914c42f9a73cd16994cd1b9e3fd0e9266bc2b26c1b853fdabd2bcbb65
+tests/fixtures/album/album.json wt=357a51d12c547f63814158f4164ce2016d82deac9a99d85e43f8206b216f98c4 lf=101697f49e5cd0d06366b49bb28cd31fa37a18964d2752b808e5b0d2d1e2fd04
+docs/metrics/metric-registry.json wt=951d2ad7749beecc38bdb9df9b72c9d741794bb363a471249309165d52fdd089 lf=2939575d6a376f173fdff6f947f3699e97ab699e3d59b80a1f829c6e2d61303d
+# Recheck (T017), from the slot root:
+#   for f in <each file above>; do cmake -E sha256sum $f; git show HEAD:$f | sha256sum; done
+# Readers: the golden report is read by r6_export_report_check (parsed, never rewritten unless --write-golden, which
+# CTest never passes); the album fixtures are passed as paths to midigenesis_ws; the metric registry is parsed by
+# analyze_all_check (its working-tree bytes are read, CR/LF does not change the parsed values).

@@ -1,7 +1,8 @@
 """MG-789 helpers for the resume tests: start `evidence.py run-all` on a planted root paused at a kill point, kill its
 whole process tree (kill_tree: taskkill /F /T on Windows, SIGKILL to the run's own process group elsewhere), resume
 it, and read the bundle's content root. Nothing here touches the repository itself; every run folder is called `run`
-so content roots compare across parents."""
+so content roots compare across parents. MG-950: the tool under test is pipeline_plant.TOOL (evidence.py, or
+`mg_evidence run-all` with --evidence EXE)."""
 import json
 import os
 import signal
@@ -41,12 +42,10 @@ def killed(p, bins, parent, at, timeout=300):
     (folder, None) when the run ended without reaching the point."""
     out = p.tmp / parent / "run"
     marker = p.tmp / f"{parent}-pause.txt"
-    cmd = [sys.executable, "-I", str(PP.EVIDENCE), *run_args(p, bins, out), "--root", str(p.root),
-           "--test-pause-file", str(marker), "--test-pause-at", str(at)]
-    # Off Windows the run gets its own session, so its process group is exactly the tree this test started
-    # (fix round F2, MAC-TEST-019 and Linux: there is no taskkill there).
+    cmd = PP.tool_cmd(*run_args(p, bins, out), "--root", str(p.root), "--test-pause-file", str(marker),
+                      "--test-pause-at", str(at))
     proc = subprocess.Popen(cmd, cwd=str(p.tmp), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            start_new_session=(os.name != "nt"))
+                            **({} if os.name == "nt" else {"start_new_session": True}))
     label, end = None, time.monotonic() + timeout
     while time.monotonic() < end:
         if marker.is_file():

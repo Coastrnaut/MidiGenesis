@@ -84,11 +84,18 @@ target_link_libraries(pianoroll_keyboard_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_keyboard_check)
 add_test(NAME core.pianoroll_keyboard COMMAND mg_core_tests pianoroll_keyboard_check)
 set_tests_properties(core.pianoroll_keyboard PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_keyboard_check: OK" TIMEOUT 300)
-if(Python3_EXECUTABLE)
-    add_test(NAME core.pianoroll_keyboard_oracle
-             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_keyboard_oracle.py" $<TARGET_FILE:mg_core_tests> --program pianoroll_keyboard_check)
-    set_tests_properties(core.pianoroll_keyboard_oracle PROPERTIES PASS_REGULAR_EXPRESSION "keyboard oracle: 768 values compared, 0 mismatches" TIMEOUT 300)
-endif()
+mg_r7_converted_test(
+    NAME core.pianoroll_keyboard_oracle
+    PROGRAM pianoroll_keyboard_oracle RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_keyboard_oracle.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/pianoroll_keyboard_oracle.py)
+add_test(NAME core.pianoroll_keyboard_oracle
+         COMMAND mg_core_tests pianoroll_keyboard_oracle $<TARGET_FILE:mg_core_tests> --program pianoroll_keyboard_check)
+set_tests_properties(core.pianoroll_keyboard_oracle PROPERTIES PASS_REGULAR_EXPRESSION "keyboard oracle: 768 values compared, 0 mismatches" TIMEOUT 300)
 
 # MG-417: grid and snap - exact grid positions against an independent oracle (18 divisions x 8 bars of a variable
 # meter, every tick), idempotent drift-free snapping, snapped drags and grid nudges, override, quantize preview and its
@@ -174,11 +181,18 @@ target_link_libraries(pianoroll_drums_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_drums_check)
 add_test(NAME core.pianoroll_drums COMMAND mg_core_tests pianoroll_drums_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/gm_percussion_oracle.txt")
 set_tests_properties(core.pianoroll_drums PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_drums_check: OK" TIMEOUT 300)
-if(Python3_EXECUTABLE)
-    add_test(NAME core.pianoroll_drums_oracle
-             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_drums_oracle.py" $<TARGET_FILE:mg_core_tests> --program pianoroll_drums_check)
-    set_tests_properties(core.pianoroll_drums_oracle PROPERTIES PASS_REGULAR_EXPRESSION "drums oracle: 384 values compared, 0 mismatches" TIMEOUT 300)
-endif()
+mg_r7_converted_test(
+    NAME core.pianoroll_drums_oracle
+    PROGRAM pianoroll_drums_oracle RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_drums_oracle.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/pianoroll_drums_oracle.py)
+add_test(NAME core.pianoroll_drums_oracle
+         COMMAND mg_core_tests pianoroll_drums_oracle $<TARGET_FILE:mg_core_tests> --program pianoroll_drums_check)
+set_tests_properties(core.pianoroll_drums_oracle PROPERTIES PASS_REGULAR_EXPRESSION "drums oracle: 384 values compared, 0 mismatches" TIMEOUT 300)
 
 # MG-427: proposal overlay - diff by stable note ID against a brute-force oracle (600 random pairs), FR-009 order, lock
 # marks, invalid inputs, content fingerprints (identical rebuild equal, 1,200 single-field mutations differ), overlay

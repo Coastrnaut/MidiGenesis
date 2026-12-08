@@ -9,9 +9,16 @@ mg_apply_flags(brief_adherence_check)
 add_test(NAME core.brief_adherence COMMAND mg_core_tests brief_adherence_check)
 set_tests_properties(core.brief_adherence PROPERTIES PASS_REGULAR_EXPRESSION "brief_adherence_check: OK" TIMEOUT 300)
 
-if(Python3_EXECUTABLE)
-    add_test(NAME cli.adherence
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/adherence_cli_check.py"
-                $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/adherence_cli")
-    set_tests_properties(cli.adherence PROPERTIES PASS_REGULAR_EXPRESSION "adherence_cli_check: OK" TIMEOUT 300)
-endif()
+mg_r7_converted_test(
+    NAME cli.adherence
+    PROGRAM adherence_cli_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/adherence_cli_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/adherence_cli_check.py)
+add_test(NAME cli.adherence
+    COMMAND mg_core_tests adherence_cli_check
+            $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/adherence_cli")
+set_tests_properties(cli.adherence PROPERTIES PASS_REGULAR_EXPRESSION "adherence_cli_check: OK" TIMEOUT 300)

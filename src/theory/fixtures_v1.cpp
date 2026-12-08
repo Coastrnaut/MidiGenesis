@@ -3785,4 +3785,11 @@ std::vector<std::string> selfTestDefinitions(const std::string& data, const std:
     return probs;
 }
 
+// MG-940 (Round 7 M4, E51): validity.py detect(doc) on a notes document, as finding JSON in detection order.
+std::vector<Json> detectV1(const Json& notesDoc) {
+    std::vector<Json> out;
+    for (const auto& f : detect(docFromJson(notesDoc))) out.push_back(findingJson(f));
+    return out;
+}
+
 }  // namespace mg::theory::fixtures

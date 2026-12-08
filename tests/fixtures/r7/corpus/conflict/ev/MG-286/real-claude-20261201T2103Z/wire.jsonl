@@ -1,0 +1,6 @@
+{"event": "dispatch", "id": "T/claude#1@2026-12-01T21:00:00.000Z", "max_tokens": 8192, "model": "claude-opus-5-5", "provider": "claude", "utc": "2026-12-01T21:00:00.000Z"}
+{"charged_usd": 0.1, "event": "result", "id": "T/claude#1@2026-12-01T21:00:00.000Z", "input_tokens": 10, "ok": true, "output_tokens": 9000, "reasoning_tokens": 0, "response_model": "claude-opus-5-5", "stop_reason": "max_tokens", "utc": "2026-12-01T21:00:09.000Z", "wall_ms": 9000}
+{"event": "dispatch", "id": "T/claude#2@2026-12-01T21:01:00.000Z", "max_tokens": 4096, "model": "claude-opus-5-5", "provider": "claude", "utc": "2026-12-01T21:01:00.000Z"}
+{"charged_usd": 0.1, "event": "result", "id": "T/claude#2@2026-12-01T21:01:00.000Z", "input_tokens": 10, "ok": true, "output_tokens": 4096, "reasoning_tokens": 0, "response_model": "claude-opus-5-5", "stop_reason": "max_tokens", "utc": "2026-12-01T21:00:09.000Z", "wall_ms": 9000}
+{"event": "dispatch", "id": "T/claude#3@2026-12-01T21:02:00.000Z", "max_tokens": 8192, "model": "claude-opus-5-5", "provider": "claude", "utc": "2026-12-01T21:02:00.000Z"}
+{"event": "uncertain_not_resent", "id": "x"}

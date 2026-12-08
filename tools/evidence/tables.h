@@ -9,6 +9,8 @@
 
 #include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace mgevidence {
 
@@ -24,5 +26,7 @@ struct Rendered {
 Rendered tablesRender(const fs::path& root, const mg::Json& familyTable);
 std::string renderValue(const mg::Json& v, const std::string& field, const mg::Json& places);  // evidence.render_value
 mg::Json driftCheck(const std::string& manuscript, const fs::path& tables);
+// evidence.table_specs ids and `entries` ("all" or a list of ids), file-name order, validated (MG-955 table list)
+std::vector<std::pair<std::string, mg::Json>> tableSpecEntries(const fs::path& root);
 
 }  // namespace mgevidence

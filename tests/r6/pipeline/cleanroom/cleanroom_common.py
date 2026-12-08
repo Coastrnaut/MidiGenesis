@@ -14,10 +14,31 @@ sys.path.insert(0, str(HERE.parent / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402,F401  (report, bins_from_args, Pipeline)
 
 
+# MG-953: `cleanroom` goes to evidence.py (TOOL "python") or to `mg_evidence cleanroom` (TOOL "evidence", the
+# --evidence EXE argument). evidence.py's root defaults to its own repository, mg_evidence's to the current folder, so
+# the new tool gets `--root` of the repository when the call names none.
+TOOL = {"name": "python", "exe": None}
+
+
+def tools_from_args(argv=None):
+    """["python"], plus "evidence" when --evidence EXE is given."""
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--evidence")
+    a, _ = ap.parse_known_args(argv)
+    TOOL["exe"] = a.evidence
+    return ["python"] + (["evidence"] if a.evidence else [])
+
+
 def run(*args, evidence=EVIDENCE, cwd=None):
-    """Run `evidence.py cleanroom ...`; returns CompletedProcess with .doc (the JSON on stdout or None)."""
-    r = subprocess.run([sys.executable, "-I", str(evidence), "cleanroom", *map(str, args)], capture_output=True,
-                       text=True, timeout=900, cwd=cwd)
+    """Run `evidence.py cleanroom ...` (or `mg_evidence cleanroom ...`); returns CompletedProcess with .doc (the JSON on
+    stdout or None)."""
+    args = [str(x) for x in args]
+    if TOOL["name"] == "evidence":
+        cmd = [TOOL["exe"], "cleanroom", *args] + ([] if "--root" in args else ["--root", str(REPO)])
+    else:
+        cmd = [sys.executable, "-I", str(evidence), "cleanroom", *args]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=cwd)
     try:
         r.doc = json.loads(r.stdout) if r.stdout.strip() else None
     except ValueError:

@@ -1,0 +1,15 @@
+{
+  "driving_commit": "cccccccccccccccccccccccccccccccccccccccc",
+  "entry": "E12",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "fallback": "sign_test",
+  "methods": [
+    "m_ok"
+  ],
+  "seeds": [
+    1,
+    3
+  ],
+  "started_utc": "2026-12-07T00:00:00Z",
+  "studio_calls": 5
+}

@@ -6,6 +6,7 @@ entry then runs through the repository's runner on a planted root (a dry run, ne
 import ast
 import importlib.util
 import json
+import os
 import math
 import subprocess
 import sys
@@ -15,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e05" / "analysis.py"
+# Round 7 M6 (MG-945/946, B2): the pre-migration analysis from the oracle export (load path only)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e05" / "analysis.py"
 SONGS = "tests/fixtures/r6/main/songs"
 
 

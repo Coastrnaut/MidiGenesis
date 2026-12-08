@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-result-check.schema.json",
+  "title": "mg_evidence result check (MG-915, Round 7)",
+  "description": "run_experiment.validate() problems of one analysis result and, given --clusters, the cluster-count gate's refusal reason.",
+  "type": "object",
+  "required": [
+    "schema",
+    "entry",
+    "outcome",
+    "problems",
+    "cluster_reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mg.evidence.result_check/1"
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^E[0-9]+$"
+    },
+    "outcome": {
+      "enum": [
+        "valid",
+        "invalid"
+      ]
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cluster_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

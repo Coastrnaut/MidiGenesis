@@ -10,6 +10,7 @@ one seed with the slot's binaries (a dry run, never of record). Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import random
 import sys
 import tempfile
@@ -19,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e29" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e29" / "analysis.py"  # MG-933 B2: the oracle export
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 PLAN_CHECKS = ("brief.tempo", "brief.metre", "brief.length", "brief.sections")
 
