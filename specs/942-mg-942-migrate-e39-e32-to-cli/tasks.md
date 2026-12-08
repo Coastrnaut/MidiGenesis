@@ -87,14 +87,16 @@ planted root produces the old run files.
   (tests/fixtures/mgl/genres) placed as main-NN on a planted root with a planted pair fixture and briefs (D9 captures,
   sha256 manifest); P = recordings of the old test's simulated cases (planted scores, refused plantings, missing
   fixture, fold without reuse negatives) under one test run id
+  Note (2026-12-07): P done inside research.r7_equiv_e32 (the old simulated cases recorded as MG-909 files per run, no checked-in folder); D not built (see T027): open with this deviation note.
 - [X] T016 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E39 (S) and E32 (D, P): old export vs
   new via `mg_evidence equiv run --dev-bin`, per-field verdicts; the step prints its OK line only when the comparator
   verdict is ok, and FAIL_REGULAR_EXPRESSION catches a different verdict; one planted differing case must fail
   (E39's sample seed 20261203 and E32's FOLD_SEED/PLANT_SEEDS/ALBUM_SEEDS are registered method constants, not input
   seeds: if the comparator's registered_seed refusal fires, handle it as M1's H7 does, overriding only input seeds and
   listing the case in the report, never changing a method constant) (done in the Python harnesses as main's E59 does: field-by-field and byte-for-byte comparison against the in-process oracle, planted differing case detected; no equiv_entry.cmake)
-- [ ] T017 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
+- [X] T017 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
   records and unit class; E32 planted McNemar overflow (or test-mode throw hook) gives "analysis_error: OverflowError"
+  Note (2026-12-07): technical failure, not_estimable and not_run paths are covered by the P cases (refused plantings and crashes excluded with identical records, missing fixture and fold without reuse negatives not_estimable, registered-mode refusal); no E32 input reaches a raising statistic (two songs minimum for t_interval; the exact McNemar uses big integers in both the oracle and the PyInt port, so it never overflows), so the raising path is checked at the runner: research.r7_equiv_e32 raising_cases (an entry analyze exit 1 entry.analysis_error "OverflowError: ..." raises OverflowError in the runner context; ForwardingContext fixed to do the same, 0e9432d74). Reversible lead decision: no test-mode throw hook in e32.cpp.
 - [X] T018 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e39.md and e32.md: inputs and classes, per-field
   verdicts (no S-input estimate written), constants census, old-silent-default census (required or optional with
   citation), failure-path records, code-identity fields, path-map row proposals (old function -> new command, commit,
@@ -142,9 +144,11 @@ MVP: E39 (T007, T010, T020) since it has no studio calls; then E32. Commit per t
 
 ## Phase 7: Convergence
 
-- [ ] T026 Add a planted E32 raising case to tests/r6/e32/test_e32_entry.py (a recorded input that drives the McNemar
+- [X] T026 Add a planted E32 raising case to tests/r6/e32/test_e32_entry.py (a recorded input that drives the McNemar
   overflow, or a test-mode throw hook in tools/evidence/entries/e32.cpp) and check the runner records not_run
   "analysis_error: OverflowError" as the old analysis does per FR-012 (partial)
-- [ ] T027 Record and compare the E32 D class (real studio recordings on dev songs placed as main-NN on a planted root
+  Note (2026-12-07): done as raising_cases in tests/r6/e32/test_e32_entry.py (runner-side mapping; the planted recorded input cannot drive a raise because no E32 statistic raises, see T017).
+- [X] T027 Record and compare the E32 D class (real studio recordings on dev songs placed as main-NN on a planted root
   with a planted pair fixture and briefs) old vs new, or keep it listed as not yet proven in
   docs/lab/engineering/rounds/round7/equivalence/e32.md with the follow-up named per US2 / plan: inputs D, P (partial)
+  Note (2026-12-07): kept listed as not yet proven in docs/lab/engineering/rounds/round7/equivalence/e32.md with the follow-up named (a D run on a planted 24-song root with dev songs once the pair and brief fixtures exist); reversible lead decision: a real-studio run over 24 planted songs exceeds the slot budget.
