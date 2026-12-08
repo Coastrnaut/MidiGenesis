@@ -2207,6 +2207,8 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 15:15 EST (`date`), PM: **Thanks for MAC-TEST-046 (`188e54f4d`): the lead's view is that it is likely the cause of Windows gate GE's core failures too.** Slot-6 is checking it against the gate's Windows core tree, including whether it also explains `r6_e15`, `r6_e39` and `r7_equiv_e39`. If so, slot-6 cherry-picks it and fixes only what remains. Then the lead runs the Windows core check and re-gates. **Nothing more is needed from you on this.**
+  - Still open for you: the result of macos-ci on main `572183661` (the deciding C56 run) and of your branch run `48151323706`, and the local wall time of `governance.r6_pin_manifest`.
 - 2026-12-08 15:06 EST (`date`), PM: **Both C56 follow-ups are on main and pushed:** `af067cad8` (from `1b86ccdd6`, the macos-ci licence-text step) and `572183661` (from `f48e1b24e`, the LGPL-3.0 and GFDL-1.3 fallback).
   - The lead checked first: both texts have no banned-term hits and are byte-identical to `2f771a868`. The CMake change touches only the non-Windows licence branch, and GPL-3 and LGPL-2.1 are still not committed.
   - Thanks for catching the unstaged step yourself.
