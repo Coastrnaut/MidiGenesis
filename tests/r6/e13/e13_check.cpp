@@ -189,13 +189,18 @@ int body(const Args& a) {
     }
 
     {  // no binaries. Mapped (equivalent): the migrated analysis is `mg_evidence entry analyze`, so without binaries the
-       // runner cannot make the census either; the run ends not_run, saying so, instead of support with the audit arm
-       // not run (the old Python analysis needed no binary).
+       // runner cannot make the census either; the run ends not_run (the runner raises RuntimeError "no binaries for
+       // mg_evidence") and the attempts log the skipped evidence-build check, instead of support with the audit arm not
+       // run (the old Python analysis needed no binary).
         const e13::Root p = root("nobin", true, true, "");
         std::optional<JsonValue> res;
         const r6t::Proc r = p.run(false, res);
-        c.check(res && outcome(res) == "not_run" && contains(r6t::pyDumps(*res), "mg_evidence"), "E13-020",
-                "no binaries: not_run naming mg_evidence: " + outcome(res) + " " + r.out + r.err);
+        bool skipped = false;
+        for (const auto& x : p.attempts()) {
+            skipped = skipped || (r6t::isStr(at(&x, "step"), "evidence_build") && r6t::isStr(at(&x, "status"), "skipped"));
+        }
+        c.check(outcome(res) == "not_run" && r6t::isStr(at(&*res, "reason"), "analysis_error: RuntimeError") && skipped,
+                "E13-020", "no binaries: not_run, analysis_error, evidence build skipped: " + outcome(res) + " " + r.out + r.err);
     }
     return c.finish();
 }
