@@ -106,7 +106,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     QCOMPARE(t->item(r2, 4)->text(), QString("200.000000 USD"));
     QVERIFY(t->item(r2, 0)->data(Qt::AccessibleTextRole).toString().contains("active"));
     QVERIFY(panel.findChild<QLabel*>("keysCombined")->text().contains("1000.000000 USD"));  // chore C32: owner 2026-12-07
-    QVERIFY(panel.findChild<QLabel*>("keysCombined")->text().contains("2026-12-16 23:59 EST"));
+    QVERIFY(panel.findChild<QLabel*>("keysCombined")->text().contains("2026-12-12 23:59 EST"));
     QCOMPARE(panel.rolloverLog()->count(), 1);
     QVERIFY(panel.rolloverLog()->item(0)->text().contains("k1") && panel.rolloverLog()->item(0)->text().contains("k2"));
     QVERIFY(panel.rolloverLog()->item(0)->text().contains("2026-12-06T10:00:00.000Z"));

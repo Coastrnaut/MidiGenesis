@@ -5,7 +5,7 @@
 // Owner decision 2026-12-05: up to five Claude API keys of at most 200 USD each and an announced rollover to the next
 // key. Owner decision 2026-12-07 (chore C32): the combined cap is 1000 USD over the key ring's own spent + reserved
 // amounts only (the earlier 91.711733 USD opening balance stays recorded but is outside it), and every key-ring
-// dispatch stops at 2026-12-16 23:59 EST (owner 2026-12-08: extended from 2026-12-12, same caps). Pure C++20 in the composition core: no Qt, no network,
+// dispatch stops at 2026-12-12 23:59 EST (the keys expire on 2026-12-13). Pure C++20 in the composition core: no Qt, no network,
 // no Windows calls. Key material never enters this module: keys are addressed by label only, and the secret store
 // (src/qt, Windows Credential Manager) is reached through the KeyVault interface. The active key rolls over ONLY when
 // it cannot cover a request's worst case within its own cap (before sending) or when a sent request meets a
@@ -34,10 +34,10 @@ inline constexpr std::int64_t kCombinedCapMicros = 1'000'000'000;  // 1000 USD, 
 // The 2026-12-05 combined cap. A saved ledger holding exactly this value was written under the old default and loads
 // with kCombinedCapMicros (chore C32); any other saved value is kept as written.
 inline constexpr std::int64_t kLegacyCombinedCapMicros = 491'711'733;
-// Hard stop of every key-ring dispatch (owner 2026-12-07; moved to Dec 16 by the owner 2026-12-08): 2026-12-16 23:59 EST = 2026-12-17 04:59 UTC. A request is
+// Hard stop of every key-ring dispatch (owner 2026-12-07): 2026-12-12 23:59 EST = 2026-12-13 04:59 UTC. A request is
 // refused before sending (keyring.hard_stop) when the session clock reads this instant or later.
-inline constexpr const char* kKeyRingHardStopUtc = "2026-12-17T04:59:00.000Z";
-inline constexpr const char* kKeyRingHardStopText = "2026-12-16 23:59 EST";
+inline constexpr const char* kKeyRingHardStopUtc = "2026-12-13T04:59:00.000Z";
+inline constexpr const char* kKeyRingHardStopText = "2026-12-12 23:59 EST";
 inline constexpr std::size_t kMaxRolloverRecords = 10'000;
 inline constexpr const char* kKeyRingLedgerFormat = "mg.keyring_ledger/1";
 inline constexpr const char* kKeyRolloverEvent = "provider.key_rollover";
