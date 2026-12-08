@@ -3,3 +3,5 @@ DIFF research.r6_e04 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e08 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e11 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e32 FAIL_REGULAR_EXPRESSION: added
+ADDED research.r6_e04_dry_run (outside the $-anchored snapshot regex; the bounded real-binary part split out of the old test, converted dry run)
+ADDED research.r6_e08_dry_run (same)

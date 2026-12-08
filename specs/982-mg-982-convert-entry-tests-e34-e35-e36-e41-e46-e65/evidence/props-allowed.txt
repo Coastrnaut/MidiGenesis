@@ -3,3 +3,4 @@ DIFF research.r6_e35 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e36 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e46 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e65 FAIL_REGULAR_EXPRESSION: added
+ADDED research.r6_e35_dry_run, research.r6_e36_dry_run, research.r6_e46_dry_run, research.r6_e65_dry_run (outside the $-anchored snapshot regex): the whole old Python test run with the studio binaries, kept until T015 converts the dry runs (MG_R7_LEGACY_DRY_RUNS), so the old test_eNN.py of these four cannot be deleted before T015
