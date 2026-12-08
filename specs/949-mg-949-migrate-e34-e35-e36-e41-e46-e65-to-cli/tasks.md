@@ -64,11 +64,11 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 **Independent test**: `research.r7_equiv_e65` and `research.r6_e65` pass.
 
-- [ ] T028 [US5] E65 analysis (probe, cells, table, below-default, per-preset.json, outcome) in tools/evidence/entries/e65.cpp
-- [ ] T029 [US5] E65 step list with the probe/cell/adherence loop and the re-targeted brief files in scripts/experiments/e65/analysis.py
-- [ ] T030 [US5] Old test load path in tests/r6/e65/test_e65.py
-- [ ] T031 [US5] Harness (planted cases, failure paths, describe, D real run with stand-in songs and sidecars, PRESET_LIMIT 1) in tests/r6/e65/test_e65_entry.py
-- [ ] T032 [US5] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e65.md
+- [x] T028 [US5] E65 analysis (probe, cells, table, below-default, per-preset.json, outcome) in tools/evidence/entries/e65.cpp
+- [x] T029 [US5] E65 step list with the probe/cell/adherence loop and the re-targeted brief files in scripts/experiments/e65/analysis.py
+- [x] T030 [US5] Old test load path in tests/r6/e65/test_e65.py
+- [x] T031 [US5] Harness (planted cases, failure paths, describe, D real run with stand-in songs and sidecars, PRESET_LIMIT 1) in tests/r6/e65/test_e65_entry.py
+- [x] T032 [US5] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e65.md
 
 ## Phase 8: User Story 6 - E46 performance scaling (P2)
 
