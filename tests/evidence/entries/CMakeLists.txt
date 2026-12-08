@@ -115,15 +115,29 @@ foreach(_e e39 e32 e50)
     set_tests_properties(evidence.r7_oracle_${_e} PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_${_e}
                          PASS_REGULAR_EXPRESSION "r7_oracle_${_e}: OK")
 endforeach()
+# MG-943 E04: exported at main 99dda71f1 (after chore C36's refused-plantings listing, E04's last change c6a0699ac).
+set(MG_R7_ORACLE_E04_REV 99dda71f1ebf17ad19cbc2432b65c1cd21e594d8)
+set(MG_R7_ORACLE_e04 "${CMAKE_BINARY_DIR}/evidence/r7-oracle/e04")
+add_test(NAME evidence.r7_oracle_e04
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_E04_REV}
+                 "-DOUT=${MG_R7_ORACLE_e04}" -DPATH=scripts/experiments/e04 "-DREPO=${PROJECT_SOURCE_DIR}"
+                 -DNAME=r7_oracle_e04 -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+set_tests_properties(evidence.r7_oracle_e04 PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_e04
+                     PASS_REGULAR_EXPRESSION "r7_oracle_e04: OK")
 if(Python3_EXECUTABLE)
+    if(TEST research.r6_e04)  # MG-943
+        set_property(TEST research.r6_e04 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e04)
+        set_property(TEST research.r6_e04 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e04}")
+    endif()
     if(TEST research.r6_e39)
         set_property(TEST research.r6_e39 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e39 r7_oracle_e32)
         set_property(TEST research.r6_e39 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39}"
                      "MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}")
     endif()
     if(TEST research.r6_e32)
-        set_property(TEST research.r6_e32 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e32)
-        set_property(TEST research.r6_e32 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}")
+        set_property(TEST research.r6_e32 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e32 r7_oracle_e04)
+        set_property(TEST research.r6_e32 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
+                     "MG_R7_ORACLE_E04=${MG_R7_ORACLE_e04}")
     endif()
     # MG-942: tests/r6/runner/entry_plant.py raw_table_checks() loads E39's declaration() from the E39 oracle
     foreach(_t research.r6_e02 research.r6_e10 research.r6_e17 research.r6_e29 research.r6_e31 research.r6_e43
@@ -160,5 +174,12 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-943: E04 on the old test's simulated studio cases recorded as MG-909 files (P)
+        add_test(NAME research.r7_equiv_e04
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e04/test_e04_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e04 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED r7_oracle_e04 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e04}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e04: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
     endif()
 endif()
