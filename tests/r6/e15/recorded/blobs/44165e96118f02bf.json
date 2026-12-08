@@ -1,0 +1,1 @@
+{"ok": true, "result": {"commands": [{"id": "info", "examples": [{"args": ["studio", "info", "--input", "{song}", "--json"]}]}, {"id": "song create", "params_schema": {"properties": {"provider": {}}}, "examples": [{"args": ["studio", "song", "create", "--brief", "{brief}", "--out", "{outdir}/song.mid", "--provider", "mock:{outdir}/s.json", "--json"]}]}]}}

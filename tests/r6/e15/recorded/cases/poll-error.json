@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E15", "case": "poll-error", "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario 0008", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "design",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "c8eb9d3607560718.jsonl", "sha256": "c8eb9d3607560718823dbb02503c7d44ab1ba643ab7314e123b0103ae30df6ed"},
+  {"path": "steps.json", "blob": "5cf2800c066398c9.json", "sha256": "5cf2800c066398c9db1673278f7e6064621f6de105b3a74dafef06206bef32c1"}
+ ]}

@@ -135,21 +135,50 @@ endif()
 # real-entry dry run, one dev song and brief each (--part entry<K>), in parallel; together they are the former single
 # test (4 songs x every catalogued command, 4 briefs), which took 1367-1952 s at 129 commands and was the gate's
 # critical path. Each shard writes only its own temporary planted root.
-add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
-         ${_mg_r6x_bins} --part checks)
+# MG-981 (Round 7 HE): research.r6_e15 is the converted test (10 recorded cases from the MG-948 harness on its planted
+# root, the canaries asked of `entry step --step plan`) plus the residual Python of the runner's endpoint poller
+# (tests/r6/e15/residual_e15.py: US2 and chore C16, the runner's own code); research.r6_e15_entry_1..4 are the AC3
+# dry-run shards in C++ (test_e15_dry_run.cpp --part K), with the old bounds below.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e15
+    PROGRAM r6_e15 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e15/test_e15.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e15/recorded
+    OLD_HARNESS tests/r6/e15/test_e15.py
+    SUBPROCESS_SCRIPTS tests/r6/e15/residual_e15.py scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e15 COMMAND mg_core_tests r6_e15 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e15")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e15_entry_*
+    PROGRAM r6_e15_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e15/test_e15_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e15/test_e15.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
 foreach(_mg_e15k RANGE 1 4)
-    add_test(NAME research.r6_e15_entry_${_mg_e15k} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py" ${_mg_r6x_bins} --part entry${_mg_e15k})
+    add_test(NAME research.r6_e15_entry_${_mg_e15k} COMMAND mg_core_tests r6_e15_dry_run ${_mg_r7e_args}
+             --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --part ${_mg_e15k}
+             --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e15_entry_${_mg_e15k}")
     set_tests_properties(research.r6_e15_entry_${_mg_e15k} PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK"
-                         TIMEOUT 3600 PROCESSORS 2)
+                         TIMEOUT 3600 PROCESSORS 2 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 endforeach()
+endif()
 # Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit); with
 # the C8 socket holds and measurement retries it takes about 950-1085 s alone and timed out under gate and slot load
 # (chore C8, 2026-12-06), so the ctest TIMEOUT is 3600 s with the runner subprocess at 3300 s
-# (tests/r6/e15/test_e15.py RUN_TIMEOUT), and PROCESSORS 2 reserves CPU for the sweep. Not RUN_SERIAL: that would hold
-# the whole parallel suite for the test's duration.
+# (test_e15_dry_run.cpp), and PROCESSORS 2 reserves CPU for the sweep. Not RUN_SERIAL: that would hold the whole
+# parallel suite for the test's duration.
 set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK" TIMEOUT 3600
-                     PROCESSORS 2)
+                     PROCESSORS 2 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
 
 # MG-791 (R6-079): hashed evidence bundle (evidence.py bundle/verify), MG-789 (R6-077): crash-resumable journal
 # (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790 (R6-078):

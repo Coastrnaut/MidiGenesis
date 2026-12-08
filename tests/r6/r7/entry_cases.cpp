@@ -285,6 +285,8 @@ std::optional<std::string> Entry::withPlants(const std::optional<std::string>& o
 std::string Entry::subst(const std::string& bytes, const fs::path& run) const {
     std::string s = replaceAll(bytes, "@RUN@", run.generic_string());
     s = replaceAll(s, "@WORK@", run.parent_path().generic_string());
+    // @BIN@ (E15 steps.json bin_dir): the folder of the mg_evidence under test, i.e. the build's Release binaries.
+    s = replaceAll(s, "@BIN@", a_.evidence.parent_path().generic_string());
     return replaceAll(s, "@SRC@", a_.src.generic_string());
 }
 
