@@ -9,32 +9,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the canonical record form, the seq rule, the prev_sha256 of the header and the sha256 rule specified exactly? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all header, child, verdict and rejected record fields listed? [Completeness, Spec §FR-002..FR-004, data-model.md]
-- [ ] CHK003 Is every session file named with its byte form, including the platform line end of text-mode files? [Completeness, Spec §FR-005, research.md R1]
-- [ ] CHK004 Is the rule for which scratch files count as a child's output files defined? [Clarity, Spec §FR-003, research.md R2]
-- [ ] CHK005 Is the order of placed inputs defined when several files are placed at once? [Clarity, Clarifications]
+- [x] CHK001 Are the canonical record form, the seq rule, the prev_sha256 of the header and the sha256 rule specified exactly? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all header, child, verdict and rejected record fields listed? [Completeness, Spec §FR-002..FR-004, data-model.md]
+- [x] CHK003 Is every session file named with its byte form, including the platform line end of text-mode files? [Completeness, Spec §FR-005, research.md R1]
+- [x] CHK004 Is the rule for which scratch files count as a child's output files defined? [Clarity, Spec §FR-003, research.md R2]
+- [x] CHK005 Is the order of placed inputs defined when several files are placed at once? [Clarity, Clarifications]
 
 ## Equivalence
 
-- [ ] CHK006 Are "synthetic sessions" and "dev sessions" defined so the test set is unambiguous? [Clarity, Clarifications, Spec §US1]
-- [ ] CHK007 Are the four tamper cases each mapped to an acceptance scenario with the compared fields (outcome, reason, line)? [Coverage, Spec §US2, §SC-003]
-- [ ] CHK008 Are the allowed inputs limited per checklist 5.1 and the code-identity fields declared (none)? [No-peek, Spec §FR-008]
-- [ ] CHK009 Is the wrapper version decision stated with its consequence for byte identity? [Assumption, Clarifications]
+- [x] CHK006 Are "synthetic sessions" and "dev sessions" defined so the test set is unambiguous? [Clarity, Clarifications, Spec §US1]
+- [x] CHK007 Are the four tamper cases each mapped to an acceptance scenario with the compared fields (outcome, reason, line)? [Coverage, Spec §US2, §SC-003]
+- [x] CHK008 Are the allowed inputs limited per checklist 5.1 and the code-identity fields declared (none)? [No-peek, Spec §FR-008]
+- [x] CHK009 Is the wrapper version decision stated with its consequence for byte identity? [Assumption, Clarifications]
 
 ## Privacy and Edge Cases
 
-- [ ] CHK010 Is it stated that no model text, credential or home-directory path is written to any session file? [Privacy, Spec §FR-007]
-- [ ] CHK011 Are secret-like refusals specified to keep only verb, code and position, with nothing in rejected.jsonl? [Privacy, Edge Cases]
-- [ ] CHK012 Are refusals without a session, with an invalid name, or on a missing session specified to record nothing? [Edge Case]
-- [ ] CHK013 Is the record of a timed-out child specified? [Edge Case, MG-956 Clarifications]
-- [ ] CHK014 Are version 0 transcripts and a missing chain head covered? [Edge Case]
+- [x] CHK010 Is it stated that no model text, credential or home-directory path is written to any session file? [Privacy, Spec §FR-007]
+- [x] CHK011 Are secret-like refusals specified to keep only verb, code and position, with nothing in rejected.jsonl? [Privacy, Edge Cases]
+- [x] CHK012 Are refusals without a session, with an invalid name, or on a missing session specified to record nothing? [Edge Case]
+- [x] CHK013 Is the record of a timed-out child specified? [Edge Case, MG-956 Clarifications]
+- [x] CHK014 Are version 0 transcripts and a missing chain head covered? [Edge Case]
 
 ## Test Rules and Consistency
 
-- [ ] CHK015 Is the OK-line rule stated with a planted failing case? [Spec §FR-009]
-- [ ] CHK016 Does SC-004 name the CTest regex of the plan acceptance exactly? [Traceability, Spec §SC-004]
-- [ ] CHK017 Is `op verify` specified to reuse the MG-908 verifier, consistent with the plan? [Consistency, Spec §FR-006, plan.md]
+- [x] CHK015 Is the OK-line rule stated with a planted failing case? [Spec §FR-009]
+- [x] CHK016 Does SC-004 name the CTest regex of the plan acceptance exactly? [Traceability, Spec §SC-004]
+- [x] CHK017 Is `op verify` specified to reuse the MG-908 verifier, consistent with the plan? [Consistency, Spec §FR-006, plan.md]
 
 ## Notes
 

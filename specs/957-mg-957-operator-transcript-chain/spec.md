@@ -74,8 +74,8 @@ lines, one dropped line and one appended line is verified by both tools; the ver
 - A secret-like request: the `rejected` record keeps only verb, code and position; nothing goes to rejected.jsonl.
 - A request refused before a session name is known, or with an invalid name: nothing is recorded.
 - A session that does not exist: a refusal is not recorded (no folder is created).
-- A child that times out: its record has exit null and the stdout and stderr it produced (empty when the launcher
-  keeps none).
+- A child that times out: its record has exit null and empty stdout and stderr (the declared difference of MG-956's
+  clarifications: studio.py kept partial bytes).
 - A transcript with no chain fields (version 0): verified with the version 0 structure check, as studio.py.
 - chain-head.txt missing or different: chain_broken at the last line (`op.chain.head`).
 
@@ -92,12 +92,14 @@ lines, one dropped line and one appended line is verified by both tools; the ver
   compiler, preset, binary_sha256_info), operator_guide_sha256 and skills (path and sha256 of each
   .claude/skills/r6-*/SKILL.md), followed by the children already run for it.
 - **FR-003**: A child record MUST carry kind, verb, template, argv (anchored), cwd, exit, stdout_sha256, stdout_bytes,
-  stderr_sha256, stderr_bytes, env_sha256, files (path, sha256, bytes of each scratch file new or changed by the
-  child, sorted), runner_result_sha256, envelope_revision and envelope_content_hash, as studio.py computes them.
+  stderr_sha256, stderr_bytes, env_sha256, files (path, sha256, bytes of each scratch file that is new or whose size
+  or modification time changed while the child ran, sorted by path), runner_result_sha256, envelope_revision and envelope_content_hash, as studio.py computes them.
 - **FR-004**: Verdict records (verb, outcome, step) and rejected records (verb, code, arg_index) MUST be written where
   studio.py writes them.
 - **FR-005**: session.json (indented, sorted), catalog.json, plan.json, blobs/<sha256>, inputs.jsonl,
-  scratch-state.json and rejected.jsonl MUST be written byte for byte as studio.py writes them.
+  scratch-state.json and rejected.jsonl MUST be written byte for byte as studio.py writes them, including the
+  platform line end of the files studio.py writes in text mode (session.json, catalog.json, scratch-state.json: CRLF
+  for each line end on Windows); the others are binary (LF).
 - **FR-006**: `mg_evidence op verify [--chain] [--schema]` MUST give studio.py op verify's verdict, through the MG-908
   verifier.
 - **FR-007**: No model text, credential or home-directory path MUST be written to any session file.
