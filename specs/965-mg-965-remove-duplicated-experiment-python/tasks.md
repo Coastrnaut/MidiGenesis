@@ -72,3 +72,8 @@ MVP is the check plus the helper-copy removal (T003-T006, T011); module deletion
   MG-963/964 registration diff and its check/write importers include tests/r6/eNN files; T012 (enforce mode) waits on
   T007-T009 and on moving evidence.py's `import hashlib`/`import zipfile` lines into its kept region (they are hash and
   zip sites outside it); T013-T015 follow the deletions; T014 and T017 are the batch gate's.
+
+## Phase 7: Convergence
+
+- [ ] T018 Narrow the whole-file residuals of tests/governance/r7/thin_wrappers_retained.txt (studio.py back to the generated client region once sha256, canonical, ZERO, emit and the replay alias move; run_experiment.py once its logic sites move to mg_evidence run) so enforce mode guards them again per FR-006 (partial)
+- [ ] T019 Confirm from the batch gate log that `governance.r6_stats_parity` covers every method id of scripts/experiments/validated_methods.json and record it in docs/lab/engineering/rounds/round7/equivalence/removal.md per FR-004 (partial)
