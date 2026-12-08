@@ -3159,6 +3159,76 @@
       "why": "chore C48-2 runtime pin sets: the make_pins.py output (stats.py oracle, CPython 3.12) recorded by tests/fixtures/runtime-pins/record.cmake on a non-Windows C runtime (glibc, macOS libsystem_m); the same pins as tests/r6/stats/r7/pins, compared exactly on that runtime only; a set is never edited in place (record a new label)"
     },
     {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_planted.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json",
+      "class": "behaviour",
+      "count": 10,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r7/seam_table/oracle.json",
+      "class": "behaviour",
+      "count": 90,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust-param.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust-result.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
       "class": "input",
       "count": 20,
