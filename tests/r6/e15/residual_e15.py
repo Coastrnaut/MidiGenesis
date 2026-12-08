@@ -174,6 +174,9 @@ def start_retry_checks():
 
 
 def main() -> int:
+    if os.name != "nt":  # the poller reads the Windows TCP/UDP owner tables; off Windows mg_evidence_poll is not_supported
+        print(f"{NAME}: OK (0 checks; skipped off Windows: the endpoint poller is a Windows owner-table facility)")
+        return 0
     poller_checks()
     start_retry_checks()
     for f in failures:
