@@ -346,7 +346,7 @@ Command reproduceCommand() {
         if (!a.value("build-dir"))
             throw EvidenceError(kExitUsage, "evidence.usage.argument", "the following arguments are required: --build-dir");
         const fs::path root = fs::absolute(pathFromUtf8(a.value("root").value_or("."))).lexically_normal();
-        for (const char* opt : {"build-dir", "root", "out"})
+        for (const char* opt : {"build-dir", "out"})  // the root itself holds the fixtures (run-all reads it)
             if (auto v = a.value(opt))
                 if (auto r = refusedPath(fs::absolute(pathFromUtf8(*v)).lexically_normal(), root, std::string("--") + opt))
                     throw EvidenceError(kExitRefused, r->code, r->message);

@@ -339,6 +339,12 @@ std::string e29Ties(const fs::path& root, std::vector<std::tuple<std::string, st
 
 }  // namespace
 
+std::vector<std::pair<std::string, Json>> tableSpecEntries(const fs::path& root) {
+    std::vector<std::pair<std::string, Json>> out;
+    for (const auto& s : tableSpecs(root, loadEntries(root))) out.emplace_back(s.id, s.entries);
+    return out;
+}
+
 Rendered tablesRender(const fs::path& root, const Json& family) {
     const Entries entries = loadEntries(root);
     const auto specs = tableSpecs(root, entries);

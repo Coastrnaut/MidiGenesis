@@ -130,7 +130,8 @@ def main(argv):
                 # a reference with one changed content byte
                 bref = tmp / "life-byte" / "run"
                 shutil.copytree(refrun, bref)
-                C.replace(bref / "E-81" / "result.md", b"# E81", b"# E87")
+                md = bref / "E-81" / "result.md"
+                md.write_bytes(md.read_bytes() + b"\nplanted content byte\n")
                 (bref / "bundle.zip").unlink()
                 C.bundle(bref)
                 res = both("changed reference", ["--commit", "HEAD", "--reference", bref / "bundle.zip", "--dev-bin", dev],

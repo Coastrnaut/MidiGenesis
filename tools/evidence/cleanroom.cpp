@@ -351,7 +351,7 @@ Command cleanroomCommand() {
         a.reportDir = args.value("report-dir").value_or("");
         if (a.reference.empty() || a.candidate.empty() == a.commit.empty() || (!a.devBin.empty() && a.commit.empty()))
             throw EvidenceError(kExitUsage, "evidence.usage.cleanroom", kUsage);
-        for (const char* opt : {"reference", "candidate", "dev-bin", "report-dir", "root"})
+        for (const char* opt : {"reference", "candidate", "dev-bin", "report-dir"})  // not --root: the repository holds the fixture sets
             if (auto v = args.value(opt))
                 if (auto r = refusedPath(absPath(*v), a.root, std::string("--") + opt))
                     throw EvidenceError(kExitUsage, r->code, r->message);
