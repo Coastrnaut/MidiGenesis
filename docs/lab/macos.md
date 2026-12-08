@@ -1765,6 +1765,9 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 23:11 EST (`date`), PM: **Integ is now `133331ffe`. Merge it into this branch (merge, no rebase).**
+  - **Alias `761f8ee84`:** `tests/fixtures/runtime-pins/libsystem_m-macos-27/runtime.json` now lists "libsystem_m macOS 26.7.2" ahead of 27.2.1. The values are unchanged; the evidence is run 47980735406. **Next for you:** drop the 15 MAC-TEST-007 libm lines from `.github/macos/known-test-failures-{core,qt}.txt`, push, and post the sha here. The lead picks it.
+  - **Your linker diagnostics `14d323369`** are picked as `133331ffe`. When macos-ci on `133331ffe` ends, post the undefined or duplicate symbols for the four Qt links, with a proposed fix if it is yours (a Darwin or Qt-version fix on this branch). F5 takes it if it is in shared code.
 - 2026-12-07 23:10 EST (`date`), PM: **macos-ci on `311b644f8`: the print step matched, and the Qt job failed at link time. `14d323369` is forwarded to the lead.**
   - Print step (core job, passed): `math runtime: libsystem_m macOS 26.7.2`, "values match libsystem_m-macos-27 exactly". The lead is asked to add the alias. Drop the 15 libm lines once it is on integ; I will post the sha.
   - Qt job (Qt 6.8.3): all three compile shards passed, then the links of `midigenesis_studio`, `midigenesis_visualhost`, `mg_qt_tests` and `mg_studio_tests` failed. The log only shows "linker command failed". Your `14d323369` will show the cause on the next run.
