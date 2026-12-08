@@ -521,9 +521,7 @@ set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXP
 
 # MG-819 (R6-229): E65 preset check (scripts/experiments/e65/analysis.py) on a simulated studio CLI (two presets x two
 # briefs and planted fallbacks) and a dry run of the real E65 entry on a planted root; offline only, never of record.
-add_test(NAME research.r6_e65 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e65/test_e65.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e65 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e65: OK" TIMEOUT 300)
+include("${CMAKE_CURRENT_LIST_DIR}/e65/e65.cmake")  # MG-982: fixture-fed C++ test
 
 # MG-784 (R6-054): E03 parameter adherence (scripts/experiments/e03/analysis.py) on a simulated studio CLI (planted
 # monotone, flat, reversed and dead-zone responses) and a dry run of the real E03 entry, bounded to two songs and one
