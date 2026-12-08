@@ -1,0 +1,21 @@
+{
+ "dropped": [],
+ "main": {
+  "fileName": "pop.mgl",
+  "format": "mgl",
+  "revision": "rev_01a25312-6af9-7743-ba06-3dec595f9d31",
+  "scoreHash": "627a2561d3694f0df028b0404765e31a76db8c70a873c1ef85a4f749211c40ad",
+  "sequence": 2,
+  "sourceSha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+ },
+ "migration": {
+  "dropped": 0,
+  "from_format": "mgl",
+  "from_version": null,
+  "to_schema": 10
+ },
+ "ok": true,
+ "recovered": null,
+ "warnings": [],
+ "workspace": "wsp_01a25312-6af4-72cc-a699-6d9083cd963c"
+}

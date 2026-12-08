@@ -1,0 +1,191 @@
+{
+ "command": "plan apply",
+ "content_hash": "9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+ "dry_run": true,
+ "ok": true,
+ "result": {
+  "change": {
+   "by_section": [
+    {
+     "added": 1,
+     "label": "INTRO",
+     "modified": 0,
+     "moved": 106,
+     "removed": 0,
+     "start_bar": 0
+    },
+    {
+     "added": 0,
+     "label": "VERSE1",
+     "modified": 1,
+     "moved": 241,
+     "removed": 0,
+     "start_bar": 4
+    },
+    {
+     "added": 0,
+     "label": "CHORUS1",
+     "modified": 0,
+     "moved": 253,
+     "removed": 0,
+     "start_bar": 12
+    },
+    {
+     "added": 0,
+     "label": "CHORUS1",
+     "modified": 0,
+     "moved": 0,
+     "removed": 32,
+     "start_bar": 16
+    },
+    {
+     "added": 0,
+     "label": "VERSE2",
+     "modified": 0,
+     "moved": 247,
+     "removed": 0,
+     "start_bar": 20
+    },
+    {
+     "added": 0,
+     "label": "VERSE2",
+     "modified": 0,
+     "moved": 0,
+     "removed": 9,
+     "start_bar": 24
+    },
+    {
+     "added": 0,
+     "label": "CHORUS2",
+     "modified": 0,
+     "moved": 252,
+     "removed": 0,
+     "start_bar": 28
+    },
+    {
+     "added": 0,
+     "label": "CHORUS2",
+     "modified": 0,
+     "moved": 0,
+     "removed": 32,
+     "start_bar": 36
+    },
+    {
+     "added": 0,
+     "label": "SOLO",
+     "modified": 0,
+     "moved": 263,
+     "removed": 0,
+     "start_bar": 36
+    },
+    {
+     "added": 0,
+     "label": "BRIDGE",
+     "modified": 0,
+     "moved": 0,
+     "removed": 32,
+     "start_bar": 44
+    },
+    {
+     "added": 0,
+     "label": "CHORUS3",
+     "modified": 0,
+     "moved": 257,
+     "removed": 0,
+     "start_bar": 44
+    },
+    {
+     "added": 0,
+     "label": "CHORUS3",
+     "modified": 0,
+     "moved": 0,
+     "removed": 32,
+     "start_bar": 52
+    },
+    {
+     "added": 0,
+     "label": "OUTRO",
+     "modified": 0,
+     "moved": 108,
+     "removed": 0,
+     "start_bar": 52
+    }
+   ],
+   "by_track": [
+    {
+     "added": 1,
+     "modified": 0,
+     "moved": 816,
+     "name": "DRUMS",
+     "removed": 0,
+     "track": 1
+    },
+    {
+     "added": 0,
+     "modified": 1,
+     "moved": 447,
+     "name": "BASS",
+     "removed": 0,
+     "track": 2
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 280,
+     "name": "GUITAR",
+     "removed": 0,
+     "track": 3
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 88,
+     "name": "LEAD",
+     "removed": 0,
+     "track": 4
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 96,
+     "name": "HOOK_LINE",
+     "removed": 41,
+     "track": 5
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 0,
+     "name": "HOOK_LINE",
+     "removed": 96,
+     "track": 6
+    }
+   ],
+   "chords": 64,
+   "locks": 0,
+   "plan_changed": true,
+   "sections": 12,
+   "summary": "Notes: 1 added, 137 removed, 1727 moved, 1 changed. Tracks: 5 changed. Chords: 64 changed. Sections: 12 changed. Constraints: 0 changed. Locks: 0 changed. Plan changed. Song settings changed: 3.",
+   "tracks": 5
+  },
+  "content_hash": "9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+  "file": "rock.mgl",
+  "music_hash": "99190edb8e2ee52a5c874663ab54d1736072dae6ab5579bf84835857f98e742e",
+  "plan_state": "attached",
+  "revision": "rev_01a25312-6168-722b-b70e-d3aedc509bef",
+  "score_hash": "c9e00ca1f7429a67902e3497482b479028a106eba33d9f2ca68eff3b63343ab3",
+  "seed": 1,
+  "sequence": 3,
+  "sha256": "abff1db18feea4d54df883b1d070a6b41c70ef3241d2b19c894b8c27118cd1f7",
+  "token": "w1-3-9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+  "versions": 1,
+  "warnings": [
+   "mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+  ]
+ },
+ "revision": "rev_01a25312-6168-722b-b70e-d3aedc509bef",
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "plan: mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+ ]
+}
