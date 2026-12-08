@@ -280,6 +280,7 @@ int fail(const QString& msg, int code = 1) {
 MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);  // headless: Qt widget dialogs, never OS pickers
     QApplication app(argc, argv);
+    MG_QTEST_FONT_SETUP  // off Windows: the fixed test font of the GUI tests, so layout-dependent state matches Windows
     QApplication::setApplicationName(QStringLiteral("MidiGenesis UX inventory"));
     QApplication::setOrganizationName(QStringLiteral("MidiGenesis"));
     QString jsonOut, shotDir;

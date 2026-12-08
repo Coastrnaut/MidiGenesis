@@ -14,6 +14,9 @@
 # -DRECORD=ON rewrites the fixtures (the only way to update them). Without -DPYTHON the cases that start the Spec Kit
 # create step are skipped. Covers what tests/r6/process/test_ledger_lint.py checked of the started.json rules (first
 # bind wins, an existing ledger value is used). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# Off Windows the files block differs for files this harness plants: file(WRITE) is text mode on Windows (CRLF on disk)
+# and binary elsewhere, so every case has a POSIX variant <case>.posix.txt recorded on Linux (fix round F2,
+# tests/ledger_cpp/fixture-changes.md); the shared fixtures stay the Windows ones.
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python for Spec Kit>] [-DRECORD=ON] [-DREPORT=<md>]
 #   [-DEXPECTED=<fixture dir, default tests/ledger_cpp/expected/bind>]

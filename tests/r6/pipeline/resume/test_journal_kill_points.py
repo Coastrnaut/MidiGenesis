@@ -1,7 +1,7 @@
 """MG-789 governance.r6_journal_kill_points: the reference run lists its kill points in order; the first point of each
 kind (stage start, stage completion, atomic write, bundling) is always taken and the rest are drawn with the fixed seeds
-1..56 from all points, 60 in all. Each run is killed there (taskkill /F /T), resumed, and must reach the reference
-content root.
+1..56 from all points, 60 in all. Each run is killed there (its whole tree, RC.kill_tree), resumed, and must reach the
+reference content root.
 
 Chore C31 (2026-12-07): --shard K/N takes every N-th point of that same list, starting at the K-th (default 1/1, all 60),
 so ctest runs four shards in parallel; together they kill and resume at exactly the 60 points of one full run."""

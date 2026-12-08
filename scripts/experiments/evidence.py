@@ -4206,8 +4206,10 @@ def main(argv=None) -> int:
     ap.add_argument("--test-pause-file", help=argparse.SUPPRESS)
     ap.add_argument("--test-pause-at", type=int, default=0, help=argparse.SUPPRESS)
     ap.add_argument("--test-probe-cmd", help=argparse.SUPPRESS)
+    # Intermixed (fix round F2): Python before 3.12.7 matches the optional positionals `target` and `paths` empty
+    # before `--root`, so `wording --root R a.md` was a usage error (exit 2) on Linux's Python 3.12.3.
     try:
-        a = ap.parse_args(argv)
+        a = ap.parse_intermixed_args(argv)
     except SystemExit as e:
         return EXIT_OK if e.code == 0 else EXIT_USAGE
     root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]

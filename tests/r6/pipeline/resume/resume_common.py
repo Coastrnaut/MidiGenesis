@@ -1,7 +1,10 @@
 """MG-789 helpers for the resume tests: start `evidence.py run-all` on a planted root paused at a kill point, kill its
-whole process tree (taskkill /F /T), resume it, and read the bundle's content root. Nothing here touches the
-repository itself; every run folder is called `run` so content roots compare across parents."""
+whole process tree (kill_tree: taskkill /F /T on Windows, SIGKILL to the run's own process group elsewhere), resume
+it, and read the bundle's content root. Nothing here touches the repository itself; every run folder is called `run`
+so content roots compare across parents."""
 import json
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -40,7 +43,10 @@ def killed(p, bins, parent, at, timeout=300):
     marker = p.tmp / f"{parent}-pause.txt"
     cmd = [sys.executable, "-I", str(PP.EVIDENCE), *run_args(p, bins, out), "--root", str(p.root),
            "--test-pause-file", str(marker), "--test-pause-at", str(at)]
-    proc = subprocess.Popen(cmd, cwd=str(p.tmp), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Off Windows the run gets its own session, so its process group is exactly the tree this test started
+    # (fix round F2, MAC-TEST-019 and Linux: there is no taskkill there).
+    proc = subprocess.Popen(cmd, cwd=str(p.tmp), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            start_new_session=(os.name != "nt"))
     label, end = None, time.monotonic() + timeout
     while time.monotonic() < end:
         if marker.is_file():
@@ -54,13 +60,24 @@ def killed(p, bins, parent, at, timeout=300):
     # Load-robust (chore C8, 2026-12-06): under parallel ctest and build load taskkill itself can fail to start
     # (0xC0000142) or the tree can take long to end; the kill is tried again, at most 3 times, and the wait is 300 s.
     for _ in range(3):
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        kill_tree(proc)
         try:
             proc.wait(timeout=300)
             break
         except subprocess.TimeoutExpired:
             continue
     return out, label
+
+
+def kill_tree(proc):
+    """Kill the process tree this test started: taskkill /F /T on Windows, else SIGKILL to its process group."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)  # the group id is the run's pid (start_new_session)
+    except ProcessLookupError:
+        pass  # the whole group has already ended
 
 
 def resume_doc(out):
