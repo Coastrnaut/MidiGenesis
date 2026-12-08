@@ -395,8 +395,9 @@ private:
 };
 #endif
 
-#if !defined(_WIN32) && !defined(__APPLE__)
-// Test-only key store for hosts with no secure key store (Linux today; integrated platform round F3). It exists only
+#if !defined(_WIN32)
+// Test-only key store off Windows (integrated platform round F3): Linux has no secure key store, and on macOS a test
+// run must never write planted keys into the person's real login Keychain (lead rule 2026-12-07). It exists only
 // for an isolated test run: a valid MIDIGENESIS_KEYRING_TEST_PREFIX (MidiGenesis/test/..., never the production ring
 // prefix) together with MIDIGENESIS_KEYRING_TEST_LEDGER. Each credential is one owner-only file (0600) named by the
 // hex of prefix + label in the folder "<test ledger>.test-vault", so the planted fake keys of the CLI tests never touch
@@ -514,15 +515,22 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #elif defined(__APPLE__)
     // docs/lab/macos.md MAC-SEC-001: the macOS Keychain (MacKeyVault above; one generic password per label under the
     // same ring prefix). The ledger is where the studio keeps it (AppLocalDataLocation of organisation
-    // MidiGenesis, application MidiGenesis Studio); a test prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER or --ledger, as on
-    // Windows. No clipboard reader: `--key-from clipboard` is refused on macOS.
+    // MidiGenesis, application MidiGenesis Studio). No clipboard reader: `--key-from clipboard` is refused on macOS.
+    // A test run (valid test prefix) never reaches the Keychain: with MIDIGENESIS_KEYRING_TEST_LEDGER it gets the
+    // test-only file store above, without it the host refuses (lead rule 2026-12-07, integrated platform round F3).
     studio::KeyRingAccess a;
     const std::string test = testPrefix();
-    a.vault = std::make_shared<MacKeyVault>(test.empty() ? std::string(kRingPrefix) : test);
     const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    if (!testLedger.empty()) {
+    if (!test.empty() && testLedger.empty())
+        return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store",
+                                                   "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use the Keychain");
+    if (!test.empty()) {
+        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
         a.defaultLedger = testLedger;
-    } else if (test.empty()) {
+        return a;
+    }
+    a.vault = std::make_shared<MacKeyVault>(std::string(kRingPrefix));
+    {
         const std::string home = envText("HOME");
         if (!home.empty())
             a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
