@@ -773,4 +773,14 @@ Entry rootedEntry(const Args& a, const std::string& entry, const std::string& ca
     return Entry(b, entry);
 }
 
+std::string recordedFrozen(const Args& a, const std::string& entry) {
+    const auto rec = parse(mgh::readBytes(a.src / "scripts" / "experiments" / "frozen.json"));
+    const auto* entries = rec.find("entries");
+    const auto* row = entries ? entries->find(entry) : nullptr;
+    const auto field = [&](const char* k) { return rec.find(k) ? mgh::canonical(*rec.find(k)) : std::string("null"); };
+    return "{\"schema\":" + field("schema") + ",\"runner_version\":" + field("runner_version") + ",\"entries\":{\"" + entry +
+           "\":" + (row ? mgh::canonical(*row) : std::string("null")) +
+           "},\"claim_table_rules\":{\"path\":\"docs/lab/engineering/rounds/round6/claim-table-rules.md\",\"sha256\":null}}";
+}
+
 }  // namespace r7e

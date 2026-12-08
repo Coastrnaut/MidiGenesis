@@ -154,6 +154,10 @@ struct DryRun {
     std::string brief() const;
     std::vector<std::vector<std::string>> callArgs() const;  // args of every attempts row of kind call
 };
+// The planted root's scripts/experiments/frozen.json for an entry recorded before a later freeze rule (MG-809: freeze
+// never re-judges a recorded entry): the repository's schema, runner version and the entry's recorded row, the claim-
+// table rules unhashed; pass it to dryRun as a write so `freeze write` keeps the recorded hash (old EntryRoot recorded).
+std::string recordedFrozen(const Args& a, const std::string& entry);
 DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::string>& copies,
               const std::vector<std::pair<std::string, std::string>>& writes,
               const std::optional<std::string>& overridesJson, double timeout = 1500.0,

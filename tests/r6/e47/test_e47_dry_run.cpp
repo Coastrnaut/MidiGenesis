@@ -29,7 +29,9 @@ MG_TEST_MAIN_ARGS(r6_e47_dry_run, int argc, char** argv) {
                                  {"tests/fixtures/r6/main/songs/main-01.mgl", "tests/fixtures/r6/main/songs/main-02.mgl",
                                   "tests/r6/e47/frozen-mapping.json", "tests/r6/critique/counterfactual/mapping.json",
                                   "scripts/experiments/validated_methods.json"},
-                                 {}, std::string("{\"SONGS\":[\"main-01\",\"main-02\"],\"RESAMPLES\":200}"));
+                                 // E47 is a contrast entry recorded before MG-708: the planted root keeps its recorded hash.
+                                 {{"scripts/experiments/frozen.json", r7e::recordedFrozen(a, "E47")}},
+                                 std::string("{\"SONGS\":[\"main-01\",\"main-02\"],\"RESAMPLES\":200}"));
     const auto* res = run.result ? &*run.result : nullptr;
     const std::string outcome = res ? r7e::text(r7e::pointer(*res, "/outcome")) : std::string();
     r.check(outcome == "support" || outcome == "null" || outcome == "contrary" || outcome == "not_estimable", "E47-196",

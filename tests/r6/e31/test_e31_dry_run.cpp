@@ -27,7 +27,8 @@ MG_TEST_MAIN_ARGS(r6_e31_dry_run, int argc, char** argv) {
     const auto run = r7e::dryRun(a, "E31",
                                  {"tests/fixtures/r6/main/songs/", "scripts/experiments/stats.py",
                                   "scripts/experiments/validated_methods.json"},
-                                 {}, std::string("{\"ALBUMS\":1,\"SEEDS_USED\":1}"), 1500.0, {"--seeds", "20261203"});
+                                 {{"scripts/experiments/frozen.json", r7e::recordedFrozen(a, "E31")}},  // the recorded hash
+                                 std::string("{\"ALBUMS\":1,\"SEEDS_USED\":1}"), 1500.0, {"--seeds", "20261203"});
     const auto* res = run.result ? &*run.result : nullptr;
     const std::string outcome = res ? r7e::text(r7e::pointer(*res, "/outcome")) : std::string();
     const bool valid = outcome == "support" || outcome == "null" || outcome == "contrary" || outcome == "not_estimable";
