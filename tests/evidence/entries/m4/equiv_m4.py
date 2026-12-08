@@ -32,6 +32,7 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import entry_plant as EP  # noqa: E402  (puts scripts/experiments on the path)
 import run_experiment as RX  # noqa: E402
 import stats  # noqa: E402
+from tmpclean import cleanup_temp  # noqa: E402
 
 ORACLE = Path(os.environ["MG_R7_ORACLE"]) if os.environ.get("MG_R7_ORACLE") else None
 EVIDENCE_FILES = {"E42": ["pairs.json", "agreement.json"], "E47": ["raw.json"], "E48": ["statement-verdicts.json"],
@@ -645,7 +646,7 @@ def main(argv=None):
         if not a.skip_real and (Path(dev.dev_bin) / "midigenesis_ws.exe").is_file():
             d_class(c, eid, dev.dev_bin, work)
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        cleanup_temp(work)
     return c.done()
 
 
