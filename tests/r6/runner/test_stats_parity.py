@@ -955,12 +955,11 @@ def coverage_report(called):
 def oracle_python_differs():
     """Chore C48-2 (lead decision 2026-12-07): the stats.py parity oracle is pinned to the CPython version the pins
     were recorded with (tests/r6/stats/r7/pins/crt.json "python", major.minor). Another CPython (for example 3.15,
-    whose math.lgamma differs) is never passed, failed or re-pinned: the test reports Not Run with the reason."""
-    import platform
-    crt = json.loads((ROOT / "tests" / "r6" / "stats" / "r7" / "pins" / "crt.json").read_text(encoding="utf-8"))
-    pinned = ".".join(crt["python"].split(".")[:2])
-    running = ".".join(platform.python_version().split(".")[:2])
-    return None if running == pinned else f"oracle CPython {platform.python_version()} differs from pinned {pinned}"
+    whose math.lgamma differs) is never passed, failed or re-pinned: the test reports Not Run with the reason. The same
+    holds on a runtime whose runtime pin set was recorded without that CPython (no stats.py oracle files for it)."""
+    sys.path.insert(0, str(ROOT / "tests" / "r6" / "stats" / "r7"))
+    import make_pins  # noqa: E402  (imports only stats.py)
+    return make_pins.oracle_not_run()
 
 
 def main():

@@ -89,6 +89,13 @@ std::string hex(double x) {
 // absolute 1e-7 Track B tolerance. The C++-against-live-Python equality on one machine is checked by
 // governance.r6_stats_parity.
 bool gCrossCrt = false;
+std::string gNoOracle;  // chore C48-2: set by resolvePins when the runtime's pin set holds no stats.py oracle pins
+// Prints "<test>: Not Run (<reason>)" (CTest SKIP_REGULAR_EXPRESSION) when the oracle pins of this runtime are absent.
+bool oracleNotRun(const char* test) {
+    if (gNoOracle.empty()) return false;
+    std::printf("%s: Not Run (%s)\n", test, gNoOracle.c_str());
+    return true;
+}
 constexpr std::int64_t kMaxUlps = 4;
 constexpr double kMaxRelative = 1e-12;
 
@@ -122,6 +129,15 @@ std::string resolvePins(const std::string& dir, const std::string& forced, std::
     std::vector<std::string> listed{pinned};
     if (actual != pinned) {
         const auto set = mg::testfx::runtimePinSetFor(mg::testfx::repoRootAbove(dir), actual);
+        if (!set.empty() && !std::filesystem::is_directory(set / "stats-pins")) {
+            // a set recorded without the pins' CPython (record.cmake without -DPYTHON) has no stats.py oracle pins for
+            // this runtime: the oracle comparison is Not Run, never compared with the Windows pins or passed
+            mg::Json wc;
+            const std::string py = loadJson(dir + "/crt.json", wc) && wc["python"].isString() ? wc["python"].asString().substr(0, 4) : "3.12";
+            gNoOracle = "runtime pin set " + set.filename().string() + " for " + actual + " was recorded without CPython " + py + ": no stats.py oracle pins";
+            running = forced.empty() ? actual : forced;
+            return {};
+        }
         if (!set.empty()) {
             use = (set / "stats-pins").string();
             listed = mg::testfx::runtimePinSetRuntimes(set);
@@ -158,6 +174,7 @@ double mathCall(const std::string& name, double x) {
 int pythonMath(const std::string& pinsDir, const std::string& forced, const std::string& plant) {
     std::string running, pinned;
     const std::string dir = resolvePins(pinsDir, forced, running, pinned);
+    if (oracleNotRun("r7_stats_python_math")) return 0;
     mg::Json m, s, r;
     if (!loadJson(dir + "/math.json", m) || !loadJson(dir + "/sum.json", s) || !loadJson(dir + "/repr.json", r)) {
         std::fprintf(stderr, "cannot read pins in %s\n", dir.c_str());
@@ -258,6 +275,7 @@ std::string digest(const std::vector<std::string>& lines) {
 int pythonRng(const std::string& pinsDir) {
     std::string running, pinned;
     const std::string dir = resolvePins(pinsDir, "", running, pinned);
+    if (oracleNotRun("r7_stats_python_rng")) return 0;
     mg::Json p;
     if (!loadJson(dir + "/rng.json", p)) return 3;
     int hashesNotComparable = 0;
@@ -590,6 +608,7 @@ bool sameErrorText(const std::string& pin, const std::string& got) {
 int powerChecks(const std::string& basePins, const std::string& referencePath) {
     std::string running, pinned;
     const std::string pinsDir = resolvePins(basePins, "", running, pinned);
+    if (oracleNotRun("r7_stats_power")) return 0;
     mg::Json pins, ref;
     if (!loadJson(pinsDir + "/power.json", pins) || !loadJson(referencePath, ref)) {
         std::fprintf(stderr, "r7_stats_power: cannot read %s/power.json or %s\n", pinsDir.c_str(), referencePath.c_str());
@@ -670,6 +689,7 @@ int multiverseChecks(const std::string& basePins, const std::string& referencePa
     using namespace mg::xstats;
     std::string running, pinned;
     const std::string pinsDir = resolvePins(basePins, "", running, pinned);
+    if (oracleNotRun("r7_stats_multiverse")) return 0;
     mg::Json pins, ref;
     if (!loadJson(pinsDir + "/multiverse.json", pins) || !loadJson(referencePath, ref)) {
         std::fprintf(stderr, "r7_stats_multiverse: cannot read %s/multiverse.json or %s\n", pinsDir.c_str(), referencePath.c_str());
@@ -993,7 +1013,19 @@ int runtimePinsCheck(const std::string& rootArg) {
         expect(!runtimes.empty(), label + ": runtime.json lists no math runtime");
         for (const auto& rt : runtimes) expect(rt != windows, label + ": lists the Windows pins' runtime " + rt);
         int files = 0;
+        // A set recorded without the pins' CPython (record.cmake without -DPYTHON) holds only C++ values: no stats-pins
+        // folder and no power_reference.json, and runtime.json says so in "python"; the oracle checks are then Not Run on
+        // its runtime. A set with Python files must not claim otherwise, so a missing folder is never mistaken for one.
+        mg::Json rj;
+        loadJson((set / "runtime.json").string(), rj);
+        const bool pythonFree = rj["python"].isString() && rj["python"].asString().rfind("not recorded", 0) == 0;
+        const bool hasOracle = fs::is_directory(set / "stats-pins", ec);
+        expect(pythonFree != hasOracle, label + (hasOracle ? ": runtime.json says python not recorded but stats-pins exists"
+                                                           : ": no stats-pins folder and runtime.json \"python\" does not say \"not recorded\""));
+        expect(!(pythonFree && fs::is_regular_file(set / "power_reference.json", ec)), label + ": power_reference.json in a set recorded without Python");
+        if (pythonFree) std::printf("runtime pin set %s: recorded without CPython (%s); its stats.py oracle checks are Not Run\n", label.c_str(), rj["python"].asString().c_str());
         for (const auto& name : pinNames) {  // the full stats pin set
+            if (!hasOracle) break;
             mg::Json got, want;
             if (!loadJson((set / "stats-pins" / name).string(), got)) { r.problems.push_back("stats-pins/" + name + " missing"); continue; }
             loadJson((basePins / name).string(), want);

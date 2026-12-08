@@ -863,6 +863,11 @@ set_tests_properties(core.r7_stats_runtime_pins PROPERTIES PASS_REGULAR_EXPRESSI
 foreach(_r7 IN ITEMS python_math python_rng draw_order paired proportion association adjust bootstrap power multiverse validate runtime_pins)
     set_tests_properties(core.r7_stats_${_r7} PROPERTIES FAIL_REGULAR_EXPRESSION "MISMATCH;checks failed")
 endforeach()
+# Chore C48-2: on a runtime whose pin set was recorded without the pins' CPython (no stats.py oracle pins), the oracle
+# comparisons print "<test>: Not Run (runtime pin set ...)" and are skipped, never passed or compared with the Windows pins.
+foreach(_r7 IN ITEMS python_math python_rng power multiverse python_math_forged_crt python_math_planted_5ulp)
+    set_tests_properties(core.r7_stats_${_r7} PROPERTIES SKIP_REGULAR_EXPRESSION "r7_stats_[a-z_]+: Not Run \\(runtime pin set")
+endforeach()
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
