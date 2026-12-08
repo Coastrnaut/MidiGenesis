@@ -32,4 +32,73 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                              PASS_REGULAR_EXPRESSION "r7_equiv_e59: OK")
     endif()
 endif()
+
+# MG-930 (E02), MG-932 (E17) and MG-933 (E29): oracle exports at main before their rewrites, the old tests on the oracle (load path
+# only) and the equivalence harnesses (step list plus `mg_evidence entry analyze` against the oracle). The harnesses start
+# midigenesis_ws and mg_evidence from the build folder, so the Qt-free core build skips them.
+set(MG_R7_ORACLE_M1_REV d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7)  # main before the E02, E17 and E29 rewrites (after chore C29)
+foreach(_e e02 e17 e29)
+    set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
+    add_test(NAME evidence.r7_oracle_${_e}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M1_REV}
+                     "-DOUT=${MG_R7_ORACLE_${_e}}" -DPATH=scripts/experiments/${_e} "-DREPO=${PROJECT_SOURCE_DIR}"
+                     -DNAME=r7_oracle_${_e} -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+    set_tests_properties(evidence.r7_oracle_${_e} PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_${_e}
+                         PASS_REGULAR_EXPRESSION "r7_oracle_${_e}: OK")
+    set(_old research.r6_${_e} research.r6_${_e}_dry_run)
+    # research.r7_helpers takes the wave-2 export below (MG-935..937), which holds the same old E02 files (rev 1395999 contains d95a6d4e2's scripts/experiments/e02 unchanged).
+    foreach(_t ${_old})
+        if(TEST ${_t})
+            set_property(TEST ${_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_${_e})
+            set_property(TEST ${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_${_e}}")
+        endif()
+    endforeach()
+    if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis AND TARGET midigenesis_ws
+       AND TARGET mg_evidence)
+        add_test(NAME research.r7_equiv_${_e}
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/${_e}/test_${_e}_entry.py"
+                         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+        set_tests_properties(research.r7_equiv_${_e} PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
+                             FIXTURES_REQUIRED r7_oracle_${_e}
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_${_e}};QT_QPA_PLATFORM=offscreen"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_${_e}: OK")
+    endif()
+endforeach()
+
+# Round 7 M2 (MG-935..937, wave 2: E43, E63, E57, E52, E31). One oracle export of scripts/experiments at main before
+# the wave-2 rewrites (E63's old script loads E57's from the same tree). Each old test runs on the export (load path
+# only); each research.r7_equiv_eNN runs the old analysis and the new step list plus `mg_evidence entry analyze` on the
+# same simulated studio (P: the old test's Sim cases, recorded through the runner's MG-909 recording) and, where the
+# build has the studio CLI, on a planted root with the real binaries (S/D, dev and synthetic inputs). Never registered
+# inputs, never the holdout.
+set(MG_R7_ORACLE_W2_REV 1395999ceec5cc5b124f955e6901a96210a1b142)  # main before the wave-2 rewrites (MG-935..937)
+set(MG_R7_ORACLE_W2 "${CMAKE_BINARY_DIR}/evidence/r7-oracle/wave2")
+add_test(NAME evidence.r7_oracle_wave2
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_W2_REV}
+                 "-DOUT=${MG_R7_ORACLE_W2}" -DPATH=scripts/experiments "-DREPO=${PROJECT_SOURCE_DIR}" -DNAME=r7_oracle_wave2
+                 -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+set_tests_properties(evidence.r7_oracle_wave2 PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_wave2
+                     PASS_REGULAR_EXPRESSION "r7_oracle_wave2: OK")
+if(Python3_EXECUTABLE)
+    # The old tests (and MG-909's research.r7_helpers, which reads the old e43 `clean`/`write`) load the export.
+    foreach(_mg_w2 r6_e43 r6_e63 r6_e57 r6_e52 r6_e31 r7_helpers)
+        if(TEST research.${_mg_w2})
+            set_property(TEST research.${_mg_w2} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_wave2)
+            set_property(TEST research.${_mg_w2} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_W2}")
+        endif()
+    endforeach()
+    # research.r7_equiv_eNN: needs mg_evidence and the studio CLI targets (the Qt-free core build has neither).
+    if(TARGET midigenesis_ws AND TARGET mg_evidence AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+        foreach(_mg_w2 e43 e63 e57 e52 e31)
+            add_test(NAME research.r7_equiv_${_mg_w2}
+                     COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/${_mg_w2}/test_${_mg_w2}_entry.py"
+                             --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+            set_tests_properties(research.r7_equiv_${_mg_w2} PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
+                                 FIXTURES_REQUIRED r7_oracle_wave2
+                                 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_W2};QT_QPA_PLATFORM=offscreen"
+                                 PASS_REGULAR_EXPRESSION "r7_equiv_${_mg_w2}: OK")
+        endforeach()
+    endif()
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941)

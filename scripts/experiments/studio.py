@@ -1478,6 +1478,30 @@ class api:
         return client.call("consent show", *words, **given(locals()))
 
     @staticmethod
+    def corpus_attributes(client, *words, root: str = None, sources: str = None, write: bool = None, **host) -> Result:
+        return client.call("corpus attributes", *words, **given(locals()))
+
+    @staticmethod
+    def corpus_census(client, *words, check: str = None, out: str = None, overwrite: bool = None, root: str = None,
+                      sources: str = None, **host) -> Result:
+        return client.call("corpus census", *words, **given(locals()))
+
+    @staticmethod
+    def corpus_holdout_verify(client, *words, root: str = None, **host) -> Result:
+        return client.call("corpus holdout-verify", *words, **given(locals()))
+
+    @staticmethod
+    def corpus_read(client, *words, kind: str = None, root: str = None, source: str = None, sources: str = None,
+                    **host) -> Result:
+        return client.call("corpus read", *words, **given(locals()))
+
+    @staticmethod
+    def corpus_taxonomy(client, *words, check: bool = None, json_out: str = None, md: str = None,
+                        overwrite: bool = None, p1: str = None, registry: str = None, root: str = None,
+                        sources: str = None, **host) -> Result:
+        return client.call("corpus taxonomy", *words, **given(locals()))
+
+    @staticmethod
     def critique_check(client, *words, branch: str = None, critique: str = None, facts: str = None,
                        facts_song: str = None, **host) -> Result:
         return client.call("critique check", *words, **given(locals()))

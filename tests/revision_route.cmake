@@ -10,9 +10,18 @@ mg_apply_flags(compose_route_check)
 add_test(NAME core.revision_route_compose COMMAND mg_core_tests compose_route_check)
 set_tests_properties(core.revision_route_compose PROPERTIES PASS_REGULAR_EXPRESSION "compose_route_check: OK" TIMEOUT 600)
 
-if(MIDIGENESIS_BUILD_QT AND Python3_EXECUTABLE)
+if(MIDIGENESIS_BUILD_QT)
+    mg_r7_converted_test(
+        NAME workspace.ws_compose_cli
+        PROGRAM compose_cli_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compose_cli_check.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS mg_ws_cli mg_workspace_qt
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/compose_cli_check.py)
     add_test(NAME workspace.ws_compose_cli
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compose_cli_check.py"
+        COMMAND mg_core_tests compose_cli_check
                 $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/ws_compose_cli")
     set_tests_properties(workspace.ws_compose_cli PROPERTIES PASS_REGULAR_EXPRESSION "compose_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

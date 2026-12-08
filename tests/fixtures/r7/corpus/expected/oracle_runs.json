@@ -1,0 +1,37 @@
+{
+ "badsource": {
+  "rc": 2,
+  "stderr": "corpus: refused: source 'mg286-claude' has unknown kind 'mystery'\n",
+  "stdout": ""
+ },
+ "canary": {
+  "rc": 2,
+  "stderr": "taxonomy: refused: record stage:MG-642:fixture:S1.turn1.refused field reasons[0] holds an unredacted canary string; nothing written\n",
+  "stdout": ""
+ },
+ "census": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "corpus census: wrote <FIX>\\expected\\census.txt (23 records)\n"
+ },
+ "conflict": {
+  "rc": 2,
+  "stderr": "corpus: refused: conflicting duplicate call:T/claude#1@2026-12-01T21:00:00.000Z: fields output_tokens differ between ev/MG-286/real-claude-20261201T2103Z/wire.jsonl and ev/MG-286/real-claude-20261201T2103Z/result.json\n",
+  "stdout": ""
+ },
+ "records": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": ""
+ },
+ "taxonomy": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "taxonomy: wrote <FIX>\\expected\\taxonomy.json, <FIX>\\expected\\taxonomy.md (25 records, 3 registered codes, 1 unregistered)\n"
+ },
+ "taxonomy_nop1": {
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\n \"basis\": \"recorded data only (R6-220 loader records plus the P1 refusal rows); 0 USD; no provider contacted; codes, locators and counts only; observational, feeds the fix ranking only, never a rate claim\",\n \"codes\": [\n  {\n   \"attempts\": 2,\n   \"code\": \"lint.range.role_gate\",\n   \"family\": \"lint.range\",\n   \"first\": {\n    \"claude\": 1\n   },\n   \"kept\": 0,\n   \"locators\": [\n    \"31:1\",\n    \"33:1\"\n   ],\n   \"n_removal\": 1,\n   \"no_next_turn\": 1,\n   \"occurrences\": 2,\n   \"production\": \"track_item\",\n   \"removal_rate\": 1.0,\n   \"removed\": 1,\n   \"repair\": {\n    \"local\": 1\n   },\n   \"severity\": \"error\",\n   \"stage\": \"lint\"\n  },\n  {\n   \"attempts\": 1,\n   \"code\": \"mgl.parse.unexpected_token\",\n   \"family\": \"mgl.parse\",\n   \"first\": {},\n   \"kept\": 0,\n   \"locators\": [\n    \"21:79\"\n   ],\n   \"n_removal\": 0,\n   \"no_next_turn\": 1,\n   \"occurrences\": 1,\n   \"production\": \"block\",\n   \"removal_rate\": null,\n   \"removed\": 0,\n   \"repair\": {\n    \"local\": 1\n   },\n   \"severity\": \"error\",\n   \"stage\": \"parse\"\n  }\n ],\n \"families\": {\n  \"lint.range\": {\n   \"codes\": [\n    \"lint.range.role_gate\"\n   ],\n   \"occurrences\": 2\n  },\n  \"mgl.parse\": {\n   \"codes\": [\n    \"mgl.parse.unexpected_token\"\n   ],\n   \"occurrences\": 1\n  }\n },\n \"inputs\": {\n  \"p1\": null,\n  \"registry\": {\n   \"codes\": 3,\n   \"path\": \"registry.json\",\n   \"sha256\": \"327a83949286f60e0c48bb34571cd0c374b1a585f16687e4a97fcdcf73d4b872\"\n  },\n  \"sources\": {\n   \"mg201-real-client\": {\n    \"files\": 1,\n    \"files_sha256\": \"7a7b1011c3f9cf7e7efd164dddf5ec8aa1f94c88c3654edd5ec6334c6b198928\",\n    \"path\": \"ev/MG-201/session.json\"\n   },\n   \"mg286-claude\": {\n    \"files\": 6,\n    \"files_sha256\": \"ce6f3a319c60abbd7eef7a620a292dcd1c080d5e740f4653daad4430c2f2668c\",\n    \"path\": \"ev/MG-286/real-claude-20261201T2103Z\"\n   },\n   \"mg286-meta\": {\n    \"files\": 1,\n    \"files_sha256\": \"3e06881bfdcebeea24a9c5eaf574088d404163e8ba093aad71f0be91d7f664bd\",\n    \"path\": \"ev/MG-286/real-run-meta.json\"\n   },\n   \"mg286-qwen\": {\n    \"files\": 3,\n    \"files_sha256\": \"247ba6566bbd7752e47410c9791406b598d0b9fcd263a226a9438ff431375091\",\n    \"path\": \"ev/MG-286/real-qwen\"\n   },\n   \"mg286-report\": {\n    \"files\": 1,\n    \"files_sha256\": \"ec1e30b366ca03126264cacc11525caa3d89af2957185bc4acfc4865f20bc7c6\",\n    \"path\": \"ev/MG-286/real-comparative-report.json\"\n   },\n   \"mg375-tree\": {\n    \"files\": 3,\n    \"files_sha256\": \"a1481f1fa748c6f4bfd90a2f013481eb1e2d13a793f502d6aba084d96afe4be8\",\n    \"path\": \"ev/MG-375/real-claude-1630\"\n   },\n   \"mg642-real-song\": {\n    \"files\": 7,\n    \"files_sha256\": \"4ff43dbe5b31d190e38a092ebf0cf94c0e8578aaefadc5c5467c38019e95d7c1\",\n    \"path\": \"ev/MG-642/real-song\"\n   }\n  }\n },\n \"records\": {\n  \"by_class\": {\n   \"unreadable\": 1,\n   \"with_diagnostics\": 3,\n   \"without_diagnostics\": 19\n  },\n  \"by_grade\": {\n   \"bindable\": {\n    \"unreadable\": 1,\n    \"with_diagnostics\": 1,\n    \"without_diagnostics\": 11\n   },\n   \"unbindable:a4_refinement_not_replayable\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 1\n   },\n   \"unbindable:mgl_sha256_mismatch\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 1\n   },\n   \"unbindable:no_result\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 2\n   },\n   \"unbindable:plan_missing\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 2\n   },\n   \"unbindable:stage_refused\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 1,\n    \"without_diagnostics\": 0\n   },\n   \"unbindable:status_failed\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 1,\n    \"without_diagnostics\": 2\n   }\n  },\n  \"by_provider\": {\n   \"claude\": {\n    \"unreadable\": 1,\n    \"with_diagnostics\": 1,\n    \"without_diagnostics\": 14\n   },\n   \"local\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 2,\n    \"without_diagnostics\": 5\n   }\n  },\n  \"by_source\": {\n   \"mg201-real-client\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 1\n   },\n   \"mg286-claude\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 10\n   },\n   \"mg286-qwen\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 1,\n    \"without_diagnostics\": 3\n   },\n   \"mg286-report\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 1\n   },\n   \"mg375-tree\": {\n    \"unreadable\": 0,\n    \"with_diagnostics\": 0,\n    \"without_diagnostics\": 2\n   },\n   \"mg642-real-song\": {\n    \"unreadable\": 1,\n    \"with_diagnostics\": 2,\n    \"without_diagnostics\": 2\n   }\n  },\n  \"loader_records\": 23,\n  \"total\": 23,\n  \"uncoded_error_strings\": 1,\n  \"unreadable\": [\n   \"stage:MG-642:fixture:S2\"\n  ]\n },\n \"schema\": \"midigenesis.r6.mgl_error_taxonomy.v1\",\n \"turn_rules\": \"stage <S>.turn1.refused = first turn, turnN (N>1) = repair; its next turn is <S>.turn<N+1>.refused or the accepted <S>.json (an accepted stage, MGL text included, carries no diagnostic, so a code is removed); revised.reason = repair, final; cell/call error = repair when the row records repairs >= 1, else first, final; P1 refused row after N >= 1 repair turns = repair, final\",\n \"unregistered\": [\n  {\n   \"attempts\": 1,\n   \"code\": \"lint.zz.not_registered\",\n   \"first\": {\n    \"claude\": 1\n   },\n   \"kept\": 0,\n   \"locators\": [\n    \"2:1\"\n   ],\n   \"n_removal\": 1,\n   \"no_next_turn\": 0,\n   \"occurrences\": 1,\n   \"removal_rate\": 1.0,\n   \"removed\": 1,\n   \"repair\": {}\n  }\n ]\n}\n"
+ }
+}

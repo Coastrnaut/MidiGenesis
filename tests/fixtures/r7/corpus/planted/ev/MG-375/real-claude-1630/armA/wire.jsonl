@@ -1,0 +1,2 @@
+{"event": "dispatch", "id": "W#1", "max_tokens": 8192, "model": "claude-opus-5-5", "provider": "claude", "utc": "2026-12-01T16:30:00Z"}
+{"charged_usd": 0.1, "event": "result", "id": "W#1", "input_tokens": 10, "ok": true, "output_tokens": 100, "reasoning_tokens": 0, "response_model": "claude-opus-5-5", "stop_reason": "end_turn", "utc": "2026-12-01T21:00:09.000Z", "wall_ms": 9000}

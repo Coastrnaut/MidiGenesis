@@ -38,10 +38,8 @@
     },
     {
       "id": "midi-info",
-      "programs": [
-        "midi_info.py"
-      ],
-      "reason": "tests/scripts/midi_info.py is a read-only information printer used as a second look at a generated file: it parses every track before printing, so a malformed file raises before the `timesig=` line that the pattern reads."
+      "match": "cli\\.generate_profile_metre_.*_check",
+      "reason": "tests/scripts/midi_info.cpp (program midi_info on mg_core_tests) is a read-only information printer used as a second look at a generated file: its test-only SMF reader parses every track before printing, so a malformed file prints an `error:` line and exits 1 before the `timesig=` line that the pattern reads."
     },
     {
       "id": "cmake-scripts",
@@ -53,7 +51,12 @@
         "levels_summary_cli.cmake",
         "paraphrase_audit_cli.cmake",
         "r7_generator_independence.cmake",
+        "test_oracle_allowlist.cmake",
+        "tests_no_holdout_names.cmake",
+        "harness_mutation_driver_test.cmake",
+        "timeline_readonly_check.cmake",
         "auto_album_cli.cmake",
+        "mcp_adversarial_fixture.cmake",
         "auto_cli.cmake",
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
@@ -62,6 +65,7 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "regen_generated.cmake",
         "no_std_distributions.cmake",
         "stats_cli.cmake",
         "binding.cmake",
@@ -211,20 +215,7 @@
     {
       "id": "python-checks",
       "programs": [
-        "adherence_cli_check.py",
-        "album_cli_check.py",
-        "analyze_all_check.py",
-        "cli_option_check.py",
-        "compose_cli_check.py",
         "evidence.py",
-        "mcp_end_to_end.py",
-        "mcp_interactive_check.py",
-        "pianoroll_drums_oracle.py",
-        "pianoroll_keyboard_oracle.py",
-        "r6_export_report_check.py",
-        "r6_version_json_check.py",
-        "round5_cli_journey.py",
-        "round5_journey_oracles.py",
         "test_bin_root.py",
         "test_bundle_canonical.py",
         "test_bundle_verify.py",
@@ -312,7 +303,6 @@
         "test_recording_step.py",
         "test_release.py",
         "test_raw_p_only.py",
-        "test_reconcile_no_side_effects.py",
         "test_refuses_changed_hash.py",
         "test_reproduce.py",
         "test_runner.py",
@@ -325,15 +315,19 @@
         "test_tost.py",
         "test_unvalidated_method.py",
         "test_validation.py",
-        "test_workspace_envelope.py",
         "test_workspace_fault_oracle.py",
-        "test_workspace_schema.py",
         "test_workspace_sqlite_oracle.py",
         "test_wrong_build.py",
-        "timeline_readonly_check.py",
         "validity.py",
-        "ws_cli_check.py",
-        "test_e59_entry.py"
+        "test_e59_entry.py",
+        "test_e02_entry.py",
+        "test_e29_entry.py",
+        "test_e17_entry.py",
+        "test_e43_entry.py",
+        "test_e63_entry.py",
+        "test_e57_entry.py",
+        "test_e52_entry.py",
+        "test_e31_entry.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
@@ -376,6 +370,31 @@
         "equiv_m4.py"
       ],
       "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
+    },
+    {
+      "id": "r7-corpus",
+      "programs": [
+        "corpus_cli.cmake",
+        "corpus_single_reader_test.cmake"
+      ],
+      "reason": "MG-913 corpus scripts (tests/r7/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-runner-build",
+      "programs": [
+        "freeze.cmake",
+        "runner.cmake",
+        "build_record.cmake"
+      ],
+      "reason": "MG-914..MG-916 equivalence scripts under tests/evidence (freeze, runner, build_record): every case compares exit code, stdout, stderr and each written file of the Python tool and mg_evidence (live mode) or of mg_evidence and the pinned expected files (pinned mode) and counts a failure on any difference; the script ends with message(FATAL_ERROR \"<tag>: FAILED\") when any failure was counted or a case is unknown, and prints `<tag>: OK` only as its last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-poller",
+      "programs": [
+        "mg_evidence_poll.exe",
+        "mg_evidence_poll"
+      ],
+      "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
     }
   ]
 }

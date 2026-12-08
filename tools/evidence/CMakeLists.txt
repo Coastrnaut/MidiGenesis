@@ -23,6 +23,14 @@ add_library(mg_evidence_lib STATIC
     equiv_run.cpp
     equiv_report.cpp
     equiv_commands.cpp
+    freeze.cpp
+    freeze_commands.cpp
+    pyvalue.cpp
+    runner_checks.cpp
+    deviations.cpp
+    runner_commands.cpp
+    build_record.cpp
+    build_commands.cpp
     pyfmt.cpp
     entries.cpp
     results.cpp
@@ -39,7 +47,17 @@ add_library(mg_evidence_lib STATIC
     entries/pyjson.cpp
     entries/recorded.cpp
     entries/entry.cpp
+    entries/e02.cpp
+    entries/e17.cpp
+    entries/e29.cpp
     entries/e59.cpp
+    # Round 7 M2 (MG-935..937)
+    entries/e43.cpp
+    entries/e63.cpp
+    entries/e57.cpp
+    entries/e52.cpp
+    entries/e31.cpp
+    # Round 7 M4 (MG-940/941)
     entries/m4common.cpp
     entries/e51.cpp
     entries/e48.cpp
@@ -54,6 +72,10 @@ mg_apply_flags(mg_evidence_lib)
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+
+# MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence
+# links no network library.
+add_subdirectory(poll)
 
 include(MidiGenesisQtFreeGuard)
 cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL mg_assert_qt_free mg_evidence)

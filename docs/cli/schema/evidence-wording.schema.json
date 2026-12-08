@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-wording.schema.json",
+  "title": "mg_evidence result wording (MG-915, Round 7)",
+  "description": "The MG-708 wording guard (evidence.py wording) over result.md files: rows per file sorted by line, the violation count and the unreadable files (repository-relative where inside --root).",
+  "type": "object",
+  "required": [
+    "schema",
+    "files",
+    "violations",
+    "unreadable"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mg.evidence.wording/1"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "problems"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "line",
+                "rule",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "rule": {
+                  "enum": [
+                    "overclaim",
+                    "unadjusted_significant",
+                    "null_without_margin",
+                    "null_without_mde"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "violations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

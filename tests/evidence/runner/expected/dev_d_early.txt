@@ -1,0 +1,33 @@
+exit=0
+{
+  "counts": {
+    "major": 1,
+    "minor": 0
+  },
+  "entry": "E16",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "findings": [
+    {
+      "class": "D6",
+      "detail": "analysis folder last committed 2026-12-01T00:00:00Z, run started 2026-11-30T05:00:00Z",
+      "name": "analysis_committed_after_start",
+      "severity": "major"
+    }
+  ],
+  "not_checked": [],
+  "not_declared": [
+    "arms (D1, X1)",
+    "intervals (D3)",
+    "unit (D4)",
+    "fault_classes (D5)",
+    "predictions (D8)",
+    "parameters (D9)",
+    "exclusion_rules (X2)",
+    "primary_metric (X4)",
+    "max_units (X5)",
+    "seeds (X6)"
+  ],
+  "outcome": "support",
+  "registry": "Registry: internal. Entry E16 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit none, run started 2026-11-30T10:00:00+05:00); no third-party registry was used.",
+  "schema": "midigenesis.r6.deviations.v1"
+}

@@ -9,6 +9,9 @@ std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
     for (auto& c : equivCommands()) all.push_back(std::move(c));
     for (auto& c : registryCommands()) all.push_back(std::move(c));
+    for (auto& c : freezeCommands()) all.push_back(std::move(c));
+    for (auto& c : runnerCommands()) all.push_back(std::move(c));
+    for (auto& c : buildCommands()) all.push_back(std::move(c));
     for (auto& c : resultsCommands()) all.push_back(std::move(c));
     for (auto& c : bundleCommands()) all.push_back(std::move(c));
     for (auto& c : claimsCommands()) all.push_back(std::move(c));

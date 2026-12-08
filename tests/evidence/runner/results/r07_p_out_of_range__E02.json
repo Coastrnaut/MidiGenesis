@@ -1,0 +1,12 @@
+{
+  "outcome": "null",
+  "primary": {
+    "estimate": 0.1,
+    "interval": [
+      0.1,
+      "x"
+    ],
+    "mde": 0.2,
+    "p_raw": 1.5
+  }
+}

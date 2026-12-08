@@ -1,0 +1,2 @@
+exit=2
+error: build freeze runs only with --check-only here; building, --rebuild and --rehearse stay in python -I scripts/experiments/evidence.py build-freeze

@@ -27,6 +27,16 @@ inline constexpr int kMinClusters = 12;  // E43 cluster_minimum default (validat
 inline constexpr int kResamples = 10000;
 inline constexpr std::uint64_t kBootstrapSeed = 20261203;
 
+// MG-935 (Round 7 M2): the constants an E43 run may bound in test mode (`entry analyze --test-overrides`): the seeds
+// the level manifest iterates and the bootstrap resamples. The defaults are the registered values, so every caller
+// that passes nothing (studio validity levels --summary rho, studio lab check-set) is unchanged.
+struct Options {
+    std::vector<std::uint64_t> seeds{kSeeds[0], kSeeds[1], kSeeds[2]};
+    int resamples = kResamples;
+    std::vector<std::int64_t>* clusterCounts = nullptr;  // when set: the cluster count of every two-stage bootstrap
+    static Options registered() { return {}; }
+};
+
 // Values of one (construct, metric) per level, keeping the order levels first appeared (Python dict order).
 struct LevelSeries {
     std::vector<int> order;
@@ -57,7 +67,7 @@ void addResult(SongRecord& rec, const std::string& song, std::uint64_t seed, con
 Result<Records> plantLevelSet(const std::vector<std::pair<std::string, Composition>>& songs);
 
 // level_manifest: `midigenesis.r6.construct_levels.v1` of the ok songs.
-Json levelManifest(const Records& recs);
+Json levelManifest(const Records& recs, const Options& opt = Options::registered());
 
 struct FreezeCheck {
     std::string outcome;  // matches | level_set_mismatch | manifest_not_frozen
@@ -73,9 +83,9 @@ Result<FreezeCheck> freezeCheck(std::string_view manifestBytes, std::string_view
 
 // song_rows and metric_rows of one stratum, and the summary block E43 derives from them.
 Json songRows(const std::string& stratum, const Records& recs);
-Json metricRows(const std::string& stratum, const Records& recs, int minClusters);
+Json metricRows(const std::string& stratum, const Records& recs, int minClusters, const Options& opt = Options::registered());
 // {songs, metrics, controls, verdicts, void, outcome (summarised | void)}.
-Json summary(const std::string& stratum, const Records& recs, int minClusters);
+Json summary(const std::string& stratum, const Records& recs, int minClusters, const Options& opt = Options::registered());
 
 // The stats.py methods (exposed for the unit goldens).
 namespace stats {

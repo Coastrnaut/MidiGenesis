@@ -1,0 +1,2 @@
+exit=7
+error: scripts/experiments/frozen.json missing

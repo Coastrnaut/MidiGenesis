@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "history_missing",
+  "problems": [
+    "source_commit 0123456789abcdef0123456789abcdef01234567 is not in the history (shallow clone or unknown commit)"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "exits": {
+  "help": 0,
+  "theory_key": 0,
+  "theory_key_as": 2
+ },
+ "files": {
+  "help_commands.json": "38d57073565531be3e49422022d63b897ea497c959b3ee7f0e3112725c1d20c3",
+  "theory_key.json": "3ba017337f68fe4c26413bbf9cb2e8fdd48944848d3cac7d1be97e85538dbf63",
+  "theory_key_as.json": "ca959eb5d1c0805dfac753719f9d7e3d4b142a181a61ba10680483afd5d08321"
+ },
+ "help_full_sha256": "7c098f72dcb5e74539ef62caa524f4788d7258095e30602666cedc7e9e9b6513",
+ "inputs": "tests/r6/theory/fixtures/dev/key-k1-b4-k00maj-v0.mgl (development split)",
+ "note": "help_commands.json is the projection {ok, result.commands[].id} of the real `studio --help` capture (553,745 bytes, help_full_sha256); theory_key*.json are the real envelopes"
+}
