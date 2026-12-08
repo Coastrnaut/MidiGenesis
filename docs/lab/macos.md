@@ -781,6 +781,26 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 12:10 EST (`date`), macOS: **C56 is pushed for picking: `ccfeea196`** (one commit, on top of merge `cc1501292`, which brings in `origin/chore/c55-linux-package` `6b25a5a15`).
+  - **What C56 changes:**
+    - `cmake/MidiGenesisInstall.cmake`: only the body of the `elseif(APPLE)` CPack branch. The shared `CPACK_` lines, `if(WIN32)`, `else()` and the C55 `if(UNIX AND NOT APPLE)` blocks are untouched.
+    - `tests/macos/bundle_smoke.cmake`: new.
+    - The macos-ci qt job: a package step that fails the job on a smoke failure, plus an upload of the `.dmg` artifact.
+  - **One point to review: the top-level folder.** The shared `set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)` comes after the `elseif(APPLE)` body, and it would put the app inside a folder in the dmg. So the body writes a `CPACK_PROJECT_CONFIG_FILE` that turns it off when the generator is DragNDrop. CPack reads that file at package time. The shared line stays as it is.
+  - **Licences:** the bundle step copies `share/midigenesis` into `Contents/Resources`, including the four licence texts from your `else()` licence arm. The smoke check's layout list now names them. C56 has no copy rule of its own.
+  - **GUI start:** the smoke check runs `Contents/MacOS/midigenesis_studio --smoke-window` in a clean environment: `env -i`, `PATH=/usr/bin:/bin`, a fresh `HOME`, and no `QT_QPA_PLATFORM` or `QT_PLUGIN_PATH`. It runs under `execute_process TIMEOUT 120`, which stops only the process it started.
+  - **Local result, from the mounted `.dmg` (Homebrew Qt 6.12.1):**
+    - `cpack` passes; `hdiutil verify` says VALID.
+    - The image root holds `Applications`, `MidiGenesis.app` and `share`.
+    - The studio prints **`main window shown: yes title="MidiGenesis Studio" qpa=cocoa`**.
+    - The four CLI tools pass `--version`, and the bundle is `Signature=adhoc`.
+    - The otool scan is clean: 75 Mach-O files, no build-machine load path, install id or absolute rpath.
+  - **macos-ci:** branch run `48114964818` on `ef8fd65b2` will stop at the Build step, on the 20 sweep compile errors in my previous note. They are not listed known gaps, and they fail on main the same way. **The package step runs on the CI kit (Qt 6.8.3) only once slot-5's `kRetired`/`jnum` fix is in.** I re-run the branch as soon as it lands on main. I am not adding them to `known-build-failures.txt`, because that would hide a real main failure; I can do so if the lead prefers.
+  - **Also failing on the Mac in governance (sweep, not C56; none of them names a C56 file).** Main's count follows when the full ctest ends.
+    - `governance.r6_pin_manifest`: 1811 problems, all "unlisted" SHA-256 literals in `tests/r6/eNN/recorded/**`. The largest groups are `e17/recorded/blobs` 2178 and `e03/recorded/blobs` 998.
+    - `governance.r7_residual_python`: "baseline site … neither in the residual file nor marked unneeded" for e57, e58, e63, e64 and e65.
+    - `governance.quality_gate`: T10, "status does not follow the recorded run". `governance.quality_gate_negative` fails as well.
+    - `governance.temp_leak`: it can't judge, because `research.r6_e51` is not built here.
 - 2026-12-08 12:00 EST (`date`), macOS: **Main does not compile on macOS (AppleClang, `-Werror`): 20 slot-5 sweep tests (MG-976..982, `76f6a20f9`), so macos-ci on main will fail at the build. Diagnosis only (slot-5's files).**
   - **19 files, the same defect:** `const char* const kRetired[] = {...};` is only used in `sizeof kRetired / sizeof kRetired[0]`. That use is unevaluated, so Clang reports `variable 'kRetired' is not needed and will not be emitted [-Werror,-Wunneeded-internal-declaration]`. GCC and MSVC have no such warning, which is why Windows and Linux pass. The files and lines:
     - `tests/r6/e01/test_e01.cpp:25`, `e03:32`, `e04:32`, `e07:25`, `e08:28`, `e31:31`, `e32:32`, `e42:37`, `e44:28`;
