@@ -161,6 +161,10 @@ private slots:
     }
 
     void descriptionHasNoPersonalDataAndUnreadableIsReported() {
+        // MAC-TEST-030 (fix round F5): the login name is USERNAME on Windows and USER on POSIX. An empty name would make
+        // the check below vacuous (every body contains ""), so it is skipped then, after the other checks have run.
+        QByteArray userName = qgetenv("USERNAME");
+        if (userName.isEmpty()) userName = qgetenv("USER");
         QTemporaryDir dir;
         {
             auto ws = openWorkspaceDirectory(u8(dir.path()), "test-4");
@@ -175,7 +179,7 @@ private slots:
             QCOMPARE(o.value("state").toString(), QStringLiteral("held"));
             QVERIFY(!body.contains(QDir::homePath().toUtf8()));
             QVERIFY(!body.contains(QSysInfo::machineHostName().toUtf8()));
-            QVERIFY(!body.contains(qgetenv("USERNAME")));
+            if (!userName.isEmpty()) QVERIFY(!body.contains(userName));
         }
         // After a clean release the description says released.
         {
@@ -197,6 +201,7 @@ private slots:
         auto missing = ProjectLock::tryAcquire(u8(dir.filePath(QStringLiteral("nope"))), "test-4");
         QVERIFY(!missing.ok());
         QCOMPARE(missing.error().code, std::string("ws.lock.dir"));
+        if (userName.isEmpty()) QSKIP("neither USERNAME nor USER is set, so the no-login-name check could not run");
     }
 };
 
