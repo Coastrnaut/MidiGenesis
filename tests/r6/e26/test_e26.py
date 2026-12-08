@@ -11,6 +11,7 @@ through the repository's runner on a planted root (dry run: arms not run, never 
 import ast
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -21,7 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import evidence  # noqa: E402  (scripts/experiments, put on the path by entry_plant)
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e26" / "analysis.py"
+# MG-948 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m7/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e26" / "analysis.py"
 
 
 def load():
