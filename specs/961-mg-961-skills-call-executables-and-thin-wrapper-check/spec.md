@@ -103,7 +103,7 @@ wrapper (it fails in enforce mode with the planted line named).
   transcripts still verify and replay.
 - A new session records the new skill sha256 values in its transcript header: declared as a 5.3 code-identity field
   before merge.
-- `MG_OP_PYTHON` unset when a runner verb runs: `mg_evidence op` exits 3 as in MG-956's contract; the runbooks set it.
+- `MG_EVIDENCE_PYTHON` unset when a runner verb runs: `mg_evidence op` uses `python` on PATH (drift 2026-12-08: the variable is MG_EVIDENCE_PYTHON, not MG_OP_PYTHON); the tests set it.
 - The r6-new-experiment run step: `mg_evidence run --entry docs/lab/experiments/<name>/prereg.md` (MG-951 prereg form);
   the experiment's own run.py keeps importing the studio client from studio.py (the client stays Python).
 - A check finds a logic site inside a retained file (for example stats.py): not reported (retained), never exempted
@@ -116,7 +116,7 @@ wrapper (it fails in enforce mode with the planted line named).
 ### Session 2026-12-07
 
 - Q: Do the skills call `mg_evidence` directly or through studio.py? -> A: Directly: fenced command lines become
-  `MG_OP_PYTHON=python <evidence>/mg_evidence op <verb> ...` and `<evidence>/mg_evidence run ...`, with `<evidence>`
+  `<evidence>/mg_evidence op <verb> ...` and `<evidence>/mg_evidence run ...`, with `<evidence>`
   the folder of the built mg_evidence; studio.py's own operator becomes a forwarder only in MG-963 (reversible lead
   decision; matches "call mg_evidence and the studio programs instead of the Python orchestration").
 - Q: How does the existing skills check (`governance.r6_operator_skills_commands`) treat the new lines? -> A: It keeps
@@ -149,7 +149,31 @@ wrapper (it fails in enforce mode with the planted line named).
   exports only scripts/experiments, so it is not used for skill text; analyze finding U1.)
 - Q: What are the run limits of `governance.r7_skills_executables`? -> A: TIMEOUT 900, its own work folder under the
   build tree (no RUN_SERIAL needed), one development entry (E01) and one synthetic experiment, fixed `--clock
-  2026-01-01T00:00:00Z`, `MG_OP_PYTHON` set to the configured Python.
+  2026-01-01T00:00:00Z`, `MG_EVIDENCE_PYTHON` set to the configured Python (drift 2026-12-08).
+
+### Drift against main 20f04eb27 (2026-12-08, reversible lead decisions)
+
+- The interpreter variable of `mg_evidence op` is `MG_EVIDENCE_PYTHON` (tools/evidence/op_session.cpp:137), default
+  `python` on PATH; there is no `MG_OP_PYTHON`. Skill lines are `<evidence>/mg_evidence op <verb> ...` with no prefix;
+  the tests set `MG_EVIDENCE_PYTHON` to the configured Python.
+- `mg_evidence --help --json` lists `op` as one raw command (`<verb> [arguments...]`) without per-verb options, so the
+  embedded skills check keeps studio.py's VERBS and VERB_OPTIONS as the option oracle for `mg_evidence op` lines (the
+  tables MG-956 ported, proven equal by evidence.r7_op_plan's unknown-option and missing-value cases) until MG-963, and
+  takes the `run` options from `mg_evidence --help --json`'s run usage (entry, bin, root, python for the prereg form).
+- One E01 dry run takes about 4.5 minutes on the slot, so the old and new dry paths (plan, run, replay, twice) do not fit
+  TIMEOUT 900. The dry paths run on the planted runner root's development entry E93 (tests/r6/runner/plant.py, P class,
+  the root evidence.r7_op_plan uses); E01 stays the entry the skills name in their examples.
+- The skill lines carry no `--sessions`, `--root` or `--clock`; the test appends `--sessions` and `--root` (its work
+  folder, never the repository's out/) to every op line and `--clock 2026-01-01T00:00:00Z` to plan and run, and passes
+  `--root` to the prereg run.
+- r6-new-experiment had its step commands inline (not in a fenced block); the rewrite puts steps 1, 5, 6 and 7 in one
+  fenced `sh` block so the commands check and the dry path read them; the old side is the inline studio.py and
+  run_experiment.py form captured in old_commands.txt.
+- O9 exit-code table corrected from the code (studio.py raise sites, run_experiment.py entry_main): op plan, op
+  new-experiment and the prereg run have no path to exit 3; op status, verify and report have no path to exit 7;
+  op plan's 7 is session exists, op replay's 7 a non-empty `--fresh` folder (op.replay.fresh_not_empty).
+- corpus.py has no `load_stored` at this revision (E48's reader sits with the retained e[0-9][0-9] analysis), so that
+  retained region is not listed.
 
 ## Requirements *(mandatory)*
 

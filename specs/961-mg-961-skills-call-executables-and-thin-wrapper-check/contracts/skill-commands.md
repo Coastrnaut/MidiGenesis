@@ -2,8 +2,8 @@
 
 ## Skill lines
 
-Every fenced `sh` line in .claude/skills/r6-*/**.md starts with `<evidence>/mg_evidence ` or
-`MG_OP_PYTHON=python <evidence>/mg_evidence ` (runner verbs plan, run). Verbs: op plan|run|studio|status|verify|replay|
+Every fenced `sh` line in .claude/skills/r6-*/**.md starts with `<evidence>/mg_evidence ` (no interpreter prefix: MG_EVIDENCE_PYTHON, default
+`python`; drift 2026-12-08). Verbs: op plan|run|studio|status|verify|replay|
 report|new-experiment|freeze; run. Options per verb as MG-956..MG-959 and MG-951 contracts. Never `--bin-root`
 in a skill.
 
@@ -11,14 +11,15 @@ in a skill.
 
 | verb | 0 | 2 | 3 | 5 | 7 |
 |---|---|---|---|---|---|
-| op plan | dev entry planned | missing --dev-bin | MG_OP_PYTHON unset | bad --clock | session exists |
-| op run | dry run done | unknown option | no such session | secret-like argument | the first exit-7 refusal row of MG-956's op run table (named in the log) |
+| op plan | dev entry planned | missing --dev-bin | - | bad --clock | session exists |
+| op run | dry run done | unknown option | no such session | secret-like argument | run without a plan |
 | op status | status of session | unknown option | no such session | bad session name | - |
 | op verify | verified dev transcript | unknown option | no such session | secret-like argument | - |
-| op replay | replayed | unknown option | no such session | secret-like argument | unverified session |
+| op replay | replayed | unknown option | no such session | secret-like argument | non-empty --fresh folder |
 | op report | report | unknown option | no such session | secret-like argument | - |
-| op new-experiment / freeze | written | unknown option | no prereg (freeze) | fixtures not JSON | name exists / frozen |
-| run (prereg form) | run.py exit 0 | bad path | unreadable entries | run.py non-zero | not frozen |
+| op new-experiment | written | unknown option | - | secret-like argument | name exists |
+| op freeze | frozen | unknown option | no such experiment | secret-like argument | already frozen |
+| run (prereg form) | run.py exit 0 | bad entry path | - | run.py non-zero | not frozen |
 
 `-` = the verb has no path to that code (stated in the log). Exit 1: no command-line path (reason in the log).
 

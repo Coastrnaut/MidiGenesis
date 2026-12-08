@@ -49,11 +49,13 @@ Post-design re-check: pass.
 
 ## Command mapping (contract: contracts/skill-commands.md)
 
+Drift 2026-12-08: no `MG_OP_PYTHON=python` prefix (the variable is MG_EVIDENCE_PYTHON, default `python`).
+
 | Old line | New line |
 |---|---|
-| `python -I scripts/experiments/studio.py op plan <entry> --session <s> --dev-bin <bin>` | `MG_OP_PYTHON=python <evidence>/mg_evidence op plan <entry> --session <s> --dev-bin <bin>` |
+| `python -I scripts/experiments/studio.py op plan <entry> --session <s> --dev-bin <bin>` | `<evidence>/mg_evidence op plan <entry> --session <s> --dev-bin <bin>` |
 | `... op status --session <s>` | `<evidence>/mg_evidence op status --session <s>` |
-| `... op run --session <s>` | `MG_OP_PYTHON=python <evidence>/mg_evidence op run --session <s>` |
+| `... op run --session <s>` | `<evidence>/mg_evidence op run --session <s>` |
 | `... op verify --session <s> --chain --schema` | `<evidence>/mg_evidence op verify --session <s> --chain --schema` |
 | `... op replay --session <s>` | `<evidence>/mg_evidence op replay --session <s>` |
 | `... op report --session <s>` | `<evidence>/mg_evidence op report --session <s>` |

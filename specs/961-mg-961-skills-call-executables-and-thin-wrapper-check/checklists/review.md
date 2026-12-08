@@ -28,7 +28,7 @@ is done. `/speckit-implement` reads these markers and does not change them.
 
 ## Requirement Consistency
 
-- [x] CHK013 Do the new skill lines agree with the op and run contracts of MG-951 and MG-956..MG-959 (verbs, options, MG_OP_PYTHON)? [Consistency, Plan, Contract]
+- [x] CHK013 Do the new skill lines agree with the op and run contracts of MG-951 and MG-956..MG-959 (verbs, options, MG_EVIDENCE_PYTHON; drift 2026-12-08: not MG_OP_PYTHON)? [Consistency, Plan, Contract]
 - [x] CHK014 Is keeping the existing skill checks' names, labels and pass conditions consistent with T2? [Consistency, Clarifications]
 - [x] CHK015 Is the transcript skill-hash change declared under rule 5.3 consistently in spec and plan? [Consistency, Spec §FR-005, Plan 5.3]
 
@@ -41,7 +41,7 @@ is done. `/speckit-implement` reads these markers and does not change them.
 
 - [x] CHK018 Are old transcripts recorded with the old skill text covered (verify and replay unchanged)? [Edge Case, Spec Edge Cases]
 - [x] CHK019 Is the absent-executable case covered (skip line, text still checked)? [Edge Case, Spec Edge Cases]
-- [x] CHK020 Is `MG_OP_PYTHON` unset covered? [Edge Case, Spec Edge Cases]
+- [x] CHK020 Is `MG_EVIDENCE_PYTHON` unset covered (drift 2026-12-08: default python)? [Edge Case, Spec Edge Cases]
 
 ## Safety, Registration and Build Split
 

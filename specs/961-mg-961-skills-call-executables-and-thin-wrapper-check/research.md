@@ -1,9 +1,9 @@
 # Research: MG-961
 
 ## R1. Direct executable calls in the skills
-- Decision: skills call `mg_evidence op|run` directly with `MG_OP_PYTHON=python` for runner verbs.
+- Decision: skills call `mg_evidence op|run` directly (drift 2026-12-08: no interpreter prefix; MG_EVIDENCE_PYTHON, default python).
 - Rationale: plan scope "call mg_evidence and the studio programs instead of the Python orchestration"; MG-956's
-  contract requires MG_OP_PYTHON for runner templates (exit 3 without it).
+  interpreter comes from MG_EVIDENCE_PYTHON, else python on PATH (drift 2026-12-08).
 - Alternatives: keep studio.py and forward (that is MG-963's wrapper; the skills would still depend on Python).
 
 ## R2. Teaching the existing skills check
