@@ -1,0 +1,13 @@
+case cleanroom_compare-base-1 kind=baseline old=pass new=pass agree=yes
+case cleanroom_compare-base-2 kind=baseline old=pass new=pass agree=yes
+case cleanroom_planted_diff-base-1 kind=baseline old=pass new=pass agree=yes
+case cleanroom_planted_diff-base-2 kind=baseline old=pass new=pass agree=yes
+case presets-inv-1 kind=mutation old=fail new=fail agree=yes
+case pairs-inv-1 kind=mutation old=fail new=fail agree=yes
+case report-inv-1 kind=mutation old=fail new=fail agree=yes
+case envdiff-inv-1 kind=mutation old=fail new=fail agree=yes
+case diffs-inv-1 kind=mutation old=fail new=fail agree=yes
+case exits-inv-1 kind=mutation old=fail new=fail agree=yes
+case lifecycle-inv-1 kind=mutation old=fail new=fail agree=yes
+case badcommit-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=12

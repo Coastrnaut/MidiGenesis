@@ -1,5 +1,5 @@
 # MG-970 evidence runner: builds mirrored source roots in WORK (never in the tree), each with one planted input change,
-# then runs the MG-966 mutation driver on evidence/mutation-<AREA>.cases and writes evidence/mutation-<AREA>.log.
+# then runs the MG-966 mutation driver on evidence/mutation-<AREA>.cases and writes evidence/mutation-<AREA>-log.txt (*.log is gitignored).
 # The old harness of a mirror is the mirror's own copy (it finds its repository, evidence.py and the fixtures from its own
 # path); the new program gets the mirror as --source. Mirrors:
 #   ok        unchanged copy
@@ -103,7 +103,7 @@ if(AREA STREQUAL "cleanroom")
 endif()
 
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/mutation-${AREA}.cases"
-                        "-DLOG=${EVIDENCE}/mutation-${AREA}.log" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
+                        "-DLOG=${EVIDENCE}/mutation-${AREA}-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=1800
                         -P "${ROOT}/tests/harness/mutation_driver.cmake"
                 RESULT_VARIABLE _rc)
