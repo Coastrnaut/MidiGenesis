@@ -668,9 +668,7 @@ endif()
 # MG-802 (R6-157): E46 performance scaling census. analyze() on a simulated studio CLI (planted mg.bench.v1 reports:
 # slopes, void cases, repeat ratios, shares) and a dry run of the real E46 entry bounded to the smoke grid with the
 # slot binaries; the registered (timed) run is started outside ctest. Offline only, never of record.
-add_test(NAME research.r6_e46 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e46/test_e46.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e46 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e46: OK" TIMEOUT 600)
+include("${CMAKE_CURRENT_LIST_DIR}/e46/e46.cmake")  # MG-982: fixture-fed C++ test
 
 # MG-813 (R6-222): E58 recorded-plan re-analysis (scripts/experiments/e58/analysis.py) on a simulated studio CLI with a
 # synthetic recorded corpus (drift causes, constructs, funnel, variance split, absent sources) and a dry run of the real
