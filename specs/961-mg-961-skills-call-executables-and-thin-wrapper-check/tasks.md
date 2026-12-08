@@ -6,15 +6,15 @@ contracts merged). Build and ctest only through the build token, `-j 8`, below n
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main; record the pre-MG-961 revision (last commit before the skill rewrite) in specs/961-mg-961-skills-call-executables-and-thin-wrapper-check/quickstart.md as the old side of the comparison
-- [ ] T002 Capture the old command lines of the four skills and seven runbooks at the T001 revision (`git show <rev>:<path>`) into tests/r6/operator/skills/old_commands.txt with the revision and each source file's sha256 in its header
+- [x] T001 Merge main; record the pre-MG-961 revision (last commit before the skill rewrite) in specs/961-mg-961-skills-call-executables-and-thin-wrapper-check/quickstart.md as the old side of the comparison
+- [x] T002 Capture the old command lines of the four skills and seven runbooks at the T001 revision (`git show <rev>:<path>`) into tests/r6/operator/skills/old_commands.txt with the revision and each source file's sha256 in its header
 
 ## Phase 2: Foundational (checks first)
 
-- [ ] T003 [P] Write tests/governance/r7/thin_wrappers_retained.txt: `scripts/experiments/e[0-9][0-9]/*.py` (per-entry analysis), `scripts/experiments/theory_reference/` (independent reference), `scripts/experiments/citations.py` (owner Q5), `scripts/experiments/stats.py` (parity oracle until governance.r6_stats_parity covers every method), `scripts/experiments/studio.py#client (MG-752)..# END generated studio api` (generated client), `scripts/experiments/corpus.py#load_stored` (E48 residual, MG-940 W5), each with reason and end condition
-- [ ] T004 [P] Write tests/governance/r7/thin_wrappers/planted_wrapper.py.txt: a 10-line argument-parsing wrapper with one `hashlib.sha256(` line
-- [ ] T005 Write tests/governance/r7/thin_wrappers_test.cmake: scan `.py` files under scripts/experiments minus the retained set; categories hash, zip, schema, journal, transcript, render, canonical_write, freeze (research R3 patterns); print `retained` and `site <file>:<line> <category>` lines; MODE=report ends `r7_thin_wrappers: OK (report-only, N sites)`; MODE=enforce prints `FAIL ` per site; the planted wrapper always runs in enforce mode and must be caught, else no OK line
-- [ ] T006 Register `governance.r7_thin_wrappers` (`-DMODE=report`, TIMEOUT 300, LABELS governance, PASS `r7_thin_wrappers: OK`, FAIL `(^|\n)FAIL `) in tests/governance/CMakeLists.txt via the r7 foreach or a sibling add_test with MODE
+- [x] T003 [P] Write tests/governance/r7/thin_wrappers_retained.txt: `scripts/experiments/e[0-9][0-9]/*.py` (per-entry analysis), `scripts/experiments/theory_reference/` (independent reference), `scripts/experiments/citations.py` (owner Q5), `scripts/experiments/stats.py` (parity oracle until governance.r6_stats_parity covers every method), `scripts/experiments/studio.py#client (MG-752)..# END generated studio api` (generated client), `scripts/experiments/corpus.py#load_stored` (E48 residual, MG-940 W5), each with reason and end condition
+- [x] T004 [P] Write tests/governance/r7/thin_wrappers/planted_wrapper.py.txt: a 10-line argument-parsing wrapper with one `hashlib.sha256(` line
+- [x] T005 Write tests/governance/r7/thin_wrappers_test.cmake: scan `.py` files under scripts/experiments minus the retained set; categories hash, zip, schema, journal, transcript, render, canonical_write, freeze (research R3 patterns); print `retained` and `site <file>:<line> <category>` lines; MODE=report ends `r7_thin_wrappers: OK (report-only, N sites)`; MODE=enforce prints `FAIL ` per site; the planted wrapper always runs in enforce mode and must be caught, else no OK line
+- [x] T006 Register `governance.r7_thin_wrappers` (`-DMODE=report`, TIMEOUT 300, LABELS governance, PASS `r7_thin_wrappers: OK`, FAIL `(^|\n)FAIL `) in tests/governance/CMakeLists.txt via the r7 foreach or a sibling add_test with MODE
 
 ## Phase 3: User Story 1 - skills reach the executables (P1)
 
