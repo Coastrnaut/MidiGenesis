@@ -9,5 +9,5 @@ test_journal_resume.py       16 (spec 15; +1 the MG-950 cross-tool root comparis
 test_journal_torn_record.py   8 (spec 8)
 test_journal_kill_points.py   6 (spec 4; +1 the --shard usage refusal of chore C31, +1 the MG-950 cross-tool comparison)
 US1 total                    78
-test_release.py              54 (spec; recount pending with US2)
+test_release.py              44 (spec 54; the spec also counted the imported test_reproduce helpers)
 test_evidence_build_*.py     46 (spec 7+1, 28, 10; recount pending with US2)

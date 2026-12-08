@@ -129,7 +129,7 @@ public:
     bool ok() {
         if (!rep_.check(p_.ok(), id0_, "planted root: " + p_.error())) return false;
         std::error_code ec;
-        return rep_.check(!fs::equivalent(p_.root(), bins_.source, ec), id0_, "the planted root is the repository checkout");
+        return rep_.check(!fs::equivalent(p_.root(), bins_.source, ec), "RLX-002", "the planted root is the repository checkout");
     }
     PipelineRoot& p() { return p_; }
     fs::path rel() const { return p_.root() / kRelease; }
@@ -485,7 +485,7 @@ MG_TEST_MAIN_ARGS(r6_release, int argc, char** argv) {
     mgh::Report rep("r6_release_" + mode);
     const Bins bins = hb::parseBins(argc, argv);
     if (!rep.check(bins.error.empty() && !bins.midigenesis.empty() && !bins.studioCore.empty() && !bins.python.empty(),
-                   "ARGS",
+                   "RLX-001",
                    "usage: r6_release <complete|verify|reuse> --mg-evidence --midigenesis --studio-core --python --source (" +
                        bins.error + ")"))
         return rep.finish();
@@ -495,7 +495,7 @@ MG_TEST_MAIN_ARGS(r6_release, int argc, char** argv) {
         else if (mode == "reuse") reuse(rep, bins);
         else rep.check(false, "ARGS", "unknown mode " + mode);
     } catch (const std::exception& e) {  // a crash is a failure, never an OK
-        rep.check(false, "CRASH", std::string("exception: ") + e.what());
+        rep.check(false, "RLX-003", std::string("exception: ") + e.what());
     }
     return rep.finish();
 }

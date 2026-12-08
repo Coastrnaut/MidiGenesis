@@ -29,7 +29,7 @@ Autonomous run: each answer is the recommended reversible lead default.
 - Q: How does the converted kill-point census start, pause and kill the orchestrator's process tree? → A: Through a small product-free helper in the HB shared test code that starts `mg_evidence run-all` detached with the same `--test-pause-file`/`--test-pause-at` arguments, polls the pause file, and kills the whole tree with `taskkill /F /T /PID` on Windows (process-group kill on Linux), retried at most 3 times with a 300 s wait, as today; the HA run helper is used for every synchronous call.
 - Q: How are the old in-process calls into migrating Python (evidence.py `generate`/`REGISTRY`, `REUSE_KEY`, `release_rows`, `config_record`, `absolute_paths`, run_experiment.py `version_json`, `check_evidence_build`, and the field lists `RECORD_FIELDS`/`CONFIG_FIELDS`) expressed? → A: Function calls become the observable result of the migrated command run as a subprocess (`mg_evidence registry check`, `run-all` reuse records, `release assemble` manifest rows, `build freeze|check`, `preflight`); constant lists become hand-written constants; each is an `equivalent` map row naming the change.
 - Q: What replaces the release test's scan of evidence.py's imports for network modules? → A: A source scan of the `mg_evidence` release sources for network headers and calls (socket and WinSock headers, HTTP client libraries, Qt Network), an `equivalent` row; the scan reads source text only and is not a round trip.
-- Q: Where do the release test's planted family table values (C01-R1 with the not-run E86) enter once the in-process `release_rows` call is gone? → A: The planted family table is written into the planted root where `release assemble` reads it, and the copied family and round-level adjusted p values are asserted on the assembled manifest rows with the same hand-written expected numbers (0.02, 0.04, 1.0, 1.0).
+- Q: Where do the release test's planted family table values (C01-R1 with the not-run E86) enter once the in-process `release_rows` call is gone? → A: The planted family table is written into the planted root where `release assemble` reads it, and the copied family and round-level adjusted p values are asserted on the assembled manifest rows with the same hand-written expected numbers (0.02, 0.04, 1.0, 1.0). *Superseded by the 2026-12-08 drift note below: assemble recomputes the family table, so the copy is asserted against the assembled family-table.json.*
 - Q: Does this feature delete test_reproduce.py? → A: Yes, if MG-970 left it for test_release.py: it is deleted in the change that converts test_release.py, once no importer remains.
 
 ### Drift against main 2026-12-08 (implement start, lead-briefed re-read; reversible lead defaults)
@@ -51,6 +51,14 @@ Autonomous run: each answer is the recommended reversible lead default.
   `mg_evidence registry write --registry <scratch file>` compared with the committed file (equivalent rows).
 - The registrations sit inside `if(TARGET mg_evidence)` within the existing `Python3_FOUND` block (a recorded guard
   change: main's Python form fell back to evidence.py without the target). Every command passes `--source <repo>`.
+- `release assemble` never reads a family table from the planted root: its `claims holm` step recomputes
+  family-table.json from the frozen entries, and the planted freeze refuses a contrast entry without a powered design,
+  so the clarified "planted family table in the root" cannot reach the manifest rows. The release_rows site is
+  re-expressed as an `equivalent` row on the assembled output: every manifest row's `adjusted_p` and `round_adjusted_p`
+  equal the assembled family-table.json's family and round-level members (null where the entry is in no family). The
+  hand-written 0.02/0.04/1.0 copy values stay MG-820's claims holm tests' (the p = 1 rule is theirs, lead decision D8).
+  The release setup steps `claims holm|table` and `tables` run as `mg_evidence claims holm|table` and
+  `mg_evidence tables render` (equivalent rows; the old helper ran evidence.py for them).
 
 ## User Scenarios & Testing *(mandatory)*
 

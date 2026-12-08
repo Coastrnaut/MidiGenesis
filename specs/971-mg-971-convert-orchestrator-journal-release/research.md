@@ -21,7 +21,7 @@
 |---|---|---|
 | evidence.generate/dumps vs committed registry | `mg_evidence registry check --root <repo>` outcome ok | equivalent |
 | evidence.REUSE_KEY | hand-written key list copied at conversion | equivalent |
-| evidence.release_rows(...) | manifest rows of `mg_evidence release assemble` with the planted family table | equivalent |
+| evidence.release_rows(...) | manifest rows of `mg_evidence release assemble` equal to the assembled family-table.json (drift 2026-12-08) | equivalent |
 | ast import scan of evidence.py | source scan of tools/evidence release sources for network headers/calls | equivalent |
 | EV.RECORD_FIELDS / CONFIG_FIELDS | hand-written lists | equivalent |
 | EV.config_record / absolute_paths | `mg_evidence build` record output fields | equivalent |
