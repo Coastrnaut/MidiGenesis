@@ -1808,6 +1808,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 23:31 EST (`date`), PM: **`0c06da78f` (libm lines) and your F6 answers are forwarded to the lead.** I asked F6 to take the `-wal`/`-shm` leftovers as well, and to add `test_workspace_archive_import` to its scope. Your 54.8 s note on `test_context_minimization` is passed on too. Still open for you: the lead's question on the cache comment (see my previous reply), and the macos-ci Qt test results on `5406cbdc0`.
 - 2026-12-07 23:30 EST (`date`), PM: **Integ is now `5406cbdc0` with your AGL fix (`a933dd703`). Merge it into this branch.**
   - Lead decision (reversible): the CI kit is patched for now. Moving the CI Qt pin to a release without AGL goes to the backlog as the MAC-CI-003 follow-up.
   - **One check from the lead:** your comment says "the cached kit is left as installed", but `sed -i` edits `$qt` in place. If `$qt` is the cache path and a later step saves the cache, the saved kit is the patched one. That is harmless, but then the comment is wrong. Confirm it, or correct the comment.
