@@ -92,3 +92,16 @@ only condition that would change the C++ result is n >= 2^32, where `u32(n)` wra
 which is unreachable (n <= 5475). This confirms the annex note "McNemar (151, no natural overflow)" and the Edge Cases
 statement; the planted raise of condition 5 therefore uses the reserved test override `__raise`
 (tools/evidence/entries/entry.h:162-166; E50-R01 in the map plants ZeroDivisionError), never a natural input.
+
+## Declared condition-10 differences (T041, from amendments/001.md rows 54 and 67)
+
+- **E50 pointer edits.** `mgl::fixesToJson` (src/mgl/fixits.cpp:471) omits `start`/`end`/`replacement` for a pointer
+  edit (479; `pointer`/`value` at 480-481), which `replaceWord` makes only for a JSON-form plan (fixits.cpp:107, 136).
+  On such a plan the new side exits 5 (tools/evidence/entries/e50.cpp:358-362, `need`); the old side raised KeyError
+  (92e93de18 e50 analysis.py:66). Both refuse; only the failure form differs (a typed exit 5 against an uncaught
+  exception). E50's items are text-form plan examples, so neither path is reached on the registered inputs. Declared,
+  not equivalence-tested.
+- **E39 raw `failure_value`.** Read (stats.py:1297, 1338; src/analysis/experiment_stats_multiverse.cpp:282, 571;
+  tools/evidence/entries/e39.cpp:215) but written by no raw-table writer, so on real output the key is always absent
+  and both sides take the old default (old analysis line 106). It appears only in planted tables, where both sides
+  read the same value. Declared; no estimate depends on it.

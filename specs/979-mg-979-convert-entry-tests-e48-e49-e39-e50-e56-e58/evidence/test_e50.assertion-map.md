@@ -54,3 +54,7 @@ E50-R03 (registered mode refuses test overrides, RESAMPLES and the input bound M
 
 Residual baseline (docs/lab/round7/residual-python-baseline.md, e50, lines at the baseline's revision):
 site 152: RESAMPLES unneeded: override file (each recorded case's test overrides set RESAMPLES 400)
+
+Annex extras (not in the residual baseline; evidence/residual-census.md E50):
+site 201: EP.raw_table_checks unneeded: planted case raw-table.json checks the raw table and the kept crashed attempt in C++ (E50-RT1, test_e50.cpp:189-198); the annex's "run without the raw table" wording differs, the mechanism (a planted run instead of the stats helper) is the same
+site 208: mod.TAXONOMY unneeded: E50-209 (test_e50.cpp:236-238) reads tests/r6/mgl/taxonomy/taxonomy.json, the path the TAXONOMY constant names (tools/evidence/entries/e50.cpp:83); a describe check that compares the constant itself is not added (no build in this sweep; listed for the lead)

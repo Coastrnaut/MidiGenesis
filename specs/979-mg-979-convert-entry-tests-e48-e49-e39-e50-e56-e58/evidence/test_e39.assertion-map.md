@@ -49,3 +49,10 @@ overrides), E39-R03 (a fixed constant is not overridable), E39-R04 (--root requi
 
 Residual baseline (docs/lab/round7/residual-python-baseline.md, e39, lines at the baseline's revision):
 site 101: RESAMPLES unneeded: override file (each case's test overrides set RESAMPLES 99; the runner block keeps 1,999)
+
+Annex extras and post-baseline sites (not in the residual baseline; listed so every helper call of the old test has a
+disposition, evidence/residual-census.md E39):
+site 166: mod.declaration unneeded: chore C29 module call replaced by the planted case c29-median.json (E39-167, test_e39.cpp:268-269)
+site 167: mod.zero_differences unneeded: chore C29 module call replaced by the planted case c29-median.json (E39-167, test_e39.cpp:268-269)
+site 172: freeze.result_p_problems unneeded: replaced by the C++ result check `mg_evidence freeze result-p` (E39-174, test_e39.cpp:223-230)
+site 204: run_experiment.Run.raw_tables unneeded: runner block with planted manifests (E39-205 test_e39.cpp:275-277, E39-228a 251, E39-228b 287-288, E39-228c 337-340; old 223-227 the same calls)
