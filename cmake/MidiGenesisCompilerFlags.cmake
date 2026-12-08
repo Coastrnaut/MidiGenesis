@@ -27,11 +27,12 @@ function(mg_apply_flags target)
         target_compile_options(${target} PRIVATE
             /W4 /permissive- /utf-8 /Zc:__cplusplus /Zc:preprocessor /EHsc /bigobj /Brepro
             /wd4251)
-        # C4505 (unreferenced function with internal linkage) at level 1 on every first-party target: AppleClang
-        # and GCC stop on an unused internal function (-Wunused-function under -Werror), while MSVC reports it only as
-        # a level-4 warning that is off by default, so Windows builds let such code through (chore C4505, MAC-BUILD-011
-        # class). Diagnostic only: the generated code is unchanged.
-        target_compile_options(${target} PRIVATE /w14505)
+        # Unused internal functions at level 1 on every first-party target: AppleClang and GCC stop on them
+        # (-Wunused-function under -Werror), while MSVC reports them only through two warnings that /W4 alone leaves
+        # out: C4505 (unreferenced static function, level 4) and C5245 (unreferenced function in an anonymous
+        # namespace, off by default). Without them Windows builds let such code through and macOS/Linux CI then break
+        # (chore C4505, MAC-BUILD-011 class). Diagnostics only: the generated code is unchanged.
+        target_compile_options(${target} PRIVATE /w14505 /w15245)
         if(MIDIGENESIS_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE /WX)
         endif()
