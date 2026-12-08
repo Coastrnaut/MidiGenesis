@@ -1,113 +1,50 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Runner failure stand-ins, recorded-input no-peek checks and the fixture regeneration test (MG-975)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-931-975-entries-runner` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four new tests, registered together in tests/r6/runner/r7_runner_checks.cmake (included from
+tests/governance/CMakeLists.txt): `evidence.r7_runner_failure_standins` (a `failure_standins` case of the MG-972 program
+`r6_runner_harness`, driving the retained runner against the test-only stand-in `mg_studio_failure_standin`),
+`governance.r7_recorded_inputs_no_peek` (test program `r7_recorded_inputs_no_peek` on `mg_core_tests`),
+`governance.r7_fixture_regeneration` and `governance.r7_residual_python` (cmake -P scripts). The kit files live in
+tests/r6/r7: the residual template, the planted-fixture mapping, the no-peek allow-list and the regeneration registry.
+No old Python harness exists for these tests, so nothing is deleted.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake 3.25 script mode; the runner stays Python 3 (subprocess only)
+**Primary Dependencies**: tests/harness (`mg_test_harness`: subprocess, test-only sha256, JSON reader, Report); git for
+`ls-files`; the built `mg_evidence` (refusal cases) and `midigenesis_studio_core` (regeneration)
+**Storage**: planted roots under the system temporary folder or the test's binary folder, removed afterwards
+**Testing**: CTest; each test runs planted self-tests before the repository check
+**Target Platform**: Windows x64 (runs of record), Linux and macOS development builds (start-failure mode Windows only)
+**Project Type**: test tooling
+**Performance Goals**: stand-ins within 600 s (three runs with a 5 s call timeout); no-peek and regeneration within 600 s
+**Constraints**: T1, inputs D/S/P only, never out/r6-holdout or its backup (the CTest scan never walks out/), no network
+**Scale/Scope**: about 1,100 lines of C++ and CMake, 4 data files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Principle I (platforms): the stand-in's exit codes are chosen per platform (`_WIN32`), no other platform code. PASS.
+- Qt-free core: test programs link only `mg_test_harness`; the stand-in links nothing. PASS.
+- C++/CMake tooling (Round 7 T4): no new Python except the residual template a conversion copies. PASS.
+- Offline, no spend, no holdout: planted inputs, dry runs, development inputs; certificate mode refuses holdout paths. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/r6/runner/r7_runner_checks.cmake        # registrations of the four tests and the stand-in target
+tests/r6/runner/studio_failure_standin.cpp    # crash / hang / startfail by MG_STUDIO_STANDIN
+tests/r6/runner/runner_harness.cpp            # + case failure_standins (FS-001..005)
+tests/r6/runner/recorded_inputs_no_peek.cpp   # NP-001..015 self-tests, NP-100.. repository, refusal cases
+tests/r6/runner/fixture_regeneration.cmake    # FR-001..004
+tests/r6/runner/residual_python.cmake         # RS-001..004
+tests/r6/r7/{no-peek-intermediates,regeneration,planted-fixture-kit}.json, residual_template.py
+tests/r6/end_user_paths/honesty-reasons.json  # the two cmake scripts under cmake-scripts
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Post-design Constitution Check
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Unchanged: PASS.
