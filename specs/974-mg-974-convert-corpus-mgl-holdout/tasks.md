@@ -76,9 +76,9 @@ MG-947 (M7) is on main. Sources may be written earlier against dev fixtures.
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T028 Run through the build token the Release build and `ctest --preset agent-ninja-release -R` with the quickstart step 5 regex plus `governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r6_test_honesty|governance.r6_no_python_tooling`
-- [ ] T029 Confirm the `ctest -N` list diff against main shows no removed name and FR-012 pinned files are byte-unchanged (`git diff main -- <files>` empty)
-- [ ] T030 `git merge main`, retake properties-main.txt and rerun props-compare (chore C31), then the full Release ctest through the build token; report per family
+- [X] T028 Run through the build token the Release build and `ctest --preset agent-ninja-release -R` with the quickstart step 5 regex plus `governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r6_test_honesty|governance.r6_no_python_tooling`
+- [X] T029 Confirm the `ctest -N` list diff against main shows no removed name and FR-012 pinned files are byte-unchanged (`git diff main -- <files>` empty)
+- [X] T030 `git merge main`, retake properties-main.txt and rerun props-compare (chore C31), then the full Release ctest through the build token; report per family
 
 ## Dependencies & Execution Order
 
@@ -114,3 +114,14 @@ MVP: US1 (holdout, T3) first, then US2, US3; US4 when M7 lands. Each family is a
 - E13: one fixture pair tests/r6/e13/e13_corpus_fixture.h/.cpp holds both the corpus port and the planted-root
   planter (T023 named two pairs). The no-binaries row maps to not_run (the migrated analysis needs mg_evidence).
 - T030's full Release ctest is replaced by the targeted tests of cycle-time rule 2 (owner 2026-12-07).
+
+### T028-T030 outcome (2026-12-08)
+
+- Targeted run on merge b01ebb15d (cycle-time rule 2: feature regex, `^(governance|docs)\.`, touched areas E43/E48/E50/E63,
+  r7_equiv_e13, evidence.r7_entries_unit): 353/355 passed, census and critique skipped (recorded sources lost). Two
+  failures: governance.r6_cli_reference_complete (main's, fixed by cfa92d174) and governance.r7_test_oracle_allowlist
+  (a string literal `#include <` in mine_diagnostics_redaction_check.cpp read as an include; fixed in 0e62812a6).
+- After `git merge origin/main` (9b55751a8), reconfigure and build: the feature regex plus the oracle allow-list,
+  cli-reference, pin-manifest, no-holdout-names, test-honesty and no-python-tooling tests pass 20/20 (2 skipped).
+- `ctest -N`: every converted test keeps its name; FR-012 pinned and registration files show no diff against
+  origin/main. The full Release ctest is left to the batch gate (owner rule 2026-12-07, targeted agent tests).
