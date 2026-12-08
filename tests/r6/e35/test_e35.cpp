@@ -230,7 +230,7 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
 
         o10Block(c, exe, "E35", [&](const std::string& n) { return buildReport(work, n, report()); }, "", "E35", 2);
         raiseBlock(c, exe, "E35", base, work, "E35", "KeyError");
-        offlineBlock(c, repo, "scripts/experiments/e35/analysis.py", "E35", g_mutate == "e35_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e35/analysis.py", "E35-OFFLINE", g_mutate == "e35_offline-inv-1");
         freezeBlock(c, exe, repo, "E35");
     } catch (const std::exception& ex) {
         c.check(false, "E35-EXC", std::string("exception: ") + ex.what());

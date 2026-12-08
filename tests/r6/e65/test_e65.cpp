@@ -159,7 +159,7 @@ MG_TEST_MAIN_ARGS(r6_e65, int argc, char** argv) {
 
         o10Block(c, exe, "E65", [&](const std::string& n) { return build(work, {n}); }, ov, "E65", 2);
         raiseBlock(c, exe, "E65", base, work, "E65", "KeyError");
-        offlineBlock(c, repo, "scripts/experiments/e65/analysis.py", "E65", g_mutate == "e65_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e65/analysis.py", "E65-OFFLINE", g_mutate == "e65_offline-inv-1");
         freezeBlock(c, exe, repo, "E65");
     } catch (const std::exception& ex) {
         c.check(false, "E65-EXC", std::string("exception: ") + ex.what());

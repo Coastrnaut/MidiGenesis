@@ -291,7 +291,7 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
 
         o10Block(c, exe, "E36", [&](const std::string& nm2) { return build(work, {nm2}); }, "", "E36", 2);
         raiseBlock(c, exe, "E36", base, work, "E36", "KeyError");
-        offlineBlock(c, repo, "scripts/experiments/e36/analysis.py", "E36", g_mutate == "e36_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e36/analysis.py", "E36-OFFLINE", g_mutate == "e36_offline-inv-1");
         freezeBlock(c, exe, repo, "E36");
     } catch (const std::exception& ex) {
         c.check(false, "E36-EXC", std::string("exception: ") + ex.what());

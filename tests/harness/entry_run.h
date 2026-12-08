@@ -425,7 +425,7 @@ inline void raiseBlock(Report& c, const fs::path& exe, const std::string& entry,
 }
 
 // Block 7: the retained step list imports no network or process module (the import lines read as text).
-inline void offlineBlock(Report& c, const fs::path& repo, const std::string& stepList, const std::string& id,
+inline void offlineBlock(Report& c, const fs::path& repo, const std::string& stepList, const std::string& checkId,
                          bool mutate = false) {
     const std::string py = readBytes(repo / stepList);
     std::string banned;
@@ -433,7 +433,7 @@ inline void offlineBlock(Report& c, const fs::path& repo, const std::string& ste
         if (contains(py, std::string("\nimport ") + m) || contains(py, std::string("\nfrom ") + m + " ") ||
             contains(py, std::string("\nfrom ") + m + "."))
             banned += std::string(" ") + m;
-    c.check(!py.empty() && banned.empty(), id + "-OFFLINE", "no network or process module imported:" + banned);
+    c.check(!py.empty() && banned.empty(), checkId, "no network or process module imported:" + banned);
 }
 
 // Block 8: the experiment registration is unchanged (`mg_evidence freeze check` on the repository).

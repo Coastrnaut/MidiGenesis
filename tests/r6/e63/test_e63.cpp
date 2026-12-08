@@ -305,7 +305,7 @@ MG_TEST_MAIN_ARGS(r6_e63, int argc, char** argv) {
                     "E63-C10", "an adherence reply without score_vs_plan.tempo fails with exit 5 naming the key and file: " + e.brief());
         }
         raiseBlock(c, exe, "E63", base, work, "E63", "ValueError");
-        offlineBlock(c, repo, "scripts/experiments/e63/analysis.py", "E63", g_mutate == "e63_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e63/analysis.py", "E63-OFFLINE", g_mutate == "e63_offline-inv-1");
         freezeBlock(c, exe, repo, "E63");
     } catch (const std::exception& ex) {
         c.check(false, "E63-EXC", std::string("exception: ") + ex.what());

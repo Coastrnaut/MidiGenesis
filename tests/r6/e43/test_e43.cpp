@@ -312,7 +312,7 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
                     "E43-C10", "a levels reply without `song` fails with exit 5 naming the key and the file: " + e.brief());
         }
         raiseBlock(c, exe, "E43", base, work, "E43", "AttributeError");
-        offlineBlock(c, repo, "scripts/experiments/e43/analysis.py", "E43", g_mutate == "e43_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e43/analysis.py", "E43-OFFLINE", g_mutate == "e43_offline-inv-1");
         freezeBlock(c, exe, repo, "E43");
     } catch (const std::exception& ex) {
         c.check(false, "E43-EXC", std::string("exception: ") + ex.what());

@@ -219,7 +219,7 @@ MG_TEST_MAIN_ARGS(r6_e46, int argc, char** argv) {
 
         o10Block(c, exe, "E46", [&](const std::string& n) { return build(work, {n}); }, "", "E46", 2);
         raiseBlock(c, exe, "E46", base, work, "E46", "ZeroDivisionError");
-        offlineBlock(c, repo, "scripts/experiments/e46/analysis.py", "E46", g_mutate == "e46_offline-inv-1");
+        offlineBlock(c, repo, "scripts/experiments/e46/analysis.py", "E46-OFFLINE", g_mutate == "e46_offline-inv-1");
         freezeBlock(c, exe, repo, "E46");
     } catch (const std::exception& ex) {
         c.check(false, "E46-EXC", std::string("exception: ") + ex.what());
