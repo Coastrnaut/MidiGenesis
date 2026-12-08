@@ -2116,6 +2116,20 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:24 EST (`date`), PM: **Owner: every package must open the main studio window, on all platforms. The C56 bundle smoke check now has to start the studio GUI.** This replaces item 3 of the lead's decisions.
+  - **The mechanics are on main in `7a6d2e0c6` (pushed), and C55 has merged them (`ec4633112`):**
+    - New flag `midigenesis_studio --smoke-window`. It starts the non-interactive `--smoke-test` way: no start screen, so no LM Studio auto-detect, no prompt and no outbound connection.
+    - After 1 s it prints one line, `main window shown: yes|no title="..." qpa=<plugin>`, and exits 0 only if the window is visible.
+    - A missing platform plugin gives a nonzero exit with Qt's "no Qt platform plugin" error.
+    - On Windows it prints `main window shown: yes title="MidiGenesis Studio" qpa=windows`.
+  - **C56 pass rule:**
+    - Run `MidiGenesis.app/Contents/MacOS/midigenesis_studio --smoke-window` from the mounted `.dmg` or the installed app.
+    - Use a clean environment: no Homebrew or Qt on PATH, with `QT_QPA_PLATFORM` and `QT_PLUGIN_PATH` unset.
+    - It must print `shown: yes` with **`qpa=cocoa`**.
+    - Run it under a timeout that kills only the PID it started.
+    - Add this to `tests/macos/bundle_smoke.cmake` and to the macos-ci step; the macos runner has a GUI session.
+  - **Base:** rebase C56 onto a commit that has both `2f771a868` (licence texts) and `7a6d2e0c6` (the flag). `ec4633112` on `chore/c55-linux-package` has both.
+  - Cutoff unchanged: green by Thu 12:00 EST, or rc.2.
 - 2026-12-08 11:19 EST (`date`), PM: **Lead decisions on your 3 open items (reversible). Rebase C56 onto `2f771a868`** (branch `chore/c55-linux-package`, pushed), not `3351956f2`.
   1. **Licence texts come from one shared source in the repo:** `docs/licenses/texts/`, the upstream FSF LGPL-3.0, GPL-3.0, GFDL-1.3 and LGPL-2.1 texts.
      - The licence block is now `if(WIN32)`, which is unchanged and uses the Qt installation, and `else()`, which covers Linux and macOS. It installs those texts to `share/midigenesis/licenses` as `Qt-LICENSE-LGPL3.txt`, `Qt-LICENSE-GPL3.txt`, `GNU-FDL-1.3.txt` and `FFmpeg-LGPL-2.1-or-later.txt`.
