@@ -202,23 +202,29 @@ foreach(_i RANGE ${_last})
 endforeach()
 
 # ---- refusals ----
+# fail() is a macro: inside this function it counts in the function's scope, so the count is handed back to the
+# caller at the end (before, refusal failures were printed but never counted; MAC-TEST-027).
 function(expect_refusal label code err)
     studio("${WS}" _o _rc ${ARGN})
     if(NOT _rc EQUAL code)
         fail("${label}: exit ${_rc}, expected ${code}: ${_o}")
-        return()
+    else()
+        string(JSON _e GET "${_o}" error code)
+        if(NOT _e STREQUAL err)
+            fail("${label}: error ${_e}, expected ${err}")
+        endif()
     endif()
-    string(JSON _e GET "${_o}" error code)
-    if(NOT _e STREQUAL err)
-        fail("${label}: error ${_e}, expected ${err}")
-    endif()
+    set(_failures "${_failures}" PARENT_SCOPE)
 endfunction()
 expect_refusal("no input" 2 studio.usage.input lab seam-table --seeds 1 --mode default)
 expect_refusal("mid input" 2 studio.usage.input_format lab seam-table --input "${WORK}/snap-11.mid" --seeds 1 --mode default)
-expect_refusal("no seeds" 2 studio.usage.seeds lab seam-table --input "${_p0}" --mode default)
+# A missing --seeds and a --mode outside the enum are refused by the command's catalog parameter schema (required
+# seeds and mode, mode enum) before the command runs, so the code is studio.usage.params on every platform (Windows,
+# Linux and macOS give the same bytes); a malformed or repeated seed list reaches the command (studio.usage.seeds).
+expect_refusal("no seeds" 2 studio.usage.params lab seam-table --input "${_p0}" --mode default)
 expect_refusal("bad seeds" 2 studio.usage.seeds lab seam-table --input "${_p0}" --seeds "1,,2" --mode default)
 expect_refusal("repeated seed" 2 studio.usage.seeds lab seam-table --input "${_p0}" --seeds "3,3" --mode default)
-expect_refusal("bad mode" 2 studio.usage.mode lab seam-table --input "${_p0}" --seeds 1 --mode melody-only)
+expect_refusal("bad mode" 2 studio.usage.params lab seam-table --input "${_p0}" --seeds 1 --mode melody-only)
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "r7_seam_table_cli: ${_failures} failure(s)")
