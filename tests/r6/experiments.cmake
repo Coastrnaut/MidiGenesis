@@ -1546,8 +1546,8 @@ if(TARGET mg_evidence)
 add_test(NAME research.r6_e32_fixtures
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${PROJECT_SOURCE_DIR}"
                  "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_e32_fixtures" -P "${CMAKE_CURRENT_LIST_DIR}/e32_fixtures/fixtures_e32.cmake")
-set_tests_properties(research.r6_e32_fixtures PROPERTIES LABELS research TIMEOUT 300
-                     PASS_REGULAR_EXPRESSION "r6_e32_fixtures: OK" FAIL_REGULAR_EXPRESSION "FAIL: ")
+# No PASS_REGULAR_EXPRESSION: the script's exit code decides (it ends with FATAL_ERROR on any failed check).
+set_tests_properties(research.r6_e32_fixtures PROPERTIES LABELS research TIMEOUT 300 FAIL_REGULAR_EXPRESSION "FAIL: ")
 endif()
 
 # MG-909 (Round 7 G1): the shared run_experiment.py helpers against the old e02/e43 copies on the stats.py oracle,
