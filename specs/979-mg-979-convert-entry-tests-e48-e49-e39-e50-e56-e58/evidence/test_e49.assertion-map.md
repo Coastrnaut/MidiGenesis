@@ -48,7 +48,8 @@ New checks without an old site: E49-F (fixture manifest), E49-S01 (every fixture
 capture seed on tests/fixtures/r6/manifest.json run_seeds), E49-B00, E49-N300 (ruling: the n = 300 reduced case with
 TARGET 300 and MAX_CASES_PER_CALL 100 through the test overrides), E49-O10.* (five refusals, call log), E49-K01
 (condition 10: a fuzz reply without `cases`), E49-R01 (condition 5, __raise), E49-R02 (registered mode refuses test
-overrides).
+overrides), and for the D16 ruling (2026-12-08, amendments/002.md) E49-D16-describe, E49-D16-refused,
+E49-D16-recorded and, in the dry run, E49-D16 and E49-D16b (SEED_SHIFT 10000000 recorded, every fuzz seed off the lists).
 
 Residual baseline (docs/lab/round7/residual-python-baseline.md, e49, lines at the baseline's revision):
 site 126: seed_documents unneeded: planted input (the step list lists the seed documents; asserted from the result's seed_documents, E49-129)
