@@ -42,3 +42,15 @@ no file and edited nothing; the new one plants the same root.
 | 235 | "exit 5 with only a message: failures counted from it" | analysis | E36-20 | exact |
 | 241 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E36-OFFLINE | equivalent |
 | 243 | "DEVIATIONS lists the three method notes (new: describe)" | analysis | E36-01 | equivalent |
+
+New checks beyond the old file (no old site; listed here, not as rows, as the E43 map does):
+- E36-C10 (MG-982 T037, condition 10): a catalog command without `id` -> exit 5 entry.validation.missing_key naming
+  `result.commands[].id` and recorded/call-0001.json.
+- E36-C10-PROBES (T037): steps.json without `probes` -> exit 5 missing_key naming `steps.probes` and steps.json.
+  Expected values are hand-written from contracts entries-m8.md and e36.md "Studio keys read" (required keys
+  result.commands[].id and steps `probes`; the old analysis indexed them, a KeyError), never read from the new side.
+- E36-O10-*, E36-C5, E36-FRZ: the shared blocks of tests/harness/entry_run.h (row O10, planted raise, freeze check).
+Per-check mutation (T036): test_e36.cpp and test_e36_dry_run.cpp call `setMutate` and route every check through
+`check(c, ...)`, so `--mutate <check id>` inverts any single check above (the group hooks e36_primary-inv-1 and
+e36_offline-inv-1 stay). Residual Python: none (docs/lab/round7/residual-python-baseline.md e36: 0 sites; the
+R-describe and R-source rows of contracts/residual-dispositions.md are C++ checks E36-01 and E36-OFFLINE).

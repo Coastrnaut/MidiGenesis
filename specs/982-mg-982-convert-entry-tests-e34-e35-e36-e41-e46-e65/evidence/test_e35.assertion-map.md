@@ -43,3 +43,17 @@ do, instead of a tests/r6/e35/overrides/bounded.json file). Old lines 97 and 99 
 | 194 | "chore C37: a planted unfuzzed cell gives incomplete and an incomplete census" | analysis | E35-18 | exact |
 | 203 | "chore C37: false accepts and the falsifier count fuzzed cells only" | analysis | E35-19 | exact |
 | 210 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E35-OFFLINE | equivalent |
+
+New checks beyond the old file (no old site; listed here, not as rows, as the E43 map does):
+- E35-C10 (MG-982 T037, condition 10): a `toolsafety audit` census tool without `name` -> exit 5
+  entry.validation.missing_key naming `result.tools[].name` and recorded/call-0001.json.
+- E35-C10-FUZZ (T037): a `toolsafety fuzz` report tool without `name` -> exit 5 missing_key naming
+  `result.tools[].name` and recorded/call-0002.json.
+- E35-C10-SEED (T037): steps.json without `seed` -> exit 5 missing_key naming `steps.seed` and steps.json.
+  Expected values are hand-written from contracts entries-m8.md and e35.md "Studio keys read" (required keys
+  result.tools[].name and steps `seed`; the old analysis indexed them, a KeyError), never read from the new side.
+- E35-O10-*, E35-C5, E35-FRZ: the shared blocks of tests/harness/entry_run.h (row O10, planted raise, freeze check).
+Per-check mutation (T036): test_e35.cpp and test_e35_dry_run.cpp call `setMutate` and route every check through
+`check(c, ...)`, so `--mutate <check id>` inverts any single check above (the group hooks e35_primary-inv-1 and
+e35_offline-inv-1 stay). Residual Python: none (docs/lab/round7/residual-python-baseline.md e35: 0 sites; the
+R-describe and R-source rows of contracts/residual-dispositions.md are C++ checks E35-01 and E35-OFFLINE).
