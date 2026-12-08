@@ -391,15 +391,13 @@ int main(int argc, char** argv) {
         double timeout = 3600;
         Launch launch;
         if (!readSpec(args[2], argv, timeout, launch)) {
-            std::cerr << "error: unreadable launch spec
-";
+            std::cerr << "error: unreadable launch spec\n";
             return 2;
         }
         if (args[0] == "run") {
             PollResult p = poll(argv, timeout, launch);
             if (p.exit != 0) return p.exit;
-            std::cout << mg::analysis::pyjson::dumps(p.report, 2) << "
-";
+            std::cout << mg::analysis::pyjson::dumps(p.report, 2) << "\n";
             return 0;
         }
         Json r = Json::object();
@@ -410,19 +408,16 @@ int main(int argc, char** argv) {
             if (!done) c.kill();
             const std::string out = done ? c.out() : std::string();
             if (!writeFile(launch.stdoutFile, out)) {
-                std::cerr << "error: cannot write the stdout file
-";
+                std::cerr << "error: cannot write the stdout file\n";
                 return 3;
             }
             r["exit_code"] = done ? Json(static_cast<std::int64_t>(c.exitCode())) : Json();
             r["stderr_bytes"] = Json(static_cast<std::int64_t>(done ? c.err().size() : 0));
         } catch (const std::exception& e) {
-            std::cerr << "error: cannot start the command: " << e.what() << "
-";
+            std::cerr << "error: cannot start the command: " << e.what() << "\n";
             return 3;
         }
-        std::cout << mg::analysis::pyjson::dumps(r, 2) << "
-";
+        std::cout << mg::analysis::pyjson::dumps(r, 2) << "\n";
         return 0;
     }
     if (args[0] != "run") return usage();
