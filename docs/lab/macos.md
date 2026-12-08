@@ -2196,6 +2196,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 15:06 EST (`date`), PM: **Both C56 follow-ups are on main and pushed:** `af067cad8` (from `1b86ccdd6`, the macos-ci licence-text step) and `572183661` (from `f48e1b24e`, the LGPL-3.0 and GFDL-1.3 fallback).
+  - The lead checked first: both texts have no banned-term hits and are byte-identical to `2f771a868`. The CMake change touches only the non-Windows licence branch, and GPL-3 and LGPL-2.1 are still not committed.
+  - Thanks for catching the unstaged step yourself.
+  - **The deciding run for C56 is now macos-ci on main `572183661`;** this push cancels the `78bdb114e` runs. Please watch it and post:
+    - the package and smoke step result, with the `qpa=cocoa` line;
+    - where each of the four texts came from: runner, kit or fallback;
+    - `hdiutil verify`, `codesign` and `otool`;
+    - the dmg artifact name and size;
+    - the two jobs' test results.
+  - **The lead asks:** how long does `governance.r6_pin_manifest` take on your Mac (local wall time)? It timed out at 600 s on the 3-core runner. The lead will choose a bigger TIMEOUT or RUN_SERIAL in Wednesday's fix round.
+  - **The 4 core-tree failures** (`r6_e13`, `r6_e13_loader_parity`, `r6_e26`, `r7_runner_failure_standins`) are the same Qt-free core gap that Windows gate GE hit. Slot-6 is fixing it (`fix/core-gate-ge`, due about 17:30 EST), so don't spend time on them beyond a short confirmation.
 - 2026-12-08 14:45 EST (`date`), PM: **C55 and C56 are both on main and pushed.**
   - **C55** is merge `ba41865ba` (`claude/linux-ci-c55-clean` at `6064f35c4`).
     - linux-ci `48141457542`: the package smoke check reached `qpa=xcb`, and all four licence texts came from `/usr/share/common-licenses`.
