@@ -1,15 +1,10 @@
-# Full-tree tests that do not pass on macOS today: the D1 run on integ 7a4de3551 + MAC-RUN-007 (docs/lab/macos.md,
-# 2026-12-07 D1 delta table). One exact ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the
+# Full-tree tests that do not pass on macOS today: the W1 run on integ 4db4719dd (1788/1821 with a canonical TMPDIR; docs/lab/macos.md,
+# 2026-12-07 W1 table). One exact ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the
 # comment. Lines without a reason count as failures. Tests whose program is not built (ctest reports no command; only a
 # target in known-build-failures.txt can be missing, the build step checks that) are skipped by the workflow itself and
 # are not listed here. Tests the core job runs are not listed either. Regenerate after every run; remove a line when its
 # fix lands.
-cli.r6_operator_replay  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
-evidence.r7_selfcheck  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
-governance.r6_selfcheck_planted  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
-research.r7_equiv_e59  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
-research.r7_helpers  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
-research.r7_recording_step  # MAC-TEST-018, engineering fix round: assumes every program in one folder; fix passes $<TARGET_FILE:...>
+research.r7_helpers  # MAC-TEST-007 Python part, F4: sign_test helper vs the old values differs in the last digits under Python 3.15 (lgamma); the Python 3.12 rule covers it
 cli.r6_studio_analyze_composite  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
 cli.r6_studio_analyze_seeds  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
 cli.r7_seam_table  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
@@ -19,30 +14,8 @@ cli.r7_stats_power  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lga
 cli.r7_stats_proportion  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
 governance.r6_stats_parity  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
 cli.r7_linux_hosts  # MAC-RUN-009, engineering fix round: drive-letter-only MCP host paths, bench params below 2, macOS host branch
-governance.ledger_extend_negative  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.ledger_extend_round5_negative  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.ledger_validator  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.ledger_wording  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.r6_ledger_cpp_bind_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.r6_ledger_cpp_record_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.r6_ledger_cpp_set_diff  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.r6_mg_ledger_commands  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.round6_amend_sequence  # MAC-TEST-004, engineering fix round: mg_ledger diff counts every line as changed off Windows (CRLF fixtures)
-governance.r6_agent_slot_cmake  # MAC-TEST-017, engineering fix round: Windows slot tooling, goes on the windows_only list
-governance.r6_journal_atomic  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_journal_kill_points  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_journal_kill_points_2  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_journal_kill_points_3  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_journal_kill_points_4  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_journal_resume  # MAC-TEST-019, engineering fix round: taskkill
-governance.r6_pin_manifest  # MAC-GOV-003, engineering fix round: ledger_hit.posix.txt not in the pin manifest
 governance.r6_stats_power  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
 governance.r6_stats_reference_values  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
-governance.r6_test_honesty  # B3, engineering fix round: flags the tests whose program (mg_qt_tests) is not built
-governance.temp_leak  # MAC-TEST-019, engineering fix round: cannot judge while the taskkill journal tests fail
-governance.workspace_fault_oracle  # B3, engineering fix round: runs mg_qt_tests, which is not built
-governance.workspace_sqlite_oracle  # B3, engineering fix round: runs mg_qt_tests, which is not built
-workspace.ws_cli_process  # B3, engineering fix round: runs mg_qt_tests, which is not built
 gui.r6_composer_respects_session_limits  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 gui.r6_cost_panel_shows_spend  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 gui.r6_end_user_failure_paths  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
@@ -110,39 +83,19 @@ test_visualization_integration  # MAC-RUN-010, engineering: workspace store open
 test_workbench_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 ux.screenshot_inventory_plan  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
 ux.studio2_first_song  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-gui.r6_promote_merges_main_edits  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
 test_ai_activity_view  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
-test_ai_song_flow  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
-test_journey_followups  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics widen the composer dock (540 px), fitToWindow folds it (centre < 960 px)
-test_responsive_layout  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
-test_responsive_layout_150  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
-test_responsive_layout_200  # MAC-TEST-026 cause B, engineering/UX decision: macOS font metrics make the minimum height 734 px, not 720
 test_role_task_cards_panel  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
-perf.workspace_scale_smoke  # MAC-TEST-018 class, engineering fix round: workspace_scale_bench not found where the script looks; recheck after the fix round
-test_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_accessibility_review  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_accessible_naming  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_brief_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_composer_accessibility  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_harmony_lane_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_midi_recording  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_plan_editor_panel  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_quick_start_wizard  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_round4_accessibility_gate  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_studio  # MAC-TEST-023, engineering: Qt on Q_OS_UNIX names a QComboBox after its current text; scanner proposal under Replies 18:21
-test_crash_after_candidate  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
-test_crash_after_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
-test_crash_before_dispatch  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
-test_crash_during_approval  # B3, engineering fix round: the crash helper process is mg_qt_tests, which is not built
+test_quick_start_wizard  # MAC-RUN-013, F3: quickstart checkLocation refuses POSIX folders ("Choose a full folder location (a drive such as C:\ or a network share)")
 test_first_run_accessibility  # MAC-RUN-010, engineering fix round: keyboardJourneyAttachedWorkspace opens a workspace under the /var temp folder (native key text fixed, MAC-TEST-022)
 test_keyboard_action_map  # MAC-RUN-012, engineering: the command palette refuses a Settings entry that carries a command (Models, Provider studio)
-test_midi_input  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
-test_midi_output  # MAC-TEST-024, Mac investigates: WinMM enumeration smoke, Windows-only by nature (windows_only candidate)
 test_provider_panel  # MAC-TEST-024, engineering (windows_only candidate): apiKeyWindowsCredentialManagerRoundTrip uses qt::WindowsCredentialStore, a refusing stub off Windows; no Keychain access
 usability.task_success_smoke  # MAC-TEST-026 cause C, MAC-RUN-013 engineering: quickstart checkLocation refuses POSIX paths (drive or UNC only)
-ux.inventory_drift  # MAC-TEST-026 cause D, engineering: baseline recorded on Windows; 18 combo names (MAC-TEST-023), macOS message boxes have no title
-ux.usability_baseline  # MAC-TEST-026 cause A, Mac (Darwin-only test fix): no Alt mnemonics on macOS
-oracle.export_bundle  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
-oracle.production_midi_fixture  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
-oracle.visual_av  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
-oracle.visual_av_delayed  # B3, engineering fix round: needs a fixture set up by a test in mg_qt_tests, which is not built
+ux.inventory_drift  # MAC-TEST-026 D, F5: after F5 two dialog titles still drift (QFileDialog "Export production MIDI into", QMessageBox "About MidiGenesis")
+ux.usability_baseline  # MAC-TEST-026 A, PM decision: the recorded expert path E1 opens File with Alt+F, which macOS lacks; measurement tool left unchanged
+governance.r6_multikey_redaction  # MAC-TEST-024 class, F3 (keyring-less key tests): builds WindowsCredentialStore, a refusing stub off Windows; do not switch it to the platform factory (on macOS that writes to the real login Keychain)
+test_ai_account  # MAC-TEST-024 class, F3 (keyring-less key tests): removalDeletesTheCredentialManagerEntry uses WindowsCredentialStore, a refusing stub off Windows
+test_audit_replay  # MAC-TEST-029 (new, shared, Linux too): aborts on an uncaught Result::value of audit.encrypt_failed; encrypted audits need DPAPI, the test should refuse cleanly off Windows
+test_fault_archive_portability  # MAC-TEST-029 class (shared): saving needs ws.transcript.encrypt, and the transcript cipher is unavailable off Windows
+test_metric_registry  # MAC-TEST-007, F4: baseline snapshot expression.velocity_arc 1 ULP from the frozen fixture (std::sin, analysis.cpp:532), as core.metric_baseline
+test_mgl_robustness  # MAC-TEST-028 (new, shared, Linux too): LF fixture seeds reach legacy JSON case 428 (meter -1/4, bars 2^32); the migration in src/mgl/format.cpp:345-362 accepts them and formatText output does not re-parse
+test_workspace_lock  # MAC-TEST-030 (new, shared test fix, Linux too): USERNAME is not in the POSIX environment, so contains(qgetenv("USERNAME")) checks an empty string

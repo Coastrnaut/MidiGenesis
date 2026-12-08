@@ -6,4 +6,3 @@ core.r7_platform_seam  # MAC-RUN-007 follow-up, engineering fix round: test expe
 core.r7_stats_multiverse  # MAC-TEST-007, C48-2 pin set pending: curve sha differs (macOS libm)
 core.r7_stats_python_math  # MAC-TEST-007, C48-2 pin set pending: erfc 5-7 ULP from the ucrt pins for x in 2.1-3.6
 core.r7_stats_python_math_forged_crt  # MAC-TEST-007, C48-2 pin set pending: same five erfc values
-perf.ceiling  # MAC-TEST-001, engineering fix round (C46a-1): profile_tool command passed as one argv token
