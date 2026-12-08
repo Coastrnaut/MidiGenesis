@@ -193,3 +193,11 @@ void residualStep(Checks& c, const Args& args, const std::string& entryFolder, c
                   const std::vector<std::pair<std::string, std::string>>& env = {});
 
 }  // namespace he
+
+namespace he {
+// T017: tests/r6/<entryFolder>/fixtures/MANIFEST.json (schema mg.r7.entry_fixtures/1) lists every fixture file the
+// test reads with its sha256, input class (D, S, P or I; never registered) and origin. One check: every listed file
+// exists with its sha256, every file under the entry's fixtures/ folder is listed, no class is outside D/S/P/I and no
+// path is listed twice.
+void manifestCheck(Checks& c, const Args& args, const std::string& entryFolder, const std::string& id);
+}  // namespace he

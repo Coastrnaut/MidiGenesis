@@ -481,6 +481,8 @@ MG_TEST_MAIN_ARGS(r6_e05, int argc, char** argv) {
         he::o10Group(c, a, keep, "E05", "dry", target, "E05-O10");
     }
 
+    he::manifestCheck(c, a, "e05", "E05-A06");
+
     // E05-021/022: the real entry through the repository's runner on a planted root (dry run, never of record)
     if (!a.hasDevBin()) {
         std::printf("skip: the real-binary runs need midigenesis_ws, which this build (Qt-free core) does not have\n");

@@ -597,3 +597,38 @@ void residualStep(Checks& c, const Args& args, const std::string& entryFolder, c
 }
 
 }  // namespace he
+
+namespace he {
+
+void manifestCheck(Checks& c, const Args& args, const std::string& entryFolder, const std::string& id) {
+    const fs::path folder = args.src / "tests/r6" / entryFolder / "fixtures";
+    const auto doc = parse(readOr(folder / "MANIFEST.json"));
+    std::vector<std::string> problems;
+    if (!doc || str(doc->find("schema")) != "mg.r7.entry_fixtures/1") problems.push_back("MANIFEST.json missing or not mg.r7.entry_fixtures/1");
+    const JsonValue* files = doc ? doc->find("files") : nullptr;
+    std::set<std::string> listed;
+    for (std::size_t i = 0; files && i < files->items.size(); ++i) {
+        const JsonValue& f = files->items[i];
+        const std::string path = str(f.find("path")), cls = str(f.find("class"));
+        if (!listed.insert(path).second) problems.push_back("listed twice: " + path);
+        if (cls != "D" && cls != "S" && cls != "P" && cls != "I") problems.push_back("class not D/S/P/I: " + path);
+        if (path.empty() || path.find("..") != std::string::npos || path[0] == '/') {
+            problems.push_back("path not repository-relative: " + path);
+            continue;
+        }
+        std::error_code ec;
+        if (!fs::is_regular_file(args.src / path, ec)) problems.push_back("listed file missing: " + path);
+        else if (mgh::sha256File(args.src / path) != str(f.find("sha256"))) problems.push_back("sha256 differs: " + path);
+    }
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(folder, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        if (!it->is_regular_file() || it->path().filename() == "MANIFEST.json") continue;
+        const std::string rel = fs::relative(it->path(), args.src, ec).generic_string();
+        if (!listed.count(rel)) problems.push_back("file without a manifest row: " + rel);
+    }
+    std::string text;
+    for (std::size_t i = 0; i < problems.size() && i < 5; ++i) text += (i ? "; " : "") + problems[i];
+    c.expect(problems.empty(), id, "fixture manifest " + entryFolder + ": " + text);
+}
+
+}  // namespace he
