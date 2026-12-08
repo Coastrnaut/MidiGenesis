@@ -75,7 +75,7 @@ class Recorder:
         self.sim, self.dev_bin, self.mutate = sim, dev_bin, mutate
         self.root, self.out_dir = sim.root, sim.out_dir
         self.run_id, self.seeds, self.fallback_active, self.mode = "r7-e32", [20261203], False, "dry"
-        self.calls, self.lines, self.argv, self.checks, self.envelopes = 0, [], [], [], []
+        self.calls, self.lines, self.argv, self.checks, self.envelopes, self.imports = 0, [], [], [], [], []
         self.overrides = self.out_dir.parent / "overrides.json"
         self.overrides.write_text(json.dumps(overrides), encoding="utf-8")
         (self.out_dir / "recorded").mkdir(parents=True, exist_ok=True)
@@ -97,6 +97,12 @@ class Recorder:
                            "argv": [program, "studio", *map(str, args)], "exit": code if code is not None else "timeout"})
         (self.out_dir / RX.RECORDED_INDEX).write_text("".join(json.dumps(x) + "\n" for x in self.lines), encoding="utf-8")
         return code, env
+
+    def workspace_import(self, config, source, into, seed):
+        """Chore C58: the project import before each album and `auto album` (a runner setup step, not a studio call;
+        the old simulator never checked that a project existed, so it is answered as created)."""
+        self.imports.append([str(source), str(into), int(seed)])
+        return 0, {"ok": True}
 
     def evidence(self, args, timeout=900):
         args = [str(a) for a in args]
@@ -159,7 +165,17 @@ def same(c, name, old, new):
     def norm(calls, root):
         return [[x.replace(str(root), "<root>") for x in a] for a in calls]
     c.expect(norm(so.calls, so.root) == norm(rec.argv, sn.root), f"P {name}: studio argv sequence identical ({len(so.calls)} vs {len(rec.argv)})")
+    want = [x.replace(str(so.root), "<root>") for x in declared_imports(so.calls)]
+    got = [x[1].replace(str(sn.root), "<root>") for x in rec.imports]
+    c.expect(got == want and all(x[2] == 20261203 for x in rec.imports),
+             f"P {name}: the declared imports (chore C58), one per old album create / auto album project: {got[:3]} {want[:3]}")
     return rn
+
+
+def declared_imports(calls):
+    """Chore C58, the declared calls: the new side imports a project before each old `album create` and `auto album`,
+    into that call's --project (old argv sequence, in order)."""
+    return [str(a[a.index("--project") + 1]) for a in calls if list(a[:2]) in (["album", "create"], ["auto", "album"])]
 
 
 def p_cases(c, old, dev_bin):
@@ -386,28 +402,73 @@ def d_root_files():
     return files, genres, album
 
 
+FOLLOW_ON = (["album", "add-track"], ["album", "duplicates"])  # the calls after a project exists (chore C58)
+
+
+def scored_chains(out):
+    """Chore C58 D: the album units of a run folder whose chain completed on the real studio (album create, at least one
+    add-track and the guard all exit 0, and the guard report gives every pair a verdict), as (unit, tracks, verdicts).
+    Read from steps.json and the recorded calls only; no statistic is computed or written."""
+    steps = json.loads((out / "steps.json").read_text(encoding="utf-8"))
+    rec = {x["call"]: x for x in RX.read_listing(out / RX.RECORDED_INDEX)}
+    units = {}
+    for x in steps["calls"]:
+        units.setdefault(x["unit"], []).append((x["step"], rec.get(x["call"], {})))
+    done = []
+    for unit, seq in units.items():
+        names = [st for st, _ in seq]
+        if names[:1] != ["album_create"] or names[-1] != "duplicates" or "add_track" not in names                 or any(r.get("exit") != 0 for _, r in seq):
+            continue
+        env = json.loads((out / seq[-1][1]["path"]).read_bytes())
+        verdicts = [x.get("verdict") for x in ((env.get("result") or {}).get("report") or {}).get("pairs", [])]
+        if verdicts and all(isinstance(v, str) and v for v in verdicts):
+            done.append((unit, names.count("add_track"), sorted(set(verdicts))))
+    return done
+
+
 def d_route(c, old_path, dev_bin):
-    """D, old vs new through the runner on the planted root with the slot's real studio: both sides must end with the
-    same result and the same calls. Chore C57 added the routes E32 needs (lab plant copy types, album add-track --song,
-    auto album --guard), so the run passes the route check on the planted root instead of ending not_run route_missing.
-    The album calls start midigenesis_ws (Qt): the Qt-free core build has none, so D is skipped there (said, not
-    counted as a pass); the full build always runs it."""
+    """D, old vs new through the runner on the planted root with the slot's real studio (development songs only).
+    Chore C57 added the routes E32 needs, so both sides pass the route check. Chore C58 (declared difference): the new
+    side imports each album and `auto album` project first (ctx.workspace_import, E06/E60's form); the old side never
+    created them, so its every `album create` / `auto album` was refused and its identity with the new side proved
+    nothing about the measured chain. Checked: the route passes on both sides; the new setup attempts are exactly the
+    declared imports (one per old album create / auto album project, in order, seed 20261203); the new studio calls are
+    the old calls plus the follow-on add-track / duplicates calls the old side could not reach; at least one album is
+    scored end to end on the new side and none on the old. Planted: the new step list with its import step removed
+    scores no album (the check fails). The album calls start midigenesis_ws (Qt): the Qt-free core build has none, so
+    D is skipped there (said, not counted as a pass); the full build always runs it."""
     folder = Path(dev_bin) if Path(dev_bin).is_dir() else Path(dev_bin).parent
     if not (folder / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
         print(f"D: skipped, no midigenesis_ws in {folder.name} (Qt-free build)")
         return
     files, _, _ = d_root_files()
     old_text = old_path.read_text(encoding="utf-8").replace("RESAMPLES = stats.BOOTSTRAP_RESAMPLES", "RESAMPLES = 200")
+    no_import = NEW.read_text(encoding="utf-8").replace("ctx.workspace_import(", "(lambda *a: None)(")
     runs = {}
-    for side, extra in (("old", {"scripts/experiments/e32/analysis.py": old_text}), ("new", {})):
+    for side, extra in (("old", {"scripts/experiments/e32/analysis.py": old_text}), ("new", {}),
+                        ("planted", {"scripts/experiments/e32/analysis.py": no_import})):
         with EP.EntryRoot("E32", dict(files, **extra), recorded=True) as p:
-            r, res = p.run(dev_bin=dev_bin, timeout=1500)
-            runs[side] = (res, [x["args"] for x in p.attempts() if x.get("kind") == "call"])
-    (ro, co), (rn, cn) = runs["old"], runs["new"]
-    c.expect(ro is not None and strip(ro) == strip(rn), f"D: old and new results identical: {ro} {rn}")
-    c.expect(rn is not None and not (rn or {}).get("reason", "").startswith("route_missing: "),
-             f"D: this build passes the route check (chore C57): {rn}")
-    c.expect(co == cn and len(cn) >= 1, f"D: same studio calls ({len(co)} vs {len(cn)})")
+            r, res = p.run(dev_bin=dev_bin, timeout=2400)
+            att = p.attempts()
+            runs[side] = (res, [x["args"] for x in att if x.get("kind") == "call"],
+                          [x for x in att if x.get("kind") == "setup"],
+                          scored_chains(p.out) if (p.out / "steps.json").is_file() else [])
+    (ro, co, so, sco), (rn, cn, sn, scn), (rp, _, sp, scp) = runs["old"], runs["new"], runs["planted"]
+    for side, res in (("old", ro), ("new", rn), ("planted", rp)):
+        c.expect(res is not None and not (res.get("reason") or "").startswith("route_missing: "),
+                 f"D: {side} passes the route check (chore C57): {str(res)[:300]}")
+    want = [a[a.index("--project") + 1] for a in co if a[:2] in (["album", "create"], ["auto", "album"])]
+    got = [a["args"][a["args"].index("--into") + 1] for a in sn]
+    c.expect(len(want) >= 1 and got == want and all(a["args"][0] == "import" and a["args"][-2:] == ["--seed", "20261203"]
+                                                    and a["args"][-4:-2] == ["--format", "mgl"] for a in sn),
+             f"D: the new setup attempts are the declared imports, one per old project ({len(got)} vs {len(want)})")
+    c.expect(so == [] and sp == [], f"D: the old and planted sides import nothing ({len(so)}, {len(sp)})")
+    c.expect([a for a in cn if a[:2] not in FOLLOW_ON] == [a for a in co if a[:2] not in FOLLOW_ON],
+             f"D: new calls = old calls plus the follow-on add-track / duplicates calls ({len(co)} vs {len(cn)})")
+    c.expect(not any(a[:2] == ["album", "duplicates"] for a in co), "D: the old side never reached the guard")
+    c.expect(sco == [] and len(scn) >= 1,
+             f"D: albums scored end to end, old {len(sco)}, new {len(scn)} (first {scn[:1]}); no statistic written")
+    c.expect(scp == [], f"D planted: with the import step removed no album is scored ({len(scp)}), so the check fails")
 
 
 def capture(dev_bin):
