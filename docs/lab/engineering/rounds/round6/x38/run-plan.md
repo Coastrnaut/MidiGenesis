@@ -161,3 +161,10 @@ The owner's rule is "hard stop at the cap", enforced by the per-request wire gua
   response.truncated, 15 tool.loop_limit; 228 calls, all max_tokens 8192, 30 cap stops, 478 tool calls; wall 2 h 46 min.
   MANIFEST.sha256 sha256 82d138a53a0b6986eca32cd70845d49bd4b4ae8cf1726ad7cde43a5a86ab48e7 (99 files), verified copy in
   C:\GIT\MidiGenesis-out\x38\MG-286\regen-20261208T054836Z-local-llm-tools. MG-375 Qwen runs not started.
+- Lead note 2026-12-08T08:38Z: a stale lead chain ran finalize.sh a second time on MG-286 local-llm-tools at 08:36Z.
+  It recomputed the offline diagnostics (seed-*/attempts.jsonl, rewritten), rewrote run-meta.json and MANIFEST.sha256,
+  and re-copied the folder. cells, wire, checkpoint, results, MGL and songs are unchanged. The manifest now has sha256
+  3737d66588f26ecd3481facc71ecbd3cbffd26b7caf7da3c3a15c602fff220c4 (99 files), and the source and the off-tree copy both
+  verify against it; the 82d138... value above is superseded. The same chain also started a duplicate MG-375 plan_only
+  run (regen-20261208T083626Z-qwen-ctx66048-plan_only). It was stopped within a minute, is marked ABORTED.txt, and is
+  not a sample. The real MG-375 runs are regen-20261208T083609Z-qwen-ctx66048-plan_only, then tool_use (lead chain375.sh).
