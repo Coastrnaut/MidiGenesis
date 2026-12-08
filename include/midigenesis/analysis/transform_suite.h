@@ -72,4 +72,21 @@ struct ConstructRequest {
 // Errors: construct.unknown, construct.bad_level. Level 0 returns the input unchanged (planted 0).
 Result<PlantResult> plantConstruct(const Composition& input, const ConstructRequest& request);
 
+// ---- chore C57 (E32, MG-792): whole-song copy plants (src/analysis/transform_suite_copies.cpp). Two copy types that
+// the seven motif transforms above do not cover, for the album near-duplicate guard calibration. Separate from
+// plantTransforms() so the frozen seven-transform list, its seed list and every planted set stay unchanged. Same label
+// schema (kPlantedLabelsSchema, "class": "copy"); labels come from construction only.
+//  - exact: the output is the input unchanged (one occurrence spanning the whole song, track "*").
+//  - section_transplant: the notes of every unlocked track and the chords of one section (the source, chosen by the
+//    seed among the sections holding notes) replace those of another section (the target, chosen by the seed among the
+//    other sections whose first k bars span the same ticks, k = the shorter section's length, with no lock in the way),
+//    aligned at the target's first bar. Errors: transform.no_source (fewer than two sections, or none with notes),
+//    transform.no_target (no eligible target).
+// The level (1..kPlantLevels) is checked and recorded; neither copy type has a graded parameter, so it has no effect.
+inline constexpr int kCopySuiteVersion = 1;
+const std::vector<std::string>& copyTransformNames();  // exact, section_transplant
+bool isCopyTransform(std::string_view name);
+// Errors: transform.unknown, transform.bad_level, transform.no_source, transform.no_target.
+Result<PlantResult> plantCopy(const Composition& input, const PlantRequest& request);
+
 }  // namespace mg::analysis
