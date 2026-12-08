@@ -223,6 +223,7 @@
         "test_bundle_volatile_split.py",
         "test_citations.py",
         "test_claim_table_no_instrument_backing.py",
+        "test_claim_table_rules.py",
         "test_claim_table_weights.py",
         "test_cleanroom_compare.py",
         "test_cleanroom_planted_diff.py",
@@ -334,7 +335,8 @@
         "test_e01_entry.py",
         "test_e07_entry.py",
         "test_e44_entry.py",
-        "equiv_m6.py"
+        "equiv_m6.py",
+        "equiv_e06.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
