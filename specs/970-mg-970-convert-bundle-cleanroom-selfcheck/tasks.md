@@ -27,7 +27,7 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 
 - [x] T001 Run `git merge main`, commit the merge, and confirm MG-966 is present: tests/harness/harness.cmake (`mg_r7_converted_test`, `mg_test_harness`), tests/harness/mutation_driver.cmake, tests/governance/r7/test_oracle_allowlist.cmake
 - [x] T002 Record the sha256 of every pinned fixture (tests/r6/pipeline/bundle/golden-manifest.json, tests/r6/pipeline/cleanroom/compare-golden.json, tests/r6/pipeline/selfcheck/planted-report.json, tests/r6/pipeline/bundle/fixture-run/**) with `cmake -E sha256sum` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/fixtures-sha256.txt (section "before")
-- [ ] T003 Take the main property snapshot of the twelve names with `cmake -DMODE=props-snapshot -DREGEX="^governance\.r6_(bundle|cleanroom|selfcheck|reproduce)_" -P tests/harness/mutation_driver.cmake` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/props-main.txt (chore C31: retake after every later `git merge main`)
+- [X] T003 Take the main property snapshot of the twelve names with `cmake -DMODE=props-snapshot -DREGEX="^governance\.r6_(bundle|cleanroom|selfcheck|reproduce)_" -P tests/harness/mutation_driver.cmake` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/props-main.txt (chore C31: retake after every later `git merge main`)
 - [x] T004 Recount the assertion sites of the nine old files with the MG-970 counting rule and write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/inventory.txt; each map later declares max(recount, spec inventory)
 
 ## Phase 2: Foundational (HB shared test code, blocks every story and MG-971..973)
@@ -75,7 +75,7 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 **Goal**: the proof set for all nine files is complete and the governance checks pass.
 **Independent Test**: `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r6_test_honesty` pass; props-compare reports `properties: OK tests=12`.
 
-- [ ] T026 [US3] After the last `git merge main`, retake evidence/props-main.txt from main (C31), take evidence/props-branch.txt on the branch and run `-DMODE=props-compare`; zero differences for the twelve names
+- [X] T026 [US3] After the last `git merge main`, retake evidence/props-main.txt from main (C31), take evidence/props-branch.txt on the branch and run `-DMODE=props-compare`; zero differences for the twelve names
 - [x] T027 [US3] Record the "after" fixture hashes in evidence/fixtures-sha256.txt; identical to "before"
 - [ ] T028 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r7_harness_mutation_driver|r6_test_honesty)$"` through the build token; all pass
 - [x] T029 [US3] Confirm every map declares max(recount, inventory) sites and the total is at least 100 (SC-002); list it in evidence/inventory.txt
