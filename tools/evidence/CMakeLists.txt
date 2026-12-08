@@ -127,6 +127,13 @@ mg_apply_flags(mg_evidence_lib)
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+# The experiment runner finds mg_evidence beside midigenesis_studio_core (its release folder). The full Windows build
+# gets one shared folder from qt_standard_project_setup(); builds without it (the Qt-free core build, Linux, macOS) put
+# mg_evidence in the studio core's folder, so the runner's dry runs (E26, E32) find it there too (gate CI core failure).
+if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY AND TARGET midigenesis_studio_core)
+    get_target_property(_mg_studio_core_dir midigenesis_studio_core BINARY_DIR)
+    set_target_properties(mg_evidence PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${_mg_studio_core_dir}")
+endif()
 
 # MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence
 # links no network library.
