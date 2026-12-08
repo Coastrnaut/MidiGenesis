@@ -150,8 +150,10 @@ exit, code and stderr line through both tools.
   attempts.jsonl, record one version child per program the steps use, write plan.json (schema
   mg.r6.operator.plan/0) and create the session, with studio.py's outcome rules.
 - **FR-005**: `op run [--bin-root DIR] [--clock T]` MUST refuse a session without a plan, run the runner with the
-  development or `--bin-root` build arguments, and compare the run's calls with the plan's steps as studio.py does
-  (step_unexpected_exit at the first differing step).
+  development or `--bin-root` build arguments, and compare the run's calls with the plan's steps as studio.py does:
+  a runner exit other than 0 gives step_unexpected_exit with step "runner"; otherwise the first step whose call is
+  missing, extra or has an exit outside the plan's expected exits gives step_unexpected_exit with that step number
+  (1-based); else completed. The result carries runner_exit and runner_outcome (the result.json outcome or null).
 - **FR-006**: `op studio <words> [options] [--expect N]...` MUST look up the command in the studio catalog (longest
   word prefix), place positional words, check every parameter against the catalog parameter schema (type, enum,
   pattern, length, closed schema, required, the `--params` JSON object) and `--expect` before any child starts, then
