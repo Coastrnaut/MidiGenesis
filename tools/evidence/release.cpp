@@ -184,7 +184,7 @@ Captured captured(const std::vector<std::string>& argv) {
 std::string pythonProgram(const std::optional<std::string>& opt) {
     if (opt && !opt->empty()) return *opt;
     if (auto env = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); env && !env->empty()) return *env;
-    return "python";
+    return mg::platform::kWindows ? "python" : "python3";  // PEP 394: POSIX systems name the interpreter python3
 }
 
 struct Options {
