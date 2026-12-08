@@ -35,6 +35,8 @@ def plain(v):
         return {str(k): plain(x) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
         return [plain(x) for x in v]
+    if hasattr(v, "__dict__"):  # an object (freeze.Entry): its class and fields, never its repr (a memory address)
+        return {"__class__": type(v).__name__, **plain(vars(v))}
     return v if v is None or isinstance(v, (str, int, float, bool)) else repr(v)
 
 
@@ -47,7 +49,7 @@ def analyze(ctx):
             ctx.log("no exception")
         except Exception as e:
             ctx.log(f"{type(e).__name__}: {e}")
-    return {"outcome": "not_estimable", "reason": "planted context check", "coverage": []}
+    return {"outcome": "not_estimable", "reason": "planted context check", "coverage": ["planted"]}
 ''' % (DECLARED_EXTRA,)
 CRASH = '''def analyze(ctx):
     ctx.studio("no-such-config", "midigenesis_studio_core", ["info"])
