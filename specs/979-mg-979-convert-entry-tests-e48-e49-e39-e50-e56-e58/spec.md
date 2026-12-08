@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft (doc-only pipelined pre-spec; implement waits for the predecessors named under "When implementable")
+**Status**: Implementing on `feat/mg-978-979-entry-tests` (slot 5), cut from main 1b2de14e7 (refined 2026-12-08)
 
 **Input**: User description: "MG-979 (Round 7 group HD): convert the in-process entry tests e48, e49, e39, e50, e56 and e58 to
 fixture-fed CTest tests (round7-plan.md MG-979). Predecessors MG-940 (M4), MG-942, MG-943, MG-944 (M5), MG-967..MG-975
@@ -40,6 +40,31 @@ is involved).
   takes the first min(N_SEEDS, available) seeds, so n_units 1 and the old dry-run assertions hold without an override.
 - Q: What if C29 item 3 or C35 is not on main when E39 is implemented? → A: E39 waits (only E39, moved to MG-979b if the
   wait would hold the group); its C29 and C35 plants are never asserted against behaviour main does not have.
+
+## Implementation notes on main 1b2de14e7 (refinement 2026-12-08, reversible lead decisions)
+
+These notes take precedence over the pre-spec text where they differ; they change layout or mechanism, not what is
+tested. They are the same as MG-978's notes (spec section of the same name), restated:
+
+- **Predecessors and divergence**: MG-940, MG-942, MG-943, MG-944, C29, C35 and MG-967..975 are merged on main. MG-970
+  is still in progress in slot 3 with its shared helpers on main; nothing here needs more of it (lead decision). MG-976
+  is not on main; its conventions are the ones restated here. MG-944's T013 waits on the X38 corpus regeneration: E56 and
+  E58 use only planted and synthetic recorded runs (the old tests' synthetic corpora), never X38 data.
+- **Recorded inputs** under `tests/r6/eNN/recorded/` (`cases/`, `blobs/`, `manifest.json`; byte-exact, `-text`), class
+  P runs recorded by the entry's step list from the old test's simulated studio in its equivalence harness, machine
+  paths written as `@RUN@`, `@WORK@`, `@SRC@`. `tests/r6/e39/controls/` and `tests/r6/e48/stored-fact-map.json` stay
+  unchanged and are read in place.
+- **Shared code** `tests/r6/r7/entry_cases.{h,cpp}` (library `r7_entry_cases`); assertion maps
+  `specs/<feature>/evidence/test_eNN.assertion-map.md`.
+- **Condition 5 record**: the MG-943/MG-944 test-mode hook (`__raise`, dry only) gives exit 1 `entry.analysis_error`
+  "<Type>: ..."; a reply without a required key gives exit 5 `entry.validation.missing_key` naming the file.
+- **O10 refusals**: a technical-failure record (`recorded.<reason>`) or exit 7 `entry.refused.recorded.<reason>`, as the
+  entry reads the input (MG-975 kit).
+- **Residual**: residual_e48.py stays (retained `load_stored` pin and file-assembly helpers, T4); the other entries have
+  none.
+- **Mutation run** as MG-978: tree copy of the old test with one planted literal changed or the oracle analysis copy
+  with one constant changed, against `--case-alias` / `--plant-override` on the converted test
+  (`tests/r6/r7/entry_mutation_run.cmake`).
 
 ## User Scenarios & Testing *(mandatory)*
 
