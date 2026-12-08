@@ -1,0 +1,4 @@
+exit=7
+E03: claim family R4-C04 is not a claim-reason id (Cxx-Rn); not frozen
+frozen=unchanged
+registry=unchanged

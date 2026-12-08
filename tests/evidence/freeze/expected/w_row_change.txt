@@ -1,0 +1,4 @@
+exit=7
+scripts/experiments/multiplicity_registry.json: row of recorded entry E01 would change; refused
+frozen=unchanged
+registry=unchanged

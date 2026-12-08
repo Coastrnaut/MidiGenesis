@@ -1,0 +1,59 @@
+exit=0
+{
+  "deviations": [
+    "method m_bad refused (not validated in scripts/experiments/validated_methods.json); pre-named fallback descriptive used"
+  ],
+  "entry": "E02",
+  "fallback_used": "descriptive",
+  "method_gate": "checked",
+  "methods_refused": [
+    "m_bad"
+  ],
+  "mode": "dry",
+  "outcome": "pass",
+  "provenance": {},
+  "refusal": null,
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "b82ef8dcfc9f641d2b52a17a73d1f641e7d8e3bf621448b8f0571a508ba3aec9",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e02/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "dry run (frozen: True)",
+      "status": "skipped",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "dry run without binaries",
+      "status": "skipped",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "dry run (set 1111111111111111111111111111111111111111111111111111111111111111)",
+      "status": "skipped",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "dry run (clean: True)",
+      "status": "skipped",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "refused m_bad; fallback descriptive used",
+      "status": "pass",
+      "step": "method_gate"
+    }
+  ]
+}

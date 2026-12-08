@@ -469,4 +469,13 @@ bool connectOnce(int p, double timeoutSeconds) {
     return true;
 }
 
+int childBound(double seconds) {
+    const auto s = loopbackSocket();
+    sockaddr_in a = loopbackAddr(0);
+    if (bind(s, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0) return 1;
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    closesocket(s);
+    return 0;
+}
+
 }  // namespace mg::repo_check::offline

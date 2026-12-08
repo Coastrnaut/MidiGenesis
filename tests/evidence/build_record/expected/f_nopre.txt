@@ -1,0 +1,9 @@
+exit=0
+{
+  "commit": "<D>",
+  "outcome": "refused_preconditions",
+  "problems": [
+    "docs/lab/engineering/rounds/round6/evidence-build-preconditions.json missing or not midigenesis.r6.evidence_build_preconditions.v1 at <D:12>"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

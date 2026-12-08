@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-poll.schema.json",
+  "title": "mg_evidence_poll run report (MG-915, Round 7)",
+  "description": "The E15 endpoint poll of one command: every TCP/UDP endpoint of its process seen in the owner-pid tables every 100 ms and the bound-only sockets of the once-a-second Bound sweep; poller_unavailable and not_supported are never zero endpoints.",
+  "type": "object",
+  "required": [
+    "schema",
+    "outcome",
+    "method",
+    "interval_ms",
+    "bound_method",
+    "bound_interval_ms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mg.evidence.poll/1"
+    },
+    "outcome": {
+      "enum": [
+        "observed",
+        "not_supported",
+        "poller_unavailable"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "interval_ms": {
+      "const": 100
+    },
+    "bound_method": {
+      "type": "string"
+    },
+    "bound_interval_ms": {
+      "const": 1000
+    },
+    "samples": {
+      "type": "integer"
+    },
+    "achieved_interval_ms": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "bound_sweeps": {
+      "type": "integer"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "local",
+          "proto",
+          "family"
+        ],
+        "properties": {
+          "local": {
+            "type": "string"
+          },
+          "remote": {
+            "type": "string"
+          },
+          "proto": {
+            "enum": [
+              "tcp",
+              "udp"
+            ]
+          },
+          "family": {
+            "enum": [
+              4,
+              6
+            ]
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "poller_start": {
+      "type": "object"
+    }
+  }
+}

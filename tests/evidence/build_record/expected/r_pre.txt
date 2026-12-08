@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "pre_freeze",
+  "problems": []
+}
+evidence build record: OK

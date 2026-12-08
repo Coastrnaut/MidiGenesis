@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "after-products",
+  "outcome": "checked_list_differs",
+  "problems": [
+    "record checks 3 ids, ledger plus preconditions name 3: missing ['MG-003'], extra ['MG-009']"
+  ]
+}

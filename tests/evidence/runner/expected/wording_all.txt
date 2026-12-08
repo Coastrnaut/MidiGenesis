@@ -1,0 +1,15 @@
+exit=5
+<SRC>/md/crlf.md:3: overclaim (No difference)
+<SRC>/md/crlf.md:5: null_without_margin (null result names no margin)
+<SRC>/md/crlf.md:5: null_without_mde (null result names no MDE)
+<SRC>/md/null_bare.md:3: null_without_margin (null result names no margin)
+<SRC>/md/null_bare.md:3: null_without_mde (null result names no MDE)
+<SRC>/md/overclaim.md:3: overclaim (no effect)
+<SRC>/md/overclaim.md:3: overclaim (no difference)
+<SRC>/md/overclaim.md:3: overclaim (did not change)
+<SRC>/md/overclaim.md:4: overclaim (same as)
+<SRC>/md/significant.md:3: unadjusted_significant (significant)
+<SRC>/md/significant.md:4: unadjusted_significant (non-significant)
+<SRC>/md/significant.md:4: unadjusted_significant (non significant)
+<SRC>/md/significant.md:4: unadjusted_significant (significantly)
+{"schema": "midigenesis.r6.wording_guard.v1", "files": 8, "violations": 13, "unreadable": 0}

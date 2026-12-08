@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "fp_split_wrong",
+  "problems": [
+    "fp-fast-probe: compile_flags '/O2 /fp:precise', fp_mode 'fast'"
+  ]
+}

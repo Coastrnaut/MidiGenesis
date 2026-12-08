@@ -61,6 +61,75 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis 
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_transcript: OK")
 endif()
 
+# MG-914: freeze check|write|result-p on planted roots of a synthetic fixture (tests/evidence/freeze), pinned once from
+# freeze.py (evidence.r7_freeze, no Python), and live against freeze.py on the same roots plus the repository (read-only
+# check) and a copy of its freeze files (write) when Python is found (governance.r7_freeze_parity).
+add_test(NAME evidence.r7_freeze
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze" -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
+set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_freeze: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_freeze_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/freeze"
+                     "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_freeze_parity"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/freeze/freeze.cmake")
+    set_tests_properties(governance.r7_freeze_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_freeze_parity: OK")
+endif()
+
+# MG-915: preflight, result check|wording and deviations on a planted dev repository, planted results, result.md
+# texts and run folders (tests/evidence/runner/plant), pinned once from run_experiment.py and evidence.py, plus the live
+# oracle when Python is found (MODE live); the stand-in CLI answers `--version --json` from a planted version.json in
+# temporary --bin-root/--dev-bin folders under the test's own work folder (research checklist 5.1). The E15 poller
+# self-test starts its own loopback listener and bound-only socket children.
+find_package(Git QUIET)
+add_executable(mg_evidence_standin_cli "${CMAKE_CURRENT_LIST_DIR}/runner/standin_cli.cpp")
+mg_apply_flags(mg_evidence_standin_cli)
+foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|result,deviations")
+    string(REPLACE "|" ";" _mg_r7 "${_mg_r7}")
+    list(GET _mg_r7 0 _mg_r7_name)
+    list(GET _mg_r7 1 _mg_r7_cases)
+    add_test(NAME ${_mg_r7_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
+    set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
+endforeach()
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_runner_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=preflight,result,deviations" "-DMODE=live"
+                     "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
+    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
+endif()
+add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
+set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
+                     PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")
+
+# MG-916: build check|freeze --check-only against evidence.py on planted git repositories, and the cli.md generator.
+# mg_core_tests (the runner holding r6_studio_catalog_check) is created after this file, by mg_finalize_test_runners.
+set(_mg916_cli "-DCLI=ON" "-DTESTS_EXE=$<TARGET_FILE:mg_core_tests>")
+if(TARGET midigenesis_ws)
+    list(APPEND _mg916_cli "-DWS_EXE=$<TARGET_FILE:midigenesis_ws>")
+endif()
+add_test(NAME evidence.r7_build_record
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
+                 "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
+set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r7_build_record_parity
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/build_record"
+                     "-DGIT=${GIT_EXECUTABLE}" ${_mg916_cli} "-DMODE=live" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_build_record_parity"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
+    set_tests_properties(governance.r7_build_record_parity PROPERTIES LABELS governance TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
+endif()
+
 # MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).
 if(Python3_EXECUTABLE)
     add_test(NAME evidence.r7_results

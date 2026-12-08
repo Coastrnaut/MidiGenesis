@@ -1,0 +1,10 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "compiler_differs",
+  "problems": [
+    "core-release: MSVC 19.50 planted",
+    "fp-fast-probe: MSVC 19.44 planted",
+    "release: MSVC 19.44 planted"
+  ]
+}

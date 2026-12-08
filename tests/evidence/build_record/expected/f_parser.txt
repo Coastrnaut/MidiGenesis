@@ -1,0 +1,10 @@
+exit=0
+{
+  "commit": "<D>",
+  "outcome": "refused_parser_inputs",
+  "problems": [
+    "prompt_key_parser_fix (fix/key): merged but merge_commit 0123456789abcdef0123456789abcdef01234567 is not an ancestor of <D:12>",
+    "prompt_tempo_parser_fix (fix/tempo): decision 'pending' is neither merged nor excluded"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

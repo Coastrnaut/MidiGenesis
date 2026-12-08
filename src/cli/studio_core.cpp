@@ -139,6 +139,7 @@ int exitCodeFor(std::string_view codeView) {
             return kExitRefused;
         if (code == "studio.song.plan") return kExitValidation;  // MG-696
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
+        if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path
         if (startsWith(code, "studio.usage.")) return kExitUsage;
         if (startsWith(code, "studio.io.")) return kExitIo;
         if (startsWith(code, "studio.parse.")) return kExitParse;
@@ -751,6 +752,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                         auto j = Json::parse(p.get(opt));
                         params[key] = j.ok() && (j.value().isNumber() || j.value().isBool()) ? j.value() : Json(p.get(opt));
                     }
+            if (row->name.rfind("corpus ", 0) == 0)  // MG-913: corpus census|read|attributes|taxonomy|holdout-verify
+                for (const auto& [opt, key] : {std::pair<const char*, const char*>{"sources", "sources"}, {"source", "source"}, {"registry", "registry"},
+                                               {"p1", "p1"}, {"json-out", "json_out"}, {"md", "md"}, {"check", "check"}})
+                    if (p.has(opt)) params[key] = p.get(opt);
             if (row->name.rfind("stats ", 0) == 0) {  // MG-903..MG-905: entry ids and file paths stay strings
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"entry", "entry"}, {"experiments", "experiments"},
                                                {"declaration", "declaration_file"}, {"raw", "raw"}, {"manifest", "manifest"},
