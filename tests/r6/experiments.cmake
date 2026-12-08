@@ -1426,8 +1426,22 @@ endif()
 # on a simulated studio CLI only: route refusal per missing step or fixture, support, null, both contrary rules,
 # not_estimable, fold isolation, technical exclusions and part 2 (guard off vs on). Pre-build: the run of record waits
 # for MG-768, MG-769 and the route items (tests/r6/e32/README.md).
-add_test(NAME research.r6_e32 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e32/test_e32.py")
-set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e32: OK" TIMEOUT 600)
+# MG-980 (Round 7 HE): E32 near-duplicate guard calibration: 8 recorded cases of the old simulated studio from the MG-942 harness, each with its planted root (recorded/roots/); the route refusals graded at the route stage
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e32
+    PROGRAM r6_e32 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e32/test_e32.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e32/recorded
+    OLD_HARNESS tests/r6/e32/test_e32.py)
+add_test(NAME research.r6_e32 COMMAND mg_core_tests r6_e32 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e32")
+set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e32: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
 
 # MG-909 (Round 7 G1): the shared run_experiment.py helpers against the old e02/e43 copies on the stats.py oracle,
 # through the real `studio stats paired|proportion` (research.r7_helpers), and the row O10 recording step on a planted
