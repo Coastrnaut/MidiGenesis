@@ -32,7 +32,7 @@
 ## Phase 6: Polish
 
 - [x] T013 Add fixture_regeneration.cmake and residual_python.cmake to the cmake-scripts honesty reason in tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T014 Build and run the four tests plus governance.r7_test_oracle_allowlist and governance.test_honesty (quickstart.md); 4/4 pass
+- [x] T014 Build and run the four tests plus governance.r7_test_oracle_allowlist and governance.test_honesty (quickstart.md); 4/4 pass
 
 ## Dependencies
 
