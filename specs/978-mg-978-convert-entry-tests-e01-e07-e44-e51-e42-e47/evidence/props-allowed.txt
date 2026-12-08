@@ -1,0 +1,36 @@
+# MG-978 T003: the declared differences of the T2 names and properties (FR-016) between props-before.txt (the
+# pre-conversion main 1b2de14e7, configured in a clean historical worktree) and props-after.txt (this branch).
+# props-allowed-check.cmake fails on any DIFF / MISSING / EXTRA line that is not listed here verbatim. The new
+# `_dry_run` names are passed as ADDED, so props-compare does not report them. COMMAND is not a T2 property: the
+# command change (python -I test_eNN.py -> mg_core_tests r6_eNN) is the conversion itself (FR-016).
+# Every other T2 property of every name is unchanged.
+
+# FR-016: FAIL_REGULAR_EXPRESSION `FAIL [A-Za-z0-9_.-]+:` added by the conversion (a failing C++ check fails the test).
+DIFF research.r6_e01 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e07 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e42 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e44 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e47 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e51 FAIL_REGULAR_EXPRESSION: added
+
+# Not made by this conversion: MAC-RUN-017 (5a37444db, root CMakeLists.txt) gives every test the build's
+# MG_EVIDENCE, and MG-963 T015 (tests/governance/CMakeLists.txt, MG963_ORACLE_RUNNER_TESTS) adds MG_R7_ORACLE_RUNNER where listed.
+DIFF evidence.r7_oracle_e01 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e07 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e39 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e42 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e44 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e47 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF evidence.r7_oracle_e51 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF research.r6_e01 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e01,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e01,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF research.r6_e07 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e07,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e07,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF research.r6_e42 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e42,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e42,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF research.r6_e44 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e44,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e44,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe,MG_R7_ORACLE_RUNNER=@BIN@/evidence/r7-oracle/runner
+DIFF research.r6_e47 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e47,MG_R7_ORACLE_E39=@BIN@/evidence/r7-oracle/e39,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e47,MG_R7_ORACLE_E39=@BIN@/evidence/r7-oracle/e39,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+DIFF research.r6_e51 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e51,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e51,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+
+# Not made by this conversion: MG-963 T015 registers the evidence.r7_oracle_runner fixture (EXTRA) and attaches it
+# (FIXTURES_REQUIRED r7_oracle_runner, DEPENDS evidence.r7_oracle_runner) to the tests in MG963_ORACLE_RUNNER_TESTS.
+EXTRA evidence.r7_oracle_runner
+DIFF research.r6_e44 DEPENDS: evidence.r7_oracle_e44 -> evidence.r7_oracle_e44,evidence.r7_oracle_runner
+DIFF research.r6_e44 FIXTURES_REQUIRED: r7_oracle_e44 -> r7_oracle_e44,r7_oracle_runner
