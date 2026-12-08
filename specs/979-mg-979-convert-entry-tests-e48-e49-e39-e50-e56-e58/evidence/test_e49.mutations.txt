@@ -32,3 +32,8 @@ short-arm-plant|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(per_call={"gra
 # roundtrip-not-loadable-plant (roundtrip exit 4): old line 195 lets every document load, so old line 196 (the first
 # document listed as not loadable) fails; new: that run is the clean recording, so E49-196 fails.
 roundtrip-not-loadable-plant|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(rt={first: 4})|res, _, _ = run()|--case-alias roundtrip-not-loadable=clean
+# --- appended (MG-979 T040): new-side-only proofs of the ruling plants (no old site, so no old/new pair). These lines
+# start with '#' and the runner skips them (entry_mutation_run.cmake and mutation_driver.cmake know only baseline and
+# mutation cases, and r7e programs take no --mutate). The gate round runs each by hand: mg_core_tests r6_eNN --evidence
+# <bin>/mg_evidence --src <repo> --work <scratch> <new arguments>, expected: no `r6_eNN: OK` line and the named check FAIL.
+# new-only|n300-ruling|--case-alias reduced-300=clean|expect FAIL E49-N300 (clean has 20,000 cases per arm, not 300 in 3 calls, and the alias also reaches E49-K01, E49-R01, E49-R02, the D16 shift checks and E49-O10, which build reduced-300)

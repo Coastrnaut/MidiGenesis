@@ -28,3 +28,8 @@ crash-worse-plant|mutation|tests/r6/e50/test_e50.py|res, sim, _ = run(crash=("c.
 # technical_failure row for c.k05 (its failed-unit check fails); new: the raw-table run is the varying recording (no
 # crashed attempt), so E50-RT1 (c.k05 as a technical failure) fails.
 raw-table-plant|mutation|tests/r6/e50/test_e50.py|crash=("c.k05", "main-02", "hint")), failed=["c.k05"])|crash=None), failed=["c.k05"])|--case-alias raw-table=varying
+# --- appended (MG-979 T040): new-side-only proofs of the ruling plants (no old site, so no old/new pair). These lines
+# start with '#' and the runner skips them (entry_mutation_run.cmake and mutation_driver.cmake know only baseline and
+# mutation cases, and r7e programs take no --mutate). The gate round runs each by hand: mg_core_tests r6_eNN --evidence
+# <bin>/mg_evidence --src <repo> --work <scratch> <new arguments>, expected: no `r6_eNN: OK` line and the named check FAIL.
+# new-only|override-recorded-ruling|--plant-override RESAMPLES=401|expect FAIL E50-OV1 (result.json records RESAMPLES 401, not the hand-written 400)

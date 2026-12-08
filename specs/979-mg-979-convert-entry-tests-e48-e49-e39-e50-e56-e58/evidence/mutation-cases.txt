@@ -164,3 +164,39 @@ groups (E48, E49, E50: separate dry-run programs) and the E39 runner group.
 cmake -DROOT=<repo> -DBUILD=<repo>/build/windows-msvc-ninja -DPYTHON=<python> -DWORK=<scratch> -DFEATURE=<repo>/specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58 -DENTRIES="e48:e48,e49:e49,e39:e39:MG_R7_ORACLE_E32=e32:MG_R7_ORACLE_RUNNER=runner,e50:e50:MG_R7_ORACLE_E39=e39:MG_R7_ORACLE_RUNNER=runner,e56:e56,e58:e58" -P specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58/evidence/mutation-run.cmake
 Expected: evidence/mutation.log ends `mutation run: OK entries=6 cases=67`; per entry evidence/test_eNN.mutation-cases.txt
 and test_eNN.mutation-log.txt are rewritten (the logs on the branch are from earlier 7-case runs).
+
+== T040 (2026-12-08): the planted cases and ruling plants the mutation run cannot reach
+Reason common to all: the runner (tests/r6/r7/entry_mutation_run.cmake, MG-966 driver) knows only baseline and mutation
+cases, each needing an old and a new side that both fail; the six programs are r7e style, whose only new-side levers are
+--case-alias and --plant-override (no --mutate; the per-check hook of tests/harness/entry_run.h serves the he programs).
+Where one of those levers inverts a new-only check narrowly, the new side is written as a commented `# new-only|` line
+in test_eNN.mutations.txt (skipped by the runner, run by hand in the post-merge combined gate round).
+  E48 import ban (old 153) ......... declared: new E48-153 scans scripts/experiments/e48/analysis.py under --src, the
+                                     repository; no alias or override changes that file, and a second --src would move
+                                     the describe root and the recorded folder too (every check fails, not E48-153).
+                                     The C++ analysis itself is held by the T1 allow-list test.
+  E48 ruling E48-LS1 (load_stored pin) and E48-D01/D02 (describe) declared new-only: no lever edits the step list or
+                                     the registered constants (FACT_MAP and STORED_DIR are not overridable).
+  E39 raw_tables none (old 228c) ... declared: E39-228c reads the runner block's dry-run manifest (r7e::dryRun), which
+                                     takes no alias or override.
+  E39 raw_tables listed (228a) ..... declared: E39-228a reads the E-02 manifest shared by every recorded root (blob
+                                     5028e467f4983a06); no alias removes the listing.
+  E49 ruling n = 300 (E49-N300) .... new side: `# new-only|n300-ruling|--case-alias reduced-300=clean` (expect FAIL
+                                     E49-N300) in test_e49.mutations.txt.
+  E50 ruling override recorded (E50-OV1) new side: `# new-only|override-recorded-ruling|--plant-override RESAMPLES=401`
+                                     (expect FAIL E50-OV1) in test_e50.mutations.txt.
+  E50 ruling raise (E50-R01), E56 raise (E56-R01), E58 raise (E58-R01), and E49-R01: declared: the only lever,
+                                     --plant-override __raise=..., is merged into every analyze and describe, so every
+                                     test-mode block raises and the case would not isolate R01. The hook itself is
+                                     tested by evidence.r7_entries_unit (tests/evidence/entries/test_entries.cpp:124-145:
+                                     exit 1 entry.analysis_error, bad value refused, registered refusal, no __raise in
+                                     describe).
+  E50 ruling registered refusals (E50-R02, E50-R03), E56-R02, E58-R02, E49-R02: declared: no lever makes registered
+                                     mode accept overrides (that is mg_evidence's refusal, the subject of the check);
+                                     covered by evidence.r7_entries_unit (test_entries.cpp:137-138).
+  E58 ruling variance_split (E58-179) declared (above): the program plants the null metric itself on the default run;
+                                     aliasing default away fails E58-V00 or the default block instead.
+Count after T040: planted cases 49 of 52 by old/new pairs, the other 3 declared with reasons; ruling plants 4 of 10 by
+pairs (E39), 2 by new-side-only proofs (E49-N300, E50-OV1), 4 declared (E50 raise and registered refusals, E56 and E58
+plants) with the C++ test that covers them. mutation run totals are unchanged (67 cases): the new-only lines are
+comments.
