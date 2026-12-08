@@ -68,11 +68,11 @@ MG_TEST_MAIN_ARGS(r6_e04_dry_run, int argc, char** argv) {
     // min_clusters 12, MG-721) refuses the bounded result, which the old in-process call never passed through. The
     // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.
     const std::string outcome = analysisField(run, "/outcome");
-    const std::string verdict = field(run, "/outcome"), why = field(run, "/reason");
-    const bool boundRefusal = verdict == "not_run" && why.rfind("method_not_validated: cluster_bootstrap_ci below", 0) == 0;
+    const std::string verdict = field(run, "/outcome"), runWhy = field(run, "/reason");
+    const bool boundRefusal = verdict == "not_run" && runWhy.rfind("method_not_validated: cluster_bootstrap_ci below", 0) == 0;
     r.check((outcome == "support" || outcome == "contrary" || outcome == "null") &&
                 analysisField(run, "/primary/n") == "2" && (verdict == outcome || boundRefusal),
-            "E04-196", "bounded real run: primary over 2 songs: analysis " + outcome + ", runner " + verdict + " " + why +
+            "E04-196", "bounded real run: primary over 2 songs: analysis " + outcome + ", runner " + verdict + " " + runWhy +
                            " " + run.brief());
     std::size_t cases = 0;
     try {

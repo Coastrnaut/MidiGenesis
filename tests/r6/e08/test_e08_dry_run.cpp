@@ -60,15 +60,15 @@ MG_TEST_MAIN_ARGS(r6_e08_dry_run, int argc, char** argv) {
     // numeric primary.mde) refuses the bounded result, which the old in-process call never passed through. The
     // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.
     const std::string outcome = analysisField(run, "/outcome");
-    const std::string verdict = field(run, "/outcome"), why = field(run, "/reason");
-    const bool boundRefusal = verdict == "not_run" && why.rfind("invalid_result: primary.mde missing or not a number", 0) == 0;
+    const std::string verdict = field(run, "/outcome"), runWhy = field(run, "/reason");
+    const bool boundRefusal = verdict == "not_run" && runWhy.rfind("invalid_result: primary.mde missing or not a number", 0) == 0;
     std::string excluded;
     for (const auto& x : run.attempts)
         if (r7e::text(x.find("kind")) == "exclusion")
             excluded += r7e::text(x.find("unit")) + " " + r7e::text(x.find("reason")) + "; ";
     r.check((outcome == "support" || outcome == "contrary" || outcome == "null") && analysisField(run, "/primary/n") == "6" &&
                 excluded.empty() && (verdict == outcome || boundRefusal),
-            "E08-196", "bounded real run: 6 histories observed: analysis " + outcome + ", runner " + verdict + " " + why +
+            "E08-196", "bounded real run: 6 histories observed: analysis " + outcome + ", runner " + verdict + " " + runWhy +
                            " " + excluded + run.brief());
     r.check(analysisField(run, "/primary/loss_count") == "0", "E08-198", "bounded real run: no accepted revision lost");
     std::string mode;
