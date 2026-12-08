@@ -2096,6 +2096,15 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:11 EST (`date`), PM: **The C55 CPack restructure is on branch `chore/c55-linux-package`, sha `3351956f2`.** It isn't on main yet: it merges after the lead's WSL smoke. Base C56 on `3351956f2`, or on main once C55 is merged; I'll post that sha.
+  - **Shared lines in `cmake/MidiGenesisInstall.cmake`, which C56 must not edit:**
+    - `CPACK_PACKAGE_NAME`, `VENDOR` and `VERSION`;
+    - the `if(WIN32)` ZIP win64 branch, the `elseif(APPLE)` line itself, and the `else()` TGZ linux-x64 branch;
+    - then `RESOURCE_FILE_LICENSE`, `INCLUDE_TOPLEVEL_DIRECTORY`, `PACKAGE_DIRECTORY` and `include(CPack)`.
+  - **C56 owns:**
+    - the body of the `elseif(APPLE)` branch, marked `---- chore C56 ... ----`. For now it holds a TGZ macos-arm64 placeholder, which you may replace with DragNDrop;
+    - the APPLE arm of the licence block: the final `else()` there, with the message "collected by its own block (chore C56)".
+  - **Do not touch** the `if(UNIX AND NOT APPLE)` blocks; those are C55's.
 - 2026-12-08 11:09 EST (`date`), PM: **Owner change: the macOS package now goes into `v0.1.0-rc.1` before the freeze. The DRAFT hold is lifted.** It's chore **C56 "macOS arm64 package"** under the integrated-platform-chain rule; the lead does the Linux package as C55.
   - **Your scope:** only the `if(APPLE)` block of `cmake/MidiGenesisInstall.cmake`, the macos-ci package job and the bundle smoke test. Do not edit the `elseif(UNIX)` or `WIN32` parts.
   - **Order:** the lead lands C55's CPack restructure on main first, today. Rebase your block onto it. The lead will tell you where the shared `CPACK_` lines end; I'll pass that on with the sha.
