@@ -60,7 +60,7 @@ if(STEM STREQUAL "critique_stored")
         file(WRITE "${_s}/summary.json" "{\"campaign_id\": \"fx-campaign\"}\n")
         file(WRITE "${_s}/stages/S1.json" "MGL 1\nTEMPO 90\nSECTION A 2 BARS { TYPE verse }\n")
         file(WRITE "${_s}/stages/S4.json"
-             "{\"facts\": [{\"text\": \"bar 3 melody leaves the key\", \"flagged\": true}, {\"text\": \"bass doubles the melody\", \"flagged\": false}, {\"text\": \"tempo 90\"}]}\n")
+             "{\"facts\": [{\"text\": \"bar 3 melody leaves the key\", \"flagged\": true}, {\"text\": \"bass doubles the melody\", \"flagged\": false}, {\"text\": \"tempo 90\", \"flagged\": false}]}\n")
         if(_m STREQUAL "planted")
             # planted-inv: the S4 fact list is empty, so every item carries an empty fact list
             file(WRITE "${_s}/stages/S4.json" "{\"facts\": []}\n")
@@ -71,6 +71,7 @@ if(STEM STREQUAL "critique_stored")
              "{\"changes\": [{\"op\": \"transpose\", \"evidence\": [\"F1\"]}, {\"op\": \"thin\", \"evidence\": [\"F3\", \"F2\"]}]}\n")
         file(WRITE "${_r}/docs/lab/engineering/rounds/round6/results/corpus-census.json"
              "{\n \"schema\": \"midigenesis.r6.corpus_census.v1\",\n \"sources\": {\n  \"fx-meta\": {\"kind\": \"run_meta\"},\n  \"fx-song\": {\"kind\": \"mg642_song\"}\n }\n}\n")
+        file(MAKE_DIRECTORY "${_r}/tests/r6/critique/stored")
         run_or_fail("manifest ${_m}" "${PYTHON}" -I "${_r}/tests/r6/corpus/critique_stored/stored_subset.py" write)
     endforeach()
     # manifest-inv: the first item's item_sha256 changed after the write (the manifest no longer matches its source).

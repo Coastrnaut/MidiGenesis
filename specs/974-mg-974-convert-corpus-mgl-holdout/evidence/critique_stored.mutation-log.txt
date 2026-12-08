@@ -1,0 +1,7 @@
+case skip-1 kind=baseline old=pass new=pass agree=yes
+case base-1 kind=baseline old=pass new=pass agree=yes
+case manifest-inv-1 kind=mutation old=fail new=fail agree=yes
+case coverage-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case offline-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6
