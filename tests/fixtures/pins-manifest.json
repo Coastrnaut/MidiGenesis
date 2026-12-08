@@ -365,6 +365,11 @@
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
     },
     {
+      "glob": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
+    },
+    {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
       "class": "input",
       "why": "project header contentSha256 of the fixture body (input file integrity)"
@@ -7149,6 +7154,12 @@
       "class": "input",
       "count": 5,
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
     },
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",
