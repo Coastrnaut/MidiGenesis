@@ -76,7 +76,9 @@ def main(argv):
     ap.add_argument("--studio-core", required=True)
     a, _ = ap.parse_known_args(argv)
     folder = Path(a.studio_core).resolve().parent
-    e02 = old_functions(REPO / "scripts/experiments/e02/analysis.py", ("one_sided", "mde_at", "shift", "tost_row"),
+    # MG-930: the old E02 functions come from the oracle export (the step list no longer holds them)
+    e02 = old_functions(Path(os.environ["MG_R7_ORACLE"]) / "scripts/experiments/e02/analysis.py",
+                        ("one_sided", "mde_at", "shift", "tost_row"),
                         {"stats": stats, "MARGIN": MARGIN, "_MDE": {}, "MDE_BOUND": 5.0})
     # MG-935: the old e43 copy comes from the wave-2 oracle export (the repository file is now a step list)
     e43 = old_functions(Path(os.environ.get("MG_R7_ORACLE", REPO)) / "scripts/experiments/e43/analysis.py", ("clean", "write"), {"math": math, "json": json})

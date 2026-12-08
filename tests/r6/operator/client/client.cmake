@@ -30,5 +30,8 @@ if(Python3_FOUND)
                          -P "${_mg752}/${_script}.cmake")
         set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        if(_name STREQUAL "governance.r6_studio_client_catalog")
+            set_property(TEST ${_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
+        endif()
     endforeach()
 endif()

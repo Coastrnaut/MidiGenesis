@@ -103,4 +103,13 @@ bool writeText(const fs::path& p, const std::string& text) {
 #endif
 }
 
+std::string indentTail(const std::string& text) {
+    std::string out;
+    for (char ch : text) {
+        out += ch;
+        if (ch == '\n') out += ' ';
+    }
+    return out;
+}
+
 }  // namespace mgevidence::entries

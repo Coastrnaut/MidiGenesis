@@ -4,7 +4,7 @@
 // an accidental edit fails the tests (change the schema only by adding a migration). The structural validator parses
 // the DDL text without a database engine: required tables, STRICT tables, foreign keys that name declared tables and
 // columns, an index for every foreign-key column, bounded TEXT/BLOB columns, no connection pragmas. Executing the DDL
-// is tested by an independent SQLite oracle (tests/scripts/test_workspace_schema.py) and by the adapter (MG-323).
+// is tested by an independent SQLite oracle (tests/scripts/test_workspace_schema.cpp, converted from Python by MG-967) and by the adapter (MG-323).
 // Part of mg_core: no Qt, no network, no database.
 #include <cstdint>
 #include <string>

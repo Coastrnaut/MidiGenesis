@@ -545,6 +545,38 @@ class Context:
         p = self.root / "scripts" / "experiments" / f"e{self.entry.number}" / "test-overrides.json"
         return p if p.is_file() else None
 
+    def entry_constants(self, entry):
+        """Round 7 M1 (B1): the registered constants of an entry analysis, name -> value (`mg_evidence entry describe`)."""
+        code, env = self.evidence(["entry", "describe", "--entry", entry])
+        if code != 0:
+            raise RuntimeError(f"mg_evidence entry describe --entry {entry}: exit {code}")
+        return {name: c["value"] for name, c in env["result"]["constants"].items()}
+
+    def entry_step(self, entry, step, steps):
+        """Round 7 M1 (shared step mode): write steps.json as entry_analyze does and return the answer of `mg_evidence
+        entry step --step STEP` (a question the step list's call plan depends on); a failure raises (run not_run)."""
+        self._steps_file(entry, steps)
+        code, env = self.evidence(["entry", "step", "--entry", entry, "--step", step, "--run", str(self.out_dir),
+                                   "--mode", self.mode])
+        if code != 0:
+            raise RuntimeError(f"mg_evidence entry step --entry {entry} --step {step}: exit {code} {env}")
+        return env["result"]["result"]
+
+    def _steps_file(self, entry, steps):
+        doc = dict(steps, schema="mg.entry.steps/1", run_id=self.run_id, entry=entry,
+                   context={"seeds": self.seeds, "fallback_active": self.fallback_active,
+                            "dry_run": self.mode != "registered"})
+        (self.out_dir / "steps.json").write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
+
+    def entry_analyze(self, entry, steps):
+        """Round 7 M1 (D2): write steps.json (mg.entry.steps/1: run id, entry, context and the step list's `steps`) and
+        return the result of `mg_evidence entry analyze`; a failure raises, so the run ends not_run."""
+        self._steps_file(entry, steps)
+        code, env = self.evidence(["entry", "analyze", "--entry", entry, "--run", str(self.out_dir), "--mode", self.mode])
+        if code != 0:
+            raise RuntimeError(f"mg_evidence entry analyze --entry {entry}: exit {code} {env}")
+        return env["result"]["result"]
+
     def evidence(self, args, timeout=900):
         """Run `mg_evidence <args> --json` from the release configuration's folder (an entry analysis: describe or
         analyze, MG-930 D1); returns (exit code, envelope). Not a studio call, so never recorded (row O10 lists studio
@@ -577,6 +609,8 @@ class Context:
             for t in result["technical_failures"]:
                 self._append(t)
             self.cluster_bootstraps += result["cluster_bootstraps"]
+            for c in result["stats_calls"]:  # MG-706: the methods the C++ analysis called, as stats.CALLS logs them
+                self._append({"kind": "stats", "function": c["function"], "method": c["method"]})
         elif code == 5 and envelope and envelope["error"]["code"] in ("entry.validation.missing_key",
                                                                       "entry.validation.key_type"):
             # condition 10: a required key of studio output is missing; the run stops for a fix, never an exclusion

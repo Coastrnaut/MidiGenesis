@@ -9,12 +9,19 @@ add_test(NAME core.timeline_hierarchy COMMAND mg_core_tests timeline_hierarchy_c
 set_tests_properties(core.timeline_hierarchy PROPERTIES PASS_REGULAR_EXPRESSION "timeline_hierarchy_check: OK" TIMEOUT 300)
 
 # MG-432: the timeline module is a read model: no persistence, workspace writer, Qt or network in its sources.
-find_package(Python3 3.10 COMPONENTS Interpreter)
-if(Python3_EXECUTABLE)
-    add_test(NAME core.timeline_readonly
-             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/timeline_readonly_check.py" "${PROJECT_SOURCE_DIR}")
-    set_tests_properties(core.timeline_readonly PROPERTIES PASS_REGULAR_EXPRESSION "timeline readonly: OK" TIMEOUT 60)
-endif()
+# MG-967 (Round 7 HA): converted from timeline_readonly_check.py to cmake -P (evidence in
+# specs/967-mg-967-convert-workspace-oracles/evidence/; the Python3 guard is gone, recorded in the assertion map).
+mg_r7_converted_test(
+    NAME core.timeline_readonly
+    SCRIPT tests/scripts/timeline_readonly_check.cmake
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/timeline_readonly_check.py)
+add_test(NAME core.timeline_readonly
+         COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/timeline_readonly_check.cmake")
+set_tests_properties(core.timeline_readonly PROPERTIES PASS_REGULAR_EXPRESSION "timeline readonly: OK" TIMEOUT 60)
 
 # MG-433: section markers - exact microsecond times (tick-by-tick oracle), kind table, every-pixel click oracle,
 # draw list geometry shared with hit testing. The Qt view test (tests/gui/test_timeline_view.cpp) uses the same model.
