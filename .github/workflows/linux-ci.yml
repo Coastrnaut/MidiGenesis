@@ -36,7 +36,7 @@ concurrency:
 jobs:
   build-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150  # a cold build (new branch, empty cache) takes 83-86 min
     outputs:
       tree: ${{ steps.pack.outputs.tree }}
     env:
@@ -175,14 +175,14 @@ jobs:
       # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
       # these three out.
       - name: Dev-fixture note identity and portable-source scans
-        if: always() && steps.build.outcome != 'skipped'
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: >-
           ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)"
           -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
           --output-junit "$RUNNER_TEMP/junit-identity.xml"
       # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
       - name: Windows-only tests skipped on Linux (name, reason, registered)
-        if: always() && steps.build.outcome != 'skipped'
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: |
           cat build/linux-gcc/windows_only/registry.tsv
           ctest --preset linux-gcc-release -N -L windows_only
@@ -198,14 +198,14 @@ jobs:
       # files or static libraries. Packed also after a build with failed objects (see the layout note at the top).
       - name: Pack the Release build tree for the test shards
         id: pack
-        if: always() && steps.build.outcome != 'skipped'
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         run: |
           rm -rf build/linux-gcc/Testing
           tar -cf "$RUNNER_TEMP/build-tree.tar" --exclude='*.o' --exclude='*.a' --exclude='*.gch' --exclude='build/linux-gcc/package' --exclude='build/linux-gcc/_CPack_Packages' build/linux-gcc
           echo "build-tree.tar: $(du -m "$RUNNER_TEMP/build-tree.tar" | cut -f1) MB"
           echo "tree=packed" >> "$GITHUB_OUTPUT"
       - name: Upload the Release build tree
-        if: always() && steps.pack.outputs.tree == 'packed'
+        if: ${{ !cancelled() && steps.pack.outputs.tree == 'packed' }}
         uses: actions/upload-artifact@v4
         with:
           name: linux-build-tree-release
@@ -219,7 +219,7 @@ jobs:
   # shard.
   test:
     needs: build-release
-    if: always() && needs.build-release.outputs.tree == 'packed'
+    if: ${{ !cancelled() && needs.build-release.outputs.tree == 'packed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
