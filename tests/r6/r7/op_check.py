@@ -199,6 +199,14 @@ def case_transcript(a, work):
         nb = sorted(k for k in n if k.startswith("blobs/"))
         if ob != nb:
             problems.append(f"session {name}: blob names differ ({len(ob)} vs {len(nb)})")
+    # No home-directory path or credential text in any file the evidence tool recorded.
+    home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
+    needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
+    for f, data in tree(new).items():
+        low = data.lower()
+        for n in needles:
+            if n in low:
+                problems.append(f"recorded file {f} holds {n!r}")
     # Tampered copies of each recorded session: both tools give the same verdict.
     tam = work / "tamper"
     shutil.rmtree(tam, ignore_errors=True)
