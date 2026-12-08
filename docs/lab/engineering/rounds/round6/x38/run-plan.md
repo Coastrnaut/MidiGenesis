@@ -108,7 +108,7 @@ was 13.02 (MG-286), 0.93 (MG-642), 47.25 (MG-375) USD = 61.20 USD. Combined hard
 worst case would cross the remaining cap is not started.
 These 80 USD count against research's Evidence 500 share, so that share's remaining allowance for the paid supplement is 500 minus the X38 actual spend. The supplement registration states the figure.
 
-Share: research (owner 4A, 2026-12-08). --cap is the remaining X38 allowance: 80 USD minus the X38 spend already committed in the shared spend ledger, and never more than research's remaining Evidence share. Phase B starts only when (a) the C27 preflight passes and (b) the binary in use contains the stop-date chore (key-ring hard stop 2026-12-16 23:59 EST).
+Share: research (owner 4A, 2026-12-08). --cap is the remaining X38 allowance: 80 USD minus the X38 spend already committed in the shared spend ledger, and never more than research's remaining Evidence share. Phase B starts only when the C27 preflight passes, and it must finish before the key-ring hard stop of 2026-12-12 23:59 EST (the owner confirmed on 2026-12-08 that the five keys expire at the provider on 2026-12-13, so the Dec 16 extension was reverted).
 
 ## Dry-run worst cases (chore C33, 2026-12-08 01:05 UTC, 0 USD, nothing sent)
 `real_validation bench --provider claude --effort low --dry-run yes` (max_tokens 8192, repairs 2, tool iterations 6):
