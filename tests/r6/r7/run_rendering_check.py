@@ -31,8 +31,13 @@ STANDIN = '''import json
 def analyze(ctx):
     for note in json.loads((ctx.root / "planted_notes.json").read_text(encoding="utf-8")):
         ctx.log(note)
+    if (ctx.root / "planted_raw.json").is_file():  # FR-004: the raw table this run writes (manifest raw_tables)
+        (ctx.out_dir / "raw.json").write_bytes((ctx.root / "planted_raw.json").read_bytes())
     return json.loads((ctx.root / "planted_result.json").read_text(encoding="utf-8"))
 '''
+# FR-004: an analysis declaring its raw table not representable (manifest raw_tables {"not_representable": reason})
+NOT_REPRESENTABLE = 'RAW_TABLE_NOT_REPRESENTABLE = "planted: per-song rows are not a table"\n'
+
 PRIMARY = {"metric": "planted metric", "estimate": 0.123456789, "interval": [-0.1, 0.35], "interval_method": "bca",
            "p_raw": 0.01, "test": "wilcoxon_signed_rank_exact", "sided": "two-sided", "mde": 0.5, "mde_unit": "points",
            "n": 12}
@@ -97,6 +102,19 @@ def main(argv):
             if name == "wording":
                 dev_md = t_new.get("r6-dry/E-90/deviations.md", b"").decode("utf-8")
                 E.expect(dev_md.count("wording guard: result.md line") >= 5, f"wording: guard lines {dev_md!r}")
+        # FR-004 raw_tables: a raw.json the run wrote, then a declared not-representable reason
+        plant(pl, CASES[0][1])
+        (pl.root / "planted_raw.json").write_text(json.dumps({"rows": [[1, 2.5, "a"], [2, None, "b"]]}), encoding="utf-8")
+        _, t_new, _, _ = c.pair("raw-json", pl, ["E90", *dev])
+        man = json.loads(t_new.get("r6-dry/E-90/manifest.json", b"{}") or b"{}")
+        E.expect(set((man.get("raw_tables") or {})) == {"raw.json"}, f"raw-json: raw_tables {man.get('raw_tables')}")
+        (pl.root / "planted_raw.json").unlink()
+        analysis = pl.root / "scripts/experiments/e90/analysis.py"
+        analysis.write_text(NOT_REPRESENTABLE + STANDIN, encoding="utf-8")
+        _, t_new, _, _ = c.pair("raw-not-representable", pl, ["E90", *dev])
+        man = json.loads(t_new.get("r6-dry/E-90/manifest.json", b"{}") or b"{}")
+        E.expect((man.get("raw_tables") or {}).get("not_representable") == "planted: per-song rows are not a table",
+                 f"raw-not-representable: raw_tables {man.get('raw_tables')}")
         plant(pl, CASES[0][1])
         ev = ["--evidence-dir", str(pl.root / "out" / "evidence")]
         t_old, t_new, _, _ = c.pair("evidence-dir", pl, ["E90", *dev, *ev], declared=declared_command)
