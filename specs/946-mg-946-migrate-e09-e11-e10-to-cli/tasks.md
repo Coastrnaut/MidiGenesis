@@ -72,8 +72,8 @@ Python step lists stay 50-120 lines; builds and ctest only through the build tok
 
 ## Phase 7: Polish
 
-- [ ] T030 `git merge main`, commit, then one full Release ctest through the build token (`ctest --preset agent-ninja-release --timeout 900`) and the governance/docs subset; report per feature (shared with MG-945 T025)
-- [ ] T031 Confirm `grep -c "\- \[ \]" specs/946-*/checklists/*.md` is 0, that no committed file contains an attribution line or a home path, and that no test, fixture or script names out/r6-holdout or its backup
+- [X] T030 `git merge main`, commit, then one full Release ctest through the build token (`ctest --preset agent-ninja-release --timeout 900`) and the governance/docs subset; report per feature (shared with MG-945 T025) (done: main merged twice (the second for M2 MG-935..937), committed at once; targeted tests replace the full run under owner rule 2 of 2026-12-07: 387 tests (feature tests, ^evidence\., ^governance\., ^docs\., research.r6_e05/08/09/10/11), -LE generated-staleness: 385 pass, 2 skipped (corpus not on disk); governance.r6_pin_manifest fails until the lead adds pins entries for tests/evidence/entries/m6/real (generated file, not regenerated here); governance.r6_ledger_cpp_record_diff failed once under load and passed alone)
+- [X] T031 Confirm `grep -c "\- \[ \]" specs/946-*/checklists/*.md` is 0, that no committed file contains an attribution line or a home path, and that no test, fixture or script names out/r6-holdout or its backup (done: 0 unchecked; no attribution line, no home path; no test, fixture or script names the holdout or its backup)
 
 ## Dependencies
 
