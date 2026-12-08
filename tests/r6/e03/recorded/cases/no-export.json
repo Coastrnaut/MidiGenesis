@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E03", "case": "no-export", "origin": "tests/r6/e03/test_e03.py (old simulated studio; plan set and SMF dump by the slot Release studio) scenario no-export", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02", "main-03", "main-04", "main-05", "main-06"]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "893cdbe434ba4182.json", "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1"},
+  {"path": "recorded/index.jsonl", "index": "a47b6e7bc34aac9a.jsonl", "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c"},
+  {"path": "steps.json", "blob": "338635bee72d042d.json", "sha256": "338635bee72d042d325fefe4789214584b11eafeeea5a4c8cb367a1713e1b644"}
+ ]}

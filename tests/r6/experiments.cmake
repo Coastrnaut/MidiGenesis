@@ -526,12 +526,38 @@ include("${CMAKE_CURRENT_LIST_DIR}/e65/e65.cmake")  # MG-982: fixture-fed C++ te
 # MG-784 (R6-054): E03 parameter adherence (scripts/experiments/e03/analysis.py) on a simulated studio CLI (planted
 # monotone, flat, reversed and dead-zone responses) and a dry run of the real E03 entry, bounded to two songs and one
 # seed, on a planted root with the slot binaries; offline only, never of record.
-add_test(NAME research.r6_e03 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e03/test_e03.py"
-         ${_mg_r6x_bins})
-# TIMEOUT (chore C8, 2026-12-06): 205 s alone, over the former 300 s under slot load; 1200 s keeps the runner's own
-# 900 s bound inside it. PROCESSORS 2 reserves CPU for the simulated studio runs. Not RUN_SERIAL (it would hold the suite).
+# MG-977 (Round 7 HE): E03 parameter controllability grid: 8 recorded cases (six songs, the old simulated export with the plan set and SMF dump replies of the slot Release studio); TIMEOUT 1200 as chore C8 set it
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e03
+    PROGRAM r6_e03 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e03/test_e03.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e03/recorded
+    OLD_HARNESS tests/r6/e03/test_e03.py)
+add_test(NAME research.r6_e03 COMMAND mg_core_tests r6_e03 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e03")
 set_tests_properties(research.r6_e03 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03: OK" TIMEOUT 1200
-                     PROCESSORS 2)
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e03_dry_run
+    PROGRAM r6_e03_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e03/test_e03_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e03/test_e03.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e03_dry_run COMMAND mg_core_tests r6_e03_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e03_dry_run")
+set_tests_properties(research.r6_e03_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e03_dry_run: OK"
+                     TIMEOUT 1800 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 # MG-818 (R6-228): E64 null control and graded perturbations (scripts/experiments/e64/analysis.py) on a simulated studio
 # CLI (two songs, planted null movers, writer and crash faults) and a bounded dry run of the real E64 entry on a planted
 # root (two songs, one perturbation cell each); offline only, never of record.

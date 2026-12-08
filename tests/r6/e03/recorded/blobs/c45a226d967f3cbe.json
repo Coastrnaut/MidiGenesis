@@ -1,0 +1,63 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1398,
+  "changed": [
+   {
+    "after": "SECTION RIFF_1 4 BARS { TYPE INTRO; TENSION 0; ENERGY 0 }",
+    "before": "SECTION RIFF_1 4 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }",
+    "line": 8
+   },
+   {
+    "after": "SECTION VERSE_1 8 BARS { TYPE VERSE; TENSION 0; ENERGY 0 }",
+    "before": "SECTION VERSE_1 8 BARS { TYPE VERSE; ENERGY 0.5 }",
+    "line": 9
+   },
+   {
+    "after": "SECTION CHORUS_1 8 BARS { TYPE CHORUS; TENSION 0; ENERGY 0 }",
+    "before": "SECTION CHORUS_1 8 BARS { TYPE CHORUS; ENERGY 0.8 }",
+    "line": 10
+   },
+   {
+    "after": "SECTION RIFF_2 4 BARS { TYPE INTRO; TENSION 0; ENERGY 0 }",
+    "before": "SECTION RIFF_2 4 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }",
+    "line": 11
+   },
+   {
+    "after": "SECTION VERSE_2 8 BARS { TYPE VERSE; TENSION 0; ENERGY 0 }",
+    "before": "SECTION VERSE_2 8 BARS { TYPE VERSE; ENERGY 0.5 }",
+    "line": 12
+   },
+   {
+    "after": "SECTION CHORUS_2 8 BARS { TYPE CHORUS; TENSION 0; ENERGY 0 }",
+    "before": "SECTION CHORUS_2 8 BARS { TYPE CHORUS; ENERGY 0.8 }",
+    "line": 13
+   },
+   {
+    "after": "SECTION OUTRO 4 BARS { TYPE OUTRO; TENSION 0; ENERGY 0 }",
+    "before": "SECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.5 TO 0.25 }",
+    "line": 14
+   }
+  ],
+  "energy": 0.0,
+  "input": {
+   "name": "main-05.mgl",
+   "sha256": "4354d7b128953eb2ba1eb223fe2a939dea46862029a20395be8d22dc740b3a4b"
+  },
+  "out": "edit.mgl",
+  "param": "tension",
+  "probe": false,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "03c80524f2d35dcd9b527aef84a32b5542b235cc6dfda383543c1c659a718123",
+  "value": 0.0,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
