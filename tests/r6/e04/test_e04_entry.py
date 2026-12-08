@@ -232,7 +232,15 @@ def same(c, name, old, new):
 def p_cases(c, old, dev_bin, root):
     rn = same(c, "found, noisy songs", *pair_run(old, dev_bin, root, noisy=("main-05", "main-06")))
     c.expect(rn.get("outcome") == "support" and rn["primary"]["cases"] == 672, f"P found: {rn.get('outcome')}")
-    rn = same(c, "all found", *pair_run(old, dev_bin, root))
+    o, n = pair_run(old, dev_bin, root)
+    rn = same(c, "all found", o, n)
+    # T003 (inputs_read): every labels.json the analysis read is listed with its sha256, inside the run folder
+    code, env = n[2].envelopes[-1]
+    read = (env or {}).get("result", {}).get("inputs_read") or []
+    labels = sorted(k for k in n[3] if k.startswith("cases/") and k.endswith("/labels.json"))
+    c.expect(code == 0 and sorted(x["path"] for x in read) == labels and len(read) > 0 and
+             all(x["sha256"] == hashlib.sha256(n[3][x["path"]]).hexdigest() for x in read),
+             f"T003 inputs_read: the {len(labels)} labels.json files read, each with its sha256 ({len(read)} listed)")
     c.expect("limit p" in rn["primary"].get("note", ""), "T019 limit p: every per-song recall equal")
     c.expect(rn["secondary"]["folds"] == old.folds(), "T019 folds: the old random.Random(20261203) split")
     same(c, "missed type", *pair_run(old, dev_bin, root, miss=("ornament",), noisy=("main-07",)))
@@ -360,6 +368,27 @@ def condition_cases(c, old, dev_bin, root):
         cleanup_temp(tmp)
 
 
+def raising_case(c, old, dev_bin, root):
+    """T015 (R8, condition 5): a planted raising statistic. The old side: stats.cluster_mean_t raises ZeroDivisionError
+    in the all-found case. The new side: `entry analyze` with the R8 test-mode throw hook (`__raise`) through the
+    runner's real Context.evidence. Both give Run's record not_run "analysis_error: ZeroDivisionError"."""
+    import entry_sim
+    saved = old.stats
+    tmp = Path(tempfile.mkdtemp(prefix="r7_e04_raise_"))
+    try:
+        old.stats = entry_sim.stats_raising(saved, "cluster_mean_t")
+        s = S(tmp / "old" / "run", root)
+        s.out_dir.mkdir(parents=True, exist_ok=True)
+        with mg286(MISSING, None):
+            rec_old = entry_sim.raised_record(lambda: old.analyze(s))
+        exits, rec_new = entry_sim.planted_raise("E04", dev_bin, tmp / "new")
+        c.expect(rec_old == "analysis_error: ZeroDivisionError" and rec_new == rec_old and exits == [1],
+                 f"T015 raising: same not_run record old {rec_old} new {rec_new} (analysis exits {exits})")
+    finally:
+        old.stats = saved
+        cleanup_temp(tmp)
+
+
 def describe_cases(c, old, dev_bin):
     code, e = tool(dev_bin, "entry", "describe", "--entry", "E04")
     k = {n: v["value"] for n, v in e["result"]["constants"].items()}
@@ -428,6 +457,7 @@ def main(argv=None) -> int:
         root = dev_root(root_tmp / "root")
         p_cases(c, old, a.dev_bin, root)
         condition_cases(c, old, a.dev_bin, root)
+        raising_case(c, old, a.dev_bin, root)
     finally:
         cleanup_temp(root_tmp)
     if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():

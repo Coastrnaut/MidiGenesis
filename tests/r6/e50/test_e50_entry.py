@@ -276,6 +276,27 @@ def condition_cases(c, old, dev_bin):
         cleanup_temp(tmp)
 
 
+def raising_case(c, old_path, dev_bin):
+    """T015 (R8, condition 5): a planted raising statistic. The old side: stats.cluster_mean_t raises ZeroDivisionError
+    in the support case. The new side: `entry analyze` with the R8 test-mode throw hook (`__raise`) through the
+    runner's real Context.evidence. Both give Run's record not_run "analysis_error: ZeroDivisionError"."""
+    import entry_sim
+    old = load(old_path, "e50_oracle_raise")
+    old.RESAMPLES = RES
+    old.stats = entry_sim.stats_raising(old.stats, "cluster_mean_t")
+    tmp = Path(tempfile.mkdtemp(prefix="r7_e50_raise_"))
+    try:
+        (tmp / "old").mkdir()
+        sim = OLDTEST.Sim(tmp / "old")
+        sim.root = dev_root(tmp / "old" / "root")
+        rec_old = entry_sim.raised_record(lambda: old.analyze(sim))
+        exits, rec_new = entry_sim.planted_raise("E50", dev_bin, tmp / "new")
+        c.expect(rec_old == "analysis_error: ZeroDivisionError" and rec_new == rec_old and exits == [1],
+                 f"T015 raising: same not_run record old {rec_old} new {rec_new} (analysis exits {exits})")
+    finally:
+        cleanup_temp(tmp)
+
+
 def describe_cases(c, old, dev_bin):
     code, e = tool(dev_bin, "entry", "describe", "--entry", "E50")
     k = {n: v["value"] for n, v in e["result"]["constants"].items()}
@@ -289,28 +310,57 @@ def describe_cases(c, old, dev_bin):
     c.expect(e["result"]["deviations"] == old.DEVIATIONS, "describe: the four method notes verbatim")
 
 
-def bounded_dry_runs(c, old_path, dev_bin):
-    """The old test's bounded real-binary dry run (three codes) on the three dev songs, old and new through the runner."""
+def bounded_dry_runs(c, old_path, dev_bin, full=False):
+    """The old test's bounded real-binary dry run (three codes) on the three dev songs, old and new through the runner.
+    full=True (T024, `--full-s`, never in ctest): the S class with the full code registry and RESAMPLES 200, old and
+    new compared field by field (contrasts included) and with `mg_evidence equiv compare --class S`."""
     recorded = json.loads((EP.REPO / freeze.FROZEN).read_text(encoding="utf-8"))["entries"]["E50"]
     frozen = json.dumps({"schema": freeze.SCHEMA, "runner_version": freeze.RUNNER_VERSION, "entries": {"E50": recorded},
                          "claim_table_rules": {"path": freeze.RULES, "sha256": None}}, indent=2)
     base = {f"{OLDTEST.SONGS}/{n}": (EP.REPO / "tests/fixtures/mgl/genres" / n).read_bytes() for n in DEV_SONGS}
     base.update({"scripts/experiments/validated_methods.json": None, "tests/r6/mgl/taxonomy/taxonomy.json": None,
                  "src/mgl/repair_turn.cpp": None, "include/midigenesis/mgl/repair_turn.h": None, freeze.FROZEN: frozen})
-    old_text = old_path.read_text(encoding="utf-8").replace("MAX_CODES = None", "MAX_CODES = 3")
-    runs = {}
+    old_text = old_path.read_text(encoding="utf-8")
+    if full:
+        line = "RESAMPLES = stats.BOOTSTRAP_RESAMPLES"
+        c.expect(old_text.count(line) == 1, "full S: the oracle has the RESAMPLES line to bound")
+        old_text, ov = old_text.replace(line, "RESAMPLES = 200"), {"RESAMPLES": 200}
+    else:
+        old_text, ov = old_text.replace("MAX_CODES = None", "MAX_CODES = 3"), {"MAX_CODES": 3}
+    runs, tables = {}, {}
+    work = Path(tempfile.mkdtemp(prefix="r7_e50_full_")) if full else None
     for side, extra in (("old", {"scripts/experiments/e50/analysis.py": old_text}),
-                        ("new", {"scripts/experiments/e50/test-overrides.json": json.dumps({"MAX_CODES": 3})})):
+                        ("new", {"scripts/experiments/e50/test-overrides.json": json.dumps(ov)})):
         with EP.EntryRoot("E50", dict(base, **extra)) as p:
-            r, res = p.run(dev_bin=dev_bin, timeout=1500)
+            r, res = p.run(dev_bin=dev_bin, timeout=14400 if full else 1500)
+            if full:
+                shutil.copytree(p.out, work / side)
             items = (p.out / "items.json").read_bytes() if (p.out / "items.json").is_file() else None
             calls = [x["args"] for x in p.attempts() if x.get("kind") == "call"]
+            man = json.loads((p.out / "manifest.json").read_text(encoding="utf-8")) if (p.out / "manifest.json").is_file() else {}
+            raw = RX.sha256((p.out / "raw.json").read_bytes()) if (p.out / "raw.json").is_file() else None
             runs[side] = (res, items, calls, r)
+            tables[side] = (man.get("raw_tables"), raw)
     (ro, io, co, r_old), (rn, inew, cn, r_new) = runs["old"], runs["new"]
+    # T025 (pinned raw table): the new run's manifest names raw.json in raw_tables with the file's sha256, as the old
+    # run's does (or both name no raw table: the three-code run stops not_estimable before the table)
+    (to, ho), (tn, hn) = tables["old"], tables["new"]
+    c.expect(to == tn and ho == hn and (hn is None or (tn or {}).get("raw.json") == hn),
+             f"dry run: raw_tables identical and naming raw.json with its sha256: old {to} {ho} new {tn} {hn}")
     c.expect(ro is not None and rn is not None and strip(ro) == strip(rn),
              f"dry run: old and new results identical: {ro} {rn} {r_new.stdout[-300:]} {r_new.stderr[-500:]}")
     c.expect(io is not None and io == inew, "dry run: items.json bytes identical (real validate replies)")
     c.expect(len(co) == len(cn) and len(cn) > 3, f"dry run: same number of studio calls ({len(co)} vs {len(cn)})")
+    if full:
+        code, env = tool(dev_bin, "equiv", "compare", work / "old", work / "new", "--class", "S", "--exclude", "overrides",
+                         "--exclude", "scripts_r6_sha256", "--out", work / "comparison.json")
+        res = (env or {}).get("result") or {}
+        c.expect(code == 0 and res.get("verdict") == "identical", f"full S: equiv compare {code} {json.dumps(res)[:1500]}")
+        print(f"full S: outcome {(rn or {}).get('outcome')}; codes {len(json.loads(inew or b'[]') or [])} items; "
+              f"contrasts {json.dumps((rn or {}).get('contrasts') or (rn or {}).get('primary'))[:600]}; "
+              f"equiv verdict {res.get('verdict')}; calls {len(co)} vs {len(cn)}")
+        cleanup_temp(work)
+        return
     c.expect((rn or {}).get("outcome") == "not_estimable" and "reachable codes" in (rn or {}).get("reason", ""),
              f"dry run: three codes -> not_estimable: {rn}")
 
@@ -331,10 +381,14 @@ def main(argv=None) -> int:
     text = NEW.read_text(encoding="utf-8")
     c.expect(source_problems(text) == [], f"step list 50-120 lines, no statistics: {source_problems(text)}")
     c.expect(source_problems(text + "\ndef contrast(x):\n    pass\n") == ["def contrast"], "source scan catches a planted function")
+    if "--full-s" in sys.argv:  # T024: one manual S run with the full code registry (never in ctest)
+        bounded_dry_runs(c, old_path, a.dev_bin, full=True)
+        return c.done()
     describe_cases(c, old, a.dev_bin)
     old.RESAMPLES = RES
     p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin)
+    raising_case(c, old_path, a.dev_bin)
     if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
         bounded_dry_runs(c, old_path, a.dev_bin)
     else:

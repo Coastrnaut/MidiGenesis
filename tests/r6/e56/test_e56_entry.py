@@ -19,6 +19,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,16 @@ import corpus  # noqa: E402
 import run_experiment as RX  # noqa: E402
 
 NEW = EP.REPO / "scripts" / "experiments" / "e56" / "analysis.py"
+# T020 (condition 9): real studio captures of the dry run (development plan, slot build, offline) under
+# tests/evidence/entries/e56/ with a sha256 manifest, written with --capture (never by ctest); every studio key
+# e56.cpp reads must be in one of them (EP.Captures).
+CAP = EP.Captures(HERE.parents[1] / "evidence" / "entries" / "e56")
+CAPTURE = "--capture" in sys.argv
+KEYS = [("corpus-read", "records.*.id"), ("corpus-read", "records.*.arm"), ("corpus-read", "records.*.prompt"),
+        ("corpus-read", "records.*.plan_file"), ("corpus-read", "records.*.seed"), ("corpus-read", "records.*.provider"),
+        ("corpus-read", "records.*.label"), ("corpus-read", "records.*.shares_plan_with"), ("snapshot", "output.written"), ("adherence", "plan_vs_brief.tempo.pass"),
+        ("adherence", "plan_vs_brief.metre.pass"), ("adherence", "realised_key.key"), ("adherence", "declared_key"),
+        ("lab-critique-loop", "refinement")]
 FILES = ("cells.json", "arms.json", "x8.json")
 
 
@@ -261,6 +272,7 @@ def condition_cases(c, old, dev_bin):
         ov.write_text(json.dumps({"X8_SEED": 1}), encoding="utf-8")
         code, env = analyze("dry", "--test-overrides", ov)
         c.expect(code != 0, f"no E56 constant is overridable (X8_SEED refused): {code} {env and env.get('error')}")
+        registered_cases(c, dev_bin, "E56", out, sim.root)
         code, env = tool(dev_bin, "entry", "analyze", "--entry", "E56", "--run", out, "--mode", "dry")
         c.expect(code == 2 and env["error"]["code"] == "entry.usage.root_required", "--root is required for E56")
         lines = [dict(x) for x in rec.lines]
@@ -276,6 +288,45 @@ def condition_cases(c, old, dev_bin):
         c.expect(strip(good) != strip(bad) and bad["secondary"]["arms"]["claude-direct-mgl"]["attributes"]["key"]["met"]
                  == good["secondary"]["arms"]["claude-direct-mgl"]["attributes"]["key"]["met"] - 1,
                  "planted differing case: a changed recorded realised key fails that cell's key")
+    finally:
+        cleanup_temp(tmp)
+
+
+def registered_cases(c, dev_bin, eid, out, root):
+    """T017: test overrides in registered mode exit 7 entry.refused.overrides_registered (the empty set too, since
+    E56 has no overridable constant), and `entry check-result` rejects a registered result carrying overrides (2 of 2
+    planted: mode registered, of_record true; a dry result with overrides is the control)."""
+    ov = out.parent / "empty-overrides.json"
+    ov.write_text("{}", encoding="utf-8")
+    code, env = tool(dev_bin, "entry", "analyze", "--entry", eid, "--run", out, "--mode", "registered", "--root", root,
+                     "--test-overrides", ov)
+    c.expect(code == 7 and env["error"]["code"] == "entry.refused.overrides_registered",
+             f"T017: test overrides in registered mode exit 7: {code} {env and env.get('error')}")
+    for name, doc, want in (("registered", {"mode": "registered", "of_record": False}, 5),
+                            ("of record", {"mode": "dry", "of_record": True}, 5),
+                            ("dry control", {"mode": "dry", "of_record": False}, 0)):
+        res = out.parent / "check-result.json"
+        res.write_text(json.dumps(dict(doc, entry=eid, outcome="support", overrides={"X": 1})), encoding="utf-8")
+        code, env = tool(dev_bin, "entry", "check-result", res)
+        ok = code == want and (want == 0 or env["error"]["code"] == "entry.validation.overrides_registered")
+        c.expect(ok, f"T017: check-result on a {name} result with overrides exits {want}: {code}")
+
+
+def raising_case(c, old_path, dev_bin):
+    """T015 (R8, condition 5): a planted raising statistic. The old side: the Hodges-Lehmann shift
+    (stats.hodges_lehmann) raises ZeroDivisionError on the old test's corpus. The new side: `entry analyze` with
+    the R8 test-mode throw hook (`__raise`) through the runner's real Context.evidence. Both give Run's record not_run "analysis_error: ZeroDivisionError"."""
+    import entry_sim
+    old = load(old_path, "e56_oracle_raise")
+    old.stats = entry_sim.stats_raising(old.stats, "hodges_lehmann")
+    tmp = Path(tempfile.mkdtemp(prefix="r7_e56_raise_"))
+    try:
+        (tmp / "old").mkdir()
+        sim = S(tmp / "old", OLDTEST.corpus_files(OLDTEST.default_cells()))
+        rec_old = entry_sim.raised_record(lambda: old.analyze(sim))
+        exits, rec_new = entry_sim.planted_raise("E56", dev_bin, tmp / "new")
+        c.expect(rec_old == "analysis_error: ZeroDivisionError" and rec_new == rec_old and exits == [1],
+                 f"T015 raising: same not_run record old {rec_old} new {rec_new} (analysis exits {exits})")
     finally:
         cleanup_temp(tmp)
 
@@ -303,6 +354,8 @@ def dry_runs(c, old_path, dev_bin):
     for side, extra in (("old", {"scripts/experiments/e56/analysis.py": old_path.read_text(encoding="utf-8")}), ("new", {})):
         with EP.EntryRoot("E56", dict(base, **extra)) as p:
             r, res = p.run(dev_bin=dev_bin, timeout=1500)
+            if CAPTURE and side == "new":
+                CAP.harvest("", p.out, [p.root, p.tmp, Path(dev_bin), EP.REPO, Path(tempfile.gettempdir())])
             got = {f: (p.out / f).read_bytes() if (p.out / f).is_file() else None for f in FILES}
             calls = [x["args"] for x in p.attempts() if x.get("kind") == "call"]
             runs[side] = (res, got, calls, r)
@@ -311,6 +364,20 @@ def dry_runs(c, old_path, dev_bin):
              f"dry run: old and new results identical: {str(ro)[:300]} {str(rn)[:300]} {r_new.stderr[-500:]}")
     c.expect(all(fo[f] == fn[f] and fo[f] is not None for f in FILES), "dry run: the three run files byte-identical")
     c.expect(len(kn) == len(ko) + 1, f"dry run: the old studio calls plus the declared corpus read ({len(ko)} vs {len(kn)})")
+
+
+def capture(old_path, dev_bin):
+    """T020: the real replies of the new side's dry run and the A4 critique loop on a development song."""
+    shutil.rmtree(CAP.folder, ignore_errors=True)
+    c = EP.Checks("capture")
+    dry_runs(c, old_path, dev_bin)
+    pop = EP.REPO / "tests/fixtures/mgl/genres/pop.mgl"  # the A4 refinement, not reached by the two-cell corpus
+    CAP.direct("", dev_bin, "lab-critique-loop", ["lab", "critique-loop", "--song", pop, "--compile-seed", 2026,
+                                                   "--seed", 2026, "--mode", "a1"], [EP.REPO, Path(dev_bin)])
+    CAP.write_manifest("real studio outputs on development inputs (slot Release build, offline): the replies of the "
+                       "E56 dry run on the old test's planted corpus with a development plan (test_e56_entry.py "
+                       "--capture) plus `lab critique-loop --mode a1` on a development song; "
+                       "absolute folders replaced by <capture>; calls.json names each file's argv and exit")
 
 
 def source_problems(text):
@@ -329,9 +396,15 @@ def main(argv=None) -> int:
     c.expect(source_problems(text) == [], f"step list 50-120 lines, no loader, verdicts or statistics: {source_problems(text)}")
     c.expect(source_problems(text + "\ndef pairing(a, b):\n    pass\n") == ["def pairing"],
              "source scan catches a planted function")
+    if CAPTURE:  # rewrite the real captures (dry run, plus the calls it does not make), then the manifest
+        capture(old_path, a.dev_bin)
+        return c.done()
+    CAP.check(c, "E56", "", KEYS)
+    CAP.check_planted(c, "E56", "", KEYS)
     describe_cases(c, old, a.dev_bin)
     p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin)
+    raising_case(c, old_path, a.dev_bin)
     if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
         dry_runs(c, old_path, a.dev_bin)
     else:
