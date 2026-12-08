@@ -102,6 +102,9 @@ max_tokens 4096 inferred from the census's 435 calls at 4096), effort medium wit
 (record 627 calls, 32.479964 USD; max_tokens 8192 inferred) last. The effort-medium pair alone exceeds the 80 USD
 remainder only if the price moved; the dry run decides.
 
+## Run requirements (research, 2026-12-08)
+Phase B may start before the freeze on main at or after 17c4a82bd: deviations.md item 23 (6d4cc7969) covers the whole cell grid, Qwen arms included, and allows a later build and model snapshot. Every run manifest records the generating commit and the full compiler version. Each run folder is copied off-tree (MidiGenesis-out) with its sha256 manifest the same day (item 23's prevention clause).
+
 ## Claude cost (Phase B)
 Worst cases from `--dry-run yes` (chore C33 price table) are filled in below before Phase B; the record's actual spend
 was 13.02 (MG-286), 0.93 (MG-642), 47.25 (MG-375) USD = 61.20 USD. Combined hard cap 80 USD. A source whose dry-run
