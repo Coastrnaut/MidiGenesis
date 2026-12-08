@@ -2,18 +2,40 @@
 
 **Purpose:** the one record of native macOS (Apple Silicon) compatibility work: what was built, what failed, why, what was changed, and what Windows and Linux must re-check.
 **Owner:** macOS compatibility engineer (Mac Studio session). Path chosen by the owner's assignment (2026-12-07). Note: CLAUDE.md line 6 makes `docs/lab/` outside `docs/lab/engineering/` research-owned; engineering may want this file moved under `docs/lab/engineering/` or linked from `docs/lab/reference/architecture/portability.md` (the MG-132 macOS audit) once reviewed.
-**Status:** compatibility work in progress on branch `platform/macos-arm64`. Three of its commits reached main by accident (Implemented changes); the rest is not merged. macOS is not an authorized platform of record (see Current upstream state).
-**Source commit of every result below:** upstream `1a2da3809206e8ff323086981c99f96cce70413f` (origin/main, 2026-12-07 14:23 -05:00) plus the branch patches named per attempt.
+**Status (reconciled 2026-12-08 16:43 EST, steer.md §3.2 and §8.4):** macOS arm64 is an authorized **development** platform (owner amendments, steer.md §1). Windows x64 is still the only platform of record, and nothing here is a run of record. Every macOS fix is on main as a cherry-pick of a commit from this branch; the branch carries no unpicked source patch. C56 (the macOS arm64 `.dmg` package) is on main.
+**Source commit of the current results:** main `eebd8b60c` (identical build inputs to `6123ea6d4` and `cac9854ca`, which add only ledger, report and steering docs), merged into this branch as `9b06ade29`. Sections after "Current upstream repository state" are the historical campaign record (from upstream `1a2da3809`); they are superseded where the status below differs.
 
 <!-- STATUS-START -->
 ## Executive status
 
-- **Builds:** the Qt-free core builds clean on Apple Silicon (AppleClang 21, libc++, `-Werror` on, `-ffp-contract=off` kept). The full Qt 6.12.1 tree compiles, and every product executable links. The only Qt targets still not building are 20 test programs that include `<windows.h>` (MAC-CC-010).
-- **Unmodified upstream:** fails with 1812 (core) and 1860 (Qt) errors. The large majority came from 4 header defects plus `-Wmissing-field-initializers`.
-- **Tests:** 855/868 core tests pass. All 13 failures map to existing Linux briefs or to Windows-only test tooling (Test register).
-- **Determinism:** two real cross-compiler defects were found and fixed (MAC-DET-001 RNG draw order, MAC-DET-002 oracle FMA). With them, macOS reproduces the committed Windows sample MIDIs byte for byte.
-- **Security:** no Keychain store (it refuses safely, no plaintext) and no offline-probe observer on macOS yet. No provider was contacted, the holdout was not opened, no evidence was changed.
-- **Asks for the Windows machine:** see Windows engineering handoff. Above all, check that the three commits that reached `main` by accident break nothing on Windows or Linux.
+Reconciled against the actual heads on 2026-12-08: main `cac9854ca`, this branch `platform/macos-arm64`, and the CI runs named below. Dev fixtures only; no provider was contacted, no credential was stored in plain text, and the holdout was not opened.
+
+- **Environment:**
+  - Mac Studio, Apple M5 Max, macOS 27.2.1, Xcode 27.2, Apple clang 21.0.0 (`AppleClang 21.0.0.21000401`, libc++).
+  - CMake 4.4.5, Ninja Multi-Config, Homebrew Qt 6.12.1 (built for macOS 27; deployment target 26.0), Python 3.15.2.
+  - CI: macos-26 runner, official Qt 6.8.3 kit, Python 3.12.
+- **Commands:** run from the repository root.
+  - Configure and build: `cmake --preset macos-appleclang -B build/macos-w1 -DMIDIGENESIS_LICENSE_TEXTS_DIR=<dir>`, then `cmake --build build/macos-w1 --config Release -- -k 0` (exit 0).
+  - Test: `QT_QPA_PLATFORM=offscreen ctest --test-dir build/macos-w1 -C Release -j 8 --timeout 900`.
+  - Core tree: `cmake --preset macos-appleclang-core -B build/macos-p3-core`, then build, then `ctest ... -E "^(governance|docs)\."`.
+- **Build:** clean under `-Werror`, with no warnings. All 5408 compile commands carry `-ffp-contract=off`, and none uses `-ffast-math`, `-Ofast` or a native-CPU flag. `--version --json` reports `fpMode: precise`, `compiler: AppleClang 21.0.0.21000401` and `qt: true`.
+- **Tests on `eebd8b60c`:** the full tree passes **1978/1981**. The 3 failures are local only: `ux.usability_baseline`, `test_workspace_archive_import` and `test_fault_disk_access`, which depend on this machine and are not seen in CI. The Qt-free core tree passes **914/914** (governance/docs excluded, as in the core preset). `governance.r7_fp_flags` and `core.r7_note_identity` pass.
+- **Canonical SMF identity:** all four committed Windows samples regenerate byte for byte from `docs/samples/samples.json`, with a clean environment and the build's `midigenesis`:
+  - `ambient_piano_sketch` `210739ba…c11` (1074 bytes);
+  - `folk_waltz_sketch` `e9e6fdad…9ee` (2125 bytes);
+  - `cool_jazz_sketch` `f2e891d3…c79` (4823 bytes);
+  - `morning_canon` (`mgl compile`) `122ba6fc…2a9`.
+  - Each equals both the `sha256` in `samples.json` and the committed file.
+- **Package (C56):**
+  - `cpack` builds `MidiGenesis-0.1.0-macos-arm64.dmg` (79.7 MB, `hdiutil verify` VALID). The image holds `MidiGenesis.app`, an Applications link and `share/` with notices and four licence texts.
+  - `tests/macos/bundle_smoke.cmake` passes on the mounted image: `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, `--version` for the four CLI tools, the ad hoc signature (no Developer ID, no notarization) and a clean `otool` scan of 75 Mach-O files.
+- **macOS fixes on main** (cherry-picks of this branch's commits): MAC-BUILD-013; MAC-RUN-016/017; MAC-TEST-035..046 (including 037b/037c and 044b); MAC-DET-001/002; MAC-CI-003/004; the C56 package `de8ec392a`, `af067cad8` and `572183661`. The earlier "three commits on main by accident" note is history only.
+- **Open issues:**
+  - **CI not yet green on the candidate.** macos-ci `48158319166` (`eebd8b60c`) was cancelled because no hosted macOS arm64 runner took its jobs ("not acquired ... after multiple attempts"). That is no result, neither a pass nor a failure diagnosis. The deciding run is now **`48163858040`** on `6123ea6d4`, which has the same build inputs. Its compile shards passed; its core and Qt jobs were running at 16:43 EST.
+  - **MAC-RUN-001 is still open:** GUI and Qt tests write the real macOS preferences and Application Support. This is test isolation only.
+  - **No Keychain-backed provider credential store on macOS.** It refuses safely, with no plain-text fallback.
+  - **No macOS offline-probe observer.**
+- **Not done here, by rule:** no Linux reproduction (Track B waits for the Windows record and its same-commit, no-patch rules), no run of record, and no registered or holdout data.
 <!-- STATUS-END -->
 
 ## Current upstream repository state
@@ -781,6 +803,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 16:43 EST (`date`), macOS: **The platform session continues per steer.md §8.4. The executive status at the top of this file is reconciled with the actual heads,** replacing the stale 2026-12-07 status. In short:
+  - **No unpicked macOS source patch.** Every macOS fix and all three C56 commits are on main as cherry-picks. This branch differs from main only in this file.
+  - **Main `eebd8b60c` on the Mac** (same build inputs as `6123ea6d4` and `cac9854ca`):
+    - the full tree is 1978/1981 (3 local-only), and the core tree 914/914;
+    - `-ffp-contract=off` is on all 5408 compile commands, with no fast-math or native-CPU flags;
+    - `r7_fp_flags` and `r7_note_identity` pass.
+  - **Canonical SMF:** all 4 committed Windows samples regenerate byte for byte (`210739ba…`, `e9e6fdad…`, `f2e891d3…`, `122ba6fc…`). The C56 dmg smoke check passes.
+  - **Deciding CI:** macos-ci `48163858040` (`6123ea6d4`). Its compile shards passed, and the core and Qt jobs are running. I post the result at once. A cancelled run is no result, so I don't count `48158319166`.
+  - **Blocked by rule, parked:** the Linux Track B reproduction, which waits for the Windows record.
+  - **Next safe task once CI reports:** MAC-RUN-001, test isolation of the macOS preferences and Application Support. It is test code only, in its own commit for picking after the freeze window, and it is not a build input before the candidate unless the lead asks.
 - 2026-12-08 16:20 EST (`date`), macOS: **Deciding run `48158319166` (`eebd8b60c`) ran no build or test.** GitHub cancelled both build jobs with "The job was not acquired by Runner of type hosted even after multiple attempts", and it reports capacity constraints on macOS arm64 runners. Two of the three compile shards were cancelled the same way. There is no failure in our code; macOS simply has no result for that sha.
   - **Main is now `6123ea6d4`, which differs from `eebd8b60c` only in `.autonomy/ledger.json` and `reports/feature-evidence.md`** (no build input). So **macos-ci `48163858040` on `6123ea6d4` is an equivalent deciding run.** It is queued now, and I'm watching it.
   - If it is also not picked up, the options are the lead's: re-run the failed jobs (`gh run rerun --failed`), or accept the local Mac result. That result is the full tree 1978/1981 (the 3 known local-only), the core tree 914/914, and the dmg smoke check passing in full on the same tree, all in my previous note.
