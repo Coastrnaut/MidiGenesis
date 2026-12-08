@@ -9,24 +9,24 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 ## Phase 1: Setup
 
-- [ ] T001 Oracle export fixture `evidence.r7_oracle_m8` at 6e8d4b0bd81a80f8a7fb41328415fbc746e38094 for `scripts/experiments` in tests/evidence/entries/m8/CMakeLists.txt, included from tests/evidence/entries/CMakeLists.txt
-- [ ] T002 Shared C++ helpers (truthiness, catalog ids, object builder, not_estimable, text run file, ordered dict) in tools/evidence/entries/m8common.h and tools/evidence/entries/m8common.cpp, added to tools/evidence/CMakeLists.txt
-- [ ] T003 Shared harness helpers (oracle loading, two simulated contexts, describe census, override refusals, result check, failure paths, source check, failing-verdict plant) in tests/r6/runner/entry_m8.py
-- [ ] T004 One honesty-reasons entry for the six harnesses in tests/r6/end_user_paths/honesty-reasons.json
+- [x] T001 Oracle export fixture `evidence.r7_oracle_m8` at 6e8d4b0bd81a80f8a7fb41328415fbc746e38094 for `scripts/experiments` in tests/evidence/entries/m8/CMakeLists.txt, included from tests/evidence/entries/CMakeLists.txt
+- [x] T002 Shared C++ helpers (truthiness, catalog ids, object builder, not_estimable, text run file, ordered dict) in tools/evidence/entries/m8common.h and tools/evidence/entries/m8common.cpp, added to tools/evidence/CMakeLists.txt
+- [x] T003 Shared harness helpers (oracle loading, two simulated contexts, describe census, override refusals, result check, failure paths, source check, failing-verdict plant) in tests/r6/runner/entry_m8.py
+- [x] T004 One honesty-reasons entry for the six harnesses in tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational
 
-- [ ] T005 Registration pattern for each entry: declaration in tools/evidence/entries/entry.h, allEntries() line in tools/evidence/entries/entry.cpp, source in tools/evidence/CMakeLists.txt, `research.r7_equiv_eNN`, `_failing_verdict` and the oracle wiring of `research.r6_eNN` in tests/evidence/entries/m8/CMakeLists.txt
+- [x] T005 Registration pattern for each entry: declaration in tools/evidence/entries/entry.h, allEntries() line in tools/evidence/entries/entry.cpp, source in tools/evidence/CMakeLists.txt, `research.r7_equiv_eNN`, `_failing_verdict` and the oracle wiring of `research.r6_eNN` in tests/evidence/entries/m8/CMakeLists.txt
 
 ## Phase 3: User Story 1 - E34 injection containment (P1)
 
 **Independent test**: `research.r7_equiv_e34` and `research.r6_e34` pass.
 
-- [ ] T006 [US1] E34 analysis (catalog gate, three arm reports, tallies, cases.jsonl, outcome) in tools/evidence/entries/e34.cpp
-- [ ] T007 [US1] E34 step list in scripts/experiments/e34/analysis.py (50-120 lines)
-- [ ] T008 [US1] Old test load path to the oracle in tests/r6/e34/test_e34.py
-- [ ] T009 [US1] Harness (every planted case of the old test, failure paths, describe census, real built-in corpus capture) in tests/r6/e34/test_e34_entry.py
-- [ ] T010 [US1] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e34.md
+- [x] T006 [US1] E34 analysis (catalog gate, three arm reports, tallies, cases.jsonl, outcome) in tools/evidence/entries/e34.cpp
+- [x] T007 [US1] E34 step list in scripts/experiments/e34/analysis.py (50-120 lines)
+- [x] T008 [US1] Old test load path to the oracle in tests/r6/e34/test_e34.py
+- [x] T009 [US1] Harness (every planted case of the old test, failure paths, describe census, real built-in corpus capture) in tests/r6/e34/test_e34_entry.py
+- [x] T010 [US1] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e34.md
 
 ## Phase 4: User Story 2 - E35 schema fuzz census (P1)
 

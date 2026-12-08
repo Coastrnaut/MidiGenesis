@@ -83,6 +83,7 @@ EntryDef e48Entry();  // MG-940 (M4)
 EntryDef e49Entry();  // MG-940 (M4)
 EntryDef e42Entry();  // MG-941 (M4)
 EntryDef e47Entry();  // MG-941 (M4)
+EntryDef e34Entry();  // MG-949 (M8)
 
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
