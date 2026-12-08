@@ -49,9 +49,9 @@ OLDTEST = load(HERE / "test_e56.py", "e56_old_test")  # Sim, corpus_files, defau
 
 
 class S(OLDTEST.Sim):
-    """The old simulator: snapshot results carry `sha256` and `written` as the real command's do (studio_core.cpp
-    snapshot output); check lines and the brief bytes recorded; `a4_crash` names A4 song stems whose refinement
-    crashes."""
+    """The old simulator: snapshot results carry `output.sha256` and `output.written` as the real command's do
+    (studio_core.cpp snapshot output object); check lines and the brief bytes recorded; `a4_crash` names A4 song
+    stems whose refinement crashes."""
 
     def __init__(self, tmp, files, a4_crash=(), **kw):
         super().__init__(tmp, files, **kw)
@@ -69,8 +69,8 @@ class S(OLDTEST.Sim):
         code, env = super().studio(config, program, args, **kw)
         if args[0] == "snapshot" and code == 0:
             out = Path(args[args.index("--out") + 1])
-            env["result"] = {"format": "smf", "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
-                             "written": True}
+            env["result"] = {"output": {"format": "mid", "bytes": out.stat().st_size, "written": True,
+                                        "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}}
         return code, env
 
 
@@ -212,7 +212,7 @@ def mutating(pred, change):
 
 def condition_cases(c, old, dev_bin):
     for name, cmd, change, key in (
-            ("snapshot written", "snapshot", lambda e: e["result"].pop("written"), "written"),
+            ("snapshot written", "snapshot", lambda e: e["result"]["output"].pop("written"), "written"),
             ("adherence plan_vs_brief", "adherence", lambda e: e["result"].pop("plan_vs_brief"), "plan_vs_brief"),
             ("adherence tempo pass", "adherence", lambda e: e["result"]["plan_vs_brief"]["tempo"].pop("pass"), "pass"),
             ("adherence realised_key.key", "adherence", lambda e: e["result"]["realised_key"].pop("key"), "key"),

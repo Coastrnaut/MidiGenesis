@@ -297,9 +297,10 @@ struct E58 {
             return {"excluded:exit " + std::to_string(code), std::nullopt};
         }
         if (code != 0) return {"refused:exit " + std::to_string(code), std::nullopt};
-        const Json& res = needObject(*r.env, "result", "", r.path);  // S U6: required on the --out path
-        const Json& written = need(res, "written", "result", r.path);
-        const Json& sha = needString(res, "sha256", "result", r.path);
+        // research U6: required on the --out path, under result.output (studio_core.cpp:327-331 builds that object)
+        const Json& res = needObject(needObject(*r.env, "result", "", r.path), "output", "result", r.path);
+        const Json& written = need(res, "written", "result.output", r.path);
+        const Json& sha = needString(res, "sha256", "result.output", r.path);
         if (!truthy(written)) return {"refused:exit 0", std::nullopt};
         return {"observed", sha.asString()};
     }

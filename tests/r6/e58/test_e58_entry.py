@@ -49,8 +49,8 @@ OLDTEST = load(HERE / "test_e58.py", "e58_old_test")  # Sim, corpus_files, PLANS
 
 
 class S(OLDTEST.Sim):
-    """The old simulator: snapshot results carry `sha256` and `written` as the real command's do (studio_core.cpp
-    snapshot output); check lines recorded; `refuse` (stem, seed) refuses a realisation; `fail` names commands that
+    """The old simulator: snapshot results carry `output.sha256` and `output.written` as the real command's do
+    (studio_core.cpp snapshot output object); check lines recorded; `refuse` (stem, seed) refuses a realisation; `fail` names commands that
     exit 2; `drop` removes a required key from every answer of a command (condition 10)."""
 
     def __init__(self, tmp, files, refuse=None, fail=(), **kw):
@@ -68,8 +68,8 @@ class S(OLDTEST.Sim):
         code, env = super().studio(config, program, args, **kw)
         if args[0] == "snapshot" and code == 0:
             out = Path(args[args.index("--out") + 1])
-            env["result"] = {"format": "smf", "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
-                             "written": True}
+            env["result"] = {"output": {"format": "mid", "bytes": out.stat().st_size, "written": True,
+                                        "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}}
         return code, env
 
 
@@ -211,8 +211,8 @@ def mutating(pred, change):
 
 def condition_cases(c, old, dev_bin):
     for name, cmd, change, key in (
-            ("snapshot sha256", "snapshot", lambda e: e["result"].pop("sha256"), "sha256"),
-            ("snapshot written", "snapshot", lambda e: e["result"].pop("written"), "written"),
+            ("snapshot sha256", "snapshot", lambda e: e["result"]["output"].pop("sha256"), "sha256"),
+            ("snapshot written", "snapshot", lambda e: e["result"]["output"].pop("written"), "written"),
             ("metrics values", "metrics", lambda e: e["result"].pop("values"), "values"),
             ("adherence score_vs_plan", "adherence", lambda e: e["result"].pop("score_vs_plan"), "score_vs_plan")):
         _, (rn, _, rec, _, _) = pair_run(old, dev_bin, mutate=mutating(lambda a, cmd=cmd: a[0] == cmd, change))
@@ -264,7 +264,7 @@ def condition_cases(c, old, dev_bin):
         snap = next(x for x in lines if x["argv"][2] == "snapshot")
         p = out / snap["path"]
         env = json.loads(p.read_bytes())
-        env["result"]["sha256"] = "f" * 64
+        env["result"]["output"]["sha256"] = "f" * 64
         data = json.dumps(env).encode("utf-8")
         p.write_bytes(data)
         snap["sha256"] = hashlib.sha256(data).hexdigest()

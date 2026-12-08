@@ -296,7 +296,7 @@ struct E56 {
                 if (crashed(s)) {
                     exclude(id, crashText(s));
                     st = "excluded";
-                } else if (s.exit.asInt() != 0 || !truthy(need(needObject(*s.env, "result", "", s.path), "written", "result", s.path))) {
+                } else if (s.exit.asInt() != 0 || !truthy(need(needObject(needObject(*s.env, "result", "", s.path), "output", "result", s.path), "written", "result.output", s.path))) {
                     st = "refused";
                 } else {
                     const Rec ad = pop("adherence", id);
