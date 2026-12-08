@@ -339,7 +339,7 @@ std::vector<std::string> numberLines(const fs::path& file) {
     return out;
 }
 
-bool exists(const fs::path& p) {
+bool present(const fs::path& p) {
     std::error_code ec;
     return fs::exists(p, ec);
 }
@@ -420,9 +420,9 @@ void caseRender(Ctx& c) {
     auto refused = [&](const std::string& label, int code, const fs::path& root_, const fs::path& ftFile) {
         const fs::path o = c.tmp / ("out-" + label);
         const auto x = tables(c, root_, o, ftFile);
-        rep.check(x.code() == code && !exists(o), "TBL-012",
+        rep.check(x.code() == code && !present(o), "TBL-012",
                   label + ": exit " + std::to_string(x.code()) + " (want " + std::to_string(code) + "), wrote " +
-                      (exists(o) ? "True" : "False") + ": " + x.r.err);
+                      (present(o) ? "True" : "False") + ": " + x.r.err);
     };
     refused("no-family-table", 3, root, ft / "missing.json");
     const std::vector<std::pair<std::string, std::function<void(const std::string&, JsonValue&)>>> muts = {
@@ -595,7 +595,7 @@ void caseAllOutcomes(Ctx& c) {
     mgh::writeBytes(mock / "result.json", "{\"entry\": \"E99\", \"outcome\": \"support\", \"mock\": true}");
     mgh::writeBytes(mock / "manifest.json", "{\"outcome\": \"support\"}");
     const auto x = tables(c, root, c.tmp / "out-mock", ft / "family-table.json");
-    rep.check(x.code() == 5 && !exists(c.tmp / "out-mock"), "TBL-035",
+    rep.check(x.code() == 5 && !present(c.tmp / "out-mock"), "TBL-035",
               "a mock pipeline result became a row: " + std::to_string(x.code()));
 }
 

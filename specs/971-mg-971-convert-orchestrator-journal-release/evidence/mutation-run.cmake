@@ -31,6 +31,7 @@ function(mirror name)
     file(COPY "${ROOT}/docs/lab/engineering/rounds/round6/claim-table-rules.md"
          DESTINATION "${_m}/docs/lab/engineering/rounds/round6")
     file(COPY "${ROOT}/docs/lab/round6/experiments-r6.md" DESTINATION "${_m}/docs/lab/round6")
+    file(COPY "${ROOT}/tools/evidence" DESTINATION "${_m}/tools")  # RLC-024 and EBC scans read the tool sources
     foreach(_d release evidence_build pipeline/reproduce hb)
         if(EXISTS "${ROOT}/tests/r6/${_d}")
             get_filename_component(_parent "${_m}/tests/r6/${_d}" DIRECTORY)
@@ -75,7 +76,8 @@ if(AREA MATCHES "^(pipeline|journal|release)$")
 endif()
 # US2 mirrors (release, evidence_build):
 #   r_ok / e_ok  unchanged copies (e_ok a git checkout: the live checks answer pre_freeze there)
-#   e_nogit      unchanged copy that is no git checkout (the live checks cannot read the history)
+#   e_rec        git checkout with a planted malformed evidence-build record (the live checks answer neither ok nor
+#                pre_freeze)
 #   x_ok0        evidence.py replaced by a stand-in exiting 0 with no output (git checkout)
 #   x_fail5      evidence.py replaced by a stand-in exiting 5 (git checkout)
 #   e_scan       evidence.py carrying a sealed-holdout folder name in a comment (git checkout)
@@ -87,7 +89,7 @@ sys.exit(0)
 ")
 endif()
 if(AREA STREQUAL "evidence_build")
-    foreach(_n e_ok e_nogit x_ok0 x_fail5 e_scan)
+    foreach(_n e_ok e_rec x_ok0 x_fail5 e_scan)
         mirror(${_n})
     endforeach()
     file(WRITE "${WORK}/x_ok0/scripts/experiments/evidence.py" "import sys
@@ -102,7 +104,9 @@ sys.exit(5)
     file(APPEND "${WORK}/e_scan/scripts/experiments/evidence.py" "
 # planted: ${_needle}
 ")
-    foreach(_n e_ok x_ok0 x_fail5 e_scan)
+    file(WRITE "${WORK}/e_rec/docs/lab/engineering/rounds/round6/evidence-build.json" "{\"schema\": \"planted\"}
+")
+    foreach(_n e_ok e_rec x_ok0 x_fail5 e_scan)
         git_commit("${WORK}/${_n}")
     endforeach()
 endif()

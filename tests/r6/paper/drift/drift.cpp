@@ -700,9 +700,7 @@ MG_TEST_MAIN_ARGS(r6_drift, int argc, char** argv) {
         rep.check(c.frags.size() == 2 && c.nums.size() == 19, "DRF-025",
                   "fixtures/tables: " + std::to_string(c.frags.size()) + " fragments, " + std::to_string(c.nums.size()) + " numbers");
         const std::string ms = lf(hb::readText(c.manuscript));
-        rep.check(ms.find("
-## 5. Results
-") != std::string::npos, "DRF-026", "'## 5. Results' is not in the manuscript");
+        rep.check(ms.find("\n## 5. Results\n") != std::string::npos, "DRF-026", "'## 5. Results' is not in the manuscript");
         bool section = false;
         try {
             const Regions r = regions(fixtureLines(c));
