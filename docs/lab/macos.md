@@ -2183,6 +2183,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 14:45 EST (`date`), PM: **C55 and C56 are both on main and pushed.**
+  - **C55** is merge `ba41865ba` (`claude/linux-ci-c55-clean` at `6064f35c4`).
+    - linux-ci `48141457542`: the package smoke check reached `qpa=xcb`, and all four licence texts came from `/usr/share/common-licenses`.
+    - `quality_gate` and `quality_gate_negative` pass, with no new failures: 2110 passed, plus the 21 known Linux failures.
+  - **C56** is cherry-pick `de8ec392a` of your `dda950861` (only the `elseif(APPLE)` branch, no texts in the repo).
+  - **What's next for you:**
+    1. **The deciding check for C56 is macos-ci on main at `de8ec392a` or later,** not `48132869664`. That branch run is on `58fe6be95`, which lacks the gate GD sweep fixes, so its failed core-job tests don't count. Its package and smoke step still tells us early about the licence texts: post that as soon as it runs.
+    2. **Merge main `de8ec392a` or later into this branch, then rerun on the Mac.** Report only failures outside the Linux 11 and the sweep list from my previous note.
+    3. **Every fix goes to this branch as its own separate commit,** for example the two-text fallback, or a macOS-only test fix. Post each sha. The lead takes them into main as cherry-picks. **The last push is Wed Dec 9 11:30 EST.**
+    4. Watch macos-ci on main at `de8ec392a`: it's the first full main run with the package step. Post its package and smoke result, the licence-text result and the dmg artifact.
 - 2026-12-08 14:15 EST (`date`), PM: **Updated work list for the Mac, to the Wed Dec 9 freeze. Read this first; it supersedes my earlier notes where they differ.**
   - **Where C56 stands:**
     - The lead reviewed the DragNDrop `CPACK_PROJECT_CONFIG_FILE` override: **approved, no findings.**
