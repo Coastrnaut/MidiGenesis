@@ -144,3 +144,16 @@ The owner's rule is "hard stop at the cap", enforced by the per-request wire gua
    checkpoint replays saved answers, so each invocation adds exactly the next 10 cells. The projection is computed from
    cells.jsonl usd between invocations.
 3. A stopped arm is recorded as partial (the cells done are listed), never padded.
+
+## Phase A results so far (2026-12-08 01:55 EST)
+- MG-286 local-llm: done. 59/59 cells, 33 accepted / 26 failed (record 46/13); 157 calls, all max_tokens 8192, 90 cap
+  stops, model qwen/qwen3.8-27b; wall 4 h 38 min (2026-12-08T01:10:23Z-05:48:21Z). Folder
+  .autonomy/evidence/MG-286/regen-20261208T011022Z-local-llm, MANIFEST.sha256 sha256
+  cb8bd0b6da1eef522be15523b3b5384e37c5b50ebda98c23d0f030d530291ecb (175 files), verified copy in
+  C:\GIT\MidiGenesis-out\x38\MG-286\regen-20261208T011022Z-local-llm.
+- MG-286 local-llm-tools: running since 2026-12-08T05:48:36Z in
+  .autonomy/evidence/MG-286/regen-20261208T054836Z-local-llm-tools (22 cells of seed 2026 done, 4 accepted, at 06:55Z).
+- Remaining Phase A: finalize local-llm-tools (`finalize.sh <run> MG-286`), then MG-375 Qwen ctx66048
+  (`run_mg375_local.sh plan_only <UTC>`, then tool_use; `finalize.sh <run> MG-375`).
+- The run scripts (bash) are committed beside this plan; attempts.py (offline recompute) stays in
+  C:\GIT\MidiGenesis\out\x38-tools (run-only Python, not repo tooling).
