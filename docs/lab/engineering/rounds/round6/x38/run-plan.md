@@ -131,3 +131,16 @@ start on that per-request guard instead of the per-source worst case is for the 
   request: 8192 max_tokens, 131 s, cap stop with 8128 reasoning tokens (the record had 327 local cap stops).
 - Run scripts: run_mg286_local.sh, run_mg375_local.sh, finalize.sh (bash) and attempts.py (offline recompute) in
   C:\GIT\MidiGenesis\out\x38-tools; copies of the bash scripts are committed beside this plan at the end of Phase A.
+
+## Phase B spend rule for claude-tools (lead decision, 2026-12-08; the lead's pre-check, not an owner rule)
+The owner's rule is "hard stop at the cap", enforced by the per-request wire guard. On top of it:
+1. claude-direct-mgl runs under the per-source dry-run worst-case check (41.73 USD fits).
+2. claude-tools runs on the per-request wire guard (the cap is never crossed) plus a spend projection. After the first
+   10 cells and every 10 cells after that: projection = spent / cells done x 55. If spent so far plus the projection
+   would exceed (remaining cap - 15 USD reserved for MG-642 and MG-375), the arm stops cleanly at that cell boundary and
+   is reported. Never mid-cell; an uncertain request is never resent.
+   Mechanism (no code change): the arm runs in invocations of 10 cells into the same sub-run folder, `--prompts 10`,
+   then 20, then 30 for seed 2026 and 10, 20, 25 for seed 7. The bench skips cells already in cells.jsonl, and the
+   checkpoint replays saved answers, so each invocation adds exactly the next 10 cells. The projection is computed from
+   cells.jsonl usd between invocations.
+3. A stopped arm is recorded as partial (the cells done are listed), never padded.
