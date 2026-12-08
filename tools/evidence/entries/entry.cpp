@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <stdexcept>
 
 namespace mgevidence::entries {
 
@@ -133,13 +134,33 @@ Command analyzeCommand() {
     c.name = "entry analyze";
     c.summary = "run an entry analysis over the recorded inputs of one run folder (steps.json, MG-909 listing)";
     c.schema = kAnalyzeSchema;
-    c.usage = "--entry Exx --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --run DIR --mode dry|registered [--root DIR] [--stage NAME] [--code C] [--test-overrides FILE]";
+    c.valueOptions = {"entry", "run", "mode", "test-overrides", "root", "stage", "code"};
     c.run = [](const Args& a) {
         EntryInput in;
         std::optional<RecordedInputs> recorded;
         const EntryDef& e = loadInput(a, in, recorded);
-        EntryOutput out = e.analyze(in);
+        if (const auto root = a.value("root")) in.root = fs::absolute(pathFromUtf8(*root)).lexically_normal();
+        else if (e.needsRoot)
+            throw EvidenceError(kExitUsage, "entry.usage.root_required", "--root is required for " + e.id);
+        if (const auto stage = a.value("stage")) in.stage = *stage;
+        if (in.stage != "full" && std::find(e.stages.begin(), e.stages.end(), in.stage) == e.stages.end())
+            throw EvidenceError(kExitUsage, "entry.usage.stage", "--stage " + in.stage + ": no stage of that name for " + e.id);
+        if (const auto code = a.value("code")) in.code = *code;
+        EntryOutput out;
+        try {
+            out = e.analyze(in);
+        } catch (const EvidenceError&) {
+            throw;
+        } catch (const AnalysisError& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", ex.type + ": " + ex.what());
+        } catch (const std::overflow_error& ex) {  // R8: Python's names for the C++ exceptions of the stats port
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("OverflowError: ") + ex.what());
+        } catch (const std::domain_error& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        } catch (const std::invalid_argument& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        }
         if (!in.overrides.isNull()) out.result["overrides"] = in.overrides;
         mg::Json r = mg::Json::object();
         r["schema"] = mg::Json(kAnalyzeSchema);
@@ -164,9 +185,12 @@ Command stepCommand() {
     c.name = "entry step";
     c.summary = "answer one call-plan question of an entry from the recorded inputs so far (no run file, no result)";
     c.schema = kStepSchema;
-    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "step", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]"
+              " | --entry E64|E44 --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]";
+    c.valueOptions = {"entry", "step", "run", "mode", "run-id", "test-overrides"};
+    c.listOptions = {"call"};  // M3 (MG-938, MG-939): E64 and E44 steps over the recorded calls named by --call
     c.run = [](const Args& a) {
+        if (const auto id = a.value("entry"); id && m3HasSteps(findEntry(*id).id)) return runM3Step(a);  // m3step.cpp
         EntryInput in;
         std::optional<RecordedInputs> recorded;
         const EntryDef& e = loadInput(a, in, recorded);
@@ -234,6 +258,13 @@ const std::vector<EntryDef>& allEntries() {
         e49Entry(),
         e42Entry(),
         e47Entry(),
+        e03Entry(),  // M3
+        e64Entry(),  // M3
+        e01Entry(),  // M3
+        e07Entry(),  // M3
+        e44Entry(),  // M3
+        e05Entry(), e08Entry(), e09Entry(), e11Entry(), e10Entry(),  // M6 (MG-945, MG-946)
+        e39Entry(), e32Entry(), e50Entry(), e04Entry(), e58Entry(), e56Entry(),  // M5 (MG-942..944)
         e13Entry(), e60Entry(), e14Entry(), e15Entry(), e26Entry(),  // M7 (MG-947/948)
     };
     return all;

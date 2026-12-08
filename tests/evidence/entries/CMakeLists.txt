@@ -102,4 +102,109 @@ if(Python3_EXECUTABLE)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941)
+include("${CMAKE_CURRENT_LIST_DIR}/m3/CMakeLists.txt")  # Round 7 M3 (MG-938, MG-939)
+include("${CMAKE_CURRENT_LIST_DIR}/m6/CMakeLists.txt")  # Round 7 M6 (MG-945, MG-946)
+
+# Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
+# chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.
+set(MG_R7_ORACLE_M5_REV 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)  # main before the M5 rewrites (MG-942..944)
+foreach(_e e39 e32 e50 e58 e56)
+    set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
+    add_test(NAME evidence.r7_oracle_${_e}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M5_REV}
+                     "-DOUT=${MG_R7_ORACLE_${_e}}" -DPATH=scripts/experiments/${_e} "-DREPO=${PROJECT_SOURCE_DIR}"
+                     -DNAME=r7_oracle_${_e} -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+    set_tests_properties(evidence.r7_oracle_${_e} PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_${_e}
+                         PASS_REGULAR_EXPRESSION "r7_oracle_${_e}: OK")
+endforeach()
+# MG-943 E04: exported at main 99dda71f1 (after chore C36's refused-plantings listing, E04's last change c6a0699ac).
+set(MG_R7_ORACLE_E04_REV 99dda71f1ebf17ad19cbc2432b65c1cd21e594d8)
+set(MG_R7_ORACLE_e04 "${CMAKE_BINARY_DIR}/evidence/r7-oracle/e04")
+add_test(NAME evidence.r7_oracle_e04
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_E04_REV}
+                 "-DOUT=${MG_R7_ORACLE_e04}" -DPATH=scripts/experiments/e04 "-DREPO=${PROJECT_SOURCE_DIR}"
+                 -DNAME=r7_oracle_e04 -P "${CMAKE_CURRENT_LIST_DIR}/oracle_export.cmake")
+set_tests_properties(evidence.r7_oracle_e04 PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_e04
+                     PASS_REGULAR_EXPRESSION "r7_oracle_e04: OK")
+if(Python3_EXECUTABLE)
+    if(TEST research.r6_e04)  # MG-943
+        set_property(TEST research.r6_e04 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e04)
+        set_property(TEST research.r6_e04 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e04}")
+    endif()
+    if(TEST research.r6_e39)
+        set_property(TEST research.r6_e39 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e39 r7_oracle_e32)
+        set_property(TEST research.r6_e39 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39}"
+                     "MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}")
+    endif()
+    if(TEST research.r6_e32)
+        set_property(TEST research.r6_e32 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e32 r7_oracle_e04)
+        set_property(TEST research.r6_e32 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
+                     "MG_R7_ORACLE_E04=${MG_R7_ORACLE_e04}")
+    endif()
+    # MG-942: tests/r6/runner/entry_plant.py raw_table_checks() loads E39's declaration() from the E39 oracle
+    foreach(_t research.r6_e02 research.r6_e10 research.r6_e17 research.r6_e29 research.r6_e31 research.r6_e43
+               research.r6_e47 research.r6_e50)
+        if(TEST ${_t})
+            set_property(TEST ${_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e39)
+            set_property(TEST ${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE_E39=${MG_R7_ORACLE_e39}")
+        endif()
+    endforeach()
+    if(TEST research.r6_e58)  # MG-944
+        set_property(TEST research.r6_e58 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e58)
+        set_property(TEST research.r6_e58 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e58}")
+    endif()
+    if(TEST research.r6_e56)  # MG-944
+        set_property(TEST research.r6_e56 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e56)
+        set_property(TEST research.r6_e56 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e56}")
+    endif()
+    if(TEST research.r6_e50)  # MG-943
+        set_property(TEST research.r6_e50 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e50)
+        set_property(TEST research.r6_e50 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}")
+    endif()
+    # MG-942: old analysis vs step list + `mg_evidence entry analyze` (E39 on the old test's planted roots, S; E32 on
+    # every simulated studio case of the old test recorded as MG-909 files, P). mg_evidence only, no studio binary.
+    if(TARGET mg_evidence AND TARGET midigenesis_studio_core)
+        add_test(NAME research.r7_equiv_e39
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e39/test_e39_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e39 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED "r7_oracle_e39;r7_oracle_e32"
+                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39};MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e39: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        add_test(NAME research.r7_equiv_e32
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e32/test_e32_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 600
+                             FIXTURES_REQUIRED r7_oracle_e32 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-943: E50 on every simulated studio case of the old test recorded as MG-909 files (P)
+        add_test(NAME research.r7_equiv_e50
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e50/test_e50_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-944: E58 on the old test's synthetic corpora (planted roots), the simulated studio recorded as MG-909 files
+        add_test(NAME research.r7_equiv_e58
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e58/test_e58_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e58 PROPERTIES LABELS research TIMEOUT 600
+                             FIXTURES_REQUIRED r7_oracle_e58 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e58}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e58: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-944: E56 on the old test's synthetic 30-prompt corpora (planted roots), the simulated studio recorded
+        add_test(NAME research.r7_equiv_e56
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e56/test_e56_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e56 PROPERTIES LABELS research TIMEOUT 900
+                             FIXTURES_REQUIRED r7_oracle_e56 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e56}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e56: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-943: E04 on the old test's simulated studio cases recorded as MG-909 files (P)
+        add_test(NAME research.r7_equiv_e04
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e04/test_e04_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e04 PROPERTIES LABELS research TIMEOUT 1800
+                             FIXTURES_REQUIRED r7_oracle_e04 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e04}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e04: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+    endif()
+endif()
 include("${CMAKE_CURRENT_LIST_DIR}/m7/CMakeLists.txt")  # Round 7 M7 (MG-947/948)

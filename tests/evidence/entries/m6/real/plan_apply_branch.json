@@ -1,0 +1,143 @@
+{
+ "command": "plan apply",
+ "content_hash": "3b397a99d2c59393d454f08191231a2ccfde57abac1cef1cf2becd7117674da8",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "change": {
+   "by_section": [
+    {
+     "added": 0,
+     "label": "INTRO",
+     "modified": 11,
+     "moved": 97,
+     "removed": 0,
+     "start_bar": 0
+    },
+    {
+     "added": 0,
+     "label": "VERSE1",
+     "modified": 34,
+     "moved": 226,
+     "removed": 0,
+     "start_bar": 4
+    },
+    {
+     "added": 0,
+     "label": "CHORUS1",
+     "modified": 33,
+     "moved": 214,
+     "removed": 0,
+     "start_bar": 12
+    },
+    {
+     "added": 0,
+     "label": "VERSE2",
+     "modified": 13,
+     "moved": 242,
+     "removed": 0,
+     "start_bar": 20
+    },
+    {
+     "added": 0,
+     "label": "CHORUS2",
+     "modified": 0,
+     "moved": 251,
+     "removed": 0,
+     "start_bar": 28
+    },
+    {
+     "added": 0,
+     "label": "SOLO",
+     "modified": 0,
+     "moved": 254,
+     "removed": 0,
+     "start_bar": 36
+    },
+    {
+     "added": 24,
+     "label": "CHORUS3",
+     "modified": 0,
+     "moved": 233,
+     "removed": 0,
+     "start_bar": 44
+    },
+    {
+     "added": 0,
+     "label": "OUTRO",
+     "modified": 0,
+     "moved": 107,
+     "removed": 0,
+     "start_bar": 52
+    }
+   ],
+   "by_track": [
+    {
+     "added": 0,
+     "modified": 89,
+     "moved": 706,
+     "name": "DRUMS",
+     "removed": 0,
+     "track": 1
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 448,
+     "name": "BASS",
+     "removed": 0,
+     "track": 2
+    },
+    {
+     "added": 0,
+     "modified": 0,
+     "moved": 280,
+     "name": "GUITAR",
+     "removed": 0,
+     "track": 3
+    },
+    {
+     "added": 0,
+     "modified": 2,
+     "moved": 118,
+     "name": "LEAD",
+     "removed": 0,
+     "track": 4
+    },
+    {
+     "added": 24,
+     "modified": 0,
+     "moved": 72,
+     "name": "HOOK_LINE",
+     "removed": 0,
+     "track": 5
+    }
+   ],
+   "chords": 0,
+   "locks": 0,
+   "plan_changed": false,
+   "sections": 0,
+   "summary": "Notes: 24 added, 0 removed, 1624 moved, 91 changed. Tracks: 0 changed. Chords: 0 changed. Sections: 0 changed. Constraints: 0 changed. Locks: 0 changed.",
+   "tracks": 0
+  },
+  "content_hash": "3b397a99d2c59393d454f08191231a2ccfde57abac1cef1cf2becd7117674da8",
+  "file": "rock.mgl",
+  "music_hash": "c620617a85c34f95bb3eaf20eb04ffc504c99e41fc47eb3b0c577e4ae7cc4c48",
+  "plan_state": "attached",
+  "revision": "rev_01a25312-6e24-74f0-bce7-da4b23c05123",
+  "score_hash": "c9363b244fb3c71f97927890d03bed95e099d785d15876a6da3c502ca5f939b4",
+  "seed": 12,
+  "sequence": 4,
+  "sha256": "abff1db18feea4d54df883b1d070a6b41c70ef3241d2b19c894b8c27118cd1f7",
+  "token": "w1-4-3b397a99d2c59393d454f08191231a2ccfde57abac1cef1cf2becd7117674da8",
+  "versions": 1,
+  "warnings": [
+   "mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+  ]
+ },
+ "revision": "rev_01a25312-6e24-74f0-bce7-da4b23c05123",
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "plan: mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+ ]
+}

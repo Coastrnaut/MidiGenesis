@@ -1,0 +1,13 @@
+{
+ "command": "revision show",
+ "content_hash": "f4c3819820407fcd8d4347e1b37d83a7d9a7a8c0d27537007ddc2be2b1f48cfe",
+ "dry_run": false,
+ "error": {
+  "code": "ws.service.revision",
+  "message": "malformed version id: identifier needs a '<kind>_' prefix"
+ },
+ "ok": false,
+ "revision": "rev_01a25312-6ef8-72ef-b0b6-f3220db3d593",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
