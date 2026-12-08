@@ -421,7 +421,11 @@ bool start(Session::Impl& im, const RunSpec& spec) {
     envp.push_back(nullptr);
 
     pid_t pid = -1;
-    const int rc = posix_spawn(&pid, spec.program.c_str(), &fa, &attr, argv.data(), envp.data());
+    // A bare program name is searched on PATH, as CreateProcessW does above (MAC-TEST-040: posix_spawn alone takes a
+    // path, so "git" was never found off Windows); a name with a slash is used as given.
+    const bool bare = spec.program.find('/') == std::string::npos;
+    const int rc = bare ? posix_spawnp(&pid, spec.program.c_str(), &fa, &attr, argv.data(), envp.data())
+                        : posix_spawn(&pid, spec.program.c_str(), &fa, &attr, argv.data(), envp.data());
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&attr);
     ::close(in[0]);
