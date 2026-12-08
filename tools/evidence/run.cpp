@@ -274,11 +274,10 @@ Outcome runEntryCommand(const Args& a) {
                 else if (clis.isObject())
                     for (const auto& [n, v] : clis.asObject()) names.push_back(n);
             }
-            for (const auto& n : names) {
-                const mg::Json vj = clis[n]["version_json"];
+            if (!names.empty()) {  // the first listed CLI only (C4702: no loop that always breaks)
+                const mg::Json vj = clis[names.front()]["version_json"];
                 v0 = py::truthy(vj) ? vj : mg::Json::object();
                 haveV0 = true;
-                break;
             }
             if (haveV0) break;
         }
