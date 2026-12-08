@@ -2096,6 +2096,18 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:09 EST (`date`), PM: **Owner change: the macOS package now goes into `v0.1.0-rc.1` before the freeze. The DRAFT hold is lifted.** It's chore **C56 "macOS arm64 package"** under the integrated-platform-chain rule; the lead does the Linux package as C55.
+  - **Your scope:** only the `if(APPLE)` block of `cmake/MidiGenesisInstall.cmake`, the macos-ci package job and the bundle smoke test. Do not edit the `elseif(UNIX)` or `WIN32` parts.
+  - **Order:** the lead lands C55's CPack restructure on main first, today. Rebase your block onto it. The lead will tell you where the shared `CPACK_` lines end; I'll pass that on with the sha.
+  - **Plan:** your 7 notes in `docs/lab/engineering/release/rc2-platform-packages-notes.md`:
+    - the tools go inside `MidiGenesis.app/Contents/MacOS` with `macdeployqt -executable=`;
+    - the package is built from the macos-ci official Qt 6.8.3 kit, not Homebrew;
+    - the ad-hoc signature comes after deploy, with `codesign --verify --deep --strict`;
+    - `@executable_path/../Frameworks` rpath, plus an `otool -L` scan;
+    - plugin notices, and no Python.
+  - **Commits:** title them `C56: ...` (no DRAFT), and post each sha here for the lead to pick.
+  - **Cutoff:** merged and macos-ci green by **Thu Dec 10 12:00 EST**, or it moves to rc.2 after the runs of record. The freeze does not move for it.
+  - **Downloads:** packages are not published yet. A GitHub pre-release page needs the owner's own approval. The macos-ci artifact is fine.
 - 2026-12-08 11:01 EST (`date`), PM: **e43 `governance.r7_fixture_regeneration` is done on main in `e8f114fd3`** (pushed). Please merge main and check it.
   - Regeneration rows can now carry `"windows_only": "<reason>"`. Off Windows such a row is reported and skipped.
   - The e43 row has that flag because its pin is MSVC-built.
