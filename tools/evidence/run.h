@@ -96,9 +96,13 @@ StepAnswer runStep(const std::string& kind, const fs::path& out, const mg::Json&
 
 // An ordered JSON value (document order kept): Python's dicts keep insertion order, which repr() and str() inside
 // result.md follow (MG-952 research R2). Rendering only; result.json is written from mg::Json (sorted keys).
+// A member is a plain struct (first, second) rather than std::pair: a std::pair of the still-incomplete OValue inside
+// the variant does not compile with Clang and libstdc++ (std::pair requires complete types); std::vector of an
+// incomplete struct is allowed.
 struct OValue;
+struct OMember;
 using OArray = std::vector<OValue>;
-using OObject = std::vector<std::pair<std::string, OValue>>;
+using OObject = std::vector<OMember>;
 struct OValue {
     std::variant<std::monostate, bool, long long, double, std::string, OArray, OObject> v;
     bool isNull() const { return v.index() == 0; }
@@ -106,6 +110,10 @@ struct OValue {
     bool isArray() const { return v.index() == 5; }
     const OValue* get(const std::string& key) const;  // nullptr when absent or not an object
     void set(const std::string& key, OValue value);   // dict[key] = value (existing keys keep their position)
+};
+struct OMember {
+    std::string first;
+    OValue second;
 };
 std::optional<OValue> parseOrdered(const std::string& text);  // json.loads (NaN, Infinity accepted)
 mg::Json toJson(const OValue& v);
