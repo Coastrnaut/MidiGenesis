@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E13, E60 and E14 to the CLI with equivalence proofs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-947-948-migration-wave7` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/947-mg-947-migrate-e13-e60-e14-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+E13 (196 lines), E60 (162) and E14 (279) become Python step lists over the old studio calls; each writes steps.json
+(shared design D2) and calls `mg_evidence entry analyze --entry Exx`. E13 reads the loader's census and records through
+two declared `studio corpus census|read` calls (the loader moved to the studio, MG-913) instead of the in-process
+corpus.py, after an `entry step --step sources` answer listing absent sources. E60 keeps its per-case loop; `entry step
+--step cases` checks the frozen case set with the core generator of `studio lab lock-cases` (MG-922) and `entry step
+--step plan` answers each case's edit ops from the recorded `info` reply and the kept snapshot. E14 keeps its cell
+loop; `entry step --step grid` answers the adapter, the mock scripts and the cell arguments. The C++ analyses (e13.cpp,
+e60.cpp, e14.cpp in tools/evidence/entries) rebuild every result and run file byte for byte. Equivalence on S/P (old
+tests' simulators and synthetic corpus) plus real-binary dry runs on planted roots; reports equivalence/e13.md, e60.md,
+e14.md.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, Ninja agent preset); Python 3.12 step lists
+**Primary Dependencies**: M1 entry common code (entry.*, recorded.*, pyjson.*), M4 helpers (m4common.*: recorded call
+reader, Python text formatting), mg_core lock_cases (`e60Cases`, MG-922) and py_random, MG-909 recording step, MG-907
+`mg_evidence equiv`, studio `corpus census|read` (MG-913) and `audit export`
+**Storage**: run-folder files (steps.json, recorded/, inputs/ kept files)
+**Testing**: CTest `research.r7_equiv_e13|e60|e14` (one Python harness per entry, tests/r6/<entry>/test_<entry>_entry.py)
+and `research.r7_equiv_e13|e60|e14_failing_verdict`; `research.r6_e13`, `research.r6_e13_loader_parity`,
+`research.r6_e60`, `research.r6_e14` (old tests, load path only)
+**Target Platform**: Windows x64 runs of record; portable C++ (no `_WIN32` outside seams)
+**Project Type**: CLI tooling plus experiment scripts
+**Performance Goals**: each equivalence CTest within 1,200 s
+**Constraints**: byte-identical results and run files; Qt-free; offline, no provider or paid call; no registered
+inputs; never the holdout or its backup; the recorded MG-286/375/642 sources are not read as current (deviation item
+23); no attribution lines or home paths in committed files
+**Scale/Scope**: three step lists of about 60-110 lines; e13.cpp ~350, e60.cpp ~300, e14.cpp ~350 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | pass: MSVC/CMake presets, no MinGW |
+| II Offline, deterministic core | pass: no network, no provider; E60 draws CPython's MT19937 through py_random |
+| III Modular, safe integrations | pass: mg_evidence links mg_core only; mg_core stays Qt-free |
+| IV Verified MIDI correctness | pass: no SMF logic moves |
+| V Test-first, evidence-backed | pass: pinned, refusal, override, key-presence, failing-verdict and equivalence tests |
+| VI Honest quality | pass: S estimates never reported; E14 labelled mock |
+| VII Provenance/licence | pass: no copied music; MIT kept |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass (no new dependency).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/947-mg-947-migrate-e13-e60-e14-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entries-e13-e60-e14.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e13.cpp, e60.cpp, e14.cpp     # new
+tools/evidence/entries/entry.h, entry.cpp             # one declaration and one registration line each (M7 block)
+tools/evidence/CMakeLists.txt                         # adds the sources (M7 block)
+scripts/experiments/e13/analysis.py, e60/analysis.py, e14/analysis.py   # step lists
+tests/r6/e13/test_e13_entry.py, e60/test_e60_entry.py, e14/test_e14_entry.py   # equivalence harnesses
+tests/evidence/entries/m7/CMakeLists.txt              # oracle export and CTest registration (with MG-948)
+tests/r6/e13, e60, e14 old test files                 # load path only
+tests/r6/end_user_paths/honesty-reasons.json          # the harnesses join the reviewed python-checks entry
+docs/lab/engineering/rounds/round7/equivalence/e13.md, e60.md, e14.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: M7 registration lives in tests/evidence/entries/m7/ (one include line), disjoint from the M1-M6
+blocks; harnesses follow the M1/M2 per-entry layout.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
