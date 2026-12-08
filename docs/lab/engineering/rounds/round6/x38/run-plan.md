@@ -157,3 +157,7 @@ The owner's rule is "hard stop at the cap", enforced by the per-request wire gua
   (`run_mg375_local.sh plan_only <UTC>`, then tool_use; `finalize.sh <run> MG-375`).
 - The run scripts (bash) are committed beside this plan; attempts.py (offline recompute) stays in
   C:\GIT\MidiGenesis\out\x38-tools (run-only Python, not repo tooling).
+- MG-286 local-llm-tools: done 2026-12-08T08:34:52Z. 59/59 cells, 14 accepted / 45 failed (record 28/31): 30
+  response.truncated, 15 tool.loop_limit; 228 calls, all max_tokens 8192, 30 cap stops, 478 tool calls; wall 2 h 46 min.
+  MANIFEST.sha256 sha256 82d138a53a0b6986eca32cd70845d49bd4b4ae8cf1726ad7cde43a5a86ab48e7 (99 files), verified copy in
+  C:\GIT\MidiGenesis-out\x38\MG-286\regen-20261208T054836Z-local-llm-tools. MG-375 Qwen runs not started.
