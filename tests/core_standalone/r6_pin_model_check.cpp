@@ -235,7 +235,8 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
         check(inner.models.empty(), "US2.2 no call before the announcement");
         rec.send(request(unpinned.model.id));
         rec.send(request(unpinned.model.id));
-        for (const auto& r : auditToJson(audit)["records"].asArray()) {
+        const Json auditJson = auditToJson(audit);  // named: the loop refers into it
+        for (const auto& r : auditJson["records"].asArray()) {
             check(r["selection"].asString() == "newest" && r["pinned_model"].asString().empty() && r["model"].asString() == kNew,
                   "US2.2 record selection newest, empty pinned_model, newest model");
             check(r["pin_held"].asBool(false) && r["capability_probe"].asString() == "not_probed", "US2.2 record pin_held true, not_probed");

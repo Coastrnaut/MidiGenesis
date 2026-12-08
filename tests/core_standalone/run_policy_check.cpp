@@ -153,7 +153,8 @@ std::string applyRules() {
     RP_CHECK(w.start("form@song").ok());
     RunPolicy other = withMs;
     other.milestones = {{"All", {}}};
-    for (const auto& t : mgtest::modePlan().tasks()) other.milestones[0].tasks.push_back(t.key);
+    const auto plan = mgtest::modePlan();  // named: tasks() refers into it (a temporary would end before the loop)
+    for (const auto& t : plan.tasks()) other.milestones[0].tasks.push_back(t.key);
     auto locked = w.policy->apply(w.sid, other, TaskActor::user());
     RP_CHECK(!locked.ok() && locked.error().code == "orch.collab.milestones_locked");
     RP_CHECK(cm.status(w.sid).value().milestones.size() == 4);

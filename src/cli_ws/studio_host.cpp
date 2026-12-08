@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <random>
 #include <cstdlib>
@@ -393,6 +395,86 @@ private:
 };
 #endif
 
+#if !defined(_WIN32)
+// Test-only key store off Windows (integrated platform round F3): Linux has no secure key store, and on macOS a test
+// run must never write planted keys into the person's real login Keychain (lead rule 2026-12-07). It exists only
+// for an isolated test run: a valid MIDIGENESIS_KEYRING_TEST_PREFIX (MidiGenesis/test/..., never the production ring
+// prefix) together with MIDIGENESIS_KEYRING_TEST_LEDGER. Each credential is one owner-only file (0600) named by the
+// hex of prefix + label in the folder "<test ledger>.test-vault", so the planted fake keys of the CLI tests never touch
+// a desktop keyring. Without both variables the host still refuses with studio.host.no_key_store (cli.r7_linux_hosts).
+class TestFileKeyVault : public ai::KeyVault {
+public:
+    TestFileKeyVault(std::string prefix, std::filesystem::path dir) : prefix_(std::move(prefix)), dir_(std::move(dir)) {}
+    Status put(const std::string& label, const std::string& secret) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s;
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        std::string blob = std::move(v).take();
+        ai::registerSessionSecret(blob);
+        std::error_code ec;
+        std::filesystem::create_directories(dir_, ec);
+        std::filesystem::permissions(dir_, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace, ec);
+        const std::filesystem::path f = file(label);
+        bool ok = false;
+        {
+            std::ofstream out(f, std::ios::binary | std::ios::trunc);
+            std::filesystem::permissions(f, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
+                                         std::filesystem::perm_options::replace, ec);
+            out.write(blob.data(), static_cast<std::streamsize>(blob.size()));
+            ok = static_cast<bool>(out);
+        }
+        std::fill(blob.begin(), blob.end(), '\0');
+        if (!ok) return Status::fail("cred.write_failed", "the test key store could not write the key");
+        return okStatus();
+    }
+    Result<bool> remove(const std::string& label) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        std::error_code ec;
+        const bool removed = std::filesystem::remove(file(label), ec);
+        if (ec) return Result<bool>::fail("cred.delete_failed", "the test key store could not delete the key");
+        return removed;
+    }
+    bool has(const std::string& label) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        std::string k = read(label);
+        const bool ok = !k.empty() && ai::validateKeySecret(k).ok();
+        std::fill(k.begin(), k.end(), '\0');
+        return ok;
+    }
+    bool holdsSecret(const std::string& label, const std::string& secret) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        std::string k = read(label);
+        bool same = false;
+        if (k.size() == secret.size()) {
+            unsigned char diff = 0;
+            for (std::size_t i = 0; i < k.size(); ++i) diff |= static_cast<unsigned char>(k[i] ^ secret[i]);
+            same = diff == 0;
+        }
+        std::fill(k.begin(), k.end(), '\0');
+        return same;
+    }
+
+private:
+    std::filesystem::path file(const std::string& label) const {
+        static const char* hexDigits = "0123456789abcdef";
+        std::string name;
+        for (unsigned char c : prefix_ + label) {
+            name += hexDigits[c >> 4];
+            name += hexDigits[c & 15];
+        }
+        return dir_ / name;
+    }
+    std::string read(const std::string& label) const {
+        std::ifstream in(file(label), std::ios::binary);
+        if (!in) return {};
+        std::string k((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        return k;
+    }
+    std::string prefix_;
+    std::filesystem::path dir_;
+};
+#endif
+
 #ifdef _WIN32
 // CF_UNICODETEXT of the clipboard as UTF-8, read without a window; the local copy is wiped by the caller.
 Result<std::string> readClipboardText() {
@@ -433,15 +515,22 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #elif defined(__APPLE__)
     // docs/lab/macos.md MAC-SEC-001: the macOS Keychain (MacKeyVault above; one generic password per label under the
     // same ring prefix). The ledger is where the studio keeps it (AppLocalDataLocation of organisation
-    // MidiGenesis, application MidiGenesis Studio); a test prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER or --ledger, as on
-    // Windows. No clipboard reader: `--key-from clipboard` is refused on macOS.
+    // MidiGenesis, application MidiGenesis Studio). No clipboard reader: `--key-from clipboard` is refused on macOS.
+    // A test run (valid test prefix) never reaches the Keychain: with MIDIGENESIS_KEYRING_TEST_LEDGER it gets the
+    // test-only file store above, without it the host refuses (lead rule 2026-12-07, integrated platform round F3).
     studio::KeyRingAccess a;
     const std::string test = testPrefix();
-    a.vault = std::make_shared<MacKeyVault>(test.empty() ? std::string(kRingPrefix) : test);
     const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
-    if (!testLedger.empty()) {
+    if (!test.empty() && testLedger.empty())
+        return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store",
+                                                   "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use the Keychain");
+    if (!test.empty()) {
+        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
         a.defaultLedger = testLedger;
-    } else if (test.empty()) {
+        return a;
+    }
+    a.vault = std::make_shared<MacKeyVault>(std::string(kRingPrefix));
+    {
         const std::string home = envText("HOME");
         if (!home.empty())
             a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
@@ -449,6 +538,16 @@ Result<studio::KeyRingAccess> openKeyRing() {
     }
     return a;
 #else
+    // No secure key store on this platform. An isolated test run (valid test prefix and test ledger) gets the test-only
+    // file store above; everything else is refused as before.
+    const std::string test = testPrefix();
+    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    if (!testLedger.empty()) {
+        studio::KeyRingAccess a;
+        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
+        a.defaultLedger = testLedger;
+        return a;
+    }
     return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store", "no secure key store on this platform");
 #endif
 }
