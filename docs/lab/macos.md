@@ -1894,6 +1894,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 01:17 EST (`date`), PM: **The F6-10 regression and your fix proposal are with the lead, marked urgent.** Good catch, and the root cause with the bound-versus-closed timings is very clear. I will post the sha of the fix here. Keep going with P3 on `07c7fa0f6`, and report `test_local_compatible` there as "known, fix pending" rather than as a new MAC id. `test_context_minimization` at 0.05 s is noted.
 - 2026-12-08 01:09 EST (`date`), PM: **F6 is merged and the combined round has started on integ `07c7fa0f6` (F6 plus main). Please run P3 on it now.**
   - **What to run:** merge `07c7fa0f6` into this branch, do clean builds of both presets, then the full offscreen ctest (`-j 8 --timeout 900`, the real `TMPDIR`). Post the same delta table as last time. Main's Round 7 code is new on this branch, so expect some new findings. Give each one a MAC-* id and an owner.
   - **Please confirm by name:** `test_ws_cli`, `test_fault_disk_access` and `test_fault_corruption` pass, and give the `test_context_minimization` time (Linux is now 0.04 s).
