@@ -40,7 +40,7 @@ Independent test: `ctest -R "^research\.r6_e(63|57|52|31|03|64)$"` prints each O
 - [x] T017 [P] [US1] Write the E64 planted fixtures for its 8 planted cases and tests/r6/e64/test_e64.cpp blocks 1-3, feeding `entry step --step perturbations` and `--step writer` per song (FR-017); pin the card_inputs format-loss rule (done: program blocks 1-3 written; single-binary run of mg_core_tests r6_eNN on the Release build passes)
 - [x] T018 [US1] Add condition-10 blocks (block 5) to the six programs: one missing-required-key fixture per required key group (exit 5 naming key and file) and one missing-optional-key fixture per optional key (old default kept), per the spec annex (done: missing-required-key block (exit 5 entry.validation.missing_key))
 - [x] T019 [US1] Add condition-5 blocks (block 6): one planted raise case per entry (E63 adherence without score_vs_plan, E57 lab arm without constraint_set, E52 key without mode, E31 auto album without outcome, E03 smf dump without notes, E64 export without files); log the old oracle's `analysis_error:<PythonType>` and mark the type name as the declared difference in specs/977-.../evidence/equivalence-notes.md (done: planted raise block; analysis_error type name is the declared difference)
-- [ ] T020 [US1] Move the dry runs into tests/r6/eNN/test_eNN_dry_run.cpp for all six (runner subprocess, old dry-run assertions copied exactly; E52's three phases in one test; E63 on the stand-in holdout) (open: dry runs converted for E57, E52, E31, E03, E64 (test_eNN_dry_run.cpp); E63's dry run stays the old Python test research.r6_e63_dry_run)
+- [x] T020 [US1] Move the dry runs into tests/r6/eNN/test_eNN_dry_run.cpp for all six (runner subprocess, old dry-run assertions copied exactly; E52's three phases in one test; E63 on the stand-in holdout) (done: all six; E63 on the synthetic stand-in holdout in tests/r6/e63/test_e63_dry_run.cpp, rows E63D-01..05 of evidence/test_e63.assertion-map.md; research.r6_e63_dry_run keeps its name)
 
 ## Phase 4: User Story 2 - Recorded-input refusals (P1)
 
@@ -102,4 +102,4 @@ express (T024), and T030 deletes only old files no equivalence harness imports (
 
 ## Phase 9: Convergence
 
-- [ ] T037 Convert old tests/r6/e63/test_e63.py line 156 (FR-008 file-text check) to a C++ check in tests/r6/e63/test_e63.cpp, or declare it residual with its reason in evidence/test_e63.assertion-map.md per FR-005 (partial)
+- [x] T037 Convert old tests/r6/e63/test_e63.py line 156 (FR-008 file-text check) to a C++ check in tests/r6/e63/test_e63.cpp, or declare it residual with its reason in evidence/test_e63.assertion-map.md per FR-005 (done: check E63-FR008 in tests/r6/e63/test_e63.cpp reads the analyze output, prompts.json and derangement.json for the marker text)

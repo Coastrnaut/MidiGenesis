@@ -79,7 +79,7 @@ struct Case {
 // One P-text realisation: the lab arm call and its adherence call; returns the seed row JSON.
 std::string realise(RunFolder& run, const Case& cs, const Unit& u, long long seed, bool fromCheck = false) {
     const std::string ss = std::to_string(seed);
-    // A sealed stand-in brief's prompt carries the old test's marker text (`A stand-in brief text N: ...`), so E63-16
+    // A sealed stand-in brief's prompt carries the old test's marker text (`A stand-in brief text N: ...`), so E63-FR008
     // can show that no file the analysis writes copies a brief's text (FR-008: briefs by id only).
     const std::string prompt = u.source == "sealed"
                                    ? "A stand-in brief text " + std::to_string(std::stoi(u.id.substr(6))) +

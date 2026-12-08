@@ -39,7 +39,7 @@ Independent test: `ctest -R "^research\.r6_e(02|06|17|29|59|43)$"` prints each O
 - [x] T017 [P] [US1] Write the E43 planted fixtures for its 12 planted cases (planted validity-levels fixture for the void control; planted `context.mode` for of_record) and tests/r6/e43/test_e43.cpp blocks 1-3 (done: program blocks 1-3 written; single-binary run of mg_core_tests r6_eNN on the Release build passes)
 - [x] T018 [US1] Add condition-10 blocks (block 5) to the six programs: one missing-required-key fixture per required key group (exit 5 naming key and file) and one missing-optional-key fixture per optional key (old default kept), per the spec annex (done: missing-required-key block (exit 5 entry.validation.missing_key))
 - [x] T019 [US1] Add condition-5 blocks (block 6): one planted raise case per entry with the new record; log the old oracle's `analysis_error:<PythonType>` and mark the type name as the declared difference in specs/976-.../evidence/equivalence-notes.md (done: planted raise block; analysis_error type name is the declared difference)
-- [ ] T020 [US1] Move the dry runs into tests/r6/eNN/test_eNN_dry_run.cpp for E02, E06, E59, E43 (runner subprocess, old dry-run assertions copied exactly) and convert the E29 dry run under its existing name (open: dry runs converted for E02, E06, E29, E59 (test_eNN_dry_run.cpp); E43's dry run stays the old Python test research.r6_e43_dry_run (old lines 208-240 not converted))
+- [x] T020 [US1] Move the dry runs into tests/r6/eNN/test_eNN_dry_run.cpp for E02, E06, E59, E43 (runner subprocess, old dry-run assertions copied exactly) and convert the E29 dry run under its existing name (done: E02, E06, E29, E59 and E43 dry runs in test_eNN_dry_run.cpp; E43 old lines 208-240 are rows E43D-01..07 of evidence/test_e43.assertion-map.md; research.r6_e43_dry_run keeps its name)
 
 ## Phase 4: User Story 2 - Recorded-input refusals (P1)
 
@@ -101,4 +101,4 @@ express (T024), and T030 deletes only old files no equivalence harness imports (
 
 ## Phase 9: Convergence
 
-- [ ] T037 Convert old tests/r6/e43/test_e43.py line 163 (US1-4 void control) to a C++ check: plant the void-control values (they come from PyRandom in src/analysis/level_summary.cpp controlValue, so a planted validity-levels fixture cannot reach them) or declare the site as residual with its reason in evidence/test_e43.assertion-map.md per FR-005 (partial)
+- [x] T037 Convert old tests/r6/e43/test_e43.py line 163 (US1-4 void control) to a C++ check: plant the void-control values (they come from PyRandom in src/analysis/level_summary.cpp controlValue, so a planted validity-levels fixture cannot reach them) or declare the site as residual with its reason in evidence/test_e43.assertion-map.md per FR-005 (done: case "void" in tests/r6/e43/test_e43.cpp, check E43-VOID: twelve planted song names whose control.random draws respond; mutation e43_void-inv-1 fails it)
