@@ -1,113 +1,69 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Operator agent-free replay with its normaliser, and op report (MG-958)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-956-959-orchestration-3` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/958-mg-958-operator-replay-normaliser/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+tools/evidence/op_replay.cpp ports studio.py `op_replay`, `Normalizer`, `blob`, `same_content`, `replay_inputs`,
+`place_input`, `template_ok`, `provider_of`, `replay_step`, `files_problem`, `script_check`, `replay_rejections`,
+`revalidate` and `op_report`, plus the `replay <session>/transcript.jsonl` alias of studio.py's main. It reuses the
+MG-956/957 session, template table, child start, version records and request checks, and the MG-908 verifier for the
+chain check. Test evidence.r7_op_replay: each tool replays its own copy of the dev sessions and the planted copies; the
+printed results, replay-report.json and the transcripts after replay compare byte for byte.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-956/957 op module; MG-908 verifier; scripts/experiments/studio_volatile.json (read only)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: `<fresh>/replay-report.json` (indent 2, sorted, final newline); session appends; `<session>/replay-check/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `evidence.r7_op_replay` (tests/r6/r7/op_check.py `--case replay`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux/macOS development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line repository tooling
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (one child at a time)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: only offline/mock/replay providers re-run; nothing runs before the chain verifies; Qt-free, offline
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 400 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| II. Offline | Pass: a replay never runs a remote provider (REPLAY_PROVIDER), never records consent or spends. |
+| V. Evidence | Pass: oracle comparison on dev sessions and planted copies only. |
+| VI. Honest quality | Pass: mismatch is a verdict; cross-build replays carry identity_evidence false. |
 
-[Gates determined based on constitution file]
+No violations.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/op_replay.cpp (new), op.h (declarations), op_verbs.cpp (verb table and alias)
+tests/r6/r7/op_check.py (case replay), tests/evidence/CMakeLists.txt (evidence.r7_op_replay)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Research condition 10 and 5
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Keys read: studio_volatile.json `json_keys`, `presence_only_files`, `version` (required: a missing key is an internal
+error, as studio.py's KeyError); the recorded records' fields (own transcript, required where studio.py indexes them:
+`seq`, `sha256`, `code`; optional where it uses `.get`); `studio replay` envelope `result.outcome` (optional, null; emitter
+src/cli/studio_script.cpp). Refusals keep studio.py's codes: op.replay.unverified, op.replay.fresh_not_empty,
+op.replay.build_mismatch (exit 7), op.io.input (exit 3).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Path map (rule 5.3)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+| Old path | New command | Tests | Code-identity fields |
+|---|---|---|---|
+| `studio.py op replay\|report`, `studio.py replay <transcript>` | `mg_evidence op replay\|report`, `mg_evidence op replay` with `--session/--sessions` | evidence.r7_op_replay | none |
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
