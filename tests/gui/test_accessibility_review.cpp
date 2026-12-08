@@ -5,6 +5,7 @@
 // The keyboard reference is opened first because its controls exist only on demand. This is automated evidence about
 // the software's accessibility tree, not a Narrator observation; the owner walkthrough stays pending.
 #include "mg_test_main.h"
+#include <QComboBox>
 #include <QDockWidget>
 #include <QAccessible>
 #include <QAction>
@@ -14,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "accessible_naming.h"
 #include "mainwindow.h"
 
 using namespace mg;
@@ -100,7 +102,12 @@ QStringList compare(MainWindow& w, const QString& shell, const QList<Row>& rows,
         if (r.role == QStringLiteral("Pane") && role == QStringLiteral("Window") && qobject_cast<QDockWidget*>(wid))
             role = r.role;
 #endif
-        const QString name = iface->text(QAccessible::Name);
+        QString name = iface->text(QAccessible::Name);
+#if defined(Q_OS_UNIX)
+        // MAC-TEST-023: Qt's combo-box Name is the current text on Q_OS_UNIX; read the Windows rule (accessible name or
+        // buddy label) through the scanner, so the table checks the same naming on every platform.
+        if (qobject_cast<QComboBox*>(wid)) name = mg::gui::spokenName(wid);
+#endif
         ++*checked;
         if (role != r.role || name != r.name)
             bad << QStringLiteral("%1 (%2): expected %3 \"%4\", live %5 \"%6\"").arg(r.object, shell, r.role, r.name, role, name);
