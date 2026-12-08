@@ -260,7 +260,7 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):  # Qt-free core build: no studio CLI
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     bounded_dry_run(c, a.dev_bin)

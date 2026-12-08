@@ -269,7 +269,7 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(n for n in names if n)}")
 
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws_mcp.exe").is_file()):
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws_mcp").is_file()):
         print("skip: the real-entry dry run needs midigenesis_ws and midigenesis_ws_mcp, which this build does not have")
         return c.done()
     bounded_dry_run(c, a.dev_bin)

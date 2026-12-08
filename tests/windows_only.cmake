@@ -31,3 +31,5 @@ mg_windows_only_tests(REASON "one Windows Credential Manager entry per key label
     TESTS test_credentials_multikey)
 mg_windows_only_tests(REASON "Windows PE loader checks (LoadLibraryExW, .dll names, PE image validation) of the projectM loader, the Linux ELF/dlopen path is covered by MG-990 tests (chore C47a)"
     TESTS test_projectm_loader)
+mg_windows_only_tests(REASON "Windows agent slot workflow of the lead (slot trees under build/windows-msvc and the windows-msvc-release build hint), MAC-TEST-017, fix round F1"
+    TESTS governance.r6_agent_slot_cmake)

@@ -139,7 +139,7 @@ def pool_fixture(c, mod):
 
 
 def has_rank(dev_bin) -> bool:
-    exe = Path(dev_bin) / "midigenesis_ws.exe"
+    exe = EP.exe(dev_bin, "midigenesis_ws")
     if not exe.is_file():
         return False
     r = subprocess.run([str(exe), "studio", "--help", "--json"], capture_output=True, text=True, timeout=120)
@@ -223,7 +223,7 @@ def main(argv=None) -> int:
     if a.dev_bin and has_rank(a.dev_bin):  # the full census is the run of record's job, not a test's
         print("note: this build has studio lab rank; the planted-root dry run is left to the MG-720 follow-up check")
         return c.done()
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):  # Qt-free core build: no studio CLI
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     with EP.EntryRoot("E11") as p:  # the registered entry on this build (dry run, never of record)
