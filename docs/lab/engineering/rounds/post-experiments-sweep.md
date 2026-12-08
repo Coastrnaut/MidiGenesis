@@ -21,7 +21,8 @@ through one batch gate.
 
 | # | Item | Needs |
 |---|---|---|
-| 6 | MG-965 follow-up: T007-T009 and T013 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) | amendment 001; T009 needs a ruling on the FR-011 hash protection |
+| 6 | MG-965 follow-up: T007-T009 and T013 and T018 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) | amendments 001-003; T009 not applicable before MG-769 (owner option A, amendment 002), T018 narrowing of the studio.py and run_experiment.py residuals (amendment 003) |
 | 7 | MG-642 album-bible (AB) stage output limit 4096 is too small for the current model (X38 regen: response.truncated, stop_reason max_tokens, AB held) | research and owner ruling: it changes the stage table of a recorded experiment |
 | 8 | MG-896 | the run results |
 | 9 | Round 8, all remaining Python to C++ (about 45-55 features) | design after the runs of record; research's oracle-independence note |
+| 11 | macOS branch retirement (UNCONFIRMED until the owner's words are relayed): the Mac session (6ad5f17e6, 2026-12-08 17:19) says platform/macos-arm64 is never merged into main (its history holds the old C55 merge cc1501292 with the licence texts the owner's term scan forbids; about 300 commits already cherry-picked). After the runs: the Mac confirms nothing unpicked is left; the lead takes docs/lab/macos.md as a docs-only commit; a new branch is cut from main (suggested platform/macos-arm64-r8) with a macos-ci on.push.branches edit for the lead to pick; deleting the old branch needs the owner's confirmation | owner confirmation (PM relaying); until then cherry-picks only, no merge of platform/macos-arm64 |
