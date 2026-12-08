@@ -64,7 +64,14 @@ Post-design re-check: pass.
 | MG-951 | as declared in its plan (record identity section) | run folder |
 | MG-952 | `command` | runner-run.json |
 | MG-956, MG-957, MG-958, MG-959 | none (wrapper_version stays studio.py's string) | operator session files |
-| MG-953..955, MG-908, MG-910, MG-911, MG-914, MG-915 | from their logs at implementation | |
+| MG-910 | `host`, `python` (and the derived `environment_root`, manifest and zip bytes) | environment/environment.json |
+| MG-953 | pipeline driver `mg_evidence run-all`, run-id timestamp in `worktree` (volatile), `environment_differences` in commit mode | cleanroom-report.json/.md |
+| MG-954 (Part 1) | re-run is `mg_evidence run-all --rerun-all`; output folder name `run` (volatile) | reproduce-report.json |
+| MG-955 | run-all child `mg_evidence run-all`; work-folder stamp in `run.folder`, `bundle.path` (volatile) | release-manifest.json |
+| MG-908, MG-911, MG-914, MG-915 | none (MG-908: selfcheck-probe.json is environment, not compared) | |
+| MG-961 (declared, group not merged) | transcript header `skills[].sha256` of new sessions | operator transcript.jsonl |
+
+Drift 2026-12-08: the section file already exists (OA/OB per-group summary); T001 restructures it instead of creating it.
 
 ## Project Structure
 

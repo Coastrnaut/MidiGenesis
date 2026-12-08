@@ -114,8 +114,9 @@ than the checklist's, or if the section names an input outside the allowed class
 
 ### Edge Cases
 
-- A delivering feature is not yet merged (OB, MG-953..MG-955, unspecced at writing): its rows (O7, part of O8) are
-  `pending` with the predecessor named; the check accepts `pending` but MG-962 refuses to mark the report complete
+- A delivering feature part is not yet on main (drift 2026-12-08: MG-954b, the reproduce `--track` layer, and
+  MG-959b, the reproducibility lint, are being finished in another slot): its rows (O7; O1 for the MG-959 freeze part;
+  O5) are `pending` with the open part named; the check accepts `pending` but MG-962 refuses to mark the report complete
   while any row is `pending`.
 - Two features prove parts of one row (O1: MG-914, MG-908, MG-959; O4: MG-908, MG-956..MG-958): the row lists every
   part, and the row passes only when every part passes.
@@ -245,7 +246,16 @@ than the checklist's, or if the section names an input outside the allowed class
 - The orchestration features (OA MG-950..952, OB MG-953..955, OC MG-956..959) and the evidence-core features (MG-908,
   MG-910, MG-911, MG-914, MG-915) deliver their own equivalence logs and path-map proposals; this feature consolidates
   them. Their specs are read from their branches until they merge; implementation waits until they are reported done.
-- OB (MG-953..MG-955) is not specced at the time of writing; its rows stay `pending` until its logs exist.
+- Drift recorded 2026-12-08 (re-check against main 20f04eb27): OA (merge 30ee2d011), OB (merge 17022c2d2: MG-953,
+  MG-955 and MG-954 Part 1) and OC (merge a4448821a: MG-956..MG-959 without the lint) are merged with their logs; OA
+  and OB already wrote a per-group summary into orchestration.md, which this feature restructures into the contract
+  layout and keeps as the per-group notes (nothing deleted). MG-954b and MG-959b stay `pending` until the lead reports
+  them on main. The OC features have no separate equivalence.md: their evidence is the op_check.py harness cases and
+  their plan.md path-map, condition 10 and condition 5 sections, which the section cites. Lineage is proven inside
+  `evidence.r7_bundle` and tables/drift inside `evidence.r7_claims` (the ledger's `evidence.r7_lineage` and
+  `evidence.r7_tables` names were folded at implement by MG-910/911); the section names the real tests.
+- research added row O10 (recorded studio inputs) to section 5.2 after this spec was written; it belongs to MG-909 and
+  the entry migrations, not to MG-960, so the section names it once as out of scope and the check counts O1-O9 only.
 - docs/lab/round6/experiments-path-map.md is research-owned; engineering only proposes rows.
 - The check is CMake tooling under tests/governance/r7/; no product code and no mg_evidence code change.
 - Only D, S, P and intermediate-only inputs exist in the logs being consolidated; the section never introduces a new
