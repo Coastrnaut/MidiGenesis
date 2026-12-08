@@ -116,7 +116,19 @@ if(Python3_FOUND)
              "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_loader")
     set_tests_properties(governance.r6_corpus_loader PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus loader: OK" TIMEOUT 300)
     # MG-664 (R6-220): source census regenerated from the committed evidence equals the committed census; X8 counts
-    add_test(NAME governance.r6_corpus_census COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/test_corpus_census.py")
+    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus census|read` (MG-913) as subprocesses; the
+    # skip rule (missing recorded sources) is computed by the test and prints the old skip line.
+    mg_r7_converted_test(
+        NAME governance.r6_corpus_census
+        PROGRAM corpus_census_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_census_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/test_corpus_census.py)
+    add_test(NAME governance.r6_corpus_census COMMAND mg_core_tests corpus_census_check "$<TARGET_FILE:midigenesis_studio_core>"
+             "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
     set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
     # MG-739 (R6-172): MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
@@ -150,7 +162,22 @@ if(Python3_FOUND)
     # MG-672 (R6-160): stored Round 5 critique subset (MG-642 S5a/S5b with S4 facts) frozen through the R6-220 loader;
     # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan. MG-866:
     # the code moved to tests/r6/corpus/critique_stored/ (it reads only through the R6-220 reader); manifest.json stays
-    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/test_critique_stored_corpus.py")
+    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus read` (MG-913) as a subprocess plus the
+    # test-only builder stored_builder.cpp (port of stored_subset.py, which stays for E48); same skip line.
+    mg_r7_converted_test(
+        NAME governance.r6_critique_stored_corpus
+        PROGRAM critique_stored_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/critique_stored_check.cpp"
+                "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/stored_builder.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/critique_stored/test_critique_stored_corpus.py
+        SUBPROCESS_SCRIPTS tests/governance/r7/corpus_single_reader_test.cmake)
+    add_test(NAME governance.r6_critique_stored_corpus COMMAND mg_core_tests critique_stored_check
+             "$<TARGET_FILE:midigenesis_studio_core>" "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_critique_stored_corpus")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "critique stored corpus: SKIPPED \\(local evidence not available")
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
