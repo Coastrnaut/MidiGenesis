@@ -815,9 +815,7 @@ set_tests_properties(research.r6_e57 PROPERTIES LABELS research PASS_REGULAR_EXP
 # level-set manifest (respond, contrary, mixed, sealed, void control, level-set mismatch, crash, fallback), and a dry
 # run of the real E43 entry on a planted root whose holdout is a synthetic stand-in unsealed in the MG-776 layout,
 # bounded to two songs, two constructs and one seed with the slot binaries. Never the real holdout; never of record.
-add_test(NAME research.r6_e43 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e43/test_e43.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e43 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e43: OK" TIMEOUT 900)
+include("${CMAKE_CURRENT_LIST_DIR}/e43/e43.cmake")  # MG-976: fixture-fed C++ test
 
 # MG-817 (R6-226): E63 parser-only route on held-out phrasings (scripts/experiments/e63/analysis.py) on a simulated
 # studio CLI over the real committed held-out and tuning prompts and a synthetic stand-in folder of 30 briefs with

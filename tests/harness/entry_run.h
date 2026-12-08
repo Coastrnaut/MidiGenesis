@@ -338,4 +338,121 @@ inline std::string option(int argc, char** argv, const std::string& name) {
     return std::string();
 }
 
+// ---- blocks shared by the converted entry tests (MG-976..982 sweep) -----------------------------------------------
+// `build(name)` returns a freshly built, valid run folder (steps.json run_id "r1", listing written). Block 4 (row O10):
+// a changed, removed or unlisted recorded call `callNo` is refused (a technical failure naming the recorded.* reason,
+// or exit 7 with that reason in the error code), no listing and another run id refuse the analysis (exit 7), and the
+// planted extra and reordered calls give their call-log difference. Block 6 (condition 5): the planted raise.
+// Block 7: the step list imports no network or process module. Block 8: the registration freeze check.
+inline bool refusedAs(const Evidence& e, const std::string& reason) {
+    if (e.code() == 7) return contains(e.errorCode(), reason);
+    if (e.code() != 0) return false;
+    if (const JsonValue* tf = at(e.record(), "technical_failures"))
+        for (const auto& x : tf->items)
+            if (contains(str(x.find("reason")), reason)) return true;
+    if (const JsonValue* ex = at(e.record(), "exclusions"))
+        for (const auto& x : ex->items)
+            if (contains(str(x.find("reason")), reason)) return true;
+    return contains(e.r.out, reason);
+}
+
+template <class Build>
+void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build build, const std::string& ov,
+              const std::string& id, int callNo = 1, const std::vector<std::string>& extra = {}) {
+    for (int what = 0; what < 3; ++what) {
+        static const char* const kReason[] = {"recorded.hash_mismatch", "recorded.missing", "recorded.unlisted"};
+        const fs::path d = build(std::string("o10-") + kReason[what]);
+        const fs::path call = d / RunFolder::callPath(callNo);
+        if (what == 0) writeBytes(call, "{\"ok\":true,\"result\":{\"planted\":\"changed after listing\"}}");
+        else if (what == 1) fs::remove(call);
+        else {
+            const std::string idx = readBytes(d / "recorded/index.jsonl");
+            std::string kept;
+            std::size_t s = 0;
+            while (s < idx.size()) {
+                const std::size_t nl = idx.find('
+', s);
+                const std::string line = idx.substr(s, nl == std::string::npos ? std::string::npos : nl - s + 1);
+                if (!contains(line, "\"call\":" + std::to_string(callNo) + ",")) kept += line;
+                s = nl == std::string::npos ? idx.size() : nl + 1;
+            }
+            writeBytes(d / "recorded/index.jsonl", kept);
+        }
+        const Evidence e = analyze(exe, entry, d, ov, extra);
+        c.check(refusedAs(e, kReason[what]), id + "-O10-" + kReason[what], std::string(kReason[what]) + " refused: " + e.brief());
+    }
+    {
+        const fs::path d = build("o10-no_manifest");
+        fs::remove(d / "recorded/index.jsonl");
+        const Evidence e = analyze(exe, entry, d, ov, extra);
+        c.check(e.code() == 7 && contains(e.errorCode(), "recorded.no_manifest"), id + "-O10-no_manifest",
+                "no listing refuses the analysis: " + e.brief());
+    }
+    {
+        const fs::path d = build("o10-other_run");
+        std::string st = readBytes(d / "steps.json");
+        const std::size_t p = st.find("\"run_id\":\"r1\"");
+        if (p != std::string::npos) st.replace(p, 13, "\"run_id\":\"r2\"");
+        writeBytes(d / "steps.json", st);
+        const Evidence e = analyze(exe, entry, d, ov, extra);
+        c.check(p != std::string::npos && e.code() == 7 && e.errorCode() == "entry.refused.recorded.other_run",
+                id + "-O10-other_run", "another run id refused: " + e.brief());
+    }
+    RunFolder rf(build("o10-calllog-base").parent_path(), "o10-extra");
+    rf.ok({"a"}, "{}");
+    rf.ok({"b"}, "{}");
+    rf.ok({"c"}, "{}");
+    rf.ok({"a"}, "{}");
+    rf.finish();
+    const Evidence ex = callLog(exe, rf, {expectedCall({"a"}), expectedCall({"b"}), expectedCall({"c"})});
+    RunFolder ro(rf.dir().parent_path(), "o10-reordered");
+    ro.ok({"b"}, "{}");
+    ro.ok({"a"}, "{}");
+    ro.ok({"c"}, "{}");
+    ro.finish();
+    const Evidence re = callLog(exe, ro, {expectedCall({"a"}), expectedCall({"b"}), expectedCall({"c"})});
+    c.check(str(at(ex.doc, "result.difference.kind")) == "extra" && str(at(re.doc, "result.difference.kind")) == "reordered",
+            id + "-O10-calls", "planted extra and reordered calls give their record: " + ex.brief() + " | " + re.brief());
+}
+
+// Block 6 (condition 5): the reserved test override `__raise` ends the analysis as a raising statistic does.
+inline void raiseBlock(Report& c, const fs::path& exe, const std::string& entry, const fs::path& run, const fs::path& work,
+                       const std::string& id, const std::string& type = "ZeroDivisionError",
+                       const std::vector<std::string>& extra = {}) {
+    const std::string ov = overridesFile(work, id + "-raise", "{\"__raise\":" + q(type) + "}");
+    const Evidence e = analyze(exe, entry, run, ov, extra);
+    c.check(e.code() == 1 && e.errorCode() == "entry.analysis_error" && contains(e.errorMessage(), type), id + "-C5",
+            "planted raise -> exit 1 entry.analysis_error " + type + " (runner: not_run analysis_error): " + e.brief());
+}
+
+// Block 7: the retained step list imports no network or process module (the import lines read as text).
+inline void offlineBlock(Report& c, const fs::path& repo, const std::string& stepList, const std::string& id,
+                         bool mutate = false) {
+    const std::string py = readBytes(repo / stepList);
+    std::string banned;
+    for (const char* m : {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", mutate ? "json" : "ssl"})
+        if (contains(py, std::string("
+import ") + m) || contains(py, std::string("
+from ") + m + " ") ||
+            contains(py, std::string("
+from ") + m + "."))
+            banned += std::string(" ") + m;
+    c.check(!py.empty() && banned.empty(), id + "-OFFLINE", "no network or process module imported:" + banned);
+}
+
+// Block 8: the experiment registration is unchanged (`mg_evidence freeze check` on the repository).
+inline void freezeBlock(Report& c, const fs::path& exe, const fs::path& repo, const std::string& id) {
+    const Evidence fz = runEvidence(exe, {"freeze", "check", "--root", repo.string()});
+    c.check(fz.code() == 0, id + "-FRZ", "freeze check: " + fz.brief());
+}
+
+// A JSON file the analysis wrote in the run folder (an empty object value when absent or unreadable).
+inline JsonValue runFile(const fs::path& run, const std::string& rel) {
+    try {
+        return parseJson(readBytes(run / rel));
+    } catch (const std::exception&) {
+        return JsonValue();
+    }
+}
+
 }  // namespace mgh::entry
