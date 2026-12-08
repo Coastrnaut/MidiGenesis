@@ -98,6 +98,12 @@ elseif(AREA STREQUAL "drift")
     replace_in("${WORK}/d_frag/tests/r6/paper/drift/fixtures/tables/numbers.md" "- E-07/n: <!-- r6:num E-07/n -->183" "")
     file(WRITE "${WORK}/d_fail5/scripts/experiments/evidence.py" "import sys\nprint(\"planted subject failure\", file=sys.stderr)\nsys.exit(5)\n")
     file(WRITE "${WORK}/d_ok0/scripts/experiments/evidence.py" "import sys\nsys.exit(0)\n")
+elseif(AREA STREQUAL "verdicts")
+    foreach(_n v_ok0 v_fail5)
+        file(COPY "${ROOT}/scripts/experiments" DESTINATION "${WORK}/${_n}/scripts" PATTERN "__pycache__" EXCLUDE)
+    endforeach()
+    file(WRITE "${WORK}/v_fail5/scripts/experiments/evidence.py" "import sys\nprint(\"planted subject failure\", file=sys.stderr)\nsys.exit(5)\n")
+    file(WRITE "${WORK}/v_ok0/scripts/experiments/evidence.py" "import sys\nsys.exit(0)\n")
 endif()
 
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/mutation-${AREA}.cases"
