@@ -206,13 +206,19 @@ def at(doc, path):
     return doc
 
 
+def label_ok(doc, want_label, want_cause):
+    e = entry(doc, "E81")
+    return e.get("label") == want_label and want_cause in e.get("causes", [])
+
+
 def track_case(p, ev, name, edit, undo, want_label, want_cause, tracks=("B",), causes=None, want_exit=5):
     edit()
     p.pl.commit()
+    doc = None
     for tr in tracks:
         r, _, doc = track_run(p, ev, f"{name}-{tr}", tr, causes)
         e = entry(doc, "E81")
-        expect(e.get("label") == want_label and want_cause in e.get("causes", []),
+        expect(label_ok(doc, want_label, want_cause),
                f"{name} (Track {tr}): label {e.get('label')} causes {e.get('causes')}, want {want_label} {want_cause}: "
                f"{r.stderr[-300:]}")
         expect(r.returncode == want_exit, f"{name} (Track {tr}): exit {r.returncode}, want {want_exit}")
@@ -220,6 +226,7 @@ def track_case(p, ev, name, edit, undo, want_label, want_cause, tracks=("B",), c
             expect(entry(doc, "E82").get("label") == "reproduced", f"{name} (Track {tr}): E82 {entry(doc, 'E82')}")
     undo()
     p.pl.commit()
+    return doc
 
 
 def tracks_main(a):
@@ -282,8 +289,8 @@ def tracks_main(a):
         causes.write_text(json.dumps({"schema": "mg.evidence.equiv.causes/1", "causes": [
             {"file": where, "path": dotted, "cause": "library_unspecified",
              "note": "std::sort of equal keys in the planted analysis"}]}), encoding="utf-8")
-        track_case(p, ev, "library_unspecified", set_float(0.25), restore, "not_reproduced", "library_unspecified",
-                   tracks=("A", "B"), causes=causes)
+        lib_doc = track_case(p, ev, "library_unspecified", set_float(0.25), restore, "not_reproduced",
+                             "library_unspecified", tracks=("A", "B"), causes=causes)
         # refusals: --track outside A/B/C and --causes without --track (2), cause-file rules (5)
         PP.TOOL["name"], PP.TOOL["exe"] = "evidence", ev
         for label, args, want in (("track D", ["--track", "D"], 2), ("causes alone", ["--causes", str(causes)], 2)):
@@ -296,9 +303,13 @@ def tracks_main(a):
                 {"file": where, "path": dotted, "cause": cause, "note": note}]}), encoding="utf-8")
             r, _, _ = track_run(p, ev, "bad-" + cause + tr, tr, causes)
             expect(r.returncode == 5 and (dotted in r.stderr or cause == "float_order"), f"{label}: exit {r.returncode} {r.stderr[-200:]}")
-        # planted failing verdict: a pass label written over a not_reproduced entry must be caught
-        bad = {"entries": [{"id": "E81", "label": "not_reproduced", "causes": ["library_unspecified"]}]}
-        expect(entry(bad, "E81").get("label") != "reproduced", "planted failing verdict not caught")
+        # planted failing verdict: the real library_unspecified document relabelled as a pass must fail the case's check
+        bad = json.loads(json.dumps(lib_doc or {}))
+        for e in bad.get("entries", []):
+            if e["id"] == "E81":
+                e["label"] = "reproduced"
+        expect(bool(lib_doc) and label_ok(lib_doc, "not_reproduced", "library_unspecified")
+               and not label_ok(bad, "not_reproduced", "library_unspecified"), "planted failing verdict not caught")
     return report()
 
 
