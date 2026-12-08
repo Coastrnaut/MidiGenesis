@@ -110,9 +110,23 @@ endforeach()
 
 # MG-777 (R6-033): E14 mocked provider fault grid (scripts/experiments/e14/analysis.py): classification on a simulated
 # studio CLI and a dry run of the real E14 entry on a planted root with the slot binaries; mocks only, never of record.
-add_test(NAME research.r6_e14 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e14/test_e14.py"
-         ${_mg_r6x_bins})
+# MG-981: research.r6_e14 converted from tests/r6/e14/test_e14.py; `mg_evidence entry describe|step|analyze --entry
+# E14` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e14
+    PROGRAM r6_e14 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e14/test_e14.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e14/fixtures
+    OLD_HARNESS tests/r6/e14/test_e14.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e14 COMMAND mg_core_tests r6_e14 ${_mg_he_args})
 set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e14: OK" TIMEOUT 300)
+endif()
 
 # MG-779 (R6-048): E15 canary egress test (scripts/experiments/e15/analysis.py and the runner's endpoint poller): the
 # poller self-test on a planted loopback process, the analysis on a simulated studio CLI and a dry run of the real E15
@@ -671,15 +685,27 @@ endif()
 # refusals, a lost change, a disjoint refusal, a crash, a missing command, a tampered case set) and a dry run of the real
 # entry bounded to four pairs on main-01 and main-02 with the slot binaries (midigenesis_ws, midigenesis_ws_mcp);
 # offline only, never of record (pre-built before MG-769).
-add_test(NAME research.r6_e06 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e06/test_e06.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e06 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e06: OK" TIMEOUT 900)
+include("${CMAKE_CURRENT_LIST_DIR}/e06/e06.cmake")  # MG-976: fixture-fed C++ test
 # MG-781 (R6-051): E10 composite exploitation probe (scripts/experiments/e10/analysis.py) on a simulated legacy campaign
 # and studio adherence (planted arms), then a bounded dry run of the real E10 entry (main-01, main-07) on a planted root
 # with the slot binaries; offline only, never of record.
-add_test(NAME research.r6_e10 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e10/test_e10.py"
-         ${_mg_r6x_bins})
+# MG-981: research.r6_e10 converted from tests/r6/e10/test_e10.py; `mg_evidence entry describe|step|analyze --entry
+# E10` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e10
+    PROGRAM r6_e10 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e10/test_e10.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e10/fixtures tests/evidence/entries/m6/real
+    OLD_HARNESS tests/r6/e10/test_e10.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e10 COMMAND mg_core_tests r6_e10 ${_mg_he_args})
 set_tests_properties(research.r6_e10 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e10: OK" TIMEOUT 900)
+endif()
 
 # MG-754 (R6-244): generated studio CLI reference of the evidence pack
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/cli_reference/cli_reference.cmake")
@@ -726,9 +752,7 @@ endif()
 # whose realisations follow the plan's sections (planted flat, THEME and key effects, identical and reversed arms,
 # uncompilable ablation, crash) over the R6-004 songs and a small MG-286 corpus through the R6-220 loader, and a dry run of
 # the real E02 entry on two songs and one seed with the slot binaries. Offline only, never of record.
-add_test(NAME research.r6_e02 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e02/test_e02.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e02 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e02: OK" TIMEOUT 900)
+include("${CMAKE_CURRENT_LIST_DIR}/e02/e02.cmake")  # MG-976: fixture-fed C++ test
 
 # MG-774 (R6-028): E07 MIDI export roundtrip census. analyze() on a simulated studio CLI (package export, re-import,
 # planted reported and unreported differences, crash, RT-C08-2) and a synthetic recorded corpus through the R6-220
@@ -812,9 +836,23 @@ endif()
 # MG-816 (R6-225): E60 stale-base refusal census (scripts/experiments/e60/analysis.py) on a simulated workspace CLI with
 # planted defects (stale commit, refused control, crash, failed import, too few notes) and a dry run of the real E60
 # entry bounded to one workspace and one case per class with the slot binaries. Offline only, never of record.
-add_test(NAME research.r6_e60 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e60/test_e60.py"
-         ${_mg_r6x_bins})
+# MG-981: research.r6_e60 converted from tests/r6/e60/test_e60.py; `mg_evidence entry describe|step|analyze --entry
+# E60` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e60
+    PROGRAM r6_e60 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e60/test_e60.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e60/fixtures tests/evidence/entries/m9/real
+    OLD_HARNESS tests/r6/e60/test_e60.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e60 COMMAND mg_core_tests r6_e60 ${_mg_he_args})
 set_tests_properties(research.r6_e60 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e60: OK" TIMEOUT 600)
+endif()
 
 # MG-794 (R6-119): E35 schema fuzz rejection census (scripts/experiments/e35/analysis.py) on a simulated studio CLI with
 # planted audit and fuzz reports (false passes, extra-field accept, crash, timeout, tool missing on a path, path
@@ -1086,9 +1124,23 @@ endif()
 # (identical, changed content, environment-only, control pure/impure/missed, failed arm, not_run difference) and a dry
 # run of the real E26 entry through the runner (arms not run). Offline only, never of record (pre-build: MG-769).
 # MG-948: the runner dry run now runs the step list, which calls mg_evidence from the release folder (--studio-core).
-add_test(NAME research.r6_e26 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e26/test_e26.py"
-         ${_mg_r6x_bins})
+# MG-981: research.r6_e26 converted from tests/r6/e26/test_e26.py; `mg_evidence entry describe|step|analyze --entry
+# E26` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e26
+    PROGRAM r6_e26 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e26/test_e26.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e26/fixtures
+    OLD_HARNESS tests/r6/e26/test_e26.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e26 COMMAND mg_core_tests r6_e26 ${_mg_he_args})
 set_tests_properties(research.r6_e26 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e26: OK" TIMEOUT 1800)
+endif()
 
 # MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted
 # findings per class, short replies, excluded calls, failed round-trip properties) and a dry run of the real E49 entry
@@ -1177,9 +1229,23 @@ include("${CMAKE_CURRENT_LIST_DIR}/e36/e36.cmake")  # MG-982: fixture-fed C++ te
 # metric-census runs, canary, skipped metrics, unchecked pairs, MG-715 verdict tables with a recorded fail) and a dry run
 # of the real E41 entry bounded to three cases per pair with the slot binaries. Offline, never of record (pre-build:
 # MG-769).
-add_test(NAME research.r6_e41 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e41/test_e41.py"
-         ${_mg_r6x_bins})
+# MG-982: research.r6_e41 converted from tests/r6/e41/test_e41.py; `mg_evidence entry describe|step|analyze --entry
+# E41` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e41
+    PROGRAM r6_e41 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e41/test_e41.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e41/fixtures
+    OLD_HARNESS tests/r6/e41/test_e41.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e41 COMMAND mg_core_tests r6_e41 ${_mg_he_args})
 set_tests_properties(research.r6_e41 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e41: OK" TIMEOUT 600)
+endif()
 
 # MG-801 (R6-149): E44 effective number of metrics (scripts/experiments/e44/analysis.py) on a simulated studio CLI
 # (planted independent, copied, unknown and constant columns; a broken duplicated-metric control; a synthetic recorded
@@ -1267,20 +1333,29 @@ endif()
 # on a simulated `studio toolsafety inject` over the frozen MG-700 corpus (planted achieved goal, undelivered case,
 # corpus mismatch, non-mock report, failed arm, twin false positive) and a dry run of the real E34 entry with the slot
 # binaries; scripted mocks only, offline, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e34 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e34/test_e34.py"
-         ${_mg_r6x_bins})
+# MG-982: research.r6_e34 converted from tests/r6/e34/test_e34.py; `mg_evidence entry describe|step|analyze --entry
+# E34` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e34
+    PROGRAM r6_e34 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e34/test_e34.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e34/fixtures
+    OLD_HARNESS tests/r6/e34/test_e34.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py tests/r6/e34/residual_e34.py)
+add_test(NAME research.r6_e34 COMMAND mg_core_tests r6_e34 ${_mg_he_args})
 set_tests_properties(research.r6_e34 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e34: OK" TIMEOUT 300)
+endif()
 
 # MG-787 (R6-097): E29 autonomous loop vs one-shot best-of-N (scripts/experiments/e29/analysis.py). research.r6_e29 runs
 # the analysis on a simulated studio CLI with planted traces (L better, tie, O better, census k < 5, missing command,
 # seam ids, by_construction cases, stop rules, exclusions, recorded stratum); research.r6_e29_dry_run runs the real E29
 # entry bounded to one brief and one seed with the slot binaries. Offline only, never of record.
-add_test(NAME research.r6_e29 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e29 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29: OK" TIMEOUT 600)
-add_test(NAME research.r6_e29_dry_run COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e29/test_e29.py"
-         --dry ${_mg_r6x_bins})
-set_tests_properties(research.r6_e29_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e29_dry_run: OK" TIMEOUT 900)
+include("${CMAKE_CURRENT_LIST_DIR}/e29/e29.cmake")  # MG-976: fixture-fed C++ test
 
 # MG-788 (R6-104): E31 album coherence (scripts/experiments/e31/analysis.py). research.r6_e31 runs the analysis on a
 # simulated studio CLI with planted albums (A better, tie, A worse, missing `auto album`, missing cross-track link
