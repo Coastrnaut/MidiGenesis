@@ -25,6 +25,9 @@ namespace {
 namespace fs = std::filesystem;
 using he::JsonValue;
 
+// Old site with no new assertion: the old fake studio's check() stub (no assertion of its own, fake studio removed;
+// MG-980 T037).
+[[maybe_unused]] const char* const kRetired[] = {"E05-sim-046"};
 const char* const kReal = "tests/evidence/entries/m6/real";
 const char* const kCapture = "tests/r6/e05/fixtures/recorded/real-2";
 const char* const kShift = "{\"PER_CLASS\": 2, \"SEED_SHIFT\": 10000000}";
