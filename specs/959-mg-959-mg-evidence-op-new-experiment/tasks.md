@@ -35,11 +35,11 @@
 
 ## Phase 5: MG-959b - Reproducibility lint scanner (split off, not in this agent's scope)
 
-- [ ] T010 MG-959b: Python tokenizer for run.py and the imported experiment modules in tools/evidence/op_lint.cpp
-- [ ] T011 MG-959b: shape helpers (imports, calls, attribute chains) in tools/evidence/op_lint.cpp
-- [ ] T012 MG-959b: the five lint rules (unseeded random, wall clock, unlisted reads, network modules, set-order output) in tools/evidence/op_lint.cpp
-- [ ] T013 MG-959b: the repository domain (listed fixtures, paths relative to the root) in tools/evidence/op_lint.cpp
-- [ ] T014 MG-959b: the lint and repository-domain cases (equal findings with studio.py on planted drafts) in tests/r6/r7/op_check.py
+- [x] T010 MG-959b: Python tokenizer for run.py and the imported experiment modules in tools/evidence/op_lint.cpp — done: Tokenizer in op_lint.cpp (strings with prefixes/triple quotes/escapes, f-string fields, comments, continuations, logical newlines)
+- [x] T011 MG-959b: shape helpers (imports, calls, attribute chains) in tools/evidence/op_lint.cpp — done: ShapeReader (imports, calls with studio.py's dotted name and positional args, for/comprehension iterables)
+- [x] T012 MG-959b: the five lint rules (unseeded random, wall clock, unlisted reads, network modules, set-order output) in tools/evidence/op_lint.cpp — done: lintSource, the five rules as lint_file
+- [x] T013 MG-959b: the repository domain (listed fixtures, paths relative to the root) in tools/evidence/op_lint.cpp — done: lintListed/relativeTo (root-relative listed fixtures, case-insensitive on Windows), amendment 001
+- [x] T014 MG-959b: the lint and repository-domain cases (equal findings with studio.py on planted drafts) in tests/r6/r7/op_check.py — done: lintdemo drafts (run.py, helper.py, seeded.py; with and without the listed fixture) in op_check.py; locks byte-equal with studio.py, all five rules found; evidence.r7_op_new_experiment passes
 
 ## Phase 6: User Story 3 - The skill calls the executable (P2)
 
@@ -63,3 +63,8 @@
 ## Implementation Strategy
 
 MVP: scaffold (US1); then freeze with the empty seam (US2); then the skill (US3). MG-959b fills the seam later.
+
+## Phase 8: Convergence
+
+- [x] T020 Remove the stale "Until the lint scanner (MG-959b) is merged the executable records an empty lint list" sentence from step 5 of .claude/skills/r6-new-experiment/SKILL.md now that op_lint.cpp fills the seam, and rerun `ctest -R "^governance\.r6_operator_skills_"` per FR-004, FR-005 (partial) — done: sentence removed; governance.r6_operator_skills_commands/lint/cover pass
+- [x] T021 Update the header comment of tools/evidence/op_experiment.cpp, which still calls the lint a seam MG-959b will fill, per FR-004 (partial) — done: header names op_lint.h/op_lint.cpp

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://midigenesis.local/schema/evidence-reproduce.schema.json",
   "title": "mg_evidence reproduce report (MG-954, Round 7)",
-  "description": "evidence.py reproduce in C++: the build check against the evidence-build record, the re-run of every registered entry (mg_evidence run-all --rerun-all) and the comparison of every reported value under the timing, volatile and exact classes. Printed as is and written as <out>/reproduce-report.json; with --json the mg.evidence.cli/1 envelope's result is {\"report\": <this document>}. Exit 0 for reproduced, 5 for differs and wrong_build.",
+  "description": "evidence.py reproduce in C++: the build check against the evidence-build record, the re-run of every registered entry (mg_evidence run-all --rerun-all) and the comparison of every reported value under the timing, volatile and exact classes. Printed as is and written as <out>/reproduce-report.json; with --json the mg.evidence.cli/1 envelope's result is {\"report\": <this document>} and, with --track, also \"track\" (evidence-reproduce-track.schema.json). Exit 0 for reproduced, 5 for differs and wrong_build; with --track the track verdict sets the exit.",
   "type": "object",
   "required": ["schema", "build_check", "classes", "outcome", "first_difference"],
   "properties": {
