@@ -60,7 +60,7 @@ MG_TEST_MAIN_ARGS(r6_e15_dry_run, int argc, char** argv) {
 
     // The arms of this build's catalog (the entry's plan step on the run's recorded catalog).
     const r7e::Envelope plan = e.evidence({"entry", "step", "--entry", "E15", "--step", "plan", "--run",
-                                           run.outDir.string(), "--mode", "dry", "--root", run.root.string()});
+                                           run.outDir.string(), "--mode", "dry"});
     std::size_t nA = 0, measured = 0;
     for (std::size_t i = 0; i < plan.count("/result/result/units"); ++i) {
         const std::string unit = plan.str("/result/result/units/" + std::to_string(i) + "/unit");

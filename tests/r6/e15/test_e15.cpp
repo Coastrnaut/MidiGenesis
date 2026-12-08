@@ -64,7 +64,7 @@ void designBlock(mgh::Report& r, const r7e::Args& a) {
     // Canaries: `entry step --step plan` on the design run answers one per unit, derived from the first seed and the
     // unit, unique per unit; the method note goes to the log (deviations.md).
     const Envelope plan = e.evidence({"entry", "step", "--entry", "E15", "--step", "plan", "--run", res.run.string(),
-                                      "--mode", "dry", "--root", e.args().src.string()});
+                                      "--mode", "dry"});
     std::set<std::string> canaries;
     std::size_t units = 0, derived = 0;
     for (std::size_t i = 0; i < plan.count("/result/result/units"); ++i) {
