@@ -32,7 +32,7 @@ REF_DIR = HERE / "reference"
 RECORD = HERE / "cluster_bootstrap_coverage.json"
 METHODS = ROOT / "scripts" / "experiments" / "validated_methods.json"
 SAMPLE = 20
-failures, notes = [], {}
+failures, notes, not_run = [], {}, []
 
 
 def check(ok, what):
@@ -102,6 +102,11 @@ def part_reference():
     with tempfile.TemporaryDirectory(prefix="mg721-") as tmp:
         for name, script in (("r6_stats_power", "test_power.py"), ("r6_multiverse", "test_multiverse.py")):
             code, out = run(HERE / script, "--evidence", str(Path(tmp) / f"{name}.json"), timeout=850)
+            if code == 0 and f"{name}: Not Run" in out:  # chore C48-2: off the pins' CPython; this test is then Not Run
+                not_run.append(f"{script}: " + out[out.index(f"{name}: Not Run"):].splitlines()[0])
+                notes[name] = "not run"
+                print(f"{script}: not run")
+                continue
             ok = code == 0 and f"{name}: OK" in out
             check(ok, f"{script} failed: {out[-400:]}")
             notes[name] = "pass" if ok else "fail"
@@ -150,11 +155,21 @@ def main(argv):
     part = argv[argv.index("--part") + 1] if "--part" in argv else "reference"
     evidence = Path(argv[argv.index("--evidence") + 1]) if "--evidence" in argv else None
     name = {"reference": "r6_stats_reference_values", "simulation": "r6_stats_cluster_bootstrap_sim"}[part]
+    if part == "reference":  # chore C48-2: the reference files and stats.py are pinned to the pins' CPython (crt.json)
+        sys.path.insert(0, str(HERE / "r7"))
+        import make_pins  # noqa: E402  (imports only stats.py)
+        reason = make_pins.oracle_not_run()
+        if reason and reason.startswith("oracle CPython"):
+            print(f"{name}: Not Run ({reason})")
+            return 0
     (part_reference if part == "reference" else part_simulation)()
     if evidence:
         evidence.parent.mkdir(parents=True, exist_ok=True)
         evidence.write_bytes((json.dumps({"test": name, "failures": failures, "notes": notes}, indent=2,
                                          sort_keys=True) + "\n").encode("utf-8"))
+    if not failures and not_run:  # a part that did not run is never reported as passed (chore C48-2)
+        print(f"{name}: Not Run ({'; '.join(not_run)})")
+        return 0
     print(f"{name}: {'OK' if not failures else 'FAILED (' + str(len(failures)) + ')'}")
     return 1 if failures else 0
 
