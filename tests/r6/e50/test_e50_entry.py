@@ -356,7 +356,7 @@ def bounded_dry_runs(c, old_path, dev_bin, full=False):
                          "--exclude", "scripts_r6_sha256", "--out", work / "comparison.json")
         res = (env or {}).get("result") or {}
         c.expect(code == 0 and res.get("verdict") == "identical", f"full S: equiv compare {code} {json.dumps(res)[:1500]}")
-        print(f"full S: outcome {(rn or {}).get('outcome')}; codes {len(json.loads(inew or b'[]') or [])} items; "
+        print(f"full S: outcome {(rn or {}).get('outcome')}; items.json {len(inew or b'')} bytes; "
               f"contrasts {json.dumps((rn or {}).get('contrasts') or (rn or {}).get('primary'))[:600]}; "
               f"equiv verdict {res.get('verdict')}; calls {len(co)} vs {len(cn)}")
         cleanup_temp(work)
