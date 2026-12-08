@@ -106,7 +106,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941
 # Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
 # chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.
 set(MG_R7_ORACLE_M5_REV 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)  # main before the M5 rewrites (MG-942..944)
-foreach(_e e39 e32 e50)
+foreach(_e e39 e32 e50 e58)
     set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
     add_test(NAME evidence.r7_oracle_${_e}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_M5_REV}
@@ -147,6 +147,10 @@ if(Python3_EXECUTABLE)
             set_property(TEST ${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE_E39=${MG_R7_ORACLE_e39}")
         endif()
     endforeach()
+    if(TEST research.r6_e58)  # MG-944
+        set_property(TEST research.r6_e58 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e58)
+        set_property(TEST research.r6_e58 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e58}")
+    endif()
     if(TEST research.r6_e50)  # MG-943
         set_property(TEST research.r6_e50 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e50)
         set_property(TEST research.r6_e50 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}")
@@ -174,6 +178,13 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+        # MG-944: E58 on the old test's synthetic corpora (planted roots), the simulated studio recorded as MG-909 files
+        add_test(NAME research.r7_equiv_e58
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e58/test_e58_entry.py"
+                         --studio-core "$<TARGET_FILE:mg_evidence>")
+        set_tests_properties(research.r7_equiv_e58 PROPERTIES LABELS research TIMEOUT 600
+                             FIXTURES_REQUIRED r7_oracle_e58 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e58}"
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e58: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
         # MG-943: E04 on the old test's simulated studio cases recorded as MG-909 files (P)
         add_test(NAME research.r7_equiv_e04
                  COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e04/test_e04_entry.py"
