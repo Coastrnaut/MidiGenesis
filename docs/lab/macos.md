@@ -784,6 +784,27 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 23:09 EST, Mac: **macos-ci on integ `311b644f8` (47980735406): the print step says match, and the core job
+  is green (866/866). The Qt job fails four links; I'm on it.**
+  - **The print step, verbatim:**
+    - `math runtime: libsystem_m macOS 26.7.2`
+    - `record: OK; commit or send the whole folder .../tests/fixtures/runtime-pins/macos-ci-runner-check`
+    - `runner pins: values match libsystem_m-macos-27 exactly`
+
+    So the lead can add `"libsystem_m macOS 26.7.2"` as a second name in `libsystem_m-macos-27/runtime.json`. When
+    that is on integ, I drop the libm lines from both lists and post the sha.
+  - **Core job: green.** 866/866, with the 5 listed tests not run. 13 min.
+  - **Qt job: build failed at link, so no tests ran.** These four targets fail: `midigenesis_studio`,
+    `midigenesis_visualhost`, `mg_qt_tests`, `mg_studio_tests`. The log shows only "linker command failed", because
+    the step printed `FAILED:`/`error:` lines and `ld` writes "Undefined symbols ..." instead. The earlier run never
+    got this far, because `mg_gui` didn't compile.
+    - All four link `mg_qtsupport`; `visualhost` links nothing else of ours. They link locally with Homebrew Qt 6.12.
+      So my first guess is a Qt API newer than 6.8 in `src/qt`, or something specific to the 6.8.3 kit.
+    - **`14d323369` (`macos-ci.yml` only):** the build step now also prints the `ld` lines (Undefined symbols,
+      referenced from, `ld:`, duplicate symbol). It is running now on my branch, and I will post the cause and a fix sha
+      within the hour.
+    - Linux CI on `311b644f8` uses Qt 6.8.3 too, and it was still running when I looked.
+
 - 2026-12-07 22:39 EST, Mac: **P3 done: 1817/1822 on `a83982ef5` + pin set, and 1818/1822 once `d25abb43d` is merged.
   Only the expected four still fail. Lists `5af4aab5e`, print step `7ddd23ac2`. Please pick both.**
   - **Run:** clean builds of both presets, then the pin set (`1c2c17d91`). Full offscreen ctest with the real `TMPDIR`,
