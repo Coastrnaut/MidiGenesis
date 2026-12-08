@@ -84,6 +84,14 @@ std::filesystem::path noFollowTempDirectory(std::error_code& ec);
 // and other POSIX targets: `path` unchanged and `refusedLink` empty (src/platform/nofollow_passthrough.cpp).
 std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::string& refusedLink);
 
+// SQLite sidecars after a read-only period (chore F6-3). SQLite's unix VFS (Linux, macOS) creates "<db>-wal" and
+// "<db>-shm" with the permission bits of the database file and leaves them after the last connection closes, so
+// sidecars made while the database was read-only (mode 0444) stay read-only after its write bits come back, and every
+// later write fails (ws.store.io). Gives each existing sidecar the database file's permission bits when the database
+// is writable by this process and the sidecar is not; returns the sidecars changed (empty when nothing was needed or
+// possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).

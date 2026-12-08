@@ -262,6 +262,10 @@ std::optional<std::int64_t> physicalMemoryBytes() {
     return static_cast<std::int64_t>(mem.ullTotalPhys);
 }
 
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& /*database*/) {
+    return {};  // chore F6-3: Windows SQLite does not copy the read-only attribute to its -wal/-shm files
+}
+
 bool runWithStack(std::size_t /*stackBytes*/, void (*fn)(void*), void* context) {
     // Chore F6-1: the MSVC regex engine bounds its own work (kRegexBoundsItsComplexity), so no larger stack is needed.
     fn(context);

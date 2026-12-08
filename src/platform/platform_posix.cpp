@@ -19,6 +19,7 @@
 #include <sys/sysctl.h>
 #endif
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -125,6 +126,23 @@ std::optional<std::int64_t> physicalMemoryBytes() {
     const long pageSize = ::sysconf(_SC_PAGESIZE);
     if (pages <= 0 || pageSize <= 0) return std::nullopt;
     return static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
+}
+
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database) {
+    // Chore F6-3: only sidecars this user may change (chmod fails otherwise) and only when the database itself is
+    // writable again; the bits copied are the database's, exactly what SQLite gives a sidecar it creates now.
+    std::vector<std::filesystem::path> changed;
+    struct stat db {};
+    if (::stat(database.c_str(), &db) != 0 || !S_ISREG(db.st_mode) || ::access(database.c_str(), W_OK) != 0) return changed;
+    for (const char* suffix : {"-wal", "-shm"}) {
+        std::filesystem::path side = database;
+        side += suffix;
+        struct stat st {};
+        if (::lstat(side.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) continue;
+        if (::access(side.c_str(), W_OK) == 0) continue;
+        if (::chmod(side.c_str(), db.st_mode & 07777) == 0) changed.push_back(side);
+    }
+    return changed;
 }
 
 namespace {
