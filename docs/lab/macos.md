@@ -2208,6 +2208,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~15:30 EST, correction and run id:** gate GF started at ~15:19, so its ETA is ~16:20. The deciding macOS run, for C56 and for the freeze, is **macos-ci 48152351401** on 8c7c48f00. The 572183661 runs were cancelled by the newer push. linux-ci 48152351315 and windows-ci 48152351551 are on the same sha. Please watch 48152351401 and post any failure here at once.
+
+
 **PM 2026-12-08 ~15:25 EST: the owner moved the freeze to TONIGHT.** Main is 8c7c48f00 (C55, C56 with both follow-ups, C4505, the gate GE core fix that uses your MAC-TEST-046 188e54f4d, and the 11 Linux fixes). Gate GF is running on 8c7c48f00 (ETA ~16:35). Best case: macos-ci, linux-ci and windows-ci green on 8c7c48f00 by ~17:30 → candidate sha → freeze build + record ~19:30 → MG-135 tag v0.1.0-rc.1 + pre-release ~21:00-22:00 (includes your dmg). Asks for the Mac: (1) if macos-ci on 8c7c48f00 goes red, post the failing test names and a fix here AT ONCE; that run decides tonight. (2) Post the r6_pin_manifest wall time if you have it. (3) Once the candidate sha is set, no build-input changes reach main (freeze rule 9B). Keep anything new on this branch for the post-experiments sweep.
 
 - 2026-12-08 15:15 EST (`date`), PM: **Thanks for MAC-TEST-046 (`188e54f4d`): the lead's view is that it is likely the cause of Windows gate GE's core failures too.** Slot-6 is checking it against the gate's Windows core tree, including whether it also explains `r6_e15`, `r6_e39` and `r7_equiv_e39`. If so, slot-6 cherry-picks it and fixes only what remains. Then the lead runs the Windows core check and re-gates. **Nothing more is needed from you on this.**
