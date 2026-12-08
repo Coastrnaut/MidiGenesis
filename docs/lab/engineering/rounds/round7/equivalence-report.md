@@ -1,7 +1,7 @@
 # Track C equivalence report (Round 7, MG-962)
 
 Report status: in-progress
-Path-map commit: ed4c34198845
+Path-map commit: 1467907d82f5
 Removal gate: MG-963..MG-965 may remove old Python once this report has a row for every entry, a hex path-map commit and a passing `governance.r7_equivalence_report` (every oracle is a git export, `mg_evidence equiv export --old-rev <rev>`, so a removal from the head loses no proof); the group is recorded `pass` only after the status is `complete` (research confirmed the path-map rows and committed the deviation-log rows).
 
 This report consolidates the per-entry logs under [equivalence/](equivalence/) (MG-930..MG-949) and the
@@ -9,8 +9,8 @@ orchestration section [equivalence/orchestration.md](equivalence/orchestration.m
 check at merge (docs/lab/paper/v2/equivalence-checklist.md sections 1, 2, 4 and 5). It reruns no comparison: every
 row copies the facts of its log at the named log commit; research compares rows with logs at merge.
 
-Divergence note (2026-12-08): the report is written on main 23a10f5ba. MG-931 (E06) is in flight on another slot, so
-E06 is `pending`. MG-932, MG-940..MG-944, MG-947..MG-949, MG-954, MG-956..MG-961 are merged or in flight but not
+Divergence note (2026-12-08): the report is written on main 23a10f5ba. MG-931 (E06) merged into main later the same day
+(b79a2c0ca); its row was filled in from e06.md at 2d27b35b2 and its path-map rows appended. MG-932, MG-940..MG-944, MG-947..MG-949, MG-954, MG-956..MG-961 are merged or in flight but not
 recorded; the rows copy their committed logs. Verdicts were set mechanically by the rules in "Verdict rules"; a
 `deviation` here is condition 8 ("unproven means deviation", M-4 holds), not a different result: no log reports a
 `different` field.
@@ -84,7 +84,7 @@ The section file is the source; its status line is copied by the check. O9 is pe
 | E03 | MG-938 | equivalence/e03.md | f0b876384 | D, S, P | 4 | 0 | 0 | technical_failure, not_run, not_estimable, refused | research.r7_equiv_e03, research.r6_e03, evidence.r7_oracle_e03 | n/a | deviation (deviation-log: proposed, Open items D1) |
 | E04 | MG-943 | equivalence/e04.md | 32609b617 | P, D | 4 | 0 | 0 | technical_failure, not_run, refused | research.r7_equiv_e04, research.r6_e04, research.r6_e32, evidence.r7_oracle_e04 ... | n/a | deviation (deviation-log: proposed, Open items D2) |
 | E05 | MG-945 | equivalence/e05.md | f3fe6d5a5 | D, S, P | 5 | 0 | 0 | technical_failure, not_run, not_estimable, refused | research.r7_equiv_e05, research.r7_equiv_e05_failing_verdict, research.r6_e05, evidence.r7_oracle_e05 | n/a | pass |
-| E06 | MG-931 | equivalence/e06.md (not on main) | - | - | - | - | - | - | - | - | pending |
+| E06 | MG-931 | equivalence/e06.md | 2d27b35b2 | P, S | 4 | 0 | 0 | technical_failure, not_estimable, refused | research.r7_equiv_e06, research.r7_equiv_e06_failing_verdict, research.r6_e06, evidence.r7_oracle_e06 | n/a | deviation (deviation-log: proposed, Open items D27) |
 | E07 | MG-939 | equivalence/e07.md | f0b876384 | D, S, P | 3 | 0 | 0 | technical_failure, not_run, not_estimable, refused | research.r7_equiv_e07, research.r6_e07, evidence.r7_oracle_e07 | n/a | deviation (deviation-log: proposed, Open items D3) |
 | E08 | MG-945 | equivalence/e08.md | ec08b4ba8 | P, S | 5 | 0 | 0 | technical_failure, not_run, not_estimable, refused | research.r7_equiv_e08, research.r7_equiv_e08_failing_verdict, research.r6_e08, evidence.r7_oracle_e08 | n/a | deviation (deviation-log: proposed, Open items D4) |
 | E09 | MG-946 | equivalence/e09.md | f3fe6d5a5 | S, P | 4 | 0 | 0 | technical_failure, not_run, not_estimable, refused | research.r7_equiv_e09, research.r7_equiv_e09_failing_verdict, research.r6_e09, evidence.r7_oracle_e09 | n/a | pass |
@@ -184,7 +184,15 @@ The section file is the source; its status line is copied by the check. O9 is pe
 
 ### E06 details
 
-- **Notes**: MG-931 (in flight on feat/mg-931-975-entries-runner; log e06.md not on main at 23a10f5ba); filled in when the log reaches main.
+- **Inputs**: P: the planted studio and MCP host of equiv_e06.py in 12 scenarios (all-commit, all-commit-n30, fifth-refused, lost-concurrent, disjoint-refused, refusal-codes, missing-command, lock-crash, snapshot-crash, mcp-timeout, import-refused, tampered cases.json); S: 8 pairs (both principals, every condition) on development songs and synthetic plans, real midigenesis_ws and midigenesis_ws_mcp of the slot build
+- **Compared**: result.json minus overrides, cases.json and cases-result.json byte for byte, exclusions, technical failures, MCP attempt lines, MG-909 call log and recorded replies (S: fresh revision ids and MCP answer hashes blanked) (excluded or new-only rows: 2, `overrides` and the declared first call `lab lock-cases`)
+- **Float order**: none
+- **Silent defaults**: condition 10 table with emitter citations: 12 rows (required: `--help` commands ids, snapshot `output.sha256`, meter fields, track ids, chord fields, MCP `song.read` revision_token and score; the rest optional with the old defaults kept)
+- **Raise map**: missing; the Failure records give the new records and the key table the old defaults, but no old-raise to new-record map (condition 5)
+- **Pinned behaviours**: lock-case geometry (path-map row 1, pinned geometry in research.r7_equiv_e06); CLI and MCP principals both exercised (S: 8 pairs, both principals); refusal classes (P scenario refusal-codes)
+- **Revisions**: old b59717922, new log commit 2d27b35b2
+- **Realise**: n/a
+- **Notes**: Declared differences on planted inputs only: a changed snapshot file gives `recorded.hash_mismatch`; a missing required key gives exit 5 `entry.validation.missing_key`; a failed `lab lock-cases` call has a new failure reason. Filled in on 2026-12-08 after MG-931 merged into main (b79a2c0ca). Deviation reasons: condition 6: the Failure records name no `not_run` case (the missing-key exit 5 case does not state the run outcome); condition 5: no old-raise map in the log.
 
 ### E07 details
 
@@ -622,7 +630,7 @@ The section file is the source; its status line is copied by the check. O9 is pe
 
 One row per moved function, from every log and from the orchestration section (rows already in the map from
 MG-917..MG-929 and MG-950..MG-955 are not repeated). Appended to docs/lab/round6/experiments-path-map.md as the section
-"Round 7 consolidated rows (MG-962)" in commit ed4c34198845; research confirms at merge. Rows marked "derived from
+"Round 7 consolidated rows (MG-962)" in commits ed4c34198845 and 1467907d82f5 (E06); research confirms at merge. Rows marked "derived from
 the log's opening paragraph" stand for logs that proposed no row (E01, E03, E07, E44, E64).
 
 | Old path | New command | Commit | Tests | Source log |
@@ -747,6 +755,11 @@ the log's opening paragraph" stand for logs that proposed no row (E01, E03, E07,
 | scripts/experiments/e63/analysis.py holdout check, sealed lookup, `brief_attrs`, `text_attrs`, E57 recorded read | unchanged in the step list (input preparation deciding the calls) | 9669cef1e | research.r7_equiv_e63 (call log) | e63.md |
 | scripts/experiments/e64/analysis.py analysis functions | `mg_evidence entry analyze --entry E64` | f0b876384 | research.r7_equiv_e64 (row derived from the log's opening paragraph) | e64.md |
 | scripts/experiments/e65/analysis.py (discover, retarget, realise, rate, analyze) | `mg_evidence entry analyze --entry E65`, `entry step --entry E65 --step presets` | 9902d664c | research.r7_equiv_e65, research.r7_equiv_e65_failing_verdict, research.r6_e65 (oracle) | e65.md |
+| scripts/experiments/e06/analysis.py `bar_ticks`, `geometry`, `windows`, `lock_window`, `far`, `pick`, `concurrent_target`, `case_changes`, `rt_setup` | `mg_evidence entry step --entry E06 --step plan` (e06.cpp) | 2d27b35b2 | research.r7_equiv_e06 (pinned geometry, P, S) | e06.md |
+| scripts/experiments/e06/analysis.py `cli_apply`, `mcp_apply`, `run_pair`, `present`, `locked_material`, `lock_id_of`, `refusal_class` | `mg_evidence entry analyze --entry E06` | 2d27b35b2 | research.r7_equiv_e06 (P scenarios, refusal classes) | e06.md |
+| scripts/experiments/e06/analysis.py `rate`, `false_refusal`, `summarize`, outcome | `mg_evidence entry analyze --entry E06` | 2d27b35b2 | research.r7_equiv_e06 (result identity) | e06.md |
+| scripts/experiments/e06/analysis.py `make_cases`, cases.json check | `studio lab lock-cases --mode e06` + `entry step --step cases` | 2d27b35b2 | research.r7_equiv_e06 (lock-cases equals cases.json) | e06.md |
+| scripts/experiments/e06/analysis.py constants | `mg_evidence entry describe --entry E06` | 2d27b35b2 | research.r7_equiv_e06 (census) | e06.md |
 
 ## Open items
 
@@ -778,10 +791,10 @@ Proposed deviation-log rows (research writes them; each row then replaces "propo
 - D24 (E63): condition 8, unproven means deviation; M-4 holds. Reasons: condition 5: no old-raise map in the log; prompt_attributes.json of the pinned behaviours is not named in the log.
 - D25 (E64): condition 8, unproven means deviation; M-4 holds. Reasons: the edec00ca4 card_inputs format-loss rule is not named in the log (old test research.r6_e64 asserts it on the oracle only).
 - D26 (E65): condition 8, unproven means deviation; M-4 holds. Reasons: condition 5: no old-raise map in the log.
+- D27 (E06): condition 8, unproven means deviation; M-4 holds. Reasons: condition 6: a failure-path case is missing (no `not_run` case named); condition 5: no old-raise map in the log.
 
 Other open items:
 
-- E06: row pending until MG-931's log reaches main.
 - Path-map conflicts: none found (no function has two different proposed commands). Logs that gave rows as prose
   (E13, E14, E15, E26, E52, E60) were split into rows; research checks the split.
 - Checklist section 2 input classes differ from the logs for E02, E05, E08, E10, E14, E36, E41, E47, E48, E49 (the logs
