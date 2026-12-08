@@ -37,7 +37,7 @@ BOUNDS = {"CONSTRUCTS = None": 'CONSTRUCTS = ("repetition", "density")', "MAX_SO
           "SEEDS = (20261203, 20261204, 20261205)": "SEEDS = (20261203,)",
           "RESAMPLES = stats.BOOTSTRAP_RESAMPLES": "RESAMPLES = 200"}
 OVERRIDES = {"CONSTRUCTS": ["repetition", "density"], "MAX_SONGS": 2, "SEEDS": [20261203], "RESAMPLES": 200}
-DEV = ["pop", "rock", "trap", "jazz"]
+DEV = ["pop", "rock", "trap", "rnb"]
 
 
 def load(path, name):

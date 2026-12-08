@@ -298,8 +298,10 @@ EntryOutput analyze(const EntryInput& in) {
     const int minClusters = clusterMinimum(root);
     Json metrics = lv::metricRows("H", h.recs, minClusters, opt);
     const std::string mStatus = matches ? "ok" : "not_estimable: level_set_mismatch";
-    if (matches)
-        for (const auto& r : lv::metricRows("M", m.recs, minClusters, opt).asArray()) metrics.push(r);
+    if (matches) {
+        const Json mMetrics = lv::metricRows("M", m.recs, minClusters, opt);  // named: no range-for over a temporary's member
+        for (const auto& r : mMetrics.asArray()) metrics.push(r);
+    }
     Json songs = Json::array();
     for (const auto& r : hRows.asArray()) songs.push(r);
     for (const auto& r : mRows.asArray()) songs.push(r);
