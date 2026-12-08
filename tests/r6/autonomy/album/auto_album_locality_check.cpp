@@ -88,6 +88,33 @@ MG_TEST_MAIN_ARGS(r6_auto_album_locality_check, int argc, char** argv) {
         CHECK(heldStillHolds(r));
     }
 
+    // ---- chore C57: duplicate-2-3 with the guard off (E32 part 2) and on ----
+    {
+        auto o = loadAlbum(root, "duplicate-2-3", false);
+        CHECK(o.has_value());
+        o->duplicateGuard = false;
+        AlbumWorld aw;
+        auto run = aw.album->run(*o);
+        CHECK(run.ok());
+        const AlbumRun& r = run.value();
+        dumpRepairs("duplicate-2-3 guard off", r);
+        for (const auto& x : r.repairs) CHECK(x.code != "auto.album.duplicate");
+        for (const auto& c : r.checks.asArray())
+            for (const auto& [k, v] : c["items"].asObject()) CHECK(k.rfind("duplicate:", 0) != 0);
+        CHECK(r.toJson()["guard"].asString() == "off");
+        bool recorded = false;
+        for (const auto& x : aw.records(r))
+            if (x.step["kind"].asString() == "album_budget") recorded = x.step["evaluation"]["guard"].asString() == "off";
+        CHECK(recorded);
+        auto on = loadAlbum(root, "duplicate-2-3", false);
+        on->duplicateGuard = true;
+        AlbumWorld aw2;
+        auto run2 = aw2.album->run(*on);
+        CHECK(run2.ok() && !run2.value().repairs.empty() && run2.value().repairs.front().code == "auto.album.duplicate");
+        CHECK(run2.value().toJson()["guard"].asString() == "on");
+        CHECK(!loadAlbum(root, "duplicate-2-3", false)->duplicateGuard.has_value());
+    }
+
     // ---- seam-1-2 with scripts: accepted repair of the later track ----
     {
         auto o = loadAlbum(root, "seam-1-2", true);

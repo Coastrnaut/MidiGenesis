@@ -387,8 +387,9 @@ def d_root_files():
 
 
 def d_route(c, old_path, dev_bin):
-    """D, old vs new through the runner on the planted root with the slot's real studio: this build's catalog lacks the
-    routes E32 needs, so both sides must end with the same not_run route_missing result and the same calls.
+    """D, old vs new through the runner on the planted root with the slot's real studio: both sides must end with the
+    same result and the same calls. Chore C57 added the routes E32 needs (lab plant copy types, album add-track --song,
+    auto album --guard), so the run passes the route check on the planted root instead of ending not_run route_missing.
     The album calls start midigenesis_ws (Qt): the Qt-free core build has none, so D is skipped there (said, not
     counted as a pass); the full build always runs it."""
     folder = Path(dev_bin) if Path(dev_bin).is_dir() else Path(dev_bin).parent
@@ -404,8 +405,8 @@ def d_route(c, old_path, dev_bin):
             runs[side] = (res, [x["args"] for x in p.attempts() if x.get("kind") == "call"])
     (ro, co), (rn, cn) = runs["old"], runs["new"]
     c.expect(ro is not None and strip(ro) == strip(rn), f"D: old and new results identical: {ro} {rn}")
-    c.expect((rn or {}).get("outcome") == "not_run" and (rn or {}).get("reason", "").startswith("route_missing: "),
-             f"D: this build ends at the route check: {rn}")
+    c.expect(rn is not None and not (rn or {}).get("reason", "").startswith("route_missing: "),
+             f"D: this build passes the route check (chore C57): {rn}")
     c.expect(co == cn and len(cn) >= 1, f"D: same studio calls ({len(co)} vs {len(cn)})")
 
 

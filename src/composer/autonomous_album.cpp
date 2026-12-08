@@ -167,6 +167,7 @@ Json AlbumRun::toJson() const {
     j["evaluations"] = evaluations;
     j["provider_requests"] = providerRequests;
     j["cost_micros"] = 0;
+    if (duplicateGuard) j["guard"] = *duplicateGuard ? "on" : "off";  // chore C57: only when given
     return j;
 }
 
@@ -212,7 +213,8 @@ Result<std::map<std::string, orch::MockScript>> albumScriptsFromJson(const Json&
     return out;
 }
 
-Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed) {
+Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed,
+                              bool duplicateGuard) {
     Json r = Json::object();
     auto cons = album::checkAlbumConstraints(a, scores);
     if (!cons.ok()) return Result<Json>(cons.error());
@@ -237,9 +239,15 @@ Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Com
         if (!in.ok()) return Result<Json>(in.error());
         motifs.push_back(std::move(in).take());
     }
-    auto dup = analysis::albumDuplicates(songs, motifs);
-    if (!dup.ok()) return Result<Json>(dup.error());
-    r["duplicates"] = analysis::albumDuplicatesJson(dup.value());
+    if (duplicateGuard) {
+        auto dup = analysis::albumDuplicates(songs, motifs);
+        if (!dup.ok()) return Result<Json>(dup.error());
+        r["duplicates"] = analysis::albumDuplicatesJson(dup.value());
+    } else {
+        Json off = Json::object();  // chore C57: --guard off, the MG-746 guard is not run
+        off["guard"] = "off";
+        r["duplicates"] = off;
+    }
     auto map = analysis::albumMotifMap(songs, motifs);
     if (!map.ok()) return Result<Json>(map.error());
     r["motif_map"] = analysis::albumMotifMapJson(map.value());
@@ -313,6 +321,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
 
     AlbumRun run;
     run.branch = base;
+    run.duplicateGuard = o.duplicateGuard;
     const orch::AutonomyLimits albumLimits{o.budget.requests, o.budget.seconds, 0};
     auto albumSession = openSession(base, "studio auto album run " + std::to_string(runNo), o.seed, albumLimits);
     if (!albumSession.ok()) return R(albumSession.error());
@@ -369,6 +378,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         ev["tracks"] = static_cast<std::int64_t>(n);
         ev["album_budget"] = Json(JsonObject{{"evaluations", Json(o.budget.evaluations)}, {"requests", Json(o.budget.requests)},
                                              {"seconds", Json(o.budget.seconds)}, {"cost_micros", Json(0)}});
+        if (o.duplicateGuard) ev["guard"] = *o.duplicateGuard ? "on" : "off";  // chore C57: only when given
         if (auto a = record("album_budget", 0, ev); !a.ok()) return R(a.error());
     }
     Json checks = Json::array();
@@ -461,7 +471,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         int satisfied = 0;
     };
     auto check = [&](const std::vector<std::optional<Composition>>& sc) -> Result<CheckState> {
-        auto rep = albumCheckReport(o.album, ptrs(sc), o.seed);
+        auto rep = albumCheckReport(o.album, ptrs(sc), o.seed, o.duplicateGuard.value_or(true));
         if (!rep.ok()) return Result<CheckState>(rep.error());
         CheckState st;
         st.report = rep.value();
