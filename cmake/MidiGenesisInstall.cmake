@@ -168,8 +168,147 @@ if(WIN32)
     set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-win64")
 elseif(APPLE)
     # ---- chore C56 (macOS arm64 package): generator and file name go here ----
-    set(CPACK_GENERATOR "TGZ")
+    # Off Windows the deploy scripts above are no-ops for these programs: Qt deploys a macOS program only from an app
+    # bundle (they use NO_UNSUPPORTED_PLATFORM_ERROR). So after every install step above, this block moves the installed
+    # programs into MidiGenesis.app/Contents/MacOS, copies share/midigenesis (notices, licence texts) into
+    # Contents/Resources, writes Info.plist, runs macdeployqt once for all of them (shared Contents/Frameworks and
+    # PlugIns), signs the bundle ad hoc (no Developer ID, no notarization) and verifies the signature.
+    if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
+        find_program(MG_MACDEPLOYQT macdeployqt HINTS "${QT6_INSTALL_PREFIX}/bin" NO_DEFAULT_PATH)
+        find_program(MG_CODESIGN codesign)
+        if(NOT MG_MACDEPLOYQT OR NOT MG_CODESIGN)
+            message(WARNING "macOS package: macdeployqt (${QT6_INSTALL_PREFIX}/bin) or codesign not found; the bundle step is skipped")
+        else()
+            set(_mg_osx_min "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+            if(NOT _mg_osx_min)
+                set(_mg_osx_min "26.0")
+            endif()
+            install(CODE "
+                set(MG_MACDEPLOYQT \"${MG_MACDEPLOYQT}\")
+                set(MG_CODESIGN \"${MG_CODESIGN}\")
+                set(MG_VERSION \"${PROJECT_VERSION}\")
+                set(MG_OSX_MIN \"${_mg_osx_min}\")
+                set(MG_BINDIR \"${CMAKE_INSTALL_BINDIR}\")
+            ")
+            install(CODE [==[
+                set(_root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
+                set(_app "${_root}/MidiGenesis.app")
+                file(REMOVE_RECURSE "${_app}")
+                file(MAKE_DIRECTORY "${_app}/Contents/MacOS" "${_app}/Contents/Resources")
+                # The studio is the bundle executable; the command-line tools sit beside it and share its frameworks.
+                set(_tools midigenesis_studio midigenesis midigenesis_mcp midigenesis_ws midigenesis_ws_mcp midigenesis_visualhost)
+                set(_extra "")
+                foreach(_t IN LISTS _tools)
+                    if(EXISTS "${_root}/${MG_BINDIR}/${_t}")
+                        file(RENAME "${_root}/${MG_BINDIR}/${_t}" "${_app}/Contents/MacOS/${_t}")
+                        if(NOT _t STREQUAL "midigenesis_studio")
+                            list(APPEND _extra "-executable=${_app}/Contents/MacOS/${_t}")
+                        endif()
+                    endif()
+                endforeach()
+                if(NOT EXISTS "${_app}/Contents/MacOS/midigenesis_studio")
+                    message(FATAL_ERROR "macOS package: midigenesis_studio was not installed")
+                endif()
+                if(IS_DIRECTORY "${_root}/${MG_BINDIR}/extensions")
+                    file(RENAME "${_root}/${MG_BINDIR}/extensions" "${_app}/Contents/MacOS/extensions")
+                endif()
+                # LICENSE, README and THIRD_PARTY_NOTICES (with the LGPL written offer) travel inside the bundle as well, so
+                # a copied MidiGenesis.app keeps them; share/midigenesis stays beside it in the archive.
+                if(IS_DIRECTORY "${_root}/share/midigenesis")
+                    file(COPY "${_root}/share/midigenesis/" DESTINATION "${_app}/Contents/Resources")
+                endif()
+                file(GLOB _left "${_root}/${MG_BINDIR}/*")
+                if(NOT _left)
+                    file(REMOVE_RECURSE "${_root}/${MG_BINDIR}")
+                endif()
+                file(WRITE "${_app}/Contents/Info.plist" "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">
+<plist version=\"1.0\">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>midigenesis_studio</string>
+  <key>CFBundleIdentifier</key><string>local.midigenesis.studio</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>MidiGenesis</string>
+  <key>CFBundleDisplayName</key><string>MidiGenesis</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>${MG_VERSION}</string>
+  <key>CFBundleVersion</key><string>${MG_VERSION}</string>
+  <key>LSMinimumSystemVersion</key><string>${MG_OSX_MIN}</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>
+    ")
+                execute_process(COMMAND "${MG_MACDEPLOYQT}" "${_app}" ${_extra} -always-overwrite
+                                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+                if(NOT _rc EQUAL 0)
+                    message(FATAL_ERROR "macOS package: macdeployqt failed (${_rc}): ${_out}${_err}")
+                endif()
+                # macdeployqt leaves the build machine's path as the install id (LC_ID_DYLIB) of frameworks that are only
+                # pulled in indirectly (seen with Homebrew's split Qt kegs: QtDBus, QtSql, QtMultimedia, QtQml*). dyld does
+                # not load by that id, but it leaks a local path, so give each the id macdeployqt gives the others.
+                file(GLOB _fws "${_app}/Contents/Frameworks/*.framework" "${_app}/Contents/Frameworks/*.dylib")
+                foreach(_fw IN LISTS _fws)
+                    if(_fw MATCHES "\\.framework$")
+                        get_filename_component(_name "${_fw}" NAME_WE)
+                        set(_bin "${_fw}/Versions/A/${_name}")
+                        set(_rel "${_name}.framework/Versions/A/${_name}")
+                    else()
+                        set(_bin "${_fw}")
+                        get_filename_component(_rel "${_fw}" NAME)
+                    endif()
+                    if(NOT EXISTS "${_bin}")
+                        continue()
+                    endif()
+                    execute_process(COMMAND otool -D "${_bin}" OUTPUT_VARIABLE _id OUTPUT_STRIP_TRAILING_WHITESPACE)
+                    string(REGEX REPLACE "^[^\n]*\n" "" _id "${_id}")
+                    if(_id AND NOT _id MATCHES "^@")
+                        execute_process(COMMAND install_name_tool -id "@executable_path/../Frameworks/${_rel}" "${_bin}"
+                                        RESULT_VARIABLE _rc ERROR_VARIABLE _err)
+                        if(NOT _rc EQUAL 0)
+                            message(FATAL_ERROR "macOS package: install_name_tool -id ${_rel} failed (${_rc}): ${_err}")
+                        endif()
+                    endif()
+                    # Some bundled dylibs (Homebrew dbus, jpeg-turbo) keep an absolute LC_RPATH to their build cellar. On a
+                    # machine that has that folder, their @rpath loads could resolve outside the bundle, so remove them.
+                    execute_process(COMMAND otool -l "${_bin}" OUTPUT_VARIABLE _loads)
+                    string(REGEX MATCHALL "cmd LC_RPATH\n[^\n]*\n[\t ]+path [^ \n]+" _rpaths "${_loads}")
+                    foreach(_r IN LISTS _rpaths)
+                        string(REGEX REPLACE ".*path " "" _r "${_r}")
+                        if(NOT _r MATCHES "^@")
+                            execute_process(COMMAND install_name_tool -delete_rpath "${_r}" "${_bin}"
+                                            RESULT_VARIABLE _rc ERROR_VARIABLE _err)
+                            if(NOT _rc EQUAL 0)
+                                message(FATAL_ERROR "macOS package: install_name_tool -delete_rpath on ${_rel} failed (${_rc}): ${_err}")
+                            endif()
+                        endif()
+                    endforeach()
+                endforeach()
+                # macdeployqt rewrites install names, which breaks the linker's ad hoc signatures, and arm64 macOS refuses
+                # to start a binary with an invalid one: sign the whole bundle again (ad hoc), then verify it.
+                execute_process(COMMAND "${MG_CODESIGN}" --force --deep --sign - "${_app}" RESULT_VARIABLE _rc ERROR_VARIABLE _err)
+                if(NOT _rc EQUAL 0)
+                    message(FATAL_ERROR "macOS package: ad hoc codesign failed (${_rc}): ${_err}")
+                endif()
+                execute_process(COMMAND "${MG_CODESIGN}" --verify --deep --strict "${_app}" RESULT_VARIABLE _rc ERROR_VARIABLE _err)
+                if(NOT _rc EQUAL 0)
+                    message(FATAL_ERROR "macOS package: codesign --verify failed (${_rc}): ${_err}")
+                endif()
+                message(STATUS "macOS package: ${_app} deployed and signed ad hoc")
+            ]==])
+        endif()
+    endif()
+    # A drag-and-drop disk image: MidiGenesis.app at the image root beside the Applications link that CPack adds, and
+    # share/ (notices and licence texts). The shared CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON below would put both in a
+    # folder inside the image, so a CPack project config file, read when cpack runs, turns it off for DragNDrop only.
+    set(CPACK_GENERATOR "DragNDrop")
+    set(CPACK_DMG_VOLUME_NAME "MidiGenesis ${PROJECT_VERSION}")
+    set(CPACK_DMG_FORMAT "UDZO")
     set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-macos-arm64")
+    file(WRITE "${CMAKE_BINARY_DIR}/MidiGenesisCPackMacOS.cmake"
+         "if(CPACK_GENERATOR STREQUAL \"DragNDrop\")\n  set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)\nendif()\n")
+    set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_BINARY_DIR}/MidiGenesisCPackMacOS.cmake")
 else()
     set(CPACK_GENERATOR "TGZ")
     set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-linux-x64")
