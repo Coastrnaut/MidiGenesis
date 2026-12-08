@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "release-only", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario release-only", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/index.jsonl", "index": "e3b0c44298fc1c14.jsonl", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  {"path": "steps.json", "blob": "3013fbe88bc0dada.json", "sha256": "3013fbe88bc0dada3c31a66f9f692ebdc58620bfe2439165f908e78942144b27"}
+ ]}

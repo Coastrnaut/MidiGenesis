@@ -1,0 +1,11 @@
+# MG-978 E01 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted scenario) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e01,tests/r6/runner,tests/fixtures/mgl,scripts/experiments
+e01-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e01/analysis.py|N_SEEDS = 3|N_SEEDS = 2|--plant-override N_SEEDS=2
+identical-inv-1|mutation|tests/r6/e01/test_e01.py|res, sim, tables = run()|res, sim, tables = run(differ={("core-release", "main-01", 20261204): 90})|--case-alias identical=core-differs
+planted-inv-1|mutation|tests/r6/e01/test_e01.py|res, _, _ = run(differ={("core-release", "main-01", 20261204): 90})  # US1-2|res, _, _ = run()  # US1-2|--case-alias core-differs=identical
+planted-inv-2|mutation|tests/r6/e01/test_e01.py|res, sim, _ = run(catalog=("metrics", "reproduce"))  # US1-4|res, sim, _ = run()  # US1-4|--case-alias no-snapshot-command=identical
+planted-inv-3|mutation|tests/r6/e01/test_e01.py|res, _, _ = run(metric_differ=("core-release", "pop", 20261203))|res, _, _ = run()|--case-alias metric-differs=identical
