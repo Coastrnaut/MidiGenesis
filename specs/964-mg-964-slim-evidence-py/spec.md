@@ -155,6 +155,18 @@ planted page with one command missing.
 - Q: Is the feature small enough for one slot? -> A: about 3 h (forwarding table plus importer dispositions; the
   logic already moved in the predecessors); no split proposed.
 
+### Session 2026-12-08 (slot-1 group agent, reversible lead decisions)
+
+- Q: Does the removal still wait for the report's `complete`? -> A: No: removal follows MG-962's `Removal gate:` line
+  (every entry row, hex path-map commit ed4c34198845, passing `governance.r7_equivalence_report`; every oracle is a git
+  export); recording waits for `complete`. This replaces the 2026-12-07 answer "only after equivalence-report.md is
+  `complete`".
+- Q: How does evidence.py find mg_evidence? -> A: It reuses run_experiment.py's `find_evidence` (MG-963 step 1a, the
+  same O9 rule), so both wrappers share one location rule; evidence.py's import of run_experiment narrows to that one
+  name once MG-963 step 1b lands.
+- Q: Which predecessors are merged but not recorded on 23a10f5ba? -> A: MG-954 (reproduce, Parts 1 and 2 merged) and
+  MG-956..959 (op) are merged and not recorded; divergence note, not a blocker.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements

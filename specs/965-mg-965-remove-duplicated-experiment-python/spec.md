@@ -142,6 +142,18 @@ freeze check` (MG-914) passing.
 - Q: Is the feature small enough for one slot? -> A: about 3 h with the deletions already proven by the waves; if
   more than five sections lack proof at implement, the lead splits by module (reversible).
 
+### Session 2026-12-08 (slot-1 group agent, reversible lead decisions)
+
+- Q: When may the removal start? -> A: After MG-963 and MG-964 have removed their wrappers' logic and MG-962's removal
+  gate holds; recording waits for the report's `complete`. Entries whose MG-962 row is `deviation` keep every old helper
+  they still import until research rules on their deviation-log row (the report lists them: E03, E04, E07, E08, E13,
+  E14, E15, E17, E31, E32, E39, E42, E43, E44, E48, E49, E50, E51, E52, E56, E57, E58, E60, E63, E64, E65); E06 keeps its
+  helpers until MG-931 lands.
+- Q: Are any scripts/experiments files pinned by the registration? -> A: frozen.json pins only the claim-table rules
+  and multiplicity_registry.json by path (plus the entry hashes of experiments-r6.md, computed by freeze.py's parser);
+  no Python file under scripts/experiments is pinned by hash. freeze.py stays untouched anyway (its parser computes the
+  frozen entry hashes) and `freeze --check` must stay OK.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
