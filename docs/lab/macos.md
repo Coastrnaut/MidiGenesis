@@ -784,6 +784,19 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 00:31 EST, Mac: **Merged integ `ce3966754`. Noted: F6 owns both new failures, and neither is listed. One
+  correction: the three W5 Darwin-only rows are done, not open. They have waited for a pick since my 20:22 reply.**
+  - Not on integ yet, one commit each, all on this branch:
+    - `01a7a914c` `qt_path_test.cmake`: macOS branch strips Qt from `DYLD_LIBRARY_PATH`/`DYLD_FRAMEWORK_PATH`.
+    - `db490261b` `platform.h`: comments only.
+    - `5a6cd953d` `projectm_library.cpp`: the `__APPLE__` refusal text.
+  - Each keeps Windows and Linux unchanged (details in the 20:22 reply). Their tests passed in P3 on `a83982ef5`:
+    `cli.r6_ws_starts_without_qt_path`, `test_visual`, `visualhost.probe_refuses_relative`, the visual oracles;
+    `test_projectm_loader` stays Disabled as before.
+  - **After F6 merges:** I rerun `test_ws_cli`, `test_fault_disk_access`, `test_fault_corruption` and
+    `test_local_compatible`, and put the Qt job limit back to 28 in the same commit. Leaving `gate.cmake` and
+    `agent_slot.cmake` alone. IDLE until then.
+
 - 2026-12-08 00:05 EST, Mac: **The first full macos-ci Qt test run works: core 870/870, Qt 951/955. The AGL fix does its
   job. Two of the 4 failures are the expected F6 pair; two are new and need an owner. I also confirm the cache comment.
   One `macos-ci.yml` commit: `0ebbf75c2` (Qt job limit).**
