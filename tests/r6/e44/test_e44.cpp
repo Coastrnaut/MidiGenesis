@@ -309,7 +309,8 @@ void strictBlock(mgh::Report& r, const r7e::Entry& e) {
         const auto run = e.build("planted", std::string("no-") + key);
         const int call = callOf(run, "main-03", "20261205", "alternate");
         auto doc = r7e::parse(r7e::Entry::callBytes(run, call));
-        r7e::erase(doc, std::string("/result/engine_family/") + key);
+        // Mutation `--mutate strict-inv-1`: the key stays, as the old side's mutated drop names another song.
+        if (e.args().mutate != "strict-inv-1") r7e::erase(doc, std::string("/result/engine_family/") + key);
         r7e::Entry::setCall(run, call, r7e::dump(doc));
         const Envelope res = e.analyzeCase("planted", run);
         all = all && call > 0 && res.exit == 5 && contains(res.errorMessage(), key);

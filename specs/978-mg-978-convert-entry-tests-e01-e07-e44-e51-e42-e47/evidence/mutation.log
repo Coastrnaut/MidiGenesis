@@ -1,0 +1,58 @@
+# MG-978 mutation run (MG-966 driver via specs/976-.../evidence/entry-mutation-run.cmake), branch feat/mg-976-978-close at 95642755b, 2026-12-08T23:36Z
+## e01
+case e01-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case identical-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case planted-inv-3 kind=mutation old=fail new=fail agree=yes
+case e01-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8
+## e07
+case e07-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case identical-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case recorded-inv-1 kind=mutation old=fail new=fail agree=yes
+case e07-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8
+## e44
+case e44-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case independent-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case recorded-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+case collapse-inv-1 kind=mutation old=fail new=fail agree=yes
+case fixture-inv-1 kind=mutation old=fail new=fail agree=yes
+case strict-inv-1 kind=mutation old=fail new=fail agree=yes
+case e44-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11
+## e51
+case e51-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case perfect-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case planted-inv-3 kind=mutation old=fail new=fail agree=yes
+case e51-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8
+## e42
+case e42-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case perfect-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case planted-inv-3 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6
+## e47
+case e47-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+mutation run: OK cases=44 entries=6
