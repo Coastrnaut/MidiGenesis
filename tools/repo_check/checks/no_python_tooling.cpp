@@ -480,9 +480,9 @@ void selfTest(Cases& c, const Context&) {
         for (const auto& e : realAllowlist()) {
             ok = ok && seen.insert(e.path).second && !e.reason.empty();
             if (e.kind == Kind::Temporary)
-                ok = ok && (e.successor == "MG-869c (port)" || e.successor == "MG-962");
+                ok = ok && (e.successor == "MG-869c (port)" || e.successor == "MG-962" || e.successor == "MG-965");
         }
-        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors (MG-869c, MG-962)");
+        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors (MG-869c, MG-962, MG-965)");
     }
 }
 
