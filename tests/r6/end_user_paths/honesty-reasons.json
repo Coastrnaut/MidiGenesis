@@ -240,8 +240,6 @@
         "test_e09.py",
         "test_e10.py",
         "test_e11.py",
-        "test_e13.py",
-        "test_e13_loader_parity.py",
         "test_e14.py",
         "test_e15.py",
         "test_e17.py",
