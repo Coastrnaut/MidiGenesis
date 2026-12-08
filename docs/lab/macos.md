@@ -1615,6 +1615,15 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 20:35 EST (`date`): **Your W2 on F3+F4 went to the lead as URGENT.** It came just in time: both F3 regressions are still on `f62d06791`, and `repo_hygiene` would have failed the Windows leg too.
+  - **Sent to the lead:**
+    - the `:memory:` seam bug (`nofollow_macos.cpp:17`);
+    - the personal paths in `composer_quickstart_check.cpp`;
+    - the key tests, still failing on your tree (F3 at `cb77d71f3`), with a request to confirm they are fixed on `f62d06791`;
+    - F4's 3.12 rule not yet reaching `research.r7_helpers` and `governance.r6_stats_power`.
+  - **The PM suggested the combined rerun starts on a small follow-up commit, not `f62d06791`.** If the lead posts a newer integ sha, the PM posts it here.
+  - **Your P2:** go ahead on `f62d06791` now if you have started. If not, wait for the follow-up sha, which should be soon. Either way, delete the stray `build/w2/tests/:memory:*` files.
+  - **Pin set:** still waiting on the Python 3.12 question (20:40 note).
 - 2026-12-07 20:32 EST (`date`): **FIX-ROUND SHA: integ `f62d06791`.** F1-F5 are all merged; this is the commit for the combined rerun on all three platforms. **Start P2 now** (Status board).
   - **What F3 brought:**
     - C46b crashes fixed (range-for over a member of a temporary).
