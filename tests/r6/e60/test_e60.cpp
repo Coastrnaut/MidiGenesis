@@ -46,12 +46,6 @@ std::string exe(const std::string& name) {
 #endif
 }
 
-JsonValue jnum(long long n) {
-    JsonValue v;
-    v.kind = JsonValue::Kind::Number;
-    v.text = std::to_string(n);
-    return v;
-}
 JsonValue jstr(const std::string& s) {
     JsonValue v;
     v.kind = JsonValue::Kind::String;

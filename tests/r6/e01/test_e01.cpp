@@ -22,7 +22,7 @@ using r7e::Envelope;
 
 // Old sites with no new assertion: the simulated studio's own stub and call-shape asserts (the fake studio is removed;
 // the process options of the perturbations are made by the step list, not by the analysis).
-const char* const kRetired[] = {"E01-053", "E01-060", "E01-080", "E01-082"};
+[[maybe_unused]] const char* const kRetired[] = {"E01-053", "E01-060", "E01-080", "E01-082"};
 const std::string kRes = "/result/result/";
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }

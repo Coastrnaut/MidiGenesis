@@ -25,7 +25,7 @@ using r7e::Envelope;
 
 // Old sites with no new assertion: the simulated studio's own asserts and the step list's derangement (Python
 // step-list code, checked by research.r7_equiv_e57).
-const char* const kRetired[] = {"E57-110", "E57-191"};
+[[maybe_unused]] const char* const kRetired[] = {"E57-110", "E57-191"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }

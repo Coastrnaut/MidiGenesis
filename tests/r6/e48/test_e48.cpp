@@ -26,7 +26,7 @@ using r7e::Envelope;
 // hash, from `def load_stored(` up to the next top-level `def`, LF line ends.
 const char* const kLoadStoredSha256 = "9ebb9039db17e92c222c88d1cbd69e75edadde7a674b070afa1a6f56ce81b70f";
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).
-const char* const kRetired[] = {"E48-045", "E48-055", "E48-066"};
+[[maybe_unused]] const char* const kRetired[] = {"E48-045", "E48-055", "E48-066"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 
