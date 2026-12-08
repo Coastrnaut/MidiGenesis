@@ -2,18 +2,48 @@
 // run_experiment.py entry_main (MG-752). The three locked sha256 in prereg.lock.json and the fixture hashes must still
 // match (not_frozen, freeze_mismatch, fixture_mismatch: exit 7, nothing run); then `python -I run.py [--bin DIR]` runs
 // once in the experiment folder and results/run.json (mg.r6.experiment.run/1) records the lock, the exit and the
-// outcome. Declared difference: the process helper has no timeout (run_experiment.py gave run.py 3600 s).
+// outcome. run.py starts through `mg_evidence_poll exec` with run_experiment.py's 3600 s timeout (FR-013); declared
+// difference: a timeout exits 5 naming it and writes no results/run.json (Python raised TimeoutExpired, a traceback).
 #include "run.h"
 
 #include "canonjson.h"
 #include "experiments.h"
+#include "files.h"
 #include "midigenesis/core/platform.h"
 #include "proc.h"
 #include "pyvalue.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cstdio>
 
 namespace mgevidence::run {
+
+namespace {
+
+// `python` (no folder) looked up on PATH as subprocess does; the poller's child start takes a program path
+std::string onPath(const std::string& program) {
+    if (pathFromUtf8(program).has_parent_path()) return program;
+    const auto path = mg::platform::getEnv("PATH");
+    if (!path) return program;
+    const char sep = mg::platform::kWindows ? ';' : ':';
+    std::size_t start = 0;
+    while (start <= path->size()) {
+        const std::size_t end = std::min(path->find(sep, start), path->size());
+        const std::string dir = path->substr(start, end - start);
+        start = end + 1;
+        if (dir.empty()) continue;
+        for (const char* ext : {"", ".exe"}) {
+            if (*ext && !mg::platform::kWindows) continue;
+            std::error_code ec;
+            const fs::path c = pathFromUtf8(dir) / pathFromUtf8(program + ext);
+            if (fs::is_regular_file(c, ec)) return pathToUtf8(c);
+        }
+    }
+    return program;
+}
+
+}  // namespace
 
 Outcome runPreregCommand(const Args& a, const std::string& entry) {
     const fs::path root = resolvePath(pathFromUtf8(a.value("root").value_or(".")));
@@ -55,22 +85,44 @@ Outcome runPreregCommand(const Args& a, const std::string& entry) {
     std::string python = "python";
     if (auto p = a.value("python")) python = *p;
     else if (auto env = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); env && !env->empty()) python = *env;
-    const ProcResult r = runProgram(python, args, folder);
-    std::fwrite(r.out.data(), 1, r.out.size(), stdout);
-    std::fwrite(r.err.data(), 1, r.err.size(), stderr);
+    const fs::path tmp = fs::temp_directory_path(ec) /
+                         ("mg-prereg-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::create_directories(tmp, ec);
+    mg::Json argv = mg::Json::array();
+    argv.push(mg::Json(onPath(python)));
+    for (const auto& x : args) argv.push(mg::Json(x));
+    mg::Json spec = mg::Json::object();
+    spec["argv"] = argv;
+    spec["cwd"] = mg::Json(pathToUtf8(folder));
+    spec["stdout"] = mg::Json(pathToUtf8(tmp / "stdout.bin"));
+    spec["stderr"] = mg::Json(pathToUtf8(tmp / "stderr.bin"));
+    spec["timeout"] = mg::Json(3600.0);
+    writeBytes(tmp / "launch.json", dumps(spec, Form::Pretty));
+    const ProcResult pr = runProgram(pathToUtf8(exePath(programDir(), "mg_evidence_poll")),
+                                     {"exec", "--spec", pathToUtf8(tmp / "launch.json")}, folder);
+    const auto report = pr.rc == 0 ? parseJson(pr.out) : std::nullopt;
+    const std::string out = readBytes(tmp / "stdout.bin").value_or(""), err = readBytes(tmp / "stderr.bin").value_or("");
+    fs::remove_all(tmp, ec);
+    if (!report || !report->isObject())
+        throw EvidenceError(kExitIo, "evidence.io.start", "run.py could not be started: " + pr.err);
+    std::fwrite(out.data(), 1, out.size(), stdout);
+    std::fwrite(err.data(), 1, err.size(), stderr);
     std::fflush(stdout);
     std::fflush(stderr);
+    if (!(*report)["exit_code"].isNumber())
+        throw EvidenceError(kExitValidation, "evidence.technical.timeout", "run.py did not finish within 3600 s");
+    const int rc = static_cast<int>((*report)["exit_code"].asInt());
     fs::create_directories(folder / "results", ec);
     mg::Json doc = mg::Json::object();
     doc["schema"] = mg::Json("mg.r6.experiment.run/1");
     doc["name"] = mg::Json(name);
     doc["lock"] = *lock;
-    doc["exit"] = mg::Json(r.rc);
-    doc["outcome"] = mg::Json(r.rc == 0 ? "completed" : "failed");
+    doc["exit"] = mg::Json(rc);
+    doc["outcome"] = mg::Json(rc == 0 ? "completed" : "failed");
     if (!writeBytes(folder / "results" / "run.json", dumps(doc, Form::Pretty)))
         throw EvidenceError(kExitIo, "evidence.io.write", "cannot write results/run.json");
     Outcome o;
-    o.exit = r.rc == 0 ? kExitOk : kExitValidation;
+    o.exit = rc == 0 ? kExitOk : kExitValidation;
     o.result = doc;
     o.text = std::string();
     return o;

@@ -78,7 +78,8 @@ reordered and missing call lists.
 
 - runner-run.json `command` reads `mg_evidence run --entry ...` (MG-952).
 - runner.log (written by run-all, MG-950) differs only in stderr text when an analysis prints to stderr.
-- The prereg form has no 3600 s timeout (the process helper has none).
+- The prereg form runs run.py through `mg_evidence_poll exec` with the same 3600 s timeout; a timeout exits 5 naming it and
+  writes no results/run.json (Python raised TimeoutExpired, a traceback).
 - A missing `ok` or a non-object studio envelope stops the run (condition 10); Python read it as false.
 
 ## Step overhead
