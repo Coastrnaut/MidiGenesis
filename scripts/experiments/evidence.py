@@ -35,7 +35,6 @@ import concurrent.futures
 import contextlib
 import datetime
 import decimal
-import hashlib
 import io
 import json
 import math
@@ -48,7 +47,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -206,6 +204,8 @@ def kept_main(argv) -> int:
 
 # ------------------------------------------------------------------------------- kept Python (MG-964 named exemptions)
 # BEGIN kept evidence.py
+import hashlib  # noqa: E402  (the kept code only: bundle hashes)
+import zipfile  # noqa: E402  (the kept code only: bundle zip)
 class Fail(Exception):
     """The tool could not do its job: an exit code of 2, 3 or 5 with one diagnostic line."""
 
