@@ -7,6 +7,7 @@
 // committed held-out prompts, 30 synthetic stand-in sealed briefs by id only), and is fed to
 // `mg_evidence entry analyze --entry E63` as a subprocess. No studio process runs. Offline only, never of record.
 //   mg_core_tests r6_e63 --mg-evidence EXE --repo DIR --work DIR [--mutate e63_<group>-inv-<n>]
+#include "files.h"
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -78,8 +79,14 @@ struct Case {
 // One P-text realisation: the lab arm call and its adherence call; returns the seed row JSON.
 std::string realise(RunFolder& run, const Case& cs, const Unit& u, long long seed, bool fromCheck = false) {
     const std::string ss = std::to_string(seed);
+    // A sealed stand-in brief's prompt carries the old test's marker text (`A stand-in brief text N: ...`), so E63-16
+    // can show that no file the analysis writes copies a brief's text (FR-008: briefs by id only).
+    const std::string prompt = u.source == "sealed"
+                                   ? "A stand-in brief text " + std::to_string(std::stoi(u.id.substr(6))) +
+                                         ": a short piece in D minor" + (u.tempo ? " at 100 BPM" : "") + "."
+                                   : u.id + " text";
     const std::vector<std::string> arm = {"lab", "arm", "--arm", "P-text", "--prompt-id", u.id, "--seed", ss, "--prompt",
-                                          u.id + " text", "--out", "arms/" + u.id + "-" + ss + ".json"};
+                                          prompt, "--out", "arms/" + u.id + "-" + ss + ".json"};
     if (!fromCheck && cs.crash.count({u.id, seed}))
         return obj({{"seed", ss}, {"arm_call", std::to_string(run.raw(arm, "3221225477", ""))}, {"adherence", "null"}});
     if (!fromCheck && cs.refuse.count({u.id, seed}))
@@ -206,6 +213,17 @@ MG_TEST_MAIN_ARGS(r6_e63, int argc, char** argv) {
         c.check(str(at(sec, "e57_check.status")) == "not_estimable", "E63-08", "US2-3 no recorded E57 result");
         std::string why;
         c.check(pRulesPass(exe, repo, work, "E63", res, why), "E63-09", "the result passes the registered p rules: " + why);
+        std::string written = e.r.out;  // old line 156: the result record and every file the analysis wrote (support case)
+        for (const char* f : {"prompts.json", "derangement.json"}) {
+            try {
+                written += readBytes(base / f);
+            } catch (const std::exception&) {
+                written += std::string("(missing ") + f + ")";
+            }
+        }
+        c.check(written.find("(missing") == std::string::npos && written.find("stand-in brief text") == std::string::npos &&
+                    written.find("brief-01") != std::string::npos,
+                "E63-FR008", "FR-008 the analysis' files name sealed briefs by id only");
 
         // contrary: every held-out prompt realised a semitone off
         Case con{"contrary"};
@@ -309,6 +327,16 @@ MG_TEST_MAIN_ARGS(r6_e63, int argc, char** argv) {
         freezeBlock(c, exe, repo, "E63");
     } catch (const std::exception& ex) {
         c.check(false, "E63-EXC", std::string("exception: ") + ex.what());
+    }
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(repo / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        c.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E63-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        c.check(false, "E63-B8", std::string("frozen.json unreadable: ") + ex.what());
     }
     return c.finish();
 }

@@ -7,6 +7,7 @@
 // `mg_evidence entry analyze --entry E43` as a subprocess. The H songs are synthetic stand-in names (song-NN), never
 // the sealed holdout. Expected values are hand-written constants. No studio process runs. Offline only, never of record.
 //   mg_core_tests r6_e43 --mg-evidence EXE --repo DIR --work DIR [--mutate e43_<group>-inv-<n>]
+#include "files.h"
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -58,7 +59,18 @@ struct Case {
     bool fallback = false;
     std::string runMode = "dry";
     std::string holdoutProblem;                 // planted context.holdout_problem (no call recorded)
+    std::vector<std::string> hNames;            // planted H song names (default song-01..song-12)
 };
+
+// Old line 163 (US1-4 void): the old test patched control_value so a control responded. The new analysis draws
+// control.random per (song, construct, seed, level) from the string seed `E43-control-<song>-<construct>-<seed>-<level>`
+// (src/analysis/level_summary.cpp controlValue), so the song names are the only plantable input. These twelve names
+// were chosen offline (a search over vc-0001..vc-2999 with Python's random.Random on the same seed strings) because the
+// loop_form control.random series of each has a signed Spearman rho of at least 0.8 against the levels, so the control
+// meets the monotonicity rule in H: a planted responding control, as in the old case. A hand-written list, never computed
+// from the product at test time.
+const std::vector<std::string> kVoidNames = {"vc-0015", "vc-0023", "vc-0053", "vc-0057", "vc-0059", "vc-0066",
+                                             "vc-0141", "vc-0155", "vc-0169", "vc-0190", "vc-0201", "vc-0240"};
 
 double value(const Case& cs, const std::string& stem, const std::string& c, const std::string& metric, int level) {
     for (const auto& [construct, rows] : kMap) {
@@ -129,6 +141,7 @@ fs::path build(const fs::path& work, const Case& cs) {
             for (int n = 1; n <= count; ++n) {
                 char stem[16];
                 std::snprintf(stem, sizeof stem, "%s-%02d", prefix.c_str(), n);
+                if (prefix == "song" && !cs.hNames.empty()) std::snprintf(stem, sizeof stem, "%s", cs.hNames[n - 1].c_str());
                 std::vector<std::string> calls;
                 for (const long long seed : kSeeds) {
                     const std::vector<std::string> argv = {"validity", "levels", "--input", dir + "/" + stem + ".mgl", "--seed",
@@ -249,6 +262,14 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
         c.check(str(at(e.result(), "outcome")) == "not_estimable" && str(at(e.result(), "reason")).size() >= 6 &&
                     str(at(e.result(), "reason")).compare(str(at(e.result(), "reason")).size() - 6, 6, "sealed") == 0,
                 "E43-14", "US1-3 sealed holdout -> not_estimable naming the state: " + e.brief());
+        Case vd{"void"};  // US1-4 (old line 163)
+        vd.hNames = kVoidNames;
+        if (g_mutate == "e43_void-inv-1") vd.hNames[0] = "song-01", vd.hNames[1] = "song-02", vd.hNames[2] = "song-03",
+                                          vd.hNames[3] = "song-04", vd.hNames[4] = "song-05", vd.hNames[5] = "song-06";
+        e = analyze(exe, "E43", build(work, vd), ov);
+        c.check(str(at(e.result(), "outcome")) == "not_estimable" && str(at(e.result(), "reason")).rfind("void: control", 0) == 0 &&
+                    contains(str(at(e.result(), "reason")), "H loop_form/control.random"),
+                "E43-VOID", "US1-4 void: " + e.brief());
 
         Case mm{"mismatch"};
         mm.mismatch = g_mutate != "e43_levelset-inv-1";
@@ -316,6 +337,16 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
         freezeBlock(c, exe, repo, "E43");
     } catch (const std::exception& ex) {
         c.check(false, "E43-EXC", std::string("exception: ") + ex.what());
+    }
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(repo / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        c.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E43-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        c.check(false, "E43-B8", std::string("frozen.json unreadable: ") + ex.what());
     }
     return c.finish();
 }
