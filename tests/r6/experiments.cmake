@@ -823,9 +823,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/e43/e43.cmake")  # MG-976: fixture-fed C++ te
 # check), and a dry run of the real E63 entry on a planted root whose holdout is a synthetic stand-in unsealed in the
 # MG-776 layout, bounded to two prompts per source and one seed with the slot binaries. Never the real holdout; never
 # of record.
-add_test(NAME research.r6_e63 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e63/test_e63.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e63: OK" TIMEOUT 900)
+include("${CMAKE_CURRENT_LIST_DIR}/e63/e63.cmake")  # MG-977: fixture-fed C++ test
 
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a

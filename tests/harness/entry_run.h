@@ -455,4 +455,19 @@ inline JsonValue runFile(const fs::path& run, const std::string& rel) {
     }
 }
 
+// The registered result-time p rules (freeze.result_p_problems as `mg_evidence freeze result-p`): no problems.
+inline bool pRulesPass(const fs::path& exe, const fs::path& repo, const fs::path& work, const std::string& entry,
+                       const JsonValue* result, std::string& why) {
+    if (!result) {
+        why = "no result";
+        return false;
+    }
+    const fs::path f = work / (entry + "-result-p.json");
+    writeBytes(f, canonical(*result));
+    const Evidence e = runEvidence(exe, {"freeze", "result-p", f.string(), "--entry", entry, "--root", repo.string()});
+    why = e.brief();
+    const JsonValue* problems = at(e.doc, "result.problems");
+    return e.code() == 0 && (!problems || size(problems) == 0);
+}
+
 }  // namespace mgh::entry
