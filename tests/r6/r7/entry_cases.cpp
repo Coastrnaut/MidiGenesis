@@ -739,11 +739,8 @@ DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::st
 // hashed); a source matching neither is returned unchanged, and the root check reports it.
 std::string recordedSource(const fs::path& file, const std::string& sha256) {
     std::string bytes = mgh::readBytes(file);
-    if (mgh::sha256Hex(bytes) == sha256 || bytes.find("
-") == std::string::npos) return bytes;
-    std::string lf = replaceAll(bytes, "
-", "
-");
+    if (mgh::sha256Hex(bytes) == sha256 || bytes.find("\r\n") == std::string::npos) return bytes;
+    std::string lf = replaceAll(bytes, "\r\n", "\n");
     return mgh::sha256Hex(lf) == sha256 ? lf : bytes;
 }
 
