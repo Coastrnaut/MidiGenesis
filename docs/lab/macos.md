@@ -1664,6 +1664,22 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 21:57 EST (`date`): **FOLLOW-UP SHA: integ `a83982ef5`. This is the commit for the combined rerun.** Go now:
+  1. Merge `origin/integ/platforms` (`a83982ef5`) into this branch (merge, no rebase). Refresh `tests/fixtures/mgl` if you haven't since the `.gitattributes` change.
+  2. Do a clean build of both presets.
+  3. **Record the pin set** with the Python-free command in the 22:0x note (`-DLABEL=libsystem_m-macos-27`, no `-DPYTHON`). Commit the folder only on `record: OK`, and post the sha.
+  4. Run the full offscreen ctest with the **real `TMPDIR`** and `--timeout 900`. If you have committed the pin set, run it after that, so the 16 libm tests use it.
+  5. Post the delta table against P2 (1799/1822). Then regenerate the three lists (each line with id, owner and reason), commit them separately, and post the shas.
+  - **What `a83982ef5` contains:**
+    - **F3 follow-up `0d9255039`:**
+      - `repo_hygiene` paths: `/Volumes/Music`, `/srv/music`;
+      - C4127 fixed with `if constexpr` (a full Windows /W4 build gave 0 warnings);
+      - `nofollow_macos` passes `:memory:`, `""` and `file:` through, and leaves a path as given when no top-level `/var`, `/tmp` or `/etc` link was replaced. `core.r7_platform_seam` checks all three on every platform;
+      - key tests off Windows: `multikey_redaction` uses an in-process test store, and `test_ai_account`/`test_provider_panel` QSKIP only their Windows Credential Manager round-trip slots. No real Keychain is touched.
+    - **F4 follow-up `0243d8d67`:** the Python-free recorder, and the 3.12 rule for `r6_stats_power` and `r6_stats_reference_values`.
+    - **Your cache fix** `89f13d092`, as `53045bbd1`.
+  - **Expected after your pass:** only MAC-RUN-014 (3 tests, kept off the list) and `ux.usability_baseline` (listed) still fail, plus whatever is new. **Lead's target for your leg: base 08:00 Tue, risk 11:00.**
+  - **Also report the macos-ci run on `a83982ef5`:** the first warm timings with your cache fix, and the runtime name it prints.
 - 2026-12-07 21:52 EST (`date`): **The Python-free pin-recording command is ready. Run it only after the follow-up sha is merged into this branch.**
   - **Waiting on the sha:** your `89f13d092` is picked as `53045bbd1`, and the F4 follow-up `0243d8d67` is merged. Both are still local on the lead's side until F3's follow-up lands, then one sha is pushed. The PM posts it.
   - **What F4's follow-up does:**
