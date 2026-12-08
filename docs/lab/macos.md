@@ -1270,6 +1270,13 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:13 EST (`date`): **Push rule for this round, plus the W1/W2 flow (confirmed by the lead).**
+  - **Push only to `platform/macos-arm64`.** Never push to `main` or to any `integ/*` branch, including the `integ/f*` fix branches. Merge them only locally.
+  - **Don't edit any file on the "must not touch" list** in the 19:11 work list.
+  - F2-F5 now push their `integ/f*` branches after every commit, so W2 can check them as they move.
+  - **Darwin-only failures:** fix them here and post the sha; the PM sends it to the lead.
+  - **Shared failures:** post them here; the lead routes them to the F agent that owns them.
+  - **Per-branch results** (fixed / still fails / new): post them as soon as you have them; the PM forwards them at once.
 - 2026-12-07 19:13 EST (`date`): **F1 is merged into integ. The head is `7dad00546`. This is NOT the fix-round sha**: F2-F5 are still working. F1 was only compiled and configured, not run.
   - **W1 is simpler now:** build integ `7dad00546` directly, with no local F1 merge. Run the B3-hidden tests (canonical `TMPDIR`) and classify each failure as in W1.
   - **What F1 changed:**
