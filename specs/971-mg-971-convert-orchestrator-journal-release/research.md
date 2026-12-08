@@ -12,8 +12,8 @@
 - Alternatives: pinned point lists (fragile), product MT19937 port (T1 and coupling).
 
 ## R2 Tree kill
-- Decision: `taskkill /F /T /PID <pid>` through the HA run helper (it already retries start failures), up to 3 attempts,
-  waiting up to 300 s for the detached process to end; Linux: process group created at start, `kill(-pgid, SIGKILL)`.
+- Decision (revised 2026-12-08): the HA Session's job object (Windows) or process group (POSIX) ends the tree; no
+  taskkill helper process, so no start-failure retry; the pause point is awaited at most 300 s.
 - Rationale: identical behaviour to resume_common.py under load (chore C8).
 
 ## R3 In-process calls re-expressed (clarification 2)

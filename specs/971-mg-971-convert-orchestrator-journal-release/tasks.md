@@ -16,7 +16,7 @@ and MG-916 (build freeze/check) on main.
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `git merge main`, commit it, and confirm MG-966 and MG-970's tests/r6/hb (hb_evidence, hb_pipeline_root) are present
+- [ ] T001 Run `git merge main`, commit it, and confirm MG-966 is present; MG-970's tests/r6/hb (hb_evidence, hb_pipeline_root) is built on this branch first (not on main, drift note 2026-12-08)
 - [ ] T002 Record sha256 "before" of tests/r6/pipeline/orchestrator/plan-golden.json, tests/r6/pipeline/fixtures/entries.md, the fixture analyses e81-e87 and the test-names snapshots into specs/971-mg-971-convert-orchestrator-journal-release/evidence/fixtures-sha256.txt
 - [ ] T003 Take the main property snapshot with `-DMODE=props-snapshot -DREGEX="^governance\.r6_(pipeline|journal|release|evidence_build)_"` into specs/971-mg-971-convert-orchestrator-journal-release/evidence/props-main.txt (retake after every later `git merge main`, C31)
 - [ ] T004 Recount the sites of the thirteen old files (rule of MG-970) into specs/971-mg-971-convert-orchestrator-journal-release/evidence/inventory.txt; maps declare max(recount, 175-site inventory)
@@ -25,7 +25,7 @@ and MG-916 (build freeze/check) on main.
 ## Phase 2: Foundational (new HB shared code)
 
 - [ ] T006 [P] Create tests/r6/hb/pyrandom.h: `hb::PyRandom` (MT19937, `init_by_array` over the 32-bit words of the integer seed, `getrandbits`, `_randbelow` by rejection, `randrange`, `randint`, `choice`) plus `bool pyrandomSelfCheck(mgh::Report&)` comparing with the T005 constants; any mismatch fails the program
-- [ ] T007 [P] Create tests/r6/hb/proc_tree.h and tests/r6/hb/proc_tree.cpp: detached start with output to null, poll of the pause file for a `PAUSED ` line until a deadline, tree kill (`taskkill /F /T /PID` through `mgh::run` on Windows, `kill -KILL -<pgid>` on Linux), at most 3 attempts with a 300 s wait; after the third failure return an error that the caller reports as `FAIL kill: pid <n> still alive`
+- [ ] T007 [P] Create tests/r6/hb/proc_tree.h and tests/r6/hb/proc_tree.cpp: detached start with output to null, poll of the pause file for a `PAUSED ` line until a deadline, tree kill through the HA Session (job object on Windows, process group on POSIX); a start failure is returned and reported as a FAIL line (drift note 2026-12-08)
 - [ ] T008 [P] Create tests/r6/hb/hb_planted_repo.h and tests/r6/hb/hb_planted_repo.cpp: scratch git repository with base, freeze and record commits, ledger and evidence-build record writer (counterpart of tests/r6/evidence_build/planted.py), running `git` and `mg_evidence build` as subprocesses
 - [ ] T009 Add the three files to `hb_test_support` in tests/r6/hb/hb.cmake and build through the build token
 
@@ -37,7 +37,7 @@ and MG-916 (build freeze/check) on main.
 - [ ] T010 [P] [US1] Write tests/r6/pipeline/orchestrator/pipeline.cpp with mode plan|order|not_run|reuse (11+13+7+7 sites): plan equals plan-golden.json (HA canonical JSON), registry check via `mg_evidence registry check` (equivalent row for the in-process `generate`/`REGISTRY`), reuse records observed in run-all output, `REUSE_KEY` as a hand-written constant (equivalent row)
 - [ ] T011 [P] [US1] Write tests/r6/pipeline/resume/journal_atomic.cpp (10), journal_resume.cpp (15) and journal_torn_record.cpp (8) with the old planted torn record and interrupted atomic write
 - [ ] T012 [US1] Write tests/r6/pipeline/resume/journal_kill_points.cpp (4 sites): run `pyrandomSelfCheck` first, take the reference run and its labels, kill at the first stage start, stage completion, atomic write and bundling points plus 56 points drawn with `PyRandom(seed)` for seeds 1..56 exactly as the old test, resume each, require `complete` and the reference content root; summary `resumed=60`
-- [ ] T013 [US1] Switch the eight registrations in tests/r6/experiments.cmake in place (same `Python3_FOUND` block; kill points keep RUN_SERIAL TRUE and TIMEOUT 3600; others TIMEOUT 900; values from props-main.txt) through `mg_r7_converted_test` with `ALLOW_INCLUDES` tests/harness and tests/r6/hb and `ALLOW_LINKS hb_test_support`
+- [ ] T013 [US1] Switch the eight registrations in tests/r6/experiments.cmake in place (same `Python3_FOUND` block; the four kill-point shards keep `--shard K/4`, PROCESSORS 2 and TIMEOUT 3600; others TIMEOUT 900; values from props-main.txt) through `mg_r7_converted_test` with `ALLOW_INCLUDES` tests/harness and tests/r6/hb and `ALLOW_LINKS hb_test_support`
 - [ ] T014 [US1] Write maps evidence/map-test_pipeline_plan.md, map-test_pipeline_order.md, map-test_pipeline_not_run.md, map-test_pipeline_reuse.md, map-test_journal_atomic.md, map-test_journal_resume.md, map-test_journal_torn_record.md, map-test_journal_kill_points.md in specs/971-mg-971-convert-orchestrator-journal-release/ and lint each
 - [ ] T015 [US1] Write and run evidence/mutation-pipeline.cases and mutation-journal.cases (torn record, missing stage, changed reuse key, a wrong pyrandom constant, plus one inverted condition per group) into .log files; every case fails on both sides
 - [ ] T016 [US1] Build and run `ctest -R "^governance\.r6_(pipeline|journal)_"` through the build token; 8 pass

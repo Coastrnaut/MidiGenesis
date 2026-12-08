@@ -13,8 +13,8 @@ that run `mg_evidence run-all|release|build|registry` as subprocesses, reusing M
    `choice`), with a self-check against hand-written draws recorded from CPython (seeds 1..3 and 20261203) that runs at
    the start of every program using it. Used by the kill-point census here and the drift study in MG-973.
 2. `tests/r6/hb/proc_tree.{h,cpp}`: detached start of a command with stdout/stderr to null, poll of a pause file for a
-   `PAUSED ` line until a deadline, tree kill (`taskkill /F /T /PID` on Windows through the HA run helper; `kill -KILL
-   -<pgid>` on Linux), at most 3 kill attempts with a 300 s wait each.
+   `PAUSED ` line until a deadline, tree kill through the HA Session (job object on Windows, process group on POSIX), 300 s wait
+   for the pause point (drift note in spec.md).
 3. `tests/r6/hb/hb_planted_repo.{h,cpp}`: scratch git repositories, ledger and evidence-build record writer for the
    evidence-build tests (counterpart of tests/r6/evidence_build/planted.py), running `git` and `mg_evidence build`
    as subprocesses.
@@ -32,6 +32,9 @@ that run `mg_evidence run-all|release|build|registry` as subprocesses, reusing M
    (its last importer); `pipeline_plant.py` stays while tests/r6/runner or other Python imports it (checked by grep at
    implement; deleted here only if no importer remains); the fixture analyses e81-e87 and entries.md stay (T4).
 
+Drift against main 2026-12-08: see spec.md "Drift against main" (kill-point shards, single-tool
+conversion, Session tree kill, HB built here, registry check/write, `if(TARGET mg_evidence)` guard, `--source`).
+
 ## Technical Context
 
 **Language/Version**: C++20; CMake >= 3.25
@@ -42,7 +45,7 @@ analyses, old side) as subprocesses
 **Target Platform**: Windows x64 of record; Linux compile path for proc_tree
 **Project Type**: test conversion
 **Performance Goals**: kill-point census within 3600 s under load as today (60 cycles); others within 900/300 s
-**Constraints**: T1, T2 (kill points keep RUN_SERIAL TRUE), T4, OK-line rule, D/S/P inputs, no network, no holdout
+**Constraints**: T1, T2 (kill-point shards keep PROCESSORS 2, `--shard K/4`), T4, OK-line rule, D/S/P inputs, no network, no holdout
 (the after-products scan builds its needles from split string pieces)
 **Scale/Scope**: 7 programs (~1,700 lines), 3 shared additions (~500 lines), 17 registrations, 12 maps
 

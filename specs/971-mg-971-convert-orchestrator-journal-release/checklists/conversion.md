@@ -59,7 +59,7 @@
 ## Feature-specific
 
 - [x] CHK028 Is the kill-point census (seeds 1..56 plus 4 forced points, 60 total) and the test-only generator self-check against hand-written CPython draws specified? [Spec §FR-005a]
-- [x] CHK029 Are the tree-kill retry count, wait bound and fallback (taskkill /F /T, 3 tries, 300 s) specified for detached runs? [Spec §Clarifications]
+- [x] CHK029 Are the tree-kill retry count, wait bound and fallback (Session job object / process group, 300 s; revised 2026-12-08) specified for detached runs? [Spec §Clarifications]
 - [x] CHK030 Does the spec give a re-expression table that maps every in-process call to an observable mg_evidence output or a constant? [Spec §Clarifications]
 
 ## Notes

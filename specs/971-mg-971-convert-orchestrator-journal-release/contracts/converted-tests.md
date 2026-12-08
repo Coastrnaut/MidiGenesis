@@ -1,7 +1,7 @@
 # Contract: the seventeen converted CTests (MG-971)
 
 Command form: `$<TARGET_FILE:mg_core_tests> <program> [mode] --mg-evidence $<TARGET_FILE:mg_evidence> --midigenesis ...
---studio-core ... --python ${Python3_EXECUTABLE} [--scratch <dir>]`; output via HA `Report`.
+--studio-core ... --python ${Python3_EXECUTABLE} --source <repo> [--scratch <dir>]`; output via HA `Report`.
 
 | CTest | Program [mode] | Subject | Old file | Sites | Properties (main today) |
 |---|---|---|---|---:|---|
@@ -12,7 +12,7 @@ Command form: `$<TARGET_FILE:mg_core_tests> <program> [mode] --mg-evidence $<TAR
 | governance.r6_journal_atomic | r6_journal_atomic | run-all journal | test_journal_atomic.py | 10 | TIMEOUT 900 |
 | governance.r6_journal_resume | r6_journal_resume | run-all --resume | test_journal_resume.py | 15 | TIMEOUT 900 |
 | governance.r6_journal_torn_record | r6_journal_torn_record | run-all --resume | test_journal_torn_record.py | 8 | TIMEOUT 900 |
-| governance.r6_journal_kill_points | r6_journal_kill_points | run-all, --resume | test_journal_kill_points.py | 4 | RUN_SERIAL TRUE, TIMEOUT 3600 |
+| governance.r6_journal_kill_points | r6_journal_kill_points | run-all, --resume | test_journal_kill_points.py | 4 | four shards (`_2`.. `_4` beside it), `--shard K/4`, PROCESSORS 2, TIMEOUT 3600 |
 | governance.r6_release_complete | r6_release complete | release assemble | test_release.py | 54 (shared) | TIMEOUT 900 |
 | governance.r6_release_verify | r6_release verify | release check | test_release.py | (shared) | TIMEOUT 900 |
 | governance.r6_release_reuse | r6_release reuse | release assemble reuse | test_release.py | (shared) | TIMEOUT 900 |

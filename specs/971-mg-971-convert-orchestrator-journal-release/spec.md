@@ -32,6 +32,26 @@ Autonomous run: each answer is the recommended reversible lead default.
 - Q: Where do the release test's planted family table values (C01-R1 with the not-run E86) enter once the in-process `release_rows` call is gone? → A: The planted family table is written into the planted root where `release assemble` reads it, and the copied family and round-level adjusted p values are asserted on the assembled manifest rows with the same hand-written expected numbers (0.02, 0.04, 1.0, 1.0).
 - Q: Does this feature delete test_reproduce.py? → A: Yes, if MG-970 left it for test_release.py: it is deleted in the change that converts test_release.py, once no importer remains.
 
+### Drift against main 2026-12-08 (implement start, lead-briefed re-read; reversible lead defaults)
+
+- Chore C31 split the kill-point census into four parallel shards: `governance.r6_journal_kill_points` (shard 1/4) and
+  `governance.r6_journal_kill_points_{2,3,4}`, each `--shard K/4`, PROCESSORS 2, TIMEOUT 3600, no RUN_SERIAL. The
+  seventeen names are therefore pipeline 4, journal 7 (atomic, resume, torn record, kill points x4), release 3 and
+  evidence build 3; the converted census keeps the shard argument and the shard properties.
+- MG-950/MG-955 made the old resume, kill-point and release harnesses run each case once per tool (evidence.py and
+  `mg_evidence`, `--evidence EXE`) and require both tools' reference content roots to agree. The converted tests run
+  `mg_evidence` only (evidence.py's wrapper form is MG-964's); the cross-tool agreement is re-expressed as an
+  `equivalent` row: two independent plantings run by `mg_evidence` reach the same reference content root.
+- The tree kill uses the HA Session (tests/harness/subprocess.h): the child runs in a job object on Windows (terminating
+  the job ends the whole tree, what `taskkill /F /T` did) and in its own process group on POSIX (SIGKILL to the group).
+  No helper process is started for the kill, so the 3-try retry of a taskkill start failure has nothing to retry; the
+  300 s wait for the pause point stays.
+- tests/r6/hb (MG-970 Phase 2) is not on main: it is built on this branch first (MG-970 T005, T006, T008).
+- The old plan test's `evidence.py check` and in-process registry regeneration map to `mg_evidence registry check` and
+  `mg_evidence registry write --registry <scratch file>` compared with the committed file (equivalent rows).
+- The registrations sit inside `if(TARGET mg_evidence)` within the existing `Python3_FOUND` block (a recorded guard
+  change: main's Python form fell back to evidence.py without the target). Every command passes `--source <repo>`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "users" are the engineers and gate runs that rely on these CTests to guard the unattended evidence pipeline
@@ -111,7 +131,7 @@ observed in `mg_evidence` output, or as an equivalent source scan, each map row 
 2. **Given** the assertion maps, **When** linted, **Then** each covers at least the inventory count and every
    re-expressed in-process assertion is a row of kind `equivalent` with its difference stated.
 3. **Given** the main snapshot after the last `git merge main`, **When** compared, **Then** the seventeen names keep
-   labels, RUN_SERIAL (kill points: TRUE), timeout, working directory, skip and pass conditions.
+   labels, RUN_SERIAL (none), PROCESSORS (kill-point shards: 2), timeout, working directory, skip and pass conditions.
 
 ### Edge Cases
 
@@ -119,7 +139,8 @@ observed in `mg_evidence` output, or as an equivalent source scan, each map row 
   label count. The converted test draws them with a test-only reimplementation of that generator (the Mersenne Twister
   with Python's integer seeding and bounded draw rule), checked against hand-written known draws, so the chosen points
   equal the old ones for any label count; it never links the product's stats port.
-- Killing a process tree on a loaded machine: the kill is retried at most 3 times with a 300 s wait, as today.
+- Killing a process tree on a loaded machine: the tree is ended through the job object (Windows) or process group
+  (POSIX) of the HA Session; the wait for the pause point stays 300 s.
 - The evidence-build tests take `--scratch` under the build tree; the converted tests keep that folder and clean it.
 - test_release.py imports test_reproduce.py's helpers (MG-970): after this feature converts both, test_reproduce.py's
   last importer is gone and it is deleted here unless MG-970 already did.
@@ -139,8 +160,8 @@ observed in `mg_evidence` output, or as an equivalent source scan, each map row 
   `governance.r6_journal_{atomic,resume,torn_record,kill_points}`, `governance.r6_release_{complete,verify,reuse}` and
   `governance.r6_evidence_build_{record,after_products,configurations}` MUST be backed by C++ test programs (or cmake -P
   scripts where no compiled code is needed) with the same name, labels, RUN_SERIAL, timeout, working directory, skip
-  condition and pass condition as on main at implement time (today: TIMEOUT 900; kill points RUN_SERIAL TRUE and
-  TIMEOUT 3600; evidence build TIMEOUT 300 and pass pattern `evidence build <check>: OK`).
+  condition and pass condition as on main at implement time (today: TIMEOUT 900; the four kill-point shards PROCESSORS 2
+  and TIMEOUT 3600 with `--shard K/4`; evidence build TIMEOUT 300 and pass pattern `evidence build <check>: OK`).
 - **FR-002**: Each converted test MUST be registered through the HA helper with its subject (`mg_evidence run-all`,
   `release`, `build`, `registry check`) and its include and link allow-lists; none MAY include or link `mg_evidence` code.
 - **FR-003**: Expected values MUST come only from hand-written constants, sha256-pinned fixtures (plan-golden.json,
@@ -154,10 +175,10 @@ observed in `mg_evidence` output, or as an equivalent source scan, each map row 
   as hand-written constants, and the evidence.py import scan as a source scan of the `mg_evidence` release sources for
   network headers and calls; each is a map row of kind `equivalent` stating the difference; none MAY be dropped.
 - **FR-005a**: The kill-point census MUST start `mg_evidence run-all` detached with the test pause arguments, poll the
-  pause file, and kill the whole process tree (`taskkill /F /T` on Windows, process-group kill on Linux), retrying the
-  kill at most 3 times with a 300 s wait; if the tree is still alive after the third try the test prints a `FAIL`
-  line naming the process id and exits non-zero.
-- **FR-006**: The kill-point census MUST kill at the 4 forced points and the 56 seeded points (60 in all), drawn by the
+  pause file (at most 300 s), and kill the whole process tree (job object on Windows, process-group SIGKILL on POSIX,
+  through the HA Session); a run that cannot be started prints a `FAIL` line and the test exits non-zero.
+- **FR-006**: The kill-point census MUST kill at the 4 forced points and the 56 seeded points (60 in all, every 4th point
+  per shard), drawn by the
   test-only Python-compatible generator from the reference label count exactly as the old test draws them (its own
   self-check against hand-written known draws fails the test on any mismatch), and MUST require every resumed run to
   reach `complete` with the reference content root.

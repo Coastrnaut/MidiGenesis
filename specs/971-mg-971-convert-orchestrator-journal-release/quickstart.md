@@ -5,7 +5,7 @@ Prerequisites: MG-966 and MG-970's HB shared code on the branch; MG-950, MG-955,
 1. Fixture hashes before (plan-golden.json, fixtures/entries.md, fixtures/analyses/*) into evidence/fixtures-sha256.txt.
 2. `props-snapshot` of main with `-DREGEX="^governance\.r6_(pipeline|journal|release|evidence_build)_"`.
 3. Build; run `ctest --preset agent-ninja-release -R "^governance\.r6_(pipeline|journal|release|evidence_build)_"`
-   -> 17 pass (the kill-point census runs alone, RUN_SERIAL).
+   -> 17 pass (the kill-point census runs as four parallel shards).
 4. pyrandom self-check: the census program prints `pyrandom: OK` before drawing; a planted wrong constant must fail.
 5. Mutation runs per area before deletion -> `mutation run: OK`; map lint per file -> OK.
 6. Branch snapshot and `props-compare` -> `properties: OK tests=17`.
