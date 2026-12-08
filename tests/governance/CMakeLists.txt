@@ -635,6 +635,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     # The rerun tests live in several directories, some processed after this one: once the top-level directory is
     # done, walk every directory and give each rerun test its lock (set_property TEST ... DIRECTORY, CMake 3.28).
     set_property(GLOBAL PROPERTY MG_TEMP_LEAK_TESTS "${_mg_temp_leak_tests}")
+    set_property(GLOBAL PROPERTY MG_TEMP_LEAK_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
     function(_mg_temp_leak_lock_dir dir)
         get_property(_want GLOBAL PROPERTY MG_TEMP_LEAK_TESTS)
         get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
@@ -642,6 +643,14 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
             if(_t IN_LIST _want)
                 set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY RESOURCE_LOCK "temp_leak_${_t}")
                 set_property(GLOBAL APPEND PROPERTY MG_TEMP_LEAK_LOCKED "${_t}")
+                # Chore 2026-12-08: temp_leak runs this test itself, so it needs the same fixtures (for example the
+                # oracle export evidence.r7_oracle_e51 that research.r6_e51 reads); without them a filtered or
+                # reordered run started research.r6_e51 before its export existed.
+                get_property(_fx TEST "${_t}" DIRECTORY "${dir}" PROPERTY FIXTURES_REQUIRED)
+                if(_fx)
+                    get_property(_tl_dir GLOBAL PROPERTY MG_TEMP_LEAK_DIR)
+                    set_property(TEST governance.temp_leak DIRECTORY "${_tl_dir}" APPEND PROPERTY FIXTURES_REQUIRED ${_fx})
+                endif()
             endif()
         endforeach()
         get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)

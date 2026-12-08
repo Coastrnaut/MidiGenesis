@@ -1,0 +1,54 @@
+{
+ "adherence.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "adherence",
+   "--plan",
+   "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+   "--score",
+   "00005.mid"
+  ],
+  "exit": 0
+ },
+ "corpus-read.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "corpus",
+   "read",
+   "--root",
+   ".",
+   "--kind",
+   "cell"
+  ],
+  "exit": 0
+ },
+ "metrics.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "metrics",
+   "--mgl",
+   "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+   "--seeds",
+   "20261206"
+  ],
+  "exit": 0
+ },
+ "snapshot.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "snapshot",
+   "--input",
+   "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+   "--seed",
+   "2026",
+   "--out",
+   "00000.mid",
+   "--overwrite"
+  ],
+  "exit": 0
+ }
+}

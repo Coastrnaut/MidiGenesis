@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -43,6 +44,11 @@ struct EntryInput {
     const RecordedInputs* recorded = nullptr;
     std::map<std::string, mg::Json> constants;
     mg::Json overrides;                     // the applied overrides object, or null
+    // Round 7 M5 (MG-942 R1): `--root DIR`, the repository root an entry reads frozen files from (read-only; empty when
+    // not given), `--stage NAME` (default "full") and `--code C` (E50's per-code stages).
+    fs::path root;
+    std::string stage = "full";
+    std::string code;
     const mg::Json& c(const std::string& name) const;  // a constant (throws on an unknown name: a programming error)
 };
 
@@ -55,6 +61,7 @@ struct EntryOutput {
     mg::Json clusterBootstraps = mg::Json::array();  // cluster count of each two-stage cluster bootstrap
     mg::Json written = mg::Json::object();           // run file -> sha256
     mg::Json statsCalls = mg::Json::array();         // [{function, method}] the stats.CALLS lines of the old script (MG-706 X3)
+    mg::Json inputsRead = mg::Json::array();         // MG-943 T003: [{path, sha256}] studio-written run files read (readRunInput)
 };
 
 struct EntryDef {
@@ -66,6 +73,16 @@ struct EntryDef {
     std::function<EntryOutput(const EntryInput&)> analyze;
     // `entry step --step NAME` (MG-931 shared step mode): call-plan questions answered from the recorded inputs so far.
     std::map<std::string, std::function<mg::Json(const EntryInput&)>> steps;
+    bool needsRoot = false;            // MG-942 R1: exit 2 entry.usage.root_required without --root
+    std::vector<std::string> stages;   // MG-942 R1: the stages besides "full" (an unknown stage is exit 2)
+};
+
+// MG-942 R8 (condition 5): what an exception escaping a statistic maps to. The analysis ends with exit 1
+// `entry.analysis_error` and the message "<Python type>: <text>"; the runner raises that Python type, so the run is
+// recorded not_run "analysis_error: <type>" as when the old analysis raised.
+struct AnalysisError : std::runtime_error {
+    AnalysisError(std::string pyType, const std::string& message) : std::runtime_error(message), type(std::move(pyType)) {}
+    std::string type;
 };
 
 EntryDef e02Entry();  // MG-930
@@ -94,6 +111,25 @@ EntryDef e08Entry();
 EntryDef e09Entry();
 EntryDef e11Entry();
 EntryDef e10Entry();
+// Round 7 M5 (MG-942..944, wave 5)
+EntryDef e39Entry();  // MG-942
+EntryDef e32Entry();  // MG-942
+EntryDef e50Entry();  // MG-943
+EntryDef e04Entry();  // MG-943
+EntryDef e58Entry();  // MG-944
+EntryDef e56Entry();  // MG-944
+// Round 7 M7 (MG-947/948, wave 7: infrastructure)
+EntryDef e13Entry();  // MG-947 (M7)
+EntryDef e60Entry();  // MG-947 (M7)
+EntryDef e14Entry();  // MG-947 (M7)
+EntryDef e15Entry();  // MG-948 (M7)
+EntryDef e26Entry();  // MG-948 (M7)
+EntryDef e34Entry();  // MG-949 (M8)
+EntryDef e35Entry();  // MG-949 (M8)
+EntryDef e36Entry();  // MG-949 (M8)
+EntryDef e41Entry();  // MG-949 (M8)
+EntryDef e65Entry();  // MG-949 (M8)
+EntryDef e46Entry();  // MG-949 (M8)
 EntryDef e06Entry();  // MG-931 (M9)
 
 const std::vector<EntryDef>& allEntries();
@@ -116,6 +152,18 @@ mg::Json rawRow(const std::string& unit, const std::string& reference, std::opti
 std::vector<mg::Json> rawArmRows(const std::string& unit, const std::string& reference,
                                  const std::vector<std::int64_t>& seeds, const SeedValues& a, const SeedValues& b);
 void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<mg::Json>& rows, const std::string& reference);
+
+// MG-943 T003: a studio-written file read from inside the run folder (`rel` relative to it, '/' separators): its bytes,
+// or nullopt when it is absent; every file read is listed in `out.inputsRead` ({path, sha256}, in read order) and the
+// envelope's `inputs_read`. A path that leaves the run folder (absolute, `..`) is refused with exit 7
+// `entry.refused.outside_run` before anything is read.
+std::optional<std::string> readRunInput(const EntryInput& in, EntryOutput& out, const std::string& rel);
+
+// MG-943 T015 / MG-944 T015 (R8 test-mode throw hook): the reserved test override `__raise` (a Python exception type
+// name such as "ZeroDivisionError") makes `entry analyze` end as a raising statistic does: exit 1
+// `entry.analysis_error` "<type>: planted raise (test overrides)". Test overrides are refused in registered mode, so
+// the hook never reaches a run of record; `entry describe` does not list it as a constant.
+inline constexpr const char* kPlantedRaise = "__raise";
 
 // Writes a run file with Python's json.dumps(indent=1, sort_keys=True) and write_text, and lists it in `out.written`.
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);

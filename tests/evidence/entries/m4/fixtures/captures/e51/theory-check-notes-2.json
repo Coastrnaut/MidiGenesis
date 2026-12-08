@@ -1,0 +1,47 @@
+{
+ "command": "theory check",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "families": {
+   "voice": {
+    "error": {
+     "code": "theory.notes_invalid",
+     "message": "invalid or missing field: voices[].notes (unsorted or overlapping)"
+    }
+   }
+  },
+  "family_outcomes": {
+   "voice": "refused"
+  },
+  "input": "notes",
+  "note_list_sha256": "d64b294dd796da1ae26b05064b2e821fbf1f249f209243f95051d3aec88f9344",
+  "notes_sha256": "8d55bf380f6a12e63c3c27bc53dd91aab21741059260e396d6dfe452275f0249",
+  "outcome": "refused",
+  "rule_outcomes": {
+   "vl.hidden_outer": "refused",
+   "vl.parallel_fifths": "refused",
+   "vl.parallel_octaves_unisons": "refused",
+   "vl.range": "refused",
+   "vl.spacing_upper": "refused",
+   "vl.unresolved_leading_tone": "refused",
+   "vl.unresolved_seventh": "refused",
+   "vl.voice_crossing": "refused"
+  },
+  "rules": [
+   "vl.parallel_fifths",
+   "vl.parallel_octaves_unisons",
+   "vl.hidden_outer",
+   "vl.voice_crossing",
+   "vl.spacing_upper",
+   "vl.range",
+   "vl.unresolved_leading_tone",
+   "vl.unresolved_seventh"
+  ],
+  "schema": "mg.studio.theory_check/1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -1,0 +1,39 @@
+{
+ "command": "mgl roundtrip",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "outcome": "holds",
+  "properties": [
+   {
+    "id": "P1",
+    "outcome": "held",
+    "reason": ""
+   },
+   {
+    "id": "P2",
+    "outcome": "held",
+    "reason": ""
+   },
+   {
+    "id": "P3",
+    "outcome": "held",
+    "reason": ""
+   },
+   {
+    "id": "P4",
+    "outcome": "held",
+    "reason": ""
+   },
+   {
+    "id": "P5",
+    "outcome": "held",
+    "reason": ""
+   }
+  ]
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

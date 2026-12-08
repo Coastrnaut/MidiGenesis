@@ -307,6 +307,7 @@
         "cleanroom_check.py",
         "reproduce_check.py",
         "release_check.py",
+        "op_check.py",
         "test_release.py",
         "test_reproduce.py",
         "test_selfcheck_planted.py",
@@ -336,6 +337,17 @@
         "test_e07_entry.py",
         "test_e44_entry.py",
         "equiv_m6.py",
+        "test_e32_entry.py",
+        "test_e39_entry.py",
+        "test_e50_entry.py",
+        "test_e04_entry.py",
+        "test_e58_entry.py",
+        "test_e56_entry.py",
+        "test_e60_entry.py",
+        "test_e14_entry.py",
+        "test_e13_entry.py",
+        "test_e15_entry.py",
+        "test_e26_entry.py",
         "equiv_e06.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
@@ -379,6 +391,18 @@
         "equiv_m4.py"
       ],
       "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
+    },
+    {
+      "id": "evidence-r7-equiv-wave8",
+      "programs": [
+        "test_e34_entry.py",
+        "test_e35_entry.py",
+        "test_e36_entry.py",
+        "test_e41_entry.py",
+        "test_e65_entry.py",
+        "test_e46_entry.py"
+      ],
+      "reason": "The MG-949 Track C harnesses (tests/r6/eNN/test_eNN_entry.py over tests/r6/runner/entry_m8.py) count every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the result check, the describe census, the bounded real-binary run through `mg_evidence equiv compare`) and print `r7_equiv_<entry>: OK` only as the last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
     },
     {
       "id": "r7-corpus",

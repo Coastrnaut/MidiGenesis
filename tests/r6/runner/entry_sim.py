@@ -97,3 +97,34 @@ def compare(old_ctx, new_ctx, old_result, new_result, extra_calls=None, files=Tr
     if d is not None:
         diffs.append(f"call log: {d}")
     return diffs
+
+
+# ---------------------------------------------------------------------------- R8 planted raising case (MG-943/944 T015)
+def raised_record(fn):
+    """Run.execute's record for an analysis call: None when fn returns, else not_run "analysis_error: <type>"."""
+    try:
+        fn()
+    except Exception as ex:  # noqa: BLE001  (Run.execute catches every exception the same way)
+        return f"analysis_error: {type(ex).__name__}"
+    return None
+
+
+def stats_raising(module, name, exc=ZeroDivisionError):
+    """A copy of `module` (the oracle's `stats`) whose `name` raises exc: the planted raising statistic of the old side."""
+    def boom(*a, **k):
+        raise exc("planted raising statistic")
+    return types.SimpleNamespace(**dict(vars(module), **{name: boom}))
+
+
+def planted_raise(eid, dev_bin, tmp, type_name="ZeroDivisionError"):
+    """The new side of a planted raising statistic: `entry analyze` with the R8 test-mode throw hook (test override
+    `__raise`, dry mode only) through the runner's real Context.evidence and the slot's mg_evidence. Returns
+    (the exits of the analysis attempts, Run's not_run record)."""
+    root, run = Path(tmp) / "raise-root", Path(tmp) / "raise-run"
+    run.mkdir(parents=True, exist_ok=True)
+    (run / "steps.json").write_text(json.dumps({"schema": "mg.entry.steps/1", "run_id": "r8-raise", "entry": eid,
+                                                "steps": {}}), encoding="utf-8")
+    ctx = SimCtx(root, eid, None, dev_bin, overrides={"__raise": type_name}, out=root / "out")
+    record = raised_record(lambda: ctx.evidence(["entry", "analyze", "--entry", eid, "--run", str(run), "--mode", "dry"]))
+    att = ctx.attempt_lines("analysis") if ctx.attempts.is_file() else []
+    return [a.get("exit") for a in att], record

@@ -13,6 +13,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -23,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import freeze  # noqa: E402  (scripts/experiments, put on the path by entry_plant)
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e39" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e39" / "analysis.py"  # MG-942: oracle export
 CONTROLS = EP.REPO / "tests" / "r6" / "e39" / "controls"
 
 
@@ -196,7 +197,7 @@ def main(argv=None) -> int:
         # E32 analysis module through the runner's own method; E39 then lists E32 as not covered (mixed) with that
         # reason. A planted E32 manifest without the reason (a recorded run, no raw table) is not_run, not covered.
         import run_experiment
-        e32_spec = importlib.util.spec_from_file_location("e32_c35", EP.REPO / "scripts/experiments/e32/analysis.py")
+        e32_spec = importlib.util.spec_from_file_location("e32_c35", Path(os.environ["MG_R7_ORACLE_E32"]) / "scripts/experiments/e32/analysis.py")
         e32 = importlib.util.module_from_spec(e32_spec)
         e32_spec.loader.exec_module(e32)
         why = e32.RAW_TABLE_NOT_REPRESENTABLE
@@ -240,7 +241,8 @@ def main(argv=None) -> int:
     # The registered entry through the repository's runner on a planted root: dry run, no binary, never of record. The
     # planted registry holds only E39 (no claim-reason family), so the controls run and the outcome is not_estimable.
     files = {"tests/r6/e39/controls/robust.json": None, "tests/r6/e39/controls/fragile.json": None,
-             "scripts/experiments/validated_methods.json": None}
+             "scripts/experiments/validated_methods.json": None,
+             "scripts/experiments/e39/analysis.py": ANALYSIS.read_bytes()}  # MG-942: the oracle in the planted root
     with EP.EntryRoot("E39", files) as p:
         r, res = p.run()
         c.expect(r.returncode == 0 and res is not None and res.get("outcome") == "not_estimable"

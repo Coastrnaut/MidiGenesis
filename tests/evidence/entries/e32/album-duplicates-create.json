@@ -1,0 +1,20 @@
+{
+ "command": "album create",
+ "content_hash": "00d604296c4ce0c3a0b975cfcd69258c20772bede333adac2410473dc86f718e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "album": {
+   "author": "user",
+   "hash": "cee3bbca7702aac939903eadc01fa6a0c3ec8cbdd40117d6bfadc02f3779f605",
+   "number": 1,
+   "reason": "create album",
+   "token": "a1-cee3bbca7702aac939903eadc01fa6a0c3ec8cbdd40117d6bfadc02f3779f605",
+   "tracks": 0
+  },
+  "outcome": "created"
+ },
+ "revision": "rev_01a2544f-0553-7028-8e76-eb55c4359016",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
