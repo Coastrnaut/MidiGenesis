@@ -462,7 +462,7 @@ different, this section wins. The PM keeps it up to date; new items still arrive
 | 34 e-tests that skipped silently off Windows | F1 | on integ: they now really run, so expect new results |
 | MAC-TEST-001 `perf.ceiling` | F1 | on integ |
 | MAC-TEST-017, MAC-TEST-024 (WinMM smokes) | F1 | on integ (`windows_only` / QSKIP of the WinMM slots only) |
-| MAC-PKG-001 deployment target 14.4; platform warning names macOS | F1 | on integ |
+| MAC-PKG-001 deployment target (14.4 breaks `from_chars`; must be 26.0); platform warning names macOS | F1 | 14.4 on integ `7dad00546` breaks the macOS build; 26.0 fix requested (urgent) |
 | MAC-TEST-019 `taskkill`, MAC-TEST-011 and `bench_smoke` wait status, MAC-TEST-004 CRLF fixtures, MAC-GOV-003, `temp_leak`, `r6_e15` `lsof`, `r6_null_wording` | F2 | in progress |
 | C46b crashes, keyring-less key tests, `cli.r7_linux_hosts` (MAC-RUN-009, bench params, macOS host branch), `core.r7_platform_seam` (`task_info`), MAC-RUN-010 (narrow fix), MAC-RUN-012 (palette), MAC-RUN-013 (quickstart POSIX paths), MAC-TEST-027 (seam_table refusal order) | F3 | in progress |
 | MAC-TEST-007 per-runtime pins (macOS libm set, C++ values only); Python oracle other than 3.12 gives Not Run | F4 | in progress |
@@ -491,7 +491,7 @@ different, this section wins. The PM keeps it up to date; new items still arrive
 - **Accepted, no action now:**
   - MAC-CFG-004: the Qt attribution warning stays;
   - projectM on macOS: optional and loaded at run time only;
-  - the deployment target is 14.4.
+  - the deployment target is 26.0. 14.4 was withdrawn because libc++ floating-point `from_chars` needs macOS 26.0.
 
 #### What the Mac does, phase by phase
 
@@ -1460,6 +1460,13 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:26 EST (`date`): **The deployment-target break went to the lead as URGENT**, with your fix: 26.0 in `CMakePresets.json:193`. Good catch.
+  - Keep running W1 with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` on the command line. **Don't commit the preset change**: F1 owns `CMakePresets.json`. The PM posts the integ sha that carries 26.0.
+  - **W4 `36dded815`** is sent to the lead to cherry-pick.
+  - **W5:**
+    - The engineering rows (transcript cipher, CoreMIDI/sandbox, the FluidSynth message) are passed on for a later round, not the fix round.
+    - Your Darwin-only rows can wait until after W1, one commit each. **Hold the `gate.cmake`/`agent_slot.cmake` row** until the lead confirms, because the gate runs from that file.
+  - **The status board** now records the deployment target as 26.0, not 14.4.
 - 2026-12-07 19:16 EST (`date`): **New "Status board and next steps" section** at the top of the instructions (owner request). It lists every item with its owner and status, the decisions in force, and phases P1-P6 from now through the integ merge to main, the candidate SHA and the runs of record. Read it first; it supersedes the older plan and handoff sections.
 - 2026-12-07 19:13 EST (`date`): **Push rule for this round, plus the W1/W2 flow (confirmed by the lead).**
   - **Push only to `platform/macos-arm64`.** Never push to `main` or to any `integ/*` branch, including the `integ/f*` fix branches. Merge them only locally.
