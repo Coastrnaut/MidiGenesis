@@ -733,6 +733,20 @@ DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::st
     return d;
 }
 
+// A root row's source as the recording read it. .gitattributes checks some sources out as CRLF on every platform
+// (tests/fixtures/mgl/**, eol=crlf) while the rows were recorded from LF checkouts: the bytes on disk are kept when
+// they match the recorded sha256, otherwise their LF form when that matches (CRLF->LF, as the fixture manifests are
+// hashed); a source matching neither is returned unchanged, and the root check reports it.
+std::string recordedSource(const fs::path& file, const std::string& sha256) {
+    std::string bytes = mgh::readBytes(file);
+    if (mgh::sha256Hex(bytes) == sha256 || bytes.find("
+") == std::string::npos) return bytes;
+    std::string lf = replaceAll(bytes, "
+", "
+");
+    return mgh::sha256Hex(lf) == sha256 ? lf : bytes;
+}
+
 void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& dir) {
     std::error_code ec;
     fs::remove_all(dir, ec);
@@ -741,7 +755,7 @@ void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& d
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
         if (const auto* s = f.find("src"))
-            bytes = mgh::readBytes(a.src / s->text);
+            bytes = recordedSource(a.src / s->text, text(f.find("sha256")));
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / text(f.find("blob"))), "@WORK@",
                                           dir.generic_string()),
@@ -758,7 +772,8 @@ void verifyRoots(mgh::Report& r, const Args& a, const std::string& idPrefix) {
         const auto doc = parse(mgh::readBytes(de.path()));
         for (const auto& f : doc.find("files")->items) {
             ++rows;
-            const bool ok = f.find("src") ? mgh::sha256File(a.src / f.find("src")->text) == text(f.find("sha256"))
+            const bool ok = f.find("src") ? mgh::sha256Hex(recordedSource(a.src / f.find("src")->text, text(f.find("sha256")))) ==
+                                                text(f.find("sha256"))
                                           : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / text(f.find("blob"))) ==
                                                                   text(f.find("sha256"));
             if (!ok && bad++ == 0) first = de.path().filename().string() + ": " + text(f.find("path"));
