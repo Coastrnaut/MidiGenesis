@@ -207,3 +207,14 @@ if(Python3_EXECUTABLE)
                              PASS_REGULAR_EXPRESSION "r7_equiv_e04: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
     endif()
 endif()
+
+# MG-943 T004, MG-944 T003 (and the R8 throw hook of MG-943/944 T015): unit tests of the shared entry utilities
+# (pyRound boundary values against CPython, readRunInput / inputs_read, the `__raise` test-mode hook). Qt-free.
+if(TARGET mg_evidence_lib)
+    add_executable(mg_evidence_entries_tests "${CMAKE_CURRENT_LIST_DIR}/test_entries.cpp")
+    target_link_libraries(mg_evidence_entries_tests PRIVATE mg_evidence_lib)
+    mg_apply_flags(mg_evidence_entries_tests)
+    add_test(NAME evidence.r7_entries_unit COMMAND mg_evidence_entries_tests)
+    set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120
+                         PASS_REGULAR_EXPRESSION "r7_entries_unit: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+endif()

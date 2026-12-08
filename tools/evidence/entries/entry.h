@@ -61,6 +61,7 @@ struct EntryOutput {
     mg::Json clusterBootstraps = mg::Json::array();  // cluster count of each two-stage cluster bootstrap
     mg::Json written = mg::Json::object();           // run file -> sha256
     mg::Json statsCalls = mg::Json::array();         // [{function, method}] the stats.CALLS lines of the old script (MG-706 X3)
+    mg::Json inputsRead = mg::Json::array();         // MG-943 T003: [{path, sha256}] studio-written run files read (readRunInput)
 };
 
 struct EntryDef {
@@ -138,6 +139,18 @@ mg::Json rawRow(const std::string& unit, const std::string& reference, std::opti
 std::vector<mg::Json> rawArmRows(const std::string& unit, const std::string& reference,
                                  const std::vector<std::int64_t>& seeds, const SeedValues& a, const SeedValues& b);
 void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<mg::Json>& rows, const std::string& reference);
+
+// MG-943 T003: a studio-written file read from inside the run folder (`rel` relative to it, '/' separators): its bytes,
+// or nullopt when it is absent; every file read is listed in `out.inputsRead` ({path, sha256}, in read order) and the
+// envelope's `inputs_read`. A path that leaves the run folder (absolute, `..`) is refused with exit 7
+// `entry.refused.outside_run` before anything is read.
+std::optional<std::string> readRunInput(const EntryInput& in, EntryOutput& out, const std::string& rel);
+
+// MG-943 T015 / MG-944 T015 (R8 test-mode throw hook): the reserved test override `__raise` (a Python exception type
+// name such as "ZeroDivisionError") makes `entry analyze` end as a raising statistic does: exit 1
+// `entry.analysis_error` "<type>: planted raise (test overrides)". Test overrides are refused in registered mode, so
+// the hook never reaches a run of record; `entry describe` does not list it as a constant.
+inline constexpr const char* kPlantedRaise = "__raise";
 
 // Writes a run file with Python's json.dumps(indent=1, sort_keys=True) and write_text, and lists it in `out.written`.
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);
