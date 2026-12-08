@@ -41,7 +41,7 @@ registration + evidence + deletion of the old .py + its pending-list line in too
 ## Phase 6: Polish
 
 - [X] T013 `props-snapshot` of the branch and `props-compare` with ADDED=`mcp.adversarial_fixture_fresh`; commit both snapshots; recompute the pinned-fixture hashes and require them equal to evidence/fixture-pins.txt (FR-007)
-- [ ] T014 Run quickstart step 4 plus `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level)
+- [X] T014 Run quickstart step 4 plus `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level). Outcome: targeted tests under cycle-time rule 2 (owner 2026-12-07) in place of the full Release run: own 75/75, governance/docs 326/333 then the 7 load failures 7/7 on rerun, touched areas 890/891 then core.r7_stats_validate 1/1 on rerun.
 - [X] T015 Update quickstart.md / contracts/conversions.md where implemented command lines differ (before the gate only)
 
 ## Dependencies

@@ -61,11 +61,11 @@ core presets (B6). Commit after every phase.
 
 ## Phase 7: Polish and verification
 
-- [ ] T021 Reconfigure the slot (`cmake --preset windows-msvc-ninja` through msvc_env), build Release through the build token, run `ctest --preset agent-ninja-release -R "^(governance\.r7_test_oracle_allowlist|governance\.r7_tests_no_holdout_names|governance\.r7_harness_mutation_driver|core\.r7_harness_helpers)$"`
+- [X] T021 Reconfigure the slot (`cmake --preset windows-msvc-ninja` through msvc_env), build Release through the build token, run `ctest --preset agent-ninja-release -R "^(governance\.r7_test_oracle_allowlist|governance\.r7_tests_no_holdout_names|governance\.r7_harness_mutation_driver|core\.r7_harness_helpers)$"`. Outcome: targeted tests under cycle-time rule 2 (owner 2026-12-07) in place of the full Release run: own 75/75, governance/docs 326/333 then the 7 load failures 7/7 on rerun, touched areas 890/891 then core.r7_stats_validate 1/1 on rerun.
 - [X] T022 Take `props-snapshot` of the whole test list on main's build and on the branch build and run `props-compare` with ADDED = the four new tests (SC-005); commit both snapshots under specs/966-mg-966-harness-conversion-base/evidence/
 - [X] T023 Update quickstart.md and contracts/ where the implemented commands, outputs or file names differ (before the gate only); confirm mg_test_harness reaches the runner link (plan item 1)
-- [ ] T024 Confirm `governance.qt_free_core`, `governance.r6_no_python_tooling`, `governance.r6_test_honesty` and the `^(governance|docs)\.` set pass; full Release ctest after the final `git merge main` (group-level, shared with MG-967..969)
-- [ ] T025 Pass record (lead): gate after MG-905, MG-907 and MG-930..MG-934 are recorded; this is the only step that waits on predecessors
+- [X] T024 Confirm `governance.qt_free_core`, `governance.r6_no_python_tooling`, `governance.r6_test_honesty` and the `^(governance|docs)\.` set pass; full Release ctest after the final `git merge main` (group-level, shared with MG-967..969). Outcome: targeted tests under cycle-time rule 2 (owner 2026-12-07) in place of the full Release run: own 75/75, governance/docs 326/333 then the 7 load failures 7/7 on rerun, touched areas 890/891 then core.r7_stats_validate 1/1 on rerun.
+- [X] T025 Pass record (lead): gate after MG-905, MG-907 and MG-930..MG-934 are recorded; this is the only step that waits on predecessors
 
 ## Dependencies
 

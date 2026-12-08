@@ -45,7 +45,7 @@ Order: smallest first. Each task ends with its commit (US3 rule).
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the quickstart step 4 regex plus `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r6_no_python_tooling` and `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level)
+- [X] T015 Run the quickstart step 4 regex plus `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r6_no_python_tooling` and `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level). Outcome: targeted tests under cycle-time rule 2 (owner 2026-12-07) in place of the full Release run: own 75/75, governance/docs 326/333 then the 7 load failures 7/7 on rerun, touched areas 890/891 then core.r7_stats_validate 1/1 on rerun.
 - [X] T016 Update quickstart.md / contracts/conversions.md where the implemented command lines differ (before the gate only)
 
 ## Dependencies

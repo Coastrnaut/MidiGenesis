@@ -45,7 +45,7 @@ contracts/conversions.md.
 ## Phase 6: Polish
 
 - [X] T017 `props-snapshot` of the branch and `props-compare` (no ADDED names); recompute fixture hashes against evidence/fixture-pins.txt; commit both snapshots
-- [ ] T018 Run quickstart step 4 plus `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level)
+- [X] T018 Run quickstart step 4 plus `governance.qt_free_core`; full Release ctest after the final `git merge main` (group-level). Outcome: targeted tests under cycle-time rule 2 (owner 2026-12-07) in place of the full Release run: own 75/75, governance/docs 326/333 then the 7 load failures 7/7 on rerun, touched areas 890/891 then core.r7_stats_validate 1/1 on rerun.
 - [X] T019 Update quickstart.md / contracts/conversions.md where implemented command lines differ (before the gate only); send research the note about the rp172 tools mentioning the removed helper
 
 ## Dependencies
