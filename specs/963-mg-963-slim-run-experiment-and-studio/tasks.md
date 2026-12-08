@@ -3,13 +3,13 @@
 **Input**: specs/963-mg-963-slim-run-experiment-and-studio/ (spec.md, plan.md, research.md, data-model.md,
 contracts/slim-wrappers.md, quickstart.md)
 **Tests**: required by the spec (FR-005, FR-012, FR-013): `research.r7_runner_slim`, `governance.r7_no_duplicate_checks`.
-**Split**: Phases 1-4 are part 1 (run_experiment.py) and can merge alone; Phase 5 is part 2 (studio.py).
+**Split**: Phases 1-4 are part 1 (run_experiment.py) and can merge alone; within part 1, T010, T011 and T013 (forwarding of the command forms, step 1a) touch no importer and come before T012, T014 and T015 (step 1b). Phase 5 is part 2 (studio.py).
 
 ## Phase 1: Setup (gate and inventory)
 
-- [ ] T001 Confirm the removal gate: docs/lab/engineering/rounds/round7/equivalence-report.md shows `Report status: complete` and a `Path-map commit: <hex>` line, and MG-950..952 and MG-956..959 are merged; stop the removal tasks (T008 onward) if not (FR-004)
+- [ ] T001 Confirm the removal gate: docs/lab/engineering/rounds/round7/equivalence-report.md has a row for every entry, a hex `Path-map commit:` line and `governance.r7_equivalence_report` passes (MG-962 `Removal gate:` line), and MG-950..952 and MG-956..959 are merged; stop the removal tasks (T014 onward) if not; recording waits for `Report status: complete` (FR-004)
 - [ ] T002 Record the old wall times and the old outputs: write the old revision (last commit with the logic in the two files) to tests/r6/runner/slim/old_rev.txt (one 40-hex line, read by the driver) and record it in docs/lab/engineering/rounds/round7/equivalence/runner-slim.md and list every command form of scripts/experiments/run_experiment.py and scripts/experiments/studio.py from plan.md's table there (FR-001, FR-003)
-- [ ] T003 Decide the deviations subcommands: check whether `mg_evidence run deviations` and `run deviation-summary` exist on main and write the outcome (forward or keep as exemptions) into runner-slim.md (spec clarification)
+- [ ] T003 Record in runner-slim.md that `mg_evidence deviations` and `mg_evidence deviation-summary` exist on main (tools/evidence/deviations.cpp) and are the forwarding targets; the deviation names stay on the moved list (spec clarification 2026-12-08)
 
 ## Phase 2: Foundational (checks and data files)
 
@@ -30,7 +30,7 @@ contracts/slim-wrappers.md, quickstart.md)
 - [ ] T012 [US1] Rewrite the Context methods in scripts/experiments/run_experiment.py (`studio`, `keep_song`, `song_path`, `recorded`, `exclude`, `note`, `declare`, `S`, `paired_test`, `one_sample_test`, `proportion_test` and the row readers) so each builds an argv for `mg_evidence run step <verb> --run RUN_OUT --call FILE` and returns the parsed answer with the same names and return shapes; required keys `stdout`, `stderr`, `exit` fail with exit 5 naming the key and the answer file; optional `poll` defaults to `None`; a recorded-input refusal raises RecordedRefusal again (FR-002, FR-008, FR-009)
 - [ ] T013 [US1] Keep the `analysis-step --state FILE` loader in scripts/experiments/run_experiment.py and forward or keep `deviations` / `deviation-summary` per T003 (FR-001)
 - [ ] T014 [US1] Remove the moved names (validate, wording_problems, render_md, check_evidence_build, version_json, read_recorded, call_log_difference, Run, and the deviation names if forwarded) from scripts/experiments/run_experiment.py; anything without a C++ home (poll_process, endpoint_rows, bound_rows if kept) goes to tests/governance/r7/thin_wrappers_retained.txt with reason and owner (FR-004, FR-011)
-- [ ] T015 [US1] Dispose of every in-process importer in the same commit per plan.md's table: tests/r6/eNN/test_eNN.py, tests/r6/r7/test_helpers.py, test_recording_step.py, planted_e93.py, tests/r6/runner/*, tests/r6/stats/test_multiplicity.py, test_null_wording.py, tests/r6/pipeline/orchestrator/test_pipeline_reuse.py, tests/r6/evidence_build/*; scripts/experiments/evidence.py lines 139-140 keep working (names kept as exemptions until MG-964); no test deleted or weakened (FR-010)
+- [ ] T015 [US1] Add the CTest fixture `evidence.r7_oracle_runner` (export of scripts/experiments at old_rev.txt, `MG_R7_ORACLE_RUNNER`) and make tests/r6/runner/entry_plant.py put it first on sys.path when set; then dispose of every in-process importer in the same commit per plan.md's table: tests/r6/eNN/test_eNN.py, tests/r6/r7/test_helpers.py, test_recording_step.py, planted_e93.py, tests/r6/runner/*, tests/r6/stats/test_multiplicity.py, test_null_wording.py, tests/r6/pipeline/orchestrator/test_pipeline_reuse.py, tests/r6/evidence_build/*; scripts/experiments/evidence.py lines 139-140 keep working (names kept as exemptions until MG-964); no test deleted or weakened (FR-010)
 - [ ] T016 [US1] Fill docs/lab/engineering/rounds/round7/equivalence/runner-slim.md: condition 10 table with tools/evidence/<file>.cpp:line for each key read, every old silent default (`.get(..., d)`, `(x or {})`) of the removed code with its class, the condition 5 raise map from plan.md, the 5.3 declarations, the timings and the importer dispositions (FR-007, FR-008, FR-009)
 
 ## Phase 4: User Story 3 - No check lives in two places (P2), part 1
