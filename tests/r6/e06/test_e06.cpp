@@ -15,6 +15,7 @@
 #include "entry_run.h"
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <set>
