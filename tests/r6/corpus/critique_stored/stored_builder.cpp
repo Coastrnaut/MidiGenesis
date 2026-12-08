@@ -308,7 +308,7 @@ JsonValue build(const Corpus& corpus) {
             it.members["source_path"] = *at(r, "file");
             it.members["source_sha256"] = r6t::str(fileHash(corpus, *r));
             it.members["pointer"] = r6t::str(pointer);
-            it.members["item_sha256"] = r6t::str(mgh::sha256Hex(canonical(pointed)));
+            it.members["item_sha256"] = r6t::str(mgh::sha256Hex(stored::canonical(pointed)));
             it.members["facts"] = facts;
             it.members["facts_source_path"] = fsrc;
             it.members["facts_source_sha256"] = fsha;
@@ -435,7 +435,7 @@ std::vector<std::string> validate(const JsonValue& manifest, const Corpus& corpu
             JsonValue pointed;
             if (!doc || !resolve(*doc, strOf(at(&it, "pointer")), pointed)) {
                 probs.push_back(iid + ": pointer " + pyStr(at(&it, "pointer")) + " does not resolve");
-            } else if (mgh::sha256Hex(canonical(pointed)) != strOf(at(&it, "item_sha256"))) {
+            } else if (mgh::sha256Hex(stored::canonical(pointed)) != strOf(at(&it, "item_sha256"))) {
                 probs.push_back(iid + ": item_sha256 differs from the pointed object");
             }
         }
@@ -518,7 +518,7 @@ bool itemObject(const JsonValue& item, const Corpus& corpus, JsonValue& out, std
         error = id + ": pointer does not resolve";
         return false;
     }
-    if (mgh::sha256Hex(canonical(out)) != strOf(at(&item, "item_sha256"))) {
+    if (mgh::sha256Hex(stored::canonical(out)) != strOf(at(&item, "item_sha256"))) {
         error = id + ": item_sha256 differs";
         return false;
     }

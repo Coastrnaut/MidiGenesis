@@ -97,7 +97,7 @@ int body(const Args& a) {
             c.check(strOf(at(pr, "mde")).rfind("not_applicable", 0) == 0 && at(pr, "interval") == nullptr && at(pr, "p_raw") == nullptr,
                     "E13-005", "FR-005 no interval and no p");
             const JsonValue* cl = rows.count({"claude", "call:-"}) ? rows.at({"claude", "call:-"}) : nullptr;
-            c.check(r6t::sameJson(at(cl, "stop_reasons"), R"({"(none)": 1, "end_turn": 1, "max_tokens": 2, "refusal": 1})"),
+            c.check(r6t::sameJson(at(cl, "stop_reasons"), R"J({"(none)": 1, "end_turn": 1, "max_tokens": 2, "refusal": 1})J"),
                     "E13-006", "AC1 stop-reason table");
             bool labels = true;
             for (const auto& [key, row] : rows) {

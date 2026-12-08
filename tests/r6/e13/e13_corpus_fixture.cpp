@@ -1,5 +1,6 @@
 // MG-974 (Round 7 HC): test-only port of e13_fixture.py and the EntryRoot planter; see e13_corpus_fixture.h.
 #include "e13_corpus_fixture.h"
+#include "files.h"
 
 #include <sstream>
 #include <stdexcept>

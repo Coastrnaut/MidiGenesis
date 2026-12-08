@@ -8,6 +8,7 @@
 //        [--midigenesis EXE]
 // Assertion map: specs/974-mg-974-convert-corpus-mgl-holdout/evidence/test_e13_loader_parity.assertion-map.md
 #include "e13_corpus_fixture.h"
+#include "files.h"
 #include "mg_test_main.h"
 #include "r6_test_util.h"
 #include "report.h"
