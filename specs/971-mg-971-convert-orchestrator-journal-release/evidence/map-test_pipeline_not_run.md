@@ -11,4 +11,4 @@ Counting rule (MG-970 research R6): one site per `f.append` (or `raise SystemExi
 | 31 | no runner or song folder for a non-offline entry | notrun | NRN-004 | exact |
 | 33 | E85 blocked_by [E86] | run | NRN-005 | exact |
 | 35 | E81 ran | run | NRN-006 | exact |
-| 39 | dry-run decisions run/blocked/not_run/not_run | dryrun | NRN-007 | exact |
+| 39 | dry-run decisions run/blocked/not_run/not_run | notrun | NRN-007 | exact |

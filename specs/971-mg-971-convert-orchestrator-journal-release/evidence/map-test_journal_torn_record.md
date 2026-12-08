@@ -11,5 +11,5 @@ Counting rule (MG-970 research R6): one site per `f.append` (or `raise SystemExi
 | 43 | `torn last journal record` in run.log | torn | JTR-004 | exact |
 | 45 | only the bundle stage re-runs | torn | JTR-005 | exact |
 | 47 | content root equals the reference | torn | JTR-006 | exact |
-| 56 | damaged middle record: exit 0, stale_journal | middle | JTR-007 | exact |
-| 58 | damaged middle record: run folder unchanged | middle | JTR-008 | exact |
+| 56 | damaged middle record: exit 0, stale_journal | torn | JTR-007 | exact |
+| 58 | damaged middle record: run folder unchanged | torn | JTR-008 | exact |

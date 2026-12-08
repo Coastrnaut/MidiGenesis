@@ -12,8 +12,8 @@ Counting rule (MG-970 research R6): one site per `f.append` (or `raise SystemExi
 | 49 | resume exit 0, complete | atomic | JAT-005 | exact |
 | 51 | temporary file listed in removed, no *.tmp left | atomic | JAT-006 | exact |
 | 53 | resumed content root equals the reference | atomic | JAT-007 | exact |
-| 58 | partial: paused at done:E81 with an E-81 folder | partial | JAT-008 | exact |
-| 64 | partial: E-81/ removed before the re-run (planted leftover gone) | partial | JAT-009 | exact |
-| 66 | partial: resumed content root equals the reference | partial | JAT-010 | exact |
+| 58 | partial: paused at done:E81 with an E-81 folder | atomic | JAT-008 | exact |
+| 64 | partial: E-81/ removed before the re-run (planted leftover gone) | atomic | JAT-009 | exact |
+| 66 | partial: resumed content root equals the reference | atomic | JAT-010 | exact |
 
 Equivalent row: JAT-003 judges a zip complete when its end-of-central-directory record is present in the last 65,557 bytes (what zipfile.is_zipfile checks) and a JSON target when it parses. The kill ends the process tree through the HA Session (job object / process group) instead of taskkill /F /T (spec drift note).

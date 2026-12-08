@@ -8,11 +8,11 @@ Counting rule (MG-970 research R6): one site per `f.append` (or `raise SystemExi
 | 25 | repository `evidence.py check`: exit 0, outcome complete, entries == preregistered | repo | PLN-001 | equivalent |
 | 29 | committed evidence_registry.json equals `evidence.generate(REPO)` dumped | repo | PLN-002 | equivalent |
 | 32 | repository registry has no arm/arms and only offline entries | repo | PLN-003 | exact |
-| 46 | planted variants (missing, duplicate, not preregistered, cost mismatch, paid arm, stale hash): outcome naming the entry | variants | PLN-004 | equivalent |
-| 64 | stale-hash run: E81 ran, E82 entry_hash_mismatch, E83 blocked_by, no E-82 folder | run | PLN-005 | exact |
-| 76 | cycle and bad JSON registries exit 5 | exits | PLN-006 | exact |
-| 79 | missing registry exits 3 | exits | PLN-007 | equivalent |
-| 82 | bad option exits 2 | exits | PLN-008 | exact |
+| 46 | planted variants (missing, duplicate, not preregistered, cost mismatch, paid arm, stale hash): outcome naming the entry | registry | PLN-004 | equivalent |
+| 64 | stale-hash run: E81 ran, E82 entry_hash_mismatch, E83 blocked_by, no E-82 folder | registry | PLN-005 | exact |
+| 76 | cycle and bad JSON registries exit 5 | registry | PLN-006 | exact |
+| 79 | missing registry exits 3 | registry | PLN-007 | equivalent |
+| 82 | bad option exits 2 | registry | PLN-008 | exact |
 | 91 | dry-run plan byte-identical across invocations and registry orders | golden | PLN-009 | exact |
 | 96 | dry-run plan equals plan-golden.json | golden | PLN-010 | exact |
 | 98 | plan order E81, E82, E83 | golden | PLN-011 | exact |
