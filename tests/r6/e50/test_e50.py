@@ -16,7 +16,7 @@ import entry_plant as EP  # noqa: E402
 
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e50" / "analysis.py"  # MG-943: oracle export
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
-import run_experiment as RX  # noqa: E402  (the runner's result validation)
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import freeze  # noqa: E402
 
 SONGS = "tests/fixtures/r6/main/songs"
@@ -155,7 +155,7 @@ def main(argv=None) -> int:
     c.expect(res["outcome"] == "support" and pr["estimate"] == 1.0 and pr["interval"] == [1.0, 1.0] and
              pr["p_raw"] < 0.05 and pr["n"] == 30 and pr["test"] == "sign_test",
              f"US1-1 C always repairs, B never: support, estimate 1, raw p < 0.05: {res.get('outcome')} {pr}")
-    c.expect(RX.validate(res, entry, reg) == [], f"result passes the runner's validation: {RX.validate(res, entry, reg)}")
+    c.expect(oracle_runner.load().validate(res, entry, reg) == [], f"result passes the runner's validation: {oracle_runner.load().validate(res, entry, reg)}")
     c.expect(sec["items"] == 30 * 25 and sec["reachable_codes"] == 30 and sec["not_seedable"] == {"c.json": "jsonschema"}
              and len(sec["item_set_sha256"]) == 64 and all(sec["repairer_pin"].values()),
              f"US3 items: example + 24 songs per code, non-plan code not seedable, pins: {sec['items']}")

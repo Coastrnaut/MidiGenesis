@@ -1,0 +1,78 @@
+governance.r6_claim_table_no_instrument_backing	(name)	
+governance.r6_claim_table_no_instrument_backing	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_claim_table_no_instrument_backing	LABELS	governance
+governance.r6_claim_table_no_instrument_backing	PASS_REGULAR_EXPRESSION	r6_claim_table_no_instrument_backing: OK
+governance.r6_claim_table_no_instrument_backing	TIMEOUT	300.0
+governance.r6_claim_table_no_instrument_backing	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_claim_table_rules	(name)	
+governance.r6_claim_table_rules	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_claim_table_rules	LABELS	governance
+governance.r6_claim_table_rules	PASS_REGULAR_EXPRESSION	r6_claim_table_rules: OK
+governance.r6_claim_table_rules	TIMEOUT	300.0
+governance.r6_claim_table_rules	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_claim_table_weights	(name)	
+governance.r6_claim_table_weights	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_claim_table_weights	LABELS	governance
+governance.r6_claim_table_weights	PASS_REGULAR_EXPRESSION	r6_claim_table_weights: OK
+governance.r6_claim_table_weights	TIMEOUT	300.0
+governance.r6_claim_table_weights	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_drift_clean	(name)	
+governance.r6_drift_clean	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_drift_clean	LABELS	governance
+governance.r6_drift_clean	PASS_REGULAR_EXPRESSION	r6_drift_clean: OK
+governance.r6_drift_clean	TIMEOUT	300.0
+governance.r6_drift_clean	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_drift_planted	(name)	
+governance.r6_drift_planted	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_drift_planted	LABELS	governance
+governance.r6_drift_planted	PASS_REGULAR_EXPRESSION	r6_drift_planted: OK
+governance.r6_drift_planted	TIMEOUT	300.0
+governance.r6_drift_planted	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_drift_unmarked	(name)	
+governance.r6_drift_unmarked	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_drift_unmarked	LABELS	governance
+governance.r6_drift_unmarked	PASS_REGULAR_EXPRESSION	r6_drift_unmarked: OK
+governance.r6_drift_unmarked	TIMEOUT	300.0
+governance.r6_drift_unmarked	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_family_holm_once	(name)	
+governance.r6_family_holm_once	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_family_holm_once	LABELS	governance
+governance.r6_family_holm_once	PASS_REGULAR_EXPRESSION	r6_family_holm_once: OK
+governance.r6_family_holm_once	TIMEOUT	300.0
+governance.r6_family_holm_once	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_lineage_chain	(name)	
+governance.r6_lineage_chain	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_lineage_chain	LABELS	governance
+governance.r6_lineage_chain	PASS_REGULAR_EXPRESSION	r6_lineage_chain: OK
+governance.r6_lineage_chain	TIMEOUT	300.0
+governance.r6_lineage_chain	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_lineage_check	(name)	
+governance.r6_lineage_check	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_lineage_check	LABELS	governance
+governance.r6_lineage_check	PASS_REGULAR_EXPRESSION	r6_lineage_check: OK
+governance.r6_lineage_check	TIMEOUT	300.0
+governance.r6_lineage_check	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_lineage_prov_schema	(name)	
+governance.r6_lineage_prov_schema	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_lineage_prov_schema	LABELS	governance
+governance.r6_lineage_prov_schema	PASS_REGULAR_EXPRESSION	r6_lineage_prov_schema: OK
+governance.r6_lineage_prov_schema	TIMEOUT	300.0
+governance.r6_lineage_prov_schema	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_tables_all_outcomes	(name)	
+governance.r6_tables_all_outcomes	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_tables_all_outcomes	LABELS	governance
+governance.r6_tables_all_outcomes	PASS_REGULAR_EXPRESSION	r6_tables_all_outcomes: OK
+governance.r6_tables_all_outcomes	TIMEOUT	300.0
+governance.r6_tables_all_outcomes	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_tables_deterministic	(name)	
+governance.r6_tables_deterministic	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_tables_deterministic	LABELS	governance
+governance.r6_tables_deterministic	PASS_REGULAR_EXPRESSION	r6_tables_deterministic: OK
+governance.r6_tables_deterministic	TIMEOUT	300.0
+governance.r6_tables_deterministic	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_tables_render	(name)	
+governance.r6_tables_render	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_tables_render	LABELS	governance
+governance.r6_tables_render	PASS_REGULAR_EXPRESSION	r6_tables_render: OK
+governance.r6_tables_render	TIMEOUT	300.0
+governance.r6_tables_render	WORKING_DIRECTORY	@BIN@/tests

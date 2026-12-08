@@ -1,0 +1,12 @@
+# MG-961 governance.r7_thin_wrappers: Python under scripts/experiments that keeps its logic (not scanned).
+# One entry per line: <path or glob> | <region start text> | <region end text> | <reason and end condition>
+# An empty region retains the whole file; a region runs from the first line containing the start text through the
+# first later line containing the end text (or the next top-level `def `/`class ` when the end text is `def`).
+scripts/experiments/e[0-9][0-9]/*.py |  |  | per-entry analysis scripts (equivalence-checklist section 2); move per entry in the migration groups
+scripts/experiments/theory_reference/*.py |  |  | independent theory reference (inventory review I2); stays Python until Round 8
+scripts/experiments/citations.py |  |  | citations (owner Q5, CLAUDE.md); stays Python
+scripts/experiments/stats.py |  |  | stats parity oracle until governance.r6_stats_parity covers every method
+scripts/experiments/studio.py | ------ options | # END generated studio api | generated studio client and its writer (api.<command> wrappers) with the session, child, request-check and secret-like helpers Client.call records through in-process (Session, run_child, studio_request, secret_like, MG-963: the op verbs run in mg_evidence op); retained Python
+scripts/experiments/evidence.py | # BEGIN kept evidence.py | # END kept evidence.py | MG-964 named exemptions: build-freeze without --check-only (the owner's freeze run, tests/r6/evidence_build), release pins (tests/r6/paper/citations), results self-test and test and validity test, with the names scripts/experiments/e26/analysis.py and tests/r6/e26 import (bundle, compare_bundles, cleanroom_build, checkout_state, sha256_file, step, Fail) and math_runtime (tests/r6/stats/r7/make_pins.py); move when those forms and importers do (MG-965 or Round 8)
+scripts/experiments/corpus.py |  |  | MG-965 FR-006: corpus.py stays byte-identical (the E48 pin, FR-011), its census, read and taxonomy callers use studio corpus (MG-913)
+# corpus.py load_stored (E48, MG-940 W5) is not in corpus.py at this revision (it lives with E48's analysis, which the e[0-9][0-9] entry retains).

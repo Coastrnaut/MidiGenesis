@@ -1,0 +1,34 @@
+{
+ "command": "info",
+ "content_hash": "93aec681bb20b0c0ea4f24c5ab64dfea743dc97f88e5d2e08e9c24b7fb881b17",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "branches": [
+   {
+    "archived": false,
+    "createdAt": "2026-12-08T08:33:26.097Z",
+    "forkedFrom": null,
+    "head": "rev_01a254c9-4455-7a35-ae49-1336fb693eef",
+    "id": "brn_01a254c9-4451-79fe-a2a5-06df6ca234cb",
+    "kind": "main",
+    "name": "main"
+   }
+  ],
+  "head": {
+   "branch": "main",
+   "content_hash": "93aec681bb20b0c0ea4f24c5ab64dfea743dc97f88e5d2e08e9c24b7fb881b17",
+   "revision": "rev_01a254c9-4455-7a35-ae49-1336fb693eef",
+   "sequence": 2
+  },
+  "workspace": {
+   "createdAt": "2026-12-08T08:33:26.097Z",
+   "id": "wsp_01a254c9-4451-74d9-beef-76c49781390c",
+   "schemaVersion": 10,
+   "title": "Open Shutters"
+  }
+ },
+ "revision": "rev_01a254c9-4455-7a35-ae49-1336fb693eef",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

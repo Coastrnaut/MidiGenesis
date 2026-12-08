@@ -436,6 +436,53 @@ def s_equivalence(c, dev_bin, oracle_text, work):
     diff = RX.call_log_difference(RX.read_listing(old_dir / RX.RECORDED_INDEX),
                                   RX.read_listing(new_dir / RX.RECORDED_INDEX))
     c.expect(diff is None, f"S: call log identical: {diff}")
+    seam_table_cross_check(c, dev_bin, new_dir, work)
+
+
+# T015 (F1): the fields `studio lab seam-table` and the E17 record both have. seam-table realises in memory, so
+# overlap_rewrites (a property of the kept file) and smf_sha256 are compared too: both write the same V3 SMF.
+CROSS_FIELDS = ("smf_sha256", "assert_ok", "smf_notes_match", "identity_same", "identity_check", "overlap_rewrites",
+                "scope", "default_scope", "sep1", "metrics", "track_notes", "transition_fallback", "density_problems",
+                "mg766_differs", "mg766_reason", "summary")
+ROW_FIELDS = ("index", "section_after", "subtype", "hit", "defined", "pitch_jump_semitones", "harmonic_continuity",
+              "density_step_signed", "density_step_abs")
+
+
+def seam_table_cross_check(c, dev_bin, run_dir, work):
+    """T015: every original record of the S run (step `records`, the code analyze uses) equals the record of `studio
+    lab seam-table` for the same development plan, seed and engine mode on the fields both have."""
+    code, env = tool(dev_bin, "entry", "step", "--entry", "E17", "--step", "records", "--run", run_dir, "--mode", "dry")
+    recs = ((env or {}).get("result") or {}).get("result", {}).get("records", [])
+    orig = [r for r in recs if r["set"] == "original" and r["record"] is not None]
+    c.expect(code == 0 and len(orig) == len(DEV) * len(DEV_SEEDS) * 2,
+             f"T015: step records lists every original realisation ({len(orig)}): exit {code} {str(env)[:300]}")
+    core = Path(dev_bin) / "midigenesis_studio_core.exe"
+    bad, compared = [], 0
+    for r in orig:
+        plan = EP.REPO / f"tests/fixtures/mgl/genres/{DEV[r['song']]}.mgl"
+        p = subprocess.run([str(core), "studio", "lab", "seam-table", "--input", str(plan), "--seeds", str(r["seed"]),
+                            "--mode", r["engine_mode"], "--json"], capture_output=True, timeout=300)
+        st = json.loads(p.stdout) if p.stdout.strip() else {}
+        want = ((st.get("result") or {}).get("records") or [None])[0]
+        if p.returncode != 0 or want is None:
+            bad.append(f"{r['song']} s{r['seed']} {r['engine_mode']}: seam-table exit {p.returncode}")
+            continue
+        got = r["record"]
+        for k in CROSS_FIELDS:
+            if first_diff(json.loads(json.dumps(got[k])), want[k]) is not None:
+                bad.append(f"{r['song']} s{r['seed']} {r['engine_mode']} {k}: {first_diff(got[k], want[k])}")
+        rows = [{k: b[k] for k in ROW_FIELDS} for b in want["boundaries"]]
+        if first_diff(got["boundaries"], rows) is not None:
+            bad.append(f"{r['song']} s{r['seed']} {r['engine_mode']} boundaries: {first_diff(got['boundaries'], rows)}")
+        compared += 1
+    c.expect(compared == len(orig) and not bad,
+             f"T015: {compared} records equal `studio lab seam-table` on {len(CROSS_FIELDS) + 1} fields: {bad[:4]}")
+    # planted: a record whose boundary subtype differs is found by the same comparison
+    if orig:
+        r = json.loads(json.dumps(orig[0]["record"]))
+        r["boundaries"] = [dict(b, hit=1 - b["hit"]) for b in r["boundaries"]] or [{"hit": 1}]
+        c.expect(first_diff(r["boundaries"], orig[0]["record"]["boundaries"]) is not None,
+                 "T015: a planted differing boundary row is found")
 
 
 def main(argv=None) -> int:

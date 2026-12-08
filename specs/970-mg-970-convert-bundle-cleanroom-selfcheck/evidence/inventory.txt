@@ -1,0 +1,13 @@
+# MG-970 T004: assertion sites recounted 2026-12-08 on the branch after merging origin/main (MG-954 part 2 present):
+# one site per f.append / ck.expect / raise SystemExit / fail( call outside a def line, a loop body once.
+# Maps declare max(recount, spec inventory).
+test_bundle_canonical.py          9 (spec 9)
+test_bundle_verify.py            10 (spec 10)
+test_bundle_volatile_split.py     9 (spec 7; +2 the planted run exit and the per-entry raw manifest start/end check)
+test_cleanroom_compare.py        16 (spec 11; +4 the chore C43 preset lookup sites, +1 the cross-tool report comparison)
+test_cleanroom_planted_diff.py   14 (spec 14)
+test_selfcheck_planted.py         3 (spec 2; +1 the failing report of the clean run)
+test_selfcheck_postflight.py      6 (spec 6)
+test_selfcheck_preflight.py      11 (spec 11)
+test_reproduce.py                30 (spec 30)
+total                           108 (SC-002 floor 100)

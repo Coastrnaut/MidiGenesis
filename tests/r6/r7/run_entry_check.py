@@ -1,4 +1,4 @@
-"""MG-951/952 evidence.r7_run_entry: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots.
+"""MG-951/952 evidence.r7_run_entry: `mg_evidence run --entry` against run_experiment.py of the oracle export on planted roots.
 
 Each case runs both runners one after the other on the SAME planted root with a fixed --clock (the out/ folder of the
 first run is moved aside first), so run ids, song folders and paths match. Compared: exit code, outcome line and
@@ -23,6 +23,9 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import plant as P  # noqa: E402
 
 RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
+# the old side: run_experiment.py of the oracle export (MG-963 T015, evidence.r7_oracle_runner); the repository's
+# runner forwards to mg_evidence and only hosts the new side's analysis step
+ORACLE = Path(os.environ["MG_R7_ORACLE_RUNNER"]) / "scripts" / "experiments" / "run_experiment.py"
 CLOCK = "2026-12-01T00:00:00Z"
 FAIL = []
 COUNT = [0]
@@ -82,7 +85,7 @@ class Case:
         self.a = a
 
     def old(self, root, args, cwd):
-        return subprocess.run([sys.executable, "-I", str(RUNNER), *args, "--root", str(root)], capture_output=True,
+        return subprocess.run([sys.executable, "-I", str(ORACLE), *args, "--root", str(root)], capture_output=True,
                               timeout=1200, cwd=str(cwd))
 
     def new(self, root, args, cwd, runner=True):
@@ -245,6 +248,41 @@ def main(argv):
                f"missing ok: exit {r.returncode} {res.get('reason')}")
         att = (pl.dry_dir("E93") / "attempts.jsonl").read_text(encoding="utf-8")
         expect('"source": "studio_key"' in att, "missing ok: no studio_key technical_failure line")
+
+    # 3b. chore (MG-943 follow-up): Context.evidence `entry analyze` lists inputs_read and stats_calls in both runners;
+    # a stand-in mg_evidence prints a planted envelope. Exit 0 lists the read files in manifest.json; exit 7
+    # entry.refused.outside_run (a path outside the run folder) is the analysis's refusal and lists nothing.
+    ok_env = {"ok": True, "result": {"exclusions": [], "technical_failures": [], "cluster_bootstraps": [],
+                                     "stats_calls": [{"function": "contrast", "method": "sign_test"}],
+                                     "inputs_read": [{"path": "recorded/call-0001.json", "sha256": "ab" * 32},
+                                                     {"path": "songs/A/labels.json", "sha256": "cd" * 32}],
+                                     "result": {}}}
+    refused_env = {"ok": False, "error": {"code": "entry.refused.outside_run",
+                                          "message": "run input ../labels.json is outside the run folder"}}
+    analysis = ("def analyze(ctx):\n"
+                "    code, env = ctx.evidence(['entry', 'analyze', '--entry', 'E93'])\n"
+                "    if code != 0:\n        raise RuntimeError(f'entry analyze exit {code}')\n"
+                "    return {'outcome': 'support', 'primary': {'metric': 'planted census', 'estimate': 1.0, "
+                "'interval': None, 'p_raw': None, 'mde': 'not_applicable (census of a frozen set)', 'n': 2}}\n")
+    for name, env, code in (("inputs-read", ok_env, 0), ("outside-run", refused_env, 7)):
+        with P.Planted() as pl:
+            fake = pl.tmp / "fakebin"
+            fake.mkdir()
+            shutil.copyfile(a.standin, fake / P.exe_name("mg_evidence"))
+            (fake / "entry.json").write_text(json.dumps(env) + "\n", encoding="utf-8")
+            (fake / "entry.exit").write_text(str(code), encoding="utf-8")
+            (pl.root / "scripts/experiments/e93/analysis.py").write_text(analysis, encoding="utf-8")
+            _, t_new, _, _ = c.pair(name, pl, ["E93", "--dev-bin", str(fake), "--dry-run", "--clock", CLOCK],
+                                    want_exit=code)
+            man = json.loads(t_new.get("r6-dry/E-93/manifest.json", b"{}"))
+            att = t_new.get("r6-dry/E-93/attempts.jsonl", b"").decode("utf-8")
+            if code == 0:
+                expect(man.get("inputs_read") == ok_env["result"]["inputs_read"],
+                       f"{name}: manifest inputs_read {man.get('inputs_read')}")
+                expect('"kind": "stats"' in att and '"method": "sign_test"' in att, f"{name}: no stats line")
+            else:
+                expect("inputs_read" not in man, f"{name}: a refused read is listed")
+                expect(result_of(t_new, "E93").get("reason", "").startswith("analysis_error"), f"{name}: reason")
 
     # 4. the research experiment form (prereg)
     with P.Planted() as pl:

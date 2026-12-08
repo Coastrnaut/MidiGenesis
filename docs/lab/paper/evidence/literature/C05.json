@@ -6,7 +6,7 @@
   {
    "id": "C05-R1",
    "text": "Because inspection provides observable note facts.",
-   "revised_text": "Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with calculators and interpreters, and for GPT-4 in a low-resource language type definitions from a language server were needed where error-correction rounds alone did not fix hallucinated types and names (Blinn et al., one model); but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates made within a major/minor tonal frame, so they can steer revisions of modal, drone or non-tonal material toward that frame's norms; grounded facts do not by themselves make a musical diagnosis supported.",
+   "revised_text": "Because tool observations replace guessed facts with returned or computed ones, which removed hallucination from sampled failures in labelled HotpotQA trajectories (ReAct, at lower exact match than chain-of-thought) and raised accuracy with a calculator (one fine-tuned model) and, by small or mixed margins, with interpreters, and for GPT-4 in a low-resource language type definitions from a language server were needed where error-correction rounds alone did not fix hallucinated types and names (Blinn et al., one model); but models adopt whatever a tool returns, irrelevant output distracts them, an 8B open model that called tools itself gave more wrong answers, while harness-injected search raised its accuracy, and derived musical facts such as key are estimates made within a major/minor tonal frame, so they can steer revisions of modal, drone or non-tonal material toward that frame's norms; grounded facts do not by themselves make a musical diagnosis supported.",
    "status": "conceded (narrowed to fact grounding)",
    "links": [
     {
@@ -47,7 +47,7 @@
      "access": "full_text",
      "locator": "Sec 4.1-4.2, Tables 1-2 (CRITIC vs CRITIC w/o Tool)",
      "finding": "Removing the search API or interpreter from CRITIC lowered results (e.g. AmbigNQ EM 50.0 to 42.0 for one backbone in Table 1) and without execution feedback program correction became limited and unstable, sometimes degrading.",
-     "entailment": "Removing search lowered QA EM/F1 in all cells for both OpenAI models and removing the toxicity API erased detoxification gains; in math the tool vs no-tool gap was 1.2-3.9 points and no-tool critique still beat PoT for ChatGPT.",
+     "entailment": "Removing search lowered QA EM/F1 in all cells for both OpenAI models and removing the toxicity API erased detoxification gains; in math the tool vs no-tool gap was 0-3.9 points and no-tool critique still matched or beat PoT for ChatGPT.",
      "context": "Free-form QA, mathematical program synthesis, toxicity reduction; ChatGPT, text-davinci-003, LLaMA-2.",
      "limitations": "No music domain. QA used 500-example samples with cached Google results; the authors note prompt sensitivity.",
      "directness": "direct",
@@ -268,7 +268,7 @@
      "openalex": "W4319049323",
      "url": "https://arxiv.org/abs/2302.00093",
      "access": "full_text",
-     "locator": "Sec 1 contributions item 1 (p2); Sec 4 results (p5)",
+     "locator": "Sec 1 contributions item 1 (p2); Sec 5.1 main results (pp.5-6), Table 3 (p6)",
      "finding": "Macro accuracy (the share of base problems solved under every distractor variant) was at most 18% for problems solved without distractors and below 30% after adding distractors, while micro accuracy (per variant) stayed 29-93% (54-93% without zero-shot CoT; Table 3); least-to-most with self-consistency reached 45% macro.",
      "entailment": "contrary (indirect): irrelevant context lowers consistency; verbose tool output (note dumps) contains facts irrelevant to a given diagnosis.",
      "context": "GSM-IC: 58,052 GSM8K variants with one irrelevant sentence added; code-davinci-002 and text-davinci-003 with CoT, 0-CoT, least-to-most and program prompting.",
@@ -582,7 +582,7 @@
   {
    "id": "C05-R2",
    "text": "Because structured patches make edits executable.",
-   "revised_text": "Because range- or diff-bounded edit actions can make a malformed or misplaced edit fail visibly when applied instead of silently rewriting the whole artifact; in two 2023-24 SWE-bench studies and one interface comparison with unmatched fine-tuning recipes they resolved more tasks than whole-file rewrites (10.3% to 15.0% on 300 instances in one run; 2.2% to 4.8% for one model; 11.4% to 23.3% for diffusion code models on CanItEdit), though none isolates visible failure: the edit arm also added an automatic file view and rejected nothing, SWE-bench scoring was single-shot with automatic patch repair, and the diffusion study's other bounded interface, token-level editing, scored below rewrite, but that benchmark's passes are inflated by leakage and weak tests, frontier models editing with plain shell commands now rarely fail at the edit step, and the advantage depends on locating every region, so no task-resolution benefit is claimed for scores.",
+   "revised_text": "Because range- or diff-bounded edit actions can make some malformed or misplaced edits fail visibly when applied instead of silently rewriting the whole artifact; in two 2023-24 SWE-bench studies and one interface comparison with unmatched fine-tuning recipes they resolved more tasks than whole-file rewrites (10.3% to 15.0% on 300 instances in one run; 2.2% to 4.8% for one model; 11.4% to 23.3% for diffusion code models on CanItEdit), though none isolates visible failure: the edit arm also added an automatic file view and rejected nothing, SWE-bench scoring was single-shot with automatic patch repair, and the diffusion study's other bounded interface, token-level editing, scored below rewrite, but that benchmark's passes are inflated by leakage and weak tests, frontier models editing with plain shell commands now rarely fail at the edit step, and the advantage depends on locating every region, so no task-resolution benefit is claimed for scores.",
    "status": "narrowed (mechanical application; no task-resolution claim for scores)",
    "links": [
     {
@@ -749,7 +749,7 @@
     {
      "work_key": "arxiv:2402.01030",
      "title": "Executable Code Actions Elicit Better LLM Agents",
-     "locator": "Sec 2.3",
+     "locator": "Sec 2.2 (p.4), Table 2 (p.5)",
      "finding": "JSON action format was consistently weaker than code and text formats.",
      "bearing": "Rigid JSON patch formats may cost task accuracy."
     },
@@ -800,7 +800,7 @@
      "work_key": "arxiv:2609.05779",
      "title": "Diffs vs. Whole Files: An Empirical Comparison of Iterative Edit-Based and Direct Generation for Flutter/Dart Code Models",
      "locator": "Abstract; Sec 1",
-     "finding": "For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.",
+     "finding": "For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.",
      "bearing": "Edit-format advantages are not universal: they depend on edit locality and on the model being trained or prompted for the format. Single-author preprint (2026) with small trained models.",
      "revision": 2
     },
@@ -1650,7 +1650,7 @@
   {
    "id": "C05-R4",
    "text": "Because tool traces permit error attribution.",
-   "revised_text": "Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 among three expert annotators while the taxonomy was refined, 0.79 in one out-of-domain round with the finalized taxonomy) and, in one preprint, agree on the failing trace node in 74% of cases (Fleiss kappa 0.62 for the category, as low as 0.374 for one category); automated attribution of a failure to a step is unreliable (best step accuracy 14-41%; on tool-use hallucinations at most 19.4%, 11.6% on average for proprietary models), public failure labels are noisy, and the reasoning text in a trace need not reveal the cause. In MidiGenesis the default record keeps hashes, usage and accepted results; a failed attempt keeps only an error string with a diagnostic code and position, enough for a coarse syntactic-versus-other split but not the rejected text, unless opt-in transcripts were on.",
+   "revised_text": "Because recorded action-observation traces let trained annotators sort failures into coarse categories (MAST: kappa 0.88 among three expert annotators while the taxonomy was refined, 0.79 in one out-of-domain round with the finalized taxonomy) and, in one preprint, agree on the failing trace node in 74% of cases (Fleiss kappa 0.62 for the category, as low as 0.374 for one category); automated attribution of a failure to a step is unreliable (best step accuracy of general models 14-41%; on tool-use hallucinations at most 19.4%, 11.6% on average for proprietary models), public failure labels are noisy, and the reasoning text in a trace need not reveal the cause. In MidiGenesis the default record keeps hashes, usage and accepted results; a failed attempt keeps only an error string with a diagnostic code and position, enough for a coarse syntactic-versus-other split but not the rejected text, unless opt-in transcripts were on.",
    "status": "conceded (coarse classification and moderate human step agreement; automated step attribution unreliable)",
    "links": [
     {
@@ -2360,7 +2360,14 @@
   "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 102): reasons[C05-R1] doi:10.1145/3689728 cache_sha256 was: 'None'; now: '4e5602e399f70350ccfabaf06706552504b905a869ee27b4f02232cc33d9cb0d' (MG-doc pdf/arxiv-2409.00921.pdf); cache_file now: 'docs/lab/pdf/arxiv-2409.00921.pdf'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; audit: mechanism isolated by none of the three links): reasons[C05-R2] revised_text was: 'edit actions make a malformed'; now: 'edit actions can make a malformed'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; links 103, 104, 106: view feedback bundled, no rejection; single-shot with harness repair; token-level editing below rewrite): reasons[C05-R2] revised_text was: '11.4% to 23.3% for diffusion code models on CanItEdit),'; now: '11.4% to 23.3% for diffusion code models on CanItEdit), though none isolates visible failure: the edit arm also added an automatic file view and rejected nothing, SWE-bench scoring was single-shot with automatic patch repair, and the diffusion study's other bounded interface, token-level editing, scored below rewrite,'",
-  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 118: per-category agreement as low as kappa 0.374): reasons[C05-R4] revised_text was: '(Fleiss kappa 0.62 for the category)'; now: '(Fleiss kappa 0.62 for the category, as low as 0.374 for one category)'"
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 118: per-category agreement as low as kappa 0.374): reasons[C05-R4] revised_text was: '(Fleiss kappa 0.62 for the category)'; now: '(Fleiss kappa 0.62 for the category, as low as 0.374 for one category)'",
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Toulmin check: link 100 is one fine-tuned GPT-J with lenient scoring, and link 99's REV-02 audit found the interpreter vs no-interpreter gap in math only 1.2-3.9 points, with no-tool critique still beating PoT for ChatGPT and one SVAMP loss unchanged by the interpreter; the plain plural overstates a general accuracy effect. REV-02 narrowed the link entailments but not this reason phrase.): reasons[C05-R1] revised_text was: 'raised accuracy with calculators and interpreters'; now: 'raised accuracy with a calculator (one fine-tuned model) and, by small or mixed margins, with interpreters'",
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Warrant holds only for formats carrying context or anchors: a line-range edit at the wrong range applies silently unless a later check fails (SWE-agent's edit arm rejected nothing without linting, link 103 REV-02 entailment). REV-02 added 'can' but kept the universal singular.): reasons[C05-R2] revised_text was: 'can make a malformed or misplaced edit fail visibly'; now: 'can make some malformed or misplaced edits fail visibly'",
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The 41% upper end is the best general model (AgentHallu 41.1; AgenTracer contrary Claude-Sonnet-4 40.65); the trained AgenTracer-8B reached 42.86 on the automated subset in the same contrary source, so 'best' without qualification is slightly inaccurate.): reasons[C05-R4] revised_text was: '(best step accuracy 14-41%;'; now: '(best step accuracy of general models 14-41%;'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 2: text-davinci-003 SVAMP is 80.7 with and without the tool (gap 0, as the link's own counterevidence says); ChatGPT no-tool SVAMP equals PoT (82.0, +0.0).): reasons[id=C05-R1].links[work_key=arxiv:2305.11738].entailment was: 'in math the tool vs no-tool gap was 1.2-3.9 points and no-tool critique still beat PoT for ChatGPT'; now: 'in math the tool vs no-tool gap was 0-3.9 points and no-tool critique still matched or beat PoT for ChatGPT'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; results are Sec 5.1 (Sec 4 is Investigated Solutions); Table 3 is on PDF p.6 (2302.00093.pdf v3)): reasons[id=C05-R1].contrary[work_key=arxiv:2302.00093].locator was: 'Sec 4 results (p5)'; now: 'Sec 5.1 main results (pp.5-6), Table 3 (p6)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the JSON-weaker statement is in Sec 2.2 atomic API calls (PDF p.4), Table 2 on p.5; Sec 2.3 is multi-turn (arxiv-2402.01030.pdf)): reasons[id=C05-R2].contrary[work_key=arxiv:2402.01030].locator was: 'Sec 2.3'; now: 'Sec 2.2 (p.4), Table 2 (p.5)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors call the second model a mid-size pretrained model; \"every metric ... except\" was self-contradictory (arxiv-2609.05779.pdf PDF pp.1-3)): reasons[id=C05-R2].contrary[work_key=arxiv:2609.05779].finding was: 'For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.'; now: 'For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",

@@ -127,10 +127,16 @@ mg::Json opReplay(const std::vector<std::string>& tokens);         // op_replay.
 mg::Json opReport(const std::vector<std::string>& tokens);         // op_replay.cpp (MG-958)
 mg::Json opNewExperiment(const std::vector<std::string>& tokens);  // op_experiment.cpp (MG-959)
 mg::Json opFreeze(const std::vector<std::string>& tokens);         // op_experiment.cpp (MG-959)
+// The replay comparison form of one output (studio.py Normalizer, MG-958): the volatile json_keys dropped, every anchor
+// path (literal, token; both slash forms, case-insensitive) replaced by its token, then canonical JSON; nullopt when the
+// bytes are not JSON. Exposed for `mg_evidence op-normalize` (MG-963).
+std::optional<std::string> normalizeForReplay(const mg::Json& vol, const std::vector<std::pair<std::string, std::string>>& anchors,
+                                              const std::string& data);
 std::optional<std::string> revalidate(const Session& s, const mg::Json& entry, const mg::Json& catalog);
 const std::vector<std::string>& verbNames();  // studio.py VERBS order
 
 int runOp(const std::vector<std::string>& words, std::string& out, std::string& err);
 Command opCommand();
+std::vector<Command> opToolCommands();  // op_tools.cpp (MG-963): op-normalize, op-lint
 
 }  // namespace mgevidence::op

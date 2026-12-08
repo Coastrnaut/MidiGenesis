@@ -224,6 +224,7 @@ int finish(FinishInput in, std::string& outText, std::string& errText) {
     man["exit_code"] = mg::Json(in.exitCode);
     if (const OValue* ov = res.get("overrides")) man["overrides"] = toJson(*ov);
     if (in.rawTables.isObject() && in.rawTables.size() > 0) man["raw_tables"] = in.rawTables;
+    if (in.inputsRead.isArray() && in.inputsRead.size() > 0) man["inputs_read"] = in.inputsRead;  // MG-943 T003
     const std::string section = renderDeviationSection(deviationReportOf(in.out, in.root, &man));
     if (!writeBytes(in.out / "deviations.md", mergeDeviationSection(dev + "\n", section))) {
         errText += "error: output folder not writable: " + relOut(in.out) + "\n";

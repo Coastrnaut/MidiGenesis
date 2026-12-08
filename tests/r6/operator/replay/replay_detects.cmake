@@ -2,7 +2,7 @@
 # recorded without --clock (the host stamps its revision with the current time) is a mismatch at that step on
 # stdout_sha256 or envelope_revision; (b) an input edited after recording is a mismatch at the first step that reads it;
 # (c) a rejected request that is now valid is a rejection mismatch; (d) a difference only in volatile keys and paths
-# compares equal and any other difference does not (in-process check of the comparison). `cmake -P` with -DPYTHON
+# compares equal and any other difference does not (mg_evidence op-normalize, MG-963). `cmake -P` with -DPYTHON
 # -DREPO -DBIN -DWS -DWORK; offline; writes only below WORK.
 include("${CMAKE_CURRENT_LIST_DIR}/replay_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
@@ -70,25 +70,37 @@ mg_rp_get(same rc counts identical)
 mg_rp_check("(c) steps stay identical" "${same}" "${steps}")
 math(EXPR n_plants "${n_plants} + 1")
 
-# (d) The comparison: volatile keys and anchored paths only -> equal; any other difference -> not equal.
+# (d) The comparison: volatile keys and anchored paths only -> equal; any other difference -> not equal. MG-963: the
+# comparison is mg_evidence's (op-normalize, the Normalizer of op_replay.cpp); studio.py no longer holds a copy.
 file(WRITE "${WORK}/normalizer_check.py" [=[
-import json, sys
+import json, subprocess, sys
+from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import studio
-vol = json.load(open(sys.argv[2], encoding="utf-8"))
-norm = studio.Normalizer(vol, [("C:/w/sessions/s/scratch", "{scratch}"), ("D:/fresh", "{scratch}")])
+tool, vol_file, work = studio.evidence_tool(), sys.argv[2], Path(sys.argv[3])
+vol = json.load(open(vol_file, encoding="utf-8"))
+ANCHORS = ["--anchor", "{scratch}=C:/w/sessions/s/scratch", "--anchor", "{scratch}=D:/fresh"]
+def norm(data, n=[0]):
+    n[0] += 1
+    f = work / f"norm-{n[0]}.json"
+    f.write_bytes(data)
+    p = subprocess.run([str(tool), "op-normalize", str(f), "--volatile", vol_file, *ANCHORS, "--json"],
+                       capture_output=True, timeout=120)
+    if p.returncode != 0:
+        raise SystemExit(f"op-normalize exited {p.returncode}: {p.stderr.decode(errors='replace')}")
+    return json.loads(p.stdout)["result"]["normalized"]
 a = {"result": {"x": 1, "file": "C:/w/sessions/s/scratch/o.mid"}, "started_utc": "t1", "pid": 5, "duration_ms": 3}
 b = {"result": {"x": 1, "file": "d:" + chr(92) + "fresh" + chr(92) + "o.mid"}, "started_utc": "t2", "pid": 9, "duration_ms": 4}
 c = {"result": {"x": 2, "file": "C:/w/sessions/s/scratch/o.mid"}, "started_utc": "t1", "pid": 5, "duration_ms": 3}
 d = {"result": {"x": 1, "file": "C:/w/sessions/s/scratch/o.mid", "revision": "r2"}, "started_utc": "t1"}
 enc = lambda v: json.dumps(v).encode("utf-8")
-ok = norm(enc(a)) == norm(enc(b)) and norm(enc(a)) != norm(enc(c)) and norm(enc(a)) != norm(enc(d)) \
+ok = tool is not None and norm(enc(a)) == norm(enc(b)) and norm(enc(a)) != norm(enc(c)) and norm(enc(a)) != norm(enc(d)) \
     and norm(b"not json") is None and "presence_only_files" in vol and vol["schema"] == "mg.r6.volatile/1"
 print("normalizer: " + ("OK" if ok else "FAILED"))
 ]=])
 execute_process(COMMAND "${PYTHON}" -I "${WORK}/normalizer_check.py" "${REPO}/scripts/experiments"
-                        "${REPO}/scripts/experiments/studio_volatile.json"
-                RESULT_VARIABLE nc OUTPUT_VARIABLE nout ERROR_VARIABLE nerr TIMEOUT 120)
+                        "${REPO}/scripts/experiments/studio_volatile.json" "${WORK}"
+                RESULT_VARIABLE nc OUTPUT_VARIABLE nout ERROR_VARIABLE nerr TIMEOUT 300)
 if(NOT nc EQUAL 0 OR NOT nout MATCHES "normalizer: OK")
     mg_op_fail("(d) volatile comparison: ${nout}${nerr}")
 endif()

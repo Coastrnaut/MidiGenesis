@@ -1,0 +1,72 @@
+governance.r6_bundle_canonical	(name)	
+governance.r6_bundle_canonical	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_bundle_canonical	LABELS	governance
+governance.r6_bundle_canonical	PASS_REGULAR_EXPRESSION	r6_bundle_canonical: OK
+governance.r6_bundle_canonical	TIMEOUT	900.0
+governance.r6_bundle_canonical	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_bundle_verify	(name)	
+governance.r6_bundle_verify	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_bundle_verify	LABELS	governance
+governance.r6_bundle_verify	PASS_REGULAR_EXPRESSION	r6_bundle_verify: OK
+governance.r6_bundle_verify	TIMEOUT	900.0
+governance.r6_bundle_verify	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_bundle_volatile_split	(name)	
+governance.r6_bundle_volatile_split	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_bundle_volatile_split	LABELS	governance
+governance.r6_bundle_volatile_split	PASS_REGULAR_EXPRESSION	r6_bundle_volatile_split: OK
+governance.r6_bundle_volatile_split	TIMEOUT	900.0
+governance.r6_bundle_volatile_split	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_cleanroom_compare	(name)	
+governance.r6_cleanroom_compare	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_cleanroom_compare	LABELS	governance
+governance.r6_cleanroom_compare	PASS_REGULAR_EXPRESSION	r6_cleanroom_compare: OK
+governance.r6_cleanroom_compare	TIMEOUT	900.0
+governance.r6_cleanroom_compare	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_cleanroom_planted_diff	(name)	
+governance.r6_cleanroom_planted_diff	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_cleanroom_planted_diff	LABELS	governance
+governance.r6_cleanroom_planted_diff	PASS_REGULAR_EXPRESSION	r6_cleanroom_planted_diff: OK
+governance.r6_cleanroom_planted_diff	TIMEOUT	900.0
+governance.r6_cleanroom_planted_diff	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_reproduce_planted_difference	(name)	
+governance.r6_reproduce_planted_difference	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_reproduce_planted_difference	LABELS	governance
+governance.r6_reproduce_planted_difference	PASS_REGULAR_EXPRESSION	r6_reproduce_planted_difference: OK
+governance.r6_reproduce_planted_difference	TIMEOUT	900.0
+governance.r6_reproduce_planted_difference	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_reproduce_rebuilds	(name)	
+governance.r6_reproduce_rebuilds	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_reproduce_rebuilds	LABELS	governance
+governance.r6_reproduce_rebuilds	PASS_REGULAR_EXPRESSION	r6_reproduce_rebuilds: OK
+governance.r6_reproduce_rebuilds	TIMEOUT	900.0
+governance.r6_reproduce_rebuilds	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_reproduce_timing_tolerated	(name)	
+governance.r6_reproduce_timing_tolerated	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_reproduce_timing_tolerated	LABELS	governance
+governance.r6_reproduce_timing_tolerated	PASS_REGULAR_EXPRESSION	r6_reproduce_timing_tolerated: OK
+governance.r6_reproduce_timing_tolerated	TIMEOUT	900.0
+governance.r6_reproduce_timing_tolerated	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_reproduce_wrong_build	(name)	
+governance.r6_reproduce_wrong_build	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_reproduce_wrong_build	LABELS	governance
+governance.r6_reproduce_wrong_build	PASS_REGULAR_EXPRESSION	r6_reproduce_wrong_build: OK
+governance.r6_reproduce_wrong_build	TIMEOUT	900.0
+governance.r6_reproduce_wrong_build	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_selfcheck_planted	(name)	
+governance.r6_selfcheck_planted	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_selfcheck_planted	LABELS	governance
+governance.r6_selfcheck_planted	PASS_REGULAR_EXPRESSION	r6_selfcheck_planted: OK
+governance.r6_selfcheck_planted	TIMEOUT	900.0
+governance.r6_selfcheck_planted	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_selfcheck_postflight	(name)	
+governance.r6_selfcheck_postflight	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_selfcheck_postflight	LABELS	governance
+governance.r6_selfcheck_postflight	PASS_REGULAR_EXPRESSION	r6_selfcheck_postflight: OK
+governance.r6_selfcheck_postflight	TIMEOUT	900.0
+governance.r6_selfcheck_postflight	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_selfcheck_preflight	(name)	
+governance.r6_selfcheck_preflight	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_selfcheck_preflight	LABELS	governance
+governance.r6_selfcheck_preflight	PASS_REGULAR_EXPRESSION	r6_selfcheck_preflight: OK
+governance.r6_selfcheck_preflight	TIMEOUT	900.0
+governance.r6_selfcheck_preflight	WORKING_DIRECTORY	@BIN@/tests

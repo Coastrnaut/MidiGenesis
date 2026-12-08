@@ -44,6 +44,7 @@ struct State {
     mg::Json kept = mg::Json::array();               // resolved paths of the kept songs (Context.songs_kept)
     mg::Json notes = mg::Json::array();              // Context.notes
     mg::Json clusterBootstraps = mg::Json::array();  // Context.cluster_bootstraps (ctx.evidence)
+    mg::Json inputsRead = mg::Json::array();         // Context.inputs_read (ctx.evidence entry analyze, MG-943 T003)
     mg::Json deviations = mg::Json::array();         // Run.deviations (runner first, then the declared ones)
     mg::Json technicalFailure;                       // condition 10: the first missing required key, or null
 };
@@ -139,6 +140,7 @@ struct FinishInput {
     std::vector<std::string> addOrder;
     std::optional<std::string> fallbackUsed;
     mg::Json rawTables;            // {"raw.json": sha} | {"not_representable": text} | null
+    mg::Json inputsRead = mg::Json::array();  // the run files the C++ analyses read; listed in manifest.json when non-empty
     std::string entryId, printableArgv, drivingCommit;
 };
 // Writes the run files and returns the exit code (3 on an unwritable folder, 5 on a non-finite number); `outText`

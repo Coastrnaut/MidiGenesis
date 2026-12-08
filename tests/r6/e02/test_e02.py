@@ -21,6 +21,7 @@ sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 import freeze  # noqa: E402
 import run_experiment  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import smf  # noqa: E402
 
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
@@ -231,8 +232,8 @@ def main(argv=None) -> int:
     p = res["primary"]
     c.expect(res["outcome"] == "support" and p["estimate"] > 0 and p["p_raw"] < 0.05 and p["n_units"] == 24 and
              p["method"] == "wilcoxon_signed_rank_exact" and isinstance(p["mde"], float), f"US1-1 flat loses form -> support: {p}")
-    c.expect(run_experiment.validate(res, entries["E02"], reg) == [], f"SC-003 runner validation: "
-             f"{run_experiment.validate(res, entries['E02'], reg)}")
+    c.expect(oracle_runner.load().validate(res, entries["E02"], reg) == [], f"SC-003 runner validation: "
+             f"{oracle_runner.load().validate(res, entries['E02'], reg)}")
     c.expect(sim.sha_ok and outs["ablations.json"]["analysis_sha256"] and
              sim.calls[0][:2] == ["metrics", "card"], "SC-002 every ablated file in the manifest with its sha256, "
              "written before the first realisation")

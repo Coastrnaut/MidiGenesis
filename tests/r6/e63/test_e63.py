@@ -24,6 +24,7 @@ sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 import freeze  # noqa: E402
 import run_experiment  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 FILES = (corpus.HOLDOUT_PROMPTS, corpus.HOLDOUT_SIDECAR, corpus.TUNING_PROMPTS, corpus.TUNING_SIDECAR, corpus.PREREG)
@@ -153,7 +154,7 @@ def simulated(c, mod):
              f"FR-006 Holm over three members, sources apart: {res['secondaries']} {sec['sources']}")
     c.expect(sec["e57_check"]["status"] == "not_estimable", f"US2-3 no recorded E57 result: {sec['e57_check']}")
     c.expect(MARKER not in "".join(outs.values()), "FR-008 the analysis' files name sealed briefs by id only")
-    probs = run_experiment.validate(res, freeze.load(EP.REPO)[0]["E63"], freeze.read_registry(EP.REPO))
+    probs = oracle_runner.load().validate(res, freeze.load(EP.REPO)[0]["E63"], freeze.read_registry(EP.REPO))
     c.expect(probs == [], f"the result passes the runner's validation (raw p only, registered keys): {probs}")
 
     # contrary: every held-out prompt realised a semitone off

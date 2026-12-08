@@ -29,6 +29,11 @@
         {"type": "null"}
       ]
     },
+    "inputs_read": {
+      "description": "MG-943 T003 (chore): the manifest field inputs_read, written only when an entry analysis read studio-written run files; paths inside the run folder (outside ones are refused by entry analyze, exit 7 entry.refused.outside_run).",
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}
+    },
     "run": {
       "type": "object",
       "required": ["schema", "entry", "exit", "out"],

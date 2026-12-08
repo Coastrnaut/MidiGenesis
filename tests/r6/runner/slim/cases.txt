@@ -1,0 +1,33 @@
+# MG-963 research.r7_runner_slim: command forms of scripts/experiments/run_experiment.py, old (the pre-MG-963 runner of
+# the oracle export) against new (the forwarding runner). One line per case: <id>|<argv, ';'-separated>|<exit>|<kind>
+# kind: same (both sides exit <exit>), planted (a deliberately wrong expected exit: the driver must report it),
+# new-only (the new side only: a declared addition). Optional fields: <file> (runner, the default, or studio:
+# scripts/experiments/studio.py, whose stdout is compared too) and <env> (NAME=VALUE for both sides).
+# `{SIDE}` is side-old or side-new (a separate folder per side; read back as {SIDE} in stdout).
+# `{ROOT}` is the repository, `{WORK}` the test's work folder. Dev and synthetic inputs only: never --bin-root, never a
+# registered input, never a path under out/.
+# exit 1 is not a runner exit code (R6-061); no case.
+no-args||2|same
+help|-h|0|same
+unknown-entry|E99;--dry-run;--root;{ROOT}|2|same
+unknown-option|E02;--bogus;--root;{ROOT}|2|same
+deviations-missing|deviations;{WORK}/nowhere;--root;{ROOT}|3|same
+deviation-summary-empty|deviation-summary;--root;{ROOT}|2|same
+prereg-bad-path|--entry;docs/lab/experiments/none/prereg.md;--root;{ROOT}|2|same
+prereg-not-found|--entry;docs/lab/experiments/r7-slim-absent/prereg.md;--root;{ROOT}|2|same
+planted-wrong-exit|-h|5|planted
+# studio.py op (MG-963 T019): the nine verbs, the unknown verb, the secret-like refusal (exit 5) and mg_evidence absent.
+op-no-verb|op|2|same|studio
+op-unknown-verb|op;bogus|2|same|studio
+op-plan-no-entry|op;plan|2|same|studio
+op-run-positional|op;run;--session;s1;--root;{WORK}/op-{SIDE};extra|2|same|studio
+op-studio-no-bin|op;studio;--session;s1;--root;{WORK}/op-{SIDE}|2|same|studio
+op-status-missing|op;status;--session;s1;--root;{WORK}/op-{SIDE}|3|same|studio
+op-verify-missing|op;verify;--session;nope;--root;{WORK}/op-{SIDE}|3|same|studio
+op-replay-missing|op;replay;--session;nope;--root;{WORK}/op-{SIDE}|3|same|studio
+op-report-missing|op;report;--session;nope;--root;{WORK}/op-{SIDE}|3|same|studio
+op-new-experiment|op;new-experiment;r7-slim;--root;{WORK}/op-{SIDE}|0|same|studio
+op-freeze-no-name|op;freeze;--root;{WORK}/op-{SIDE}|7|same|studio
+op-secret-like|op;status;--session;s1;--api-key;sk-ant-abc;--root;{WORK}/op-{SIDE}|5|same|studio
+op-bad-session|op;status;--session;bad/name;--root;{WORK}/op-{SIDE}|5|same|studio
+op-evidence-missing|op;status|3|new-only|studio|MG_EVIDENCE={WORK}/no-mg-evidence

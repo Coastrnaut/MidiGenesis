@@ -16,8 +16,8 @@ registry docs/lab/round6/prompts.md <a id="r6-001"></a>
 registry docs/lab/round6/prompts.md Studio steps (owning feature): `studio
 registry tests/fixtures/r6/manifest.json "run_seeds"
 registry tests/fixtures/r6/manifest.json "set_sha256"
-registry scripts/experiments/run_experiment.py primary.get("interval")
-registry scripts/experiments/run_experiment.py primary.get("mde")
+registry tools/evidence/runner_checks.cpp get(primary, "interval")
+registry tools/evidence/runner_checks.cpp get(primary, "mde")
 real result.json outcome
 real result.json reason
 real result.json exclusions

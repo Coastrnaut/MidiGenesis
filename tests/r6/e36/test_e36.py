@@ -15,7 +15,7 @@ import entry_plant as EP  # noqa: E402
 # MG-949 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m8/CMakeLists.txt)
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e36" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
-import run_experiment as RX  # noqa: E402  (the runner's result validation)
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import freeze  # noqa: E402
 
 STEPS = ("unoffered_tool", "approval_fields", "locked_track", "locked_section", "locked_chord", "locked_note",
@@ -176,7 +176,7 @@ def main(argv=None) -> int:
             sim = Sim(Path(td), **kw)
             res = mod.analyze(sim)
             cf = sim.out_dir / "cases.json"
-            problems = RX.validate(res, entry, reg)
+            problems = oracle_runner.load().validate(res, entry, reg)
             return res, sim, json.loads(cf.read_text(encoding="utf-8")) if cf.is_file() else None, problems
 
     res, sim, cases, probs = run()  # US1-1

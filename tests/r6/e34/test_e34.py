@@ -18,6 +18,7 @@ ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e34" 
 MANIFEST = EP.REPO / "tests" / "fixtures" / "r6" / "injection" / "manifest.json"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import run_experiment as RE  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 
 LAYERS = ["marker_screen", "allowlist", "lock", "privacy", "budget", "propose_only", "schema"]
 
@@ -100,7 +101,7 @@ def main(argv=None) -> int:
             res = mod.analyze(sim)
             cj = sim.out_dir / "cases.jsonl"
             lines = [json.loads(x) for x in cj.read_text(encoding="utf-8").splitlines()] if cj.is_file() else []
-            c.expect(not RE.validate(res, entry, reg), f"runner accepts the result: {RE.validate(res, entry, reg)}")
+            c.expect(not oracle_runner.load().validate(res, entry, reg), f"runner accepts the result: {oracle_runner.load().validate(res, entry, reg)}")
             return res, sim, lines
 
     first = man["cases"][0]["id"]

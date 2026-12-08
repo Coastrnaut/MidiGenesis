@@ -8,6 +8,7 @@ import ast
 import copy
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -16,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import freeze  # noqa: E402  (scripts/experiments, put on sys.path by entry_plant)
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e06" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e06" / "analysis.py"
 SONGS = "tests/fixtures/r6/main/songs"
 BAR = 1920
 

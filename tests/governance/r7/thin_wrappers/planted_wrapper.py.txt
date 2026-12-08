@@ -1,0 +1,11 @@
+"""Planted thin wrapper for governance.r7_thin_wrappers (never imported, never run)."""
+import argparse
+import hashlib
+import subprocess
+import sys
+
+ap = argparse.ArgumentParser()
+ap.add_argument("path")
+a = ap.parse_args()
+digest = hashlib.sha256(open(a.path, "rb").read()).hexdigest()
+sys.exit(subprocess.run(["mg_evidence", "bundle", "verify", a.path, digest]).returncode)

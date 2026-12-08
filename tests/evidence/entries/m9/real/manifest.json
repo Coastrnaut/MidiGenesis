@@ -1,0 +1,14 @@
+{
+ "files": {
+  "edit_apply.json": "2bb6fac7d8c9d1c8462c1a2a95a6fa9f3d1aae63be41a59d26a1a3c4f35c8532",
+  "edit_apply_refused.json": "f1bcf394066c8ba944094e144f9ef82b5e6c5791cf6fdbefeed6f5dc635fa48e",
+  "help.json": "da791faf25eb4003d1924b7ad81b769eee132b2cba39e0310ca787e5f6b6400e",
+  "info.json": "66b97a117aaf41ac980e3540234478c683faea1204ef0a0db4f692d59906ce0c",
+  "lock_add.json": "f27448f558c0f03f0cfeca92ba4d588baace93768c5a6410eee31af52f5c8b21",
+  "mcp_promote.json": "42f200d42918354ae55af77405bd42b4809cec0828d3dc8736cc902e2be63628",
+  "mcp_propose.json": "e9c64592034906c4faaf171e3b16f17d79c8ba39488b113b36823d5f46288a89",
+  "mcp_read.json": "53d8c34020baee5c518e24653c6dd7b0f9023c7b22c176dfa1927335901f57a0",
+  "snapshot.json": "eaba78ee47c063d653c791d592b41e23145160238c75906a2a8742f45e96c218",
+  "song.json": "0ba8ab511a6b88f31bed9c5a63293a1bcc4904330729243edba2e9c2adbdb7d5"
+ }
+}

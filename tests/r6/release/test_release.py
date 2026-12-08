@@ -24,7 +24,9 @@ sys.path.insert(0, str(HERE.parent / "pipeline" / "reproduce"))
 sys.path.insert(0, str(HERE.parent / "pipeline" / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402
 import test_reproduce as TR  # noqa: E402
-import evidence  # noqa: E402  (scripts/experiments, on the path through pipeline_plant)
+import oracle_evidence  # noqa: E402  (tests/r6/runner, on the path through pipeline_plant)
+
+evidence = oracle_evidence.load()  # MG-964: release_rows left evidence.py; the pre-MG-964 file is the oracle
 
 RELEASE, RESULTS = TR.RELEASE, TR.RESULTS
 

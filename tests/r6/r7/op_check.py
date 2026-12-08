@@ -12,6 +12,10 @@ absolute path a child sees is the same. Inputs are development inputs only (chec
 stdout and stderr are compared with CRLF read as LF (studio.py prints in text mode; mg_evidence prints LF), and stderr
 is not compared on an internal error (exit 1: the exception type names differ). Each case also checks that its
 comparison catches a planted difference. Prints `r7_op_<case>: OK` only when everything matched.
+
+MG-963: the repository's studio.py forwards every op verb to mg_evidence, so the oracle is studio.py of the
+evidence.r7_oracle_runner export (MG_R7_ORACLE_RUNNER, scripts/experiments at tests/r6/runner/slim/old_rev.txt), run
+from a launcher copy whose REPO is this repository and whose import path is the export (path lines only).
 """
 import argparse
 import hashlib
@@ -24,7 +28,6 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-STUDIO = REPO / "scripts" / "experiments" / "studio.py"
 SONG = REPO / "tests" / "fixtures" / "mgl" / "valid" / "reference_plan.json"
 CLOCK = ["--clock", "2026-01-01T00:00:00Z", "--seed", "7"]
 SESSION_FILES = ("transcript.jsonl", "chain-head.txt", "session.json", "plan.json", "catalog.json", "inputs.jsonl",
@@ -92,9 +95,26 @@ stamp = time.time_ns()
 '''
 
 
+def oracle_studio(work):
+    """The pre-MG-963 studio.py of the oracle export, as a launcher in WORK (REPO and the import path re-pointed)."""
+    folder = os.environ.get("MG_R7_ORACLE_RUNNER")
+    if not folder:
+        sys.exit("MG_R7_ORACLE_RUNNER is not set (CTest fixture evidence.r7_oracle_runner)")
+    lib = Path(folder).resolve() / "scripts" / "experiments"
+    text = (lib / "studio.py").read_text(encoding="utf-8")
+    for old, new in (("sys.path.insert(0, str(Path(__file__).resolve().parent))", f"sys.path.insert(0, {str(lib)!r})"),
+                     ("REPO = Path(__file__).resolve().parents[2]", f"REPO = Path({str(REPO)!r})")):
+        if text.count(old) != 1:
+            sys.exit(f"oracle studio.py: expected one line {old!r}")
+        text = text.replace(old, new)
+    launcher = work / "oracle-studio.py"
+    launcher.write_text(text, encoding="utf-8")
+    return launcher
+
+
 def run(tool, args, a):
-    """(exit, stdout, stderr) of one `op` call through studio.py ("old") or mg_evidence ("new")."""
-    cmd = [sys.executable, "-I", str(STUDIO), "op"] if tool == "old" else [a.evidence, "op"]
+    """(exit, stdout, stderr) of one `op` call through the oracle studio.py ("old") or mg_evidence ("new")."""
+    cmd = [sys.executable, "-I", str(a.oracle), "op"] if tool == "old" else [a.evidence, "op"]
     env = dict(os.environ, MG_EVIDENCE_PYTHON=sys.executable)
     p = subprocess.run(cmd + [str(x) for x in args], capture_output=True, env=env, timeout=1200)
     return p.returncode, p.stdout.replace(b"\r\n", b"\n"), p.stderr.replace(b"\r\n", b"\n")
@@ -504,6 +524,7 @@ def main():
     a.bin = str(Path(a.bin).resolve()) if a.bin else None
     work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
+    a.oracle = oracle_studio(work)
     if a.case != "new-experiment" and not a.bin:
         sys.exit("--bin is required for this case")
     {"plan": case_plan, "transcript": case_transcript, "replay": case_replay,

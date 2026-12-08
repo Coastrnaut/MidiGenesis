@@ -15,7 +15,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
-import evidence as EV  # noqa: E402
+sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+import oracle_evidence  # noqa: E402  (MG-964: the pre-MG-964 evidence.py; the repository's forwards to mg_evidence)
+EV = oracle_evidence.load()
 import freeze  # noqa: E402
 
 EXE, STUDIO, WORK = sys.argv[1], sys.argv[2], Path(sys.argv[3])

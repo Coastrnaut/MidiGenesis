@@ -37,7 +37,7 @@ for label, call, exit_code, code, field in cases:
         problem(label + ': a program was started')
     if 'sk-ant-' in (sdir / 'transcript.jsonl').read_text() or 'sk-ant-' in (sdir / 'rejected.jsonl').read_text():
         problem(label + ': a credential-like value was recorded')
-v = studio.op_verify(['--session', 'schema', '--sessions', work + '/sessions', '--root', work, '--chain', '--schema'])
+v = op('verify', '--session', 'schema', '--sessions', work + '/sessions', '--root', work, '--chain', '--schema')
 if v['outcome'] != 'verified':
     problem('op verify: ' + json.dumps(v))
 print(json.dumps({'cases': len(cases), 'problems': len(problems)}))

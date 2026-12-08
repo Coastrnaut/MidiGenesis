@@ -23,7 +23,7 @@ import entry_plant as EP  # noqa: E402
 # MG-939 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m3/CMakeLists.txt)
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e44" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
-import run_experiment as RX  # noqa: E402  (the runner's result validation)
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import freeze  # noqa: E402
 import stats  # noqa: E402
 
@@ -315,7 +315,7 @@ def main(argv=None) -> int:
             sim = Sim(Path(td), **kw)
             res = mod.analyze(sim)
             outs = {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sim.out_dir.glob("*.json")}
-            return res, sim, outs, RX.validate(res, entry, reg)
+            return res, sim, outs, oracle_runner.load().validate(res, entry, reg)
 
     res, sim, outs, probs = run(columns=INDEPENDENT)  # US1-1 at the full 10,000 resamples
     pr = res["primary"]

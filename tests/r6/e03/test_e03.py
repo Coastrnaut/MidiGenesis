@@ -17,7 +17,7 @@ import entry_plant as EP  # noqa: E402
 
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))  # stats.py, smf.py, as the runner provides them
 import freeze  # noqa: E402
-import run_experiment as RE  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 
 # MG-938 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m3/CMakeLists.txt)
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e03" / "analysis.py"
@@ -171,7 +171,7 @@ def main(argv=None) -> int:
             res = mod.analyze(sim)
             ps = sim.out_dir / "per-song.json"
             return res, sim, (json.loads(ps.read_text(encoding="utf-8")) if ps.is_file() else None), \
-                RE.validate(res, entries["E03"], reg)
+                oracle_runner.load().validate(res, entries["E03"], reg)
 
     res, sim, ps, bad = run(k=8.0)  # US1-1
     pr = res.get("primary", {})

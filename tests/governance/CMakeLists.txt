@@ -183,18 +183,40 @@ if(Python3_FOUND)
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
     # manifest/attempt/deviation/result files, outcome wording, method gate, raw p only, evidence-build checks through
     # --version --json, frozen claim-table rules; statistics parity with paired_stats.h (program r6_stats_parity)
+    # MG-972 (Round 7 HB): the eight runner tests converted from Python (tests/r6/runner/test_<script>.py) to one C++
+    # program, one case per test (same names, labels, timeouts and pass lines); the runner and freeze.py stay retained
+    # Python run as subprocesses (lead rule T4); assertion maps in specs/972-mg-972-convert-runner-process/evidence/.
+    find_package(Git QUIET)
+    if(GIT_EXECUTABLE)
+        set(_mg_r6_git "${GIT_EXECUTABLE}")
+    else()
+        set(_mg_r6_git git)
+    endif()
+    mg_r7_converted_test(
+        NAME governance.r6_{runner*,claim_table_rules_frozen}
+        PROGRAM r6_runner_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/runner/runner_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        OLD_HARNESS tests/r6/runner/test_runner.py
+        SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
-    foreach(_mg_r6_rt IN ITEMS runner:test_runner runner_method_gate:test_method_gate runner_raw_p_only:test_raw_p_only
-            runner_wrong_build:test_wrong_build runner_bin_root:test_bin_root claim_table_rules_frozen:test_claim_table_rules
-            runner_refuses_changed_hash:test_refuses_changed_hash runner_null_report:test_null_report)
+    foreach(_mg_r6_rt IN ITEMS runner:runner runner_method_gate:method_gate runner_raw_p_only:raw_p_only
+            runner_wrong_build:wrong_build runner_bin_root:bin_root claim_table_rules_frozen:claim_table_rules_frozen
+            runner_refuses_changed_hash:refuses_changed_hash runner_null_report:null_report)
         string(REPLACE ":" ";" _mg_r6_pair "${_mg_r6_rt}")
         list(GET _mg_r6_pair 0 _mg_r6_name)
-        list(GET _mg_r6_pair 1 _mg_r6_script)
-        add_test(NAME governance.r6_${_mg_r6_name} COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/${_mg_r6_script}.py" ${_mg_r6_runner_bins})
+        list(GET _mg_r6_pair 1 _mg_r6_case)
+        add_test(NAME governance.r6_${_mg_r6_name} COMMAND mg_core_tests r6_runner_harness ${_mg_r6_case}
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins})
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
+    # MG-975 (Round 7 HC): runner failure stand-ins, recorded-input no-peek, fixture regeneration, residual Python.
+    include("${PROJECT_SOURCE_DIR}/tests/r6/runner/r7_runner_checks.cmake")
     # Round 6 experiment-pipeline tests (MG-786, MG-776, MG-777, MG-778, MG-779): tests/r6/experiments.cmake
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/experiments.cmake")
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
@@ -219,11 +241,24 @@ if(Python3_FOUND)
     # MG-679 (R6-058): results registry (scripts/experiments/evidence.py): every E-NN entry listed once with weight, family,
     # status and the values of its result files; the committed registry.json/registry.md equal a fresh build; planted
     # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
-    add_test(NAME governance.r6_results_registry COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" results test)
-    set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK" TIMEOUT 300)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/results_registry.cmake over `mg_evidence results check` (planted
+    # failing inputs on a copy of the governed folders, then the repository).
+    if(TARGET mg_evidence)
+        add_test(NAME governance.r6_results_registry COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DROOT=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/results_registry
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/results_registry.cmake")
+        set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK"
+                             FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 300)
+    endif()
     # MG-807 (R6-071): validity summary counts equal the counts on metric-cards/index.md (no binary needed).
-    add_test(NAME docs.r6_validity_summary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" validity summary-check)
-    set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK" TIMEOUT 300)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/validity_summary.cmake over `mg_evidence cards check --summary-only`.
+    if(TARGET mg_evidence)
+        add_test(NAME docs.r6_validity_summary COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DROOT=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/validity_summary
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/validity_summary.cmake")
+        set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK"
+                             FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 300)
+    endif()
     # MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
@@ -464,10 +499,21 @@ set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint 
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
 # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
 set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
+# MG-972 (Round 7 HB): converted from the Python harness tests/r6/process/test_test_lists_per_area.py to cmake -P (same
+# name, Python3_FOUND guard, default properties and exit-code pass condition).
 if(Python3_FOUND)
-    add_test(NAME governance.r6_test_lists_per_area COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_test_lists_per_area.py"
-             --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>
-             --options "QT=${MIDIGENESIS_BUILD_QT}")
+    mg_r7_converted_test(
+        NAME governance.r6_test_lists_per_area
+        SCRIPT tests/r6/process/test_lists_per_area.cmake
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/r6/process/test_test_lists_per_area.py)
+    add_test(NAME governance.r6_test_lists_per_area COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+             "-DWORK=${CMAKE_BINARY_DIR}/r6_process/test_lists_per_area" "-DCTEST=${CMAKE_CTEST_COMMAND}"
+             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" -DCONFIG=$<CONFIG> "-DOPTIONS=QT=${MIDIGENESIS_BUILD_QT}"
+             -P "${_mg652}/test_lists_per_area.cmake")
 endif()
 
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
@@ -550,13 +596,28 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
 # MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
+# MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
+# (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
+# MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
+# the planted copy must be reported.
+# MG-965 (Round 7): experiment_scripts, each scripts/experiments/eNN/analysis.py is a 50..120-line step script with no
+# smf/stats/validity/subprocess import, no local clean/mde_at/one_sided/write, no .mid writing and no process start
+# (exemptions file); three planted copies must be reported.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks
+             experiment_scripts)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-961 (Round 7 OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
+# the executables; report-only (-DMODE=report) until the removal feature MG-965 switches the registration to enforce.
+add_test(NAME governance.r7_thin_wrappers
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_thin_wrappers"
+                 -DMODE=report -P "${CMAKE_CURRENT_LIST_DIR}/r7/thin_wrappers_test.cmake")
+set_tests_properties(governance.r7_thin_wrappers PROPERTIES TIMEOUT 300 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r7_thin_wrappers: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
 add_test(NAME governance.r7_corpus_single_reader
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"
@@ -642,10 +703,15 @@ set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 
 # renderer; every cited field chains to the results registry; planted breaks (edited result, edited card, stale summary,
 # unregistered metric) are caught, then the committed fold is checked.
 if(Python3_FOUND AND TARGET midigenesis_ws)
-    add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py"
-             validity test --studio $<TARGET_FILE:midigenesis_ws>)
-    set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/validity_cards.cmake over `mg_evidence cards check --studio`.
+    if(TARGET mg_evidence)
+        add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DSTUDIO=$<TARGET_FILE:midigenesis_ws> -DROOT=${PROJECT_SOURCE_DIR}
+                 -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/validity_cards
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/validity_cards.cmake")
+        set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 600)
+    endif()
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
@@ -671,6 +737,46 @@ set(_mg_temp_leak_locks "")
 foreach(_mg_tl IN LISTS _mg_temp_leak_tests)
     list(APPEND _mg_temp_leak_locks "temp_leak_${_mg_tl}")
 endforeach()
+# MG-963 T015 (Round 7): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
+# render_md) come from the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner export (tests/evidence); the
+# repository's run_experiment.py forwards to mg_evidence. Load path only (tests/r6/runner/oracle_runner.py). Deferred to
+# the end of configure (several of these tests get their ENVIRONMENT set again later) and registered before the
+# temp_leak defer below, so temp_leak inherits the fixture.
+set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
+             research.r6_e34 research.r6_e36 research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50
+             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_deviation_planted
+             governance.r6_deviation_report governance.r6_null_wording)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+    function(_mg963_oracle_runner_dir dir)
+        get_property(_want GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS)
+        get_property(_out GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR)
+        get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+        foreach(_t IN LISTS _tests)
+            if(_t IN_LIST _want)
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_runner)
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE_RUNNER=${_out}")
+            endif()
+        endforeach()
+        get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+        foreach(_s IN LISTS _subs)
+            _mg963_oracle_runner_dir("${_s}")
+        endforeach()
+    endfunction()
+    function(_mg963_oracle_runner_all)
+        _mg963_oracle_runner_dir("${CMAKE_SOURCE_DIR}")
+    endfunction()
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg963_oracle_runner_all)
+else()  # no cross-directory test properties before CMake 3.28: the tests defined in this scope so far
+    get_property(_mg963_tests GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS)
+    foreach(_mg963_t IN LISTS _mg963_tests)
+        if(TEST ${_mg963_t})
+            set_property(TEST ${_mg963_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_runner)
+            set_property(TEST ${_mg963_t} APPEND PROPERTY ENVIRONMENT
+                         "MG_R7_ORACLE_RUNNER=${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+        endif()
+    endforeach()
+endif()
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_tests_properties(governance.temp_leak PROPERTIES LABELS governance TIMEOUT 1800 RESOURCE_LOCK "${_mg_temp_leak_locks}"
                          PASS_REGULAR_EXPRESSION "temp_leak: OK")

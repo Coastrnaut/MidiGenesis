@@ -69,6 +69,7 @@ mg::Json stateJson(const State& s) {
     j["kept"] = s.kept;
     j["notes"] = s.notes;
     j["cluster_bootstraps"] = s.clusterBootstraps;
+    j["inputs_read"] = s.inputsRead;
     j["deviations"] = s.deviations;
     j["technical_failure"] = s.technicalFailure;
     return j;
@@ -103,6 +104,7 @@ std::optional<State> loadState(const fs::path& out) {
     s.kept = (*j)["kept"].isArray() ? (*j)["kept"] : mg::Json::array();
     s.notes = (*j)["notes"].isArray() ? (*j)["notes"] : mg::Json::array();
     s.clusterBootstraps = (*j)["cluster_bootstraps"].isArray() ? (*j)["cluster_bootstraps"] : mg::Json::array();
+    s.inputsRead = (*j)["inputs_read"].isArray() ? (*j)["inputs_read"] : mg::Json::array();
     s.deviations = (*j)["deviations"].isArray() ? (*j)["deviations"] : mg::Json::array();
     s.technicalFailure = (*j)["technical_failure"];
     return s;

@@ -196,3 +196,6 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
      on the regenerated corpus are reported beside the originals and labelled as a new sample.
    - *Prevention.* Each run folder gets a sha256 manifest at the end of the run and an immediate copy outside the
      working tree, and its census is committed the same day.
+
+24. **2026-12-08, X38 funding source corrected (owner-approved).** The up-to-80 USD X38 Claude reruns are charged to research's Evidence 500 USD share (`--share research`), not the key-budget buffer named in item 23 (owner, 2026-12-08, choice 4A). Nothing else in item 23 changes.
+   - *Approval.* The owner approved this item in the research session on 2026-12-08 ("Yes, add it to deviations.md too") and told the lead to append it in the engineering session ("Yes, append both").
