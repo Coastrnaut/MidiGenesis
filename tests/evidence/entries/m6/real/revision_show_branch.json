@@ -1,0 +1,30 @@
+{
+ "command": "revision show",
+ "content_hash": "f4c3819820407fcd8d4347e1b37d83a7d9a7a8c0d27537007ddc2be2b1f48cfe",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "author": "user",
+  "author_type": "user",
+  "branch": "brn_01a25312-6af4-7d49-b13b-998ae272882c",
+  "branch_name": "main",
+  "content_hash": "f4c3819820407fcd8d4347e1b37d83a7d9a7a8c0d27537007ddc2be2b1f48cfe",
+  "created_at": "2026-12-08T00:34:06.720Z",
+  "notes": 1753,
+  "operation": "merge",
+  "parents": [
+   "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+   "rev_01a25312-6e24-74f0-bce7-da4b23c05123"
+  ],
+  "reason": "Merge from d1 (studio cli)",
+  "revision": "rev_01a25312-6ef8-72ef-b0b6-f3220db3d593",
+  "role": "",
+  "score_hash": "d5c93d1fc5085d961480a3839639b1093357417453935cde4e237a368815bcf2",
+  "sequence": 5,
+  "token": "w1-5-f4c3819820407fcd8d4347e1b37d83a7d9a7a8c0d27537007ddc2be2b1f48cfe",
+  "tracks": 5
+ },
+ "revision": "rev_01a25312-6ef8-72ef-b0b6-f3220db3d593",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
