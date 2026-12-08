@@ -40,8 +40,8 @@ then `git merge main` and reconfigure `cmake --preset windows-msvc-ninja` in the
 
 ## Phase 6: Polish
 
-- [ ] T018 Regenerate generated catalogs/docs touched by the new command (`mg_evidence --help` listing, docs/cli schema) and check `freeze --check` OK with the frozen text byte-unchanged
-- [ ] T019 Final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
+- [X] T018 Regenerate generated catalogs/docs touched by the new command (`mg_evidence --help` listing, docs/cli schema) and check `freeze --check` OK with the frozen text byte-unchanged
+- [X] T019 Final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
 ## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
 
