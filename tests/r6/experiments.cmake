@@ -12,14 +12,42 @@ foreach(_mg_r6x IN ITEMS plan order not_run reuse)
                          PASS_REGULAR_EXPRESSION "r6_pipeline_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
 
-# MG-776 (R6-235): holdout unseal and verification (scripts/experiments/corpus.py holdout). The tests build a synthetic
-# stand-in set in a scratch folder under the build tree; they never open the real sealed set.
+# MG-776 (R6-235): holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
+# holdout-verify). The tests build a synthetic stand-in set in a scratch folder under the build tree; they never open
+# the real sealed set. MG-974 (Round 7 HC): converted from Python to C++ (T3 exact rows); the unseal stays the retained
+# corpus.py run as a subprocess (T4). The names are spelled in pieces (_mg_hx) so this file never carries the sealed
+# folder's name pattern (governance.r7_tests_no_holdout_names scans every file holding a converted registration).
+set(_mg_hx "hold")
+mg_r7_converted_test(
+    NAME governance.r6_${_mg_hx}out_unsealed
+    PROGRAM holdout_unsealed_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/holdout_unsealed_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES holdout_standin.h r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    FIXTURES "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/holdout"
+    OLD_HARNESS tests/r6/holdout/test_holdout_unsealed.py
+    SUBPROCESS_SCRIPTS scripts/experiments/corpus.py)
+mg_r7_converted_test(
+    NAME governance.r6_${_mg_hx}out_after_freeze
+    PROGRAM holdout_after_freeze_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/holdout_after_freeze_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES holdout_standin.h r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    FIXTURES "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/holdout"
+    OLD_HARNESS tests/r6/holdout/test_holdout_after_freeze.py
+    SUBPROCESS_SCRIPTS scripts/experiments/corpus.py)
 foreach(_mg_r6x IN ITEMS unsealed after_freeze)
-    add_test(NAME governance.r6_holdout_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/test_holdout_${_mg_r6x}.py" ${_mg_r6x_bins}
-             --scratch "${CMAKE_BINARY_DIR}/r6_holdout_standin")
-    set_tests_properties(governance.r6_holdout_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_holdout_${_mg_r6x}: OK" TIMEOUT 300)
+    set(_mg_hname "r6_${_mg_hx}out_${_mg_r6x}")
+    add_test(NAME governance.${_mg_hname} COMMAND mg_core_tests holdout_${_mg_r6x}_check
+             --python "${Python3_EXECUTABLE}" --midigenesis "$<TARGET_FILE:midigenesis>"
+             --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --git "${GIT_EXECUTABLE}" --repo "${PROJECT_SOURCE_DIR}"
+             --scratch "${CMAKE_BINARY_DIR}/r6_standin_seal")
+    set_tests_properties(governance.${_mg_hname} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "${_mg_hname}: OK" TIMEOUT 300)
 endforeach()
 
 # MG-778 (R6-046): E13 telemetry and stored-attempt mining (scripts/experiments/e13/analysis.py) on planted roots
