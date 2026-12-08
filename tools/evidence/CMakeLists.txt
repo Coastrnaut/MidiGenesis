@@ -64,7 +64,14 @@ add_library(mg_evidence_lib STATIC
     entries/e63.cpp
     entries/e57.cpp
     entries/e52.cpp
-    entries/e31.cpp)
+    entries/e31.cpp
+    # Round 7 M4 (MG-940/941)
+    entries/m4common.cpp
+    entries/e51.cpp
+    entries/e48.cpp
+    entries/e49.cpp
+    entries/e42.cpp
+    entries/e47.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)

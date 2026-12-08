@@ -6,6 +6,7 @@ statements and two songs (a dry run, never of record). Offline only; out/r6-hold
 import ast
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -13,7 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e48" / "analysis.py"
+# MG-940/941 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m4/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e48" / "analysis.py"
 SET = EP.REPO / "tests" / "r6" / "critique" / "validation_set"
 STATEMENTS = {s["id"]: s for s in (json.loads(ln) for ln in
                                     (SET / "statements.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip())}
