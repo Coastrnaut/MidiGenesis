@@ -77,13 +77,13 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 
 - [X] T026 [US3] After the last `git merge main`, retake evidence/props-main.txt from main (C31), take evidence/props-branch.txt on the branch and run `-DMODE=props-compare`; zero differences for the twelve names
 - [x] T027 [US3] Record the "after" fixture hashes in evidence/fixtures-sha256.txt; identical to "before"
-- [ ] T028 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r7_harness_mutation_driver|r6_test_honesty)$"` through the build token; all pass
+- [X] T028 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r7_harness_mutation_driver|r6_test_honesty)$"` through the build token; all pass
 - [x] T029 [US3] Confirm every map declares max(recount, inventory) sites and the total is at least 100 (SC-002); list it in evidence/inventory.txt
 
 ## Phase 6: Polish
 
 - [x] T030 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, holdout folder names and user home paths (prune out/r6-holdout first); none found
-- [ ] T031 Run the full Release ctest through the build token after the final `git merge main` and keep the log under the slot (not committed); report per feature
+- [X] T031 Run the full Release ctest through the build token after the final `git merge main` and keep the log under the slot (not committed); report per feature
 
 ## Dependencies
 
