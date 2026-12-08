@@ -1,0 +1,43 @@
+exit=7
+{
+  "deviations": [],
+  "entry": "E03",
+  "fallback_used": null,
+  "method_gate": "skipped",
+  "methods_refused": [],
+  "mode": "registered",
+  "outcome": "refused",
+  "provenance": {},
+  "refusal": {
+    "code": "wrong_build",
+    "reason": "wrong_build: midigenesis_studio_core release compiler 'MSVC 19.44 (planted)' != 'MSVC 19.50 (planted)'"
+  },
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "dc02ac22392ae5391bd204e038ba6e4e2962aa68c1a6445046444df09696b415",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e03/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "961e87c623e846120f6005f84d169387060ae2afbda8ad6b382c3dee5d95a40a",
+      "status": "pass",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "wrong_build: midigenesis_studio_core release compiler 'MSVC 19.44 (planted)' != 'MSVC 19.50 (planted)'",
+      "status": "fail",
+      "step": "evidence_build"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+exit=7
+error: scripts/experiments/multiplicity_registry.json: sha256 d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c != frozen 0000000000000000000000000000000000000000000000000000000000000000 and no deviation entry names it

@@ -1,0 +1,23 @@
+exit=7
+{
+  "deviations": [],
+  "entry": "E01",
+  "fallback_used": null,
+  "method_gate": "skipped",
+  "methods_refused": [],
+  "mode": "dry",
+  "outcome": "refused",
+  "provenance": {},
+  "refusal": {
+    "code": "freeze_mismatch",
+    "reason": "freeze_mismatch: E01 computed ce179465d02f13c104d7dbe79a320f520d19ad59c72139b9be0d2c2825c347a6 registered b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d frozen b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d"
+  },
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "computed ce179465d02f13c104d7dbe79a320f520d19ad59c72139b9be0d2c2825c347a6, Index b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d, frozen b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d",
+      "status": "fail",
+      "step": "entry_hash"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<!-- mg-deviation-report:begin -->
+## Generated deviation report
+
+Registry: internal. Entry E11 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.
+
+none
+<!-- mg-deviation-report:end -->

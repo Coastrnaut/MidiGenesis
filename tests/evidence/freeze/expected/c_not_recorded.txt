@@ -1,0 +1,2 @@
+exit=7
+error: scripts/experiments/multiplicity_registry.json: not recorded in scripts/experiments/frozen.json

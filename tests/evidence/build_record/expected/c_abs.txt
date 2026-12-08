@@ -1,0 +1,9 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "absolute_path_in_record",
+  "problems": [
+    "absolute path in binary_sha256_note",
+    "absolute path in supersedes"
+  ]
+}
