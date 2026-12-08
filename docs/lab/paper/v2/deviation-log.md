@@ -93,3 +93,7 @@ One row per departure from `decision-rules.md` when it is applied to the Round 6
 > *Custody.* As in draft section 9 (MidiGenesis-out, sha256 index after each block).
 
 Approval: the owner approved this wording in the research session on 2026-12-08 (about 08:47 EST: "Yes, approve the supplement row wording", row text of `docs/lab/paper/v2/paid-supplement-row-draft.md` at 793ff2b19) and told the lead to append it in the engineering session ("Yes, append it"). Only the date and the two sha256 placeholders were filled. Each sha256 is taken over the committed blob (`git show 22b9d9958:<path> | sha256sum`), not over a working-copy file. After placement, the row and both files change only through a new dated row.
+
+> **2026-12-08, X38 funding source corrected (owner-approved).** The up-to-80 USD X38 Claude reruns are charged to research's Evidence 500 USD share (`--share research`), not the key-budget buffer named in the 2026-12-07 row (owner, 2026-12-08, choice 4A). Nothing else in that row changes.
+
+Approval: the owner approved this row in the research session on 2026-12-08 ("Yes, add the X38 funding row") and told the lead to append it in the engineering session ("Yes, append both").
