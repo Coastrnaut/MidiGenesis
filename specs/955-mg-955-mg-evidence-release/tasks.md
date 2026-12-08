@@ -89,3 +89,8 @@ record. One commit per logical unit, with the WIP committed after each task. Est
 - T016: frozen.json, the files it pins, the rules, the multiplicity registry, the deviation rows, evidence.py and
   citations.py are untouched by this branch; release.cpp's only process starts are run-all, the studio catalog,
   citations.py and the read-only rev-parse.
+
+## Phase 7: Convergence
+
+- [ ] T017 Record the FR-006/FR-004 conflict (the oracle's read-only `git rev-parse HEAD` for run.source_commit, kept for manifest identity) as specs/955-mg-955-mg-evidence-release/amendments/001.md for the lead's amendment window per FR-006 (contradicts)
+- [ ] T018 Exit 5 naming the key and the file when family-table.json or claim-table.json exists but lacks a required key (`families[].members[].id`, `reasons[].id`, `reasons[].after`) per FR-008 (partial)
