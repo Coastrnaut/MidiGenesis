@@ -23,6 +23,17 @@ ProcResult runGit(const std::filesystem::path& root, const std::vector<std::stri
 ProcResult runProgram(const std::string& program, const std::vector<std::string>& args,
                       const std::filesystem::path& cwd, const std::optional<std::string>& stdinText = std::nullopt);
 
+// A child with a timeout (MG-950/951/953): started through mg_evidence_poll exec (beside this program), stdout and
+// stderr captured. `exit` is empty when the timeout ended the child or it did not start (`started` false, startError).
+struct TimedResult {
+    bool started = false;
+    std::optional<int> exit;
+    std::string out, err, startError;
+};
+TimedResult runTimed(const std::vector<std::string>& argv, const std::filesystem::path& cwd, double timeoutS);
+// A bare program name looked up on PATH as subprocess does (the poller's POSIX start does not search PATH).
+std::string onPath(const std::string& program);
+
 // The folder of the running mg_evidence (from argv[0], set by main); empty when argv[0] named no folder.
 void setProgramPath(const std::string& argv0);
 std::filesystem::path programDir();
