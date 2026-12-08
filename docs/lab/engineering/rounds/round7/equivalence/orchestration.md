@@ -1,4 +1,4 @@
-# Orchestration equivalence record (Round 7 OA: MG-950, MG-951, MG-952)
+# Orchestration equivalence record (Round 7 OA: MG-950, MG-951, MG-952; OB: MG-953, MG-954, MG-955)
 
 The experiment orchestration moved from Python into `mg_evidence`; the old Python stays the oracle and is unchanged.
 Each feature's full report is its `equivalence.md`; this record lists the parts, inputs and tests in one place.
@@ -26,7 +26,16 @@ render_md, the wording guard and the rest of Run.finish are the `mg_evidence run
 `evidence.r7_run_rendering` (planted results through every render branch, the banned sentences, the evidence-dir copy,
 row O5 over the committed result.md files). Report: specs/952-mg-952-mg-evidence-run-rendering/equivalence.md.
 
-## Declared differences (5.3), all three
+## Clean room (MG-953)
+
+`evidence.py cleanroom` (compare mode, and the commit clean room: detached worktree, build or `--dev-bin`, pipeline,
+bundle, compare, cleanup) is `mg_evidence cleanroom`. Proof: `evidence.r7_cleanroom` (both tools' report files byte
+for byte on the O7 pairs, the development clean room on a planted git root and five planted failures) and
+governance.r6_cleanroom_compare / governance.r6_cleanroom_planted_diff run once per tool. Declared: the pipeline driver
+is `mg_evidence run-all` (the clean room's own build in registered mode), `mg_evidence` is a build target, the run-id
+timestamp is volatile, `--root` defaults to the current folder. Report: specs/953-mg-953-mg-evidence-cleanroom/equivalence.md.
+
+## Declared differences (5.3), OA
 
 runner-run.json `command`; runner.log stderr text; a run.py timeout (3600 s) in the prereg form exits 5 instead of a traceback; a missing
 required key (studio `ok`, result `outcome`, manifest `songs`) stops with exit 5 instead of a silent default; a
