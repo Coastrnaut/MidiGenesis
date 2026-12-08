@@ -158,7 +158,8 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
     const bool drive = p.size() >= 3 && std::isalpha(static_cast<unsigned char>(p[0])) && p[1] == ':' && (p[2] == '\\' || p[2] == '/');
     // docs/lab/macos.md MAC-RUN-013: off Windows a parent that starts with exactly one '/' is absolute and the folder is
     // joined with '/'. Windows keeps its drive and share rules and the backslash join byte for byte (platform::kWindows).
-    const bool posixAbsolute = !platform::kWindows && !unc && !p.empty() && p[0] == '/';
+    bool posixAbsolute = false;
+    if constexpr (!platform::kWindows) posixAbsolute = !unc && !p.empty() && p[0] == '/';
     while (p.size() > (drive ? 3u : (posixAbsolute ? 1u : 0u)) && (p.back() == '\\' || p.back() == '/')) p.pop_back();
     const char* join = posixAbsolute ? "/" : "\\";
     c.path = p.empty() ? c.folder : ((p.back() == '\\' || p.back() == '/') ? p + c.folder : p + join + c.folder);

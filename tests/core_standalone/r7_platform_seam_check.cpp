@@ -154,6 +154,11 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
 #else
         CHECK(mapped == dbUnderLink && refused.empty());
 #endif
+        // SQLite special names are not files and come back unchanged on every platform.
+        for (const char* special : {":memory:", "", "file:ws.db?mode=memory"}) {
+            std::string why = "x";
+            CHECK(platform::noFollowOpenPath(fs::path(special), why) == fs::path(special) && why.empty());
+        }
     }
 
     // program start: this runner in child mode

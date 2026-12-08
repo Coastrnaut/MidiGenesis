@@ -157,6 +157,10 @@ void TestProviderPanel::apiKeyFieldUsesCredentialStoreOnly() {
 }
 
 void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
+#if !defined(_WIN32)
+    QSKIP("Windows Credential Manager only: off Windows no test writes to a real Keychain or Secret Service; "
+          "apiKeyFieldUsesCredentialStoreOnly covers the panel with an in-memory store");
+#endif
     QTemporaryDir d;
     const QString target = "MidiGenesis/test-mg172-" + QUuid::createUuid().toString(QUuid::Id128);
     auto store = std::make_shared<qt::WindowsCredentialStore>();
