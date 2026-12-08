@@ -6,7 +6,7 @@
 # planted root from tests/r6/hb. The fixture analyses stay Python files run by the pipeline's runner.
 if(TARGET mg_evidence)
 mg_r7_converted_test(
-    NAME "governance.r6_release_(complete|verify|reuse)"
+    NAME governance.r6_release_*
     PROGRAM r6_release RUNNER mg_core_tests
     SOURCES "${CMAKE_CURRENT_LIST_DIR}/release.cpp"
     SUBJECT_HEADERS tools/evidence/run.h tools/evidence/claims.h

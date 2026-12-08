@@ -15,7 +15,7 @@ set(_mg_hb_args --mg-evidence "$<TARGET_FILE:mg_evidence>" ${_mg_r6x_bins} --pyt
 # Guard: the converted tests need the mg_evidence target (main's Python form fell back to evidence.py without it).
 if(TARGET mg_evidence)
 mg_r7_converted_test(
-    NAME "governance.r6_pipeline_(plan|order|not_run|reuse)"
+    NAME governance.r6_pipeline_*
     PROGRAM r6_pipeline RUNNER mg_core_tests
     SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/orchestrator/pipeline.cpp"
     SUBJECT_HEADERS tools/evidence/journal.h tools/evidence/registry.h
@@ -363,7 +363,7 @@ endif()
 # subprocesses on planted roots from tests/r6/hb/hb_claims_root.h, cells re-rendered with tests/r6/hb/decimal_text.h.
 if(TARGET mg_evidence)
 mg_r7_converted_test(
-    NAME "governance.r6_tables_(render|deterministic|all_outcomes)"
+    NAME governance.r6_tables_*
     PROGRAM r6_tables RUNNER mg_core_tests
     SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/tables/tables.cpp"
     SUBJECT_HEADERS tools/evidence/tables.h tools/evidence/claims.h
@@ -402,7 +402,7 @@ endforeach()
 # (at most four at once), the study's positions drawn with tests/r6/hb/pyrandom.h.
 if(TARGET mg_evidence)
 mg_r7_converted_test(
-    NAME "governance.r6_drift_(clean|planted|unmarked)"
+    NAME governance.r6_drift_*
     PROGRAM r6_drift RUNNER mg_core_tests
     SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/drift/drift.cpp"
     SUBJECT_HEADERS tools/evidence/tables.h
@@ -695,7 +695,7 @@ set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXP
 # --check-only` and `preflight` as subprocesses, `evidence.py build-freeze --rehearse` as a retained-script subprocess.
 if(TARGET mg_evidence)
 mg_r7_converted_test(
-    NAME "governance.r6_evidence_build_(record|after_products|configurations)"
+    NAME governance.r6_evidence_build_*
     PROGRAM r6_evidence_build RUNNER mg_core_tests
     SOURCES "${CMAKE_CURRENT_LIST_DIR}/evidence_build/evidence_build.cpp"
     SUBJECT_HEADERS tools/evidence/build_record.h tools/evidence/freeze.h tools/evidence/runner_checks.h

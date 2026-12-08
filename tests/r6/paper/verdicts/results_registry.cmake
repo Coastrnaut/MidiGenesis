@@ -2,6 +2,7 @@
 # Planted failing inputs on a copy of the governed folders (the old self-test's cases on a synthetic root): a removed
 # registry row, a changed committed outcome, a result folder for an unknown entry; each must fail naming it. Then the
 # repository must check ok. cmake -DEVIDENCE=<mg_evidence> -DROOT=<repo> -DWORK=<folder> -P results_registry.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST, CMP0054)
 include("${CMAKE_CURRENT_LIST_DIR}/verdict_common.cmake")
 set(_reg "docs/lab/engineering/rounds/round6/results/registry.json")
 verdict_copy(rr)

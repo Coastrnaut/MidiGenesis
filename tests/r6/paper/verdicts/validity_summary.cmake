@@ -2,6 +2,7 @@
 # --summary-only`. Planted failing input on a copy of the governed folders: one count of the validity summary changed
 # (stale). Then the repository must check ok; the OK line keeps the old counts text.
 # cmake -DEVIDENCE=<mg_evidence> -DROOT=<repo> -DWORK=<folder> -P validity_summary.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST, CMP0054)
 include("${CMAKE_CURRENT_LIST_DIR}/verdict_common.cmake")
 verdict_copy(vs)
 verdict_run(cards check --summary-only --root "${vs_DIR}")

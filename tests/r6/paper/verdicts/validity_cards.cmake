@@ -4,6 +4,7 @@
 # from the index's) and a card-results file citing a metric that is not in the metric registry. Then the repository
 # must chain and be current. cmake -DEVIDENCE=<mg_evidence> -DSTUDIO=<midigenesis_ws> -DROOT=<repo> -DWORK=<folder>
 # -P validity_cards.cmake
+cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST, CMP0054)
 include("${CMAKE_CURRENT_LIST_DIR}/verdict_common.cmake")
 if(NOT STUDIO)
     message(FATAL_ERROR "FAIL usage: pass -DSTUDIO=")
