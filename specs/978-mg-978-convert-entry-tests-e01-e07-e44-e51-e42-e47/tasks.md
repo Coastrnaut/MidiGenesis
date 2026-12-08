@@ -15,7 +15,7 @@ for E44. Implement does not start before then (pipelined Spec Kit).
 
 ## Phase 2: Foundational (blocking all stories)
 
-- [ ] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log to specs/978-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` (E44 at a revision that includes the C29 Python change) (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+- [x] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log to specs/978-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` (E44 at a revision that includes the C29 Python change) (done: evidence/old-baseline.log, every old test exit 0 with no failing check; oracle exports and revisions in its header; the mutation run reads the same exports)
 - [x] T005 Write the old assertion inventory per file (MG-966 counting rule) as the skeleton of specs/978-.../evidence/assertion-map-eNN.md (E01 29, E07 34, E44 42, E51 27, E42 24, E47 26 plus the 5 EP.raw_table_checks sites) (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
 
 ## Phase 3: User Story 1 - Fixture-fed tests (P1) MVP
