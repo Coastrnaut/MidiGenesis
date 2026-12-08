@@ -679,12 +679,8 @@ set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXP
 add_test(NAME research.r6_e48 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e48/test_e48.py"
          ${_mg_r6x_bins})
 set_tests_properties(research.r6_e48 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48: OK" TIMEOUT 600)
-# MG-815 (R6-223): E59 trivial-generator controls (scripts/experiments/e59/analysis.py) on a simulated studio CLI
-# (planted support, null, contrary, missing composite, crash, recorded plans per provider) and a bounded dry run of the
-# real E59 entry (two songs, one seed) with the slot binaries. Offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e59 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e59/test_e59.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e59 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e59: OK" TIMEOUT 300)
+# MG-815 (R6-223) E59 trivial-generator controls; MG-976: fixture-fed C++ test and dry run (tests/r6/e59/e59.cmake).
+include("${CMAKE_CURRENT_LIST_DIR}/e59/e59.cmake")
 # MG-822 (R6-128): E39 specification curve (scripts/experiments/e39/analysis.py) on planted source tables (controls,
 # mislabel void, per-primary not_run reasons, skipped dimensions, no p-value) and a dry run of the real E39 entry through
 # the runner (no binary). Offline only, never of record (pre-build: MG-769 and every listed primary).
