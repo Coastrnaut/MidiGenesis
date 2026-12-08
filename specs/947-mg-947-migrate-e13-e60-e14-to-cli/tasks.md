@@ -20,7 +20,7 @@ Independent test: research.r7_equiv_e13 on the old test's synthetic corpus.
 
 - [ ] T004 [US1] Implement the E13 analysis (constants, `sources` step, classify, parity, cost table, audit completeness, paper comparison, outcome) in tools/evidence/entries/e13.cpp
 - [ ] T005 [US1] Rewrite scripts/experiments/e13/analysis.py as a step list (sources step, `studio corpus census|read`, audit export, figures, analyze, census_parity check), 50-120 lines
-- [ ] T006 [US1] Write tests/r6/e13/test_e13_entry.py: P/S equivalence on the synthetic corpus (support, absent sources, no results, paper figures differ and match), declared extra corpus calls, refusals, missing key, describe census, overrides, source check, I census-count check, failing-verdict plant
+- [ ] T006 [US1] Write tests/r6/e13/test_e13_entry.py: P/S equivalence on the synthetic corpus (support, absent sources, no results, paper figures differ and match), declared extra corpus calls, refusals, missing key, describe census, overrides, source check, I census-count check, real-capture key presence of `corpus census|read` and `audit export` (condition 9), failing-verdict plant
 - [ ] T007 [US1] Write docs/lab/engineering/rounds/round7/equivalence/e13.md (with the loader path-map row and section)
 
 ## Phase 4: User Story 2 - E60 stale-base refusal census (P1)
@@ -29,7 +29,7 @@ Independent test: research.r7_equiv_e60 on the old test's simulated host.
 
 - [ ] T008 [US2] Implement the E60 analysis (`cases` and `plan` steps, case rows, cases-result.json, rates, codes, per workspace, outcome) in tools/evidence/entries/e60.cpp
 - [ ] T009 [US2] Rewrite scripts/experiments/e60/analysis.py as a step list keeping the per-case loop, 50-120 lines
-- [ ] T010 [US2] Write tests/r6/e60/test_e60_entry.py: every planted case of the old test, refusals, kept-file mismatch, missing key, describe, overrides, source check, real-binary bounded dry run, failing-verdict plant
+- [ ] T010 [US2] Write tests/r6/e60/test_e60_entry.py: every planted case of the old test, refusals, kept-file mismatch, missing key, describe, overrides, source check, real-capture key presence of `info`, `snapshot` and `edit apply` (condition 9), real-binary bounded dry run, failing-verdict plant
 - [ ] T011 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e60.md
 
 ## Phase 5: User Story 3 - E14 mocked provider fault grid (P1)
