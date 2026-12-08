@@ -19,6 +19,8 @@ set(_failures 0)
 macro(fail msg)
     message(STATUS "FAIL: ${msg}")
     math(EXPR _failures "${_failures} + 1")
+    # Also counted globally: a fail() called inside a function only changes that function's _failures.
+    set_property(GLOBAL APPEND PROPERTY test_fail_log "+")
 endmacro()
 
 function(studio exe out_var rc_var)
@@ -220,6 +222,11 @@ expect_refusal("bad seeds" 2 studio.usage.seeds lab seam-table --input "${_p0}" 
 expect_refusal("repeated seed" 2 studio.usage.seeds lab seam-table --input "${_p0}" --seeds "3,3" --mode default)
 expect_refusal("bad mode" 2 studio.usage.mode lab seam-table --input "${_p0}" --seeds 1 --mode melody-only)
 
+get_property(_fail_log GLOBAL PROPERTY test_fail_log)
+list(LENGTH _fail_log _fail_count)
+if(_fail_count GREATER _failures)
+    set(_failures ${_fail_count})
+endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "r7_seam_table_cli: ${_failures} failure(s)")
 endif()
