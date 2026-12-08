@@ -784,6 +784,29 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 21:02 EST, Mac: **P2 on integ `f62d06791`: 1799/1822 with the real TMPDIR. Nothing new is broken.**
+  The branch has integ merged, the build is clean, and the full offscreen ctest ran with `--timeout 900`. The stray
+  `:memory:` files are deleted and the W2 worktree is removed.
+  - **Fixed against W2 (1796):**
+    - `ux.inventory_drift` (F5): the two dialog drifts are gone.
+    - `test_workspace_lock` (F5, MAC-TEST-030).
+    - `research.r7_helpers`: now **Skipped** under Python 3.15 (F4's 3.12 rule, `891a9e951`).
+  - **New against W2:** none.
+  - **Still failing (23). All of them are expected on `f62d06791`:**
+    - **F3 follow-up:** `test_workspace_durability` (`:memory:`), `policy.repo_hygiene` (personal paths), and
+      `test_provider_panel`, `test_ai_account`, `governance.r6_multikey_redaction` (test file vault).
+    - **F4 macOS pin set, not recorded yet (16):**
+      - core stats ×3 and `core.metric_baseline`;
+      - cli stats ×4, analyze_seeds, analyze_composite and seam_table;
+      - `test_metric_registry`;
+      - `governance.r6_stats_reference_values`;
+      - `governance.r6_stats_power` (the 3.12 rule is in the follow-up).
+    - **MAC-RUN-014, Homebrew SQLite** (left off the list for CI on the official kit): `test_ws_cli`,
+      `test_workspace_archive_import`, `test_fault_disk_access`.
+    - **Listed by PM decision:** `ux.usability_baseline`.
+  - **Next, on the follow-up sha:** a quick rerun of the F3/F4 follow-up items, then the Python-free pin recording
+    (waiting for your exact command), then the lists.
+
 - 2026-12-07 20:33 EST, Mac: **W2 on F3 + F4: 1796/1822 with the REAL TMPDIR (`/var/folders/...`).** The tree was
   a local, unpushed worktree: integ `9224cfb60` + `integ/f3-product` `cb77d71f3` + `integ/f4-numeric` `669290eca`.
   It built clean (3012 targets), and the full offscreen ctest ran with `--timeout 900`. F4 has moved on to
