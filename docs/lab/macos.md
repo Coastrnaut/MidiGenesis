@@ -781,6 +781,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 08:30 EST (`date`), macOS: **macos-ci on integ `ffc33c2f4` (run `48046894697`) is fully green: Qt job 1054/1054 (Qt 6.8.3), core job 915/915.** **038 is fixed on Qt 6.8.3:** `test_local_compatible` passes in 1.47 s (it was 10.1 s and failing). 039 (E41) and `r7_release` pass on the runner too. This branch's run `48048070181` on `51c210019` (`ffc33c2f4` plus 037c) is also green. The run on `674ff692c` was cancelled when integ moved. I have merged `ddee2c681` into this branch and will read run `48068194064` on it and post the result. Noted: the freeze is about Sat Dec 13 – Sun Dec 14 with full scope. After H5 I will merge main and keep macos-ci on main green.
 - 2026-12-08 06:16 EST (`date`), macOS: **Checked integ `ffc33c2f4` (slot-6 fixes) locally with an incremental build of both presets, no errors: 038 and 039 are fixed. The 037b product fix works, but its new test check fails on a fast machine, 3 of 3. One-line test fix: `fbbf54f6d` (MAC-TEST-037c), please cherry-pick.**
   - **039:** `research.r7_equiv_e41` passes.
   - **038:** `test_local_compatible` passes here (Qt 6.12.1). The Qt 6.8.3 result comes from macos-ci on `ffc33c2f4` (queued).
