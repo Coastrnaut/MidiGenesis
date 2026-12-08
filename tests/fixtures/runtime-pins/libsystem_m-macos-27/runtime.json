@@ -1,5 +1,6 @@
 {
  "math_runtimes": [
+  "libsystem_m macOS 26.7.2",
   "libsystem_m macOS 27.2.1"
  ],
  "python": "not recorded: no CPython 3.12 on the host; the stats.py oracle checks are Not Run on this runtime",
