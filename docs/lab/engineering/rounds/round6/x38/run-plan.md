@@ -1,6 +1,6 @@
 # X38 corpus regeneration: run plan (engineering, 2026-12-07)
 
-Owner approvals (lead session, 2026-12-07): up to 80 USD from the 100 USD buffer of the Dec 7 key budget for the
+Owner approvals (lead session, 2026-12-07): up to 80 USD charged to research's Evidence 500 USD share (`--share research`); owner approval 4A, given directly in the engineering session on 2026-12-08 ("Approve both"), relayed by the PM; for the
 MG-286, MG-375 and MG-642 Claude arms, same prompts and parameters, hard stop at the cap; registered deviation
 docs/lab/paper/deviations.md item 23 (commit 6d4cc7969). MG-201 was restored byte-exact and is not rerun.
 Authoritative spec: out/research-tools/regeneration-spec.md and corpus-loss-map.md (research lead).
@@ -85,15 +85,15 @@ X38 deviation.
 `real_validation production` builds a Claude lane and a Qwen lane in one campaign (S0-S8); it cannot run the local
 stages without the Claude lane, so it waits for Phase B. Then:
 ```
-mg_qt_tests.exe real_validation production --share <share> --cap <remaining> --dry-run yes ...   (preflight first)
-mg_qt_tests.exe real_validation production --share <share> --cap <remaining> --out $RUN --work $RUN/work ...
+mg_qt_tests.exe real_validation production --share research --cap <remaining> --dry-run yes ...   (preflight first)
+mg_qt_tests.exe real_validation production --share research --cap <remaining> --out $RUN --work $RUN/work ...
 ```
 Record: 14 stages, 10 calls, Claude 0.93228 USD. E48 stage 2's stored-critique manifest must be rebuilt (deviation).
 
 ### 4. MG-286 Claude arms (Phase B)
 `claude-direct-mgl` (seed 2026 P001-P030, seed 7 P001-P026: 56 cells) then `claude-tools` (seed 2026 P001-P030, seed 7
 P001-P025: 55 cells); effort low, max_tokens 8192 (ledger: "max_tokens 8192, 2 repairs"), A4 refinement on (offline,
-no request). Command as section 1 with `--provider claude --share <share> --cap <remaining> --effort low`, preceded
+no request). Command as section 1 with `--provider claude --share research --cap <remaining> --effort low`, preceded
 by `--dry-run yes` per sub-run. Record: 334 requests, 13.016352 USD for both arms.
 
 ### 5. MG-375 Claude runs (Phase B, lowest priority)
@@ -106,10 +106,9 @@ remainder only if the price moved; the dry run decides.
 Worst cases from `--dry-run yes` (chore C33 price table) are filled in below before Phase B; the record's actual spend
 was 13.02 (MG-286), 0.93 (MG-642), 47.25 (MG-375) USD = 61.20 USD. Combined hard cap 80 USD. A source whose dry-run
 worst case would cross the remaining cap is not started.
+These 80 USD count against research's Evidence 500 share, so that share's remaining allowance for the paid supplement is 500 minus the X38 actual spend. The supplement registration states the figure.
 
-Open point for the lead (Phase B): `--share` takes research or engineering only; the 100 USD reserve is never
-selectable by a flag (resolveShare, tests/tools/real_validation.cpp). The share to charge for the buffer money, and
-its --cap, must be named in the Phase B go.
+Share: research (owner 4A, 2026-12-08). --cap is the remaining X38 allowance: 80 USD minus the X38 spend already committed in the shared spend ledger, and never more than research's remaining Evidence share. Phase B starts only when (a) the C27 preflight passes and (b) the binary in use contains the stop-date chore (key-ring hard stop 2026-12-16 23:59 EST).
 
 ## Dry-run worst cases (chore C33, 2026-12-08 01:05 UTC, 0 USD, nothing sent)
 `real_validation bench --provider claude --effort low --dry-run yes` (max_tokens 8192, repairs 2, tool iterations 6):
