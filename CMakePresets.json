@@ -183,7 +183,7 @@
       "name": "macos-base",
       "hidden": true,
       "displayName": "macOS arm64 base (compatibility work, docs/lab/macos.md)",
-      "description": "Common settings of the macOS presets: native Apple Silicon (arm64) with AppleClang, Ninja Multi-Config with Debug and Release, shown only on macOS hosts. Not an authorized platform of record: development builds and dev fixtures only, the run of record stays on Windows. Qt 6 comes from the existing discovery order: Homebrew Qt under /opt/homebrew is found with no settings; another kit is chosen with CMAKE_PREFIX_PATH (command line or CMakeUserPresets.json). The deployment target is macOS 14.4 (MAC-PKG-001): binaries run on macOS 14.4 or newer when the Qt kit supports it.",
+      "description": "Common settings of the macOS presets: native Apple Silicon (arm64) with AppleClang, Ninja Multi-Config with Debug and Release, shown only on macOS hosts. Not an authorized platform of record: development builds and dev fixtures only, the run of record stays on Windows. Qt 6 comes from the existing discovery order: Homebrew Qt under /opt/homebrew is found with no settings; another kit is chosen with CMAKE_PREFIX_PATH (command line or CMakeUserPresets.json). The deployment target is macOS 26.0 (MAC-PKG-001): libc++ floating-point std::from_chars needs macOS 26.0, so binaries run on macOS 26.0 or newer.",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
