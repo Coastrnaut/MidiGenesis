@@ -12,7 +12,8 @@ test.
    spend, no copied music and no fabricated listening.
 2. Your worktree `.claude/worktrees/research-paper` on branch `research/paper`. Commit and push docs per task there.
    Merge into main only when no gate is running; never rebase in the shared checkout.
-3. `docs/lab/paper/ledger.json`: open research features. Keep the research agent slots full while it has any.
+3. `docs/lab/paper/ledger.json`: open research features. Owner 2026-12-08: "stop using agents for research, research
+   gets one session to save tokens". Work in this one session, with no subagents.
 4. `docs/lab/eng-support/redteam-verification.md`: every verification mark and audit so far.
 5. [steer.md](../engineering/steer.md) sections 4 and 5 (the scientific certificate and the evidence sequence) and
    the working readiness report [readiness/mg-769-readiness.md](readiness/mg-769-readiness.md), section B.
@@ -21,7 +22,8 @@ test.
    `docs/lab/round6/tools/`.
 
 Tools: research check scripts and the MG-885 census baseline are in `out/research-tools/` (gitignored): `census.py`,
-`poly.py`, `nopeek.py`, `a1check.py`, `make_variants.py` and `c885/`. The session scratchpad is not durable.
+`poly.py`, `nopeek.py` (old), `a1check.py`, `make_variants.py`, `c885/`, `pathmap962/` and `cert-b/` (`nopeek4.py`, the current
+no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze.py --check`). The session scratchpad is not durable.
 
 ## Standing duties
 
@@ -59,8 +61,21 @@ Tools: research check scripts and the MG-885 census baseline are in `out/researc
 - Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md) is applied: 14 rows pass; D3
   accepted, D21 declined, D16 (E49 seed base) gets a test-mode-only seed off the registered lists; the lead runs the
   E15 stack-overflow recheck on the big gate's build before E15 runs. The equivalence report is complete (aa4893a8e).
-- E32 (a primary): its routes were missing from the release catalog; chore C57 adds them before the freeze (owner,
-  "as recommended"). Check that the final forms match the registered argv.
+  db2abc087 also moves research.r7_equiv_e49's D run off the registered seeds on both sides (check E49-D16-EQ). Still
+  owed after the big gate: the recorded D and dry-run seeds are all at least 10000000 and off run_seeds, and the
+  E49-D16-refused case holds.
+- E32 (a primary): its routes were missing from the release catalog; chore C57 added them (owner, "as recommended",
+  e6d8978df).
+  - Step list: an import step before `album create` / `auto album` (chore C58). analysis.py and e32.cpp are not
+    registration files (frozen.json pins only the entry text), so this is a declared difference in e32.md with a D case
+    on development songs and a planted case, not a registration change.
+  - Positives stay as frozen. Paper limitation: C19-R2 says "copies with one motif re-rhythmed or moved to an inner
+    voice (R6-018)", not re-rhythmed songs in general.
+  - The missing registered fixtures (pairs.json, 200 intended-reuse negatives, and the part 2 album briefs): owner
+    decision pending between a reviewed seeded generator before the candidate and declaring E32 not_run.
+  - Open: whether the lead's real run "on main-01" used the development stand-in or the registered R6-004 main-01,
+    which would need a disclosure line.
+- REV work is paused after REV-17 (owner); REV-03/12/15/16 and the post-run REV items wait.
 - Certificate B: your review on cac9854ca is a pre-check (registration byte-identical to 2d75c3387, sealed.sha256
   647199e7, 42 entries, 17 primaries, both deviation logs append-only). On the final candidate SHA run the delta
   review, about 2-3 h: changed-path impact review cac9854ca..candidate, `freeze.py --check` and the no-peek scan
