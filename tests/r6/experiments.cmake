@@ -106,6 +106,10 @@ foreach(_mg_kps RANGE 1 4)
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()
+# Chore 2026-12-08 (test robustness, lead queue): shard 3 runs alone. Each kill is timed against the live process
+# tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
+# contention for this shard only (about 420 s at gate CG). The shards share no files with each other (chore C31).
+set_tests_properties(governance.r6_journal_kill_points_3 PROPERTIES RUN_SERIAL TRUE)
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
