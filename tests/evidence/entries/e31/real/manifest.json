@@ -1,0 +1,27 @@
+{
+ "exits": {
+  "album_arc.json": 0,
+  "album_duplicates.json": 0,
+  "album_links.json": 2,
+  "album_relations.json": 0,
+  "auto_album.json": 0,
+  "auto_log.json": 5
+ },
+ "files": {
+  "album_arc.json": "449ea306e4247b54d396064bb6e515ea178a2f6a0f1ad0ac01131d84db914890",
+  "album_duplicates.json": "e586ece80c9e95a949cf5a6cd9e8be78f7a3e071a4afd93254f1e991b7c90adf",
+  "album_links.json": "6a9f5ea6498a6be851fd702e264b9634f4727dc4a93229b8e39c62c1ab1cac13",
+  "album_relations.json": "08ead6fc219de7bc5e9ee519e0e97f912e4db93090620adbfde14ae77a1efc3f",
+  "auto_album.json": "f796ee6acde0aa71d5cafacd1553567e2b3fd89da46e5f65d260f81307d60424",
+  "auto_log.json": "614829e69a5690c6d20247f8058d4ed8a2f005191727d7dac8bb7ade31f87f24"
+ },
+ "full_sha256": {
+  "album_arc.json": "d5ec267ac72bb181cd573b620ff96bda050e2c5dfc26a5215d2059c2ebd6860e",
+  "album_duplicates.json": "550d0de780960758ec628b0108914bed51777609bc1de1fafa33feedc66f99d5",
+  "album_links.json": "b0ca4284ad9cee94ea06a1d5f0dff52b346528c7e5e27863142fa79394d35408",
+  "album_relations.json": "1bb821b48482678483e7e7dd78e475e0477ab28c11647aeae4e5db50940f17a8",
+  "auto_album.json": "b15904197cf6b2417432a6e875fee965c7de7c93e60cb99c5515be310a3258c7",
+  "auto_log.json": "53a2f90e78443a016afbc5ce245886031e75e25c0264a05d971eb47410154db1"
+ },
+ "note": "real `studio` envelopes from the MG-937 bounded dry run (synthetic genre stand-in songs, one album brief, seed 20261203, release build of this slot); result projected to the keys E31 reads, error envelopes kept whole; full sha256 of each recorded envelope listed"
+}
